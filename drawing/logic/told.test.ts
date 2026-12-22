@@ -331,7 +331,7 @@ describe("a step on the panel", () => {
     ]);
     expect(tried.line).toBe("Step 3: a try, which leaves Ayo nothing.");
     expect(laidOf(pets, step(pets, 3), undefined, "ru").line).toBe(
-      "Шаг 3: проба — тогда для Ayo ничего не остаётся.",
+      "Шаг 3: проба. Ayo: ничего не остаётся.",
     );
   });
 
@@ -358,7 +358,7 @@ describe("a step on the panel", () => {
     expect([...fifth.covered]).toEqual(["2", "1"]);
     expect(fifth.line).toBe("Step 5: a try, which leaves Teo no place.");
     expect(laidOf(row, step(row, 5), undefined, "ru").line).toBe(
-      "Шаг 5: проба — тогда Teo негде встать.",
+      "Шаг 5: проба. Teo: места не остаётся.",
     );
   });
 
@@ -393,7 +393,13 @@ describe("on every scene vector, at the phone's width and the page's", () => {
       }
       for (const width of [PANEL, PAGE_WIDTH]) {
         const l = layout(scene, width);
-        const rooms = [...(l.table?.cells ?? []), ...l.slots].map((room) => room.box);
+        // Of tellers a sentence's sign and the prize have rooms of their own, and a case that
+        // breaks is struck out at its head.
+        const rooms = [
+          ...[...(l.table?.cells ?? []), ...l.slots].map((room) => room.box),
+          ...(l.tellers === null ? [] : (l.table?.names ?? []).map((name) => name.box)),
+          ...(l.tellers?.tellers ?? []).flatMap((t) => [t.badge, t.prize]),
+        ];
         const parts = new Set(panelParts(scene, l, "en").map((p) => p.id));
         for (const showing of shown) {
           const laid = toldLaid(scene, heldOf(scene, logic.start(scene)), l, showing, "en");
@@ -411,7 +417,8 @@ describe("on every scene vector, at the phone's width and the page's", () => {
             ).toBe(true);
           }
           for (const mark of laid.marks) expect(parts, `${file}: ${mark.id}`).toContain(mark.id);
-          expect(laid.line === null, file).toBe(showing.step === undefined);
+          const n = showing.step?.n ?? showing.truth?.n;
+          expect(laid.line === null, file).toBe(n === undefined);
           showings += 1;
         }
       }

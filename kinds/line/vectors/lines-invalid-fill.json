@@ -1,0 +1,40 @@
+{
+  "description": "A scene the kind refuses: the lines left out hold a place to fill, place 5, which the panel could not lay.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["red", "blue", "red", "blue", null, "blue", "red", "blue", "red"],
+      "box": ["red", "blue"],
+      "lines": {
+        "each": 3,
+        "omit": {
+          "from": 4,
+          "to": 6
+        }
+      }
+    },
+    "operations": {
+      "fill": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lines/omit",
+        "message": "places that hold the things the scene gives, never a place to fill, as 5"
+      }
+    ]
+  }
+}

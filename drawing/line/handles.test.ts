@@ -12,6 +12,7 @@ import file from "../../kinds/line/line.handles.json" with { type: "json" };
 import { maxPlaces, type State } from "../../kinds/line/line.ts";
 import { maxPart, type PatternOptions } from "../../kinds/line/pattern.ts";
 import { registry } from "../../kinds/line/registry.ts";
+import type { RoundOptions } from "../../kinds/line/round.ts";
 import { changeForms } from "../../kinds/line/story.ts";
 import { maxBox } from "../../kinds/line/things.ts";
 import type { GearsOptions } from "../../kinds/line/turn.ts";
@@ -57,6 +58,7 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   readonly answered: { goal: PatternOptions; version: number }[] = [];
   readonly shownTold: { told: Told; version: number }[] = [];
   readonly chained: { goal: GearsOptions; version: number }[] = [];
+  readonly rounded: { goal: RoundOptions; version: number }[] = [];
   start(view: View<Scene, State, Move>): void {
     this.view = view;
   }
@@ -99,6 +101,9 @@ class Stand implements Drawing<Scene, State, Move>, Showings {
   chain(goal: GearsOptions, version: number): void {
     this.chained.push({ goal, version });
   }
+  round(goal: RoundOptions, version: number): void {
+    this.rounded.push({ goal, version });
+  }
   solver(shown: Shown, answers: Answers<State, Move>, version: number): void {
     this.solved.push({ shown, answers, version });
   }
@@ -116,15 +121,17 @@ async function opened(params: Record<string, unknown>) {
   return { ...widget, stand: () => stand as Stand };
 }
 
-// The handle that plays a move, and its arguments: a jump's way is its argument direction, a
-// choice's thing its argument thing.
+// The handle that plays a move, and its arguments: a jump's way is its argument direction,
+// several in a row its times, a choice's thing its argument thing.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const operations = Object.keys(move);
   // A move of no operation, or of two, no handle makes.
   if (operations.length !== 1) return { name: "", args: {} };
   const operation = operations[0] as string;
   const inner = move[operation] as Json;
-  if (operation === "jump") return { name: "jump", args: { direction: inner } };
+  if (operation === "jump") {
+    return { name: "jump", args: typeof inner === "string" ? { direction: inner } : inner };
+  }
   if (operation === "choose") return { name: "choose", args: { thing: inner } };
   return { name: operation, args: inner };
 }
@@ -178,6 +185,14 @@ describe("the arguments of the handles of line", () => {
       uniqueItems: true,
     });
     expect(queue.items).toMatchObject({ pattern: id.pattern, maxLength: id.maxLength });
+    // A run supposed, a pair of places by the bounds the kind's move takes them in.
+    const run = argument("suppose", "run") as Node;
+    expect(run).toMatchObject({ type: "array", minItems: 2, maxItems: 2 });
+    expect(run.items).toMatchObject({
+      type: "integer",
+      minimum: defs.place.minimum,
+      maximum: defs.place.maximum,
+    });
     // A gear's way marked and the gears' ways supposed, by the ways the kind's gears turn, a way for
     // each of at most the line's places.
     const way = { type: "string", enum: [...gearWays] };
@@ -185,13 +200,17 @@ describe("the arguments of the handles of line", () => {
     const supposedWays = argument("suppose", "ways") as Node;
     expect(supposedWays).toMatchObject({ type: "array", minItems: 1, maxItems: maxPlaces });
     expect(supposedWays.items).toMatchObject(way);
-    // A change names a name by its thing's ID, by each form of a change the kind's story takes.
+    // A change names a name by its thing's ID, by each form of a change the kind's story takes, a
+    // swap two of them.
     for (const form of changeForms) {
-      expect(argument("change", form), form).toMatchObject({
-        type: "string",
-        pattern: id.pattern,
-        maxLength: id.maxLength,
-      });
+      const name = { type: "string", pattern: id.pattern, maxLength: id.maxLength };
+      const named = argument("change", form) as Node;
+      if (form === "swaps") {
+        expect(named).toMatchObject({ type: "array", minItems: 2, maxItems: 2, uniqueItems: true });
+        expect(named.items).toMatchObject(name);
+      } else {
+        expect(named, form).toMatchObject(name);
+      }
     }
   });
 
@@ -227,6 +246,38 @@ describe("the arguments of the handles of line", () => {
     expect(await widget.call("suppose", { queue: ["kai", "ema"] }, 1)).toMatchObject({
       outcome: "refused",
       reason: "no-queue",
+    });
+  });
+
+  test("takes a place supposed, the rules refusing one the lines leave out", async () => {
+    const widget = await opened({ scene: sceneOf("patterns-2-fork"), mode: "grown_up" });
+    expect(await widget.call("suppose", { at: 52 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { posts: [], supposed: { at: 52 } },
+    });
+    expect(await widget.call("suppose", { at: 20 }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "left-out",
+    });
+    expect(await widget.call("suppose", { at: 52, part: ["star"] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
+  test("takes a run supposed, the rules refusing one out of order", async () => {
+    const widget = await opened({ scene: sceneOf("ordering-2-fork"), mode: "grown_up" });
+    expect(await widget.call("suppose", { run: [6, 14] }, 0)).toMatchObject({
+      outcome: "done",
+      state: { posts: [], supposed: { run: [6, 14] } },
+    });
+    expect(await widget.call("suppose", { run: [14, 6] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "no-run",
+    });
+    expect(await widget.call("suppose", { run: [6] }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
     });
   });
 
@@ -300,6 +351,7 @@ describe("the handles of line through the shell", () => {
       suppose: { part: ["red"] },
       change: { passes: "red" },
       turn: { at: 2, way: "clockwise" },
+      cross_out: { at: 2 },
       show_count: { of: "gaps" },
       show_step: { n: 1 },
     };
@@ -460,6 +512,15 @@ describe("the handles of line through the shell", () => {
     expect(fork.stand().chained).toEqual([]);
   });
 
+  test("show the answer of a goal of a ring", async () => {
+    const widget = await opened({ scene: sceneOf("round-twelve-seats-opposite-nine") });
+    expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done", version: 0 });
+    expect(widget.stand().rounded).toEqual([
+      { goal: { answer: { place: 3 }, witness: { half: 6, across: [9, 3] } }, version: 0 },
+    ]);
+    expect(widget.stand().shownTold).toEqual([]);
+  });
+
   test("show a queue's answer: the names the clues decide, the queue a story makes, and two queues that fit", async () => {
     const answer = async (name: string) => {
       const widget = await opened({ scene: sceneOf(name) });
@@ -616,6 +677,41 @@ describe("the handles of line through the shell", () => {
     });
     expect(await choosing.call("choose", { thing: "kite" }, 0)).toMatchObject({
       outcome: "done",
+    });
+  });
+
+  test("refuses a supposition of a place the step hides, and plays one of a place shown", async () => {
+    const fork = sceneOf("patterns-2-fork");
+    const widget = await opened({
+      mode: "child",
+      segment: { scenes: { fork }, steps: [{ scene: "fork", moves: [], hidden: ["51"] }] },
+    });
+    expect(await widget.call("suppose", { at: 52 }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await widget.call("suppose", { at: 50 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: { at: 50 } },
+    });
+    expect(
+      await widget.call("suppose", { part: ["star", "moon", "moon", "heart"] }, 1),
+    ).toMatchObject({ outcome: "done" });
+  });
+
+  test("refuses a run supposed up to a place the step hides, and plays one shown whole", async () => {
+    const fork = sceneOf("ordering-2-fork");
+    const widget = await opened({
+      mode: "child",
+      segment: { scenes: { fork }, steps: [{ scene: "fork", moves: [], hidden: ["12"] }] },
+    });
+    expect(await widget.call("suppose", { run: [6, 14] }, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await widget.call("suppose", { run: [6, 11] }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: { run: [6, 11] } },
     });
   });
 

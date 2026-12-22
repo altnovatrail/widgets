@@ -1,0 +1,104 @@
+{
+  "description": "The box of grade 2's lesson equal-groups: the riddle's 21 peaches, a box of 5 drawn round a line at a tap. Four boxes are full, and the peach left fills none: a fifth box is refused, short. The goal asks the boxes for all the peaches, 5.",
+  "scene": {
+    "bars": {
+      "things": {
+        "peach": {
+          "picture": "peach"
+        }
+      },
+      "groups": [
+        {
+          "id": "peaches",
+          "holder": "basket",
+          "items": {
+            "peach": 21
+          },
+          "line": 5
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "26",
+          "label": "26"
+        }
+      ]
+    },
+    "operations": {
+      "pack": {
+        "thing": "peach",
+        "size": 5
+      }
+    },
+    "goal": {
+      "groups": {
+        "size": 5,
+        "round": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "packed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 3
+          }
+        },
+        "state": {
+          "packed": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "refused": "short"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "things": 21,
+      "size": 5,
+      "full": 4,
+      "left": 1
+    }
+  }
+}

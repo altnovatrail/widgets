@@ -1,0 +1,31 @@
+{
+  "description": "A column with no box: 36 + 28 = 64, every digit given, the carry places to fill none, as the pen writes them.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[3, 6], [2, 8]],
+      "result": [6, 4]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

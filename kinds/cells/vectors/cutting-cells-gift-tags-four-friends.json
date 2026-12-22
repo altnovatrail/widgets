@@ -1,0 +1,159 @@
+{
+  "description": "A task of grade 2's lesson of cutting solved alone, the twin of the task gift-tags-four-friends: a sheet of gift tags of 2 by 6 for four friends, and five ways to cut it. The goal asks four parts of one shape, turned but not turned over: A cuts two halves, B leaves strips and corners of three squares, C and E parts of unlike squares; D's four corners of three are the key. The scene is seen flat with a sketch, the learner's own cuts, which change no key, and its options take no tap: the answer is told beside the panel. The sequence cuts the first corner of D and holds a tap on D refused, no-tap.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v3:A", "v3:B"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v3:A", "v3:B", "v4:A", "v5:B", "h1:1", "h1:2", "h1:3", "h1:5"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v4:A", "v4:B", "h1:5", "h1:6"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v1:B", "v2:A", "v3:A", "v3:B", "v4:B", "v5:A", "h1:2", "h1:5"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": ["v1:B", "v2:A", "v3:B", "v4:A", "v5:A", "v5:B", "h1:2", "h1:4"]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "h1:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v2:A", "h1:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [["A1", "A2", "A3", "B1", "B2", "B3"], ["A4", "A5", "A6", "B4", "B5", "B6"]],
+          "unlike": "count"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A1", "A2", "A3"], ["A4", "B4", "B5"], ["A5", "A6", "B6"], ["B1", "B2", "B3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "A2", "B1", "B2"], ["A3", "A4", "B3", "B4"], ["A5", "A6"], ["B5", "B6"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "parts": [["A1", "A2", "B1"], ["A3", "B2", "B3"], ["A4", "A5", "B4"], ["A6", "B5", "B6"]]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [["A1", "A2", "B1"], ["A3", "A4", "B2", "B3"], ["A5", "B4", "B5"], ["A6", "B6"]],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

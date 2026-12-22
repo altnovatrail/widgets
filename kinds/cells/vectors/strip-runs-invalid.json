@@ -1,0 +1,31 @@
+{
+  "description": "Runs of a frame the kind refuses: runs on a strip with no frame. The strip does not read, so neither its goal is read.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "A1",
+        "arrows": ["right", "down"],
+        "runs": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/runs",
+        "message": "runs beside a strip with no frame"
+      }
+    ]
+  }
+}

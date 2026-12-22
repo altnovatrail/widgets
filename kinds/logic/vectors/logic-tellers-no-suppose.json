@@ -1,0 +1,113 @@
+{
+  "description": "The three chests on a scene that plays no suppose: a case is refused, and the state holds nothing supposed.",
+  "scene": {
+    "truth": {
+      "look": "chests",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The medal is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The medal is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "text": "The medal is not in chest A.",
+          "says": {
+            "prize": "not-in",
+            "at": "a"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "medal"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One chest hides the medal. Exactly one sign is true."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["a", "b", "c", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-a"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a": true,
+            "b": true,
+            "c": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a": false,
+            "b": false,
+            "c": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-c",
+          "truths": {
+            "a": false,
+            "b": true,
+            "c": true
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

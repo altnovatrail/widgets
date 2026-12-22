@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.8/expr.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.10/expr.schema.json",
   "title": "A scene of the widget kind expr",
-  "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number; the machine turned round, a box under each box; the row of options of number cards and operation cards; whether a fork's option lays a number in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; whether a fork's option lays a number in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "chain": {
-      "description": "The chain: its boxes, and its tiles, one more than the boxes, a tile before each box and one after the last. The numbers given and the known boxes tell every tile, every number in or out of a box from 0 to 20; one tile or box at most is asked, by \"?\".",
+      "description": "The chain: its boxes, and its tiles, one more than the boxes, a tile before each box and one after the last. The numbers given and the known boxes tell every tile, every number in or out of a box from 0 to 100 and every number a box halves even; one tile or box at most is asked, by \"?\".",
       "type": "object",
       "properties": {
         "ops": {
@@ -78,7 +78,7 @@
       "maxItems": 3
     },
     "box": {
-      "description": "The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\". Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second.",
+      "description": "The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, \"box-15\" for a number, \"box-add-3\" and \"box-take-3\" for \"+3\" and \"-3\", \"box-double\" and \"box-halve\" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part \"box-<id>\", at most 6 a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part \"box-a\" for the first strip, \"box-b\" for the second.",
       "type": "array",
       "items": {
         "description": "A card, a thing or a strip.",
@@ -651,11 +651,15 @@
           "box": {
             "description": "The box.",
             "contains": {
-              "description": "A thing or a strip.",
+              "description": "A thing that is no card, or a strip.",
               "anyOf": [
                 {
-                  "description": "A thing.",
-                  "$ref": "#/$defs/thing-id"
+                  "description": "A thing's ID that is no card's word.",
+                  "$ref": "#/$defs/thing-id",
+                  "not": {
+                    "description": "A card.",
+                    "$ref": "#/$defs/card"
+                  }
                 },
                 {
                   "description": "A strip.",
@@ -1214,7 +1218,12 @@
                 "chestnut",
                 "flower",
                 "saucer",
-                "daisy"
+                "daisy",
+                "medal",
+                "magnet",
+                "die",
+                "scissors",
+                "orange"
               ]
             },
             "name": {
@@ -1242,15 +1251,27 @@
       "maxItems": 20
     },
     "number": {
-      "description": "A number a tile holds, from 0 to 20.",
+      "description": "A number a tile holds, from 0 to 100.",
       "type": "integer",
       "minimum": 0,
-      "maximum": 20
+      "maximum": 100
     },
     "op": {
-      "description": "An operation, the sign always written: \"+1\" to \"+10\" adds, \"-1\" to \"-10\" takes away.",
-      "type": "string",
-      "pattern": "^[+-]([1-9]|10)$"
+      "description": "An operation: \"+1\" to \"+50\" adds, \"-1\" to \"-50\" takes away, the sign always written; \"double\" doubles and \"halve\" halves, the panel writing each in the interface's words.",
+      "anyOf": [
+        {
+          "description": "A box that adds or takes away.",
+          "type": "string",
+          "pattern": "^[+-]([1-9]|[1-4]\\d|50)$"
+        },
+        {
+          "description": "A box that doubles or halves.",
+          "enum": [
+            "double",
+            "halve"
+          ]
+        }
+      ]
     },
     "card": {
       "description": "A card of the row of options: a number, or an operation.",
@@ -1493,16 +1514,16 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "A whole number: a tile's number, an operation's signed number, a row's length, a count, or the fewest moves.",
           "type": "integer",
-          "minimum": -10,
+          "minimum": -50,
           "maximum": 9007199254740991
         },
         {
-          "description": "The part of the row of options that holds the strip or the thing a row or a walk ends at, the one ID of the key.",
+          "description": "The part of the row of options that holds the card of the box asked where it doubles or halves, or the strip or the thing a row or a walk ends at, the one ID of the key.",
           "type": "array",
           "items": {
             "description": "A part of the box, \"box-<id>\" or \"box-<letter>\".",

@@ -1,0 +1,214 @@
+{
+  "description": "The fork of grade 2's lesson of patterns: a strip of 56 stickers, star, moon, moon, heart again and again, laid a copy a line, places 9 to 48 left out, places 49 to 56 to fill. Its three options are suppositions of the place asked: place 2, the ones of 52 alone, which rings place 2; place 52, right, the part laid on places 49 to 51; and place 53, one too far, laid to place 52. Each takes the last one's place, the same again leaves the state as it is; a place of the lines left out, one past the row and what names no place are refused. With no goal, since a supposition is no move the search tries.",
+  "scene": {
+    "line": {
+      "places": 56,
+      "first": 1,
+      "things": {
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "moon": {
+          "shape": "moon",
+          "color": "blue"
+        },
+        "heart": {
+          "shape": "heart",
+          "color": "red"
+        }
+      },
+      "holds": [
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        "star",
+        "moon",
+        "moon",
+        "heart",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "box": ["star", "moon", "heart"],
+      "lines": {
+        "each": 4,
+        "omit": {
+          "from": 9,
+          "to": 48
+        }
+      }
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 52
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 52
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 52
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 52
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 53
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 53
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 9
+          }
+        },
+        "refused": "left-out"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 48
+          }
+        },
+        "refused": "left-out"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 57
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 0
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "52"
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 52,
+            "part": ["star", "moon", "moon", "heart"]
+          }
+        },
+        "refused": "no-part"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

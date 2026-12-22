@@ -5,8 +5,15 @@
 import { expect } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import { OPTION, optionPart } from "../../kinds/cells/options.ts";
-import { MIRROR_PART, TURN_PART } from "../../kinds/cells/parts.ts";
+import {
+  cardPart,
+  leafPart,
+  MIRROR_PART,
+  TURN_PART,
+  UNTOLD_PART,
+} from "../../kinds/cells/parts.ts";
 import type { Direction } from "../../kinds/cells/path.ts";
+import { UNTOLD } from "../../kinds/cells/pile.ts";
 import {
   type Box,
   parts as partsOf,
@@ -32,6 +39,7 @@ import {
   stood,
   type Tab,
 } from "../play.engines.ts";
+import { SIDE_REST } from "./flatCuts.ts";
 import { layTaps, piecesOf, turnSaid } from "./flatPieces.ts";
 import { boxThingPart } from "./flatSquare.ts";
 import { arrowPart, boxArrowPart, PLAY_PART } from "./flatStrip.ts";
@@ -174,19 +182,36 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * put it there, and a figure laid by taps on its piece and on a cell, and
  * lifted by a tap on one of its cells, a side tapped to cut it, a line of paper tapped to fold its
  * narrower part over, ⟳ tapped once for each quarter the card turns and its mirror tapped to show it
- * as the mirror does. A count from an end, a piece laid over another and a cell's candidates no
+ * as the mirror does, a leaf of a pile tapped where it is in sight to choose it, lift it off or put
+ * it in the row, "It cannot be told" tapped, and a clear card tapped to lay it. A count from an end, a piece laid over another and a cell's candidates no
  * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
- * is its handle's call.
+ * is its handle's call; so is a leaf chosen where a tap lifts it or rows it, and a move on a leaf
+ * none of which is in sight.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
   const inner = move[op] as Record<string, unknown>;
-  if (op === "count_from" || op === "lay_on" || op === "candidates") {
+  if (["count_from", "lay_on", "walk_option", "candidates"].includes(op)) {
     return byHandle(page, op, inner);
   }
   const at = await partsOf(page);
   // A tap on an option names it by its ID alone.
   if (op === OPTION) return click(page, at.get(optionPart(String(move[op]))));
+  if (op === "overlay") return click(page, at.get(cardPart(inner.card as number)));
+  if (op === "pile") {
+    if (inner.leaf === UNTOLD && at.has(UNTOLD_PART)) return click(page, at.get(UNTOLD_PART));
+    const pile = scene.operations.pile as { lift?: true; row?: true };
+    const [tap] = Object.keys(inner) as [string];
+    const part = at.get(leafPart(String(inner[tap])));
+    const taps = tap === (pile.lift === true ? "lift" : pile.row === true ? "row" : "leaf");
+    // A leaf lifted into the row has its place's box and is tapped there, which lays it back.
+    const slotted = [...at].some(
+      ([id, box]) => id.startsWith("place-") && box.x === part?.x && box.y === part.y,
+    );
+    return taps && (part?.outline !== undefined || slotted)
+      ? click(page, part)
+      : byHandle(page, op, inner);
+  }
   if (op === "card") {
     if (inner.mirror !== undefined) return click(page, at.get(MIRROR_PART));
     for (let i = 0; i < cardTaps(move); i++) await click(page, at.get(TURN_PART));
@@ -225,7 +250,14 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   }
   if (op === "cut") {
     // On the flat panel a side is a part of its own, tapped.
-    if (isFlat(scene)) return click(page, at.get(inner.side as string));
+    if (isFlat(scene)) {
+      // A second tap on a side at once is the bounce of the first, which the panel leaves out.
+      const side = inner.side as string;
+      const last = (await sentBy(page)).filter((m) => m.method === "state").at(-1)?.params;
+      const cut = (last?.state as { cut?: readonly string[] } | undefined)?.cut ?? [];
+      if (cut.includes(side)) await page.waitForTimeout(SIDE_REST);
+      return click(page, at.get(side));
+    }
     // "v2:B" lies between B2 and B3, "h1:3" between A3 and B3.
     const [line, place] = (inner.side as string).split(":") as [string, string];
     const k = Number(line.slice(1));
@@ -265,7 +297,17 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     if (punch !== undefined) return click(page, at.get(punch.cell));
     const fold = inner.fold as { line: string; lay: string };
     // On the flat panel a line is a part of its own, tapped: its narrower part folds over.
-    if (isFlat(scene)) return click(page, at.get(fold.line));
+    if (isFlat(scene)) {
+      // A line may cross another at its middle, where that one takes the tap: a quarter along
+      // the line is its own.
+      const band = at.get(fold.line);
+      if (band === undefined) throw new Error(`the widget reports no line ${fold.line}`);
+      const across = band.width >= band.height;
+      return page.mouse.click(
+        band.x + band.width * (across ? 0.25 : 0.5),
+        band.y + band.height * (across ? 0.5 : 0.25),
+      );
+    }
     const k = Number(fold.line.slice(1));
     const [near, far] = fold.lay === "left" || fold.lay === "top" ? [k - 1, k] : [k, k - 1];
     if (fold.line.startsWith("v")) {

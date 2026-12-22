@@ -1,0 +1,100 @@
+{
+  "description": "Сам of grade 2's lesson of rules, the twin of the task rules-machine-uma-three-boxes-back, \"Uma forgot which number she fed into her machine. Which number was it?\" Its options rise, as the answer's buttons do: each wrong one chosen meets nothing, the key does, and so does the key put on the place asked.",
+  "scene": {
+    "chain": {
+      "ops": ["-6", "double", "+14"],
+      "tiles": ["?", null, null, 50]
+    },
+    "box": [14, 18, 24, 42, 78],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 14
+        },
+        "state": {
+          "filled": {},
+          "chosen": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "filled": {},
+          "chosen": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 42
+        },
+        "state": {
+          "filled": {},
+          "chosen": 42
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 78
+        },
+        "state": {
+          "filled": {},
+          "chosen": 78
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "filled": {},
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 24
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "tiles": [24, 18, 36, 50],
+      "ops": [-6, "double", 14]
+    }
+  }
+}

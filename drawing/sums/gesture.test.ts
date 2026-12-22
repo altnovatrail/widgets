@@ -3,7 +3,7 @@
 // after a tap in both languages; and the marks over the panel, each drawn round its part.
 import { describe, expect, test } from "vitest";
 import { sums } from "../../kinds/sums/index.ts";
-import type { Move, State } from "../../kinds/sums/kind.ts";
+import { heldAt, type Move, type State } from "../../kinds/sums/kind.ts";
 import { supposition } from "../../kinds/sums/suppose.ts";
 import type { Lesson } from "../../shell/widget.ts";
 import { vectorsWithStart } from "../handles.fixture.ts";
@@ -30,6 +30,13 @@ const fork = named("sums-fork");
 const nadia = named("number-puzzles-nadia-two-darts");
 const folder = new URL("../../kinds/sums/vectors/", import.meta.url);
 const AT = { version: 0, seed: "0" };
+
+/** The state a step of a vector's sequence is played from: the last played to, or the start. */
+const stateBefore = (
+  sequence: readonly { readonly state?: State }[],
+  index: number,
+  start: State,
+): State => sequence.slice(0, index).reduce((last, step) => step.state ?? last, start);
 
 const targetOf = (reach: readonly Target[], id: string): Target => {
   const target = reach.find((t) => t.id === id);
@@ -124,6 +131,16 @@ describe("a tap", () => {
     expect(tapOn(card, null)).toEqual({ move: { choose: 5 }, place: null });
   });
 
+  test("on the card of the number the place chosen holds takes it out, on another replaces it", () => {
+    const put = { at: "brick-1-2", number: 5 };
+    const card = targetOf(reach, "box-5");
+    expect(tapOn(card, "brick-1-2", false, 5)).toEqual({ move: { take: put }, place: null });
+    expect(tapOn(card, "brick-1-2", false, 7)).toEqual({
+      move: { fill: { ...put, number: 5 } },
+      place: null,
+    });
+  });
+
   test("on a card with no place chosen plays nothing where the scene takes no choice, and says a place comes first", () => {
     const card = targetOf(reach, "box-5");
     expect(key.chooses).toBe(false);
@@ -142,6 +159,10 @@ describe("a tap", () => {
 
   test("marks for a lesson's next tap the place a fill fills and its card, the card a choice chooses, nothing else", () => {
     expect(movedParts({ move: { fill: { at: "brick-2-1", number: 7 } } })).toEqual([
+      "brick-2-1",
+      "box-7",
+    ]);
+    expect(movedParts({ move: { take: { at: "brick-2-1", number: 7 } } })).toEqual([
       "brick-2-1",
       "box-7",
     ]);
@@ -199,12 +220,18 @@ describe("a tap", () => {
           expect(t.box.width, `${name} ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(t.box.height, `${name} ${t.id}`).toBeGreaterThanOrEqual(24);
         }
-        for (const step of vector.sequences.flat()) {
+        for (const [step, before] of vector.sequences.flatMap((sequence) =>
+          sequence.map(
+            (s, i) =>
+              [s, stateBefore(sequence, i, (vector.start as { state: State }).state)] as const,
+          ),
+        )) {
           if (step.state === undefined || "suppose" in step.move) continue;
           let place: string | null = null;
           let move: Move | undefined;
           for (const id of movedParts(step)) {
-            const tap = tapOn(targetOf(at, id), place);
+            const held = place === null ? null : heldAt(read.scene, before, place);
+            const tap = tapOn(targetOf(at, id), place, true, held);
             place = tap.place;
             move = tap.move;
           }
@@ -256,6 +283,43 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(place, null), place, ru, undefined, "ru")).toBe(
       "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда.",
     );
+  });
+
+  test("a place that holds a number chosen: that its card again empties it; and the place empty after it", () => {
+    const state = { filled: { "brick-1-2": 5 }, chosen: null };
+    const place = targetOf(reach, "brick-1-2");
+    const said = (lang: "en" | "ru") =>
+      tapSaid(tapOn(place, null), place, partsOf(l, key, state, lang), undefined, lang);
+    expect(said("en")).toBe(
+      "Row 1, brick 2: ?: tap a card among the options to put it there, or card 5 again to empty the place.",
+    );
+    expect(said("ru")).toBe(
+      "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда, или ещё раз карточки 5, чтобы освободить место.",
+    );
+    const card = targetOf(reach, "box-5");
+    const tap = tapOn(card, "brick-1-2", key.chooses, heldAt(key, state, "brick-1-2"));
+    const played = sums.play(key, state, tap.move as Move, AT);
+    if (!played.ok) throw new Error(played.reason);
+    expect(played.state).toEqual(start);
+    expect(tapSaid(tap, card, partsOf(l, key, played.state, "en"), undefined, "en")).toBe(
+      "Row 1, brick 2: ?",
+    );
+    // A supposition's number is not one put there; on a column the cards are digits.
+    const supposed = { ...start, supposed: { at: "brick-1-2", number: 5 } };
+    const under = partsOf(l, key, supposed, "en");
+    expect(tapSaid(tapOn(place, null), place, under, undefined, "en")).toBe(
+      "Row 1, brick 2: ?: tap a card among the options to put it there.",
+    );
+    const column = named("digits-2-key-ones");
+    const lc = layout(column, PANEL);
+    const cell = targetOf(targets(lc, column), "cell-3-2");
+    const seven = { filled: { "cell-3-2": 7 }, chosen: null };
+    const digit = (lang: "en" | "ru") => {
+      const parts = partsOf(lc, column, seven, lang);
+      return tapSaid(tapOn(cell, null, false), cell, parts, undefined, lang, 0, true);
+    };
+    expect(digit("en")).toMatch(/or digit 7 again to empty the place\.$/);
+    expect(digit("ru")).toMatch(/или ещё раз цифры 7, чтобы освободить место\.$/);
   });
 
   test("the place a fill filled and the card a choice chose, as they stand", () => {

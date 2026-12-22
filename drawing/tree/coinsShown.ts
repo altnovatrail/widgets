@@ -2,7 +2,8 @@
 // layout: each coin of a holder in its place — the coins of a value taken its last ones in the
 // holder's order, laid as empty rings, so a coin taken and a coin left keep their places —, a
 // hidden coin's "?" or the value tried on it; the coins taken in the tray's slots, biggest first,
-// the slots left empty rings; the option chosen ringed, and the holder of its ID where an option
+// or, where the tray answers change, smallest first, each with the money counted on from the price
+// under it, as a till counts to the next ten first; the slots left empty rings; the option chosen ringed, and the holder of its ID where an option
 // names one; and every part with its label and what it shows.
 
 import {
@@ -19,13 +20,15 @@ import {
 import { chosenOf, guessOf, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
-import type { Drawn } from "../line/shapes.js";
+import type { Box } from "../frame.js";
+import { type Drawn, words } from "../line/shapes.js";
 import { thingName } from "../line/text.js";
 import { chosenRing, type StagePart } from "../panel.js";
 import { guessedFigures } from "./coins.js";
-import { type CoinsLayout, coinAt, coinStamp, type LaidCoin } from "./coinsLayout.js";
+import { type CoinsLayout, coinAt, coinStamp, countsFrom, type LaidCoin } from "./coinsLayout.js";
 import {
   coinLabel,
+  countLabel,
   guessLabel,
   holderLabels,
   kindLabel,
@@ -58,6 +61,25 @@ export function takenPlaces(holder: Holder, list: readonly number[]): ReadonlySe
 
 /** The coins the tray holds: every coin taken, from the holders and the strip, biggest first. */
 export const inTray = (taken: Taken): number[] => [...taken.values()].flat().sort(biggestFirst);
+
+/**
+ * The tray as a state lays it: its coins, biggest first, or smallest first where it counts on from
+ * the price; and the money counted on to each, the price and the coins up to it, where it does.
+ */
+export function trayLaid(
+  scene: Scene,
+  taken: Taken,
+): { readonly coins: readonly number[]; readonly counts: readonly number[] } {
+  const from = countsFrom(scene);
+  if (from === null) return { coins: inTray(taken), counts: [] };
+  const coins = inTray(taken).reverse();
+  let sum = from;
+  return { coins, counts: coins.map((coin) => (sum += coin)) };
+}
+
+/** The money counted on to a slot of the tray, under it, in its box of the counts' row. */
+export const countFigure = (at: Box, money: number, look = "tray-count"): Drawn =>
+  words(look, at.x + at.width / 2, at.y + at.height / 2, at.height, String(money));
 
 /** What a state lays of coins: each holder's coin and the holes taken, the tray, a guess, the choice. */
 interface Seen {
@@ -96,11 +118,16 @@ export function coinsShownFigures(
       stamps.push(coinShown(c, taken.has(c.place), seen.guess));
     }
   }
-  inTray(seen.taken).forEach((value, i) => {
+  const tray = trayLaid(scene, seen.taken);
+  tray.coins.forEach((value, i) => {
     const slot = l.slots[i];
     if (slot !== undefined) stamps.push(coinAt(value, slot));
   });
   const figures: Drawn[] = [];
+  tray.counts.forEach((n, i) => {
+    const at = l.counts[i];
+    if (at !== undefined) figures.push(countFigure(at, n));
+  });
   const option = l.options.find((o) => o.option.id === seen.chosen);
   if (option !== undefined) figures.push(chosenRing(option.box, option.box.height / 2));
   const holder = l.holders.find((h) => h.holder.id === seen.chosen);
@@ -120,7 +147,7 @@ export function coinsPartsOf(
 ): StagePart[] {
   const seen = seenOf(scene, state);
   const words = said(lang);
-  const tray = inTray(seen.taken);
+  const { coins: tray, counts } = trayLaid(scene, seen.taken);
   const holders = holderLabels(
     l.holders.map((h) => h.holder),
     lang,
@@ -161,10 +188,11 @@ export function coinsPartsOf(
           { id: TRAY, label: words.tray, look: tray.join(", "), box: l.tray },
           ...l.slots.map((box, i) => {
             const coin = tray[i];
+            const count = counts[i];
             return {
               id: slotPart(i + 1),
               label: coin === undefined ? words.empty : String(coin),
-              look: "",
+              look: count === undefined ? "" : countLabel(count, lang),
               box,
             };
           }),

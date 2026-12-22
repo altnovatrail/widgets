@@ -1,0 +1,58 @@
+{
+  "description": "Grade 2's task of On your own: some birds fly from tree A of 19 to tree B of 7, and then both hold the same; how many fly across? Half of the gap, 6. A question only: nothing moves, as a tree lays 24 birds at most.",
+  "scene": {
+    "bars": {
+      "things": {
+        "bird": {
+          "picture": "bird"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "tree",
+          "label": "A",
+          "items": {
+            "bird": 19
+          }
+        },
+        {
+          "id": "b",
+          "holder": "tree",
+          "label": "B",
+          "items": {
+            "bird": 7
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "goal": {
+      "even-out": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "groups": ["a", "b"],
+      "counts": [19, 7],
+      "each": 13,
+      "by": [
+        {
+          "move": {
+            "from": "a",
+            "to": "b",
+            "count": 6
+          }
+        }
+      ]
+    }
+  }
+}

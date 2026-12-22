@@ -7,6 +7,7 @@
 import { isObject } from "../../cores/json.js";
 import { breaksOf } from "../../kinds/balance/chain.js";
 import { balance } from "../../kinds/balance/index.js";
+import { isRows } from "../../kinds/balance/parts.js";
 import type { Goal } from "../../kinds/balance/scene.js";
 import { layout } from "./layout.js";
 import type { LaidRows } from "./rows.js";
@@ -20,32 +21,32 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/balance/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "balance-2-fork.json",
+  "balance-2-key.json",
+  "balance-2-riddle.json",
   "balance-cases.json",
   "balance-four-red-balls.json",
   "balance-lesson-key.json",
+  "balance-potato-onions.json",
   "cases.json",
   "shape-sums-lesson-fork.json",
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
+  "shape-sums-suppose-number.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
 export const PLAYED_AT = 640;
 
 /**
- * The members of the scene the panel does not play yet: until it does, the engines and the sample
- * leave out every vector whose scene names one, as the moves on level balances and on rows of
- * shapes and numbers, which no tap of the panel makes; `just look` and the author's page still lay
- * such a vector, its balances or rows drawn for the pen. The list is empty once the panel plays
- * them.
+ * Whether the panel plays the vector's scene: every one but a scene of moves on rows of shapes and
+ * numbers, which no tap of the panel makes and whose state the rows do not draw; the engines and the
+ * sample leave such a vector out, and `just look` and the author's page lay its rows for the pen.
  */
-export const UNDRAWN_SCENE: readonly string[] = ["moves"];
-
-/** Whether the panel plays every member the vector's scene names. */
-export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
-  Object.keys(isObject(vector.scene) ? vector.scene : {}).every(
-    (name) => !UNDRAWN_SCENE.includes(name),
-  );
+export function isDrawn(vector: { readonly scene: unknown }): boolean {
+  const read = balance.read(vector.scene);
+  return !(read.ok && read.scene.moves.length > 0 && isRows(read.scene));
+}
 
 /** What a goal asks, by the member that names it, whatever order the scene writes its members in. */
 const goalName = (goal: Goal): string =>
@@ -53,12 +54,12 @@ const goalName = (goal: Goal): string =>
 
 /**
  * What a vector draws and plays, each thing a few words: the balances side by side or one under
- * another, tipped or level, each look of a thing on a pan and its copies; the options,
- * a thing's with its name or without and a word's by the scene's words or the interface's; the row
- * of the chain, a fork's supposition and the goal; and each tap it plays to a state — a choice and
- * a choice let go, a thing put on a place and another in its place, a thing supposed and one that a
- * balance breaks. A vector the kind does not take, with no start, or that the panel does not play
- * draws nothing.
+ * another, tipped or level, each look of a thing on a pan and its copies; the options, a thing's
+ * with its name or without and a word's by the scene's words or the interface's; the row of the
+ * chain, the numbers beside the balances, a fork's supposition and the goal; and each tap it plays
+ * to a state — a choice and a choice let go, a thing put on a place and another in its place, a
+ * thing supposed and one that a balance breaks. A vector the kind does not take, with no start, or
+ * that the panel does not play draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -69,9 +70,17 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const l = layout(scene, PLAYED_AT, "en");
   if (l.rows !== null) return rowThings(vector, l.rows, scene.goal, found);
   found.add(l.beside ? "balances side by side" : "balances one under another");
+  for (const b of l.balances) {
+    if (b.asked)
+      found.add(b.pans[1].things.length > 0 ? 'the balance of the "?"' : 'the pan of the "?"');
+  }
+  if (l.numbers.length > 0) found.add("numbers beside the balances");
+  if (scene.fixed) found.add("balances that stay as laid");
+  if (l.balances.some((b) => b.share !== null)) found.add("a share's pill");
   for (const b of scene.balances) {
     found.add(b.tilt === "level" ? "level balance" : "tipped balance");
     if ([...b.left, ...b.right].some((item) => item.count > 1)) found.add("copies on a pan");
+    if ([...b.left, ...b.right].some((item) => item.count > 4)) found.add("a pan of many");
     for (const item of [...b.left, ...b.right]) {
       const look = scene.things.get(item.thing) ?? {};
       found.add(`a thing: ${Object.keys(look).find((k) => k !== "name" && k !== "color") ?? ""}`);
@@ -94,6 +103,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
       const move = step.move;
+      if (typeof move.choose === "number") found.add("choose a number beside the balances");
       if ("choose" in move) found.add(step.state.chosen === null ? "tap that lets go" : "choose");
       if ("choose" in move && chosen !== null && step.state.chosen !== null) {
         found.add("choose in place of another");
@@ -101,10 +111,15 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if (isObject(move.order)) {
         found.add(row[String(move.order.at)] === undefined ? "order" : "order in place of another");
       }
-      if (isObject(move.suppose)) {
+      if (isObject(move.suppose) && "balance" in move.suppose) {
+        found.add("put" in move.suppose ? "suppose put on a pan" : "suppose off a pan");
+      } else if (isObject(move.suppose)) {
         const thing = String(move.suppose.thing);
         found.add(breaksOf(scene, thing).length > 0 ? "supposition broken" : "suppose");
       }
+      if ("off" in move) found.add("count" in move ? "several off both pans" : "off both pans");
+      if ("swap" in move) found.add(move.balance === "?" ? 'swap on the "?"' : "swap");
+      if ("share" in move) found.add("share");
       chosen = step.state.chosen;
       row = isObject(step.state.order) ? step.state.order : {};
     }
@@ -134,6 +149,7 @@ function rowThings(
       found.add(row.asked ? "a number beside the things asked" : "a number on a row");
     }
     if (row.asked) found.add("the row of the ?");
+    if (row.items.some((it) => "minus" in it.token)) found.add("a term taken away");
   }
   if (goal !== null) found.add(`goal ${goalName(goal)}`);
   for (const sequence of vector.sequences) {
@@ -156,7 +172,11 @@ function rowThings(
       if (isObject(move.take)) found.add("take off both sides");
       if (isObject(move.suppose)) {
         found.add(
-          typeof move.suppose.take === "number" ? "suppose a number off" : "suppose a shape off",
+          "shape" in move.suppose
+            ? "suppose a shape's number"
+            : typeof move.suppose.take === "number"
+              ? "suppose a number off"
+              : "suppose a shape off",
         );
       }
       chosen = step.state.chosen;

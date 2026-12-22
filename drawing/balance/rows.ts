@@ -1,6 +1,7 @@
 // Where the panel of balance lays rows of shapes and numbers, in CSS pixels, from the scene, the width
 // and the device alone, as the task writes them: each row its items in a line — a
-// thing, a number, the "?" — with "+" between two on a side and "=" between its sides, a thin beam
+// thing, a number, the "?" — with "+" between two on a side, "−" before what a side takes away,
+// and "=" between its sides, a thin beam
 // under it with its pivot under the "=", and its number at the left; the "?" of a goal that asks a
 // number its last row; under the rows, past a hairline, the row of options of numbers as pills. A row is a
 // level balance, so it is laid as the balances' panel lays one only where the scene lays numbers on
@@ -49,6 +50,11 @@ export interface RowSizes {
   readonly side: number;
   readonly bottom: number;
   readonly section: number;
+  /**
+   * The word beside a row that a shape's number supposed breaks: its gap after the row, past the
+   * tutor's highlight of the row, and its type.
+   */
+  readonly note: { readonly gap: number; readonly size: number };
   /** A number of the row of options: its pill, the gap between two, between two lines, and its type. */
   readonly pill: {
     readonly width: number;
@@ -83,6 +89,7 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     side: 0,
     bottom: 8,
     section: 8,
+    note: { gap: 14, size: 12 },
     pill: { width: 40, height: 36, gap: 6, line: 6, size: 16 },
   },
   ipad: {
@@ -102,9 +109,16 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     side: 16,
     bottom: 14,
     section: 14,
+    note: { gap: 16, size: 17 },
     pill: { width: 56, height: 48, gap: 10, line: 10, size: 22 },
   },
 };
+
+/**
+ * The room of the word beside a row that does not fit, in its type's size: a little more than the
+ * wider, the Russian, takes in Apple's own face, the widest of the systems'.
+ */
+const NOTE_ROOM = 7;
 
 /** An item where it lies. */
 export interface LaidItem extends RowItem {
@@ -125,6 +139,11 @@ export interface LaidShapeRow {
   readonly items: readonly LaidItem[];
   readonly eq: { readonly id: string; readonly box: Box };
   /**
+   * Where the word beside the row begins, half way down its first line, and the room it has, none
+   * where the scene supposes no number.
+   */
+  readonly note: { readonly x: number; readonly y: number; readonly width: number };
+  /**
    * The beam from the first item's left edge to the last's right, or across the room under a row in
    * lines; its middle's height and its pivot.
    */
@@ -136,6 +155,13 @@ export interface LaidShapeRow {
   };
 }
 
+/** A number among the options where it lies. */
+export interface LaidNumber {
+  readonly id: string;
+  readonly n: number;
+  readonly box: Box;
+}
+
 /** The rows laid, the numbers among the options, and what stays as drawn whatever the state. */
 export interface LaidRows {
   readonly sizes: RowSizes;
@@ -145,7 +171,7 @@ export interface LaidRows {
    */
   readonly scale: number;
   readonly rows: readonly LaidShapeRow[];
-  readonly numbers: readonly { readonly id: string; readonly n: number; readonly box: Box }[];
+  readonly numbers: readonly LaidNumber[];
   /**
    * Each row's number, its "+" and "=" as bars, with no type, and its pivot; the hairline above the
    * box and its pills with their numbers, back to front.
@@ -160,10 +186,17 @@ const rowWidth = (r: Written, s: { readonly item: number; readonly sign: number 
   return count * s.item + (count - 1) * s.sign;
 };
 
-/** A "+" or an "=" in the room of a sign, as bars, about its middle. */
-function sign(kind: "plus" | "eq", cx: number, cy: number, s: RowSizes, k: number): Drawn[] {
+/** A "+", a "−" or an "=" in the room of a sign, as bars, about its middle. */
+function sign(
+  kind: "plus" | "minus" | "eq",
+  cx: number,
+  cy: number,
+  s: RowSizes,
+  k: number,
+): Drawn[] {
   const arm = (s.arm * k) / 2;
   const w = s.stroke * k;
+  if (kind === "minus") return [bar("row-sign", cx - arm, cy, cx + arm, cy, w)];
   if (kind === "plus") {
     return [
       bar("row-sign", cx - arm, cy, cx + arm, cy, w),
@@ -190,11 +223,57 @@ const around = (boxes: readonly Box[]): Box => {
 };
 
 /**
+ * The row of options of numbers from a hairline at `hair` down: pills in centred lines, those in
+ * `gone` not laid, their room left empty. `bottom` is that of the last line with a number laid,
+ * `end` that of every line.
+ */
+export function layNumbers(
+  box: readonly number[],
+  gone: ReadonlySet<string>,
+  width: number,
+  hair: number,
+  s: Pick<RowSizes, "side" | "section" | "pill">,
+): {
+  readonly numbers: readonly LaidNumber[];
+  readonly figures: readonly Drawn[];
+  readonly bottom: number;
+  readonly end: number;
+} {
+  const inner = width - 2 * s.side;
+  const p = s.pill;
+  const perLine = Math.max(1, Math.floor((inner + p.gap) / (p.width + p.gap)));
+  const figures: Drawn[] = [];
+  const numbers: LaidNumber[] = [];
+  let y = hair + 1 + s.section;
+  let bottom = hair;
+  for (let start = 0; start < box.length; start += perLine) {
+    const line = box.slice(start, start + perLine);
+    const total = line.length * p.width + (line.length - 1) * p.gap;
+    line.forEach((n, j) => {
+      if (gone.has(numberPart(n))) return;
+      bottom = y + p.height;
+      const x = (width - total) / 2 + j * (p.width + p.gap);
+      figures.push(
+        rect("pill", x, y, p.width, p.height, p.height / 2),
+        words("box-number", x + p.width / 2, y + p.height / 2, p.size, String(n)),
+      );
+      numbers.push({ id: numberPart(n), n, box: { x, y, width: p.width, height: p.height } });
+    });
+    y += p.height + p.line;
+  }
+  // Numbers hidden whole have no hairline of their own.
+  if (numbers.length > 0) figures.unshift(rect("hair", s.side, hair, inner, 1));
+  return { numbers, figures, bottom, end: y - p.line };
+}
+
+/**
  * The rows and the box laid at a width on a device, from the panel's top. A row too wide for the
  * width shrinks, items and signs alike, but never an item below a target's least side: a row still
  * too wide goes on in further lines under its first, each line led by its sign, and its beam runs
  * under its last line across the room, its pivot at the middle. `hidden` is a lesson's step's
  * hidden parts, by their IDs: a number of the box hidden is not laid, and no part shown moves.
+ * Where the scene supposes a shape's number the rows leave room at their right for the word of a
+ * row it breaks, moved left of the middle by no more than that takes.
  */
 export function layRows(
   scene: Scene,
@@ -205,13 +284,15 @@ export function layRows(
   const s = ROW_SIZES[on];
   const written = writtenRows(scene);
   const inner = width - 2 * s.side;
-  const room = inner - s.label;
+  const word = scene.supposeNumber ? NOTE_ROOM * s.note.size : 0;
+  const tail = word > 0 ? s.note.gap + word : 0;
+  const room = inner - s.label - tail;
   const widest = Math.max(...written.map((r) => rowWidth(r, s)));
   const scale = Math.max(Math.min(1, TARGET / s.item), Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);
-  const x0 = s.side + Math.max(0, (inner - block) / 2);
+  const x0 = s.side + Math.max(0, Math.min((inner - block) / 2, inner - tail - block));
   const start = x0 + s.label;
   const limit = start + room + 0.01;
   const figures: Drawn[] = [];
@@ -224,7 +305,8 @@ export function layRows(
     let eq = { id: `row-${r.n}-eq`, box: { x: 0, y: line, width: signRoom, height: item } };
     const lay = (list: readonly RowItem[], first: "eq" | null) =>
       list.forEach((it, j) => {
-        const kind = j > 0 ? "plus" : first;
+        const taken = "minus" in it.token && it.token.minus === true;
+        const kind = j > 0 ? (taken ? "minus" : "plus") : first;
         if (kind !== null && x + item > limit) {
           line += item + s.between;
           x = start + signRoom;
@@ -265,38 +347,18 @@ export function layRows(
       ],
       items,
       eq,
+      note: { x: all.x + all.width + s.note.gap, y: rowTop + item / 2, width: word },
       beam,
     };
   });
   let bottom = top - s.between;
-  const numbers: { id: string; n: number; box: Box }[] = [];
   const gone = hiddenNumbers(scene, hidden);
+  let numbers: readonly LaidNumber[] = [];
   if (scene.box.length > gone.size) {
-    const hair = bottom + s.section;
-    figures.push(rect("hair", s.side, hair, inner, 1));
-    const p = s.pill;
-    const perLine = Math.max(1, Math.floor((inner + p.gap) / (p.width + p.gap)));
-    let y = hair + 1 + s.section;
-    for (let start = 0; start < scene.box.length; start += perLine) {
-      const line = scene.box.slice(start, start + perLine);
-      const total = line.length * p.width + (line.length - 1) * p.gap;
-      line.forEach((n, j) => {
-        if (gone.has(numberPart(n))) return;
-        bottom = y + p.height;
-        const box = {
-          x: (width - total) / 2 + j * (p.width + p.gap),
-          y,
-          width: p.width,
-          height: p.height,
-        };
-        figures.push(
-          rect("pill", box.x, box.y, box.width, box.height, p.height / 2),
-          words("box-number", box.x + box.width / 2, box.y + box.height / 2, p.size, String(n)),
-        );
-        numbers.push({ id: numberPart(n), n, box });
-      });
-      y += p.height + p.line;
-    }
+    const laid = layNumbers(scene.box, gone, width, bottom + s.section, s);
+    figures.push(...laid.figures);
+    numbers = laid.numbers;
+    bottom = laid.bottom;
   }
   return { sizes: s, scale, rows, numbers, figures, height: bottom + s.bottom };
 }
@@ -340,8 +402,9 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
   const w = said(lang);
   const label = (token: Token): string => {
     if ("asked" in token) return w.asked;
-    if ("number" in token) return String(token.number);
-    return thingWord(scene.things.get(token.thing) as Look<Picture>, lang);
+    const minus = token.minus === true ? `${w.minus} ` : "";
+    if ("number" in token) return `${minus}${token.number}`;
+    return `${minus}${thingWord(scene.things.get(token.thing) as Look<Picture>, lang)}`;
   };
   const items = (row: LaidShapeRow, side: Side) =>
     row.items

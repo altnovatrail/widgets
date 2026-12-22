@@ -1,11 +1,11 @@
 {
-  "description": "A scene the kind refuses: \"-6, and 18 came out\" asks a number in of 24, past 20, as every number in or out of a box is from 0 to 20.",
+  "description": "A scene the kind refuses: \"-6, and 98 came out\" asks a number in of 104, past 100, as every number in or out of a box is from 0 to 100.",
   "scene": {
     "chain": {
       "ops": ["-6"],
-      "tiles": ["?", 18]
+      "tiles": ["?", 98]
     },
-    "box": [20],
+    "box": [100],
     "goal": {
       "tile": "tile-1"
     }
@@ -17,7 +17,7 @@
     "errors": [
       {
         "path": "/chain/tiles",
-        "message": "boxes that keep every number from 0 to 20"
+        "message": "boxes that keep every number whole and from 0 to 100"
       }
     ]
   }

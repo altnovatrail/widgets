@@ -385,8 +385,24 @@ export function cellsKind(
           });
         }
       }
+      // A frame's runs are laid under the scene's own strip alone: an option's strip is drawn
+      // in a row of options, which lays none, so its runs would be parts no step could find.
+      const stripped = ops?.chosen.get("strip") as { readonly runs?: true } | undefined;
+      if (stripped?.runs === true) {
+        errors.push({
+          path: pointer(pointer(pointer(at, "operations"), "strip"), "runs"),
+          message: "runs under the scene's own strip alone, never an option's",
+        });
+      }
       const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
       const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);
+      // A picture's shapes in squares are what clear cards show: no other goal reads them.
+      if (shown?.signs !== undefined && !allows.has("overlay")) {
+        errors.push({
+          path: pointer(pointer(at, "sheet"), "signs"),
+          message: "shapes in squares, which only clear cards and their pictures show",
+        });
+      }
       read.push({
         id: id ?? "",
         at,
@@ -603,6 +619,16 @@ export function cellsKind(
         });
       }
       const own = readOperations(o.operations, "/operations", sheet, errors, flat);
+      // A shape in a square is a clear card's: no other operation reads it.
+      if (
+        sheet?.signs !== undefined &&
+        !(isObject(o.operations) && Object.hasOwn(o.operations, "overlay"))
+      ) {
+        errors.push({
+          path: "/sheet/signs",
+          message: "shapes in squares, which only clear cards and their pictures show",
+        });
+      }
       const readGoalWith = (
         allows: ReadonlyMap<string, unknown>,
         errs: SceneError[],

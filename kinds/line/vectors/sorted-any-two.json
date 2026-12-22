@@ -1,0 +1,101 @@
+{
+  "description": "Five children to stand by height, any two swapping, the swaps of change alone: Eve, Bo, Ann, Dan and Cy to stand Ann, Bo, Cy, Dan, Eve. The key is 2, the fewest swaps: Eve with Ann, then Eve with Cy.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "cy": {
+          "picture": "boy",
+          "name": "Cy"
+        },
+        "dan": {
+          "picture": "boy",
+          "name": "Dan"
+        },
+        "eve": {
+          "picture": "girl",
+          "name": "Eve"
+        }
+      },
+      "holds": ["eve", "bo", "ann", "dan", "cy"]
+    },
+    "operations": {
+      "change": {
+        "forms": ["swaps"]
+      }
+    },
+    "goal": {
+      "sorted": {
+        "order": ["ann", "bo", "cy", "dan", "eve"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["eve", "bo", "ann", "dan", "cy"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "swaps": ["eve", "ann"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ann", "bo", "eve", "dan", "cy"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "change": {
+            "swaps": ["eve", "cy"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["ann", "bo", "cy", "dan", "eve"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "change": {
+            "swaps": ["eve", "ann"]
+          }
+        },
+        {
+          "change": {
+            "swaps": ["eve", "cy"]
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "queue": ["ann", "bo", "cy", "dan", "eve"]
+      }
+    ]
+  }
+}

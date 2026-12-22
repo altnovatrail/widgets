@@ -1,0 +1,29 @@
+{
+  "description": "The task calendar-farm-visit-hidden-names, on a page of March: 31 days, the 1st under Saturday, the names of Tuesday, Wednesday and Thursday hidden, the cow on the 19th. On which day of the week is the farm visit? The key is Wednesday, the second column after Monday, the last name written before it: the page writes a \"?\" over the three.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "sat",
+      "length": 31,
+      "marks": { "19": "cow" },
+      "askDays": ["tue", "wed", "thu"]
+    },
+    "goal": { "weekday": { "date": 19 } }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [],
+  "proof": {
+    "key": ["wed"],
+    "asks": "parts",
+    "witness": { "date": 19, "week": 4, "up": [12, 5], "day": "wed" }
+  }
+}

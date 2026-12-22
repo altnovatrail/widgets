@@ -73,7 +73,7 @@ describe("the cubes hidden", () => {
     timeout: 60_000,
   }, () => {
     for (const { file, scene } of vectors) {
-      if (scene.rows === null || scene.wall !== null) continue;
+      if (scene.rows === null || scene.wall !== null || scene.planGiven) continue;
       for (const eye of ["front", "back", "left", "right"] as const) {
         const laid = layBuilding(scene.rows, { cube: 26, eye, arrow: null }, { x: 0, y: 0 });
         const beside = scene.beside.flatMap(
@@ -102,6 +102,8 @@ describe("the cubes hidden", () => {
     expect(hiddenShown(named("cubes-and-dice-die-bottom"), "front")).toBe("no-building");
     expect(hiddenShown(named("cubes-and-dice-wall-of-four"), "front")).toBe("no-building");
     expect(hiddenShown(named("views-building-from-two-sides"), "front")).toBe("no-building");
+    expect(hiddenShown(named("solids-plan-given"), "front")).toBe("no-building");
+    expect(countShown(named("solids-plan-given"), "front")).toBe("no-building");
   });
 });
 
@@ -333,6 +335,22 @@ describe("what the panel draws of the count", () => {
       // A wholly visible front holds its disc whole; the disc is as wide as a top is high.
       expect(2 * s.countDisc).toBeLessThanOrEqual(s.cube / 2);
       expect(now.parts).toEqual(now.plain.parts);
+    }
+  });
+
+  test("lays the discs of a large building apart on a phone, at its compact sizes", () => {
+    for (const file of ["views-2-fork", "views-2-cat-on-the-shelf-looks-down"]) {
+      const now = drawnOn(file, countShown(named(file), "front") as Showing, PHONE);
+      const s = now.l.sizes;
+      expect(s.cube).toBe(22);
+      expect(2 * s.countDisc).toBeLessThanOrEqual(s.cube / 2);
+      const discs = now.of("count-disc").flatMap((d) => (d.el === "circle" ? [d] : []));
+      expect(discs).toHaveLength(13 - (file === "views-2-fork" ? 0 : 3));
+      for (const [i, a] of discs.entries()) {
+        for (const b of discs.slice(i + 1)) {
+          expect(Math.hypot(a.cx - b.cx, a.cy - b.cy), file).toBeGreaterThanOrEqual(a.r + b.r);
+        }
+      }
     }
   });
 

@@ -1,0 +1,26 @@
+{
+  "description": "The places between a place and itself: two places apart, or the kind refuses the goal.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1
+    },
+    "operations": {},
+    "goal": {
+      "between": {
+        "places": [3, 3]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/between/places",
+        "message": "two places apart"
+      }
+    ]
+  }
+}

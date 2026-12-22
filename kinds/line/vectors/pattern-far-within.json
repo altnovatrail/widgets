@@ -1,0 +1,36 @@
+{
+  "description": "A scene the kind refuses: the place asked past the row is a place of the row, place 6.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c2": {
+          "card": 2
+        }
+      },
+      "holds": ["c1", "c2", "c1", "c2", "c1", "c2"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 6
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/at",
+        "message": "a whole number from 7 to 100"
+      }
+    ]
+  }
+}

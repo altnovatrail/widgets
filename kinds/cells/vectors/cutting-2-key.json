@@ -1,0 +1,220 @@
+{
+  "description": "The key of grade 2's lesson of cutting, by spec's brief draft/lesson-2-cutting/: Tom's cake, a sheet of 4 by 4 seen flat, strawberries on B1, B2, C4 and D2, and four cuts into four parts of four squares as a task's options — A two strips and two blocks, B four blocks of 2 by 2, C four parts of a row of three with one square under its middle, each the next one turned a quarter, D two corners and two blocks. The goal asks four parts of one shape, turned but not turned over, a strawberry on each: A's and D's parts are of two shapes, though D has a strawberry on every part, and B's first block holds two strawberries and its second none; C is the key. The scene's own cut is a sketch, the learner's drawing on the cake, which no goal reads and the solver never tries, and the options take no tap, \"options_tap\": false, as in cutting-key, so the goal is never met on the panel: a tap on C is refused, no-tap. The sequence takes a side back by a second tap on it, then holds what a cut refuses: a side on the cake's edge. The fourth step's own goal, the cut as C, is the vector cutting-2-key-cut.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "strawberry": {
+          "picture": "strawberry"
+        }
+      },
+      "holds": {
+        "B1": "strawberry",
+        "B2": "strawberry",
+        "C4": "strawberry",
+        "D2": "strawberry"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:B",
+              "v2:C",
+              "h1:1",
+              "h1:2",
+              "h1:3",
+              "h1:4",
+              "h3:1",
+              "h3:2",
+              "h3:3",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v2:C", "v2:D", "h2:1", "h2:2", "h2:3", "h2:4"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:B",
+              "v1:D",
+              "v2:B",
+              "v2:C",
+              "v3:A",
+              "v3:C",
+              "h1:1",
+              "h1:3",
+              "h2:2",
+              "h2:3",
+              "h3:2",
+              "h3:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v1:B",
+              "v2:C",
+              "v2:D",
+              "v3:A",
+              "h1:2",
+              "h1:3",
+              "h2:1",
+              "h2:2",
+              "h2:3",
+              "h2:4"
+            ]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "flip": false,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "c"
+        },
+        "refused": "no-tap"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:A", "h1:3"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h1:3"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v4:A"
+          }
+        },
+        "refused": "not-between"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "A4"],
+            ["B1", "B2", "C1", "C2"],
+            ["B3", "B4", "C3", "C4"],
+            ["D1", "D2", "D3", "D4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "B1", "B2"],
+            ["A3", "A4", "B3", "B4"],
+            ["C1", "C2", "D1", "D2"],
+            ["C3", "C4", "D3", "D4"]
+          ],
+          "unlike": "things"
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "parts": [
+            ["A1", "A2", "A3", "B2"],
+            ["A4", "B3", "B4", "C4"],
+            ["B1", "C1", "C2", "D1"],
+            ["C3", "D2", "D3", "D4"]
+          ]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [
+            ["A1", "A2", "A3", "B1"],
+            ["A4", "B2", "B3", "B4"],
+            ["C1", "C2", "D1", "D2"],
+            ["C3", "C4", "D3", "D4"]
+          ],
+          "unlike": "shape"
+        }
+      ]
+    }
+  }
+}

@@ -21,26 +21,37 @@ export const WRITTEN = 43;
 /** The size of a number and of the "?" on a row, in the square's units. */
 export const FIGURE = 72;
 
-/** What an item of a row shows: a thing with the number written in it, or none; a number; the "?". */
+/**
+ * What an item of a row shows: a thing with the number written in it, or none, `marked` a shape
+ * that only its colour tells from another of the scene; a number; the "?".
+ */
 export type RowShown =
-  | { readonly look: Look<Picture>; readonly written: number | null }
+  | { readonly look: Look<Picture>; readonly written: number | null; readonly marked?: true }
   | { readonly number: number }
   | { readonly asked: true };
 
+/** A shape with no mark, and where a number is written in it. */
+function unmarked(look: Extract<Look<Picture>, { readonly shape: unknown }>): {
+  readonly figures: Drawn[];
+  readonly at: readonly number[];
+} {
+  const { figure, at } = bareShape(look.shape, look.color);
+  return { figures: [figure], at };
+}
+
 /**
- * The figures of an item of a row, in a square of 100 by 100: a shape with a number written in it
- * drops its colour's mark and takes the number in the mark's place, so the two never cross; any
- * other thing keeps its look, the number over its middle; a number is its figures and the "?" its
- * sign, with no card, as the task writes the row.
+ * The figures of an item of a row, in a square of 100 by 100: a shape with no mark of its colour,
+ * since green's plus and blue's cross read as signs beside the row's "+" and "−", but for a shape
+ * `marked`, which keeps it while no number is written in it; a number written in a shape in the
+ * mark's place; any other thing in its look, the number over its middle; a number is its figures
+ * and the "?" its sign, with no card, as the task writes the row.
  */
 export function rowFigures(shown: RowShown): Drawn[] {
   if ("asked" in shown) return [words("row-asked", 50, 50, FIGURE, "?")];
   if ("number" in shown) return [words("row-figure", 50, 50, FIGURE, String(shown.number))];
-  const { look, written } = shown;
-  if (written === null) return thingFigures(look);
-  if ("shape" in look) {
-    const { figure, at } = bareShape(look.shape, look.color);
-    return [figure, words("written", at[0], at[1], WRITTEN, String(written))];
-  }
-  return [...thingFigures(look), words("written", 50, 50, WRITTEN, String(written))];
+  const { look, written, marked } = shown;
+  const bare = "shape" in look && !(marked === true && written === null);
+  const { figures, at } = bare ? unmarked(look) : { figures: thingFigures(look), at: [50, 50] };
+  if (written === null) return figures;
+  return [...figures, words("written", at[0] as number, at[1] as number, WRITTEN, String(written))];
 }

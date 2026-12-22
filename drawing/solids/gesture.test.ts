@@ -48,6 +48,13 @@ describe("the targets", () => {
     ]);
   });
 
+  test("are no square of a plan given, which the pen marks: the grid's squares, then the box", () => {
+    const { all } = at("solids-plan-given");
+    expect(all.filter((t) => t.id.startsWith("plan-"))).toEqual([]);
+    expect(all.map((t) => t.id).slice(-3)).toEqual(["box-a", "box-b", "box-c"]);
+    expect(all.filter((t) => "paint" in t)).toHaveLength(15);
+  });
+
   test("are a wall's places, past the row's end too, then the cards; none on dice", () => {
     expect(
       at("cubes-and-dice-wall-one-longer")
@@ -108,6 +115,15 @@ describe("a tap", () => {
     expect(tapOn(scene, target(all, "box-9"), "front-2")).toEqual({
       square: "front-2",
       said: "height",
+      most: 4,
+    });
+    // A card of 5 is no height beside grade 1's buildings, and is beside a tower of five.
+    const five = { ...target(all, "box-3"), number: 5 };
+    expect(tapOn(scene, five, "front-2")).toEqual({ square: "front-2", said: "height", most: 4 });
+    const tall = { ...scene, rows: [[5, 0, 1], ...(scene.rows ?? []).slice(1)] };
+    expect(tapOn(tall, five, "front-2")).toEqual({
+      move: { fill: { at: "front-2", number: 5 } },
+      square: null,
     });
     expect(tapOn(scene, target(all, "box-9"), null)).toEqual({
       move: { choose: "9" },
@@ -125,6 +141,7 @@ describe("a tap", () => {
     expect(tapOn(scene, target(all, "box-a"), "front-2")).toEqual({
       square: "front-2",
       said: "card",
+      most: 4,
     });
   });
 

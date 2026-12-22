@@ -20,7 +20,12 @@ export const SAMPLE: readonly string[] = [
   "dots-cases.json",
   "dots-loose-lines.json",
   "dots-paper-corners.json",
+  "dots-plane-key.json",
+  "dots-plane-total.json",
+  "dots-rectangles-window.json",
   "figure-counting-dot-paper-triangles.json",
+  "lengths-2-box-rectangle.json",
+  "lengths-2-key-round.json",
   "matchsticks-lesson-fork.json",
   "matchsticks-lesson-key-notebook.json",
   "matchsticks-sum-answer-fix.json",
@@ -38,12 +43,14 @@ export const UNHANDLED: readonly string[] = [];
 /**
  * What a vector draws and plays, each thing a few words: a drawing of lines, a sheet of squared
  * paper, a lattice of bands by its look or a lattice of sticks, with its empty places and the
- * tally, a point on no piece's outline — a line that bounds nothing ends there —, the row of options and
- * the line of copies, a text of digits, its signs and a box of sums; the goal by its shape; and
- * each move it plays to a state — a piece shaded and
- * one let go, a copy kept and one let go, a band checked by a tap, one let go and several checked
- * at once, a stick laid on a lattice and one on a text, a stick of a text moved, a choice, a choice in place of another and one
- * let go. A vector the kind does not take, or with no start, draws nothing.
+ * tally, a point on no piece's outline — a line that bounds nothing ends there —, the row of
+ * options and the line of copies, a text of digits, its signs and a box of sums, a plane figure,
+ * its ticks and a side it asks; the goal by its shape or its length; and each move it plays to a
+ * state — a piece shaded and one let go, a copy kept and one let go, a band checked by a tap, one
+ * let go and several checked at once, a stick laid on a lattice and one on a text, a stick of a
+ * text moved, a side walked, a length written and one let go, steps pushed out and brought back, a
+ * choice, a choice in place of another and one let go. A vector the kind does not take, or with no
+ * start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -55,11 +62,14 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.lattice !== null) found.add(`a lattice of ${scene.lattice.look}`);
   else if (scene.sticks !== null) found.add("a lattice of sticks");
   else if (scene.digits !== null) found.add("a text of digits");
+  else if (scene.plane !== null) found.add("a plane figure");
   else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
   if ((scene.sticks?.empty.length ?? 0) > 0) found.add("empty places");
   if (scene.tally) found.add("the tally");
   if (scene.digits?.symbols.some((symbol) => symbol.number === null)) found.add("a sign");
   if (scene.sums.length > 0) found.add("a box of sums");
+  if (scene.plane?.sides.some((side) => side.ticks > 0)) found.add("ticks");
+  if (scene.plane?.asked !== null && scene.plane !== null) found.add("a side asked");
   const bounding = new Set(scene.drawing.pieces.flatMap((piece) => piece.outline));
   if (scene.drawing.points.some((point) => !bounding.has(point.name))) {
     found.add("a point on no piece's outline");
@@ -67,6 +77,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.box.length > 0 || scene.sums.length > 0) found.add("Options");
   if (scene.plays.has("keep")) found.add("the line of copies");
   if (scene.goal?.of !== undefined) found.add(`goal count of ${scene.goal.of}`);
+  if (scene.goal !== null && "perimeter" in scene.goal) found.add("goal perimeter");
+  if (scene.goal !== null && "sideLength" in scene.goal) found.add("goal side-length");
+  if (scene.goal !== null && "round" in scene.goal) found.add("goal round");
+  if (scene.goal !== null && "rectangle" in scene.goal) found.add("goal rectangle");
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(vector.start) ? vector.start : {};
     for (const step of sequence) {
@@ -78,6 +92,16 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("drop" in move) found.add("drop");
       if ("lay" in move) found.add(scene.digits === null ? "lay" : "a stick laid on a text");
       if ("move" in move) found.add("move");
+      if ("walk" in move) found.add("walk");
+      if (isObject(move.write)) {
+        const written = Array.isArray(state.written) ? state.written : [];
+        const side = typeof move.write.side === "number" ? move.write.side : 0;
+        found.add(written[side - 1] === move.write.length ? "write" : "a length let go");
+      }
+      if (typeof move.push === "string") {
+        const pushed = Array.isArray(state.pushed) ? state.pushed : [];
+        found.add(pushed.includes(move.push) ? "push" : "a push brought back");
+      }
       if (Array.isArray(move.check)) {
         const checked = Array.isArray(state.checked) ? state.checked : [];
         if (checked.length === 0) found.add("a check let go");

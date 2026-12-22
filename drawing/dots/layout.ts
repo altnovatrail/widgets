@@ -1,7 +1,7 @@
 // Where the panel of dots lays a drawing of lines, in CSS pixels, from the scene and the width
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
-// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's; past a
+// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure plane.ts's; past a
 // hairline, the row of options of numbers, laid as line's box is, or of sums, each in a cell as wide as its
 // words; and under it the room of the line of copies, where the scene keeps them. A lesson's step
 // may hide the box or its things: a thing hidden leaves its cell empty, and the box hidden whole,
@@ -15,6 +15,7 @@ import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import { BOX_PART, boxHidden, pointPart, stretchPart } from "../../kinds/dots/parts.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
+import { edgePart, PLANE_PART } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -34,11 +35,13 @@ import { thingFigures } from "../line/thing.js";
 import { wordsWidth } from "../line/words.js";
 import { band, innerSquare, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
+import { type LaidPlane, layPlane } from "./plane.js";
 import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
 import { type LaidText, layText, movesOn, TEXT_MOST } from "./symbols.js";
 import {
   bandLabel,
   cellLabel,
+  edgeLabel,
   itemLabel,
   type Language,
   pieceLabel,
@@ -58,6 +61,11 @@ export interface Sizes {
   readonly gap: number;
   /** The room the drawing is scaled into. */
   readonly room: { readonly width: number; readonly height: number };
+  /**
+   * The most height of a drawing of lines or of a sheet with a thing to tap under it: over the row
+   * of options, and over the line of copies, where a tap on a piece is followed by one on a copy.
+   */
+  readonly over: { readonly options: number; readonly copies: number };
   /** A copy, and the most room between two of a line. */
   readonly copy: { readonly width: number; readonly height: number };
   readonly between: number;
@@ -66,13 +74,16 @@ export interface Sizes {
 /**
  * The sizes of the lesson's brief: on a phone of 390 CSS px, whose panel is 298 wide, the drawing
  * within 260 by 220 and a copy 44 by 36, six in a line; on an iPad the drawing within 480 by 400
- * and a copy 72 by 60.
+ * and a copy 72 by 60. Over a thing to tap a drawing of large pieces is lower, so that both stand
+ * in sight at once in the sheet of `app`, which shows about 230 under a statement on a phone and
+ * 460 on an iPad.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
     top: 6,
     gap: 8,
     room: { width: 260, height: 220 },
+    over: { options: 150, copies: 110 },
     copy: { width: 44, height: 36 },
     between: 8,
   },
@@ -80,6 +91,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     top: 12,
     gap: 12,
     room: { width: 480, height: 400 },
+    over: { options: 300, copies: 300 },
     copy: { width: 72, height: 60 },
     between: 12,
   },
@@ -89,6 +101,8 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
 export const BAND = 12;
 /** The least side of the square a piece holds for a finger to tap it. */
 export const TARGET = 24;
+/** The side of that square every piece keeps where a drawing is laid lower for the things under it. */
+export const EASY = 44;
 /** How far the panel keeps a part from its sides, and a line of copies from them. */
 export const EDGE = 4;
 /** The least room between two copies of a line, and the room between two lines of them. */
@@ -193,6 +207,8 @@ export interface Layout {
    * band holds a finger's length at this width. Where one does not, none is a target.
    */
   readonly moves: boolean;
+  /** The plane figure of a scene of lengths, its sides and their words; null on any other scene. */
+  readonly plane: LaidPlane | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
@@ -226,20 +242,34 @@ const boxOf = (polygons: readonly (readonly Point[])[]): Box => boxAround(polygo
 type Drawing = Pick<Layout, "drawn" | "lines" | "pieces" | "points" | "stretches">;
 
 /**
- * The drawing from a height down: the box round its points scaled into the device's room, no wider
- * than the panel leaves beside the bands of its outer lines, and centred; nothing where the scene
- * draws no point.
+ * The drawing from a height down, in the device's room; lower where a thing to tap lies under it,
+ * as low as that asks, but only where its least piece stays easy to tap and to tell from another.
  */
 function layDrawing(scene: Scene, s: Sizes, width: number, top: number): Drawing {
+  const whole = drawingWithin(scene, s.room, width, top);
+  const keeps = scene.plays.has("keep");
+  if (whole.drawn === null || (!keeps && scene.box.length === 0)) return whole;
+  const height = keeps ? s.over.copies : s.over.options;
+  if (height >= whole.drawn.height) return whole;
+  const low = drawingWithin(scene, { ...s.room, height }, width, top);
+  return low.pieces.every((piece) => piece.square.width >= EASY) ? low : whole;
+}
+
+/**
+ * The drawing from a height down: the box round its points scaled into a room, no wider than the
+ * panel leaves beside the bands of its outer lines, and centred; nothing where the scene draws no
+ * point.
+ */
+function drawingWithin(scene: Scene, room: Sizes["room"], width: number, top: number): Drawing {
   const { points, byName, lines, stretches, pieces } = scene.drawing;
   if (points.length === 0) return { drawn: null, lines: [], pieces: [], points: [], stretches: [] };
   const round = boxAround(points, 0);
   // A panel too narrow for any drawing still lays one, a pixel wide, so that no stretch has no length.
-  const wide = Math.max(1, Math.min(s.room.width, width - 2 * EDGE - BAND));
+  const wide = Math.max(1, Math.min(room.width, width - 2 * EDGE - BAND));
   // A drawing of one line across or down has no height or no width, and is scaled by the other.
   const scale = Math.min(
     round.width === 0 ? Number.POSITIVE_INFINITY : wide / round.width,
-    round.height === 0 ? Number.POSITIVE_INFINITY : s.room.height / round.height,
+    round.height === 0 ? Number.POSITIVE_INFINITY : room.height / round.height,
   );
   const left = (width - round.width * scale) / 2;
   const at = (p: Point): Point => ({
@@ -337,14 +367,20 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     width,
     s.top,
   );
+  const plane = layPlane(scene, on, { edge: EDGE, target: TARGET }, width, s.top);
+  if (plane !== null) figures.push(...plane.figures);
   let bottom =
     lattice?.bottom ??
     sticks?.bottom ??
     text?.bottom ??
+    plane?.bottom ??
     (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
-  const under = drawn === null && lattice === null && sticks === null && text === null ? 0 : s.gap;
+  const under =
+    drawn === null && lattice === null && sticks === null && text === null && plane === null
+      ? 0
+      : s.gap;
   let after = s.top;
   let box: BoxLaid | null = null;
   const items: LaidItem[] = [];
@@ -428,6 +464,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     lays: sticks !== null && scene.plays.has("lay") && laysOn(sticks),
     text,
     moves: movesOn(scene, text),
+    plane,
     box,
     items,
     sums,
@@ -468,7 +505,8 @@ export interface PanelPart {
  * each with its outline; the points; the stretches of the lines, each with its band; each band
  * with its shape as its outline, and its sides, each with its band; each stick and empty place by
  * its name, with its band as its outline, and each cell of the lattice; each symbol of a text, and
- * each of its places with its band; the row of options and its things. The line of copies and its places are
+ * each of its places with its band; the plane figure with its shape as its outline, and each of
+ * its sides with the band a finger taps it in; the row of options and its things. The line of copies and its places are
  * copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
@@ -527,6 +565,22 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
         outline: spot.outline,
       })),
     ]),
+    ...(l.plane === null
+      ? []
+      : [
+          {
+            id: PLANE_PART,
+            label: said(lang).figure,
+            box: l.plane.box,
+            outline: [l.plane.corners],
+          },
+          ...l.plane.edges.map((edge) => ({
+            id: edgePart(edge.number),
+            label: edgeLabel(edge.number, lang),
+            box: edge.box,
+            outline: [edge.band],
+          })),
+        ]),
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).options, box: l.box.box }]),
     ...l.items.map((item) => ({
       id: boxPart(item.thing),

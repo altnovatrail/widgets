@@ -193,8 +193,7 @@ function ofOneNumber(digits: Digits, a: Spot, b: Spot): boolean {
 
 /** The layout a move leads to, or the code of its refusal. */
 export type Changed =
-  | { readonly ok: true; readonly layout: Layout }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly layout: Layout } | { readonly ok: false; readonly reason: string };
 
 const refuse = (reason: string): Changed => ({ ok: false, reason });
 
@@ -327,8 +326,7 @@ export function readTarget(
 
 /** A move of a stick or a stick laid, as the kind's moves have them. */
 export type StickMove =
-  | { readonly move: { readonly from: string; readonly to: string } }
-  | { readonly lay: string };
+  { readonly move: { readonly from: string; readonly to: string } } | { readonly lay: string };
 
 /**
  * The moves that bring a layout nearer to the one asked, for the solver: each stick on a place

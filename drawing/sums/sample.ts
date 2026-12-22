@@ -5,6 +5,8 @@
 // is read from its scene and the moves it plays, so a new member of the scene counts here with no
 // change.
 import { isObject } from "../../cores/json.js";
+import { isLetter, STAR } from "../../kinds/sums/column.js";
+import { columnGoalNames } from "../../kinds/sums/columnGoals.js";
 import { sums } from "../../kinds/sums/index.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 
@@ -17,15 +19,21 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/sums/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "cases.json",
   "number-puzzles-kai-two-darts.json",
   "number-puzzles-most-points.json",
   "number-puzzles-nadia-two-darts.json",
   "number-puzzles-triangle-own-sums.json",
-  "sums-cases.json",
+  "sums-column-number.json",
+  "sums-column-stars.json",
+  "sums-cross-two.json",
   "sums-key-fill.json",
+  "sums-magic-square.json",
   "sums-pool-cases.json",
   "sums-riddle.json",
   "sums-targets-look.json",
+  "sums-triangle-four.json",
+  "sums-wall-four.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -79,9 +87,9 @@ function laidTarget(scene: Scene, found: Set<string>): void {
 }
 
 /**
- * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle or a
- * cross —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
- * number twice in it, and the goal by what it asks; or a target, as `laidTarget` reads it.
+ * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle by its
+ * side, a cross by its arm, a grid and its diagonals, or a column by its sign, with a star and a letter where it holds one —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
+ * number twice in it, and the goal by what it asks, a column's own alike; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
   if (scene.targets !== null) {
@@ -89,17 +97,29 @@ function laid(scene: Scene, found: Set<string>): void {
     return;
   }
   const magic = scene.magic;
-  if (magic === null) {
+  const column = scene.column;
+  if (column !== null) {
+    found.add(`a column ${column.sign}`);
+    if (scene.places.some((p) => p.holds === STAR)) found.add("a star");
+    if (scene.places.some((p) => isLetter(p.holds))) found.add("a letter");
+  } else if (magic === null) {
     const rows = Math.max(0, ...scene.places.map((p) => Number(p.id.split("-")[1])));
     found.add(`a wall of ${rows} rows`);
-  } else found.add(`a magic ${magic.shape}`);
+  } else if (magic.shape === "grid") {
+    found.add("a grid");
+    if (magic.lines.length > magic.size + magic.columns) found.add("a grid's diagonals");
+  } else found.add(`a magic ${magic.shape} of ${magic.size}`);
   if (scene.asked !== null) found.add("a place asked");
   if (scene.places.some((p) => p.holds === null)) found.add("an empty place");
   if (magic?.lines.some((line) => line.tag !== null)) found.add("a sum's tag");
   if (scene.box !== null) found.add(scene.once ? "a pool" : "Options");
   if (scene.box !== null && !scene.chooses) found.add("no choice of a card");
   if (scene.box !== null && new Set(scene.box).size < scene.box.length) found.add("a number twice");
-  if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
+  const asks = scene.goal?.asks;
+  // A column's own goals lay nothing on the panel, each alike.
+  if (asks !== undefined && (columnGoalNames as readonly string[]).includes(asks)) {
+    found.add("a goal of a column");
+  } else if (asks !== undefined) found.add(`goal ${asks}`);
 }
 
 /**
@@ -122,6 +142,7 @@ function played(
     );
     return left ? "a fill that moves a card" : "a fill";
   }
+  if (isObject(move.take)) return "a place emptied";
   if (isObject(move.suppose)) return "a supposition";
   if (isObject(move.throw)) return "a throw";
   if (now.chosen === null) return "a choice let go";
@@ -132,7 +153,7 @@ function played(
 
 /**
  * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
- * plays to a state — a fill, one in place of another, one that moves a card of a pool, a choice,
+ * plays to a state — a fill, one in place of another, one that moves a card of a pool, a place emptied, a choice,
  * one in place of another and one let go, a supposition, a throw, an option chosen. A vector the kind does not take, with no
  * start, or whose scene the panel does not draw draws nothing.
  */

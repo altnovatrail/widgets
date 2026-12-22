@@ -8,11 +8,23 @@
 // scene vector the kind reads.
 import { describe, expect, test } from "vitest";
 import type { Scene } from "../../kinds/logic/kind.ts";
+import { boxPart } from "../../kinds/logic/scene.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
 import { CELL, LEAST_CELL, NAMED_ROW } from "../line/box.ts";
 import { bounds } from "../line/shapes.ts";
-import { heldBy, inSlot, type Layout, layout, panelParts, SIZES, SLOT_CORNER } from "./layout.ts";
+import { wordsWidth } from "../line/words.ts";
+import {
+  heldBy,
+  inSlot,
+  type Layout,
+  layout,
+  panelParts,
+  SIZES,
+  SLOT_CORNER,
+  type Written,
+} from "./layout.ts";
+import { markBox } from "./showing.ts";
 import { jsonOf, named, overlap, PANEL, sceneOf, vectors, within } from "./vectors.fixture.ts";
 
 const boxOf = (scene: Scene, l: Layout, id: string): Box => {
@@ -24,7 +36,7 @@ const looksOf = (l: Layout, look: string) =>
   l.figures.filter((f) => f.look.split(" ").includes(look));
 const writtenOf = (l: Layout, text: string) => l.written.filter((w) => w.text === text);
 
-/** A table of four names and four things, as no vector of the kind lays. */
+/** A table of four names and four things, a pair of them given. */
 const four = (more: Record<string, unknown> = {}) =>
   sceneOf({
     who: ["ada", "ben", "cal", "dee"].map((id) => ({ id, name: id })),
@@ -58,11 +70,11 @@ describe("the key of the lesson", () => {
       ["robot", "what", false],
     ]);
     expect(l.bar).toBeNull();
-    // The row of options as line's: three cells of 46 by 40, no caption.
+    // The row of options as line's, no caption: a name in a cell of 46 by 40, or as wide as it needs.
     expect(l.box?.rule.y).toBe(222);
     expect(l.items.map((item) => [item.box.width, item.box.height])).toEqual([
       [CELL, 40],
-      [CELL, 40],
+      [48, 40],
       [CELL, 40],
     ]);
     expect(l.height).toBe(280);
@@ -210,7 +222,7 @@ describe("a table", () => {
     expect(name?.at.x).toBe(head.x + 3 + 24 + (name?.room as number) / 2);
     // The box's lines grow to a line's box of names: a picture of 32 with its name under it.
     expect(l.items.map((item) => item.box.height)).toEqual([NAMED_ROW, NAMED_ROW, NAMED_ROW]);
-    const inBox = l.stamps.filter((st) => st.box.width === 32 && st.box.y > 200);
+    const inBox = l.stamps.filter((st) => st.box.width === 28 && st.box.y > 200);
     expect(inBox).toHaveLength(2);
     const remy = writtenOf(l, "Remy")[1];
     const cell = boxOf(scene, l, "box-remy");
@@ -442,6 +454,37 @@ describe("cards of creatures", () => {
     expect(panelParts(scene, l, "en").find((p) => p.id === "box-tup")?.label).toBe("Options: Tup");
   });
 
+  test("keep their names in the row of options clear of the ring of the one chosen, on every scene vector", {
+    timeout: 60_000,
+  }, () => {
+    let seen = 0;
+    for (const { file, scene } of vectors) {
+      for (const width of [PANEL, 390, PAGE_WIDTH]) {
+        const l = layout(scene, width);
+        for (const { id, box } of l.items) {
+          const pictured = l.stamps.some((stamp) => within(stamp.box, box));
+          const name = l.written.find(
+            (w) => w.look === "name" && within({ ...w.at, width: 0, height: 0 }, box),
+          );
+          if (!pictured || name === undefined) continue;
+          seen += 1;
+          const ring = markBox(boxPart(id), box, "chosen");
+          const { at, room, size } = name;
+          const written = { x: at.x - room / 2, y: at.y - size / 2, width: room, height: size };
+          // Within the ring's stroke of 3.
+          const inner = {
+            x: ring.x + 1.5,
+            y: ring.y + 1.5,
+            width: ring.width - 3,
+            height: ring.height - 3,
+          };
+          expect(within(written, inner), `${file} at ${width}: ${name.text}`).toBe(true);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
+  });
+
   test("write under a picture the words of the signs it does not show", () => {
     const json = jsonOf("who-has-what-creature-names") as {
       what: { signs: unknown[]; cards: { signs: Record<string, string> }[] };
@@ -524,12 +567,62 @@ describe("Options", () => {
       ],
     });
     const l = layout(scene, PANEL);
-    const [long, short] = l.items;
+    const [long, , short] = l.items;
     expect(long?.box.width).toBeGreaterThan(CELL);
     expect(short?.box.width).toBe(CELL);
     const name = writtenOf(l, "Maximiliana")[1];
     expect(name?.size).toBe(12);
     expect(name?.room).toBe((long?.box.width as number) - 6);
+  });
+
+  test("writes the names and the words of an option as large as the table's names, apart from the frame of the one chosen", () => {
+    // Four names of the riddle in Russian, and Сам's four with the words beside them.
+    const riddle = {
+      ...jsonOf("who-has-what-2-riddle"),
+      who: ["Элли", "Пабло", "Джона", "София"].map((name, i) => ({
+        id: ["ellie", "pablo", "jonah", "sofia"][i],
+        name,
+      })),
+    };
+    const houses = {
+      ...jsonOf("who-has-what-houses-felix-left-end"),
+      who: ["Ким", "Рита", "Феликс", "Золя"].map((name, i) => ({
+        id: ["kim", "rita", "felix", "zola"][i],
+        name,
+      })),
+      words: { untold: "Нельзя сказать" },
+    };
+    for (const json of [riddle, houses]) {
+      const scene = sceneOf(json);
+      for (const [width, type] of [
+        [298, SIZES.phone.type],
+        [630, SIZES.ipad.type],
+      ] as const) {
+        const l = layout(scene, width);
+        expect(new Set(l.items.map((item) => item.box.y)).size).toBe(1);
+        const line = l.written.slice(-l.items.length);
+        l.items.forEach((item, i) => {
+          const words = line[i] as Written;
+          expect(words.size, words.text).toBe(type);
+          // The frame of the item chosen lies 3 within its cell: the words keep clear of it.
+          const beside = (item.box.width - wordsWidth(words.text, words.size)) / 2;
+          expect(beside, `${words.text} at ${width}`).toBeGreaterThanOrEqual(5);
+        });
+      }
+    }
+  });
+
+  test("keeps one type through a row that has a name under a picture, on an iPad too", () => {
+    // Two tellers, one of them with a picture; creatures beside the words of an option.
+    for (const [file, texts] of [
+      ["logic-tellers-fork", ["Mo", "Kai"]],
+      ["who-has-what-creature-names", ["It cannot be told"]],
+    ] as const) {
+      const l = layout(named(file), 630);
+      const line = l.written.filter((w) => w.at.y > (l.box?.rule.y as number));
+      expect(line.map((w) => w.text)).toEqual(expect.arrayContaining([...texts]));
+      expect(new Set(line.map((w) => w.size)), file).toEqual(new Set([12]));
+    }
   });
 
   test("is the whole panel of a scene with no row, no table and no fill", () => {

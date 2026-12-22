@@ -1,5 +1,5 @@
 {
-  "description": "A row whose clocks are not whole hours apart — 1 o'clock, half past 2, 4 o'clock and a \"?\": refused, the step is whole hours.",
+  "description": "Three clocks and a \"?\", an hour and a half apart: 1 o'clock, half past 2, 4 o'clock. The step is of minutes as well as hours, and the key is half past 5; no state meets the goal, as nothing turns.",
   "scene": {
     "dial": {
       "face": "numbers",
@@ -30,14 +30,42 @@
     }
   },
   "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
   "sequences": [],
   "proof": {
-    "undecided": "invalid",
-    "errors": [
-      {
-        "path": "/goal/next/row",
-        "message": "a row whose clocks move on by one step of whole hours, 1 to 11"
-      }
-    ]
+    "key": [5, 30],
+    "asks": "values",
+    "witness": {
+      "asked": "d",
+      "from": "c",
+      "start": [4, 0],
+      "minutes": 90,
+      "lands": [
+        [4, 5],
+        [4, 10],
+        [4, 15],
+        [4, 20],
+        [4, 25],
+        [4, 30],
+        [4, 35],
+        [4, 40],
+        [4, 45],
+        [4, 50],
+        [4, 55],
+        [5, 0],
+        [5, 5],
+        [5, 10],
+        [5, 15],
+        [5, 20],
+        [5, 25],
+        [5, 30]
+      ],
+      "time": [5, 30],
+      "long": 6,
+      "short": [5, 6]
+    }
   }
 }

@@ -11,13 +11,17 @@
 // What lies where is worked out in flat.ts and the modules it names, what a touch means in
 // flatGesture.ts, what is shown in flatShowing.ts; the document, its touch, keys and camera are the
 // panel's every kind shares, panelDrawing.ts; this module lays what is the panel's own. Nothing
-// moves but the card — a walker is laid at once on its next cell —, so no tap changes the height,
+// moves but the card and the figure of an option's strip as a fork walks it, a cell at a time — any
+// other walker is laid at once on its next cell —, so no tap changes the height,
 // and none a box but a piece's, which its turn in its slot lays anew, and the card's squares and
 // marks, which its turn or its mirror lays where they lie now, turning it as a whole in a piece's
 // time first.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
+import { leafPart } from "../../kinds/cells/parts.js";
+import { PILE } from "../../kinds/cells/pile.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Change, Surface, View } from "../../shell/widget.js";
+import type { Point } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
@@ -30,11 +34,13 @@ import {
   cardTransform,
   lieIn,
 } from "./flatCard.js";
-import { belowFloor } from "./flatFigure.js";
+import { bounced, type SideTapped } from "./flatCuts.js";
+import { belowFloor, walkedOut, walkMs } from "./flatFigure.js";
 import {
   fills,
   flatMarks,
   markBox,
+  onTarget,
   piecesAt,
   refusesTap,
   type Target,
@@ -43,8 +49,10 @@ import {
   writes,
 } from "./flatGesture.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
+import { pileWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart } from "./flatStrip.js";
+import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
 import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
 
@@ -66,6 +74,8 @@ export class FlatDrawing
 {
   /** How each piece lies in its slot, until a new scene: the panel's own, which no state keeps. */
   #ways: Held["ways"] = HELD_NONE.ways;
+  /** The side the last tap cut or mended, whose bounce plays nothing. */
+  #sideTapped: SideTapped | undefined;
   /** Whether each cell's name is written in it, until clear. */
   #names = false;
   /** The solver's lines, said under the panel, where a lesson's step or the tutor asks them. */
@@ -73,6 +83,8 @@ export class FlatDrawing
   readonly #layer = layerKeeper<State>();
   /** How the card moves from the state before, while it does. */
   #turning: CardMotion;
+  /** Whether the motion under way is the walk of an option's strip. */
+  #walking = false;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "flat", joined);
@@ -102,6 +114,15 @@ export class FlatDrawing
     super.clear();
   }
 
+  /** A stamp as the panel lays any, its figures mirrored and turned within it where it asks. */
+  protected override stamp(stamp: Stamp): SVGElement {
+    const group = super.stamp(stamp);
+    if (stamp.within !== undefined) {
+      group.setAttribute("transform", `${group.getAttribute("transform") ?? ""} ${stamp.within}`);
+    }
+    return group;
+  }
+
   // A board of pieces, a walker and a strip keep a line under the panel for why a tap is refused.
   protected override refuses(scene: Scene): boolean {
     const l = this.layout;
@@ -113,13 +134,16 @@ export class FlatDrawing
     return [this.#lines];
   }
 
-  // The card turns, or turns over, from how it lay before, in a piece's time.
+  // The card turns, or turns over, from how it lay before, in a piece's time; the figure of an
+  // option's strip walks it cell by cell.
   protected override motion(before: Seen, view: Seen, _change: Change<Move>): number {
     this.#turning =
       cardOf(view.scene) === undefined
         ? undefined
         : cardMotion(lieIn(before.state), lieIn(view.state));
-    return this.#turning === undefined ? 0 : CARD_MS;
+    const walks = walkMs(view.scene, before.state, view.state);
+    this.#walking = walks > 0;
+    return this.#turning === undefined ? walks : CARD_MS;
   }
 
   // A lesson's step may hide the row of options or its things, an option and a piece.
@@ -135,9 +159,16 @@ export class FlatDrawing
     return targets(view.scene, l, view.state);
   }
 
+  // A leaf of a pile takes a touch within its shape, not its box.
+  protected override holds(target: Target, p: Point): boolean {
+    return onTarget(target, p);
+  }
+
   // A new scene lays its pieces again as it draws them.
   protected turned(scene: boolean): void {
-    if (scene) this.#ways = HELD_NONE.ways;
+    if (!scene) return;
+    this.#ways = HELD_NONE.ways;
+    this.#sideTapped = undefined;
   }
 
   // The labels are the interface's; the boxes stay where they were.
@@ -154,6 +185,9 @@ export class FlatDrawing
   // in its slot — the shell is owed the piece's part, its look and its box —, and what the panel
   // says of it.
   protected entered(view: Seen, l: FlatLayout, target: Target): void {
+    const now = performance.now();
+    if ("side" in target && bounced(this.#sideTapped, target.side, now)) return;
+    this.#sideTapped = undefined;
     const holding = { state: view.state, held: this.#held() };
     const next = tapOn(
       target,
@@ -182,8 +216,19 @@ export class FlatDrawing
         : floored
           ? { ok: false as const, reason: "trail-start" }
           : this.surface.play(next.move);
+    if ("side" in target && taken?.ok === true) this.#sideTapped = { side: target.side, at: now };
+    // Where the step's walk is the whole trail, a step on and a step back would send to each other.
+    const ended =
+      taken !== undefined &&
+      !taken.ok &&
+      ["trail-start", "trail-end"].includes(taken.reason) &&
+      walkedOut(view.scene, view.state, laid);
     const refused =
-      taken === undefined || taken.ok ? undefined : refusalOn(view.scene, taken.reason);
+      taken === undefined || taken.ok
+        ? undefined
+        : ended
+          ? "trail-done"
+          : refusalOn(view.scene, taken.reason, next.move);
     const chosen =
       next.about ?? next.blank ?? (next.arrow === null ? undefined : arrowPart(next.arrow));
     const part = this.shown(view, l).find((p) => p.id === chosen);
@@ -204,13 +249,17 @@ export class FlatDrawing
     const { scene, state } = view;
     const held = this.#held();
     const showing = this.showing(view);
-    const over = flatShown(scene, state, l, held, showing);
+    const walked = this.#walking ? (this.moving ?? 1) : 1;
+    const over = flatShown(scene, state, l, held, showing, walked);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const asked = {
       lesson: view.lesson,
       showing,
       highlights: this.highlights,
       names: this.#names,
+      ...(l.pile !== null && typeof state[PILE] === "string"
+        ? { chosen: leafPart(state[PILE]) }
+        : {}),
     };
     const lines = shownLines(
       scene,
@@ -234,6 +283,7 @@ export class FlatDrawing
         l.cells.length === 0 ? null : scene.sheet,
         l.pieces?.slots.length ?? 0,
         this.lang,
+        l.pile?.leaves.length ?? 0,
       ),
       keys: w.keys(writes(scene, l), l.pieces?.lays === true, fills(scene, l)),
       figures: [
@@ -242,8 +292,12 @@ export class FlatDrawing
         ...l.figures.slice(0, l.ground).map((drawn) => this.figure(drawn)),
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
+        ...pileWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
+        // A pile's leaves, and what clear cards show, lie on the cells under the marks.
+        ...over.laid.figures.map((drawn) => this.figure(drawn)),
+        ...over.laid.stamps.map((stamp) => this.stamp(stamp)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         // A mark on the sheet lies under what the state lays, so no ring hides the finger or a
         // count's number; one on the strip, ▶ or the row of options over it, where ▶ would hide it.

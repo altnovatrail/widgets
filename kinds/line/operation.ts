@@ -22,6 +22,16 @@ export const allows = (name: string): Schema => ({
   not: { properties: { [name]: { description: `${name} left out.`, not: {} } } },
 });
 
+/**
+ * What a scene's member holds, for a refusal of it beside another. Its own members are named under a
+ * not of a not: a schema at a place is closed, and closing one here would take the scene's other
+ * members out of what the pair refuses.
+ */
+export const holding = (description: string, member: string, inner: Schema): Schema => ({
+  description,
+  not: { not: { properties: { [member]: inner }, required: [member] } },
+});
+
 /** A number of a state, a safe integer, by the line and an operation's parameters. */
 export interface Counter<Options = unknown> {
   /** What the number counts, for the schema. */

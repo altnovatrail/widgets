@@ -25,6 +25,11 @@
   --red: #e0533d;
   --letter: #23308c;
   --gear: #c4ccc6;
+  --bark: #b27b4b;
+  --grain: #8e5d33;
+  --sawn: #f0d3a6;
+  --saw-line: #1b2320;
+  --supposed-cut: #8f79d9;
   /* The skeleton's shapes, shown before the theme is known, suit either. */
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
@@ -50,6 +55,11 @@
   --red: #e8644d;
   --letter: #a9b6ff;
   --gear: #59645e;
+  --bark: #a06c3f;
+  --grain: #6f4726;
+  --sawn: #e6c592;
+  --saw-line: #f3f6f4;
+  --supposed-cut: #9a80e6;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -95,10 +105,35 @@ body {
 .line[data-host-moves] :is(.jumps, .changes) button {
   visibility: hidden;
 }
-.bar .status {
+/* A ring that needs no bar over it: the bar lies under the stage, where what it says moves no part,
+   and its buttons go, their room with them, where the learner has no move to undo. */
+.line[data-bar-under] {
+  display: flex;
+  flex-direction: column;
+}
+.line[data-bar-under] .bar {
+  order: 1;
+  min-height: 0;
+  padding: 0 10px;
+}
+.line[data-bar-under] .bar:has(:is(.status, .solver):not(:empty)) {
+  padding-bottom: 8px;
+}
+.line[data-no-moves] :is(.undo, .reset),
+.line[data-bar-under][data-host-moves] :is(.undo, .reset, .jumps) {
+  display: none;
+}
+.status {
   margin: 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+/* Under a log a finger saws the words of a refusal keep the room of two lines, as a phone writes them,
+   so that they move nothing. */
+.stage + .status {
+  min-height: 2.6em;
+  padding: 0 14px;
+  line-height: 1.3;
 }
 .bar .solver {
   margin: 0;
@@ -113,6 +148,9 @@ body {
   gap: 6px;
   padding: 8px 10px 0;
   font-size: 0.9rem;
+}
+.line[data-bar-under] .counters:empty {
+  padding: 0;
 }
 .counters .counter,
 .counters .spacing {
@@ -212,6 +250,41 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* An unseen ring: dots where its places go on undrawn. */
+.track.unseen {
+  stroke-dasharray: 0.1 9;
+}
+/* A ring's own: a line through its middle to the opposite place; the place a count or a pass starts
+   on ringed, dashed and grey, as red is a mistake's elsewhere, and the way it goes; the arrow to the ring after its turn; and a cross over a place
+   that has left the circle. */
+.chord {
+  stroke: var(--track);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 5;
+}
+.round-start {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+.round-way,
+.round-turn {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.round-way-head,
+.round-turn-head {
+  fill: var(--muted);
+}
+.cross-out {
+  stroke: var(--cut);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
 .tick {
   stroke: var(--track);
   stroke-width: 2;
@@ -219,6 +292,37 @@ body {
 }
 .label {
   fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The lines a long row leaves out, three dots between those shown, and the sign that a row goes on
+   past its last place. */
+.omitted,
+.onward {
+  fill: var(--muted);
+}
+/* The place a fork supposes to be the one asked, with its number, in the ink of the stage: neither
+   the marks' violet nor the break's red, as it is a guess the fork's words judge. */
+.supposed-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+/* A run of places supposed: one ring along the row, dashed and light, as a guess drawn over it. */
+.supposed-run {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+  opacity: 0.6;
+}
+/* The words under the ends of a row, quieter than a name. */
+.end-word {
+  fill: var(--muted);
+  pointer-events: none;
+}
+.supposed-number {
+  fill: var(--ink);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .stretch {
@@ -250,6 +354,44 @@ body {
   fill: var(--ink);
   font-weight: 600;
 }
+/* A log or a pole: its bark with the grain on it, a sawn face at each piece's right, the lines to saw
+   at dashed across it, and the cuts a fork supposes laid faded over it. */
+.bark {
+  fill: var(--bark);
+}
+.grain {
+  fill: none;
+  stroke: var(--grain);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.sawn {
+  fill: var(--sawn);
+  stroke: var(--grain);
+  stroke-width: 1.5;
+}
+.heart {
+  fill: none;
+  stroke: var(--grain);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.saw-line {
+  stroke: var(--saw-line);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.saw-line.supposed {
+  stroke: var(--supposed-cut);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+/* What lies over the bark in a colour of the stage's keeps a ground of the surface round it. */
+.casing {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 6;
+}
 .notch {
   stroke: var(--stage);
   stroke-width: 12;
@@ -264,6 +406,23 @@ body {
   stroke: var(--jumper);
   stroke-width: 2;
   stroke-dasharray: 3 3;
+}
+/* The jumps made round a ring, each with its number on a disc. */
+.trail {
+  fill: none;
+  stroke: var(--jumper);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.trail-disc {
+  fill: var(--surface);
+  stroke: var(--jumper);
+  stroke-width: 1.5;
+}
+.trail-number {
+  fill: var(--jumper);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .preview {
   fill: none;
@@ -331,6 +490,11 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.order-disc {
+  fill: var(--surface);
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
 /* A notebook's letters under a row of things, in the ink of a pen, and the bars between the copies
    of its part. */
 .letter {
@@ -360,6 +524,13 @@ body {
 .untold {
   fill: var(--ink);
   pointer-events: none;
+}
+/* A name on a ring lies over its line and a mark on its place: the stage shows round its letters. */
+svg[data-shape="round"] .thing-name {
+  paint-order: stroke;
+  stroke: var(--stage);
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 .tried-ground {
   fill: var(--stage);

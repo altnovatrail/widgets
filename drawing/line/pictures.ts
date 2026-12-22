@@ -8,7 +8,8 @@
 // animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
 // positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
 // the log of a walk, the star and the envelope that mark a date, and the chestnut, the flower and
-// the saucer of the rows of the topic of comparing groups, and the daisy of the topic of ways —
+// the saucer of the rows of the topic of comparing groups, the daisy of the topic of ways, and the
+// medal, the magnet, the die, the scissors and the orange that the balances of grade 2 weigh —
 // each flat, the repository's own figures in a square of 100 by 100, painted by the paints of the
 // style: no font, no file and nothing fetched. Nothing here names the DOM.
 
@@ -746,15 +747,23 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     r("dark", 24, 86, 70, 8, 3),
   ],
   scarf: [
-    o("red", 50, 32, 30, 16),
-    d("red", "M32 44 L48 50 L42 86 L24 82 Z"),
-    d("red", "M52 50 L68 44 L76 82 L58 86 Z"),
-    b("white", 30, 60, 45, 64, 5),
-    b("white", 55, 64, 70, 60, 5),
-    b("red", 28, 84, 26, 94, 2),
-    b("red", 36, 86, 36, 96, 2),
-    b("red", 64, 86, 64, 96, 2),
-    b("red", 72, 84, 74, 94, 2),
+    // The turn round a neck, wider than high, so that it reads as no medal's ring; the end that
+    // hangs behind, then the long one before it, each with its stripes and its fringe.
+    d(
+      "red",
+      "M12 28 C12 8 88 8 88 28 C88 50 12 50 12 28 Z M28 25 C28 35 72 35 72 25 C72 16 28 16 28 25 Z",
+    ),
+    d("red", "M56 38 L75 34 L84 70 L65 75 Z"),
+    b("white", 62.5, 60, 81.5, 55, 6),
+    b("red", 67.5, 73, 70, 82, 3),
+    b("red", 74.5, 72, 77, 80, 3),
+    b("red", 81, 70, 83.5, 78, 3),
+    d("red", "M28 34 L53 38 L50 86 L24 84 Z"),
+    b("white", 27, 56, 51.8, 58, 6),
+    b("white", 25.8, 71, 50.8, 73, 6),
+    b("red", 26.5, 83, 26, 95, 3.5),
+    b("red", 37, 84, 36.5, 96, 3.5),
+    b("red", 47.5, 85, 47, 97, 3.5),
   ],
   rocket: [
     d("orange", "M40 80 L50 98 L60 80 Z"),
@@ -1851,5 +1860,62 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
       return d("white", `M${x0} ${y0} Q${lx} ${ly} ${x1} ${y1} Q${rx} ${ry} ${x0} ${y0} Z`);
     }),
     c("yellow", 50, 34, 9),
+  ],
+  // A medal on a ribbon of two colours: a gold disc with a star, as the trophy is a gold cup.
+  medal: [
+    d("red", "M28 4 L44 4 L58 46 L46 52 Z"),
+    d("blue", "M72 4 L56 4 L42 46 L54 52 Z"),
+    c("orange", 50, 66, 29),
+    c("yellow", 50, 66, 23),
+    d("orange", polygon(50, 67, starCorners(5, 14, 6))),
+    e("shine", 40, 56, 4, 7),
+  ],
+  // A horseshoe magnet, its two poles grey at the top of a red bend.
+  magnet: [
+    d("red", "M12 22 L36 22 L36 54 A14 14 0 0 0 64 54 L64 22 L88 22 L88 54 A38 38 0 0 1 12 54 Z"),
+    r("grey", 12, 6, 24, 18, 2),
+    r("grey", 64, 6, 24, 18, 2),
+    e("shine", 20, 62, 3, 9),
+  ],
+  // A die seen from a corner: five pips on its face, one on its top and two on its side, so that
+  // it is no card of dots.
+  die: [
+    d("white", "M10 26 L26 10 L90 10 L74 26 Z"),
+    d("grey", "M74 26 L90 10 L90 74 L74 90 Z"),
+    r("white", 10, 26, 64, 64, 4),
+    e("dark", 50, 18, 6, 3),
+    e("dark", 79, 38, 2.5, 4.5),
+    e("dark", 85, 62, 2.5, 4.5),
+    ...[
+      [24, 40],
+      [60, 40],
+      [42, 58],
+      [24, 76],
+      [60, 76],
+    ].map(([x, y]) => c("dark", x as number, y as number, 6)),
+  ],
+  // A pair of scissors, open: two grey blades crossed at a pivot over two red rings to hold.
+  scissors: [
+    b("grey", 37, 60, 72, 8, 8),
+    b("grey", 63, 60, 28, 8, 8),
+    o("red", 30, 76, 15, 8),
+    o("red", 70, 76, 15, 8),
+    c("dark", 50, 40.6, 4),
+  ],
+  // An orange, whole, with the pores of its peel, a green calyx and one leaf: a peach has a seam and
+  // two colours, a tomato a green star.
+  orange: [
+    d("green", "M52 20 Q62 2 84 10 Q74 26 52 20 Z"),
+    c("orange", 50, 56, 38),
+    ...[
+      [68, 44],
+      [74, 62],
+      [58, 66],
+      [38, 74],
+      [60, 82],
+      [46, 52],
+    ].map(([x, y]) => c("tan", x as number, y as number, 2)),
+    d("green", "M50 26 L42 18 L48 18 L50 10 L54 18 L60 20 Z"),
+    e("shine", 32, 42, 5, 9),
   ],
 };

@@ -5,6 +5,7 @@
 // or lightest differ. A scene that neither gives within the core's limit of work is refused, and
 // so are balances that no weights fit, and things asked whose number the weights that fit leave
 // open, as one row "circle + square = 10".
+import { compare, divide, type Fraction, fraction, multiply, subtract } from "../../cores/arith.js";
 import {
   type Constraint,
   constraintsLimit,
@@ -21,6 +22,8 @@ import {
   type Item,
   maxNumber,
   type Scene,
+  signOf,
+  swappedOf,
 } from "./scene.js";
 
 /**
@@ -31,15 +34,19 @@ import {
 export const maxWeight = 12;
 
 /**
- * The heaviest weight the core gives a thing of a scene: maxWeight, or where the scene's pans hold
- * numbers, maxNumber, the most a pan's numbers come to. A shape of a chain of rows may stand for
- * more than any number of the rows — a triangle of two squares, a square and 3 of 10, is 14 —, and
- * a bound that the rows cannot reach is what lets a row that leaves a shape open, as a triangle of
- * a square and 11, be told from one that fixes it.
+ * The heaviest weight the core gives a thing of a scene: maxWeight, or the most of a thing on a
+ * pan where it is more, so that a melon of twenty pears fits while a scene of a few of each keeps
+ * the bound its keys were proven at; or, where the scene's pans hold numbers, maxNumber, the most
+ * a pan's numbers come to. A shape of a chain of rows may stand for more than any number of the
+ * rows — a triangle of two squares, a square and 3 of 10, is 14 —, and a bound that the rows
+ * cannot reach is what lets a row that leaves a shape open, as a triangle of a square and 11, be
+ * told from one that fixes it.
  */
 export function topOf(scene: Scene): number {
   const numbers = scene.balances.some((b) => b.numbers.left.length + b.numbers.right.length > 0);
-  return numbers ? maxNumber : maxWeight;
+  if (numbers) return maxNumber;
+  const counts = scene.balances.flatMap((b) => [...b.left, ...b.right].map((item) => item.count));
+  return Math.max(maxWeight, ...counts);
 }
 
 /**
@@ -134,9 +141,9 @@ export function toldBy(scene: Scene, steps: readonly Step[], which: Extreme): st
  * weight from 1 to the scene's top; each balance the left pan's things, each times its count, less
  * the right pan's — the right pan's numbers less the left's where it is level, more where the left
  * pan is lower, less where the right is. A thing on both pans counts once, by what it adds less
- * what it takes. Undefined where a balance whose things all come off both pans still does not hang
- * as its numbers do — tips with the same on both pans, or holds unlike numbers level —, which no
- * weights fit.
+ * what it takes; a thing or a number a row takes away, "square − circle", by its own sign.
+ * Undefined where a balance whose things all come off both pans still does not hang as its numbers
+ * do — tips with the same on both pans, or holds unlike numbers level —, which no weights fit.
  */
 export function problemOf(scene: Scene): Problem | undefined {
   const ids = [...scene.things.keys()];
@@ -147,7 +154,7 @@ export function problemOf(scene: Scene): Problem | undefined {
     const add = (items: readonly Item[], sign: number) => {
       for (const item of items) {
         const at = ids.indexOf(item.thing);
-        factors.set(at, (factors.get(at) ?? 0) + sign * item.count);
+        factors.set(at, (factors.get(at) ?? 0) + sign * signOf(item) * item.count);
       }
     };
     // Tipped, the core's "less" reads the higher pan's things less the lower's below 0.
@@ -185,6 +192,72 @@ export function extremeOf(solution: Solution, which: Extreme): number {
 export interface Refusal {
   readonly path: "/balances" | "/goal";
   readonly message: string;
+}
+
+/** How many of the thing counted a goal of a count asks, and weights that fit the balances and show it. */
+export interface Counted {
+  readonly count: number;
+  readonly weights: Solution;
+}
+
+/**
+ * Whether things weigh nothing together, by their factors, whatever weights fit the balances: the
+ * level balances, added and taken away by some fractions, give those factors. Weights fit already,
+ * and a little more or less of each keeps a tipped balance tipped, so nothing but the level
+ * balances holds the factors to 0, and no top of the weights tells it.
+ */
+function follows(problem: Problem, factors: ReadonlyMap<number, number>): boolean {
+  const zero = fraction(0);
+  const things = problem.domains.length;
+  const rowOf = (of: ReadonlyMap<number, number>): Fraction[] =>
+    Array.from({ length: things }, (_, i) => fraction(of.get(i) ?? 0));
+  const isZero = (value: Fraction) => compare(value, zero) === 0;
+  const lead = (row: readonly Fraction[]) => row.findIndex((value) => !isZero(value));
+  const basis: Fraction[][] = [];
+  const reduced = (row: Fraction[]): Fraction[] =>
+    basis.reduce((left, by) => {
+      const at = lead(by);
+      const times = divide(left[at] as Fraction, by[at] as Fraction);
+      return left.map((value, i) => subtract(value, multiply(times, by[i] as Fraction)));
+    }, row);
+  for (const constraint of problem.constraints) {
+    if (constraint.kind !== "linear" || constraint.relation !== "equal") continue;
+    const row = reduced(rowOf(new Map(constraint.terms.map((t) => [t.variable, t.factor]))));
+    if (lead(row) >= 0) basis.push(row);
+  }
+  return reduced(rowOf(factors)).every(isZero);
+}
+
+/**
+ * How many of the thing counted weigh as much as the things asked, less those that stay beside it,
+ * by the balances alone, or why they do not tell: the count one set of weights gives, whole, and every other that fits too.
+ */
+export function countedOf(scene: Scene): Counted | Refusal {
+  const untold: Refusal = {
+    path: "/goal",
+    message: "balances that give one count, a whole number",
+  };
+  const goal = scene.goal;
+  const problem = problemOf(scene);
+  if (goal === null || !("count" in goal) || problem === undefined) return untold;
+  const ids = [...scene.things.keys()];
+  const found = solve(problem, constraintsLimit);
+  const weights = "undecided" in found ? undefined : found.solutions[0];
+  if (weights === undefined) return untold;
+  const at = ids.indexOf(goal.count);
+  const swapped = swappedOf(goal);
+  const total = swapped.reduce(
+    (sum, item) => sum + item.count * (weights[ids.indexOf(item.thing)] as number),
+    0,
+  );
+  const count = total / (weights[at] as number);
+  if (!Number.isInteger(count)) return untold;
+  const factors = new Map([[at, -count]]);
+  for (const item of swapped) {
+    const thing = ids.indexOf(item.thing);
+    factors.set(thing, (factors.get(thing) ?? 0) + item.count);
+  }
+  return follows(problem, factors) ? { count, weights } : untold;
 }
 
 /**
@@ -228,7 +301,10 @@ export function answerOf(
   const ids = [...scene.things.keys()];
   if (asked !== undefined) {
     // The things asked weigh one number where no weights that fit weigh them less, nor more.
-    const terms = asked.map((item) => ({ variable: ids.indexOf(item.thing), factor: item.count }));
+    const terms = asked.map((item) => ({
+      variable: ids.indexOf(item.thing),
+      factor: signOf(item) * item.count,
+    }));
     const value = terms.reduce((sum, t) => sum + t.factor * (any[t.variable] as number), 0);
     const negated = terms.map((t) => ({ variable: t.variable, factor: -t.factor }));
     for (const [side, total] of [
@@ -243,8 +319,8 @@ export function answerOf(
     }
     // A pan holds numbers up to maxNumber, so a "?" that comes to more is a number no move shows.
     const beside = askedNumbersOf(scene.goal).reduce((sum, n) => sum + n, 0);
-    if (value + beside > maxNumber) {
-      return { path: "/goal", message: `things asked that come to at most ${maxNumber}` };
+    if (value + beside > maxNumber || value + beside < 1) {
+      return { path: "/goal", message: `things asked that come to 1 to ${maxNumber}` };
     }
     return null;
   }

@@ -40,10 +40,14 @@ export const untoldKeySchema: Json = {
  * - `less`, a takes a smaller value than b: older, taller, stands in front;
  * - `next`, b takes a's value and one more: Leo stands just in front of Eva;
  * - `adjacent`, a's and b's values differ by one, `apart`, by anything else: neighbours and not;
+ * - `around`, on a ring of so many places, the values the numbers of its places, b stands one of the
+ *   counts of places on from a: next to it, half the ring away, or, by every other count, neither;
  * - `sum`, the variables' values add up to the total: the two squares of a frame;
  * - `linear`, the values, each times its factor, add up to the total, or with `less` to less
  *   than it: the things on two pans of a balance, a pan's things times one and the other's times
- *   minus one, level or tipped.
+ *   minus one, level or tipped;
+ * - `together`, the variables take, in their order, the values of one of the rows: a sign on a box
+ *   that is true exactly where what it says of the prize holds.
  */
 export type Constraint =
   | { readonly kind: "in" | "out"; readonly variable: number; readonly values: readonly number[] }
@@ -68,12 +72,27 @@ export type Constraint =
       readonly a: number;
       readonly b: number;
     }
+  | {
+      readonly kind: "around";
+      readonly a: number;
+      readonly b: number;
+      /** The ring's count of places. */
+      readonly places: number;
+      /** How many places on, the way the numbers grow, b may stand from a: each 0 to places - 1. */
+      readonly by: readonly number[];
+    }
   | { readonly kind: "sum"; readonly variables: readonly number[]; readonly total: number }
   | {
       readonly kind: "linear";
       readonly terms: readonly Term[];
       readonly relation: "equal" | "less";
       readonly total: number;
+    }
+  | {
+      readonly kind: "together";
+      readonly variables: readonly number[];
+      /** Each row a value for each variable, in the order of the variables. */
+      readonly rows: readonly (readonly number[])[];
     };
 
 /**
@@ -124,7 +143,7 @@ export type Solved =
 // A constraint as the search checks it: whether the values of the variables up to the one just
 // given, by index, can still meet it, the variables after it free within their domains.
 interface Check {
-  // What the check reads: the count of the constraint's variables.
+  // What the check reads: the count of the constraint's variables, or of its rows.
   readonly work: number;
   holds(values: readonly number[], at: number): boolean;
 }
@@ -133,11 +152,11 @@ interface Check {
  * Every solution of the problem in the order of the search — the variables given values in their
  * order, each variable's values in ascending order —, or the first two where all is false, which
  * tells one solution from many; undecided where the work passes workLimit. The work counts each
- * value tried as one, and each constraint checked as the count of its variables, what its check
- * reads; it is added in full before the value is checked, whichever check refuses it, so the
- * search stops at the same value on every run. Throws where the problem is no problem — a
- * variable out of range, a domain not ascending, a value no safe integer —: a fault of the kind,
- * not of its scene.
+ * value tried as one, and each constraint checked as the count of its variables — of its rows for
+ * `together` —, what its check reads; it is added in full before the value is checked, whichever
+ * check refuses it, so the search stops at the same value on every run. Throws where the problem
+ * is no problem — a variable out of range, a domain not ascending, a value no safe integer —: a
+ * fault of the kind, not of its scene.
  */
 export function solve(problem: Problem, workLimit: number, all = false): Solved {
   if (!(workLimit >= 0)) {
@@ -290,6 +309,21 @@ function watched(problem: Problem): (readonly Check[])[] {
         });
         break;
       }
+      case "around": {
+        const { a, b, places, by } = constraint;
+        const [, later] = ordered([variable(a), variable(b)]);
+        if (!Number.isSafeInteger(places) || places < 1) {
+          throw new RangeError("a ring's places are a whole number from 1");
+        }
+        if (!by.every((on) => Number.isInteger(on) && on >= 0 && on < places)) {
+          throw new RangeError("the counts of around are places of its ring");
+        }
+        watch[later as number]?.push({
+          work: 2,
+          holds: (values) => around(constraint, values[a] as number, values[b] as number),
+        });
+        break;
+      }
       case "sum": {
         const members = ordered(constraint.variables.map(variable));
         if (members.length === 0) {
@@ -366,6 +400,36 @@ function watched(problem: Problem): (readonly Check[])[] {
         }
         break;
       }
+      case "together": {
+        const { variables, rows } = constraint;
+        const members = ordered(variables.map(variable));
+        if (members.length === 0) {
+          throw new RangeError("a constraint together has variables");
+        }
+        if (
+          !rows.every(
+            (row) =>
+              row.length === variables.length && row.every((value) => Number.isSafeInteger(value)),
+          )
+        ) {
+          throw new RangeError("a row of together has a safe integer for each of its variables");
+        }
+        for (const at of members) {
+          // The members after the one given are free within their domains.
+          watch[at]?.push({
+            work: rows.length,
+            holds: (values) =>
+              rows.some((row) =>
+                variables.every((member, place) =>
+                  member <= at
+                    ? values[member] === row[place]
+                    : domains[member]?.includes(row[place] as number),
+                ),
+              ),
+          });
+        }
+        break;
+      }
     }
   }
   return watch;
@@ -380,6 +444,17 @@ const pairs: Readonly<
   adjacent: (a, b) => Math.abs(a - b) === 1,
   apart: (a, b) => Math.abs(a - b) !== 1,
 };
+
+// Whether b's value stands one of the constraint's counts of places on from a's round its ring. The
+// remainder is worked out here, not by arith.ts: Node loads this source as it is for its
+// measurement, and an import of another module's code would not resolve there.
+function around(
+  { places, by }: Extract<Constraint, { kind: "around" }>,
+  a: number,
+  b: number,
+): boolean {
+  return by.includes((((b - a) % places) + places) % places);
+}
 
 // How often a pool holds each of its values; a value that is no safe integer is a fault.
 function countsOf(values: readonly number[]): Map<number, number> {
@@ -831,6 +906,13 @@ function holds(
         return first ? pair(value, other) : pair(other, value);
       });
     }
+    case "around": {
+      const first = constraint.a === variable;
+      return (domains[first ? constraint.b : constraint.a] as readonly number[]).some((other) => {
+        budget.count();
+        return first ? around(constraint, value, other) : around(constraint, other, value);
+      });
+    }
     case "distinct":
       return distinctFrom(
         constraint.variables.filter((member) => member !== variable),
@@ -865,6 +947,15 @@ function holds(
         ? reachesLinear(others, rest, domains, budget)
         : lowest(others, domains, budget) < rest;
     }
+    case "together":
+      return constraint.rows.some((row) => {
+        budget.count();
+        return constraint.variables.every((member, place) =>
+          member === variable
+            ? row[place] === value
+            : domains[member]?.includes(row[place] as number),
+        );
+      });
   }
 }
 
@@ -1003,6 +1094,7 @@ function members(constraint: Constraint): readonly number[] {
     case "distinct":
     case "pool":
     case "sum":
+    case "together":
       return constraint.variables;
     case "linear":
       return constraint.terms.map((term) => term.variable);

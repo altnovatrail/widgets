@@ -1,0 +1,135 @@
+{
+  "description": "Ключ of grade 2's lesson of rules, its second step: the key's one scene with the goal the step gives of its own, the middle tile, whose number the chain tells, 30. The states the step answers with words of their own meet it not: 42, the trap of undoing +18 first, 12, both boxes at once, and 21, whose double is not 60; nor does 30 with a card chosen after it where no place is, whose state is not the step's, though 30 on the tile meets the goal; the card chosen let go is the step's state again.",
+  "scene": {
+    "chain": {
+      "ops": ["+18", "double"],
+      "tiles": ["?", null, 60]
+    },
+    "turned": [null, null],
+    "box": [12, 21, 30, 42, "-18", "halve", "double"],
+    "goal": {
+      "tile": "tile-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 42
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 42
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 21
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 21
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": 12
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "tiles": [12, 30, 60],
+      "ops": [18, "double"]
+    }
+  }
+}

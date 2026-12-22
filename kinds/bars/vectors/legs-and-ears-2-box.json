@@ -1,0 +1,131 @@
+{
+  "description": "Step 1 of the box of grade 2's lesson legs-and-ears, which the child marks: the riddle's nine heads and 30 socks, the bar plain, the button of the next step hidden with its room kept.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cat": {
+          "picture": "cat",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["duck", "cat"]
+          }
+        }
+      ],
+      "whole": 30,
+      "fill": false,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        }
+      ]
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "cat": 0,
+          "duck": 9
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 2
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 2,
+              "duck": 7
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": -2
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "cat": 0,
+              "duck": 9
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "fence-1",
+        "fence-2",
+        "fence-3",
+        "fence-4",
+        "fence-5",
+        "fence-6",
+        "fence-7",
+        "fence-8",
+        "fence-9"
+      ],
+      "each": [2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 12,
+      "steps": [2, 4, 6, 8, 10, 12]
+    }
+  }
+}

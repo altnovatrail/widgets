@@ -1,0 +1,86 @@
+{
+  "description": "Every error of a box beside a count the kind names at once: a number on a pan of balances whose count it answers, a term taken away there, balances that stay as laid where a move changes them, and a shape's number supposed.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon"
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 3
+          },
+          {
+            "number": 4
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 4
+          },
+          {
+            "thing": "melon",
+            "minus": true
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off", "swap"],
+    "fixed": true,
+    "suppose": "number",
+    "box": [3, 4],
+    "goal": {
+      "count": "apple",
+      "as": [
+        {
+          "thing": "melon",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances/0/right/1",
+        "message": "a thing: the box answers a count of things"
+      },
+      {
+        "path": "/balances/1/right/1/minus",
+        "message": "no minus: a term is taken away only on a row beside the box"
+      },
+      {
+        "path": "/fixed",
+        "message": "a goal of a count and the swap alone: the only move that changes the \"?\""
+      },
+      {
+        "path": "/suppose",
+        "message": "true or false: a count asks no shape's number"
+      }
+    ]
+  }
+}

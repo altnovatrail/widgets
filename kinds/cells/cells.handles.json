@@ -259,6 +259,56 @@
       "class": "solve"
     },
     {
+      "name": "overlay",
+      "description": "Lay the next clear card on the top one, edges matching, as the learner's tap on it does, as the statement lays it: as drawn, turned over or turned by quarters; then what is seen through every card laid lies on the sheet. Only where the scene has clear cards; refused on a card laid already and on one that is not the next. The learner can undo it.",
+      "inputSchema": {
+        "description": "The card to lay.",
+        "type": "object",
+        "properties": {
+          "card": {
+            "description": "The card's number, as its part card-<n> names it: 2 the first laid on the sheet, which is card 1.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          }
+        },
+        "required": ["card"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pile",
+      "description": "Choose a leaf of the pile, lift it off or put it in the row of the order, as the learner's tap on it does where the scene asks so. leaf chooses it, the answer to which leaf was put down at the place asked; another takes its place, and the one chosen again is let go; \"untold\" chooses \"It cannot be told\", where the scene lays it and the step does not hide it. lift lifts the leaf off, refused while another lies on it; beside a row the leaf goes to its highest place still free, and lift on the last one lifted lays it back. row, where the scene has a row and no lift, puts the leaf in the next place from the bottom, or takes the last one put back. Where the scene lifts or rows, a leaf is chosen by this handle alone. Only where the scene has a pile; refused on an ID no leaf has, on a leaf lifted off or in the row but the last, and on a lift or a row the scene does not ask. The learner can undo it.",
+      "inputSchema": {
+        "description": "What is done with which leaf: one of leaf, lift and row, the rules refusing two.",
+        "type": "object",
+        "properties": {
+          "leaf": {
+            "description": "The leaf chosen, by its ID, as its part leaf-<id> names it, or \"untold\" for \"It cannot be told\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "lift": {
+            "description": "The leaf lifted off, or, beside a row, the last one lifted laid back, by its ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "row": {
+            "description": "The leaf put in the row, or the last one put taken back, by its ID.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "minProperties": 1,
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "fill",
       "description": "Put a thing among the options on a cell the sheet leaves empty, the \"?\" among them, as the learner's two taps do, on the cell and then on the thing, in place of the thing put there before. It gives no verdict: a thing twice in a row or a column is put all the same. Only where the scene allows filling, with the row of options under the sheet, parts box-<id>; refused off the sheet, on a hole and on a cell the sheet gives a thing, and for a thing the row of options lacks. The learner can undo it.",
       "inputSchema": {
@@ -319,7 +369,7 @@
     },
     {
       "name": "lay_on",
-      "description": "Lay a piece of the scene over another piece, or over the hole of the board, or a part of the sheet over another part, as a lesson's fork does with its option: it lies faded in the way that covers the most, turned by quarters only, and each square left over and each left bare is ringed. It answers nothing: what is laid is shown, and which is asked stays the learner's to find; another lay takes its place. Only where the scene allows it; a piece where the scene gives pieces, a set's figures or a task's options, refused on an ID no piece has and over the hole of a sheet that has none; a part where it gives none, named by the letter one of its cells holds, as the sheet is cut now, refused on a letter the sheet lacks and for two letters of one part. The learner can undo it.",
+      "description": "Lay a piece of the scene over another piece, or over the hole of the board, or a part of the sheet over another part, as a lesson's fork does with its option: it lies faded in the way that covers the most, turned by quarters only, and each square left over and each left bare is ringed. It answers nothing: what is laid is shown, and which is asked stays the learner's to find; another lay takes its place. Only where the scene allows it; a piece where the scene gives pieces, a set's figures or a task's options, refused on an ID no piece has, over the hole of a sheet that has none, and over another piece where the scene lays them over the hole alone; a part where it gives none, named by the letter one of its cells holds, as the sheet is cut now, refused on a letter the sheet lacks and for two letters of one part. The learner can undo it.",
       "inputSchema": {
         "description": "A piece and the piece it is laid over, or a part of the sheet and the part it is laid over.",
         "type": "object",
@@ -361,6 +411,25 @@
             "required": ["part", "on"]
           }
         ],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "walk_option",
+      "description": "Play an option's strip, as a lesson's fork does with its option: the figure of the options walks the strip from the cell it starts on, an arrow at a time, a frame's arrows as often as its number, its way drawn, and stops at the strip's end or before what stops it, the cell it could not enter — a hole, a stone or the one past a wall — ringed in red; at the sheet's side it stops with no ring, since there is no cell. It answers nothing: the way is shown, and which option is asked stays the learner's to find; another walk takes its place. Only where the scene allows it, on a task's options of strips; refused on an ID no option has. The learner can undo it.",
+      "inputSchema": {
+        "description": "The option whose strip to play.",
+        "type": "object",
+        "properties": {
+          "option": {
+            "description": "The option's ID, as its part option-<id> names it.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["option"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -617,7 +686,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal that asks where a strip's figure lands, in the cell it lands on; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on a task's options of cuts or of pictures of the card, round the copy or the picture of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in the row of options, the filling faded in each empty cell the lines fix. It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, where its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal of where a strip's figure lands, in that cell; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on options of cuts or of pictures of the card, round that of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in the row of options, the filling faded in each empty cell the lines fix; on a pile, round the leaf the goal asks or \"It cannot be told\". It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

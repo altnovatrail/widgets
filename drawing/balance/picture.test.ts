@@ -20,9 +20,24 @@ describe("a thing's figures", () => {
 });
 
 describe("an item of a row's figures", () => {
-  test("are a shape's as the line draws it while no number is written in it", () => {
+  test("are a shape with no mark of its colour, whose plus or cross would read as a sign of the row", () => {
+    const look = { shape: "square", color: "green" } as const;
+    expect(rowFigures({ look, written: null })).toEqual(thingFigures(look).slice(0, 1));
+  });
+
+  test("keep the mark of a shape that its colour alone tells from another, until a number is written in it", () => {
     const look = { shape: "star", color: "yellow" } as const;
-    expect(rowFigures({ look, written: null })).toEqual(thingFigures(look));
+    expect(rowFigures({ look, written: null, marked: true })).toEqual(thingFigures(look));
+    expect(rowFigures({ look, written: 7, marked: true })).toEqual(
+      rowFigures({ look, written: 7 }),
+    );
+  });
+
+  test("are any other thing's as the line draws it while no number is written on it", () => {
+    expect(rowFigures({ look: { picture: "drum" }, written: null })).toEqual([...PICTURES.drum]);
+    expect(rowFigures({ look: { bead: "red" }, written: null })).toEqual(
+      thingFigures({ bead: "red" }),
+    );
   });
 
   test("are a shape with no mark and its number written in the mark's place, low in a triangle", () => {

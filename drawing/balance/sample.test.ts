@@ -80,14 +80,26 @@ describe("what a vector draws", () => {
     );
   });
 
-  test("is nothing for a vector the kind does not take, with no start, or of moves", () => {
+  test("is nothing for a vector the kind does not take, with no start, or of moves on rows", () => {
     expect(things({ scene, sequences: [] }).size).toBe(0);
     expect(things({ scene: {}, start: {}, sequences: [] }).size).toBe(0);
-    const moves = { ...scene, moves: ["off"] };
-    expect(isDrawn({ scene: moves })).toBe(false);
+    const rows = {
+      things: { star: { shape: "star", color: "green" } },
+      balances: [{ left: [{ thing: "star", count: 2 }], right: [{ number: 10 }], tilt: "level" }],
+      moves: ["off"],
+      goal: { weight: [{ thing: "star" }] },
+    };
+    const weighed = {
+      things: { x: { bead: "red" }, y: { bead: "blue" } },
+      balances: [{ left: [{ thing: "x" }], right: [{ thing: "y", count: 2 }], tilt: "level" }],
+      moves: ["off", "share"],
+    };
+    expect(isDrawn({ scene: rows })).toBe(false);
+    expect(isDrawn({ scene: weighed })).toBe(true);
     expect(isDrawn({ scene })).toBe(true);
     expect(isDrawn({ scene: null })).toBe(true);
-    expect(things({ scene: moves, start: {}, sequences: [] }).size).toBe(0);
+    expect(things({ scene: rows, start: {}, sequences: [] }).size).toBe(0);
+    expect(things({ scene: weighed, start: {}, sequences: [] })).toContain("a share's pill");
   });
 
   test("reads one balance under another, a card and a shape", () => {

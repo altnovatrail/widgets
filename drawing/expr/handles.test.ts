@@ -75,9 +75,11 @@ describe("the arguments of the handles of expr", () => {
   const defs = schema.$defs;
 
   test("name a place, a card and a number as the kind's schema does", () => {
+    const [signed, word] = defs.op.anyOf as readonly Node[];
     const card = [
       { type: "integer", minimum: defs.number.minimum, maximum: defs.number.maximum },
-      { type: "string", pattern: defs.op.pattern },
+      { type: "string", pattern: signed?.pattern },
+      { enum: word?.enum },
     ];
     expect(props("fill").at).toMatchObject({ type: "string", pattern: defs.place.pattern });
     expect(props("fill").card?.oneOf).toMatchObject(card);
@@ -174,9 +176,11 @@ describe("the handles of expr through the shell", () => {
     await refused("expr-lesson-key", "choose", "not-in-box", { card: 11 });
     await refused("expr-lesson-key", "suppose", "op-not-in-scene", { number: 10 });
     await refused("rules-mouse-eight-runs", "fill", "op-not-in-scene", { at: "tile-1", card: 1 });
-    await refused("expr-lesson-fork", "suppose", "bad-arguments", { number: 21 });
+    await refused("expr-lesson-fork", "suppose", "bad-arguments", { number: 101 });
     await refused("expr-lesson-key", "fill", "bad-arguments", { at: "box-10", card: 10 });
-    await refused("expr-lesson-key", "choose", "bad-arguments", { card: "+11" });
+    await refused("expr-lesson-key", "choose", "bad-arguments", { card: "+51" });
+    await refused("expr-lesson-key", "choose", "bad-arguments", { card: "triple" });
+    await refused("expr-double-key", "fill", "wrong-card", { at: "turn-op-1", card: 14 });
   });
 
   test("lay a hint as a highlight of a part the step lays, and refuse one it does not lay", async () => {

@@ -1,0 +1,426 @@
+{
+  "description": "The lesson's Развилка: a coconut and 6 kiwis against 11 kiwis, and the three ways to begin. 6 kiwis off both pans at once leave the coconut against 5; 6 supposed off the left pan alone, or put on the right one, tip the balance, which stays as laid until a move.",
+  "scene": {
+    "things": {
+      "coconut": {
+        "picture": "coconut"
+      },
+      "kiwi": {
+        "picture": "kiwi"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "coconut"
+          },
+          {
+            "thing": "kiwi",
+            "count": 6
+          }
+        ],
+        "right": [
+          {
+            "thing": "kiwi",
+            "count": 11
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["off"],
+    "suppose": true,
+    "box": [5, 6, 11, 17],
+    "goal": {
+      "count": "kiwi",
+      "as": [
+        {
+          "thing": "coconut"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "coconut",
+              "count": 1
+            },
+            {
+              "thing": "kiwi",
+              "count": 6
+            }
+          ],
+          "right": [
+            {
+              "thing": "kiwi",
+              "count": 11
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "coconut",
+          "count": 1
+        }
+      ],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "take": "kiwi",
+            "from": "left",
+            "balance": 1,
+            "count": 6
+          }
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "coconut",
+                  "count": 1
+                },
+                {
+                  "thing": "kiwi",
+                  "count": 6
+                }
+              ],
+              "right": [
+                {
+                  "thing": "kiwi",
+                  "count": 11
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "coconut",
+              "count": 1
+            }
+          ],
+          "supposed": {
+            "take": "kiwi",
+            "from": "left",
+            "balance": 1,
+            "count": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "put": "kiwi",
+            "on": "right",
+            "balance": 1,
+            "count": 6
+          }
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "coconut",
+                  "count": 1
+                },
+                {
+                  "thing": "kiwi",
+                  "count": 6
+                }
+              ],
+              "right": [
+                {
+                  "thing": "kiwi",
+                  "count": 11
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "coconut",
+              "count": 1
+            }
+          ],
+          "supposed": {
+            "put": "kiwi",
+            "on": "right",
+            "balance": 1,
+            "count": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": "coconut",
+            "from": "left",
+            "balance": 1
+          }
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "coconut",
+                  "count": 1
+                },
+                {
+                  "thing": "kiwi",
+                  "count": 6
+                }
+              ],
+              "right": [
+                {
+                  "thing": "kiwi",
+                  "count": 11
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "coconut",
+              "count": 1
+            }
+          ],
+          "supposed": {
+            "take": "coconut",
+            "from": "left",
+            "balance": 1,
+            "count": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "off": "kiwi",
+          "balance": 1,
+          "count": 6
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "coconut",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "kiwi",
+                  "count": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "coconut",
+              "count": 1
+            }
+          ],
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "take": "kiwi",
+            "from": "left",
+            "balance": 1,
+            "count": 7
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "suppose": {
+            "put": "kiwi",
+            "on": "right",
+            "balance": 1,
+            "count": 10
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "suppose": {
+            "put": "melon",
+            "on": "right",
+            "balance": 1
+          }
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "suppose": {
+            "take": "kiwi",
+            "from": "left",
+            "balance": 2
+          }
+        },
+        "refused": "no-balance"
+      },
+      {
+        "move": {
+          "suppose": {
+            "thing": "kiwi"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "off": "kiwi",
+          "balance": 1,
+          "count": 7
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "off": "kiwi",
+          "balance": 1,
+          "count": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "off": "coconut",
+          "balance": 1
+        },
+        "refused": "not-level"
+      },
+      {
+        "move": {
+          "swap": "kiwi",
+          "balance": 1,
+          "by": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "off": "kiwi",
+          "balance": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "coconut",
+                  "count": 1
+                },
+                {
+                  "thing": "kiwi",
+                  "count": 5
+                }
+              ],
+              "right": [
+                {
+                  "thing": "kiwi",
+                  "count": 10
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "coconut",
+              "count": 1
+            }
+          ],
+          "supposed": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [5],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "off": "kiwi",
+          "balance": 1
+        },
+        {
+          "off": "kiwi",
+          "balance": 1
+        },
+        {
+          "off": "kiwi",
+          "balance": 1
+        },
+        {
+          "off": "kiwi",
+          "balance": 1
+        },
+        {
+          "off": "kiwi",
+          "balance": 1
+        },
+        {
+          "off": "kiwi",
+          "balance": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "coconut",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "kiwi",
+                "count": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "coconut",
+            "count": 1
+          }
+        ],
+        "supposed": null
+      }
+    ]
+  }
+}

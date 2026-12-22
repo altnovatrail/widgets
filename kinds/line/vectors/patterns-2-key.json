@@ -1,0 +1,48 @@
+{
+  "description": "The key of grade 2's lesson of patterns, its first step: number cards 5, 1, 7 twice on places 1 to 6, the row going on past them; the child rings the part that repeats, places 1 to 3, by taps, the row of options hidden. The goal asks the card on place 25, past the row: 5, as eight copies end at 24.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "five": {
+          "card": 5
+        },
+        "one": {
+          "card": 1
+        },
+        "seven": {
+          "card": 7
+        }
+      },
+      "holds": ["five", "one", "seven", "five", "one", "seven"],
+      "box": ["five", "one", "seven"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "thing",
+        "at": 25
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-five"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["five", "one", "seven"],
+        "copies": [1, 4]
+      },
+      "row": ["five", "one", "seven", "five", "one", "seven"]
+    }
+  }
+}

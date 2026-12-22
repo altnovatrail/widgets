@@ -1,0 +1,102 @@
+{
+  "description": "The task pieces-cells-desk-two-of-six of the lesson of pieces of grade 2, the twin of pieces-desk-two-of-six seen flat: Tomas's desk, a sheet of 3 by 4, its cells C1 and C3 holes, so a top of two rows of four and two legs, C2 and C4; six pieces, each laid once, turned but never turned over, two at a time — A a long corner of five, B a T of five, C a cup of five, D five in steps, E a block of six, F a T of four. The key is A and C: C turned half round makes the legs, A on its side the rest. The sequence lays them.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "holes": ["C1", "C3"]
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "B1", "C1", "D1", "D2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "A3", "B2", "C2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A3", "B1", "B2", "B3"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "B3", "B4"]
+          },
+          {
+            "id": "e",
+            "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+          },
+          {
+            "id": "f",
+            "cells": ["A1", "A2", "A3", "B2"]
+          }
+        ],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B2", "B3", "B4", "C2", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["B2", "B3", "B4", "C2", "C4"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B1"], ["B2", "B3", "B4", "C2", "C4"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-a", "figure-c"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "a",
+          "cells": ["A1", "A2", "A3", "A4", "B1"]
+        },
+        {
+          "figure": "c",
+          "cells": ["B2", "B3", "B4", "C2", "C4"]
+        }
+      ]
+    }
+  }
+}

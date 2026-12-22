@@ -1,0 +1,461 @@
+{
+  "description": "The task paths-cells-koala-leaf-two-gaps of the lesson of paths of grade 2, the twin of paths-koala-leaf-two-gaps seen flat: a board of 5 by 5, the koala the walker of step from E1, the maple leaf on A1 and rocks on C1, C2 and C3, so the way up goes through C4 or C5. The trail holds 12 steps at most, as many as the way through the far gap takes. The key is the fewest steps, 10, through C4. The first sequence walks them; the second is refused the rock and walks the way through C5, where the trail is full.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "leaf": {
+          "picture": "maple-leaf"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A1": "leaf",
+        "C1": "rock",
+        "C2": "rock",
+        "C3": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "E1",
+        "figure": {
+          "picture": "koala"
+        },
+        "trail": true,
+        "most": 12
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "A1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "E1",
+      "step_trail": ["E1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "E2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E2",
+          "step_trail": ["E1", "E2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E3",
+          "step_trail": ["E1", "E2", "E3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E4",
+          "step_trail": ["E1", "E2", "E3", "E4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D4",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C4",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4", "C4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B4",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4", "C4", "B4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A4",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4", "C4", "B4", "A4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4", "C4", "B4", "A4", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4", "C4", "B4", "A4", "A3", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1",
+          "step_trail": ["E1", "E2", "E3", "E4", "D4", "C4", "B4", "A4", "A3", "A2", "A1"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "step": {
+            "to": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D1",
+          "step_trail": ["E1", "D1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C1"
+          }
+        },
+        "refused": "stone"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E1",
+          "step_trail": ["E1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E2",
+          "step_trail": ["E1", "E2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E3",
+          "step_trail": ["E1", "E2", "E3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E4",
+          "step_trail": ["E1", "E2", "E3", "E4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E5",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D5",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C5",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5", "C5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B5",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5", "C5", "B5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A5",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5", "C5", "B5", "A5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A4",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5", "C5", "B5", "A5", "A4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A3",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5", "C5", "B5", "A5", "A4", "A3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A2",
+          "step_trail": ["E1", "E2", "E3", "E4", "E5", "D5", "C5", "B5", "A5", "A4", "A3", "A2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "A1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "A1",
+          "step_trail": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "D5",
+            "C5",
+            "B5",
+            "A5",
+            "A4",
+            "A3",
+            "A2",
+            "A1"
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B1"
+          }
+        },
+        "refused": "trail-end"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "witness": {
+      "path": [
+        {
+          "step": {
+            "to": "D1"
+          }
+        },
+        {
+          "step": {
+            "to": "D2"
+          }
+        },
+        {
+          "step": {
+            "to": "D3"
+          }
+        },
+        {
+          "step": {
+            "to": "D4"
+          }
+        },
+        {
+          "step": {
+            "to": "C4"
+          }
+        },
+        {
+          "step": {
+            "to": "B4"
+          }
+        },
+        {
+          "step": {
+            "to": "A4"
+          }
+        },
+        {
+          "step": {
+            "to": "A3"
+          }
+        },
+        {
+          "step": {
+            "to": "A2"
+          }
+        },
+        {
+          "step": {
+            "to": "A1"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "step_at": "A1",
+        "step_trail": ["E1", "D1", "D2", "D3", "D4", "C4", "B4", "A4", "A3", "A2", "A1"]
+      }
+    ]
+  }
+}

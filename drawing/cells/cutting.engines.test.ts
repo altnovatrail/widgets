@@ -2,7 +2,7 @@
 // platform's host opens it, played by touch on the parts the widget reports: the bar with its
 // nuts and the four cuts of the key's options under it, a small copy each with its letter, which
 // take no tap there and are chosen by a tap where a scene's options take one; step 4 of the key cut by taps to the brief's state — a slit on each side, a side cut
-// already refused in words, the undo's chord, no box and no height changed —; the brief's sizes on
+// taken back by a second tap, a finger's bounce left out, the undo's chord, no box and no height changed —; the brief's sizes on
 // a phone's panel; a task for practice seen flat with a sketch, its holes and its five cuts; and a
 // part of the mat laid over another by a lesson's step, faded, the squares that differ ringed.
 // The scene vectors themselves are played by the files of their shares. Every message the widget
@@ -26,6 +26,7 @@ import {
   viewStep,
 } from "../play.engines.ts";
 import { PANEL, written } from "./flat.fixture.ts";
+import { SIDE_REST } from "./flatCuts.ts";
 import { named } from "./play.engines.ts";
 
 const slow = { timeout: 90_000 };
@@ -90,7 +91,7 @@ bundleInEngines("cells", (on) => {
   );
 
   test(
-    "cuts step 4 of the key by taps to the brief's state, a slit on each side, a side cut taken back by a second tap and the undo cutting it again, no box and no height changed",
+    "cuts step 4 of the key by taps to the brief's state, a slit on each side, a side cut taken back by a second tap, its bounce left out, and the undo cutting it again, no box and no height changed",
     slow,
     async () => {
       await open(key());
@@ -105,12 +106,21 @@ bundleInEngines("cells", (on) => {
       }
       expect((await at(5)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
       expect(await frame.locator("rect.flat-slit").count()).toBe(5);
+      // The same side again at once is a bounce of the finger, and mends nothing; later it does.
+      const { x, y, width, height } = before.get("v2:B") as Box;
+      await tab.waitForTimeout(SIDE_REST);
+      await tab.mouse.dblclick(x + width / 2, y + height / 2);
+      expect((await at(6)).cut).toEqual(["h1:3", "h1:4", "h2:1", "h2:2"]);
+      await tab.waitForTimeout(SIDE_REST);
+      expect(await states()).toBe(6);
+      await tapOn("v2:B");
+      expect((await at(7)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
       await tapOn("h1:3");
-      expect((await at(6)).cut).toEqual(["v2:B", "h1:4", "h2:1", "h2:2"]);
+      expect((await at(8)).cut).toEqual(["v2:B", "h1:4", "h2:1", "h2:2"]);
       await quiet(tab);
       expect(await frame.locator("rect.flat-slit").count()).toBe(4);
       await undoKeys(tab);
-      expect((await at(7)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
+      expect((await at(9)).cut).toEqual(["v2:B", "h1:3", "h1:4", "h2:1", "h2:2"]);
       await quiet(tab);
       expect(await frame.locator("rect.flat-slit").count()).toBe(5);
       expect(await parts()).toEqual(before);

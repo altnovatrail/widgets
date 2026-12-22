@@ -1,0 +1,82 @@
+{
+  "description": "The riddle of grade 2's lesson of views, and its box at the end: two rows, the back row 0, 3 and 1 cubes, the front row 2, 1 and 0, every tower in sight from the front, an arrow at the front; Zoe sits at the left side. The row of options holds 4 and 3, the towers of each row added, the trap added-the-column; 3 and 2, the answer, the back row first; and 2 and 3, the view from the right. The key is b; a tap on a or c meets nothing.",
+  "scene": {
+    "building": {
+      "rows": [[0, 3, 1], [2, 1, 0]]
+    },
+    "box": [
+      {
+        "id": "a",
+        "shows": [4, 3]
+      },
+      {
+        "id": "b",
+        "shows": [3, 2]
+      },
+      {
+        "id": "c",
+        "shows": [2, 3]
+      }
+    ],
+    "words": {
+      "arrow": "Front"
+    },
+    "goal": {
+      "view": "left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "c",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "columns": ["back-2", "front-1"],
+      "others": ["back-3", "front-2"]
+    }
+  }
+}

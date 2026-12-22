@@ -50,10 +50,18 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   clues: [],
   story: [],
   gears: null,
+  lines: null,
+  each: null,
   shown: null,
   unit: null,
   post: null,
   rails: true,
+  numbers: null,
+  endWords: false,
+  body: null,
+  unseen: null,
+  chords: [],
+  after: null,
   ...more,
 });
 
@@ -212,7 +220,7 @@ describe("a place's target", () => {
     expect(nearest(upright, { x: low.x - upright.numberOff - 2, y: low.y })).toBe(0);
   });
 
-  test("reaches a finger's size at a phone's width on a row of 14 places, a ring of 34, upright 23", () => {
+  test("reaches a finger's size at a phone's width on a row of 15 places, a ring of 34, upright 23", () => {
     const largest = (shape: Partial<Line>, width: number) => {
       let n = 2;
       while (n < 101) {
@@ -223,7 +231,7 @@ describe("a place's target", () => {
       }
       return n;
     };
-    expect(largest({}, PHONE_WIDTH)).toBe(14);
+    expect(largest({}, PHONE_WIDTH)).toBe(15);
     expect(largest({}, PAGE_WIDTH)).toBe(25);
     expect(largest({ closed: true }, PHONE_WIDTH)).toBe(34);
     expect(largest({ vertical: true }, PHONE_WIDTH)).toBe(23);

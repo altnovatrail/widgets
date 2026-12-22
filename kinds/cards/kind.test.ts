@@ -100,6 +100,7 @@ describe("the scene", () => {
       from: ["cards", "more"],
       number: false,
       options: true,
+      regions: false,
     });
     expect(scene.table?.rows).toEqual(["more"]);
   });
@@ -694,7 +695,14 @@ test("the handles file opens with the shell's handles, as they are", () => {
 // it now, none for a new handle it lacks; a row «В реестр spec» asks spec for each. Any change of
 // the example's text of one fails here, until it leaves this list, so the two never drift apart
 // unseen.
-const ahead: Readonly<Record<string, string | undefined>> = {};
+const ahead: Readonly<Record<string, string | undefined>> = {
+  choose:
+    "Choose a card or an option by its ID, as the learner would by a tap: where a tap chooses one, the choice moves to it; where taps choose many, it is added to them; one chosen already is let go. Refused where the scene has no such card or option, or where no tap of the scene chooses it. The learner can undo it.",
+  fill: undefined,
+  suppose: undefined,
+  show_answer:
+    "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
+};
 
 test("the handles file is spec's example of the handles of cards, name for name and word for word, but for those the example has yet to take", () => {
   const example = new URL(

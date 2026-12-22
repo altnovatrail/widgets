@@ -293,10 +293,12 @@ const ten = (first: number): number[] => Array.from({ length: 10 }, (_, n) => fi
 /**
  * The scenes of sums measured: the lesson's riddle, key and fork; the topic's tasks of each form, a
  * wall, a cross with a pool, a triangle with a sum at each side, a board's score, three darts thrown
- * and four boards compared; then the largest of each form a scene holds: a wall of three rows whose
- * "?" the most tries find, beside a box of ten; a wall of three rows with the top alone given, whose
- * showings derive the most; a triangle of six circles and a cross of five, the "?" beside a pool of
- * ten; four boards of four darts compared; four darts thrown into three rings beside six options.
+ * and four boards compared; then the largest of each form a scene holds: a wall of three rows and
+ * one of four whose "?" the most tries find, beside a box of ten; a wall of three rows and one of
+ * four with the top alone given, whose showings derive the most; a triangle of six circles and one
+ * of four on a side, a cross of five and one of arms of two, and a magic square, the "?" beside a
+ * pool of ten; a column filled to its hundreds, and one of three operands, the "?" beside a box of ten; four
+ * boards of four darts compared; four darts thrown into three rings beside six options.
  * No scene the schema takes passes the kind's limits.
  */
 function sumsScenes(): Measured[] {
@@ -305,8 +307,12 @@ function sumsScenes(): Measured[] {
     scene: vectorScene(file, "sums"),
   });
   const task = (name: string): Measured => vector(`the task \`${name}\``, `${name}.json`);
-  const magic = (shape: string, slots: number): unknown => ({
-    magic: { shape, slots: ["?", ...Array.from({ length: slots - 1 }, () => null)], sum: 20 },
+  const open = (slots: number): (string | null)[] => [
+    "?",
+    ...Array.from({ length: slots - 1 }, () => null),
+  ];
+  const magic = (shape: string, slots: number, size: object = {}): unknown => ({
+    magic: { shape, ...size, slots: open(slots), sum: 20 },
     box: ten(0),
     once: true,
   });
@@ -340,6 +346,56 @@ function sumsScenes(): Measured[] {
       scene: magic("triangle", 6),
     },
     { name: 'a cross of five circles, the "?" beside a pool of ten', scene: magic("cross", 5) },
+    {
+      name: 'a wall of four rows, the "?" by ten tries, a box of ten',
+      scene: {
+        wall: [[30], [null, null], [null, null, null], [0, "?", 0, 0]],
+        box: ten(1),
+        goal: { value: "brick-1-2" },
+      },
+    },
+    {
+      name: "a wall of four rows, the top alone given",
+      scene: { wall: [[60], [null, null], [null, null, null], [null, null, null, null]] },
+    },
+    {
+      name: 'a triangle of four circles on a side, the "?" beside a pool of ten',
+      scene: magic("triangle", 9, { side: 4 }),
+    },
+    {
+      name: 'a cross of arms of two, the "?" beside a pool of ten',
+      scene: magic("cross", 9, { arm: 2 }),
+    },
+    {
+      name: 'a magic square, the "?" beside a pool of ten',
+      scene: {
+        magic: {
+          shape: "grid",
+          diagonals: true,
+          slots: [open(3), open(4).slice(1), open(4).slice(1)],
+          sum: 15,
+        },
+        box: ten(0),
+        once: true,
+      },
+    },
+    vector("a column filled to its hundreds — `sums-column-hundreds`", "sums-column-hundreds.json"),
+    {
+      name: 'a column of three operands, the "?" beside a box of ten',
+      scene: {
+        column: {
+          sign: "+",
+          operands: [
+            [9, 9],
+            [9, 9],
+            [9, "?"],
+          ],
+          result: [2, 9, 6],
+        },
+        box: ten(0),
+        goal: { value: "cell-3-1" },
+      },
+    },
     {
       name: "four boards of four darts compared",
       scene: { targets: ["a", "b", "c", "d"].map((id, i) => board(id, i)), goal: { most: true } },

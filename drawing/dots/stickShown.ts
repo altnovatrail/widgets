@@ -3,10 +3,12 @@
 // the move that makes the answer — of a goal of one stick moved from its witness, of a text to
 // reach from the solver's best path at the state now —; and the answer of any goal of sticks or
 // digits — the row continued on its room, the squares, the move, and the thing framed in the row of
-// options. A showing that would lay nothing is refused with its reason, never laid empty: a reach past
-// the limit of work has no graph, and the solver says so.
+// options; and the answer of a plane figure, the lengths its picture does not give on their sides,
+// or a staircase's steps pushed. A showing that would lay nothing is refused with its reason, never
+// laid empty: a reach past the limit of work has no graph, and the solver says so.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
 import { layoutAt, lyingAt } from "../../kinds/dots/kind.js";
+import { pushes, ways } from "../../kinds/dots/plane.js";
 import {
   grownRow,
   inOrder,
@@ -121,8 +123,8 @@ export function moveShown(scene: Scene, state: State, solver: Solver): Showing |
 }
 
 /**
- * The answer of a goal of sticks or digits, the thing framed where the row of options holds it: of a row,
- * the places it still lacks at the state now laid in green, where the scene has its room; of
+ * The answer of a goal of sticks or digits, the thing framed where the row of options holds it: of
+ * a row, the places it still lacks at the state now laid in green, where the scene has its room; of
  * squares, each square shaded; of a move, the move, or the thing alone once the witness's stick has
  * moved; of a count of sticks, the count alone. Refused as the move of a text to reach is, and,
  * where it would lay nothing — a count with no box to frame it —, `no-answer`.
@@ -147,8 +149,47 @@ export function sticksAnswer(scene: Scene, state: State, solver: Solver): Showin
   return { ...NOTHING, framed, put, squares };
 }
 
-/** The answer of any scene: of sticks or digits their own, else of a drawing or of bands. */
-export const answerOf = (scene: Scene, state: State, solver: Solver): Showing | string =>
-  scene.sticks !== null || scene.digits !== null
-    ? sticksAnswer(scene, state, solver)
+/**
+ * The answer of a plane figure or of a sheet's perimeter. Of a perimeter, each length told of a side
+ * the picture leaves blank, on its side, or, of a staircase whose steps' lengths are not told, its
+ * steps pushed out to its long and tall sides; of a side's length, that length on its side; of the
+ * rectangle of the steps, the steps pushed. The length asked is framed too where the row of options
+ * holds it and a tap on it chooses it, never on a scene that writes lengths, whose numbers go on the
+ * sides. Refused, `no-answer`, where nothing would be laid: a figure whose every length is given, or
+ * a sheet, with no such box, and the walk all round, which each tap shows.
+ */
+function lengthsAnswer(scene: Scene): Showing | string {
+  const { goal, lengths, plane } = scene;
+  const value = lengths?.value ?? -1;
+  const framed = scene.box.includes(value) && !scene.plays.has("write") ? value : null;
+  const asked = goal !== null && "sideLength" in goal ? plane?.asked : undefined;
+  const open = (plane?.sides ?? []).filter(
+    (side) => typeof side.length !== "number" && (asked === undefined || side.number === asked),
+  );
+  const told = (side: number) => lengths?.told[side - 1] ?? null;
+  const shown = open.flatMap(({ number: side }) => {
+    const length = told(side);
+    return length === null ? [] : [{ side, length }];
+  });
+  // A side untold beside a perimeter told is a step of a figure whose ways tell the perimeter; one
+  // whose steps lie over one another when pushed is no staircase, and shows none.
+  const steps =
+    goal !== null &&
+    plane !== null &&
+    pushes(plane) &&
+    ("rectangle" in goal ||
+      ("perimeter" in goal && open.some((side) => told(side.number) === null)));
+  const pushed = steps ? ways : [];
+  return framed === null && shown.length === 0 && pushed.length === 0
+    ? "no-answer"
+    : { ...NOTHING, framed, lengths: pushed.length > 0 ? [] : shown, pushed };
+}
+
+/** The answer of any scene: of sticks or digits their own, of lengths theirs, else of a drawing or of bands. */
+export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
+  if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
+  const { goal, plane, lengths } = scene;
+  return goal !== null && (plane !== null || lengths !== null)
+    ? lengthsAnswer(scene)
     : answerShown(scene);
+}

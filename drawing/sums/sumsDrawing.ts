@@ -11,7 +11,7 @@
 // showings.ts, gesture.ts and marks.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
-import type { Move, Scene, State } from "../../kinds/sums/kind.js";
+import { heldAt, type Move, type Scene, type State } from "../../kinds/sums/kind.js";
 import { type Supposition, supposition } from "../../kinds/sums/suppose.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
@@ -135,14 +135,16 @@ export class SumsDrawing extends ShowingPanelDrawing<
   // of it — on the line under the panel too, where the rules or the scene refused it.
   protected entered(view: Seen, l: Layout, target: Target): void {
     const before = this.chosen ?? null;
-    const tap = tapOn(target, before, view.scene.chooses);
+    const held = before === null ? null : heldAt(view.scene, view.state, before);
+    const tap = tapOn(target, before, view.scene.chooses, held);
     const taken = tap.move === undefined ? undefined : this.surface.play(tap.move);
     const refused = refusalOf(taken);
     this.chosen = chosenAfter(tap, before, refused) ?? undefined;
     const now = this.view ?? view;
     const laid = this.layout ?? l;
     const left = dartsLeft(now.scene, now.state);
-    const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left);
+    const digits = now.scene.column !== null;
+    const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left, digits);
     this.tell(words, refused !== undefined || tap.placeFirst === true);
     this.lay();
   }
@@ -160,7 +162,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
     ];
     return {
       label: words.panel[l.form] ?? "",
-      keys: t === null ? words.keys : words.targetKeys,
+      keys: t !== null ? words.targetKeys : l.form === "column" ? words.columnKeys : words.keys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...(t === null ? [] : t.figures.map((drawn) => this.figure(drawn))),

@@ -1,0 +1,163 @@
+{
+  "description": "A magic square of side 3, a grid of three by three whose rows, columns and two diagonals each add up to 45, the one sum of the statement, so no line has a tag: 12 and 17 given in the top row, the \"?\" in the bottom right corner, the cards of the numbers 11 to 19 not given a pool, each to use once. The \"?\" is 18, the key; the core tells it through the diagonals.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "diagonals": true,
+      "slots": [[12, 17, null], [null, null, null], [null, null, "?"]],
+      "sum": 45
+    },
+    "box": [11, 13, 14, 15, 16, 18, 19],
+    "once": true,
+    "goal": {
+      "value": "slot-9"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-9": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-9": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "filled": {},
+          "chosen": 18
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "at": "slot-9",
+      "steps": [
+        {
+          "place": "slot-3",
+          "lost": [11, 13, 14, 15, 18, 19],
+          "left": [16],
+          "by": ["line-row-1"]
+        },
+        {
+          "place": "slot-4",
+          "lost": [11, 13, 16],
+          "left": [14, 15, 18, 19],
+          "by": ["line-column-1"]
+        },
+        {
+          "place": "slot-5",
+          "lost": [11, 13, 16, 18, 19],
+          "left": [14, 15],
+          "by": ["line-column-2", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [14, 16, 18, 19],
+          "left": [11, 13, 15],
+          "by": ["line-row-2", "box"]
+        },
+        {
+          "place": "slot-4",
+          "lost": [14],
+          "left": [15, 18, 19],
+          "by": ["line-row-2"]
+        },
+        {
+          "place": "slot-7",
+          "lost": [11, 13, 16, 18, 19],
+          "left": [14, 15],
+          "by": ["line-column-1", "line-diagonal-2"]
+        },
+        {
+          "place": "slot-4",
+          "lost": [15],
+          "left": [18, 19],
+          "by": ["line-column-1"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [15],
+          "left": [11, 13],
+          "by": ["line-row-2"]
+        },
+        {
+          "place": "slot-8",
+          "lost": [11, 14, 15, 16, 18, 19],
+          "left": [13],
+          "by": ["line-column-2", "box"]
+        },
+        {
+          "place": "slot-5",
+          "lost": [14],
+          "left": [15],
+          "by": ["line-column-2"]
+        },
+        {
+          "place": "slot-4",
+          "lost": [18],
+          "left": [19],
+          "by": ["line-row-2"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [13],
+          "left": [11],
+          "by": ["line-row-2"]
+        },
+        {
+          "place": "slot-7",
+          "lost": [15],
+          "left": [14],
+          "by": ["line-row-3"]
+        },
+        {
+          "place": "slot-9",
+          "lost": [11, 13, 14, 15, 16, 19],
+          "left": [18],
+          "by": ["line-row-3"]
+        }
+      ]
+    }
+  }
+}

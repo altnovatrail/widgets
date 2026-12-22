@@ -1,0 +1,164 @@
+{
+  "description": "The task who-has-what-farm-leila-feeds: Hiro, Leila, Siti and Bram feed a goat, a cow, a pig and a horse; Bram feeds the cow, Leila and Siti wave to the child who feeds the pig, two clues of not, Siti does not feed the goat. The horse is left for Siti, and so the goat for Leila. The pig meets nothing, the goat the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "hiro",
+        "name": "Hiro"
+      },
+      {
+        "id": "leila",
+        "name": "Leila"
+      },
+      {
+        "id": "siti",
+        "name": "Siti"
+      },
+      {
+        "id": "bram",
+        "name": "Bram"
+      }
+    ],
+    "what": [
+      {
+        "id": "goat",
+        "picture": "goat"
+      },
+      {
+        "id": "cow",
+        "picture": "cow"
+      },
+      {
+        "id": "pig",
+        "picture": "pig"
+      },
+      {
+        "id": "horse",
+        "picture": "horse"
+      }
+    ],
+    "clues": [
+      {
+        "id": "bram-cow",
+        "who": "bram",
+        "has": "cow"
+      },
+      {
+        "id": "leila-no-pig",
+        "who": "leila",
+        "not": "pig"
+      },
+      {
+        "id": "siti-no-pig",
+        "who": "siti",
+        "not": "pig"
+      },
+      {
+        "id": "siti-no-goat",
+        "who": "siti",
+        "not": "goat"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["cow", "goat", "horse", "pig", "untold"],
+    "goal": {
+      "match": {
+        "what": "leila"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "pig"
+        },
+        "state": {
+          "chosen": "pig"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "goat"
+        },
+        "state": {
+          "chosen": "goat"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-goat"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "leila",
+          "lost": ["pig"],
+          "left": ["goat", "cow", "horse"],
+          "by": ["leila-no-pig"]
+        },
+        {
+          "name": "siti",
+          "lost": ["goat", "pig"],
+          "left": ["cow", "horse"],
+          "by": ["siti-no-pig", "siti-no-goat"]
+        },
+        {
+          "name": "bram",
+          "lost": ["goat", "pig", "horse"],
+          "left": ["cow"],
+          "by": ["bram-cow"]
+        },
+        {
+          "name": "hiro",
+          "lost": ["cow"],
+          "left": ["goat", "pig", "horse"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "leila",
+          "lost": ["cow"],
+          "left": ["goat", "horse"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "siti",
+          "lost": ["cow"],
+          "left": ["horse"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "hiro",
+          "lost": ["horse"],
+          "left": ["goat", "pig"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "leila",
+          "lost": ["horse"],
+          "left": ["goat"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "hiro",
+          "lost": ["goat"],
+          "left": ["pig"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

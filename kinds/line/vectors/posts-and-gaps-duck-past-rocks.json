@@ -1,0 +1,43 @@
+{
+  "description": "The task posts-and-gaps-duck-past-rocks: twelve rocks in a row 3 metres apart, only to look at, no rail drawn, \"3 m\" over the first gap and no counter on the bar. The goal asks the length from the first to the last, and the key is 33, the task's: eleven gaps.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "spacing": 3,
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      "shown": [],
+      "unit": "m",
+      "post": {
+        "picture": "rock"
+      },
+      "rails": false
+    },
+    "operations": {},
+    "goal": {
+      "counters": {
+        "max": "length"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 33,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      }
+    ]
+  }
+}

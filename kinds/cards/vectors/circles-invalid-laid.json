@@ -1,0 +1,143 @@
+{
+  "description": "Cards laid where the circles cannot hold them: a child outside both circles with no box round them, and a count written in a part that holds cards.",
+  "scene": {
+    "signs": [
+      {
+        "id": "cat",
+        "label": "a cat",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a cat"
+          },
+          {
+            "id": "no",
+            "label": "no cat"
+          }
+        ]
+      },
+      {
+        "id": "dog",
+        "label": "a dog",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a dog"
+          },
+          {
+            "id": "no",
+            "label": "no dog"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "kids",
+        "cards": [
+          {
+            "id": "g1",
+            "picture": "girl",
+            "signs": {
+              "cat": "yes",
+              "dog": "no"
+            }
+          },
+          {
+            "id": "b1",
+            "picture": "boy",
+            "signs": {
+              "cat": "yes",
+              "dog": "no"
+            }
+          },
+          {
+            "id": "g2",
+            "picture": "girl",
+            "signs": {
+              "cat": "yes",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "b2",
+            "picture": "boy",
+            "signs": {
+              "cat": "yes",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "g3",
+            "picture": "girl",
+            "signs": {
+              "cat": "no",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "b3",
+            "picture": "boy",
+            "signs": {
+              "cat": "no",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "b4",
+            "picture": "boy",
+            "signs": {
+              "cat": "no",
+              "dog": "yes"
+            }
+          },
+          {
+            "id": "g4",
+            "picture": "girl",
+            "signs": {
+              "cat": "no",
+              "dog": "no"
+            }
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "of": {
+            "sign": "cat",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "a dog",
+          "of": {
+            "sign": "dog",
+            "is": "yes"
+          }
+        }
+      ],
+      "cards": "kids",
+      "regions": {
+        "in-2": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/cards",
+        "message": "a card outside both circles, g4, needs the box round them"
+      },
+      {
+        "path": "/circles/regions/in-2",
+        "message": "nothing written in a part that holds cards"
+      }
+    ]
+  }
+}

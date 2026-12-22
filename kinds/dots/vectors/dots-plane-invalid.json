@@ -1,0 +1,33 @@
+{
+  "description": "A plane figure the schema refuses at each place it reads before its sides: a member of no such name, a corner of three coordinates and a unit with a digit.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0, 1], [4, 4]],
+      "sides": [{}, {}, {}],
+      "unit": "c3",
+      "more": 1
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/more",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/plane/corners/1",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/plane/unit",
+        "message": "a unit of 1 to 4 letters"
+      }
+    ]
+  }
+}

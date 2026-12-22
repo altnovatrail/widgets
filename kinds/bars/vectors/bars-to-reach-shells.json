@@ -1,0 +1,111 @@
+{
+  "description": "Ann has 14 shells and Ben 6, and Ben may find more. The goal to-reach asks how many more Ben needs to have 14: 8, eight shells added.",
+  "scene": {
+    "bars": {
+      "things": {
+        "shell": {
+          "picture": "shell"
+        }
+      },
+      "groups": [
+        {
+          "id": "ann",
+          "holder": "basket",
+          "label": "Ann",
+          "items": {
+            "shell": 14
+          }
+        },
+        {
+          "id": "ben",
+          "holder": "basket",
+          "label": "Ben",
+          "items": {
+            "shell": 6
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "add": [
+        {
+          "to": "ben",
+          "thing": "shell"
+        }
+      ]
+    },
+    "goal": {
+      "to-reach": {
+        "in": "ben",
+        "target": 14
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "ann": {
+          "shell": 14
+        },
+        "ben": {
+          "shell": 6
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "add": {
+            "to": "ben",
+            "thing": "shell",
+            "count": 7
+          }
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 14
+            },
+            "ben": {
+              "shell": 13
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "add": {
+            "to": "ben",
+            "thing": "shell",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "ann": {
+              "shell": 14
+            },
+            "ben": {
+              "shell": 14
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "things": ["ben-1", "ben-2", "ben-3", "ben-4", "ben-5", "ben-6"],
+      "target": 14
+    }
+  }
+}

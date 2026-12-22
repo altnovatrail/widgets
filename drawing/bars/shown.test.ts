@@ -1,14 +1,16 @@
-// What a state of the mode of parts shows on the panel of bars: the bar filled in each group's tint,
-// past its end where the things make more; the count in steps under each thing added; the option
-// chosen ringed; and every part with its label and its look, in English and in Russian.
+// What a state of the mode of parts shows on the panel of bars: the bar filled in each group's
+// tint, past its end where the things make more; the count in steps under each thing added; the
+// option chosen ringed; the time the years of a scene of ages reach; and every part with its label
+// and its look, in English and in Russian.
 import { describe, expect, test } from "vitest";
 import { countsOf } from "../../kinds/bars/counts.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { type Layout, layout } from "./layout.ts";
-import { filling, partsOf, shownFigures, stepsOf } from "./shown.ts";
-import { groupName, partsSaid } from "./text.ts";
-import { named, PANEL, sceneOf } from "./vectors.fixture.ts";
+import { rowsLayout } from "./rows.ts";
+import { filling, partsOf, shownFigures, stepsOf, timeFigures } from "./shown.ts";
+import { groupName, partsSaid, timeSaid } from "./text.ts";
+import { named, namedRows, PANEL, sceneOf } from "./vectors.fixture.ts";
 
 const laid = (scene: Scene, state: unknown = {}, width: number = PANEL): Layout =>
   layout(scene, width, countsOf(scene, state));
@@ -198,6 +200,14 @@ describe("the parts", () => {
     const ru = partsOf(l, fork, null, "ru");
     expect(ru.find((p) => p.id === "fence-1")?.label).toBe("голова, 2 ноги");
     expect(ru.find((p) => p.id === "grow-fence")?.label).toBe("дорастить: +2 ноги");
+    // A head that has grown says what a tap on it takes back; a plain one beside it does not.
+    const grown = laid(fork, { counts: { fence: { cat: 1, hen: 5 } } });
+    const heads = (lang: "en" | "ru") =>
+      ["fence-1", "fence-2"].map(
+        (id) => partsOf(grown, fork, null, lang).find((p) => p.id === id)?.label,
+      );
+    expect(heads("en")).toEqual(["head, 4 legs, take back 2", "head, 2 legs"]);
+    expect(heads("ru")).toEqual(["голова, 4 ноги, забрать 2", "голова, 2 ноги"]);
   });
 
   test("of a bar whose things count parts of two names: a cell by its number", () => {
@@ -243,6 +253,55 @@ describe("the parts", () => {
       "2 ears",
       "2 уха",
     ]);
+  });
+
+  test("say the time so many years from now, and six parts, as each language counts", () => {
+    const said = [0, 1, 4, 11, 21, -2, -5];
+    expect(said.map((years) => timeSaid(years, "en"))).toEqual([
+      ...["now", "in 1 year", "in 4 years", "in 11 years", "in 21 years"],
+      ...["2 years ago", "5 years ago"],
+    ]);
+    expect(said.map((years) => timeSaid(years, "ru"))).toEqual([
+      ...["сейчас", "через 1 год", "через 4 года", "через 11 лет", "через 21 год"],
+      ...["2 года назад", "5 лет назад"],
+    ]);
+    expect(partsSaid(6, "leg", "en")).toBe("6 legs");
+    expect(partsSaid(6, "leg", "ru")).toBe("6 ног");
+  });
+
+  test("of the rows whose buttons of a year a step hides: the time it is", () => {
+    const fork = namedRows("ages-2-fork");
+    const looks = (hidden: readonly string[]) =>
+      partsOf(
+        rowsLayout(fork, PANEL, countsOf(fork, { years: 3 }), [], [], hidden),
+        fork,
+        null,
+        "en",
+      )
+        .filter((p) => ["rosa", "ned"].includes(p.id))
+        .map((p) => p.look);
+    expect(looks(["year"])).toEqual(["in 3 years", "in 3 years"]);
+    expect(looks([])).toEqual(["", ""]);
+  });
+
+  test("of the buttons of a year: what each does, and the time it is", () => {
+    const gap = namedRows("bars-ages-gap");
+    const l = rowsLayout(gap, PANEL, countsOf(gap, { years: 4 }));
+    const of = (lang: "en" | "ru") =>
+      partsOf(l, gap, null, lang)
+        .filter((p) => p.id.startsWith("year"))
+        .map((p) => [p.id, p.label, p.look]);
+    expect(of("en")).toEqual([
+      ["year-back", "a year back for everyone", "in 4 years"],
+      ["year", "a year on for everyone", "in 4 years"],
+    ]);
+    expect(of("ru")).toEqual([
+      ["year-back", "год назад для всех", "через 4 года"],
+      ["year", "год вперёд для всех", "через 4 года"],
+    ]);
+    expect(timeFigures(l, "ru")).toMatchObject([{ el: "text", text: "через 4 года" }]);
+    const key = namedRows("bars-compare-key");
+    expect(timeFigures(rowsLayout(key, PANEL, countsOf(key, {})), "en")).toEqual([]);
   });
 
   test("of a thing with no parts: its name alone", () => {

@@ -1,13 +1,16 @@
 // The handles of balance beside the shell's, all of the class solve: the taps of the panel — an
 // option or a number among the options chosen, a thing put on the row of the chain, a number written in
 // a shape — as the learner makes them, and the moves a lesson's fork makes by its options — a thing
-// supposed, a shape taken off both sides of a row, a shape or a number supposed off one side —; and
+// supposed, a shape taken off both sides of a row, a shape or a number supposed off one side, a
+// shape's number supposed, some of a thing supposed off one pan or put on it —; the moves on the
+// balances, a thing or several of it off both pans, put by what weighs
+// it or the pans shared, as the learner makes them by taps; and
 // the solver's showings read off the scene: what the balances tell, the shapes' numbers and the
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import { isRows, placePart } from "../../kinds/balance/parts.js";
-import { numberPart, optionPart } from "../../kinds/balance/scene.js";
+import { ASKED, isRows, placePart, weighsAsked } from "../../kinds/balance/parts.js";
+import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
 import { answerShown, type Showing, type Showings, stepsShown, valuesShown } from "./answer.js";
@@ -29,9 +32,11 @@ const rowHidden = (hand: Hand<Scene, State, Move, Showings>): boolean =>
   !hand.parts.includes(placePart(1));
 
 /**
- * Whether a move names an option or a number among the options the lesson's step hides, which is none of
- * the widget's parts while it stands: one of the scene the panel laid no part of. Before the panel
- * lays its parts the rules alone judge the call.
+ * Whether a move names an option, a number among the options or the "?" the lesson's step hides,
+ * which is none of the widget's parts while it stands: one of the scene the panel laid no part of.
+ * Before the panel lays its parts the rules alone judge the call. A shape's number supposed names
+ * its number by value, no part: a fork whose step hides the row of options supposes one all the
+ * same, and the rules hold it to the scene's box.
  */
 function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): boolean {
   if (hand.parts.length === 0) return false;
@@ -44,13 +49,21 @@ function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): bool
   if ("choose" in move) return option(move.choose) || number(move.choose);
   if ("order" in move) return option(move.order.thing);
   if ("swap" in move && typeof move.swap !== "string") return number(move.swap.number);
+  if ("swap" in move)
+    return (
+      "balance" in move &&
+      move.balance === "?" &&
+      asksCount(scene.goal) &&
+      weighsAsked(scene) &&
+      hides(ASKED)
+    );
   if ("suppose" in move && "thing" in move.suppose) return option(move.suppose.thing);
   return false;
 }
 
 /**
  * A move of the panel's taps as its handle plays it, refused as `bad-arguments` where it names an
- * option or a number the lesson's step hides.
+ * option, a number or the "?" the lesson's step hides.
  */
 const tapHandle = (name: string, made: (args: Arguments) => Move): BalanceHandle => ({
   ...spec(name),
@@ -99,6 +112,29 @@ const order: BalanceHandle = {
   },
 };
 
+/** What the handle suppose supposes: a thing, a shape's number, or some taken off a side or put on. */
+function supposed(args: Arguments): Move {
+  if (args.thing !== undefined) return { suppose: { thing: args.thing as string } };
+  if (args.shape !== undefined) {
+    return { suppose: { shape: args.shape as string, number: args.number as number } };
+  }
+  if (args.row !== undefined) {
+    const [take, from] = [args.take as string | number, args.from as "left" | "right"];
+    return { suppose: { take, from, row: args.row as number } };
+  }
+  const [balance, count] = [args.balance as number, (args.count ?? 1) as number];
+  return args.put === undefined
+    ? {
+        suppose: {
+          take: args.take as string,
+          from: args.from as "left" | "right",
+          balance,
+          count,
+        },
+      }
+    : { suppose: { put: args.put as string, on: args.on as "left" | "right", balance, count } };
+}
+
 /** The handles of balance beside the shell's, in the order of their file. */
 export const balanceHandles: readonly BalanceHandle[] = [
   // Their schemas hold each argument to its type, and each of two forms to its members.
@@ -108,25 +144,30 @@ export const balanceHandles: readonly BalanceHandle[] = [
       : { choose: args.number as number },
   ),
   order,
-  tapHandle("swap", (args) => ({
-    swap: { shape: args.shape as string, number: args.number as number },
-  })),
+  tapHandle(
+    "swap",
+    (args): Move =>
+      args.shape === undefined
+        ? {
+            swap: args.thing as string,
+            balance: args.balance as number | "?",
+            by: args.by as number,
+          }
+        : { swap: { shape: args.shape as string, number: args.number as number } },
+  ),
   moveHandle(spec("take"), (args) => ({
     take: { thing: args.thing as string, row: args.row as number },
   })),
-  tapHandle(
-    "suppose",
-    (args): Move =>
-      args.thing === undefined
-        ? {
-            suppose: {
-              take: args.take as string | number,
-              from: args.from as "left" | "right",
-              row: args.row as number,
-            },
-          }
-        : { suppose: { thing: args.thing as string } },
-  ),
+  moveHandle(spec("off"), (args) => ({
+    off: args.thing as string,
+    balance: args.balance as number,
+    ...(args.count === undefined ? {} : { count: args.count as number }),
+  })),
+  moveHandle(spec("share"), (args) => ({
+    share: args.into as number,
+    balance: args.balance as number,
+  })),
+  tapHandle("suppose", supposed),
   showing("show_steps", stepsShown),
   showing("show_values", valuesShown),
   showing("show_answer", answerShown),

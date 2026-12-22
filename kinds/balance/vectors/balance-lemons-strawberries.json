@@ -1,0 +1,232 @@
+{
+  "description": "How many past nine on the pan of the \"?\": a lemon against five strawberries, and three lemons asked. The key is 15: each lemon of the \"?\" put by the five strawberries of balance 1, one at a time, leaves fifteen strawberries there. A strawberry put on the \"?\", where none lies yet, is no-thing.",
+  "scene": {
+    "things": {
+      "lemon": {
+        "picture": "lemon"
+      },
+      "strawberry": {
+        "picture": "strawberry"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "lemon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "strawberry",
+            "count": 5
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "moves": ["swap"],
+    "goal": {
+      "count": "strawberry",
+      "as": [
+        {
+          "thing": "lemon",
+          "count": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "balances": [
+        {
+          "left": [
+            {
+              "thing": "lemon",
+              "count": 1
+            }
+          ],
+          "right": [
+            {
+              "thing": "strawberry",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "thing": "lemon",
+          "count": 3
+        }
+      ]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": "strawberry",
+          "balance": "?",
+          "by": 1
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "swap": "lemon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lemon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "strawberry",
+                  "count": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "lemon",
+              "count": 2
+            },
+            {
+              "thing": "strawberry",
+              "count": 5
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "lemon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lemon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "strawberry",
+                  "count": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "lemon",
+              "count": 1
+            },
+            {
+              "thing": "strawberry",
+              "count": 10
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": "lemon",
+          "balance": "?",
+          "by": 1
+        },
+        "state": {
+          "balances": [
+            {
+              "left": [
+                {
+                  "thing": "lemon",
+                  "count": 1
+                }
+              ],
+              "right": [
+                {
+                  "thing": "strawberry",
+                  "count": 5
+                }
+              ]
+            }
+          ],
+          "asked": [
+            {
+              "thing": "strawberry",
+              "count": 15
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [15],
+    "asks": "measures",
+    "witness": {
+      "path": [
+        {
+          "swap": "lemon",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "lemon",
+          "balance": "?",
+          "by": 1
+        },
+        {
+          "swap": "lemon",
+          "balance": "?",
+          "by": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "balances": [
+          {
+            "left": [
+              {
+                "thing": "lemon",
+                "count": 1
+              }
+            ],
+            "right": [
+              {
+                "thing": "strawberry",
+                "count": 5
+              }
+            ]
+          }
+        ],
+        "asked": [
+          {
+            "thing": "strawberry",
+            "count": 15
+          }
+        ]
+      }
+    ]
+  }
+}

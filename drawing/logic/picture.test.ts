@@ -143,7 +143,8 @@ describe("the words", () => {
     expect(said(language("ru-RU")).options).toBe("Варианты");
     expect(said(language("de")).options).toBe("Options");
     expect(Object.keys(said("ru"))).toEqual(Object.keys(said("en")));
-    for (const word of Object.values(said("ru"))) expect(word).toMatch(/[а-яё]/i);
+    for (const word of Object.values(said("ru")))
+      expect(typeof word === "string" ? word : word("Teo")).toMatch(/[а-яё]/i);
   });
 
   test("say a thing by what it is: a place by its number, a card by its name, a picture by its word", () => {
@@ -195,12 +196,12 @@ describe("the words", () => {
     expect(memberWords(ravi, "2", "en")).toBe("Place 2");
   });
 
-  test("end the bar's line with the name, so no language bends it", () => {
+  test("give the bar's line the name as it stands, so no language bends it", () => {
     expect(strandedSaid({ row: { picture: "house", count: 4 } } as never, "Teo", "en")).toBe(
       "No place is left for Teo.",
     );
     expect(strandedSaid({ row: null }, "Teo", "en")).toBe("Nothing is left for Teo.");
-    expect(strandedSaid({ row: null }, "Teo", "ru")).toBe("Ничего не осталось для Teo.");
+    expect(strandedSaid({ row: null }, "Teo", "ru")).toBe("Teo: ничего не осталось.");
   });
 });
 

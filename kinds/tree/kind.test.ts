@@ -7,6 +7,7 @@ import { limit, tree, workLimit } from "./index.ts";
 import { chosenOf, grownOf, type Move, orderOf, type Scene, type State } from "./kind.ts";
 import { maxRoute } from "./roads.ts";
 import {
+  drawable,
   groupTreeOf,
   leaves,
   maxLeaves,
@@ -373,6 +374,67 @@ describe("the reading", () => {
       { path: "/goal/ways", message: 'the member "ask" is missing' },
     ]);
     expect(errorsOf([])).toEqual([{ path: "", message: "an object" }]);
+  });
+});
+
+describe("the nodes alone that grow", () => {
+  const ship = { ...trip, grows: ["ship"] };
+
+  test("grow by a tap, any other node laid closed, and are the grows the moves list", () => {
+    const scene = read(ship);
+    const start = tree.start(scene);
+    expect(tree.moves(scene, start).filter((move) => "grow" in move)).toEqual([{ grow: "ship" }]);
+    expect(refusal(scene, start, { grow: "bus" })).toBe("closed");
+    expect(refusal(scene, start, { grow: "bus.kite" })).toBe("no-node");
+    expect(play(scene, start, { grow: "ship" })).toEqual({ grown: [ROOT, "ship"], chosen: null });
+    expect(scene.count).toBe(6);
+  });
+
+  test("bound what a state from outside holds grown, as the start's do where no tap grows", () => {
+    const scene = read(ship);
+    expect([...grownOf(scene, { grown: [ROOT, "bus"] })]).toEqual([ROOT]);
+    expect([...grownOf(scene, { grown: [ROOT, "ship"] })]).toEqual([ROOT, "ship"]);
+    const riddle = read({ ...trip, moves: ["choose"] });
+    expect([...grownOf(riddle, { grown: [ROOT, "bus"] })]).toEqual([ROOT]);
+  });
+
+  test("with those grown at the start are what may be drawn; the whole tree where the moves or the pen may", () => {
+    const may = (scene: unknown) => {
+      const nodes = drawable(read(scene));
+      return nodes === null ? null : [...nodes].sort();
+    };
+    expect(may(ship)).toEqual([ROOT, "ship"]);
+    expect(may({ ...trip, moves: ["choose"], grown: [] })).toEqual([]);
+    expect(may({ ...trip, moves: ["choose"], grown: [ROOT, "bus", "car", "ship"] })).toBeNull();
+    expect(may({ ...trip, grows: ["bus", "car", "ship"] })).toBeNull();
+    expect(may(trip)).toBeNull();
+    expect(may(handshakes)).toBeNull();
+    // A scene that plays nothing is the pen's to draw on.
+    expect(may(without(trip, "moves"))).toBeNull();
+  });
+
+  test("are refused off the tree, grown at the start or where no tap grows them alone", () => {
+    const node = (message: string) => [{ path: "/grows/0", message }];
+    expect(errorsOf({ ...trip, grows: ["boat"] })).toEqual(node("a node of the tree"));
+    expect(errorsOf({ ...trip, grows: [ROOT] })).toEqual(node("a node not grown at the start"));
+    expect(errorsOf({ ...trip, grown: [], grows: ["bus"] })).toEqual(
+      node("a node whose parent is grown"),
+    );
+    expect(errorsOf({ ...trip, grows: [] })).toEqual([
+      { path: "/grows", message: "an array of at least 1 items" },
+    ]);
+    // The start's nodes unread, no parent is told missing.
+    expect(errorsOf({ ...trip, grown: "root", grows: ["bus"] })).toEqual([
+      { path: "/grown", message: "an array of at least 0 items" },
+    ]);
+    const alone = [
+      { path: "/grows", message: "grows only where the scene plays grow and no grow-all" },
+    ];
+    expect(errorsOf({ ...ship, moves: ["choose"] })).toEqual(alone);
+    expect(errorsOf({ ...handshakes, grows: ["ada"] })).toEqual(alone);
+    expect(errorsOf({ ...ship, goal: { ways: { ask: "grown" } } })).toEqual([
+      { path: "/grows", message: "grows only where the goal asks no tree grown whole" },
+    ]);
   });
 });
 
@@ -1006,6 +1068,17 @@ describe("the schema", () => {
     ["no options, no moves", without(trip, "options", "moves"), true, true],
     ["no goal", without(trip, "goal"), true, true],
     ["the root alone", { ...trip, grown: [] }, true, true],
+    ["a node alone that grows", { ...trip, grows: ["bus"] }, true, true],
+    ["no node that grows", { ...trip, grows: [] }, false, false],
+    ["a leaf that grows", { ...trip, grows: ["bus.kite"] }, true, false],
+    ["grows with no grow", { ...trip, grows: ["bus"], moves: ["choose"] }, false, false],
+    ["grows beside grow-all", { ...handshakes, grows: ["ada"] }, false, false],
+    [
+      "grows beside the tree grown whole",
+      { ...trip, grows: ["bus"], goal: { ways: { ask: "grown" } } },
+      false,
+      false,
+    ],
     ["ticks", { ...trip, ticks: true }, true, true],
     ["grown", { ...trip, goal: { ways: { ask: "grown" } } }, true, true],
     ["a name tag", thing({ name: "Bus" }), true, true],

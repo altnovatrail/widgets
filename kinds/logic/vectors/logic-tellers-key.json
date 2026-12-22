@@ -1,0 +1,174 @@
+{
+  "description": "Three chests, one with the medal, exactly one of their signs true, as a lesson's key lays them, with the table of the three cases: with the medal in A the signs of A and B are true, in C those of B and C, in B the sign of C alone. A fork's option supposes a case beside the goal, which no supposition meets, and the next takes its place; a choice keeps the case supposed.",
+  "scene": {
+    "truth": {
+      "look": "chests",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The medal is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The medal is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "text": "The medal is not in chest A.",
+          "says": {
+            "prize": "not-in",
+            "at": "a"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "medal"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One chest hides the medal. Exactly one sign is true."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["a", "b", "c", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-a"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-b"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a",
+          "supposed": {
+            "case": "in-b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b",
+          "supposed": {
+            "case": "in-b"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b",
+          "supposed": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": null,
+          "supposed": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a": true,
+            "b": true,
+            "c": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a": false,
+            "b": false,
+            "c": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-c",
+          "truths": {
+            "a": false,
+            "b": true,
+            "c": true
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

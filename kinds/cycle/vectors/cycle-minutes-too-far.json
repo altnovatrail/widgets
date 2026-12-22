@@ -1,0 +1,133 @@
+{
+  "description": "A clock that turns by five minutes goes no further than 24 hops from its start, two hours, either way.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "6:05"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 24
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 24
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -24
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -24
+          }
+        },
+        "state": {
+          "hops": {
+            "A": -24
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 48
+          }
+        },
+        "state": {
+          "hops": {
+            "A": 24
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 25
+          }
+        },
+        "refused": "too-far"
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 145
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

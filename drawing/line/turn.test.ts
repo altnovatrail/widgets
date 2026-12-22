@@ -78,13 +78,13 @@ describe("a tap on a line of gears", () => {
     expect(tapItem(shown, 0, undefined)).toEqual({ picked: 1 });
     const meant = tapItem(shown, panelItem(s, "clockwise"), 1);
     expect(played(s, start, meant.move as Move)).toBe("given");
-    expect(refusal("given", "en", true)).toBe("The way this gear turns is given.");
-    expect(refusal("given", "ru", true)).toBe("Как крутится эта шестерня, уже дано.");
-    expect(refusal("no-place", "en", true)).toBe("There is no such gear.");
-    expect(refusal("no-ways", "ru", true)).toBe("Догадка — направление для каждой шестерни.");
+    expect(refusal("given", "en", "gears")).toBe("The way this gear turns is given.");
+    expect(refusal("given", "ru", "gears")).toBe("Как крутится эта шестерня, уже дано.");
+    expect(refusal("no-place", "en", "gears")).toBe("There is no such gear.");
+    expect(refusal("no-ways", "ru", "gears")).toBe("Догадка — направление для каждой шестерни.");
     // Off the gears a code keeps its words for a line of things, and one with none the general.
     expect(refusal("given", "en")).toBe("The row gives that place its thing.");
-    expect(refusal("first", "en", true)).toBe("The first in the line passes nobody.");
+    expect(refusal("first", "en", "gears")).toBe("The first in the line passes nobody.");
   });
 
   test("does nothing where the scene lets the learner mark no way", () => {

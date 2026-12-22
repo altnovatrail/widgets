@@ -5,9 +5,23 @@
 // round to the place to fill, which it leaves to the learner. A queue tried lays its names faded on
 // the "?", each a whole thing with its name under it, and rings each place of the first clue it
 // breaks; the solver's showings of a queue lay names faded the same way. The ways supposed of a
-// line of gears ring the first gear that breaks the rule.
+// line of gears ring the first gear that breaks the rule. A place supposed to be the one asked lays
+// the part faded on the places to fill before it, and rings the place with its number. A run
+// supposed is one dashed ring along the line, a piece on each line it takes, and a ring round each
+// named thing on it. Each ring stops above the names, where the line writes them.
 import type { Thing } from "../../kinds/line/things.js";
-import { type Box, type Layout, nameOf, type Point } from "./layout.js";
+import { placeRingAt, type Ring, runOutline } from "./clear.js";
+import {
+  type Box,
+  beside,
+  isOmitted,
+  type Layout,
+  labelRoom,
+  named,
+  nameOf,
+  type Point,
+  shownNumber,
+} from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { NAME, NAME_GAP } from "./words.js";
 
@@ -26,7 +40,7 @@ export interface SupposedLaid {
     readonly disc: number;
   }[];
   /** The ring round the place where the part breaks, or none. */
-  readonly breaks?: { readonly at: Point; readonly r: number };
+  readonly breaks?: Ring;
 }
 
 /** The side of a supposed thing beside a thing of a side. */
@@ -44,7 +58,8 @@ export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
   const things = supposed.laid.flatMap(({ place, thing: id }) => {
     const spot = l.spots[indexOf(line, place)];
     const thing = line.things.get(id);
-    if (spot === undefined || thing === undefined) return [];
+    // A place a row laid in lines leaves out shows nothing supposed on it.
+    if (spot === undefined || thing === undefined || isOmitted(l, indexOf(line, place))) return [];
     const { normal } = spot;
     const at = {
       x: spot.at.x + (normal.x - normal.y) * corner,
@@ -52,10 +67,11 @@ export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
     };
     return [{ at, side, thing, disc: side / 2 + 2 }];
   });
-  const spot = supposed.breaks === null ? undefined : l.spots[indexOf(line, supposed.breaks)];
+  const index = supposed.breaks === null ? -1 : indexOf(line, supposed.breaks);
+  const spot = index < 0 || isOmitted(l, index) ? undefined : l.spots[index];
   return spot === undefined
     ? { things }
-    : { things, breaks: { at: spot.at, r: l.thing / 2 + BREAK_OUT } };
+    : { things, breaks: placeRingAt(l, spot.at, l.thing / 2 + BREAK_OUT) };
 }
 
 /**
@@ -106,7 +122,7 @@ export interface TriedLaid {
   /** Each name tried on a "?", faded over what the place holds. */
   readonly names: readonly Faded[];
   /** The rings round the places of the first clue the queue breaks, none where it keeps every clue. */
-  readonly rings: readonly { readonly at: Point; readonly r: number }[];
+  readonly rings: readonly Ring[];
 }
 
 /**
@@ -125,6 +141,63 @@ export function waysBreak(
     : { at: spot.at, r: l.gear.outer + BREAK_OUT };
 }
 
+export interface PlacedLaid {
+  /** Each thing the part laid on puts on a place to fill, faded. */
+  readonly things: readonly Faded[];
+  readonly ring: Ring;
+  /** The place's number, where the line writes numbers, and the room that keeps others clear of it. */
+  readonly number?: { readonly at: Point; readonly text: string; readonly room: number };
+}
+
+/** Where a place supposed lies on the stage; undefined where none is, or the step hides it. */
+export function placedLaid(shown: Picture, l: Layout): PlacedLaid | undefined {
+  const { placed, line } = shown;
+  const spot = placed === null ? undefined : l.spots[indexOf(line, placed.place)];
+  if (placed === null || spot === undefined) return undefined;
+  const written = line.numbers !== "none" && (l.names === undefined || !named(line));
+  return {
+    things: placed.laid.flatMap(({ place, thing }) => faded(shown, l, place, thing) ?? []),
+    ring: placeRingAt(l, spot.at, l.thing / 2 + BREAK_OUT),
+    ...(written
+      ? {
+          number: {
+            at: beside(spot, -l.numberOff),
+            text: String(shownNumber(line, spot.number)),
+            room: labelRoom(line, l.shape),
+          },
+        }
+      : {}),
+  };
+}
+
+/** How far a run's ring lies out over its things, clear of the rings round those with names. */
+export const RUN_OUT = BREAK_OUT + 3;
+
+export interface RunLaid {
+  /** The ring round the run, as an SVG path's data. */
+  readonly outline: string;
+  /** The rings round the named things on it. */
+  readonly rings: readonly Ring[];
+}
+
+/** Where a run supposed lies on the stage; undefined where none is, or the step hides its places. */
+export function runLaid(shown: Picture, l: Layout): RunLaid | undefined {
+  const { run, line } = shown;
+  if (run === null) return undefined;
+  const last = Math.min(indexOf(line, run.to), l.spots.length - 1);
+  const from = indexOf(line, run.from);
+  if (from > last) return undefined;
+  const out = l.thing / 2 + RUN_OUT;
+  // Along the row the ring ends short of the next thing's middle, so that who is out of it is seen.
+  const beyond = Math.min(out, Math.max(l.thing / 2, l.pitch / 2) + 1);
+  const outline = runOutline(l, from, last, out, beyond, 8);
+  const rings = run.named.flatMap((place) => {
+    const spot = l.spots[indexOf(line, place)];
+    return spot === undefined ? [] : [placeRingAt(l, spot.at, l.thing / 2 + BREAK_OUT)];
+  });
+  return outline === undefined ? undefined : { outline, rings };
+}
+
 /** Where a queue tried lies on the stage: nothing where none is tried. */
 export function triedLaid(shown: Picture, l: Layout): TriedLaid {
   const tried = shown.tried;
@@ -133,7 +206,7 @@ export function triedLaid(shown: Picture, l: Layout): TriedLaid {
   const names = tried.laid.flatMap(({ place, name }) => faded(shown, l, place, name) ?? []);
   const rings = (tried.breaks?.places ?? []).flatMap((place) => {
     const spot = l.spots[indexOf(line, place)];
-    return spot === undefined ? [] : [{ at: spot.at, r: l.thing / 2 + BREAK_OUT }];
+    return spot === undefined ? [] : [placeRingAt(l, spot.at, l.thing / 2 + BREAK_OUT)];
   });
   return { names, rings };
 }

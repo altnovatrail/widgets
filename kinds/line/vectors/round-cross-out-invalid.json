@@ -1,0 +1,34 @@
+{
+  "description": "Places crossed out on a ring of thirteen, whose states would double past the limit, and a count said from a place off it.",
+  "scene": {
+    "line": {
+      "places": 13,
+      "first": 1,
+      "closed": true
+    },
+    "operations": {
+      "cross_out": {}
+    },
+    "goal": {
+      "counted_out": {
+        "from": 14,
+        "step": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/cross_out",
+        "message": "a ring of at most 12 places"
+      },
+      {
+        "path": "/goal/counted_out/from",
+        "message": "a place of the line, a whole number from 1 to 13"
+      }
+    ]
+  }
+}

@@ -3,7 +3,8 @@
 // constraints derives from them, faded, each in its slot and as a tick in its cell of the table,
 // in place of what a fill put there —; the bar's line where the supposition leaves a name with
 // nothing; every part with its label and what it shows of the state; and the marks the state lays
-// — the places or the cells of the first clue a supposition breaks, ringed, and the item of the row of
+// — the places or the cells of the first clue a supposition breaks, or the rule or the sentence a case
+// of the tellers breaks, ringed, and the item of the row of
 // options chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
 // next tap, the tutor's highlights and the keys' cursor —, each on its part's frame, within it or
 // just round it, by what it says, so that it cuts through nothing beside the part. The layout reads
@@ -11,7 +12,9 @@
 // beside it is told.ts.
 import { isObject } from "../../cores/json.js";
 import { cellId } from "../../kinds/cards/parts.js";
+import { caseIn, type Tried, tryCase } from "../../kinds/logic/cases.js";
 import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
+import { headPart, saysPart, tellerPart } from "../../kinds/logic/parts.js";
 import { boxPart } from "../../kinds/logic/scene.js";
 import { type Supposition, supposedOf, supposition } from "../../kinds/logic/suppose.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -30,7 +33,8 @@ import {
   type Written,
 } from "./layout.js";
 import { tick } from "./picture.js";
-import { type Language, memberWords, said, strandedSaid } from "./text.js";
+import { breakPart, supposedShown, truthLaid } from "./tellersShown.js";
+import { type Language, memberWords, said, strandedSaid, triedSaid } from "./text.js";
 
 /** What a state shows on the panel: the pairs fill made, the item chosen, and a supposition. */
 export interface Held {
@@ -39,15 +43,19 @@ export interface Held {
   readonly chosen: string | null;
   /** What the pairs supposed give, or null where the state supposes none. */
   readonly supposed: Supposition | null;
+  /** What the case of the tellers supposed gives, or null where the state supposes none. */
+  readonly tried: Tried | null;
 }
 
 /** What a state of a scene holds. */
 export function heldOf(scene: Scene, state: State): Held {
   const pairs = supposedOf(scene, state);
+  const tried = caseIn(scene, state);
   return {
     filled: pairsIn(scene, state),
     chosen: chosenOf(scene, state),
     supposed: pairs === null ? null : supposition(scene, pairs),
+    tried: tried === null || scene.truth === null ? null : tryCase(scene.truth, tried),
   };
 }
 
@@ -115,7 +123,8 @@ export interface StateLaid {
 /**
  * What a state lays: in each slot the member a fill put there, or a supposition's, faded; in the
  * table a faded tick in the cell of each pair supposed or derived; and the bar's line, in the
- * text language, where the supposition leaves a name with nothing. A pair the scene gives is
+ * text language, where the supposition leaves a name with nothing; or a case of the tellers
+ * supposed, faded, and what the bar says of it. A pair the scene gives is
  * the layout's. A slot the tutor's showing writes in, by its member, is left to the showing.
  */
 export function stateLaid(
@@ -128,6 +137,12 @@ export function stateLaid(
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
   const written: Written[] = [];
+  if (scene.truth !== null && held.tried !== null) {
+    const laid = truthLaid(scene.truth, l, supposedShown(held.tried), "supposed");
+    const text = triedSaid(scene.truth, held.tried, lang);
+    const look = held.tried.breaks === null ? "bar-held" : "bar-said";
+    return { ...laid, written: l.bar === null ? [] : [{ look, ...l.bar, text }] };
+  }
   for (const slot of l.slots) {
     const holds = slotHolds(scene, held, slot);
     if (holds === undefined || holds.how === "given" || covered.has(slot.of)) continue;
@@ -172,8 +187,10 @@ export function pairParts(
   return l.slots.some((slot) => slot.of === of) ? [slotPart(of)] : [];
 }
 
-/** The parts the first clue a supposition breaks rings, each once. */
+/** The parts the first clue a supposition breaks rings, each once, or what a case of the tellers breaks. */
 export function ringed(scene: Scene, held: Held, l: Layout): readonly string[] {
+  const breaks = held.tried?.breaks ?? null;
+  if (breaks !== null) return [breakPart(breaks)];
   const rings = held.supposed?.breaks?.rings ?? [];
   return [...new Set(rings.flatMap((pair) => pairParts(scene, l, pair)))];
 }
@@ -222,6 +239,18 @@ export function shownParts(
   for (const [how, pairs] of pairsBy(scene, held)) {
     if (how === "filled") continue;
     for (const [name, thing] of pairs) looks.set(cellId(name, thing), hows[how]);
+  }
+  if (held.tried !== null) {
+    const { case: tried, truths } = held.tried;
+    if (tried.is === "in") looks.set(tellerPart(tried.teller), `${w.prize}, ${w.supposed}`);
+    looks.set(headPart(tried.id), w.supposed);
+    scene.truth?.tellers.forEach(({ id }, i) => {
+      const is = truths[i];
+      if (typeof is !== "boolean") return;
+      const look = `${is ? w.true : w.false}, ${w.supposed}`;
+      looks.set(saysPart(id), look);
+      looks.set(cellId(tried.id, id), look);
+    });
   }
   for (const part of ringed(scene, held, l)) {
     looks.set(part, [looks.get(part), w.breaks].filter(Boolean).join(", "));

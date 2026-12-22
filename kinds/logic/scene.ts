@@ -2,7 +2,9 @@
 // things they have, or the places of a row they live on —, the pairs the scene gives, the clues of
 // the statement, the table the panel draws, the row of options with the words of its options "It cannot be
 // told" and "Nobody" or "Nothing", the line of pairs a learner fills, a fork's suppositions and the
-// goal. The things may be cards of creatures, their signs read by the code of the kind cards. It is
+// goal. The things may be cards of creatures, their signs read by the code of the kind cards. In
+// place of the groups and the clues a scene may have tellers, boxes with signs or people who each say
+// one sentence, which truth.ts reads: such a scene has no name, no thing and no clue. It is
 // read here with no registry and no solver, so that a module of show handles, which reads the
 // scene, reaches no core of constraints: the answer of the goal is the kind's, by
 // match.ts, and what a supposition gives, by suppose.ts. The clues are read into line's clues of
@@ -24,8 +26,12 @@ import {
   readLook,
   UNTOLD,
 } from "../line/things.js";
+import { readTruth, readTruthQuestion, type Truth, type TruthQuestion } from "./truth.js";
 
-/** The ID kept for the option "Nobody" or "Nothing" of the row of options, which is never an answer. */
+/**
+ * The ID kept for the option "Nobody" or "Nothing" of the row of options: the answer only where the
+ * goal asks which tellers are of a sort and none is.
+ */
 export const NONE = "none";
 
 /** The IDs kept for the words of the box, never a member's. */
@@ -38,7 +44,7 @@ export const maxMembers = 4;
 
 /** The fewest and the most clues. */
 export const minClues = 1;
-export const maxClues = 4;
+export const maxClues = 6;
 
 /** The most items of the row of options: every member of a group and the two words, with room to spare. */
 export const maxBox = 10;
@@ -48,6 +54,9 @@ export const maxBox = 10;
  * 1, so that a task's option past the row's last place is a card too.
  */
 export const cardPattern = /^[1-9]$/;
+
+/** A card of a count of tellers, the option of how many are liars or knights: none among them. */
+export const countPattern = /^\d$/;
 
 /** A name of the group who: an ID, the name in the lesson's language, and a picture or none. */
 export interface Name {
@@ -111,15 +120,23 @@ export interface Scene {
   readonly table: boolean;
   /** The row of options, by its items' IDs in the order it shows them: members of one group, or cards, and words. */
   readonly box: readonly string[];
-  /** The group whose members the box holds, or "card" where it holds cards of numbers beside a row. */
-  readonly boxGroup: Group | "card";
+  /**
+   * The group whose members the box holds, "card" where it holds cards of numbers beside a row or
+   * tellers, or "teller" where it holds tellers and sets of them.
+   */
+  readonly boxGroup: Group | "card" | "teller";
   /** The words of the box's options, by their IDs, in the lesson's language. */
   readonly words: ReadonlyMap<WordId, string>;
   /** The group whose members have a slot that fill puts a member of the box in; none where null. */
   readonly fill: Group | null;
-  /** Whether the scene plays suppose, the move of a fork's option, which no scene with a goal plays. */
+  /**
+   * Whether the scene plays suppose, the move of a fork's option: pairs, which no scene with a goal
+   * plays, or a case of the tellers.
+   */
   readonly suppose: boolean;
-  readonly question: Question | null;
+  readonly question: Question | TruthQuestion | null;
+  /** The tellers and their rule, in place of the groups and the clues, which are then empty; or null. */
+  readonly truth: Truth | null;
 }
 
 /** The other group. */
@@ -289,8 +306,11 @@ function readGiven(
   return given;
 }
 
-/** The forms of a clue on a table: the name has the thing, or has it not. */
-export const tableForms = ["has", "not"] as const;
+/**
+ * The forms of a clue on a table: the name has the thing, or has it not, or has one of several,
+ * "green or yellow".
+ */
+export const tableForms = ["has", "not", "one-of"] as const;
 
 /**
  * The forms of a clue on a row: the name lives at one of the places, or at none of them; next to
@@ -299,10 +319,10 @@ export const tableForms = ["has", "not"] as const;
 export const rowForms = ["at", "not-at", "next-to", "not-next-to"] as const;
 
 /**
- * The forms of a clue on cards of creatures: the name has the card, or has it not, or its card's
- * signs meet a condition.
+ * The forms of a clue on cards of creatures: those of a table, or the card's signs meet a
+ * condition.
  */
-export const cardForms = ["has", "not", "signs"] as const;
+export const cardForms = [...tableForms, "signs"] as const;
 
 interface Groups {
   readonly who: readonly Name[];
@@ -322,10 +342,10 @@ function formsOf(scene: Groups): readonly [readonly string[], string] {
   if (scene.signs !== null) {
     return [
       cardForms,
-      'a clue of one form on cards: "has" or "not" a card, or "signs" a condition its card meets',
+      'a clue of one form on cards: "has" or "not" a card, "one-of" several, or "signs" a condition its card meets',
     ];
   }
-  return [tableForms, 'a clue of one form on a table: "has" or "not" a thing'];
+  return [tableForms, 'a clue of one form on a table: "has" or "not" a thing, or "one-of" several'];
 }
 
 /** A clue of one form, or undefined with its error added. */
@@ -388,13 +408,23 @@ function readClue(
     if (errors.length > before) return undefined;
     return { id: id as string, form: f, name: who as string, other: name as string };
   }
+  // One of several leaves the name a choice and refuses it a thing: from two things to all but one.
+  const several = f === "one-of";
+  const count = scene.what.length;
+  if (several && count < 3) {
+    errors.push({ path: p, message: "one of several things only where there are three or more" });
+    return undefined;
+  }
   const places: number[] = [];
-  array(o[f], p, errors, 1, scene.what.length)?.forEach((place, j) => {
+  array(o[f], p, errors, several ? 2 : 1, several ? count - 1 : count)?.forEach((place, j) => {
     const i = index(place);
     if (i === -1) {
-      errors.push({ path: pointer(p, j), message: "a place of the row, by its number" });
+      errors.push({
+        path: pointer(p, j),
+        message: several ? "the ID of a thing of what" : "a place of the row, by its number",
+      });
     } else if (places.includes(i)) {
-      errors.push({ path: pointer(p, j), message: "a place named twice" });
+      errors.push({ path: pointer(p, j), message: `a ${several ? "thing" : "place"} named twice` });
     } else {
       places.push(i);
     }
@@ -402,7 +432,7 @@ function readClue(
   if (errors.length > before) return undefined;
   return {
     id: id as string,
-    form: f === "at" ? "at" : "not",
+    form: f === "not-at" ? "not" : "at",
     name: who as string,
     places: places.sort((a, b) => a - b),
   };
@@ -418,31 +448,63 @@ function readClues(value: unknown, scene: Groups, path: string, errors: SceneErr
   return clues;
 }
 
+/** Words of the box's options, or undefined with their error added. */
+function readOptionWords(value: unknown, path: string, errors: SceneError[]): string | undefined {
+  if (isWords(value)) return value;
+  errors.push({ path, message: `words of 1 to ${maxWords} characters, not only spaces` });
+  return undefined;
+}
+
 function readWords(value: unknown, path: string, errors: SceneError[]): Map<WordId, string> {
   const words = new Map<WordId, string>();
   if (value === undefined) return words;
   const o = object(value, path, errors, [], wordIds);
   for (const id of wordIds) {
     if (o?.[id] === undefined) continue;
-    if (isWords(o[id])) words.set(id, o[id]);
-    else {
-      errors.push({
-        path: pointer(path, id),
-        message: `words of 1 to ${maxWords} characters, not only spaces`,
-      });
-    }
+    const read = readOptionWords(o[id], pointer(path, id), errors);
+    if (read !== undefined) words.set(id, read);
   }
   return words;
+}
+
+/** What a box may hold beside the words: members of who or of what, or cards of numbers of a pattern. */
+interface Boxed {
+  readonly who: readonly { readonly id: string }[];
+  readonly what: readonly { readonly id: string }[];
+  readonly card: RegExp | null;
+  /** The words of the refusals: an item of none of these, and members of two of them. */
+  readonly refusals: readonly [item: string, mixed: string];
+}
+
+/** What the box of a scene of names and things, or of names and a row's places, may hold. */
+function boxedOf(scene: Pick<Groups, "who" | "what" | "row">): Boxed {
+  if (scene.row === null) {
+    return {
+      who: scene.who,
+      what: scene.what,
+      card: null,
+      refusals: [
+        "the ID of a member of who or what, or of words the scene's words name",
+        "members of one group, who or what, beside its words",
+      ],
+    };
+  }
+  // Beside a row, a number is a card, the option of a place's number, never a place itself.
+  return {
+    who: scene.who,
+    what: [],
+    card: cardPattern,
+    refusals: [
+      "the ID of a name of who, a card of a number from 1 to 9, or words the scene's words name",
+      "names or cards of numbers, one or the other, beside the words",
+    ],
+  };
 }
 
 /** The row of options and the group of its members, or undefined with their errors added. */
 function readBox(
   value: unknown,
-  scene: {
-    readonly who: readonly Name[];
-    readonly what: readonly Thing[];
-    readonly row: Row | null;
-  },
+  boxed: Boxed,
   words: ReadonlyMap<WordId, string>,
   named: readonly string[],
   path: string,
@@ -455,25 +517,14 @@ function readBox(
     const at = pointer(path, i);
     if (typeof item === "string" && named.includes(item)) {
       // A word of the box, which the scene's words name, whether or not they read.
-    } else if (typeof item === "string" && scene.who.some((m) => m.id === item)) {
+    } else if (boxed.who.some((m) => m.id === item)) {
       groups.add("who");
-    } else if (scene.row !== null && typeof item === "string" && item.search(cardPattern) !== -1) {
-      // Beside a row, a number is a card, the option of a place's number, never a place itself.
+    } else if (typeof item === "string" && boxed.card?.test(item)) {
       groups.add("card");
-    } else if (
-      scene.row === null &&
-      typeof item === "string" &&
-      scene.what.some((m) => m.id === item)
-    ) {
+    } else if (boxed.what.some((m) => m.id === item)) {
       groups.add("what");
     } else {
-      errors.push({
-        path: at,
-        message:
-          scene.row === null
-            ? "the ID of a member of who or what, or of words the scene's words name"
-            : "the ID of a name of who, a card of a number from 1 to 9, or words the scene's words name",
-      });
+      errors.push({ path: at, message: boxed.refusals[0] });
       return;
     }
     if (box.includes(item as string)) errors.push({ path: at, message: "an item named once" });
@@ -482,13 +533,7 @@ function readBox(
   if (errors.length > before) return undefined;
   const [group, more] = [...groups];
   if (group === undefined || more !== undefined) {
-    errors.push({
-      path,
-      message:
-        scene.row === null
-          ? "members of one group, who or what, beside its words"
-          : "names or cards of numbers, one or the other, beside the words",
-    });
+    errors.push({ path, message: boxed.refusals[1] });
     return undefined;
   }
   for (const id of words.keys()) {
@@ -589,11 +634,67 @@ function readQuestion(
   return null;
 }
 
+/** The words the scene names, read or not, so that a word whose words are wrong is named once. */
+const namedIn = (words: unknown): string[] =>
+  isObject(words)
+    ? Object.keys(words).filter((id) => (wordIds as readonly string[]).includes(id))
+    : [];
+
+/** Whether the panel draws the table, false where left out. */
+function readTable(value: unknown, errors: SceneError[]): boolean {
+  if (value !== undefined && typeof value !== "boolean") {
+    errors.push({ path: "/table", message: "true or false" });
+  }
+  return value === true;
+}
+
+/** A scene of tellers, its groups and clues empty, or every error the reading names. */
+function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
+  const o = object(input, "", errors, ["truth", "box"], ["table", "words", "operations", "goal"]);
+  if (o === undefined) return undefined;
+  const read = { id: readId, name: readNameText, words: readOptionWords };
+  const truth = readTruth(o.truth, "/truth", errors, read);
+  const table = readTable(o.table, errors);
+  const words = readWords(o.words, "/words", errors);
+  const operations =
+    o.operations === undefined ? {} : object(o.operations, "/operations", errors, [], ["suppose"]);
+  const suppose = readSuppose(operations, "/operations", errors);
+  if (truth === undefined) return undefined;
+  const boxed: Boxed = {
+    who: [...truth.tellers, ...truth.sets],
+    what: [],
+    card: countPattern,
+    refusals: [
+      "the ID of a teller or a set of them, a card of a number from 0 to 9, or words the scene's words name",
+      "tellers or cards of numbers, one or the other, beside the words",
+    ],
+  };
+  const box = readBox(o.box, boxed, words, namedIn(o.words), "/box", errors);
+  const question = readTruthQuestion(o.goal, truth, "/goal", errors);
+  if (errors.length > 0 || box === undefined) return undefined;
+  const none = { who: [], what: [], row: null, signs: null, given: new Map(), clues: [] };
+  return {
+    ...none,
+    table,
+    box: box.box,
+    boxGroup: box.group === "card" ? "card" : "teller",
+    words,
+    fill: null,
+    suppose,
+    question,
+    truth,
+  };
+}
+
 /** A scene of logic as the schema has it, with no answer, or every error the reading names. */
 export function readScene(
   input: unknown,
 ): { ok: true; scene: Scene } | { ok: false; errors: SceneError[] } {
   const errors: SceneError[] = [];
+  if (isObject(input) && Object.hasOwn(input, "truth")) {
+    const scene = readTellers(input, errors);
+    return scene === undefined ? { ok: false, errors } : { ok: true, scene };
+  }
   const o = object(
     input,
     "",
@@ -623,9 +724,7 @@ export function readScene(
   }
   // The members that need no group are read whatever the groups are, so that their errors are
   // named too.
-  let table = false;
-  if (typeof o.table === "boolean") table = o.table;
-  else if (o.table !== undefined) errors.push({ path: "/table", message: "true or false" });
+  const table = readTable(o.table, errors);
   const words = readWords(o.words, "/words", errors);
   if (who === undefined || what === undefined) return { ok: false, errors };
   if (who.length !== what.length) {
@@ -649,11 +748,7 @@ export function readScene(
   const groups = { who, what, row, signs };
   const given = readGiven(o.given, groups, "/given", errors);
   const clues = readClues(o.clues, groups, "/clues", errors);
-  // The words the scene names, read or not, so that a word whose words are wrong is named once.
-  const named = isObject(o.words)
-    ? Object.keys(o.words).filter((id) => (wordIds as readonly string[]).includes(id))
-    : [];
-  const box = readBox(o.box, groups, words, named, "/box", errors);
+  const box = readBox(o.box, boxedOf(groups), words, namedIn(o.words), "/box", errors);
   const fill = readFill(o.operations, box?.group, "/operations", errors);
   const suppose = readSuppose(o.operations, "/operations", errors);
   const question = readQuestion(o.goal, groups, "/goal", errors);
@@ -682,6 +777,7 @@ export function readScene(
       fill,
       suppose,
       question,
+      truth: null,
     },
   };
 }

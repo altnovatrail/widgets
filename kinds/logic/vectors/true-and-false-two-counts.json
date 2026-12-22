@@ -1,0 +1,129 @@
+{
+  "description": "The task true-and-false-two-counts-of-liars: 4 people, each of them always tells the truth or always lies; the goal asks which are liars. A choice of set-f-j meets nothing, of set-a-p the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ali",
+          "label": "Ali",
+          "text": "Exactly 3 of us are liars.",
+          "says": {
+            "liars": 3
+          }
+        },
+        {
+          "id": "pia",
+          "label": "Pia",
+          "text": "Exactly 1 of us is a liar.",
+          "says": {
+            "liars": 1
+          }
+        },
+        {
+          "id": "fin",
+          "label": "Fin",
+          "text": "Pia is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "pia"
+          }
+        },
+        {
+          "id": "jo",
+          "label": "Jo",
+          "text": "Fin is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "fin"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      },
+      "sets": [
+        {
+          "id": "set-a-p",
+          "of": ["ali", "pia"],
+          "words": "Ali and Pia"
+        },
+        {
+          "id": "set-f-j",
+          "of": ["fin", "jo"],
+          "words": "Fin and Jo"
+        },
+        {
+          "id": "set-p-f-j",
+          "of": ["pia", "fin", "jo"],
+          "words": "Pia, Fin and Jo"
+        }
+      ]
+    },
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["set-a-p", "set-f-j", "ali", "set-p-f-j", "none"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "set-f-j"
+        },
+        "state": {
+          "chosen": "set-f-j"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "set-a-p"
+        },
+        "state": {
+          "chosen": "set-a-p"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-set-a-p"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-ali",
+          "truths": {
+            "ali": true,
+            "pia": false,
+            "fin": false,
+            "jo": false
+          },
+          "breaks": "says:fin"
+        },
+        {
+          "case": "false-ali",
+          "truths": {
+            "ali": false,
+            "pia": false,
+            "fin": true,
+            "jo": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

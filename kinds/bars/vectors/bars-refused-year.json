@@ -1,0 +1,41 @@
+{
+  "description": "Years over a row that is no age: a plate with nothing in it. Refused at the group.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "leo",
+          "label": "Leo",
+          "items": {
+            "candle": 12
+          }
+        },
+        {
+          "id": "ada",
+          "label": "Ada",
+          "items": {}
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "year": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/groups/1",
+        "message": "an age: things of one kind, one or more, no fence hiding them"
+      }
+    ]
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "description": "The most clues a scene gives, six on a table of four: the pairs a learner fills, a thing in the slot of a name, reach the goal once every name has its thing and every clue holds.",
+  "scene": {
+    "who": [
+      {
+        "id": "ada",
+        "name": "Ada"
+      },
+      {
+        "id": "bo",
+        "name": "Bo"
+      },
+      {
+        "id": "cy",
+        "name": "Cy"
+      },
+      {
+        "id": "di",
+        "name": "Di"
+      }
+    ],
+    "what": [
+      {
+        "id": "ring",
+        "picture": "ring"
+      },
+      {
+        "id": "book",
+        "picture": "book"
+      },
+      {
+        "id": "ruler",
+        "picture": "ruler"
+      },
+      {
+        "id": "cap",
+        "picture": "cap"
+      }
+    ],
+    "clues": [
+      {
+        "id": "ada-ring",
+        "who": "ada",
+        "not": "ring"
+      },
+      {
+        "id": "ada-book",
+        "who": "ada",
+        "not": "book"
+      },
+      {
+        "id": "bo-two",
+        "who": "bo",
+        "one-of": ["book", "cap"]
+      },
+      {
+        "id": "cy-ring",
+        "who": "cy",
+        "not": "ring"
+      },
+      {
+        "id": "cy-ruler",
+        "who": "cy",
+        "not": "ruler"
+      },
+      {
+        "id": "di-two",
+        "who": "di",
+        "one-of": ["ring", "ruler"]
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["ada", "bo", "cy", "di", "untold"],
+    "goal": {
+      "match": {
+        "whose": "ring"
+      }
+    },
+    "operations": {
+      "fill": {
+        "into": "what"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pairs": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ada"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "ada"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "di"
+        },
+        "state": {
+          "pairs": {},
+          "chosen": "di"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "ring",
+            "thing": "di"
+          }
+        },
+        "state": {
+          "pairs": {
+            "di": "ring"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "ruler",
+            "thing": "ada"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ada": "ruler",
+            "di": "ring"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "book",
+            "thing": "bo"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ada": "ruler",
+            "bo": "book",
+            "di": "ring"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cap",
+            "thing": "cy"
+          }
+        },
+        "state": {
+          "pairs": {
+            "ada": "ruler",
+            "bo": "book",
+            "cy": "cap",
+            "di": "ring"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-di"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ada",
+          "lost": ["ring", "book"],
+          "left": ["ruler", "cap"],
+          "by": ["ada-ring", "ada-book"]
+        },
+        {
+          "name": "bo",
+          "lost": ["ring", "ruler"],
+          "left": ["book", "cap"],
+          "by": ["bo-two"]
+        },
+        {
+          "name": "cy",
+          "lost": ["ring", "ruler"],
+          "left": ["book", "cap"],
+          "by": ["cy-ring", "cy-ruler"]
+        },
+        {
+          "name": "di",
+          "lost": ["book", "cap"],
+          "left": ["ring", "ruler"],
+          "by": ["di-two"]
+        },
+        {
+          "name": "ada",
+          "lost": ["cap"],
+          "left": ["ruler"],
+          "tried": [
+            {
+              "name": "bo",
+              "lost": ["cap"],
+              "left": ["book"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "cy",
+              "lost": ["book", "cap"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "di",
+          "lost": ["ruler"],
+          "left": ["ring"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

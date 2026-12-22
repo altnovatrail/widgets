@@ -1,0 +1,27 @@
+{
+  "description": "Загадка of grade 2's lesson of coins: a toy car of 16, Ravi's two coins of 20, a tap on a number under the hand, the change 24 and what three mistakes give; nothing is checked, so the scene has no goal, and no tap takes a coin.",
+  "scene": {
+    "coins": {
+      "holders": [{ "id": "ravi", "look": "hand", "coins": [20, 20] }],
+      "goods": [{ "id": "car", "picture": "car", "price": 16 }]
+    },
+    "options": [
+      { "id": "4", "label": "4" },
+      { "id": "24", "label": "24" },
+      { "id": "36", "label": "36" },
+      { "id": "56", "label": "56" }
+    ],
+    "moves": ["choose"]
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": "36" }, "state": { "chosen": "36" }, "goal": false },
+      { "move": { "choose": "24" }, "state": { "chosen": "24" }, "goal": false },
+      { "move": { "choose": "24" }, "state": { "chosen": null }, "goal": false },
+      { "move": { "take": "ravi.1" }, "refused": "op-not-in-scene" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

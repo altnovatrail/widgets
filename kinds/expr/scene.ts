@@ -1,6 +1,6 @@
 // A scene of the kind expr, a number machine: the chain from the left, tiles and boxes in turn, a
-// tile a number, the asked "?" or empty, a box an operation that adds or takes away, or "?" where it
-// is asked; beside it the machine turned round, a box under each box, empty or given; the row of options of
+// tile a number, the asked "?" or empty, a box an operation that adds or takes away, doubles or
+// halves, or "?" where it is asked; beside it the machine turned round, a box under each box, empty or given; the row of options of
 // number cards and operation cards; whether a fork's option lays a number in the tile in; and the
 // goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned
 // machine filled, or every empty tile filled. The reading tells every tile's number and every
@@ -11,15 +11,19 @@ import { array, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import {
   ASKED,
+  apply,
   type Box,
   type Card,
   isNumber,
   maxNumber,
   maxStep,
   minNumber,
+  type Op,
   opOf,
   opPart,
+  opposite,
   opText,
+  opWords,
   type Tile,
   type Told,
   tell,
@@ -93,6 +97,9 @@ function placesOf(ops: readonly Box[], tiles: readonly Tile[], turned: readonly 
   return places;
 }
 
+/** What an operation's text may be, in a message: a step, or a box's word. */
+const opMessage = `an operation, "+1" to "+${maxStep}" or "-1" to "-${maxStep}", or ${opWords.map((w) => `"${w}"`).join(" or ")}`;
+
 /** An operation's text, or "?" where asked is allowed. */
 function readOp(
   value: unknown,
@@ -105,7 +112,7 @@ function readOp(
   if (op === undefined) {
     errors.push({
       path,
-      message: `an operation, "+1" to "+10" or "-1" to "-10"${asked ? ', or "?"' : ""}`,
+      message: `${opMessage}${asked ? ', or "?"' : ""}`,
     });
   }
   return op;
@@ -152,7 +159,7 @@ function readTurned(value: unknown, ops: readonly Box[], told: Told, errors: Sce
   if (turned.includes(undefined)) return undefined;
   for (const [i, box] of turned.entries()) {
     // A turned box the scene gives shows the machine undone: the opposite of the box above.
-    if (box !== null && box !== -(told.ops[i] as number)) {
+    if (box !== null && box !== opposite(told.ops[i] as Op)) {
       errors.push({ path: pointer("/turned", i), message: "the opposite of the box above it" });
       return undefined;
     }
@@ -169,7 +176,7 @@ function readBox(value: unknown, errors: SceneError[]): Card[] | undefined {
     if (typeof item === "number" ? !isNumber(item) : opOf(item) === undefined) {
       errors.push({
         path,
-        message: `a number from ${minNumber} to ${maxNumber}, or an operation, "+1" to "+${maxStep}" or "-1" to "-${maxStep}"`,
+        message: `a number from ${minNumber} to ${maxNumber}, or ${opMessage}`,
       });
       return undefined;
     }
@@ -219,12 +226,35 @@ function readGoal(
   return name === "turned" ? { turned: true } : { run: true };
 }
 
+/**
+ * The box asked as the row of options tells it: a box's word where the box holds the card of one
+ * that takes the number before to the number after and not the card of that step, the step else.
+ * Refused where the box holds both, since either card would be the answer.
+ */
+function askedOf(
+  ops: readonly Box[],
+  told: Told,
+  box: readonly Card[],
+  errors: SceneError[],
+): Told | undefined {
+  const asked = ops.indexOf(null);
+  if (asked < 0) return told;
+  const [before, after] = [told.tiles[asked] as number, told.tiles[asked + 1] as number];
+  const word = opWords.find((w) => box.includes(w) && apply(w, before) === after);
+  if (word === undefined) return told;
+  if (box.includes(opText(told.ops[asked] as Op))) {
+    errors.push({ path: "/box", message: "one card at most that does what the box asked does" });
+    return undefined;
+  }
+  return { ...told, ops: told.ops.map((op, i) => (i === asked ? word : op)) };
+}
+
 /** The answer of a goal of a tile or a box, a number or an operation's text; null for another. */
 export function answerOf(scene: { readonly goal: Goal | null; readonly told: Told }): Card | null {
   const { goal, told } = scene;
   if (goal === null) return null;
   if ("tile" in goal) return told.tiles[Number(goal.tile.slice("tile-".length)) - 1] as number;
-  if ("op" in goal) return opText(told.ops[Number(goal.op.slice("op-".length)) - 1] as number);
+  if ("op" in goal) return opText(told.ops[Number(goal.op.slice("op-".length)) - 1] as Op);
   return null;
 }
 
@@ -235,8 +265,9 @@ const modes = ["chain", "rules", "walk"] as const;
 
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: of a chain, given
- * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 20, an
- * asked box that would do nothing or more than its step, a turned box given that is not the
+ * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 100 or
+ * a box that would halve an odd one, an asked box that would do nothing or more than its step, a
+ * box of options that holds both the step and a box's word that do what the box asked does, a turned box given that is not the
  * opposite of its box, more places to fill than a chain fills, a card given twice, a fork whose
  * tile in is given or whose box is asked, a goal of a given tile or of a box not asked, and a goal
  * of a tile or a box whose answer the box lacks; of rule cards and of a walk, what their readings refuse.
@@ -285,10 +316,12 @@ function readChainScene(
   const suppose = root.suppose === undefined ? false : root.suppose;
   if (typeof suppose !== "boolean") errors.push({ path: "/suppose", message: "true or false" });
   if (chain === undefined || box === undefined || errors.length > 0) return { ok: false, errors };
-  const told = tell(chain.ops, chain.tiles);
-  if ("message" in told) {
-    return { ok: false, errors: [{ path: `/chain/${told.at}`, message: told.message }] };
+  const tellsAll = tell(chain.ops, chain.tiles);
+  if ("message" in tellsAll) {
+    return { ok: false, errors: [{ path: `/chain/${tellsAll.at}`, message: tellsAll.message }] };
   }
+  const told = askedOf(chain.ops, tellsAll, box, errors);
+  if (told === undefined) return { ok: false, errors };
   const turned =
     root.turned === undefined ? null : readTurned(root.turned, chain.ops, told, errors);
   if (turned === undefined) return { ok: false, errors };

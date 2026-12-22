@@ -1,0 +1,90 @@
+{
+  "description": "The task ordering-hall-line-from-front: seventeen children in a line to the hall, Rui fourth from the back, the places numbered from the back, so Rui's number is 4. The goal asks his place counted from the front, and the key is 14, the task's: 17 - 4 + 1.",
+  "scene": {
+    "line": {
+      "places": 17,
+      "first": 1,
+      "numbers": "back",
+      "things": {
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "rui": {
+          "picture": "boy",
+          "name": "Rui"
+        },
+        "c13": {
+          "card": 13
+        },
+        "c14": {
+          "card": 14
+        },
+        "c15": {
+          "card": 15
+        }
+      },
+      "holds": [
+        "girl",
+        "boy",
+        "girl",
+        "girl",
+        "boy",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "rui",
+        "boy",
+        "girl",
+        "boy"
+      ],
+      "box": ["c13", "c14", "c15"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counted": {
+        "at": 14,
+        "from": "front"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c14"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c14"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "front": 14,
+      "back": 4
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "description": "Сам of grade 2's lesson of rules, the twin of the task rules-ducks-fly-off-pond, \"26 ducks fly away. Now 39 ducks are on the pond. How many were there at first?\", its machine drawn. Its options rise, as the answer's buttons do: each wrong one chosen meets nothing, the key does, and so does the key put on the place asked.",
+  "scene": {
+    "chain": {
+      "ops": ["-26"],
+      "tiles": ["?", 39]
+    },
+    "box": [13, 39, 55, 64, 65],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 13
+        },
+        "state": {
+          "filled": {},
+          "chosen": 13
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 39
+        },
+        "state": {
+          "filled": {},
+          "chosen": 39
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 55
+        },
+        "state": {
+          "filled": {},
+          "chosen": 55
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 64
+        },
+        "state": {
+          "filled": {},
+          "chosen": 64
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 65
+        },
+        "state": {
+          "filled": {},
+          "chosen": 65
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 65
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 65
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 65,
+    "asks": "value",
+    "witness": {
+      "tiles": [65, 39],
+      "ops": [-26]
+    }
+  }
+}

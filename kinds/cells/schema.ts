@@ -8,9 +8,10 @@ import { searchKeySchema } from "../../cores/search.js";
 import { views } from "./kind.js";
 import type { Registry, Schema } from "./operation.js";
 import { having, OPTION, optionsSchema } from "./options.js";
+import { cellSignsSchema } from "./overlay.js";
 import { punchSchema } from "./punch.js";
 import { quartersSchema } from "./quarter.js";
-import { cellPattern, colors, maxFirst, maxSide, signs } from "./sheet.js";
+import { cellPattern, colors, maxFirst, maxSide, signLetters, signs } from "./sheet.js";
 import { nodePattern, sidePattern } from "./side.js";
 import { squareSchema } from "./square.js";
 import { cellThingsSchema } from "./things.js";
@@ -266,7 +267,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
       "place-mark": {
         description:
-          "What a node or a side carries: a cell's mark, or a sign beside it or alone, upright where it is neither turned nor mirrored.",
+          "What a node or a side carries: a cell's mark, or a sign or a letter beside it or alone, upright where it is neither turned nor mirrored.",
         type: "object",
         properties: {
           color: { description: "A colour, by its name.", enum: [...colors] },
@@ -277,16 +278,21 @@ export function cellsSchema(registry: Registry): Schema {
             maximum: Number.MAX_SAFE_INTEGER,
           },
           sign: { description: "A sign, by its name.", enum: [...signs] },
+          letter: {
+            description:
+              "A letter of the scene's language in place of a sign, laid as a sign is: one a mirror at its side leaves as it is.",
+            enum: [...signLetters],
+          },
           turned: {
             description:
-              "Quarter turns clockwise of the sign, after its mirror; upright where left out.",
+              "Quarter turns clockwise of the sign or the letter, after its mirror; upright where left out.",
             type: "integer",
             minimum: 0,
             maximum: 3,
           },
           mirrored: {
             description:
-              "Whether the sign is mirrored, its left and right changed, before its turn.",
+              "Whether the sign or the letter is mirrored, its left and right changed, before its turn.",
             type: "boolean",
           },
         },
@@ -294,8 +300,36 @@ export function cellsSchema(registry: Registry): Schema {
           having("color", "A mark with a colour."),
           having("number", "A mark with a number."),
           having("sign", "A mark with a sign."),
+          having("letter", "A mark with a letter."),
         ],
-        dependentRequired: { turned: ["sign"], mirrored: ["sign"] },
+        allOf: [
+          {
+            description: "Only a sign or a letter is turned or mirrored.",
+            anyOf: [
+              having("sign", "A mark with a sign, which may be turned or mirrored."),
+              having("letter", "A mark with a letter, which may be turned or mirrored."),
+              {
+                description: "A mark neither turned nor mirrored.",
+                not: {
+                  anyOf: [
+                    having("turned", "A mark turned."),
+                    having("mirrored", "A mark mirrored."),
+                  ],
+                },
+              },
+            ],
+          },
+          {
+            description: "A sign or a letter, not both.",
+            not: {
+              properties: {
+                sign: { description: "The member sign." },
+                letter: { description: "The member letter." },
+              },
+              required: ["sign", "letter"],
+            },
+          },
+        ],
       },
       marks: {
         description:
@@ -397,6 +431,11 @@ export function cellsSchema(registry: Registry): Schema {
               $ref: "#/$defs/punch",
               unevaluatedProperties: false,
             },
+          },
+          signs: {
+            ...cellSignsSchema(),
+            description:
+              "The shapes in the middle of squares, each by the cell's name, none on a hole nor in a square with a colour of its own: what a clear card and its picture show, the scene's own sheet only where it allows overlay, as card 1.",
           },
         },
         required: ["rows", "cols"],

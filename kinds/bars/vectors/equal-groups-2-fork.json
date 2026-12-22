@@ -1,0 +1,135 @@
+{
+  "description": "The fork of grade 2's lesson equal-groups: 24 cherries dealt from a basket onto three plates, a cherry each a round, each option of the fork so many rounds at once. Three rounds leave 15 cherries and four leave 12; eight empty the basket, and every plate has 8. A ninth round finds none left.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cherry": {
+          "picture": "cherry"
+        }
+      },
+      "groups": [
+        {
+          "id": "basket",
+          "holder": "basket",
+          "items": {
+            "cherry": 24
+          },
+          "line": 10
+        },
+        {
+          "id": "a",
+          "holder": "plate",
+          "items": {},
+          "room": 8
+        },
+        {
+          "id": "b",
+          "holder": "plate",
+          "items": {},
+          "room": 8
+        },
+        {
+          "id": "c",
+          "holder": "plate",
+          "items": {},
+          "room": 8
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "27",
+          "label": "27"
+        }
+      ]
+    },
+    "operations": {
+      "deal": {
+        "to": ["a", "b", "c"]
+      }
+    },
+    "goal": {
+      "in-each": {
+        "into": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "dealt": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "deal": {
+            "count": 3
+          }
+        },
+        "state": {
+          "dealt": 3
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "deal": {
+            "count": 8
+          }
+        },
+        "state": {
+          "dealt": 8
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "deal": {
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      }
+    ],
+    [
+      {
+        "move": {
+          "deal": {
+            "count": 4
+          }
+        },
+        "state": {
+          "dealt": 4
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "things": 24,
+      "into": 3,
+      "each": 8,
+      "left": 0
+    }
+  }
+}

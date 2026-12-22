@@ -1,0 +1,52 @@
+{
+  "description": "Operations a plane figure cannot play, each refused at its place: pick and keep of pieces it has none of, and lay, check and move, which need sticks, bands or a text.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {
+          "length": 4
+        },
+        {},
+        {}
+      ]
+    },
+    "operations": {
+      "pick": {},
+      "keep": {},
+      "check": {},
+      "lay": {},
+      "move": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/pick",
+        "message": "the pieces of a drawing or of a sheet of paper: a plane figure has none"
+      },
+      {
+        "path": "/operations/keep",
+        "message": "the pieces of a drawing or of a sheet of paper: a plane figure has none"
+      },
+      {
+        "path": "/operations/check",
+        "message": "the scene's bands, whose sides and corners the operation lays"
+      },
+      {
+        "path": "/operations/lay",
+        "message": "the scene's empty places or its text, on a place of which the operation lays"
+      },
+      {
+        "path": "/operations/move",
+        "message": "the scene's text, a stick of whose digits the operation moves"
+      }
+    ]
+  }
+}

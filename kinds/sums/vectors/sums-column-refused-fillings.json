@@ -1,0 +1,25 @@
+{
+  "description": "Too many fillings to count: __ + __ = 9_ holds more than a hundred ways.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[null, null], [null, null]],
+      "result": [9, null]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "fillings": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/fillings",
+        "message": "a column of at most 100 fillings, which a child lists"
+      }
+    ]
+  }
+}

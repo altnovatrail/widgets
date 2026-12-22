@@ -57,7 +57,7 @@
       },
       {
         "path": "/goal/count/of",
-        "message": "one of triangle, square, sticks"
+        "message": "one of triangle, square, rectangle, sticks"
       }
     ]
   }

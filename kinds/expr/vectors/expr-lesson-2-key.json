@@ -1,0 +1,147 @@
+{
+  "description": "Ключ of grade 2's lesson of rules, \"The first box adds 18, the second doubles it, and 60 came out\", on its one scene: 42 on the middle tile, the trap of undoing +18 first, then 30, the number that went into double; 21 chosen, the trap of halving last, meets nothing, 12 does; the machine turned round, each fill letting the card chosen go, \"double\" under \"double\" then \"-18\" under \"+18\" and \"halve\" in its place, the state the fourth step expects; a number on a turned box is refused. The scene's states are 3 200, as grade 1's Ключ.",
+  "scene": {
+    "chain": {
+      "ops": ["+18", "double"],
+      "tiles": ["?", null, 60]
+    },
+    "turned": [null, null],
+    "box": [12, 21, 30, 42, "-18", "halve", "double"],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 42
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 42
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 21
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": 12
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "double"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-2": "double"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-18"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "-18",
+            "turn-op-2": "double"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "halve"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "-18",
+            "turn-op-2": "halve"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": 12
+          }
+        },
+        "refused": "wrong-card"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "tiles": [12, 30, 60],
+      "ops": [18, "double"]
+    }
+  }
+}

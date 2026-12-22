@@ -1,13 +1,13 @@
 {
-  "description": "What the schema allows and the kind refuses of the ground: the back row 3 and 2 cubes, the front row 2 and 1, whose back left tower hides two cubes, each under another; the ground names a square of no floor, back-3, and leaves out front-2, which holds a cube.",
+  "description": "What the schema allows and the kind refuses of the ground: the back row 4 and 3 cubes, the front row 3 and 1, whose back left tower hides three cubes, each under another, one past the two a count takes; the ground names a square of no floor, back-3, and leaves out front-2, which holds a cube.",
   "scene": {
     "building": {
-      "rows": [[3, 2], [2, 1]]
+      "rows": [[4, 3], [3, 1]]
     },
     "ground": ["back-1", "back-2", "front-1", "back-3"],
     "box": [
       {
-        "number": 8
+        "number": 11
       }
     ],
     "goal": {
@@ -29,7 +29,7 @@
       },
       {
         "path": "/building/rows",
-        "message": "one cube at most hidden from sight"
+        "message": "2 cubes at most hidden from sight"
       }
     ]
   }

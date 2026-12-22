@@ -1,0 +1,44 @@
+{
+  "description": "A scene with no option to walk: walk_option beside a step of its own, on a scene that gives no options.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "holds": {
+        "B2": "pear"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "walk_option": {},
+      "step": {
+        "cell": "A1"
+      }
+    },
+    "goal": {
+      "step_on": {
+        "cell": "B2"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/walk_option",
+        "message": "the scene allows step beside walk_option: the figure of the options' strips is the one walker, so nothing else is played"
+      },
+      {
+        "path": "/operations/walk_option",
+        "message": "the scene gives no options, so there is no strip to walk"
+      }
+    ]
+  }
+}

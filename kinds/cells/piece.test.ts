@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
-import { type StateGraph, stateGraph } from "../../cores/search.ts";
+import { proofJson, prove, type StateGraph, stateGraph } from "../../cores/search.ts";
 import { bishop } from "./bishop.ts";
 import { cells } from "./index.ts";
 import type { Move, Scene } from "./kind.ts";
@@ -248,6 +248,75 @@ describe("the trail of a step", () => {
   test("lists the moves on and the step back, never another cell of the trail", () => {
     expect(targets(scene, walked("A2", "B2", "B1"))).toEqual([{ to: "B2" }]);
     expect(targets(scene, walked("A2"))).toEqual([{ to: "A1" }, { to: "A3" }, { to: "B2" }]);
+  });
+
+  test("ends at the most steps the scene bounds it by, where only the step back is left", () => {
+    const step = { cell: "A1", trail: true, most: 2 };
+    const goal = { step_on: { cell: "B3" } };
+    const bounded = read({ sheet, operations: { step }, goal });
+    const full = moved(bounded, moved(bounded, cells.start(bounded), { step: { to: "A2" } }), {
+      step: { to: "B2" },
+    });
+    expect(play(bounded, full, { step: { to: "B3" } })).toEqual({ ok: false, reason: "trail-end" });
+    // A cell of the trail is refused as one, and one the piece never reaches as such.
+    expect(play(bounded, full, { step: { to: "A1" } })).toMatchObject({ ok: false });
+    expect(play(bounded, full, { step: { to: "A3" } })).toMatchObject({ reason: "not-its-move" });
+    expect(targets(bounded, full)).toEqual([{ to: "A2" }]);
+    expect(moved(bounded, full, { step: { to: "A2" } }).step_trail).toEqual(["A1", "A2"]);
+    // The cell three steps off is past a trail of two, and in reach of one of three.
+    const proved = (most: number) =>
+      proofJson(prove(cells, { sheet, operations: { step: { ...step, most } }, goal }, "0"));
+    expect(proved(3)).toMatchObject({ key: 3 });
+    expect(proved(2)).toMatchObject({ key: "unreachable" });
+  });
+
+  test("takes a bound only beside a trail, a whole number of steps up to 64", () => {
+    const refused = (step: Record<string, unknown>) => {
+      const r = cells.read({ sheet, operations: { step: { cell: "A1", ...step } } });
+      return r.ok ? [] : r.errors.map((error) => error.path);
+    };
+    expect(refused({ trail: true, most: 64 })).toEqual([]);
+    for (const step of [
+      { most: 3 },
+      { trail: false, most: 3 },
+      { trail: true, most: 0 },
+      { trail: true, most: 65 },
+      { trail: true, most: "3" },
+    ]) {
+      expect(refused(step), JSON.stringify(step)).toEqual(["/operations/step/most"]);
+    }
+  });
+
+  test("a goal of things reached takes none farther than the trail goes", () => {
+    const things = { pear: { picture: "pear" } };
+    const asked = (most: number) =>
+      proofJson(
+        prove(
+          cells,
+          {
+            sheet: { ...sheet, things, holds: { B3: "pear" } },
+            operations: { step: { cell: "A1", trail: true, most } },
+            goal: { step_reach_thing: {} },
+          },
+          "0",
+        ),
+      );
+    expect(asked(3)).toMatchObject({ key: ["thing-pear"] });
+    const goal = "/goal/step_reach_thing";
+    expect(asked(2)).toMatchObject({ errors: [{ path: goal }] });
+    // Of two things the one past the trail's end is no answer beside the other.
+    const near = {
+      sheet: {
+        rows: 1,
+        cols: 6,
+        things: { ...things, apple: { picture: "apple" } },
+        holds: { A3: "pear", A6: "apple" },
+      },
+      goal: { step_reach_thing: {} },
+    };
+    const both = (step: Json) => proofJson(prove(cells, { ...near, operations: { step } }, "0"));
+    expect(both({ cell: "A1", trail: true, most: 2 })).toMatchObject({ key: ["thing-pear"] });
+    expect(both({ cell: "A1", trail: true })).toMatchObject({ errors: [{ path: goal }] });
   });
 
   test("keeps no trail where the scene asks none, and is refused by a count of the cells reached", () => {

@@ -1,0 +1,119 @@
+{
+  "description": "The lesson's Сам, its second task: the lightest of four, the magnet on the higher pan of each of three balances.",
+  "scene": {
+    "things": {
+      "bell": {
+        "picture": "bell"
+      },
+      "magnet": {
+        "picture": "magnet"
+      },
+      "die": {
+        "picture": "die"
+      },
+      "key": {
+        "picture": "key"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "bell"
+          }
+        ],
+        "right": [
+          {
+            "thing": "magnet"
+          }
+        ],
+        "tilt": "left"
+      },
+      {
+        "left": [
+          {
+            "thing": "magnet"
+          }
+        ],
+        "right": [
+          {
+            "thing": "die"
+          }
+        ],
+        "tilt": "right"
+      },
+      {
+        "left": [
+          {
+            "thing": "key"
+          }
+        ],
+        "right": [
+          {
+            "thing": "magnet"
+          }
+        ],
+        "tilt": "left"
+      }
+    ],
+    "options": ["bell", "die", "key", "untold", "magnet"],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "goal": {
+      "which": "lightest"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "key"
+        },
+        "state": {
+          "chosen": "key"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "magnet"
+        },
+        "state": {
+          "chosen": "magnet"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-magnet"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "balance": 1,
+          "heavier": "bell",
+          "than": ["magnet"]
+        },
+        {
+          "balance": 2,
+          "heavier": "die",
+          "than": ["magnet"]
+        },
+        {
+          "balance": 3,
+          "heavier": "key",
+          "than": ["magnet"]
+        }
+      ]
+    }
+  }
+}

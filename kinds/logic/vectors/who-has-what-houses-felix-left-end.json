@@ -1,0 +1,122 @@
+{
+  "description": "The task who-has-what-houses-felix-left-end: Kim, Rita, Felix and Zola live in four houses in a row; Kim in the second, Rita not next to Kim, Zola next to Rita. Rita is so in the fourth house, Zola in the third, and Felix at the left end. Rita, at the other end, meets nothing, Felix the goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "kim",
+        "name": "Kim"
+      },
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "felix",
+        "name": "Felix"
+      },
+      {
+        "id": "zola",
+        "name": "Zola"
+      }
+    ],
+    "what": {
+      "row": {
+        "picture": "house",
+        "count": 4
+      }
+    },
+    "clues": [
+      {
+        "id": "kim-second",
+        "who": "kim",
+        "at": ["2"]
+      },
+      {
+        "id": "rita-not-kim",
+        "who": "rita",
+        "not-next-to": "kim"
+      },
+      {
+        "id": "zola-next-rita",
+        "who": "zola",
+        "next-to": "rita"
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["felix", "kim", "rita", "zola", "untold"],
+    "goal": {
+      "match": {
+        "at": "1"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rita"
+        },
+        "state": {
+          "chosen": "rita"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "felix"
+        },
+        "state": {
+          "chosen": "felix"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-felix"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "kim",
+          "lost": ["1", "3", "4"],
+          "left": ["2"],
+          "by": ["kim-second"]
+        },
+        {
+          "name": "rita",
+          "lost": ["1", "2", "3"],
+          "left": ["4"],
+          "by": ["rita-not-kim", "one-each"]
+        },
+        {
+          "name": "felix",
+          "lost": ["2", "4"],
+          "left": ["1", "3"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "zola",
+          "lost": ["1", "2", "4"],
+          "left": ["3"],
+          "by": ["zola-next-rita"]
+        },
+        {
+          "name": "felix",
+          "lost": ["3"],
+          "left": ["1"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

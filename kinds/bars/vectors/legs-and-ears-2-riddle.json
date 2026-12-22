@@ -1,0 +1,132 @@
+{
+  "description": "The riddle of grade 2's lesson legs-and-ears: nine heads of ducks and cats over a fence and a plain bar of 30 socks, the numbers 3, 6, 12 and 15. A tap is the guess; 6 is the answer: 18 socks for everybody, 12 left, six twos. No head grows here, so the panel keeps no room for the button and the numbers lie right under the bar.",
+  "scene": {
+    "bars": {
+      "things": {
+        "cat": {
+          "picture": "cat",
+          "parts": 4,
+          "part": "leg"
+        },
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["duck", "cat"]
+          }
+        }
+      ],
+      "whole": 30,
+      "fill": false,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "heads": {
+        "in": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "fence-1",
+        "fence-2",
+        "fence-3",
+        "fence-4",
+        "fence-5",
+        "fence-6",
+        "fence-7",
+        "fence-8",
+        "fence-9"
+      ],
+      "each": [2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 12,
+      "steps": [2, 4, 6, 8, 10, 12]
+    }
+  }
+}

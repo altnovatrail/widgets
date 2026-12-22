@@ -1,0 +1,51 @@
+{
+  "description": "A count of parts no option names, where options name numbers and a tap chooses: 2 and 3 for a middle of 5.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog",
+          "total": 8
+        }
+      ],
+      "outside": {
+        "label": "20 children",
+        "total": 20
+      },
+      "regions": {
+        "in-1-2": "?",
+        "out": 6
+      }
+    },
+    "options": [
+      {
+        "id": "n2",
+        "label": "2",
+        "number": 2
+      },
+      {
+        "id": "n3",
+        "label": "3",
+        "number": 3
+      }
+    ],
+    "goal": {
+      "regions": ["in-1-2"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "an option that names the answer"
+      }
+    ]
+  }
+}

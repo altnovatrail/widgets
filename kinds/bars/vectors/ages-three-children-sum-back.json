@@ -1,0 +1,112 @@
+{
+  "description": "Grade 2's task of On your own: Teo is 10, Ida 8 and Bao 12; what did their ages add up to 3 years ago? 21, one year taken from each of the three for every year back.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "teo",
+          "label": "Teo",
+          "items": {
+            "candle": 10
+          },
+          "room": 11
+        },
+        {
+          "id": "ida",
+          "label": "Ida",
+          "items": {
+            "candle": 8
+          }
+        },
+        {
+          "id": "bao",
+          "label": "Bao",
+          "items": {
+            "candle": 12
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "operations": {
+      "year": {
+        "most": 1
+      }
+    },
+    "goal": {
+      "sum-of-ages": {
+        "of": ["teo", "ida", "bao"],
+        "ago": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": -1
+          }
+        },
+        "state": {
+          "years": -1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": -2
+          }
+        },
+        "state": {
+          "years": -3
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "people": ["teo", "ida", "bao"],
+      "ages": [10, 8, 12],
+      "years": -3,
+      "reached": [7, 5, 9]
+    }
+  }
+}

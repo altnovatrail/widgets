@@ -87,7 +87,7 @@
           "at": {
             "description": "The square's part, \"view-<id>-<column>-<level>\": its view's ID, its column from the left and its level from the floor, from above its row, 1 the front.",
             "type": "string",
-            "pattern": "^view-[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-5]-[1-4]$",
+            "pattern": "^view-[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-5]-[1-5]$",
             "maxLength": 21
           }
         },
@@ -141,15 +141,15 @@
         "type": "object",
         "properties": {
           "at": {
-            "description": "The square, by its tower's part, \"back-2\": its own part is \"plan-<at>\".",
+            "description": "The square, by its tower's part, \"back-2\", \"middle-2\" on a building of three rows: its own part is \"plan-<at>\".",
             "type": "string",
-            "pattern": "^(back|front)-[1-5]$"
+            "pattern": "^(back|middle|front)-[1-5]$"
           },
           "number": {
             "description": "The card's number.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 20
+            "maximum": 40
           }
         },
         "required": ["at", "number"],
@@ -212,7 +212,7 @@
     },
     {
       "name": "show_makers",
-      "description": "Show what makes a view of the building, read off its towers: in each column of the view from a side, the tower that makes it — the tallest of its line, and of those the nearest to the eye — outlined in the solver's colour, and the towers the view does not show faded; from above, every tower outlined, as each makes its square. With no side named, the side the question asks the view from, or the side of the thing that answers it. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is —, and with no side named where the question names none.",
+      "description": "Show what makes a view of the building, read off its towers: in each column of the view from a side, the tower that makes it — the tallest of its line, and of those the nearest to the eye — outlined in the solver's colour, and the towers the view does not show faded; from above, every tower outlined, as each makes its square; on a plan given in place of the building, the squares of those towers outlined and faded alike. With no side named, the side the question asks the view from, or the side of the thing that answers it. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn, in depth or as its plan — dice, a wall, or a question of which building it is —, and with no side named where the question names none.",
       "inputSchema": {
         "description": "The side of the view, or none.",
         "type": "object",
@@ -229,7 +229,7 @@
     },
     {
       "name": "show_hidden",
-      "description": "Show the cubes the drawing hides, read off the building as it is drawn: each cube no face of which is in sight behind, beside and under other cubes, brought out whole at the building's left in the solver's colour, level with its place, a dashed line to the place, which a dashed outline marks. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is —, and where the drawing hides no cube.",
+      "description": "Show the cubes the drawing hides, read off the building as it is drawn: each cube no face of which is in sight behind, beside and under other cubes, brought out whole at the building's left in the solver's colour, level with its place, a dashed line to the place, which a dashed outline marks. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, a plan given in its place, or a question of which building it is —, and where the drawing hides no cube.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -239,7 +239,7 @@
     },
     {
       "name": "show_count",
-      "description": "Count the cubes one by one, read off the building: each cube numbered from 1, tower by tower as the building is drawn — the back row from the left, then the front row — and each tower from its top cube down to the table, its number on a disc in the solver's colour on the cube; a cube the drawing hides is brought out at the building's left, as show_hidden lays it, and numbered there in its turn. Buildings beside are counted on, so the last number is how many cubes there are. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, or a question of which building it is.",
+      "description": "Count the cubes one by one, read off the building: each cube numbered from 1, tower by tower as the building is drawn — row by row from the back, each from the left — and each tower from its top cube down to the table, its number on a disc in the solver's colour on the cube; a cube the drawing hides is brought out at the building's left, as show_hidden lays it, and numbered there in its turn. Buildings beside are counted on, so the last number is how many cubes there are. It changes nothing, and stays while the state is this one, until clear or your next reply. Refused where no building of towers is drawn in depth — dice, a wall, a plan given in its place, or a question of which building it is.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

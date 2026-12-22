@@ -1,0 +1,155 @@
+{
+  "description": "A triangle cut in six by five lines from its top holds 21 triangles, past the numbers of a first year: a box of a second year's numbers holds the count, 21, and its key is 21.",
+  "scene": {
+    "points": {
+      "T": [6, 0],
+      "A": [0, 9],
+      "B": [2, 9],
+      "C": [4, 9],
+      "D": [6, 9],
+      "E": [8, 9],
+      "F": [10, 9],
+      "G": [12, 9]
+    },
+    "lines": [
+      ["T", "A"],
+      ["T", "B"],
+      ["T", "C"],
+      ["T", "D"],
+      ["T", "E"],
+      ["T", "F"],
+      ["T", "G"],
+      ["A", "B", "C", "D", "E", "F", "G"]
+    ],
+    "box": [9, 21],
+    "goal": {
+      "count": {
+        "of": "triangle"
+      }
+    },
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 21
+        },
+        "state": {
+          "chosen": 21
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["T", "B", "A"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["T", "C", "B"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["T", "D", "C"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["T", "E", "D"]
+        },
+        {
+          "pieces": [5],
+          "corners": ["T", "F", "E"]
+        },
+        {
+          "pieces": [6],
+          "corners": ["T", "G", "F"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["T", "C", "A"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["T", "D", "B"]
+        },
+        {
+          "pieces": [3, 4],
+          "corners": ["T", "E", "C"]
+        },
+        {
+          "pieces": [4, 5],
+          "corners": ["T", "F", "D"]
+        },
+        {
+          "pieces": [5, 6],
+          "corners": ["T", "G", "E"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["T", "D", "A"]
+        },
+        {
+          "pieces": [2, 3, 4],
+          "corners": ["T", "E", "B"]
+        },
+        {
+          "pieces": [3, 4, 5],
+          "corners": ["T", "F", "C"]
+        },
+        {
+          "pieces": [4, 5, 6],
+          "corners": ["T", "G", "D"]
+        },
+        {
+          "pieces": [1, 2, 3, 4],
+          "corners": ["T", "E", "A"]
+        },
+        {
+          "pieces": [2, 3, 4, 5],
+          "corners": ["T", "F", "B"]
+        },
+        {
+          "pieces": [3, 4, 5, 6],
+          "corners": ["T", "G", "C"]
+        },
+        {
+          "pieces": [1, 2, 3, 4, 5],
+          "corners": ["T", "F", "A"]
+        },
+        {
+          "pieces": [2, 3, 4, 5, 6],
+          "corners": ["T", "G", "B"]
+        },
+        {
+          "pieces": [1, 2, 3, 4, 5, 6],
+          "corners": ["T", "G", "A"]
+        }
+      ]
+    }
+  }
+}

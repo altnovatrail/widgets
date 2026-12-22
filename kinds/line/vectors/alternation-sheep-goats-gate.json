@@ -1,0 +1,45 @@
+{
+  "description": "The task alternation-sheep-goats-gate: a sheep and a goat by turns, a sheep first, the first four drawn, of 35 animals, and the goal how many are sheep. The key is 18, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "sheep": {
+          "picture": "sheep"
+        },
+        "goat": {
+          "picture": "goat"
+        }
+      },
+      "holds": ["sheep", "goat", "sheep", "goat"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "sheep",
+        "length": 35,
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["sheep", "goat"],
+        "copies": [1, 3]
+      },
+      "row": ["sheep", "goat", "sheep", "goat"]
+    }
+  }
+}

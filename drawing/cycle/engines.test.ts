@@ -210,6 +210,58 @@ bundleInEngines("cycle", (on) => {
     },
   );
 
+  test(
+    "turns A five minutes a tap past 12, the brief's step 4: its hops numbered in minutes, the short hand gone on, and past two hours refused",
+    slow,
+    async () => {
+      await open(named("cycle-minutes-key.json").scene);
+      const before = await parts();
+      const short = async () =>
+        (await frame()).locator("path.hand-short:not(.start)").first().getAttribute("d");
+      const started = await short();
+      for (let i = 1; i <= 5; i++) await tapOn("A-on");
+      expect(await stateAt(5)).toEqual({ hops: { A: 5 }, chosen: null });
+      await settled(tab);
+      const f = await frame();
+      expect(await f.locator("text.hop").allTextContents()).toEqual(["5", "10", "15", "20", "25"]);
+      expect(await status()).toBe("Clock A, 2:45, now 3:10");
+      expect(await short()).not.toBe(started);
+      const after = await parts();
+      for (const [id, box] of still(before)) {
+        const { x, y, width, height } = after.get(id) as Box;
+        expect({ x, y, width, height }, id).toEqual({
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+        });
+      }
+      for (let i = 6; i <= 25; i++) await tapOn("A-on");
+      await expect.poll(said).toBe("The clock goes no further than 2 hours from its start.");
+      expect(await stateAt(24)).toEqual({ hops: { A: 24 }, chosen: null });
+    },
+  );
+
+  test(
+    "shows the fork's clock supposed with its hour kept, its rim and tag off, and lets it go at the next hop",
+    slow,
+    async () => {
+      await open(named("cycle-minutes-fork.json").scene);
+      const f = await frame();
+      expect(await call("suppose", { clock: "T", by: -6 }, 0, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      expect(await stateAt(1)).toMatchObject({ supposed: { clock: "T", by: -6 } });
+      await settled(tab);
+      expect(await f.locator("circle.off-rim").count()).toBe(1);
+      expect(await f.locator("text.off-text").textContent()).toBe("doesn’t fit");
+      await tapOn("T-back");
+      expect(await stateAt(2)).toMatchObject({ hops: { T: -1 }, supposed: null });
+      await settled(tab);
+      expect(await f.locator("circle.off-rim").count()).toBe(0);
+    },
+  );
+
   test("turns its camera to a clock, takes a tap through it, and back", slow, async () => {
     await open(named("cycle-lesson-key.json").scene);
     const before = (await parts()).get("y") as Box;
@@ -244,7 +296,7 @@ bundleInEngines("cycle", (on) => {
   );
 
   test(
-    "lays the brief's sizes on a phone's panel of 298: A 200 across, the three to choose 91, the buttons 44 by 36",
+    "lays on a phone's panel of 298 clock A 185 across with its buttons at its foot in sight, the three to choose 91, the buttons 44 by 36",
     slow,
     async () => {
       await open(named("cycle-lesson-key.json").scene);
@@ -252,10 +304,13 @@ bundleInEngines("cycle", (on) => {
       try {
         await quiet(tab);
         const at = await parts();
-        expect((at.get("A") as Box).width).toBeCloseTo(200, 0);
+        expect((at.get("A") as Box).width).toBeCloseTo(185, 0);
         expect((at.get("y") as Box).width).toBeCloseTo(91, 0);
         expect((at.get("A-on") as Box).width).toBeCloseTo(44, 0);
         expect((at.get("A-on") as Box).height).toBeCloseTo(36, 0);
+        // At its foot, not under it: no lower than the room of the hops' numbers past its rim.
+        const [a, button] = [at.get("A") as Box, at.get("A-on") as Box];
+        expect(button.y + button.height).toBeCloseTo(a.y + 1.08 * a.height, 0);
       } finally {
         await frameWidth(tab, wide);
         await settled(tab);

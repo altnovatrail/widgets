@@ -1,0 +1,72 @@
+{
+  "description": "The task posts-and-gaps-log-sawn-twenty-minutes: a long log, 4 minutes a cut, sawn for 20 minutes. The goal asks the pieces where the total is 20, and the key is 6, the task's: five cuts, one piece more. The log is longer than the sawing reaches, so its places tell nothing.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "each": {
+        "cut": 4,
+        "unit": "min"
+      }
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "total": 20
+        },
+        "max": "pieces"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 6,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        },
+        {
+          "cut": {
+            "at": 6
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [2, 3, 4, 5, 6]
+      }
+    ]
+  }
+}

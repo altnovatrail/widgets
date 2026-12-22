@@ -1,0 +1,50 @@
+{
+  "description": "The task patterns-dot-tiles-twenty-third: six tiles of dots, 4, 1, 6 twice, and the goal the number of dots on tile 23, past the row. The key is 1, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "d4": {
+          "card": 4,
+          "dots": true
+        },
+        "d1": {
+          "card": 1,
+          "dots": true
+        },
+        "d6": {
+          "card": 6,
+          "dots": true
+        }
+      },
+      "holds": ["d4", "d1", "d6", "d4", "d1", "d6"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 23
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["d4", "d1", "d6"],
+        "copies": [1, 4]
+      },
+      "row": ["d4", "d1", "d6", "d4", "d1", "d6"]
+    }
+  }
+}

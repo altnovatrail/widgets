@@ -1,0 +1,29 @@
+{
+  "description": "A plane figure beside points and lines: each member beside it refused.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [{}, {}, {}, {}]
+    },
+    "points": {
+      "A": [0, 0],
+      "B": [1, 0]
+    },
+    "lines": [["A", "B"]]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "no member beside a plane figure"
+      },
+      {
+        "path": "/lines",
+        "message": "no member beside a plane figure"
+      }
+    ]
+  }
+}

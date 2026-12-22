@@ -1,0 +1,49 @@
+{
+  "description": "Cards that grow by 9, 15, 24, 33, 42, and the goal the number on card 8, past the row, by the step. The key is 78, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "c15": {
+          "card": 15
+        },
+        "c24": {
+          "card": 24
+        },
+        "c33": {
+          "card": 33
+        },
+        "c42": {
+          "card": 42
+        }
+      },
+      "holds": ["c15", "c24", "c33", "c42"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 8
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 78,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 9
+      },
+      "row": [15, 24, 33, 42]
+    }
+  }
+}

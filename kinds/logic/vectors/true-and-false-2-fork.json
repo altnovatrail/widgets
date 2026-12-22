@@ -1,0 +1,204 @@
+{
+  "description": "The fork of grade 2's lesson true-and-false: one of Lulu, Enzo, Toni and Romy has the bell, and exactly one of them is lying; Lulu says Romy has it, Enzo that someone beside him does, Toni that he does not, Romy that Enzo tells the truth. Its options are cases supposed: with Romy, whom Lulu names, Enzo and Romy lie; with Toni, Lulu and Toni lie; with Lulu, Lulu alone, and the rule holds. With Enzo, no option, Lulu, Enzo and Romy lie. No sentence says left or right, which a child facing the four may read the other way.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "lulu",
+          "label": "Lulu",
+          "picture": "girl",
+          "text": "Romy has the bell.",
+          "says": {
+            "prize": "in",
+            "at": "romy"
+          }
+        },
+        {
+          "id": "enzo",
+          "label": "Enzo",
+          "picture": "boy",
+          "text": "Someone next to me has the bell.",
+          "says": {
+            "prize": "next"
+          }
+        },
+        {
+          "id": "toni",
+          "label": "Toni",
+          "picture": "boy",
+          "text": "I do not have the bell.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "romy",
+          "label": "Romy",
+          "picture": "girl",
+          "text": "Enzo is telling the truth.",
+          "says": {
+            "is": "knight",
+            "of": "enzo"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "one-false",
+        "text": "One of them has the bell. Exactly one of them is lying."
+      }
+    },
+    "box": ["lulu", "enzo", "toni", "romy"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-romy"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-romy"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-toni"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-toni"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-lulu"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-lulu"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-enzo"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-enzo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "romy"
+        },
+        "state": {
+          "chosen": "romy",
+          "supposed": {
+            "case": "in-enzo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lulu"
+        },
+        "state": {
+          "chosen": "lulu",
+          "supposed": {
+            "case": "in-enzo"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-lulu"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-lulu",
+          "truths": {
+            "lulu": false,
+            "enzo": true,
+            "toni": true,
+            "romy": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-enzo",
+          "truths": {
+            "lulu": false,
+            "enzo": false,
+            "toni": true,
+            "romy": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-toni",
+          "truths": {
+            "lulu": false,
+            "enzo": true,
+            "toni": false,
+            "romy": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-romy",
+          "truths": {
+            "lulu": true,
+            "enzo": false,
+            "toni": true,
+            "romy": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

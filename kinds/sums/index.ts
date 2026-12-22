@@ -5,7 +5,8 @@ import { sumsKind } from "./kind.js";
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
  * value of line's. The graph is the fills of the "?" by the numbers of the box and the choice of
- * each, at most 11 times 11 states with a box of ten, far within it.
+ * each, at most 11 times 11 states with a box of ten, and up to three times as many where a
+ * column asks a row that holds the "?", far within it.
  */
 export const limit = 5_000;
 

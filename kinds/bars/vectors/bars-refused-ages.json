@@ -1,0 +1,46 @@
+{
+  "description": "A time before someone is born: Ada is 4, and five years ago she was not a year old. Refused at the goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "leo",
+          "label": "Leo",
+          "items": {
+            "candle": 12
+          }
+        },
+        {
+          "id": "ada",
+          "label": "Ada",
+          "items": {
+            "candle": 4
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "goal": {
+      "age": {
+        "who": "leo",
+        "ago": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/age",
+        "message": "a time when everyone is a year old at least"
+      }
+    ]
+  }
+}

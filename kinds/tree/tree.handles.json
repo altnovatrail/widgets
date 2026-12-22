@@ -79,7 +79,7 @@
     },
     {
       "name": "grow",
-      "description": "Grow a node of the tree, as the learner does by a tap on it: its children are laid, the next choices of its branch, each where it stays. Refused for a node the tree lacks or has not laid, for one grown already, for a leaf, and on a scene that does not play grow. The learner can undo it.",
+      "description": "Grow a node of the tree, as the learner does by a tap on it: its children are laid, the next choices of its branch, each where it stays. Refused for a node the tree lacks or has not laid, for one grown already, for a leaf, for a node the scene leaves closed, and on a scene that does not play grow. The learner can undo it.",
       "inputSchema": {
         "description": "The node to grow.",
         "type": "object",
@@ -154,7 +154,7 @@
               {
                 "description": "A kind of the strip: \"strip-\" and its value, as \"strip-5\".",
                 "type": "string",
-                "pattern": "^strip-(1|2|5|10|20)$",
+                "pattern": "^strip-(1|2|5|10|20|50)$",
                 "maxLength": 8
               }
             ]
@@ -174,7 +174,7 @@
         "properties": {
           "value": {
             "description": "A coin's value, a kind of the strip.",
-            "enum": [1, 2, 5, 10, 20]
+            "enum": [1, 2, 5, 10, 20, 50]
           }
         },
         "required": ["value"],
@@ -212,7 +212,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the goal, in green, and ring the option that answers. Of how many ways, the ways as show_ways lays them; of the way a picture misses, the whole tree laid, faded where not grown, and the way's leaf ringed; of the tree grown whole, the same, each node still to grow ringed. Of the fewest coins, the payment of the fewest faded in the tray's slots past the coins taken, each slot a badge with the money so far, or, with no tray, its coins to take ringed; of the hidden coins, their value in a badge on each; of a total, a difference or change, the counting on of the holders it reads; of the most or the least, every holder's counting on and the holder ringed. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, in the order \"after\" of lists, on a tree grown whole that the goal asks grown, where no way pays the price, and where the tray holds a coin the fewest lacks: undo it first.",
+      "description": "Show the answer of the goal, in green, and ring the option that answers. Of how many ways, the ways as show_ways lays them; of the way a picture misses, the tree whole, faded where not grown, and the way's leaf ringed; of the tree grown whole, the same, each node still to grow ringed. Of the fewest coins, the payment of the fewest faded in the tray past the coins taken, each slot's badge the money so far, or, with no tray, its coins to take ringed; of the hidden coins, their value on each; of a total, a difference or change, the counting on of the holders read, and of change a tray gives, its coins faded there too, counted on from the price; of the most or the least, every holder's counting on and the holder ringed. It changes nothing, and stays until clear, your next reply or a change of the state. Refused with no goal, in the order \"after\" of lists, on a tree grown whole the goal asks grown, where no way pays the price, and where the coins taken lead to no answer: undo first.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

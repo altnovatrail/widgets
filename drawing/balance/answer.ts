@@ -8,7 +8,7 @@ import { askedValueOf, foundOf, type Values } from "../../kinds/balance/box.js";
 import { chainOf } from "../../kinds/balance/chain.js";
 import type { Scene } from "../../kinds/balance/kind.js";
 import { isRows } from "../../kinds/balance/parts.js";
-import { type Item, numberPart, optionPart } from "../../kinds/balance/scene.js";
+import { asksCount, type Item, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import { stepsOf } from "../../kinds/balance/weights.js";
 import type { Box } from "../frame.js";
 import type { Mark } from "../solver.js";
@@ -63,11 +63,11 @@ function heavierPans(scene: Scene): readonly string[] {
 /**
  * What the balances tell: the pan of each balance that holds the heavier side, and the chain the
  * steps tell on the row where the scene lays one with a place for each thing. Refused where no
- * balance tips or tells, and on a scene of moves, whose balances the learner changes and whose
+ * balance tips or tells, and on a scene of moves or asked a count, whose
  * answer is a number.
  */
 export function stepsShown(scene: Scene): Showing | "no-steps" {
-  if (scene.moves.length > 0 || isRows(scene)) return "no-steps";
+  if (scene.moves.length > 0 || isRows(scene) || asksCount(scene.goal)) return "no-steps";
   const pans = heavierPans(scene);
   if (pans.length === 0) return "no-steps";
   const chain = scene.places > 0 ? chainOf(scene) : undefined;
@@ -97,9 +97,9 @@ export function valuesShown(scene: Scene): Showing | "no-values" {
 /**
  * The answer of the scene's goal: the chain on the row where the goal asks it, else the option that
  * answers; on rows of shapes and numbers, the number the "?" asks, ringed in the box where a tap on
- * it answers, a goal of a number.
- * Refused where the scene has no goal, where the rows do not tell the number asked one row at a
- * time, and where its answer is a count that moves on the balances reach.
+ * it answers, a goal of a number; beside balances, the number of the count, ringed. Refused where
+ * the scene has no goal, where the rows do not tell the number asked one row at a time, and where
+ * its answer is a count that moves on the balances reach and no number beside them gives.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" | "no-option" | "no-value" {
   const goal = scene.goal;
@@ -111,6 +111,9 @@ export function answerShown(scene: Scene): Showing | "no-goal" | "no-option" | "
     // A tap on the number answers a goal of a number alone: the shapes' numbers are written.
     const ringed = "weight" in goal && scene.box.includes(asked) ? [numberPart(asked)] : [];
     return { pans: [], options: ringed, row: [], asked };
+  }
+  if ("count" in goal && scene.value !== null) {
+    return { pans: [], options: [numberPart(scene.value)], row: [] };
   }
   if (scene.answer === null) return "no-option";
   return { pans: [], options: [optionPart(scene.answer.option)], row: [] };

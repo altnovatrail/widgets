@@ -1,9 +1,9 @@
-// The goals of the dial that count from clock to clock: how-long, the whole hours from a clock's
-// time to another's, and next, the time on the "?" that closes a row of clocks.
+// The goals of the dial that count from clock to clock: how-long, the hours and minutes from a
+// clock's time to another's, and next, the time on the "?" that closes a row of clocks.
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { type Dial, hoursOn, maxTurn, minShown, rowStep, type Time } from "./dial.ts";
+import { type Dial, maxTurn, minShown, minutesOn, rowStep, type Time } from "./dial.ts";
 import { cycle } from "./index.ts";
 import { type DialScene, type Move, onPage, onWheel, type State } from "./kind.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
@@ -59,22 +59,24 @@ const hop = (clock: string, by: number): Move => ({ hop: { clock, by } });
 
 const atRow = (message: string) => [{ path: "/goal/next/row", message }];
 const closes = 'a row that its one clock with a "?" closes';
-const enough = `a row of ${minShown} clocks or more before its "?", each with a time on the hour or at half past`;
-const oneStep = "a row whose clocks move on by one step of whole hours, 1 to 11";
+const enough = `a row of ${minShown} clocks or more before its "?", each with a time whose minutes count in fives`;
+const oneStep = "a row whose clocks move on by one step, the same from each to the next";
 
-describe("the hours on from a time to another", () => {
-  test("are counted round the face, past 12 to 1, the minutes aside", () => {
+describe("the minutes on from a time to another", () => {
+  test("are counted round the face, past 12 to 1", () => {
     const cases: readonly (readonly [Time, Time, number])[] = [
-      [[10, 30], [2, 30], 4],
-      [[8, 0], [3, 0], 7],
-      [[2, 30], [6, 30], 4],
-      [[12, 0], [1, 0], 1],
-      [[1, 0], [12, 0], 11],
+      [[10, 30], [2, 30], 240],
+      [[8, 0], [3, 0], 420],
+      [[12, 0], [1, 0], 60],
+      [[1, 0], [12, 0], 660],
       [[4, 0], [4, 0], 0],
-      [[3, 0], [10, 30], 7],
+      [[3, 0], [10, 30], 450],
+      [[8, 35], [10, 20], 105],
+      [[12, 55], [1, 5], 10],
+      [[1, 5], [12, 55], 710],
     ];
-    for (const [from, to, hours] of cases) {
-      expect(hoursOn(from, to), `${from} to ${to}`).toBe(hours);
+    for (const [from, to, minutes] of cases) {
+      expect(minutesOn(from, to), `${from} to ${to}`).toBe(minutes);
     }
   });
 });
@@ -140,13 +142,9 @@ describe("the goal how-long", () => {
     expect(cycle.meets(scene, play(scene, hop("C", 3), hop("A", 3)))).toBe(true);
   });
 
-  test("refuses clocks that are not whole hours apart, and clocks of one time", () => {
-    const whole =
-      "a clock whole hours from the one the hours are counted from: both on the hour or both at half past";
-    const other = "a clock that shows another time than the one the hours are counted from";
+  test("refuses clocks of one time", () => {
+    const other = "a clock that shows another time than the one the count starts from";
     const at = (message: string) => [{ path: "/goal/how-long/to", message }];
-    expect(errorsOf(span("10:00", "2:30"))).toEqual(at(whole));
-    expect(errorsOf(span("10:30", "10:00"))).toEqual(at(whole));
     expect(errorsOf(span("4:00", "4:00"))).toEqual(at(other));
     expect(errorsOf(span("12:30", "12:30"))).toEqual(at(other));
     const same = { ...span("4:00", "6:00"), goal: { "how-long": { from: "A", to: "A" } } };
@@ -154,12 +152,12 @@ describe("the goal how-long", () => {
   });
 
   test("refuses a clock with no time to count, at its place, and members amiss", () => {
-    const half = "a clock of the dial that shows a time on the hour or at half past";
+    const half = "a clock of the dial that shows a time whose minutes count in fives";
     const goal = (members: object) => ({ ...span("1:00", "3:00"), goal: { "how-long": members } });
     expect(errorsOf(span("?", "3:00", null))).toEqual([
       { path: "/goal/how-long/from", message: half },
     ]);
-    expect(errorsOf(span("1:00", "3:10"))).toEqual([{ path: "/goal/how-long/to", message: half }]);
+    expect(errorsOf(span("1:00", "3:12"))).toEqual([{ path: "/goal/how-long/to", message: half }]);
     expect(errorsOf(goal({ from: "A", to: "w" }))).toEqual([
       { path: "/goal/how-long/to", message: half },
     ]);
@@ -187,7 +185,7 @@ describe("the goal how-long", () => {
     expect(errorsOf(span("10:00", "3:00", { choose: { among: ["A", "B"] } }))).toEqual([
       {
         path: "/goal/how-long",
-        message: "a scene with no operation choose: the hours are a number, which no clock shows",
+        message: "a scene with no operation choose: how long it is, no clock shows",
       },
     ]);
     expect(read(span("10:00", "3:00", {})).among).toBeNull();
@@ -201,19 +199,23 @@ describe("the step of a row", () => {
     return rowStep(read, read.rows[0] as readonly string[]);
   };
 
-  test("is the whole hours on from each clock to the next, with the last clock shown and the ?", () => {
-    expect(stepOf("5:00", "8:00", "11:00", "?")).toEqual({ from: "c", asked: "d", step: 3 });
-    expect(stepOf("4:30", "6:30", "8:30", "?")).toEqual({ from: "c", asked: "d", step: 2 });
-    expect(stepOf("3:00", "8:00", "1:00", "?")).toEqual({ from: "c", asked: "d", step: 5 });
+  test("is the minutes on from each clock to the next, with the last clock shown and the ?", () => {
+    expect(stepOf("5:00", "8:00", "11:00", "?")).toEqual({ from: "c", asked: "d", step: 180 });
+    expect(stepOf("4:30", "6:30", "8:30", "?")).toEqual({ from: "c", asked: "d", step: 120 });
+    expect(stepOf("3:00", "8:00", "1:00", "?")).toEqual({ from: "c", asked: "d", step: 300 });
     expect(stepOf("10:00", "11:00", "12:00", "1:00", "?")).toEqual({
       from: "d",
       asked: "e",
-      step: 1,
+      step: 60,
     });
+    expect(stepOf("2:20", "2:35", "2:50", "?")).toEqual({ from: "c", asked: "d", step: 15 });
+    expect(stepOf("1:00", "2:30", "4:00", "?")).toEqual({ from: "c", asked: "d", step: 90 });
+    // Five minutes back are five short of a whole turn.
+    expect(stepOf("1:10", "1:05", "1:00", "?")).toEqual({ from: "c", asked: "d", step: 715 });
     // A row that reads as going back by 3 hours goes on by 9.
-    expect(stepOf("11:00", "8:00", "5:00", "?")).toEqual({ from: "c", asked: "d", step: 9 });
+    expect(stepOf("11:00", "8:00", "5:00", "?")).toEqual({ from: "c", asked: "d", step: 540 });
     // Six hours on and six back are one step.
-    expect(stepOf("1:00", "7:00", "1:00", "?")).toEqual({ from: "c", asked: "d", step: 6 });
+    expect(stepOf("1:00", "7:00", "1:00", "?")).toEqual({ from: "c", asked: "d", step: 360 });
   });
 
   test("is none where the ? does not close the row, alone", () => {
@@ -227,7 +229,7 @@ describe("the step of a row", () => {
     expect(stepOf("?")).toBe(enough);
     expect(stepOf("1:00", "?")).toBe(enough);
     expect(stepOf("1:00", "2:00", "?")).toBe(enough);
-    expect(stepOf("1:10", "2:10", "3:10", "?")).toBe(enough);
+    expect(stepOf("1:12", "2:12", "3:12", "?")).toBe(enough);
     const swapped = read({
       dial: dialOf([
         { id: "a", time: "1:00" },
@@ -239,7 +241,7 @@ describe("the step of a row", () => {
     expect(rowStep(swapped, swapped.rows[0] as readonly string[])).toBe(enough);
   });
 
-  test("is none where the clocks keep no one step of whole hours", () => {
+  test("is none where the clocks keep no one step", () => {
     expect(stepOf("1:00", "3:00", "6:00", "?")).toBe(oneStep);
     expect(stepOf("1:00", "3:00", "5:00", "8:00", "?")).toBe(oneStep);
     expect(stepOf("4:00", "4:00", "4:00", "?")).toBe(oneStep);
@@ -395,7 +397,9 @@ describe("the schema", () => {
       false,
       false,
     ],
-    ["hours between clocks half an hour off", span("10:00", "2:30"), true, false],
+    ["hours and minutes between two clocks", span("10:00", "2:30", null), true, true],
+    ["hours and minutes on a clock that turns by hours", span("10:00", "2:30"), true, false],
+    ["minutes to a clock at 2:12", span("10:00", "2:12"), true, false],
     ["hours between clocks of one time", span("4:00", "4:00"), true, false],
     ["hours from a clock to itself", goal({ from: "A", to: "A" }), true, false],
     ["hours to a clock the dial lacks", goal({ from: "A", to: "w" }), true, false],

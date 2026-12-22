@@ -115,6 +115,14 @@ describe("what makes a view", () => {
     });
   });
 
+  test("on a plan given, the towers of three rows that make the view from the goal's side", () => {
+    expect(makersShown(named("solids-plan-given"), undefined)).toEqual({
+      ...none,
+      makers: ["back-2", "middle-1", "front-2"],
+      faded: ["back-1", "back-3", "middle-3", "front-1"],
+    });
+  });
+
   test("is refused with no building drawn in depth, and with no side where the goal names none", () => {
     expect(makersShown(named("cubes-and-dice-die-bottom"), "front")).toBe("no-building");
     expect(makersShown(named("cubes-and-dice-wall-of-four"), "front")).toBe("no-building");

@@ -117,18 +117,33 @@
     },
     {
       "name": "jump",
-      "description": "Make the jumper jump its step of places, as the learner would by a jump's button: forward, towards greater numbers, up on an upright line, or back where the scene allows it; round a ring past its last place. Only where the scene has a jumper; refused where the jump would land off an open line, or back where the scene allows none. The learner can undo it.",
+      "description": "Make the jumper jump its step of places, as the learner would by a jump's button: forward, towards greater numbers, up on an upright line, or back where the scene allows it; round a ring past its last place; or make several jumps forward in a row, as a lesson's fork does by its option. Only where the scene has a jumper; refused where the jump would land off an open line, or back where the scene allows none. The learner can undo it.",
       "inputSchema": {
-        "description": "Which way to jump.",
+        "description": "Which way to jump, or how many jumps forward in a row.",
         "type": "object",
         "properties": {
           "direction": {
             "description": "\"forward\", towards greater numbers, or \"back\", towards smaller ones.",
             "type": "string",
             "enum": ["forward", "back"]
+          },
+          "times": {
+            "description": "How many jumps forward in a row, fewer than the line's places.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
           }
         },
-        "required": ["direction"],
+        "oneOf": [
+          {
+            "properties": { "direction": { "description": "One jump." } },
+            "required": ["direction"]
+          },
+          {
+            "properties": { "times": { "description": "Several jumps." } },
+            "required": ["times"]
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -179,9 +194,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. On gears, each gear's way, the driver's too: laid faded, the first gear out from the driver that breaks the rule ringed — touching gears turn opposite ways, a gear nothing turns stands still. On a queue with names hidden on its \"?\", the names there, each once: laid faded on the \"?\", the first clue they break ringed. On things the row gives, the part it repeats, 1 to 4 of its things: laid small at the corner of each thing given, the first that differs ringed, or where none does, round to the place to fill, left empty. On posts and no things, how many rails join them, 1 to 101: laid faded from the first post forward, the first gap left bare ringed where they are fewer than the gaps; where more, round a ring the first gap, laid twice, on an open line the last post, past which a rail goes. Refused otherwise. It changes nothing else; the next supposition takes its place. Only where the scene allows it. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does. On gears, each gear's way, the driver's too, faded; the first out from the driver that breaks the rule ringed. On a queue, the names hidden on its \"?\", faded there, the first clue they break ringed. On things the row gives, the part it repeats, small at each thing's corner, the first that differs ringed, the place to fill left empty; or the place asked, ringed, the part faded on each place to fill before it; or, on an open row, the run of places the question counts: one dashed ring, each named thing in it ringed red. On posts and no things, how many rails join them, faded from the first post on, the first bare gap ringed; or, where too many, a ring's first gap, laid twice, or an open line's last post. On a log or a pole, how many cuts, faded from its first end on, the first line left whole ringed, or the end a cut too many falls on. It changes nothing else; the next supposition takes its place. Only where the scene allows it. The learner can undo it.",
       "inputSchema": {
-        "description": "The part supposed, the queue, the gears' ways, or the rails.",
+        "description": "The part supposed, the place asked, the run of places counted, the queue, the gears' ways, the rails, or the cuts.",
         "type": "object",
         "properties": {
           "part": {
@@ -195,6 +210,24 @@
             },
             "minItems": 1,
             "maxItems": 4
+          },
+          "at": {
+            "description": "The place supposed to be the one asked, by its number, none the row's lines leave out.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "run": {
+            "description": "The first place and the last of the places in a row the question counts, by their numbers, the first no later than the last, neither left out by the row's lines.",
+            "type": "array",
+            "items": {
+              "description": "A place, by its number.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "minItems": 2,
+            "maxItems": 2
           },
           "queue": {
             "description": "The names hidden in the row of options, each once, as many as the line's \"?\", in the order they stand on the \"?\" from the front, each by its thing's ID.",
@@ -225,6 +258,12 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 101
+          },
+          "cuts": {
+            "description": "How many cuts a log takes, laid on its inner places one after another from its first end.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 101
           }
         },
         "oneOf": [
@@ -235,6 +274,22 @@
               }
             },
             "required": ["part"]
+          },
+          {
+            "properties": {
+              "at": {
+                "description": "A place supposed."
+              }
+            },
+            "required": ["at"]
+          },
+          {
+            "properties": {
+              "run": {
+                "description": "A run of places supposed."
+              }
+            },
+            "required": ["run"]
           },
           {
             "properties": {
@@ -259,6 +314,14 @@
               }
             },
             "required": ["gaps"]
+          },
+          {
+            "properties": {
+              "cuts": {
+                "description": "Cuts supposed."
+              }
+            },
+            "required": ["cuts"]
           }
         ],
         "unevaluatedProperties": false
@@ -267,7 +330,7 @@
     },
     {
       "name": "change",
-      "description": "Change the queue on the line as the learner would by taps, a race or a queue for a bell playing its story: a name passes the one just in front of it and the two swap places, as by a tap on the name and then on the one in front; a name leaves and those behind it move up a place, as by the button of leaving; a name waiting in the row of options joins on the first empty place behind the queue, as by a tap on that place and then on the name. Only where the scene lets the learner change the queue; refused where the name to pass or leave is not in the queue, where the first would pass, and where the name to join is in the queue already, not in the box or no name, or no place is left behind the queue. The learner can undo it.",
+      "description": "Change the queue on the line as the learner would by taps, a race or a queue for a bell playing its story: a name passes the one just in front of it and the two swap places, as by a tap on the name and then on the one in front; a name leaves and those behind it move up a place, as by the button of leaving; a name waiting in the row of options joins on the first empty place behind the queue, as by a tap on that place and then on the name; two names anywhere in the queue swap places, as by a tap on one and then on the other. Only where the scene lets the learner change the queue, by the forms of a change it plays; refused where the scene does not play that form, where a name to pass, leave or swap is not in the queue, where the first would pass, and where the name to join is in the queue already, not in the box or no name, or no place is left behind the queue. The learner can undo it.",
       "inputSchema": {
         "description": "One change: the name and what it does.",
         "type": "object",
@@ -289,6 +352,19 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
             "maxLength": 12
+          },
+          "swaps": {
+            "description": "The two names of the queue that swap places, each by its thing's ID.",
+            "type": "array",
+            "items": {
+              "description": "A name, by its thing's ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
           }
         },
         "oneOf": [
@@ -315,6 +391,14 @@
               }
             },
             "required": ["joins"]
+          },
+          {
+            "properties": {
+              "swaps": {
+                "description": "A swap."
+              }
+            },
+            "required": ["swaps"]
           }
         ],
         "unevaluatedProperties": false
@@ -341,6 +425,25 @@
           }
         },
         "required": ["at", "way"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "cross_out",
+      "description": "Cross out a place of the ring, as the learner would by a tap: a child counted out of a circle, who leaves it; on a place crossed out already it takes the cross back. Only where the scene lets places be crossed out; refused where the ring has no such place. The learner can undo it.",
+      "inputSchema": {
+        "description": "The place to cross out.",
+        "type": "object",
+        "properties": {
+          "at": {
+            "description": "The place, by its number, as the line numbers its places from its first number on.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": ["at"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -415,7 +518,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing the rule puts on the \"?\", or on every place to fill for the row continued or a count, framed on its place, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded and each place ringed where another differs. Of gears: each gear's way laid faded on it, where not marked so already; the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed, none where the statement cannot tell it. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, or where its goal asks neither a row's rule, a queue nor gears.",
+      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing on the \"?\", or on every place to fill, its place framed, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded, each place ringed where another differs. Of gears: each gear's way faded on it, the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed. Of a ring: the place that answers ringed, a line to it from the opposite one, the places a jumper lands on or a count takes numbered in order, or the thing a turn puts on the \"?\" faded, and the option that answers framed. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused with no goal, or one of another kind.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

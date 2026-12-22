@@ -1,0 +1,106 @@
+{
+  "description": "Step 1 of Шкатулка of the second year's lesson of lengths, its goal of its own: the riddle's step sign, whose steps pushed out both ways make a rectangle 16 cm by 12 cm. A state meets the goal once the steps going across and those going down are both pushed, in whichever order, and neither alone does; pushed again, a way comes back. The key is the two pushes.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [8, 3], [8, 6], [12, 6], [12, 9], [0, 9]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 16
+        },
+        {
+          "length": 12
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [28, 44, 56],
+    "operations": {
+      "push": {}
+    },
+    "goal": {
+      "rectangle": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pushed": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "push": "across"
+        },
+        "state": {
+          "pushed": ["across"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "down"
+        },
+        "state": {
+          "pushed": ["across", "down"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "push": "across"
+        },
+        "state": {
+          "pushed": ["down"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "push": "down"
+        },
+        "state": {
+          "pushed": ["down"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "across"
+        },
+        "state": {
+          "pushed": ["across", "down"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "push": "across"
+        },
+        {
+          "push": "down"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "pushed": ["across", "down"]
+      }
+    ]
+  }
+}

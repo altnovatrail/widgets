@@ -1,0 +1,45 @@
+{
+  "description": "attributes-juggle-skip-whole-club: totals 15 and 12, 5 in the middle and 4 outside in the box; the whole club, every part: 26.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "can juggle",
+          "total": 15
+        },
+        {
+          "label": "can skip",
+          "total": 12
+        }
+      ],
+      "outside": {},
+      "regions": {
+        "in-1-2": 5,
+        "out": 4
+      }
+    },
+    "goal": {
+      "regions": ["in-1", "in-1-2", "in-2", "out"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 26,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 10,
+        "in-1-2": 5,
+        "in-2": 7,
+        "out": 4
+      }
+    }
+  }
+}

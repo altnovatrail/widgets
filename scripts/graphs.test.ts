@@ -163,6 +163,13 @@ describe("the measuring", () => {
       ["a wall of three rows, the top alone given", 1],
       ['a triangle of six circles, the "?" beside a pool of ten', 121],
       ['a cross of five circles, the "?" beside a pool of ten', 121],
+      ['a wall of four rows, the "?" by ten tries, a box of ten', 131],
+      ["a wall of four rows, the top alone given", 1],
+      ['a triangle of four circles on a side, the "?" beside a pool of ten', 121],
+      ['a cross of arms of two, the "?" beside a pool of ten', 121],
+      ['a magic square, the "?" beside a pool of ten', 121],
+      ["a column filled to its hundreds — `sums-column-hundreds`", 11],
+      ['a column of three operands, the "?" beside a box of ten', 131],
       ["four boards of four darts compared", 1],
       ["four darts thrown into three rings, six options", 245],
     ]);
@@ -179,6 +186,8 @@ describe("the measuring", () => {
       ["the task `number-puzzles-tariq-three-darts`", "show_totals", 7],
       ["a wall of three rows, the top alone given", "show_steps", 0],
       ["a wall of three rows, the top alone given", "show_answer", 0],
+      ["a wall of four rows, the top alone given", "show_steps", 0],
+      ["a wall of four rows, the top alone given", "show_answer", 0],
     ]);
     const none = [{ name: "none", scene: {} }];
     await expect(measureShowings({ measured: none, runs: 1, from, kind: "sums" })).rejects.toThrow(

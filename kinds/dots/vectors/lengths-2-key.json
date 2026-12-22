@@ -1,0 +1,377 @@
+{
+  "description": "The key of the second year's lesson of lengths: an arrow sign whose top is 15 cm and has one tick as its bottom has, whose upper slant is 7 cm and has two ticks as its lower slant has, and whose left side is 9 cm, so the perimeter is 15 + 7 + 7 + 15 + 9 = 53. The ladybird goes along the sides in turn; until she is back, a length is refused, walk-first, and so is a side that does not lead on from her, not-next; once she is back, any side, walked-round. The walk alone meets nothing. The two lengths left out, written with their twins', 7 and 15, meet the goal; the two swapped add up to 53 all the same and do not, and neither does one alone. A length written on a side with a number is refused, given.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [15, 0], [20, 5], [15, 10], [0, 10]],
+      "sides": [
+        {
+          "length": 15,
+          "ticks": 1
+        },
+        {
+          "length": 7,
+          "ticks": 2
+        },
+        {
+          "ticks": 2
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "length": 9
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [7, 15, 31, 38, 53],
+    "operations": {
+      "walk": {},
+      "write": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "walked": [],
+      "written": [null, null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "walk": 5
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 3,
+            "length": 7
+          }
+        },
+        "refused": "walk-first"
+      },
+      {
+        "move": {
+          "walk": 1
+        },
+        "state": {
+          "walked": [1],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 2
+        },
+        "state": {
+          "walked": [1, 2],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 3
+        },
+        "state": {
+          "walked": [1, 2, 3],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 4
+        },
+        "state": {
+          "walked": [1, 2, 3, 4],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 5
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 1
+        },
+        "refused": "walked-round"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 1,
+            "length": 15
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "write": {
+            "side": 3,
+            "length": 7
+          }
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, 7, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 4,
+            "length": 15
+          }
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, 7, 15, null]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "walk": 1
+        },
+        "state": {
+          "walked": [1],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 2
+        },
+        "state": {
+          "walked": [1, 2],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 3
+        },
+        "state": {
+          "walked": [1, 2, 3],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 4
+        },
+        "state": {
+          "walked": [1, 2, 3, 4],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 5
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 3,
+            "length": 15
+          }
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, 15, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 4,
+            "length": 7
+          }
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, 15, 7, null]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "walk": 1
+        },
+        "state": {
+          "walked": [1],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 2
+        },
+        "state": {
+          "walked": [1, 2],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 3
+        },
+        "state": {
+          "walked": [1, 2, 3],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 4
+        },
+        "state": {
+          "walked": [1, 2, 3, 4],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 5
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 4,
+            "length": 15
+          }
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, null, 15, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": {
+            "side": 4,
+            "length": 15
+          }
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "walk": 1
+        },
+        "state": {
+          "walked": [1],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 1
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "walk": 3
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "walk": 2
+        },
+        "state": {
+          "walked": [1, 2],
+          "written": [null, null, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 6
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "choose": 53
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 53,
+    "asks": "value",
+    "witness": {
+      "sides": [15, 7, 7, 15, 9],
+      "steps": [
+        {
+          "side": 3,
+          "length": 7,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 4,
+          "length": 15,
+          "by": "ticks",
+          "from": [1]
+        }
+      ]
+    }
+  }
+}

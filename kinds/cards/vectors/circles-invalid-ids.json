@@ -1,0 +1,94 @@
+{
+  "description": "IDs the circles keep for their parts given to a group, a card and an option, and the part outside asked with no box.",
+  "scene": {
+    "signs": [
+      {
+        "id": "cat",
+        "label": "a cat",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a cat"
+          },
+          {
+            "id": "no",
+            "label": "no cat"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "box",
+        "cards": [
+          {
+            "id": "in-1",
+            "picture": "cat",
+            "signs": {
+              "cat": "yes"
+            }
+          },
+          {
+            "id": "c",
+            "picture": "dog",
+            "signs": {
+              "cat": "no"
+            }
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "number-5",
+        "label": "5",
+        "number": 5
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "of": {
+            "sign": "cat",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "no cat",
+          "of": {
+            "sign": "cat",
+            "is": "no"
+          }
+        }
+      ],
+      "cards": "box"
+    },
+    "goal": {
+      "regions": ["out"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/regions",
+        "message": "a part outside only in a box round them"
+      },
+      {
+        "path": "/groups/0/id",
+        "message": "an ID the circles keep for their parts"
+      },
+      {
+        "path": "/groups/0/cards/0/id",
+        "message": "an ID the circles keep for their parts"
+      },
+      {
+        "path": "/options/0/id",
+        "message": "an ID the circles keep for their parts"
+      }
+    ]
+  }
+}

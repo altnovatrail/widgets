@@ -49,6 +49,8 @@
   --mirror: #b9c3cd;
   --mirror-edge: #7c8996;
   --flat-back: #ebe6d8;
+  /* The edge of a leaf of paper in a pile, dark enough to part two leaves of one colour. */
+  --leaf-edge: #39413d;
   /* The tones a copy of the sheet tints its parts apart in, the first four, and the tutor the
      parts of the sheet, all eight, paler than any paint, so a part reads as paper and not as a
      tile. */
@@ -113,6 +115,7 @@
   --mirror: #8b98a5;
   --mirror-edge: #c3ccd5;
   --flat-back: #34403a;
+  --leaf-edge: #10140f;
   --part-0: #5a4630;
   --part-1: #2e4660;
   --part-2: #33503a;
@@ -400,6 +403,12 @@ body {
   stroke: var(--track);
   stroke-width: 1.5px;
 }
+/* A run of a frame under it, a box a lesson's step crosses out. */
+.strip-run {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
 .strip-count {
   fill: var(--ink);
   font-weight: 700;
@@ -457,6 +466,21 @@ body {
 }
 .flat-way-start {
   fill: var(--blue);
+  pointer-events: none;
+}
+/* The cell the walk of an option's strip could not enter, in the red of a stop, and the row of the
+   option walked, in dashes of the way's blue, apart from the whole ring of the one chosen. */
+.flat-stop {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.flat-walked {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
   pointer-events: none;
 }
 .flat-figure .finger {
@@ -688,6 +712,20 @@ body {
 .flat-hole {
   pointer-events: none;
 }
+/* A letter on a card, in the theme's ink on a halo of the cell's ground, so that it reads on the
+   paper and over a colour it crosses. */
+.flat-letter {
+  pointer-events: none;
+}
+.flat-letter .letter {
+  fill: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  stroke: var(--flat-cell);
+  stroke-width: 12px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 .flat-sign .sun,
 .flat-sign .sun-ray {
   fill: var(--amber);
@@ -744,6 +782,152 @@ body {
   stroke-width: 2px;
   stroke-dasharray: 5 4;
   pointer-events: none;
+}
+/* A pile of leaves of paper: each leaf in its colour, its edge dark, the leaf chosen ringed round
+   its shape; the bare table under them; the places of the row of the order, dashed, each number
+   under its place, and which end came first under the numbers; and the button of "It cannot be
+   told". */
+.flat-table {
+  fill: var(--flat-cell);
+  stroke: var(--flat-hair);
+  stroke-width: 1px;
+}
+.flat-leaf {
+  stroke: var(--leaf-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.flat-leaf.red {
+  fill: var(--thing-red);
+}
+.flat-leaf.orange {
+  fill: var(--thing-orange);
+}
+.flat-leaf.yellow {
+  fill: var(--thing-yellow);
+}
+.flat-leaf.green {
+  fill: var(--thing-green);
+}
+.flat-leaf.blue {
+  fill: var(--thing-blue);
+}
+.flat-leaf.purple {
+  fill: var(--thing-purple);
+}
+.flat-leaf.pink {
+  fill: var(--thing-pink);
+}
+.flat-leaf.white {
+  fill: var(--thing-white);
+}
+.flat-leaf.brown {
+  fill: var(--thing-brown);
+}
+/* The table's colour under a ring or a mark of a leaf, so that it reads on a leaf of its own colour. */
+.flat-leaf-halo {
+  fill: none;
+  stroke: var(--flat-cell);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.flat-leaf-chosen {
+  fill: none;
+  stroke: var(--chosen);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* A ring of a leaf under another shows at both sides of it. */
+.mark.wide-1,
+.flat-leaf-chosen.wide-1 {
+  stroke-width: 12px;
+}
+.flat-leaf-halo.wide-1 {
+  stroke-width: 15px;
+}
+.mark.wide-2,
+.flat-leaf-chosen.wide-2 {
+  stroke-width: 19px;
+}
+.flat-leaf-halo.wide-2 {
+  stroke-width: 22px;
+}
+.flat-place {
+  fill: var(--flat-cell);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.flat-place-number {
+  fill: var(--muted);
+  font-weight: 700;
+  pointer-events: none;
+}
+.flat-row-caption {
+  fill: var(--muted);
+  pointer-events: none;
+}
+.flat-untold {
+  fill: var(--surface);
+  stroke: var(--track);
+  stroke-width: 1.5px;
+}
+.flat-untold-words {
+  fill: var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+}
+/* Clear cards: a quarter of a square in its colour, a triangle from its side to its middle; a
+   shape in a square in its colour; and the place of a card laid, dashed. */
+.flat-quarter {
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.flat-quarter.red,
+.flat-sign.red .shape,
+.flat-sign.red .sun,
+.flat-sign.red .sun-ray {
+  fill: var(--red);
+}
+.flat-quarter.red {
+  stroke: var(--red);
+}
+.flat-quarter.blue,
+.flat-sign.blue .shape,
+.flat-sign.blue .sun,
+.flat-sign.blue .sun-ray {
+  fill: var(--blue);
+}
+.flat-quarter.blue {
+  stroke: var(--blue);
+}
+.flat-quarter.green,
+.flat-sign.green .shape,
+.flat-sign.green .sun,
+.flat-sign.green .sun-ray {
+  fill: var(--green);
+}
+.flat-quarter.green {
+  stroke: var(--green);
+}
+.flat-quarter.yellow,
+.flat-sign.yellow .shape,
+.flat-sign.yellow .sun,
+.flat-sign.yellow .sun-ray {
+  fill: var(--yellow);
+}
+.flat-quarter.yellow {
+  stroke: var(--yellow);
+}
+.flat-card-gone {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
 }
 /* Paper on the flat panel: a cell it is folded off, the stage under a dashed outline; a part folded
    over, its back; a line it folds along, dashed across it. */

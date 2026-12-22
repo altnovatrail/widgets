@@ -1,0 +1,101 @@
+{
+  "description": "The task round-story-time: nine children count one, two anticlockwise from Erin, and each who says two goes. Cleo, Sofi and then Nur go: Nur is the third.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "ade": {
+          "picture": "boy",
+          "name": "Ade"
+        },
+        "cleo": {
+          "picture": "girl",
+          "name": "Cleo"
+        },
+        "erin": {
+          "picture": "girl",
+          "name": "Erin"
+        },
+        "jun": {
+          "picture": "boy",
+          "name": "Jun"
+        },
+        "lia": {
+          "picture": "girl",
+          "name": "Lia"
+        },
+        "malik": {
+          "picture": "boy",
+          "name": "Malik"
+        },
+        "nur": {
+          "picture": "girl",
+          "name": "Nur"
+        },
+        "paulo": {
+          "picture": "boy",
+          "name": "Paulo"
+        },
+        "sofi": {
+          "picture": "girl",
+          "name": "Sofi"
+        }
+      },
+      "holds": ["ade", "cleo", "erin", "jun", "lia", "malik", "nur", "paulo", "sofi"],
+      "box": ["lia", "nur", "sofi", "malik", "paulo"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counted_out": {
+        "from": 3,
+        "step": 2,
+        "way": "anticlockwise",
+        "nth": 3,
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lia"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "lia"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nur"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "nur"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-nur"],
+    "asks": "parts",
+    "witness": {
+      "left": [2, 9, 7]
+    }
+  }
+}

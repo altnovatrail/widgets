@@ -1,0 +1,103 @@
+{
+  "description": "Развилка of grade 2's lesson shape-sums, \"Which number is the circle?\": row 1, a red triangle + the triangle = 32; row 2, a blue circle − the triangle = 5; the \"?\" the circle; the row of options 5, 11, 16 and 21, four, the most beside two shapes where a number is supposed. The fork's three options suppose the circle 11, 21 and 5, each in place of the last: 11 and 5 break row 2, 11 − 16 and 5 − 16 being no 5, and 21 breaks none. The question of the next step is a number chosen on the first state: 11, 16 and 5 wrong, 21 right. A supposed number not in the box, a shape the rows lack and a take supposed are refused.",
+  "scene": {
+    "things": {
+      "triangle": { "shape": "triangle", "color": "red" },
+      "circle": { "shape": "circle", "color": "blue" }
+    },
+    "balances": [
+      {
+        "left": [{ "thing": "triangle", "count": 2 }],
+        "right": [{ "number": 32 }],
+        "tilt": "level"
+      },
+      {
+        "left": [{ "thing": "circle" }, { "thing": "triangle", "minus": true }],
+        "right": [{ "number": 5 }],
+        "tilt": "level"
+      }
+    ],
+    "box": [5, 11, 16, 21],
+    "suppose": "number",
+    "goal": { "weight": [{ "thing": "circle" }] }
+  },
+  "seed": "0",
+  "start": {
+    "state": { "chosen": null, "values": {}, "taken": {}, "supposed": null },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": { "suppose": { "shape": "circle", "number": 11 } },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": { "shape": "circle", "number": 11 }
+        },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "shape": "circle", "number": 21 } },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": { "shape": "circle", "number": 21 }
+        },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "shape": "circle", "number": 5 } },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": { "shape": "circle", "number": 5 }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "choose": 11 },
+        "state": { "chosen": 11, "values": {}, "taken": {}, "supposed": null },
+        "goal": false
+      },
+      {
+        "move": { "choose": 16 },
+        "state": { "chosen": 16, "values": {}, "taken": {}, "supposed": null },
+        "goal": false
+      },
+      {
+        "move": { "choose": 5 },
+        "state": { "chosen": 5, "values": {}, "taken": {}, "supposed": null },
+        "goal": false
+      },
+      {
+        "move": { "choose": 21 },
+        "state": { "chosen": 21, "values": {}, "taken": {}, "supposed": null },
+        "goal": true
+      }
+    ],
+    [
+      { "move": { "suppose": { "shape": "circle", "number": 12 } }, "refused": "not-in-box" },
+      { "move": { "suppose": { "shape": "square", "number": 11 } }, "refused": "no-shape" },
+      {
+        "move": { "suppose": { "take": "circle", "from": "left", "row": 2 } },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "values": [
+        { "row": 1, "thing": "triangle", "number": 16 },
+        { "row": 2, "thing": "circle", "number": 21 }
+      ]
+    }
+  }
+}

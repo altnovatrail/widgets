@@ -10,7 +10,7 @@ import { jump } from "./jump.ts";
 import { lineKind, type Move, type Scene } from "./kind.ts";
 import { placeOn, placesOf, readLine, type State } from "./line.ts";
 import type { Operation, Registry } from "./operation.ts";
-import { lineCounters, type PostOptions, post } from "./posts.ts";
+import { lineCounters, ownCounters, type PostOptions, post } from "./posts.ts";
 import { registry } from "./registry.ts";
 import { lineSchema, schemaId } from "./schema.ts";
 
@@ -62,10 +62,18 @@ describe("the line", () => {
       clues: [],
       story: [],
       gears: null,
+      lines: null,
+      each: null,
+      endWords: false,
+      body: null,
       shown: null,
       unit: null,
       post: null,
       rails: true,
+      numbers: null,
+      unseen: null,
+      chords: [],
+      after: null,
     });
     expect(readLine({ places: 3, posts: [2, 0] }, "/line", errors)?.posts).toEqual([0, 2]);
     expect(readLine({ places: 8, closed: true, sides: [2, 2, 2, 2] }, "/line", errors)).toEqual({
@@ -85,10 +93,18 @@ describe("the line", () => {
       clues: [],
       story: [],
       gears: null,
+      lines: null,
+      each: null,
+      endWords: false,
+      body: null,
       shown: null,
       unit: null,
       post: null,
       rails: true,
+      numbers: null,
+      unseen: null,
+      chords: [],
+      after: null,
     });
     expect(errors).toEqual([]);
   });
@@ -296,9 +312,10 @@ describe("the rules", () => {
     ]);
     const l = scene.line;
     const values = Object.fromEntries(
-      Object.entries(lineCounters).map(([name, c]) => [name, c.value(l, undefined, state)]),
+      ownCounters(l).map(([name, c]) => [name, c.value(l, undefined, state)]),
     );
     expect(values).toEqual({ posts: 2, gaps: 1, length: 9 });
+    expect(lineCounters.total?.value(l, undefined, state)).toBe(0);
     // biome-ignore lint/suspicious/noExplicitAny: the parameters as the scene read them, of any operation.
     const options = (op: Operation<any>): any => scene.operations.find((o) => o.op === op)?.options;
     expect(cut.counters?.cuts?.value(l, options(cut), state)).toBe(1);

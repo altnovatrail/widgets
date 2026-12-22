@@ -4,13 +4,29 @@
     "dial": {
       "face": "numbers",
       "clocks": [
-        { "id": "m", "time": "6:22" },
-        { "id": "A", "time": "9:30" },
-        { "id": "B", "time": "9:00" }
+        {
+          "id": "m",
+          "time": "6:22"
+        },
+        {
+          "id": "A",
+          "time": "9:30"
+        },
+        {
+          "id": "B",
+          "time": "9:00"
+        }
       ],
       "rows": [["m", "A", "B"]]
     },
-    "operations": { "hop": { "clocks": ["m", "A"] }, "choose": { "among": ["A", "B"] } }
+    "operations": {
+      "hop": {
+        "clocks": ["m", "A"]
+      },
+      "choose": {
+        "among": ["A", "B"]
+      }
+    }
   },
   "seed": "0",
   "sequences": [],
@@ -19,9 +35,12 @@
     "errors": [
       {
         "path": "/operations/hop/clocks/0",
-        "message": "a clock of the dial that shows a time on the hour or at half past"
+        "message": "a clock of the dial that shows a time whose minutes count in fives"
       },
-      { "path": "/operations/choose/among/0", "message": "a clock that does not turn" }
+      {
+        "path": "/operations/choose/among/0",
+        "message": "a clock that does not turn"
+      }
     ]
   }
 }

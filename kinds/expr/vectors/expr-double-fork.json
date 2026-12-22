@@ -1,0 +1,73 @@
+{
+  "description": "A fork on \"? → +8 → halve → 15\": each option supposed in the tile in, the next clearing the one before — 21, which comes to 29 and the box \"halve\" cannot halve, 30, which comes out at 19, and 22, which fits —; the machine tells 30 at most, so its fork supposes 0 to 30, and 31 is refused.",
+  "scene": {
+    "chain": {
+      "ops": ["+8", "halve"],
+      "tiles": ["?", null, 15]
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 21
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 30
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 30
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 22
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 22
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 31
+          }
+        },
+        "refused": "not-a-number"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

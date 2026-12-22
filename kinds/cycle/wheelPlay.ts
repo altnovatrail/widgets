@@ -1,10 +1,11 @@
-// The moves of the kind cycle on a wheel, and what its goal asks. A learner hops the peg round the
-// wheel by whole days, a day on or back or a week at once, never more than 20 days from its start
-// either way; and taps a day, choose, the guess of a riddle: another tap moves the choice, and a
-// tap on the day chosen lets it go. The goal's answer is read off the scene, whatever a move
-// reaches: the day so many days after today or before it. A state meets the goal where the peg
-// stands hopped by the very days the goal counts from its start, or, the peg at its start, where
-// the day chosen is the day asked; a wrong day chosen meets none.
+// The moves of the kind cycle on a wheel, of the days or of the months, and what its goal asks. A
+// learner hops the peg round the wheel by whole days, a day on or back or a week at once, never
+// further from its start than its reach, 20 days either way or 31 where the goal counts past them;
+// and taps a day, choose, the guess of a riddle: another tap moves the choice, and a tap on the
+// day chosen lets it go. The goal's answer is read off the scene, whatever a move reaches: the day
+// so many days after today or before it. A state meets the goal where the peg stands hopped by the
+// very days the goal counts from its start, or, the peg at its start, where the day chosen is the
+// day asked; a wrong day chosen meets none.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Played } from "../../cores/kind.js";
 import { dayOf, dayPart, landings, maxHops } from "./wheel.js";
@@ -24,9 +25,9 @@ export type WheelMove = { readonly hop: { readonly by: number } } | { readonly c
 
 const refuse = (reason: string): Played<WheelState> => ({ ok: false, reason });
 
-/** Whether a value is whole days within the most the peg stands hopped, either way. */
-const isHops = (value: unknown): value is number =>
-  typeof value === "number" && Number.isInteger(value) && value >= -maxHops && value <= maxHops;
+/** Whether a value is whole days within the most given, either way. */
+const isDays = (value: unknown, most: number): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= -most && value <= most;
 
 /**
  * The days a state holds the peg hopped from its start; what is no whole days within the most,
@@ -34,7 +35,7 @@ const isHops = (value: unknown): value is number =>
  */
 export function pegOf(scene: WheelScene, state: unknown): number {
   const value: unknown = isObject(state) ? state.hops : undefined;
-  return isHops(value) && scene.hop !== null ? value : 0;
+  return isDays(value, scene.reach) && scene.hop !== null ? value : 0;
 }
 
 /** The day a state holds chosen; what is no day of the wheel, or any where no tap chooses, is none. */
@@ -54,26 +55,31 @@ export const wheelStart = (scene: WheelScene): WheelState => stateOf(scene, 0, n
 
 function hop(scene: WheelScene, state: unknown, value: unknown): Played<WheelState> {
   if (scene.hop === null) return refuse("op-not-in-scene");
-  if (!isObject(value) || Object.keys(value).length !== 1 || !isHops(value.by) || value.by === 0) {
+  if (
+    !isObject(value) ||
+    Object.keys(value).length !== 1 ||
+    !isDays(value.by, maxHops) ||
+    value.by === 0
+  ) {
     return refuse("not-a-move");
   }
   const to = pegOf(scene, state) + value.by;
-  if (!isHops(to)) return refuse("too-far");
+  if (!isDays(to, scene.reach)) return refuse("too-far");
   return { ok: true, state: stateOf(scene, to, dayChosen(scene, state)) };
 }
 
 function choose(scene: WheelScene, state: unknown, value: unknown): Played<WheelState> {
   if (!scene.choose) return refuse("op-not-in-scene");
   if (typeof value !== "string") return refuse("not-a-move");
-  if (dayOf(scene.wheel, value) === undefined) return refuse("no-day");
+  if (dayOf(scene.wheel, value) === undefined) return refuse(`no-${scene.wheel.unit}`);
   const chosen = dayChosen(scene, state) === value ? null : value;
   return { ok: true, state: stateOf(scene, pegOf(scene, state), chosen) };
 }
 
 /**
  * A move on a wheel. It refuses what is no move, not-a-move; a move of an operation the scene does
- * not play, op-not-in-scene; a hop that would leave the peg more than 20 days from its start
- * either way, too-far; and a tap on no day of the wheel, no-day.
+ * not play, op-not-in-scene; a hop that would leave the peg further from its start than its reach,
+ * either way, too-far; and a tap on no day of the wheel, no-day, or on no month of it, no-month.
  */
 export function wheelPlay(scene: WheelScene, state: unknown, move: unknown): Played<WheelState> {
   if (!isObject(move) || Object.keys(move).length !== 1) return refuse("not-a-move");
@@ -121,7 +127,7 @@ export function wheelAsks(scene: WheelScene): Ask<WheelState> {
     from: wheel.today,
     by: days,
     lands: landings(wheel, wheel.today, days),
-    day: answer,
+    [wheel.unit]: answer,
     start: wheel.start,
     hops: by,
   };

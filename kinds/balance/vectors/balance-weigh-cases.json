@@ -1,5 +1,5 @@
 {
-  "description": "Every refusal of the moves on balances, on a scene with no goal that allows off and swap: three level balances, X and Y against Y and Z, X against Z, Z against nine Ys, and a fourth where X is heavier than Y. A move of no form, a share the scene does not allow, a balance it lacks, the \"?\" where no count is asked, a thing off one pan alone, a thing on neither pan, a swap of a thing on both pans, a swap by its own balance, a swap by a balance where the thing does not lie alone or that tips, and a swap past nine of a thing on a pan are refused. Y off both pans of balance 1 leaves X against Z, X put by Z leaves Z against Z, and Z off both would leave them empty, which is refused. With no goal the scene has nothing to prove.",
+  "description": "Every refusal of the moves on balances, on a scene with no goal that allows off and swap: three level balances, X and Y against Y and Z, X against Z, Z against twenty Ys, and a fourth where X is heavier than Y. A move of no form, a share the scene does not allow, a balance it lacks, the \"?\" where no count is asked, a thing off one pan alone, a thing on neither pan, a swap of a thing on both pans, a swap by its own balance, a swap by a balance where the thing does not lie alone or that tips, and a swap past twenty of a thing on a pan are refused. Y off both pans of balance 1 leaves X against Z, X put by Z leaves Z against Z, and Z off both would leave them empty, which is refused. With no goal the scene has nothing to prove.",
   "scene": {
     "things": {
       "x": {
@@ -54,7 +54,7 @@
         "right": [
           {
             "thing": "y",
-            "count": 9
+            "count": 20
           }
         ],
         "tilt": "level"
@@ -125,7 +125,7 @@
           "right": [
             {
               "thing": "y",
-              "count": 9
+              "count": 20
             }
           ]
         },
@@ -276,7 +276,7 @@
               "right": [
                 {
                   "thing": "y",
-                  "count": 9
+                  "count": 20
                 }
               ]
             },
@@ -344,7 +344,7 @@
               "right": [
                 {
                   "thing": "y",
-                  "count": 9
+                  "count": 20
                 }
               ]
             },

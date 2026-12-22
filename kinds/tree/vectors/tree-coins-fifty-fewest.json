@@ -1,0 +1,156 @@
+{
+  "description": "Money to 100: a football of 85 paid exactly from a purse of 50, 20, 20, 10, 5, 5 and 2, the coin of 50 and the price past 20; the fewest coins 4, 50, 20, 10 and 5, which meet it taken in any order, one state.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [50, 20, 20, 10, 5, 5, 2]
+        }
+      ],
+      "goods": [
+        {
+          "id": "football",
+          "picture": "football",
+          "price": 85
+        }
+      ],
+      "tray": 6
+    },
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "football"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 10, 5]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [10, 5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10, 5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 10, 5]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.1"
+        },
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.4"
+        },
+        {
+          "take": "purse.5"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [50, 20, 10, 5]
+        }
+      }
+    ]
+  }
+}

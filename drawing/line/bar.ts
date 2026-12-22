@@ -7,6 +7,11 @@ import { type Language, text } from "./text.js";
 /** The bar, laid in its element. */
 export interface Bar {
   readonly element: HTMLElement;
+  /**
+   * Stands the line the bar says its words on after an element, where it keeps its room, as under a
+   * log a finger saws, so that a refusal moves nothing; in the bar, by its buttons, with none.
+   */
+  saysAfter(element: Element | undefined): void;
   /** Writes the buttons' words in a language. */
   words(lang: Language): void;
   /** Says the words, for the eye and for a screen reader. */
@@ -57,6 +62,12 @@ export function bar(doc: Document, acts: Acts): Bar {
   });
   return {
     element,
+    saysAfter(after) {
+      // Moved only where it stands elsewhere: a line taken out and put back is said anew.
+      if (after === undefined) {
+        if (status.parentElement !== element) solver.before(status);
+      } else if (after.nextElementSibling !== status) after.after(status);
+    },
     words(lang) {
       const said = text(lang);
       undo.textContent = said.undo;

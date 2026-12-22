@@ -32,7 +32,7 @@
     "errors": [
       {
         "path": "/goal/next/row",
-        "message": "a row of 3 clocks or more before its \"?\", each with a time on the hour or at half past"
+        "message": "a row of 3 clocks or more before its \"?\", each with a time whose minutes count in fives"
       }
     ]
   }

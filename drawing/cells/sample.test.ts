@@ -145,16 +145,18 @@ describe("what a vector draws", () => {
     expect(offered([option("a"), { id: "b", operations: {} }])).toBe(false);
     expect(offered([option("a"), { id: "b", operations: { step: {} } }])).toBe(false);
     expect(offered([option("a"), option("b", { sheet: { rows: 1, cols: 1 } })])).toBe(false);
-    // Options that each show a sheet and set nothing are pictures, holes of a shape and all; a
-    // picture of quarters or of a number is not laid.
+    // Options that each show a sheet and set nothing are pictures, holes of a shape, quarters in
+    // colours and shapes in squares and all; a picture of quarters cut out or of a number is not
+    // laid.
     const picture = (id: string, more: Record<string, unknown> = {}) => ({
       id,
       sheet: { rows: 1, cols: 2, ...more },
     });
     expect(offered([picture("a"), picture("b", { punches: { A1: { sign: "star" } } })])).toBe(true);
     expect(offered([picture("a"), picture("b", { quarter_colors: { "A1:top": "red" } })])).toBe(
-      false,
+      true,
     );
+    expect(offered([picture("a"), picture("b", { quarter_holes: ["A1:top"] })])).toBe(false);
     expect(offered([picture("a"), picture("b", { marks: { A1: { number: 2 } } })])).toBe(false);
     expect(offered([picture("a"), picture("b", { walls: ["v1:A"] })])).toBe(false);
     // The card is laid with its signs, and paper; the table lays no card.

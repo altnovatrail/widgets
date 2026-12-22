@@ -6,7 +6,15 @@ import type { Move, Scene } from "./kind.ts";
 import type { State } from "./line.ts";
 import { registry } from "./registry.ts";
 import { lineSchema, schemaId } from "./schema.ts";
-import { formOf, queueSupposition, supposedOf, supposedQueueOf, supposition } from "./suppose.ts";
+import {
+  formOf,
+  placeSupposition,
+  queueSupposition,
+  supposedAtOf,
+  supposedOf,
+  supposedQueueOf,
+  supposition,
+} from "./suppose.ts";
 import { ASKED } from "./things.ts";
 
 const at = { version: 0, seed: "0" };
@@ -89,7 +97,7 @@ describe("a supposition", () => {
       return r.ok ? [] : r.errors;
     };
     const message =
-      'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, or posts, whose rails are supposed';
+      'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, posts, whose rails are supposed, or a log or a pole, whose cuts are supposed';
     expect(errors({ places: 3, things: beads })).toEqual([
       { path: "/operations/suppose", message },
     ]);
@@ -426,5 +434,102 @@ describe("a supposed queue", () => {
     const bare = { line: { ...hidden, clues: undefined }, operations: { suppose: {} } };
     expect(sceneValid(bare)).toBe(true);
     expect(line.read(bare).ok).toBe(false);
+  });
+});
+
+describe("a place supposed", () => {
+  // Red, blue, yellow on places 1 to 12, places 13 to 18 to fill, lines of three, 4 to 9 left out.
+  const copy = ["red", "blue", "yellow"];
+  const strip = read({
+    line: {
+      places: 18,
+      first: 1,
+      things: beads,
+      holds: [...copy, ...copy, ...copy, ...copy, null, null, null, ASKED, null, null],
+      box: copy,
+      lines: { each: 3, omit: { from: 4, to: 9 } },
+    },
+    operations: { fill: {}, suppose: {} },
+  });
+  const place = (at: Json): Move => ({ suppose: { at } });
+  const refused = (scene: Scene, move: Json) => {
+    const played = line.play(scene, line.start(scene), move as Move, at);
+    return played.ok ? "taken" : played.reason;
+  };
+
+  test("keeps the place supposed last, the part and the place each taking the other's room", () => {
+    const state = play(strip, [suppose(...copy), place(17)]);
+    expect(state).toEqual({ posts: [], filled: {}, supposed: { at: 17 } });
+    expect(line.play(strip, state, place(17), at)).toEqual({ ok: true, state });
+    expect(supposedAtOf(strip.line, state)).toBe(17);
+    expect(supposedOf(strip.line, state)).toBeNull();
+    expect(play(strip, [place(17), suppose(...copy)]).supposed).toEqual({ part: copy });
+  });
+
+  test("lays the part on each place still empty before it, and nothing on the place itself", () => {
+    const laid = (moves: readonly Move[], on: number) =>
+      placeSupposition(strip.line, play(strip, moves), on);
+    expect(laid([], 17)).toEqual({
+      place: 17,
+      laid: [
+        { place: 13, thing: "red" },
+        { place: 14, thing: "blue" },
+        { place: 15, thing: "yellow" },
+        { place: 16, thing: "red" },
+      ],
+    });
+    expect(laid([{ fill: { at: 14, thing: "red" } }], 15).laid.map((on) => on.place)).toEqual([13]);
+    expect(laid([], 2)).toEqual({ place: 2, laid: [] });
+  });
+
+  test("refuses a place off the row, left out of its lines, or of a row that repeats no part", () => {
+    for (const off of [0, 19, 2.5, "17", null]) {
+      expect(refused(strip, place(off)), JSON.stringify(off)).toBe("no-place");
+    }
+    expect(refused(strip, place(4))).toBe("left-out");
+    expect(refused(strip, place(9))).toBe("left-out");
+    expect(refused(strip, { suppose: { at: 17, part: copy } })).toBe("no-part");
+    const once = read({
+      line: { places: 4, first: 1, things: beads, holds: ["red", "blue", "yellow", ASKED] },
+      operations: { suppose: {} },
+    });
+    expect(refused(once, place(4))).toBe("no-repeat");
+  });
+
+  test("refuses a part that breaks in the lines left out, where nothing would show it", () => {
+    expect(refused(strip, { suppose: { part: ["red", "blue", "yellow", "yellow"] } })).toBe(
+      "left-out",
+    );
+    expect(refused(strip, { suppose: { part: ["red", "red"] } })).toBe("taken");
+  });
+
+  test("reads a state from outside the kind, counting none of what names no place to suppose", () => {
+    const states: readonly Json[] = [
+      null,
+      { at: 4 },
+      { at: 99 },
+      { at: "2" },
+      { at: 2, x: 1 },
+      "2",
+    ];
+    for (const supposed of states) {
+      expect(
+        supposedAtOf(strip.line, { posts: [], supposed }),
+        JSON.stringify(supposed),
+      ).toBeNull();
+    }
+    expect(supposedAtOf(fork.line, { posts: [], supposed: { at: 2 } })).toBeNull();
+  });
+
+  test("is a move and a state of the schema", () => {
+    const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
+    ajv.addSchema(lineSchema(registry));
+    const id = schemaId(registry.version);
+    const moveValid = ajv.compile({ $ref: `${id}#/$defs/move`, unevaluatedProperties: false });
+    const stateValid = ajv.compile({ $ref: `${id}#/$defs/state`, unevaluatedProperties: false });
+    expect(moveValid(place(17))).toBe(true);
+    expect(moveValid(place("17"))).toBe(false);
+    expect(moveValid({ suppose: { at: 17, part: copy } })).toBe(false);
+    expect(stateValid(play(strip, [place(17)]))).toBe(true);
   });
 });

@@ -1,0 +1,135 @@
+{
+  "description": "The task true-and-false-one-of-four-is-lying: 4 people, exactly one of them is lying; the goal asks which are liars. A choice of gus meets nothing, of ivo the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "gus",
+          "label": "Gus",
+          "text": "Mei tells the truth.",
+          "says": {
+            "is": "knight",
+            "of": "mei"
+          }
+        },
+        {
+          "id": "hoa",
+          "label": "Hoa",
+          "text": "Mei tells the truth.",
+          "says": {
+            "is": "knight",
+            "of": "mei"
+          }
+        },
+        {
+          "id": "ivo",
+          "label": "Ivo",
+          "text": "Gus is lying.",
+          "says": {
+            "is": "liar",
+            "of": "gus"
+          }
+        },
+        {
+          "id": "mei",
+          "label": "Mei",
+          "text": "Gus tells the truth.",
+          "says": {
+            "is": "knight",
+            "of": "gus"
+          }
+        }
+      ],
+      "rule": {
+        "is": "one-false",
+        "text": "Exactly one of them is lying."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["ivo", "gus", "mei", "hoa", "none"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "gus"
+        },
+        "state": {
+          "chosen": "gus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ivo"
+        },
+        "state": {
+          "chosen": "ivo"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ivo"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "false-gus",
+          "truths": {
+            "gus": false,
+            "hoa": true,
+            "ivo": true,
+            "mei": true
+          },
+          "breaks": "says:gus"
+        },
+        {
+          "case": "false-hoa",
+          "truths": {
+            "gus": true,
+            "hoa": false,
+            "ivo": true,
+            "mei": true
+          },
+          "breaks": "says:hoa"
+        },
+        {
+          "case": "false-ivo",
+          "truths": {
+            "gus": true,
+            "hoa": true,
+            "ivo": false,
+            "mei": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-mei",
+          "truths": {
+            "gus": true,
+            "hoa": true,
+            "ivo": true,
+            "mei": false
+          },
+          "breaks": "says:gus"
+        }
+      ]
+    }
+  }
+}

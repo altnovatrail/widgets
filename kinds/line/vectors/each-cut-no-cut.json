@@ -1,0 +1,26 @@
+{
+  "description": "A value of each cut on a scene that neither allows cut nor supposes cuts: the cuts it counts are a learner's or a supposition's, so the kind refuses it.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "each": {
+        "cut": 3,
+        "unit": "min"
+      }
+    },
+    "operations": {
+      "post": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/each/cut",
+        "message": "a value of each cut only where the scene allows cut or supposes cuts"
+      }
+    ]
+  }
+}

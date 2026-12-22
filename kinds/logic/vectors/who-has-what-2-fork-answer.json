@@ -1,0 +1,155 @@
+{
+  "description": "The answer of the fork of grade 2's lesson who-has-what, the same table with the goal: what Amara has, the dog. The fish she visits, Mateo's parrot and Felipe's cat, the lesson's wrong options, meet nothing.",
+  "scene": {
+    "who": [
+      {
+        "id": "mateo",
+        "name": "Mateo"
+      },
+      {
+        "id": "felipe",
+        "name": "Felipe"
+      },
+      {
+        "id": "amara",
+        "name": "Amara"
+      },
+      {
+        "id": "ilse",
+        "name": "Ilse"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "fish",
+        "picture": "fish"
+      },
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      }
+    ],
+    "clues": [
+      {
+        "id": "felipe-cat",
+        "who": "felipe",
+        "has": "cat"
+      },
+      {
+        "id": "amara-no-fish",
+        "who": "amara",
+        "not": "fish"
+      },
+      {
+        "id": "mateo-no-fish",
+        "who": "mateo",
+        "not": "fish"
+      },
+      {
+        "id": "mateo-no-dog",
+        "who": "mateo",
+        "not": "dog"
+      }
+    ],
+    "table": true,
+    "box": ["cat", "dog", "fish", "parrot"],
+    "goal": {
+      "match": {
+        "what": "amara"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "fish"
+        },
+        "state": {
+          "chosen": "fish"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "parrot"
+        },
+        "state": {
+          "chosen": "parrot"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cat"
+        },
+        "state": {
+          "chosen": "cat"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dog"
+        },
+        "state": {
+          "chosen": "dog"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-dog"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "mateo",
+          "lost": ["dog", "fish"],
+          "left": ["cat", "parrot"],
+          "by": ["mateo-no-fish", "mateo-no-dog"]
+        },
+        {
+          "name": "felipe",
+          "lost": ["dog", "fish", "parrot"],
+          "left": ["cat"],
+          "by": ["felipe-cat"]
+        },
+        {
+          "name": "mateo",
+          "lost": ["cat"],
+          "left": ["parrot"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "amara",
+          "lost": ["cat", "fish", "parrot"],
+          "left": ["dog"],
+          "by": ["amara-no-fish", "one-each"]
+        },
+        {
+          "name": "ilse",
+          "lost": ["cat", "dog", "parrot"],
+          "left": ["fish"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

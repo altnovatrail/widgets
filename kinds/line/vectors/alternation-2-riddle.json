@@ -1,0 +1,100 @@
+{
+  "description": "The riddle of grade 2's lesson of alternation: a rope of balls, green and white by turns, green first, places 1 to 6 drawn and the rope going on past them, the options 12, 13, 14 and 27; a tap on a number is the guess. The statement tells 13 white balls and a green one at either end, so the rope has 27 places. The key is 14 green balls: 13 are the pairs, and the last ball is green too. The goal asks a count, so the state meets it whichever number is chosen.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "green": {
+          "bead": "green"
+        },
+        "white": {
+          "bead": "white"
+        },
+        "n12": {
+          "card": 12
+        },
+        "n13": {
+          "card": 13
+        },
+        "n14": {
+          "card": 14
+        },
+        "n27": {
+          "card": 27
+        }
+      },
+      "holds": ["green", "white", "green", "white", "green", "white"],
+      "box": ["n12", "n13", "n14", "n27"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "green",
+        "length": 27,
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n13"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n13"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n14"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n14"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n14"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n49"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["green", "white"],
+        "copies": [1, 3, 5]
+      },
+      "row": ["green", "white", "green", "white", "green", "white"]
+    }
+  }
+}

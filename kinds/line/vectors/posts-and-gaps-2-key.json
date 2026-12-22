@@ -1,0 +1,320 @@
+{
+  "description": "The key of grade 2's lesson of posts and gaps: a log with seven lines to saw at, places 1 to 7, its ends places 0 and 8, 3 minutes a cut, the bar counting the pieces alone; the row of options of the numbers 7, 8, 11, 21 and 24, which steps 2 and 3 tap as marks. The goal asks the minutes of eight pieces, and the key is 21: seven cuts, whatever their order. An end of the log and a line sawn already are refused.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "log",
+      "each": {
+        "cut": 3,
+        "unit": "min"
+      },
+      "things": {
+        "n7": {
+          "card": 7
+        },
+        "n8": {
+          "card": 8
+        },
+        "n11": {
+          "card": 11
+        },
+        "n21": {
+          "card": 21
+        },
+        "n24": {
+          "card": 24
+        }
+      },
+      "box": ["n7", "n8", "n11", "n21", "n24"],
+      "shown": ["pieces"]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 8
+        },
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [2, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [2, 4, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 4, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 6, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 0
+          }
+        },
+        "refused": "end"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 8
+          }
+        },
+        "refused": "end"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "refused": "cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 9
+          }
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        },
+        {
+          "cut": {
+            "at": 6
+          }
+        },
+        {
+          "cut": {
+            "at": 7
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3, 4, 5, 6, 7]
+      }
+    ]
+  }
+}

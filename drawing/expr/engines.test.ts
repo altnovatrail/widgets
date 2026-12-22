@@ -121,10 +121,13 @@ bundleInEngines("expr", (on) => {
       await tapOn("tile-2");
       await tapOn("box-take-6");
       await settled(tab);
-      expect(await status()).toBe("A tile takes a number: tap a number card.");
+      const bar = frame.locator("p.bar-said");
+      expect(await status()).toBe("A tile takes a number: tap a number.");
+      expect(await bar.textContent()).toBe("A tile takes a number: tap a number.");
       expect(await states()).toHaveLength(0);
       await tapOn("tile-2");
       await frame.locator("rect.mark.picked").waitFor({ state: "detached" });
+      expect(await bar.textContent()).toBe("");
       await tapOn("box-take-6");
       expect(await stateAt(1)).toEqual({ filled: {}, chosen: "-6" });
       expect(await frame.locator("rect.mark.chosen").count()).toBe(1);
@@ -313,9 +316,15 @@ bundleInEngines("expr", (on) => {
 
   test("lays the theme and the language that settings bring", slow, async () => {
     await open(named("expr-lesson-key.json").scene);
+    await tapOn("tile-2");
+    await tapOn("box-add-3");
+    const bar = (await widgetFrame(tab)).locator("p.bar-said");
+    expect(await bar.textContent()).toBe("A tile takes a number: tap a number.");
     const { light, dark } = await laysSettings(tab, (frame) =>
       frame.locator('svg[aria-label^="Числовая машина."]'),
     );
     expect(dark).not.toBe(light);
+    // A refusal told in the language before goes.
+    expect(await bar.textContent()).toBe("");
   });
 });

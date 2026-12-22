@@ -1,33 +1,57 @@
-// Where the panel of bars lays a scene of the mode of rows, in CSS pixels, from the scene, the width
-// and the counts of a state: top down, a row for each group, or for each kind where the scene's rows
-// are by kind, its holder's small figure and its label in a column at its left, its things side by
-// side, every row breaking into lines alike so that a thing of one row stands over its pair in the
-// next; aligned rows in the same columns from the left, a spread row's things spread over its span
-// of the width; a thing that came past what the scene gives its group in the tint of how it came,
-// added or moved, and the places things have left as faint rings; in rows by kind a stroke under
-// each group's run with its label; a line in the marks' violet between the two things of each pair
-// a state joins, under their pictures; under the rows the buttons that add, and the options as
-// pills.
-// What a state chooses is shown.ts's. Nothing here names the DOM.
+// Where the panel of bars lays a scene of the mode of rows, in CSS pixels, from the scene, the
+// width and the counts of a state: top down, a row for each group, or for each kind where the
+// scene's rows are by kind, its holder's small figure and its label in a column at its left, its
+// things side by side, every row breaking into lines alike so that a thing of one row stands over
+// its pair in the next; aligned rows in the same columns from the left, rows in bands so too, ten
+// things a line, each band the next line of every row that reaches it under a dashed hairline, its
+// row's label again and lighter; a spread row's things spread over its span of the width; a pack of
+// ten as a box five places wide, its ten small in two rows of five, a group's packs before its
+// ones, so that a pack starts a line or its half, or, in bands, two places wide, the packs in the
+// first band and every row's ones in the next; a thing that came past what the scene gives its
+// group in the tint of how it came, added or moved, and the places things have left as faint rings,
+// but for a kind in packs; a group standing for copies with room for the words "5 boxes" under it; in rows by kind a
+// stroke under each group's run with its label; a line in the marks' violet between the two things
+// of each pair a state joins, under their pictures; a group with a line of its own in lines of so
+// many on either device, and pack's boxes as frames round its lines, the things packed so far
+// written at a line's end; a plate things are dealt onto as wide as the row it takes; under the
+// rows the buttons that add, deal, pack or pass a year, the room of the time the years reach
+// between the two of year, and the options as pills — in one line with the buttons where the scene
+// deals or packs and they fit. What a state chooses is shown.ts's. Nothing here names the DOM.
 
-import { type Counts, type Standing, standing } from "../../kinds/bars/counts.js";
+import {
+  boxesOf,
+  type Counts,
+  countsOf,
+  mostRounds,
+  type Standing,
+  standing,
+  totalOf,
+  yearsRange,
+} from "../../kinds/bars/counts.js";
+import { choosing } from "../../kinds/bars/kind.js";
+import { hidesRounds, hidesYears } from "../../kinds/bars/parts.js";
 import type { Group, Scene, Thing } from "../../kinds/bars/scene.js";
+import { packOf, thingPart } from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround } from "../frame.js";
 import { type Holder, holderFigures } from "../holders.js";
 import { circle, type Drawn, ellipse, path, rect, words } from "../line/shapes.js";
 import {
-  addPart,
+  type ButtonMove,
   buttonFigures,
+  buttonId,
   type Came,
   type Figure,
+  type LaidBox,
   type LaidButton,
   type LaidGroup,
+  type LaidPlace,
   type LaidRow,
   type LaidThing,
   type Layout,
   layout,
   optionsUnder,
+  packFigures,
   pictureFigure,
   SIZES,
   type Spare,
@@ -55,12 +79,14 @@ export interface RowSizes {
   readonly label: number;
   /** A group's run in a row by kind: the room between the things and its stroke, its label's type. */
   readonly run: { readonly gap: number; readonly size: number };
+  /** The words of a group's copies under its things: their type, and the room they take there. */
+  readonly copies: { readonly size: number; readonly height: number };
 }
 
 /**
- * The brief's sizes: on a phone, whose panel is 298 wide, the label's column 36, up to ten things in
- * a line at a pitch of 26, each 24 by 24, the lines 40 apart; on an iPad, at the test host's 640, up
- * to twenty in a line at a pitch of 30, things 28.
+ * The brief's sizes: on a phone, whose panel is 298 wide, the label's column 36, up to ten things
+ * in a line at a pitch of 26, each 24 by 24, the lines 40 apart; on an iPad, at the test host's
+ * 640, up to twenty in a line at a pitch of 30, things 28.
  */
 export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
   phone: {
@@ -75,6 +101,7 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     holder: 18,
     label: 10,
     run: { gap: 3, size: 9 },
+    copies: { size: 13, height: 18 },
   },
   ipad: {
     edge: 2,
@@ -88,14 +115,126 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
     holder: 20,
     label: 12,
     run: { gap: 3, size: 10 },
+    copies: { size: 16, height: 22 },
   },
 };
+
+/**
+ * The sizes of rows in bands: a line holds ten things on an iPad too, larger and further apart, so
+ * that a band is a ten on either; and the room a band keeps past the one before it.
+ */
+const BAND_SIZES: Readonly<Record<Device, RowSizes & { readonly apart: number }>> = {
+  phone: { ...ROW_SIZES.phone, apart: 8 },
+  ipad: {
+    ...ROW_SIZES.ipad,
+    column: 52,
+    thing: 36,
+    pitch: 44,
+    perLine: 10,
+    row: 46,
+    apart: 14,
+  },
+};
+
+/**
+ * The sizes of rows where a group has a line of its own: ten things a line at most on an iPad too,
+ * larger, the lines closer, so that a line a box frames stands clear of the next and four of them
+ * lie on a phone with the buttons under them; the room past a group of several lines, or before
+ * one; and past the lines the column of the things packed so far, with its type's size.
+ */
+const LINE_SIZES: Readonly<
+  Record<
+    Device,
+    RowSizes & {
+      readonly apart: number;
+      readonly tally: { readonly width: number; readonly size: number };
+    }
+  >
+> = {
+  phone: { ...ROW_SIZES.phone, row: 36, apart: 6, tally: { width: 30, size: 15 } },
+  ipad: {
+    ...ROW_SIZES.ipad,
+    column: 52,
+    thing: 36,
+    pitch: 44,
+    perLine: 10,
+    row: 48,
+    apart: 8,
+    tally: { width: 40, size: 19 },
+  },
+};
+
+/** Whether a group of the scene lies in lines of its own. */
+const inLines = (scene: Scene): boolean => scene.groups.some((group) => group.line !== null);
 
 /** The stroke under a group's run in a row by kind: its height, and how far in from the run's ends. */
 const RUN = { height: 1.5, inset: 2 };
 
+/**
+ * The time the years reach, written between the buttons of year: its type, and the room it takes,
+ * the longest, "22 года назад", within it as the widest of the devices' faces writes it.
+ */
+export const TIME: Readonly<
+  Record<Device, { readonly size: number; readonly width: number; readonly line: number }>
+> = {
+  phone: { size: 14, width: 154, line: 20 },
+  ipad: { size: 17, width: 186, line: 24 },
+};
+
+/** How wide the button that takes a box back is, beside pack's: a sign alone. */
+const UNDO_WIDTH: Readonly<Record<Device, number>> = { phone: 32, ipad: 44 };
+
 /** A place left is a ring of this part of a thing's side across. */
 const LEFT_RING = 0.42;
+
+/** The places a pack of ten takes in a row: half a phone's line, a quarter of an iPad's. */
+export const PACK_PLACES = 5;
+
+/** The places a pack of ten takes in bands: a fifth of a line. */
+const BAND_PACK = 2;
+
+/** How a kind in packs of ten lies in its row. */
+interface Packing {
+  /** The places a pack takes. */
+  readonly wide: number;
+  /** The place the ones start at in every row, in bands; null where they follow the packs. */
+  readonly ones: number | null;
+}
+
+/**
+ * How the packs of ten lie: five places wide, the ones after them; or, in bands, two places wide,
+ * the ones of every row in the band under the most packs a row holds now, is given or grows to, so
+ * that packs stand over packs and ones over ones.
+ */
+function packingOf(scene: Scene, counts: Counts): Packing {
+  if (scene.rows !== "bands") return { wide: PACK_PLACES, ones: null };
+  const { on } = yearsRange(scene);
+  const most = Math.max(
+    0,
+    ...counts.flatMap(([id, kinds]) =>
+      kinds
+        .filter(([thing]) => packed(scene, thing))
+        .map(([thing, n]) => {
+          const given = givenOf(
+            scene.groups.find((g) => g.id === id),
+            thing,
+          );
+          return Math.floor(Math.max(n, given + on) / packOf);
+        }),
+    ),
+  );
+  const { perLine } = BAND_SIZES.phone;
+  return {
+    wide: BAND_PACK,
+    ones: Math.max(1, Math.ceil((most * BAND_PACK) / perLine)) * perLine,
+  };
+}
+
+/** The places a thing as it stands takes in a row. */
+const placesOf = (st: Standing, packing: Packing): number => (st.ten ? packing.wide : 1);
+
+/** Whether a kind lies in packs of ten, which keeps no tint of how it came and no ring of a place. */
+const packed = (scene: Scene, thing: string): boolean => scene.things.get(thing)?.packs === true;
 
 /** Whether a scene lays the mode of rows, which this module lays. */
 export const inRows = (scene: Scene): boolean => scene.rows !== null;
@@ -107,6 +246,28 @@ const givenOf = (group: Group | undefined, thing: string): number =>
 /** How many things the scene gives a group, of every kind. */
 const givenTotal = (group: Group): number => group.items.reduce((sum, [, n]) => sum + n, 0);
 
+/** The places so many of a kind take, its packs of ten as they lie. */
+const placesFor = (scene: Scene, thing: string, n: number, packing: Packing): number =>
+  packed(scene, thing) ? (packing.ones ?? Math.floor(n / packOf) * packing.wide) + (n % packOf) : n;
+
+/** The places what the scene gives a group takes. */
+const givenPlaces = (scene: Scene, group: Group, packing: Packing): number =>
+  group.items.reduce((sum, [thing, n]) => sum + placesFor(scene, thing, n, packing), 0);
+
+/**
+ * The most places an age in packs of ten takes over the years the scene lets pass: its ones take
+ * more than the pack they make at the next ten, so a row laid by its things alone would move the
+ * buttons down and up again under the finger that taps the years. An age in ones only grows, and
+ * the scene's room keeps its lines.
+ */
+function agedPlaces(scene: Scene, group: Group, packing: Packing): number {
+  const [thing, age] = group.items[0] ?? ["", 0];
+  if (scene.year === null || !packed(scene, thing)) return 0;
+  const { back, on } = yearsRange(scene);
+  const ages = Array.from({ length: on - back + 1 }, (_, i) => age + back + i);
+  return Math.max(...ages.map((n) => placesFor(scene, thing, n, packing)));
+}
+
 /** How many of each kind a group holds fewer than the scene gives it, by group, then by kind. */
 function goneOf(scene: Scene, counts: Counts): Map<string, Map<string, number>> {
   const gone = new Map<string, Map<string, number>>();
@@ -114,6 +275,7 @@ function goneOf(scene: Scene, counts: Counts): Map<string, Map<string, number>> 
     const group = scene.groups.find((g) => g.id === id);
     const fewer = new Map<string, number>();
     for (const [thing, n] of kinds) {
+      if (packed(scene, thing)) continue;
       const less = givenOf(group, thing) - n;
       if (less > 0) fewer.set(thing, less);
     }
@@ -123,10 +285,25 @@ function goneOf(scene: Scene, counts: Counts): Map<string, Map<string, number>> 
 }
 
 /**
+ * The groups a way of move leads from to a group; on a scene that adds nothing, every group a chain
+ * of ways leads from, nearest first, as ways in a chain pass things on through a group.
+ */
+function feeding(scene: Scene, group: string): string[] {
+  const from = [group];
+  for (let k = 0; k < from.length && (k === 0 || scene.adds.length === 0); k++) {
+    for (const way of scene.ways) {
+      if (way.to === from[k] && !from.includes(way.from)) from.push(way.from);
+    }
+  }
+  return from.slice(1);
+}
+
+/**
  * How each thing that stands past what the scene gives its group came there, by its part, read off
  * the counts against the scene's, as the state carries no history: of each kind a group holds more
  * of than given, those past the given in the order they stand, moved first — as many as left the
- * groups a way of move leads from to this one, each of them spent once —, the rest added.
+ * groups a way of move leads from to this one, or on a scene that adds nothing a chain of ways,
+ * each of them spent once —, the rest added.
  */
 export function cameOf(
   scene: Scene,
@@ -136,8 +313,9 @@ export function cameOf(
   const gone = goneOf(scene, counts);
   const came = new Map<string, Came>();
   for (const [group, kinds] of counts) {
-    const from = scene.ways.filter((way) => way.to === group).map((way) => way.from);
+    const from = feeding(scene, group);
     for (const [thing, n] of kinds) {
+      if (packed(scene, thing)) continue;
       const given = givenOf(
         scene.groups.find((g) => g.id === group),
         thing,
@@ -179,10 +357,33 @@ interface Row {
   readonly things: readonly Standing[];
   /** The places it lays: its things, the places they left, and the room its group keeps. */
   readonly places: number;
+  /** Where each thing starts, by its place from 0, a pack of ten taking several. */
+  readonly at: readonly number[];
+  /** The places its things take. */
+  readonly used: number;
   /** How many places past its things the things that left it stood in. */
   readonly left: number;
   /** The part of the things' width a spread row takes; null where the rows are aligned. */
   readonly span: number | null;
+  /** How many places a line of it holds: its group's own line, else the grid's. */
+  readonly perLine: number;
+}
+
+/** Where each thing starts in its row, and the places they take. */
+function startsOf(
+  things: readonly Standing[],
+  packing: Packing,
+  packs: (st: Standing) => boolean,
+): { at: number[]; used: number } {
+  const at: number[] = [];
+  let used = 0;
+  for (const st of things) {
+    // In bands the ones of a kind in packs start their own band, whether or not the row has a pack.
+    if (!st.ten && packs(st) && packing.ones !== null) used = Math.max(used, packing.ones);
+    at.push(used);
+    used += placesOf(st, packing);
+  }
+  return { at, used };
 }
 
 /**
@@ -194,10 +395,13 @@ function groupRows(
   counts: Counts,
   stood: readonly Standing[],
   spares: readonly Spare[],
+  packing: Packing,
+  perLine: number,
 ): Row[] {
   return scene.groups.map((group) => {
     const things = stood.filter((st) => st.group === group.id);
     const left = leftOf(scene, counts, group.id);
+    const { at, used } = startsOf(things, packing, (st) => packed(scene, st.thing));
     return {
       group,
       thing: null,
@@ -206,12 +410,16 @@ function groupRows(
       things,
       places: Math.max(
         group.room,
-        givenTotal(group),
-        things.length + left + spareIn(spares, group.id),
+        givenPlaces(scene, group, packing),
+        agedPlaces(scene, group, packing),
+        used + left + spareIn(spares, group.id),
         1,
       ),
+      at,
+      used,
       left,
       span: scene.rows === "spread" && group.span !== null ? group.span.num / group.span.den : null,
+      perLine: group.line ?? perLine,
     };
   });
 }
@@ -221,7 +429,12 @@ function groupRows(
  * by group in the scene's order; at its left the holder every group shares, and none where they
  * differ.
  */
-function kindRows(scene: Scene, counts: Counts, stood: readonly Standing[]): Row[] {
+function kindRows(
+  scene: Scene,
+  counts: Counts,
+  stood: readonly Standing[],
+  perLine: number,
+): Row[] {
   const kinds = [...new Set(counts.flatMap(([, held]) => held.map(([thing]) => thing)))].sort(
     (a, b) => Number(a > b) - Number(a < b),
   );
@@ -236,8 +449,11 @@ function kindRows(scene: Scene, counts: Counts, stood: readonly Standing[]): Row
       label: null,
       things,
       places: Math.max(things.length, 1),
+      at: things.map((_, i) => i),
+      used: things.length,
       left: 0,
       span: null,
+      perLine,
     };
   });
 }
@@ -253,16 +469,23 @@ interface Grid {
   readonly area: number;
 }
 
-function gridOf(width: number): Grid {
+function gridOf(scene: Scene, width: number): Grid {
   const on = device(width);
-  const s = ROW_SIZES[on];
+  const lines = inLines(scene);
+  const s = (scene.rows === "bands" ? BAND_SIZES : lines ? LINE_SIZES : ROW_SIZES)[on];
+  // Rows in lines of their own take the longest line's width alone, and the column of the boxes'
+  // count past it.
+  const across = lines
+    ? Math.max(...scene.groups.map((group) => group.line ?? s.perLine))
+    : s.perLine;
+  const past = scene.pack === null ? 0 : LINE_SIZES[on].tally.width;
   // A panel narrower than the brief's lays the things closer and smaller.
-  const pitch = Math.min(s.pitch, (width - 2 * s.edge - s.column) / s.perLine);
-  const area = s.perLine * pitch;
+  const pitch = Math.min(s.pitch, (width - 2 * s.edge - s.column - past) / across);
+  const area = across * pitch;
   return {
     on,
     s,
-    left: (width - (s.column + area)) / 2,
+    left: (width - (s.column + area + past)) / 2,
     pitch,
     thing: Math.min(s.thing, pitch - 2),
     area,
@@ -393,7 +616,109 @@ const around = (boxes: readonly Box[]): Box =>
  * keep it for the step that taps.
  */
 const keepsButtons = (scene: Scene): boolean =>
-  scene.adds.length > 0 || scene.groups.some((group) => group.room > givenTotal(group));
+  scene.adds.length > 0 ||
+  scene.deal !== null ||
+  scene.pack !== null ||
+  scene.year !== null ||
+  scene.groups.some((group) => group.room > givenTotal(group));
+
+/**
+ * The buttons under the rows, each with the group it stands under: one for each pair add lets
+ * join; deal's under the first group it deals from; pack's, and the one that takes a box back,
+ * under the group it packs; year's
+ * two, a year back at the left and one on at the right, under the first row, though they act on
+ * every one.
+ */
+function buttonMoves(scene: Scene): { group: string; move: ButtonMove }[] {
+  const { deal, pack, year } = scene;
+  const first = scene.groups[0]?.id ?? "";
+  return [
+    ...scene.adds.map((add) => ({
+      group: add.to,
+      move: { add: { to: add.to, thing: add.thing } },
+    })),
+    ...(deal === null
+      ? []
+      : [{ group: deal.from[0] ?? "", move: { deal: { thing: deal.thing } } }]),
+    ...(pack === null
+      ? []
+      : [
+          { group: pack.group, move: { pack: { thing: pack.thing, size: pack.size } } },
+          { group: pack.group, move: { undo: true } } as const,
+        ]),
+    ...(year === null
+      ? []
+      : ([-1, 1] as const).map((count) => ({ group: first, move: { year: { count } } }))),
+  ];
+}
+
+/**
+ * The boxes packed, each a frame round its line of the group's things, at the rows' own places:
+ * each with what it holds, its frame, a faint ring at each place its last leaves empty, and past
+ * its end the things packed so far, as the child counts on by boxes. Nothing where none is packed.
+ */
+function boxFrames(
+  scene: Scene,
+  packed: number,
+  g: Grid,
+  tops: readonly number[],
+): { boxes: LaidBox[]; figures: Figure[] } {
+  const { pack } = scene;
+  if (pack === null) return { boxes: [], figures: [] };
+  const { pad } = g.s;
+  const { tally } = LINE_SIZES[g.on];
+  const x = g.left + g.s.column;
+  const width = pack.size * g.pitch;
+  let sum = 0;
+  const figures: Figure[] = [];
+  const boxes = boxesOf(scene, packed).map((count, i): LaidBox => {
+    const top = tops[i] as number;
+    const box: Box = { x: x - 1, y: top - pad, width: width + 2, height: g.thing + 2 * pad };
+    sum += count;
+    const middle = top + g.thing / 2;
+    figures.push(rect("box-packed", box.x, box.y, box.width, box.height, 6));
+    for (let k = count; k < pack.size; k++) {
+      figures.push(ring(x + (k + 0.5) * g.pitch, middle, g.thing));
+    }
+    const at = x + width + 1 + tally.width / 2;
+    figures.push(words("tally", at, middle, tally.size, String(sum)));
+    return { n: i + 1, count, box, sum };
+  });
+  return { boxes, figures };
+}
+
+/** A place with no thing: a faint ring, its middle and a thing's side given. */
+const ring = (x: number, y: number, side: number): Drawn =>
+  circle("place-left", x, y, LEFT_RING * side);
+
+/**
+ * A plate things are dealt onto, laid under the row it takes: as wide as the most things a round
+ * after round brings it, at the step they stand apart, so that the plate reads as large as what
+ * lies on it. In bands other rows lie between its lines, so each line has a plate of its own.
+ */
+function dealtPlate(
+  scene: Scene,
+  row: Row,
+  g: Grid,
+  tops: readonly number[],
+  step: number,
+): Drawn[] {
+  const { pad } = g.s;
+  const across = Math.min(row.perLine, Math.max(mostRounds(scene), row.places));
+  const x = g.left + g.s.column - pad;
+  const width = across * step + 2 * pad;
+  const round = (g.thing + 2 * pad) / 2;
+  const from = tops[0] as number;
+  const spans = scene.rows === "bands" ? tops.map((y) => [y, y]) : [[from, tops.at(-1) ?? from]];
+  return spans.flatMap(([first, last]) => {
+    const y = (first as number) - pad;
+    const height = (last as number) + g.thing + pad - y;
+    return [
+      rect("h-plate", x, y, width, height, round),
+      rect("h-plate-edge", x + 3, y + 3, width - 6, height - 6, round - 3),
+    ];
+  });
+}
 
 /**
  * A pair's line, from the foot of the upper thing's picture to the head of the lower's, each at the
@@ -406,10 +731,135 @@ function pairLine(upper: Box, lower: Box): Drawn {
 }
 
 /**
+ * Where each line of each row starts, and the middle of the room between two bands: a row's lines
+ * together, one row under another — a group of several lines apart from the next by the gap given
+ * —, or, in bands, the first line of every row, then the second of those that have one, and on;
+ * past a row's last line the room it keeps under it; and where a line after them all would start.
+ */
+function linesAt(
+  counts: readonly number[],
+  g: Grid,
+  apart: number | null,
+  gap: number,
+  under: readonly number[],
+): {
+  readonly tops: readonly (readonly number[])[];
+  readonly between: readonly number[];
+  readonly end: number;
+} {
+  const tops = counts.map((): number[] => []);
+  const between: number[] = [];
+  let y = g.s.top;
+  const lay = (row: number) => {
+    const own = tops[row] as number[];
+    own.push(y);
+    y += g.s.row + (own.length === counts[row] ? (under[row] as number) : 0);
+  };
+  if (apart === null) {
+    for (const [row, lines] of counts.entries()) {
+      if (row > 0 && Math.max(lines, counts[row - 1] as number) > 1) y += gap;
+      for (let k = 0; k < lines; k++) lay(row);
+    }
+    return { tops, between, end: y };
+  }
+  for (let k = 0; k < Math.max(...counts); k++) {
+    if (k > 0) {
+      between.push((y - g.s.row + g.thing + y + apart) / 2);
+      y += apart;
+    }
+    for (const [row, lines] of counts.entries()) if (lines > k) lay(row);
+  }
+  return { tops, between, end: y };
+}
+
+/** What lies under the rows: the buttons by the group each stands under, the time, the options. */
+interface Under {
+  readonly buttons: ReadonlyMap<string, readonly LaidButton[]>;
+  readonly time: Layout["time"];
+  readonly figures: readonly Figure[];
+  readonly options: ReturnType<typeof optionsUnder>;
+}
+
+/**
+ * The buttons under the rows and the options: in lines of their own, or, where the scene deals or
+ * packs, whose options no tap chooses, in one line with the buttons where they fit, so that both
+ * stand in sight of the things on a phone. A button or an option a step hides leaves its room to
+ * the others in place, and a line with nothing shown takes none; the time the years reach stays
+ * written where its buttons are hidden, as a fork's option passes the years.
+ */
+function buttonsUnder(
+  scene: Scene,
+  width: number,
+  top: number,
+  on: Device,
+  counts: Counts,
+  hidden: readonly string[],
+): Under {
+  const sizes = SIZES[on];
+  const buttons = new Map<string, LaidButton[]>();
+  if (!keepsButtons(scene)) {
+    const options = optionsUnder(scene, width, top, sizes, hidden);
+    return { buttons, time: null, figures: [], options };
+  }
+  const b = sizes.button;
+  const moves = buttonMoves(scene);
+  // The buttons of year stand apart by the room of the time written between them.
+  const gap = scene.year === null ? b.gap : TIME[on].width;
+  const wide = moves.map(({ move }) => ("undo" in move ? UNDO_WIDTH[on] : b.width));
+  const total = wide.reduce((sum, w) => sum + w, 0) + Math.max(0, moves.length - 1) * gap;
+  const y = top + b.above;
+  // The options beside the buttons, at one height with them; under them where they take two lines.
+  const rounds = scene.deal !== null || scene.pack !== null;
+  const lead = total + sizes.option.gap;
+  const level = y - sizes.option.above;
+  const pills = rounds ? optionsUnder(scene, width, level, sizes, [], lead).laid : [];
+  const [first, last] = [pills[0], pills.at(-1)];
+  const beside = first !== undefined && first.box.y === last?.box.y;
+  const start = beside ? first.box.x - lead : (width - total) / 2;
+  const aged = hidesYears(scene, hidden);
+  const gone = aged || hidesRounds(scene, hidden);
+  const figures: Figure[] = [];
+  if (!gone) {
+    let x = start;
+    for (const [i, { group, move }] of moves.entries()) {
+      const box: Box = { x, y, width: wide[i] as number, height: b.height };
+      const laid: LaidButton = { id: buttonId(move), move, box };
+      buttons.set(group, [...(buttons.get(group) ?? []), laid]);
+      figures.push(...buttonFigures(scene, laid));
+      x += box.width + gap;
+    }
+  }
+  const foot = y + b.height;
+  const options = beside
+    ? optionsUnder(scene, width, level, sizes, hidden, lead)
+    : optionsUnder(scene, width, foot, sizes, hidden);
+  // The time stays where it is written while an option shown keeps the line; with its buttons and
+  // the options hidden it takes a line of its own, a low one.
+  const line = aged && options.laid.length === 0 ? TIME[on].line : b.height;
+  let time: Layout["time"] = null;
+  if (scene.year !== null) {
+    // Every row holds one more a year, so the first tells how many have passed.
+    const [age, given] = [counts, countsOf(scene, {})].map((at) =>
+      totalOf(at, moves[0]?.group ?? ""),
+    );
+    time = {
+      years: (age ?? 0) - (given ?? 0),
+      x: width / 2,
+      y: y + line / 2,
+      size: TIME[on].size,
+    };
+  }
+  const under = gone && !aged ? top : y + line;
+  const bottom = Math.max(under, options.laid.length > 0 ? options.bottom : top);
+  return { buttons, time, figures, options: { ...options, bottom } };
+}
+
+/**
  * The panel laid for a scene of the mode of rows at a width and the counts and the pairs of a
  * state: the rows top down, a line of buttons under them where kept, and the options but those a
  * lesson's step hides, by `hidden`; a row of a group keeps slots past its things and the places
- * they left for the solver's faded things, its spares.
+ * they left for the solver's faded things, its spares. The boxes packed, as many as given, are
+ * drawn round the things where they stand.
  */
 export function rowsLayout(
   scene: Scene,
@@ -418,28 +868,51 @@ export function rowsLayout(
   spares: readonly Spare[] = [],
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
   hidden: readonly string[] = [],
+  boxed = 0,
 ): Layout {
-  const g = gridOf(width);
+  const bands = scene.rows === "bands";
+  const g = gridOf(scene, width);
   const { s, on } = g;
   const stood = standing(scene, counts);
   const came = cameOf(scene, counts, stood);
   const byKind = scene.by === "kind";
-  const rows = byKind ? kindRows(scene, counts, stood) : groupRows(scene, counts, stood, spares);
+  const packing = packingOf(scene, counts);
+  const rows = byKind
+    ? kindRows(scene, counts, stood, s.perLine)
+    : groupRows(scene, counts, stood, spares, packing, s.perLine);
   const back: Figure[] = [];
   const pictures: Figure[] = [];
   const front: Figure[] = [];
   const things: LaidThing[] = [];
-  const left: Box[] = [];
+  const left: LaidPlace[] = [];
   const laidRows: LaidRow[] = [];
-  const laidGroups = new Map<string, { box: Box; label: LaidGroup["label"]; slots: Box[] }>();
-  let top = s.top;
-  let bottom = top;
-  for (const row of rows) {
-    const across = Math.min(row.places, s.perLine);
+  const laidGroups = new Map<
+    string,
+    Pick<LaidGroup, "box" | "label" | "slots" | "lines" | "copies">
+  >();
+  const copied = rows.map((row) => ((row.group?.copies ?? 1) > 1 ? s.copies.height : 0));
+  const { tops, between, end } = linesAt(
+    rows.map((row) => Math.ceil(row.places / row.perLine)),
+    g,
+    bands ? BAND_SIZES[on].apart : null,
+    inLines(scene) ? LINE_SIZES[on].apart : 0,
+    copied,
+  );
+  const bottom = byKind ? end : end - s.row + g.thing + s.pad;
+  for (const y of between) {
+    const x = g.left + s.pad;
+    const to = g.left + s.column + g.area - s.pad;
+    back.push(path("band", `M${r2(x)} ${r2(y)} L${r2(to)} ${r2(y)}`));
+  }
+  for (const [n, row] of rows.entries()) {
+    const own = tops[n] as readonly number[];
+    const top = own[0] as number;
+    const { perLine } = row;
+    const across = Math.min(row.places, perLine);
     const step = row.span === null ? g.pitch : Math.max(g.pitch, (row.span * g.area) / across);
     const slot = (i: number): Box => ({
-      x: g.left + s.column + (i % s.perLine) * step,
-      y: top + Math.floor(i / s.perLine) * s.row,
+      x: g.left + s.column + (i % perLine) * step,
+      y: own[Math.floor(i / perLine)] as number,
       width: step,
       height: g.thing,
     });
@@ -447,60 +920,84 @@ export function rowsLayout(
       const b = slot(i);
       return { x: b.x + (step - g.thing) / 2, y: b.y, width: g.thing, height: g.thing };
     };
-    const lines = Math.ceil(row.places / s.perLine);
-    const column = columnOf(row, g, top);
+    // A plate dealt onto lies under its row; any other holder's figure stands in the column.
+    const dealt = row.holder === "plate" && (scene.deal?.to.includes(row.group?.id ?? "") ?? false);
+    const column = columnOf(dealt ? { ...row, holder: null } : row, g, top);
+    if (dealt) back.push(...dealtPlate(scene, row, g, own, step));
     back.push(...column.figures);
+    // A pack of ten spans its places, all in one line, as packs start the group's row.
+    const spanning = (i: number, n: number): Box => {
+      const first = picture(i);
+      const last = picture(i + n - 1);
+      return { ...first, width: last.x + last.width - first.x };
+    };
     const laid = row.things.map((st, i): LaidThing => {
       const thing = scene.things.get(st.thing) as Thing;
-      const box = picture(i);
+      const box = spanning(row.at[i] ?? i, placesOf(st, packing));
       return { standing: st, thing, picture: box, strip: [], box, came: came.get(st.part) ?? null };
     });
     for (const t of laid) {
       const { x, y, width: w, height: h } = t.picture;
-      if (t.came !== null) back.push(rect(`came ${t.came}`, x - 1, y - 1, w + 2, h + 2, 5));
+      // Every thing on a plate dealt onto came there, so a tint would tell nothing and hide the plate.
+      if (t.came !== null && !dealt)
+        back.push(rect(`came ${t.came}`, x - 1, y - 1, w + 2, h + 2, 5));
       if (t.standing.hidden) front.push(...holderFigures("fence", t.box, { edge: 2, trunk: 0 }));
+      else if (t.standing.ten) pictures.push(...packFigures(t.picture, t.thing.picture, packOf));
       else pictures.push(pictureFigure(t));
     }
-    for (let i = row.things.length; i < row.things.length + row.left; i++) {
-      const ring = picture(i);
-      left.push(ring);
-      back.push(
-        circle(
-          "place-left",
-          ring.x + ring.width / 2,
-          ring.y + ring.height / 2,
-          LEFT_RING * ring.width,
-        ),
-      );
+    for (let i = row.used; i < row.used + row.left; i++) {
+      const empty = picture(i);
+      // The thing that stood there last was the row's next, past those that stand.
+      const part = thingPart(row.group?.id ?? "", laid.length + i - row.used + 1);
+      left.push({ part, group: row.group?.id ?? "", box: empty });
+      back.push(ring(empty.x + empty.width / 2, empty.y + empty.height / 2, empty.width));
     }
     things.push(...laid);
+    // The row's box round so many of its lines, from one of them on, and round what lies under all.
+    const round = (from: number, count: number): Box => ({
+      x: g.left,
+      y: (own[from] as number) - s.pad,
+      width: s.column + g.area,
+      height:
+        (count - 1) * s.row +
+        g.thing +
+        2 * s.pad +
+        (from + count === own.length ? (copied[n] as number) : 0),
+    });
     if (row.group !== null) {
-      const box: Box = {
-        x: g.left,
-        y: top - s.pad,
-        width: s.column + g.area,
-        height: (lines - 1) * s.row + g.thing + 2 * s.pad,
-      };
+      const box = round(0, bands ? 1 : own.length);
+      const lines = bands ? own.slice(1).map((_, i) => round(i + 1, 1)) : [];
       const slots = Array.from({ length: row.places }, (_, i) => slot(i));
-      laidGroups.set(row.group.id, { box, label: column.label, slots });
+      // The words of its copies, centred under its things, in the room kept past its last line.
+      const copies =
+        row.group.copies === 1
+          ? null
+          : {
+              count: row.group.copies,
+              x: g.left + s.column + (across * step) / 2,
+              y: (own.at(-1) as number) + g.thing + s.pad / 2 + s.copies.height / 2,
+              size: s.copies.size,
+            };
+      laidGroups.set(row.group.id, { box, label: column.label, slots, lines, copies });
       if (column.label !== null && row.label !== null) {
         front.push(
           words("group-label", column.label.x, column.label.y, column.label.size, row.label),
+          ...lines.map((line) =>
+            words(
+              "group-label again",
+              column.label?.x ?? 0,
+              line.y + line.height / 2,
+              column.label?.size ?? 0,
+              row.label ?? "",
+            ),
+          ),
         );
       }
     } else {
-      const box: Box = {
-        x: g.left,
-        y: top - s.pad,
-        width: s.column + g.area,
-        height: (lines - 1) * s.row + g.thing + 2 * s.pad,
-      };
-      laidRows.push({ id: row.thing as string, thing: row.thing as string, box });
+      const id = row.thing as string;
+      laidRows.push({ id, thing: id, box: round(0, own.length) });
       if (scene.groups.length > 1) back.push(...runFigures(scene, laid, g));
     }
-    const last = top + (lines - 1) * s.row;
-    bottom = byKind ? last + s.row : last + g.thing + s.pad;
-    top += lines * s.row;
   }
   if (byKind) {
     // A group's part in rows by kind is the box round its things, which may span several rows; a
@@ -517,31 +1014,16 @@ export function rowsLayout(
         box: own.length === 0 ? column : around(own.map((t) => t.box)),
         label: null,
         slots: own.map((t) => t.box),
+        lines: [],
+        copies: null,
       });
     }
   }
-  let y = bottom;
-  const buttons = new Map<string, LaidButton[]>();
-  const buttonFigs: Figure[] = [];
-  if (keepsButtons(scene)) {
-    const b = SIZES[on].button;
-    const total = scene.adds.length * b.width + Math.max(0, scene.adds.length - 1) * b.gap;
-    scene.adds.forEach((add, i) => {
-      const laid: LaidButton = {
-        id: addPart(add.to, add.thing),
-        move: { add: { to: add.to, thing: add.thing } },
-        box: {
-          x: (width - total) / 2 + i * (b.width + b.gap),
-          y: y + b.above,
-          width: b.width,
-          height: b.height,
-        },
-      };
-      buttons.set(add.to, [...(buttons.get(add.to) ?? []), laid]);
-      buttonFigs.push(...buttonFigures(scene, laid));
-    });
-    y += b.above + b.height;
-  }
+  const packedAt = tops[scene.groups.findIndex((group) => group.id === scene.pack?.group)] ?? [];
+  const frames = boxFrames(scene, boxed, g, packedAt);
+  back.push(...frames.figures);
+  const under = buttonsUnder(scene, width, bottom, on, counts, hidden);
+  const { buttons } = under;
   const groups = scene.groups.map((group, i): LaidGroup => {
     const laid = laidGroups.get(group.id);
     return {
@@ -551,9 +1033,11 @@ export function rowsLayout(
       label: laid?.label ?? null,
       buttons: buttons.get(group.id) ?? [],
       slots: laid?.slots ?? [],
+      lines: laid?.lines ?? [],
+      copies: laid?.copies ?? null,
     };
   });
-  const options = optionsUnder(scene, width, y, SIZES[on], hidden);
+  const { options, time } = under;
   const pictured = new Map(things.map((t) => [t.standing.part, t.picture] as const));
   for (const [upper, lower] of pairs) {
     const a = pictured.get(upper);
@@ -568,18 +1052,20 @@ export function rowsLayout(
     groups,
     things,
     left,
+    boxes: frames.boxes,
+    time,
     pairs,
     bar: null,
     options: options.laid,
-    targets: targetsOf(groups, options.laid),
-    figures: [...back, ...pictures, ...front, ...buttonFigs, ...options.figures],
+    targets: targetsOf(groups, choosing(scene) ? options.laid : []),
+    figures: [...back, ...pictures, ...front, ...under.figures, ...options.figures],
   };
 }
 
 /**
  * The panel laid for a scene at a width and the counts of a state, in its mode, rows or parts, with
- * the slots a group keeps for the solver's faded things, in rows the pairs the state joins, and
- * without the options a lesson's step hides.
+ * the slots a group keeps for the solver's faded things, in rows the pairs the state joins and the
+ * boxes it has packed, and without what a lesson's step hides.
  */
 export const panelLayout = (
   scene: Scene,
@@ -588,19 +1074,24 @@ export const panelLayout = (
   spares: readonly Spare[] = [],
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
   hidden: readonly string[] = [],
+  boxed = 0,
 ): Layout =>
   inRows(scene)
-    ? rowsLayout(scene, width, counts, spares, pairs, hidden)
+    ? rowsLayout(scene, width, counts, spares, pairs, hidden, boxed)
     : layout(scene, width, counts, spares, hidden);
 
 /**
  * A thing a tap has chosen to move, on a disc of the marks' violet under its picture, laid again
- * over the disc; nothing where no thing of the layout is chosen or a fence hides it.
+ * over the disc; a pack of ten laid again under a veil of that violet; nothing where no thing of
+ * the layout is chosen or a fence hides it.
  */
-export function pickedFigures(l: Layout, part: string | null): Figure[] {
+export function pickedFigures(l: Layout, part: string | null, scene: Scene): Figure[] {
   const t = l.things.find((one) => one.standing.part === part);
   if (t === undefined || t.standing.hidden) return [];
   const { x, y, width: w, height: h } = t.picture;
-  const r = Math.min(w * 0.62, gridOf(l.width).pitch / 2);
+  if (t.standing.ten) {
+    return [...packFigures(t.picture, t.thing.picture, packOf), rect("picked", x, y, w, h, 4)];
+  }
+  const r = Math.min(w * 0.62, gridOf(scene, l.width).pitch / 2);
   return [circle("picked", x + w / 2, y + h / 2, r), pictureFigure(t)];
 }

@@ -1,0 +1,30 @@
+{
+  "description": "A scene the kind refuses: a line of six places on a row of six, which takes one line, laid no differently.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        }
+      },
+      "holds": ["red", "red", "red", "red", "red", "red"],
+      "lines": {
+        "each": 6
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lines/each",
+        "message": "fewer places a line than the row's, 6, so that it takes two lines"
+      }
+    ]
+  }
+}

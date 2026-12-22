@@ -1,0 +1,42 @@
+{
+  "description": "A scene the kind refuses: the thing on place 25 asked of a scene that plays fill and not choose, which puts nothing past the row, so no state could meet the goal.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "blue", "yellow", "red", "blue", "yellow"],
+      "box": ["red", "blue", "yellow"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing",
+        "at": 25
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/at",
+        "message": "a place past the row only where the scene plays choose, or plays nothing"
+      }
+    ]
+  }
+}

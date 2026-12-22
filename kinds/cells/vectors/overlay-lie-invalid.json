@@ -1,0 +1,63 @@
+{
+  "description": "Clear cards laid as the kind refuses: a quarter turn of a card of 2 by 3, whose edges would not match the sheet's; turned over by no true or false; turned four quarters.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "marks": {
+        "A1": {
+          "color": "green"
+        }
+      }
+    },
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "A2": {
+                "color": "red"
+              }
+            },
+            "turned": 1
+          },
+          {
+            "marks": {
+              "A2": {
+                "color": "red"
+              }
+            },
+            "mirrored": "yes"
+          },
+          {
+            "marks": {
+              "A2": {
+                "color": "red"
+              }
+            },
+            "turned": 4
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/overlay/cards/0/turned",
+        "message": "a quarter turn of a card of 2 × 3: its edges would not match the sheet's"
+      },
+      {
+        "path": "/operations/overlay/cards/1/mirrored",
+        "message": "true or false"
+      },
+      {
+        "path": "/operations/overlay/cards/2/turned",
+        "message": "a whole number from 0 to 3"
+      }
+    ]
+  }
+}

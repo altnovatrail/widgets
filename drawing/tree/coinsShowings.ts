@@ -5,8 +5,10 @@
 // coins ringed. The answer: of the fewest coins, the payment of the fewest faded in the tray's
 // slots past the coins taken and the money counted on in the slots, or its coins ringed in their
 // holders where there is no tray; of the hidden coins, their value in a badge on each; of the goals
-// read off the holders, the counting on of the holders they read and the holder that answers; and
-// the option of the answer ringed. The parts laid under a showing say it.
+// read off the holders, the counting on of the holders they read and the holder that answers; of
+// change the tray gives, besides, its coins faded in the slots past those taken, the money counted
+// on from the price under each; and the option of the answer ringed. The parts laid under a showing
+// say it.
 
 import type { Json } from "../../cores/kind.js";
 import {
@@ -27,8 +29,8 @@ import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
-import { type CoinsLayout, coinAt, type LaidCoin } from "./coinsLayout.js";
-import { inTray, takenPlaces } from "./coinsShown.js";
+import { type CoinsLayout, coinAt, countsFrom, type LaidCoin } from "./coinsLayout.js";
+import { countFigure, inTray, takenPlaces } from "./coinsShown.js";
 import { NOTHING, type Showing } from "./showings.js";
 import { coinsShownLook, type Language } from "./text.js";
 
@@ -73,22 +75,18 @@ function byCoins(a: readonly number[], b: readonly number[]): number {
 }
 
 /**
- * Every way to pay the price of a goal of the fewest coins exactly, read off the solver's state
- * graph — every payment the holders, the strip and the tray allow —, each once as the tray lays it,
- * biggest first, in that order. Refused where the goal names no price, `no-price`, and where the
- * solver has no graph, by its reason.
+ * Every way to make a money exactly, read off the solver's state graph — every payment the holders,
+ * the strip and the tray allow —, each once as the tray lays it, biggest first, in that order.
+ * Refused where the solver has no graph, by its reason.
  */
-function waysToPay(scene: Scene, coins: Coins, solver: Solver): readonly Way[] | string {
-  const goal = scene.goal;
-  const price = goal?.coins === "fewest" ? goal.price : null;
-  if (price === null) return "no-price";
+function waysToMake(money: number, coins: Coins, solver: Solver): readonly Way[] | string {
   const solved = solver();
   if (!solved.ok) return solved.reason;
   const found = new Map<string, { coins: number[]; payments: Taken[] }>();
   for (const layer of solved.answers.layers) {
     for (const { state } of layer) {
       const taken = takenIn(coins, state);
-      if (paidBy(taken) !== price) continue;
+      if (paidBy(taken) !== money) continue;
       const list = inTray(taken);
       const key = list.join(",");
       const way = found.get(key) ?? { coins: list, payments: [] };
@@ -97,6 +95,12 @@ function waysToPay(scene: Scene, coins: Coins, solver: Solver): readonly Way[] |
     }
   }
   return [...found.values()].sort((a, b) => byCoins(a.coins, b.coins));
+}
+
+/** The ways to pay the price of a goal of the fewest coins; `no-price` where the goal names none. */
+function waysToPay(scene: Scene, coins: Coins, solver: Solver): readonly Way[] | string {
+  const price = scene.goal?.coins === "fewest" ? scene.goal.price : null;
+  return price === null ? "no-price" : waysToMake(price, coins, solver);
 }
 
 /** The fewest coins of the ways. */
@@ -135,6 +139,10 @@ function less(list: readonly number[], taken: readonly number[]): number[] {
   });
 }
 
+/** Whether a payment holds the coins taken, holder by holder. */
+const holds = (payment: Taken, taken: Taken): boolean =>
+  [...taken].every(([id, list]) => among(list, payment.get(id) ?? []));
+
 /**
  * The answer of the fewest coins: the first payment of the fewest, biggest first, that holds the
  * coins taken, holder by holder. With a tray, its coins the tray lacks faded in the slots past
@@ -148,12 +156,10 @@ function fewestAnswer(scene: Scene, coins: Coins, state: State, solver: Solver):
   if (ways.length === 0) return "no-answer";
   const fewest = fewestOf(ways);
   const taken = takenIn(coins, state);
-  const holds = (payment: Taken): boolean =>
-    [...taken].every(([id, list]) => among(list, payment.get(id) ?? []));
   const best = ways
     .filter((way) => way.coins.length === fewest)
     .flatMap((way) => way.payments.map((payment) => ({ coins: way.coins, taken: payment })))
-    .find((payment) => holds(payment.taken));
+    .find((payment) => holds(payment.taken, taken));
   if (best === undefined) return "other-payment";
   const option = scene.options?.some((o) => o.id === String(fewest)) === true;
   const framed = option ? [optionPart(String(fewest))] : [];
@@ -171,10 +177,47 @@ function fewestAnswer(scene: Scene, coins: Coins, state: State, solver: Solver):
 }
 
 /**
+ * The coins of a change still to lay in the tray that gives it, smallest first, as that tray counts
+ * on to the next ten: those of the fewest coins that make the change and hold the coins taken, any
+ * coins that make it being right, none of the holder paid, whose coins are the payment. The tray
+ * keeps its coins smallest first, so none still to lay is smaller than one taken: it would go in
+ * before it, and the counts shown would not be the tray's. None where the coins or the tray make it
+ * no way, or the solver has no graph: the change is read off the scene all the same. Refused where
+ * coins make it but no way goes on so from those taken, `other-payment`: undo shows the way back.
+ */
+function changeStill(
+  scene: Scene,
+  coins: Coins,
+  state: State,
+  solver: Solver,
+): readonly number[] | string {
+  const paid = scene.goal?.coins === "change" ? scene.goal.holders[0] : undefined;
+  const found = waysToMake(scene.count ?? 0, coins, solver);
+  const ways = (typeof found === "string" ? [] : found)
+    .map((way) => ({
+      coins: way.coins,
+      payments: way.payments.filter((payment) => !payment.has(paid ?? "")),
+    }))
+    .filter((way) => way.payments.length > 0);
+  if (ways.length === 0) return [];
+  const taken = takenIn(coins, state);
+  const laid = inTray(taken);
+  const biggest = laid[0] ?? 0;
+  const still = ways
+    .filter((way) => way.payments.some((payment) => holds(payment, taken)))
+    .map((way) => less(way.coins, laid).reverse())
+    .filter((rest) => rest.every((coin) => coin >= biggest));
+  const fewest = Math.min(...still.map((rest) => rest.length));
+  return still.find((rest) => rest.length === fewest) ?? "other-payment";
+}
+
+/**
  * The answer of a goal of coins at a state: of `fewest` as `fewestAnswer` lays it; of `missing`
  * the hidden coins' value; of a goal read off the holders, the counting on of those it reads, the
- * holder of the most or the least ringed; and the option that answers ringed. Refused on a scene
- * of ways, `no-coins`, and with no goal, `no-goal`.
+ * holder of the most or the least ringed, and, of change the tray gives, its coins still to lay
+ * faded in the tray, counted on from the price; and the option that answers ringed. Refused on a
+ * scene of ways, `no-coins`, with no goal, `no-goal`, and as `changeStill` refuses, but where the
+ * learner may choose the option instead.
  */
 export function coinsAnswer(scene: Scene, state: State, solver: Solver): Showing | string {
   const { coins, goal } = scene;
@@ -184,8 +227,15 @@ export function coinsAnswer(scene: Scene, state: State, solver: Solver): Showing
   const option = scene.answering === null ? [] : [optionPart(scene.answering)];
   if (goal.coins === "missing") return { ...NOTHING, value: scene.count, framed: option };
   const holders = (scene.witness?.holders ?? {}) as { readonly [id: string]: Json };
+  const given = countsFrom(scene) !== null;
+  const still = given ? changeStill(scene, coins, state, solver) : [];
+  // Where the learner chooses too, an option answers whatever the tray holds: it is shown alone.
+  if (typeof still === "string" && !scene.choose) return still;
+  const faded = typeof still === "string" ? [] : still;
   return {
     ...NOTHING,
+    faded,
+    tally: given,
     counted: Object.keys(holders),
     framed: [...(scene.holder === null ? [] : [scene.holder]), ...option],
   };
@@ -195,8 +245,16 @@ export function coinsAnswer(scene: Scene, state: State, solver: Solver): Showing
 const countedOrder = (coins: readonly LaidCoin[]): LaidCoin[] =>
   [...coins].sort((a, b) => (b.coin as number) - (a.coin as number) || a.place - b.place);
 
-/** The money counted on to each coin of the holders counted, and to each slot where the tray counts. */
-function countedTo(l: CoinsLayout, tray: readonly number[], showing: Showing): Map<string, number> {
+/**
+ * The money counted on to each coin of the holders counted, and to each slot where the tray counts;
+ * a tray counted on from the price, which counts under its coins itself, is `givenTo`'s.
+ */
+function countedTo(
+  l: CoinsLayout,
+  scene: Scene,
+  tray: readonly number[],
+  showing: Showing,
+): Map<string, number> {
   const money = new Map<string, number>();
   for (const id of showing.counted) {
     let sum = 0;
@@ -205,7 +263,7 @@ function countedTo(l: CoinsLayout, tray: readonly number[], showing: Showing): M
       money.set(c.id, sum);
     }
   }
-  if (showing.tally) {
+  if (showing.tally && countsFrom(scene) === null) {
     let sum = 0;
     for (const [i, coin] of [...tray, ...showing.faded].entries()) {
       sum += coin;
@@ -213,6 +271,24 @@ function countedTo(l: CoinsLayout, tray: readonly number[], showing: Showing): M
     }
   }
   return money;
+}
+
+/**
+ * The money counted on from the price to each coin of a change laid faded in the tray that gives
+ * it, past the coins taken, by the place of its slot from 0; none on any other scene.
+ */
+function givenTo(
+  scene: Scene,
+  tray: readonly number[],
+  showing: Showing,
+): readonly { readonly slot: number; readonly money: number }[] {
+  const from = countsFrom(scene);
+  if (from === null || !showing.tally) return [];
+  let money = tray.reduce((sum, coin) => sum + coin, from);
+  return showing.faded.map((coin, i) => {
+    money += coin;
+    return { slot: tray.length + i, money };
+  });
 }
 
 /** The boxes of the parts a showing of coins lays on, by their IDs: each coin's and each slot's. */
@@ -234,8 +310,9 @@ const valueOn = (l: CoinsLayout, showing: Showing): Map<string, number> =>
 
 /**
  * What a showing of coins lays over the state's figures: a badge across the top right corner of
- * each coin counted and each slot of the tray's counting on, with the money so far; a badge with the value on each hidden coin; the
- * coins of a payment faded in the slots past those taken; the rows of the ways to pay; and its
+ * each coin counted and each slot of the tray's counting on, with the money so far; a badge with
+ * the value on each hidden coin; the coins of a payment faded in the slots past those taken, the
+ * money counted on from the price under each where the tray gives change; the rows of the ways to pay; and its
  * marks, each part and row ringed, with the boxes of the rows, which are no parts.
  */
 export function coinsShownLaid(
@@ -248,10 +325,14 @@ export function coinsShownLaid(
   const size = BADGE[l.device];
   const boxes = boxesOf(l);
   const figures: Drawn[] = [];
-  const badges = [...countedTo(l, tray, showing), ...valueOn(l, showing)];
+  const badges = [...countedTo(l, scene, tray, showing), ...valueOn(l, showing)];
   for (const [id, n] of badges) {
     const box = boxes.get(id);
     if (box !== undefined) figures.push(...badgeOf(cornered(box, size), n, size));
+  }
+  for (const { slot, money } of givenTo(scene, tray, showing)) {
+    const box = l.counts[slot];
+    if (box !== undefined) figures.push(countFigure(box, money, "tray-count shown"));
   }
   const stamps: Stamp[] = [];
   for (const [i, coin] of showing.faded.entries()) {
@@ -286,7 +367,10 @@ export function coinsShownSaid(
   lang: Language,
 ): StagePart[] {
   const tray = scene.coins === null ? [] : inTray(takenIn(scene.coins, state));
-  const counted = countedTo(l, tray, showing);
+  const counted = countedTo(l, scene, tray, showing);
+  for (const { slot, money } of givenTo(scene, tray, showing)) {
+    counted.set(slotPart(slot + 1), money);
+  }
   const value = valueOn(l, showing);
   for (const [i, coin] of showing.faded.entries()) value.set(slotPart(tray.length + i + 1), coin);
   const framed = new Set(showing.framed);

@@ -105,17 +105,21 @@ describe("the target", () => {
     expect(errorsOf({ targets: [{ id: "a", rings: [2, 1] }], options: [3, 3] })).toEqual([
       { path: "/options/1", message: "a number no option has" },
     ]);
-    expect(errorsOf({ targets: [{ id: "a", rings: [2, 1] }], options: [3, 81] })).toEqual([
-      { path: "/options/1", message: "a whole number from 0 to 80" },
+    expect(errorsOf({ targets: [{ id: "a", rings: [26, 1] }], options: [3, 101] })).toEqual([
+      { path: "/targets/0/rings/0", message: "a whole number from 1 to 25" },
+      { path: "/options/1", message: "a whole number from 0 to 100" },
     ]);
     expect(errorsOf({ wall: [[3], [1, 2]], options: [3, 4] })).toEqual([
       { path: "/options", message: "options only beside a target" },
     ]);
     expect(errorsOf({ targets: [{ id: "a", rings: [2, 1] }], box: [3] })).toEqual([
-      { path: "/box", message: "the row of options only beside a wall or a magic figure" },
+      {
+        path: "/box",
+        message: "the row of options only beside a wall, a magic figure or a column",
+      },
     ]);
     expect(errorsOf({ wall: [[3], [1, 2]], targets: most.targets, box: [1] })).toEqual([
-      { path: "", message: 'one figure, "wall", "magic" or "targets"' },
+      { path: "", message: 'one figure, "wall", "magic", "column" or "targets"' },
     ]);
     expect(errorsOf({ targets: [{ id: "a", rings: 5, hits: [1, 4] }] })).toEqual([
       { path: "/targets/0/rings", message: "an array of 2 to 3 items" },
@@ -361,7 +365,7 @@ describe("the schema of a target", () => {
     expect(stateValid({ darts: { nadia: [] } })).toBe(false);
     expect(moveValid({ throw: { board: "nadia", ring: 4 } })).toBe(false);
     expect(moveValid({ throw: { board: "nadia" } })).toBe(false);
-    expect(keyValid(80)).toBe(true);
+    expect(keyValid(100)).toBe(true);
     expect(keyValid(["board-chidi"])).toBe(true);
     expect(keyValid(["board-chidi", "board-dana"])).toBe(false);
     expect(keyValid(["chidi"])).toBe(false);
@@ -391,6 +395,11 @@ describe("the tasks of the topic", () => {
     "number-puzzles-nadia-two-darts": "9",
     "number-puzzles-tariq-three-darts": "10",
     "number-puzzles-two-darts-total": "8",
+    // Grade 2's, the lesson's own four.
+    "number-puzzles-table-two-by-two": "22",
+    "number-puzzles-wall-down-from-top": "28",
+    "number-puzzles-jamal-four-rows": "82",
+    "number-puzzles-table-three-by-three": "7",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -409,7 +418,8 @@ describe("the tasks of the topic", () => {
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => file.startsWith("number-puzzles-"))
+      // A lesson's stages name their grade, and no task.
+      .filter((file) => /^number-puzzles-(?!\d-)/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

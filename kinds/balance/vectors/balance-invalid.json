@@ -1,5 +1,5 @@
 {
-  "description": "A scene the kind refuses by its schema: a thing named same, a picture of no set, a pan with a thing the scene does not name and one with a thing twice, a count of 10, a tilt of neither pan, an option named twice and one no thing, and a goal of neither heaviest nor lightest.",
+  "description": "A scene the kind refuses by its schema: a thing named same, a picture of no set, a pan with a thing the scene does not name and one with a thing twice, a count of 21, a tilt of neither pan, an option named twice and one no thing, and a goal of neither heaviest nor lightest.",
   "scene": {
     "things": {
       "same": {
@@ -33,7 +33,7 @@
         "left": [
           {
             "thing": "rabbit",
-            "count": 10
+            "count": 21
           }
         ],
         "right": [
@@ -76,7 +76,7 @@
       },
       {
         "path": "/balances/1/left/0/count",
-        "message": "a whole number from 1 to 9"
+        "message": "a whole number from 1 to 20"
       },
       {
         "path": "/options/1",

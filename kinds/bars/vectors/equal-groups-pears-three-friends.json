@@ -1,0 +1,44 @@
+{
+  "description": "Twenty-one pears in a basket, shared among three friends the scene does not draw. The goal in-each asks how many pears each gets: 7.",
+  "scene": {
+    "bars": {
+      "things": {
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "groups": [
+        {
+          "id": "basket",
+          "holder": "basket",
+          "items": {
+            "pear": 21
+          },
+          "line": 10
+        }
+      ],
+      "rows": "aligned"
+    },
+    "goal": {
+      "in-each": {
+        "into": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "things": 21,
+      "into": 3,
+      "each": 7,
+      "left": 0
+    }
+  }
+}

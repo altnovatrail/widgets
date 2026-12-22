@@ -7,7 +7,6 @@
 import { constraintsLimit, solve } from "../../cores/constraints.js";
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
-import { maxNumber } from "./wall.js";
 
 /** The fewest and the most boards, rings of a board and darts in a board. */
 export const maxBoards = 4;
@@ -15,8 +14,11 @@ export const minRings = 2;
 export const maxRings = 3;
 export const maxDarts = 4;
 
-/** The largest score of a board: every dart in a ring of the largest number. */
-export const maxScore = maxDarts * maxNumber;
+/** The largest score of a ring: four darts in it make 100, the largest number of the kind. */
+export const maxRing = 25;
+
+/** The largest score of a board: every dart in a ring of the largest score. */
+export const maxScore = maxDarts * maxRing;
 
 /** The fewest and the most options a task offers. */
 export const minOptions = 2;
@@ -81,7 +83,7 @@ function readBoard(value: unknown, path: string, errors: SceneError[]): Board | 
     members.label === undefined ? null : readLabel(members.label, pointer(path, "label"), errors);
   const ringItems = array(members.rings, pointer(path, "rings"), errors, minRings, maxRings);
   const rings = (ringItems ?? []).map(
-    (item, r) => integer(item, pointer(pointer(path, "rings"), r), errors, 1, maxNumber) as number,
+    (item, r) => integer(item, pointer(pointer(path, "rings"), r), errors, 1, maxRing) as number,
   );
   const hitsPath = pointer(path, "hits");
   const hitItems =
@@ -134,10 +136,7 @@ export function readOptions(value: unknown, errors: SceneError[]): number[] | un
  * the board's part. Each with the witness that shows it.
  */
 export type TargetGoal =
-  | TargetNumber<"score">
-  | TargetNumber<"impossible">
-  | TargetBoard<"most">
-  | TargetBoard<"fewest">;
+  TargetNumber<"score"> | TargetNumber<"impossible"> | TargetBoard<"most"> | TargetBoard<"fewest">;
 
 /** A goal of a target whose key is a whole number. */
 interface TargetNumber<Asks extends string> {

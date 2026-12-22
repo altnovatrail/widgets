@@ -1,0 +1,19 @@
+{
+  "description": "A scene of neither groups nor two circles.",
+  "scene": {
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"groups\" is missing"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "The task patterns-ninth-cloud-place: a strip of a sun, two clouds and a rainbow, twice, and the goal the place of the 9th cloud as the part goes on. The key is 18, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "sun": {
+          "picture": "sun"
+        },
+        "cloud": {
+          "picture": "cloud"
+        },
+        "rainbow": {
+          "picture": "rainbow"
+        }
+      },
+      "holds": ["sun", "cloud", "cloud", "rainbow", "sun", "cloud", "cloud", "rainbow"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "nth": {
+          "cloud": 9
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["sun", "cloud", "cloud", "rainbow"],
+        "copies": [1, 5]
+      },
+      "row": ["sun", "cloud", "cloud", "rainbow", "sun", "cloud", "cloud", "rainbow"]
+    }
+  }
+}

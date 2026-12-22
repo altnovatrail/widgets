@@ -1,8 +1,8 @@
 {
-  "description": "A row of towers of 4, 4 and 3 cubes, eleven in all, one past the kind's limit of ten: refused.",
+  "description": "A row of towers of 5, 5, 5, 5 and 1 cubes, twenty-one in all, one past the kind's limit of twenty: refused.",
   "scene": {
     "building": {
-      "rows": [[4, 4, 3]]
+      "rows": [[5, 5, 5, 5, 1]]
     },
     "words": {
       "arrow": "Front"
@@ -15,7 +15,7 @@
     "errors": [
       {
         "path": "/building/rows",
-        "message": "1 to 10 cubes in all"
+        "message": "1 to 20 cubes in all"
       }
     ]
   }

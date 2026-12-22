@@ -1,11 +1,12 @@
 // A scene of the kind cycle in its mode the month's page, or the strip of dates: the dates with
 // the peg; the one operation it plays — hop, the peg from date to date by whole days —; and the
-// goal — weekday, the day of the week a date of a page stands under, or date-after, the date so
-// many days after a date, which a page may name as the n-th day of a name, the second Sunday. The
-// reading finds the day or the date asked and the count from the peg's start that reaches it.
+// goal — weekday, the day of the week a date of a page stands under; how-many, how many dates of a
+// page stand under a day; or date-after, the date so many days after a date, which a page may name
+// as the n-th day of a name, the second Sunday. The reading finds the day or the date asked and
+// the count from the peg's start that reaches it.
 import { integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
-import { datesOf, dayOfDate, lays, maxAway, maxNth, type Page, readPage } from "./page.js";
+import { datesOf, dayOfDate, lays, maxAway, maxNth, type Page, readDay, readPage } from "./page.js";
 import { maxDate } from "./wheel.js";
 import { readHop } from "./wheelScene.js";
 
@@ -13,15 +14,17 @@ import { readHop } from "./wheelScene.js";
 export const pageOperationNames = ["hop"] as const;
 
 /** The goals a page may ask, one at most, and the one a strip may. */
-export const pageGoalNames = ["weekday", "date-after"] as const;
+export const pageGoalNames = ["weekday", "date-after", "how-many"] as const;
 export const stripGoalNames = ["date-after"] as const;
 
 /**
- * The goal: the day of a date; or the date so many days after a date, with the day and the count
- * that named that date where the scene gave it so, the second Sunday, null where it gave the date.
+ * The goal: the day of a date; how many dates the month has of a day; or the date so many days
+ * after a date, with the day and the count that named that date where the scene gave it so, the
+ * second Sunday, null where it gave the date.
  */
 export type PageGoal =
   | { readonly asks: "weekday"; readonly date: number }
+  | { readonly asks: "how-many"; readonly day: string }
   | {
       readonly asks: "date-after";
       readonly from: number;
@@ -63,12 +66,8 @@ function readFrom(
   const members = object(value, path, errors, ["day", "nth"]);
   if (members === undefined) return undefined;
   const nth = integer(members.nth, pointer(path, "nth"), errors, 1, maxNth);
-  const { day } = members;
-  if (typeof day !== "string" || page?.days?.some((other) => other.id === day) === false) {
-    errors.push({ path: pointer(path, "day"), message: "a day of the page" });
-    return undefined;
-  }
-  if (nth === undefined || page === undefined) return undefined;
+  const day = readDay(members.day, pointer(path, "day"), errors, page?.days ?? undefined);
+  if (day === undefined || nth === undefined || page === undefined) return undefined;
   const from = datesOf(page, day)[nth - 1];
   if (from === undefined) {
     errors.push({ path: pointer(path, "nth"), message: "a day the month has so many of" });
@@ -100,6 +99,12 @@ function readGoal(
     const lo = page?.first ?? 1;
     const date = integer(asked.date, pointer(at, "date"), errors, lo, page?.last ?? maxDate);
     return date === undefined || page === undefined ? undefined : { asks, date };
+  }
+  if (asks === "how-many") {
+    const asked = object(members[asks], at, errors, ["day"]);
+    if (asked === undefined) return undefined;
+    const day = readDay(asked.day, pointer(at, "day"), errors, page?.days ?? undefined);
+    return day === undefined ? undefined : { asks, day };
   }
   const counted = object(members[asks], at, errors, ["from", "days"]);
   if (counted === undefined) return undefined;

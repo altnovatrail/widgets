@@ -1,0 +1,221 @@
+// Where the panel of logic lays the tellers: the rule in its band, a sentence on a board over its
+// teller on an iPad and after its teller's label on a phone, the table of the cases with a teller
+// over each column, the rooms a state lays a sentence's sign and the prize in; words broken into
+// lines; how a teller is drawn; and the parts with their labels in both languages.
+import { describe, expect, test } from "vitest";
+import type { Scene } from "../../kinds/logic/kind.ts";
+import type { Box } from "../frame.ts";
+import { bounds } from "../line/shapes.ts";
+import { thingFigures } from "../line/thing.ts";
+import { wordsWidth } from "../line/words.ts";
+import { type Layout, layout, panelParts } from "./layout.ts";
+import { strike, tellerPictured } from "./picture.ts";
+import { evenLines, type LaidTellers, prizeStamp, TELLER_SIZES, wordLines } from "./tellers.ts";
+import { jsonOf, named, overlap, PANEL, sceneOf, vectors, within } from "./vectors.fixture.ts";
+
+const IPAD = 640;
+const tellersOf = (l: Layout): LaidTellers => {
+  if (l.tellers === null) throw new Error("no tellers laid");
+  return l.tellers;
+};
+const bottom = (box: Box) => box.y + box.height;
+const middle = (box: Box) => box.x + box.width / 2;
+const scenes = vectors.filter(({ scene }) => scene.truth !== null);
+const labels = (scene: Scene, lang: "en" | "ru") =>
+  new Map(panelParts(scene, layout(scene, PANEL), lang).map((p) => [p.id, p.label]));
+
+describe("words in lines", () => {
+  test("break where the width ends, a word wider than a line on one of its own", () => {
+    expect(wordLines("The medal is here.", 1000, 12)).toEqual(["The medal is here."]);
+    expect(wordLines("", 100, 12)).toEqual([]);
+    expect(wordLines("a  Maximiliana b", 20, 12)).toEqual(["a", "Maximiliana", "b"]);
+    const lines = wordLines("The medal is not in chest A.", 90, 12);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join(" ")).toBe("The medal is not in chest A.");
+    for (const line of lines) expect(wordsWidth(line, 12)).toBeLessThanOrEqual(90);
+  });
+
+  test("are evened in as few lines, so that no word is left alone on the last", () => {
+    const text = "One chest hides the medal. Exactly one sign is true.";
+    const width = wordsWidth("One chest hides the medal. Exactly one sign", 15) + 1;
+    expect(wordLines(text, width, 15)[1]).toBe("is true.");
+    const even = evenLines(text, width, 15);
+    expect(even).toHaveLength(2);
+    expect(even.join(" ")).toBe(text);
+    const [first, second] = even.map((line) => wordsWidth(line, 15)) as [number, number];
+    expect(Math.abs(first - second)).toBeLessThan(width / 4);
+    expect(evenLines("Short.", 200, 15)).toEqual(["Short."]);
+  });
+});
+
+describe("the chests of the key", () => {
+  const scene = named("logic-tellers-key");
+
+  test("have on an iPad each its sentence on a board over its column, all boards as high", () => {
+    const { rule, tellers, says, table } = tellersOf(layout(scene, IPAD));
+    expect(rule.x).toBe(TELLER_SIZES.ipad.side);
+    expect(new Set(says.map((s) => s.box.height)).size).toBe(1);
+    says.forEach(({ id, box }, i) => {
+      const teller = tellers[i];
+      expect(teller?.id).toBe(id);
+      expect(middle(box)).toBe(middle(teller?.box as Box));
+      expect(box.y).toBeGreaterThan(bottom(rule));
+      expect(bottom(box)).toBeLessThan(teller?.box.y as number);
+    });
+    expect(table?.columns.map((c) => c.box.x)).toEqual(tellers.map((t) => t.box.x));
+  });
+
+  test("have on a phone their sentences one under another, each after its teller's label", () => {
+    const l = layout(scene, PANEL);
+    const { rule, tellers, says } = tellersOf(l);
+    says.forEach(({ box }, i) => {
+      expect(box.width).toBe(PANEL - 2 * TELLER_SIZES.phone.side);
+      expect(box.y).toBeGreaterThanOrEqual(bottom(i === 0 ? rule : (says[i - 1]?.box as Box)));
+      const badge = tellers[i]?.badge as Box;
+      expect(within(badge, box)).toBe(true);
+      const words = l.written.filter(
+        (w) => w.look === "says" && within({ ...w.at, width: 0, height: 0 }, box),
+      );
+      for (const w of words) expect(w.at.x + w.room / 2).toBeLessThanOrEqual(badge.x);
+      expect(words.every((w) => w.start)).toBe(true);
+    });
+  });
+
+  test("have a row of the table for each case, its head the prize and the chest it is in", () => {
+    const l = layout(scene, IPAD);
+    expect(l.table?.names.map((m) => m.id)).toEqual(["in-a", "in-b", "in-c"]);
+    expect(l.table?.things).toEqual([]);
+    expect(l.table?.cells).toHaveLength(9);
+    for (const { box } of l.table?.names ?? []) {
+      expect(l.stamps.filter((stamp) => within(stamp.box, box))).toHaveLength(1);
+      expect(l.written.filter((w) => overlap({ ...w.at, width: 1, height: 1 }, box))).toHaveLength(
+        1,
+      );
+    }
+  });
+
+  test("lay with no table on columns as wide as the panel gives, at most an iPad's", () => {
+    const { table: _, operations: __, ...rest } = jsonOf("logic-tellers-key");
+    const l = layout(sceneOf(rest), IPAD);
+    expect(l.table).toBeNull();
+    expect(tellersOf(l).tellers.map((t) => t.box.width)).toEqual(
+      Array(3).fill(TELLER_SIZES.ipad.wide),
+    );
+    const phone = layout(sceneOf(rest), PANEL);
+    expect(tellersOf(phone).tellers[0]?.box.width).toBe(TELLER_SIZES.phone.wide);
+  });
+});
+
+describe("a case of a sentence true or false", () => {
+  test("has its teller's label and the sign of its sentence at the head of its row", () => {
+    const l = layout(named("logic-tellers-fork"), IPAD);
+    expect(l.table?.names.map((m) => m.id)).toEqual(["true-kai", "false-kai"]);
+    const signs = l.figures.filter((f) => f.look.endsWith(" head")).map((f) => f.look);
+    expect(signs).toEqual(["tick head", "cross head"]);
+  });
+});
+
+describe("a teller", () => {
+  test("is a box, a door, a chest or a person by its look, and a person by its picture", () => {
+    const looks = ["boxes", "doors", "chests", "people"] as const;
+    const drawn = looks.map((look) => tellerPictured(look, {}));
+    expect(new Set(drawn.map((d) => JSON.stringify(d.figures))).size).toBe(4);
+    for (const { look, figures } of drawn) {
+      expect(look).toBe("thing");
+      for (const figure of figures) {
+        const b = bounds(figure);
+        expect(Math.min(b.x0, b.y0)).toBeGreaterThanOrEqual(0);
+        expect(Math.max(b.x1, b.y1)).toBeLessThanOrEqual(100);
+      }
+    }
+    expect(tellerPictured("people", { picture: "girl" }).figures).toEqual(
+      thingFigures({ picture: "girl" }),
+    );
+  });
+
+  test("among the options is its label, a child's picture over it, and a set its words", () => {
+    const fork = named("logic-tellers-fork");
+    const l = layout(fork, IPAD);
+    const cell = (id: string) => l.items.find((item) => item.id === id)?.box as Box;
+    const inside = (id: string) => l.stamps.filter((stamp) => within(stamp.box, cell(id)));
+    expect(inside("kai")).toHaveLength(1);
+    expect(inside("mo")).toHaveLength(0);
+    const said = labels(fork, "en");
+    expect(said.get("box-kai")).toBe("Options: Kai");
+    expect(said.get("box-kai-lia")).toBe("Options: Kai and Lia");
+  });
+
+  test("hides the prize on a card, and none where the scene hides nothing", () => {
+    const box = { x: 0, y: 0, width: 20, height: 20 };
+    const { truth } = named("logic-tellers-key");
+    const stamp = prizeStamp(truth as NonNullable<typeof truth>, box);
+    expect(stamp?.figures[0]).toMatchObject({ el: "rect", look: "card" });
+    const none = named("logic-tellers-fork").truth;
+    expect(prizeStamp(none as NonNullable<typeof none>, box)).toBeUndefined();
+  });
+});
+
+describe("a head struck out", () => {
+  test("is one stroke within its cell", () => {
+    const box = { x: 10, y: 20, width: 100, height: 40 };
+    const drawn = strike("cross shown", box);
+    expect(drawn).toEqual({ el: "path", look: "cross shown", d: "M20 52 L100 28" });
+  });
+});
+
+describe("the parts of tellers", () => {
+  test("say the rule, each teller with its sentence, the cases and their cells", () => {
+    const key = labels(named("logic-tellers-key"), "en");
+    expect(key.get("rule")).toBe("One chest hides the medal. Exactly one sign is true.");
+    expect(key.get("teller:a")).toBe("A");
+    expect(key.get("says:a")).toBe("sign A: The medal is here.");
+    expect(key.get("head:in-b")).toBe("The prize: B");
+    expect(key.get("row:in-b")).toBe("Row: The prize: B");
+    expect(key.get("col:c")).toBe("Column: sign C");
+    expect(key.get("cell:in-b:c")).toBe("The prize: B, sign C");
+    const ru = labels(named("logic-tellers-key"), "ru");
+    expect(ru.get("head:in-b")).toBe("Приз: B");
+    expect(ru.get("cell:in-b:c")).toBe("Приз: B, надпись C");
+    const fork = labels(named("logic-tellers-fork"), "ru");
+    expect(fork.get("says:kai")).toBe("Kai: Lia is a knight.");
+    expect(fork.get("head:true-kai")).toBe("Kai: правда");
+    expect(fork.get("head:false-kai")).toBe("Kai: ложь");
+  });
+});
+
+describe("on every scene vector of tellers", () => {
+  test("no word of a sentence passes its board or meets another line, nor a sign its room", {
+    timeout: 60_000,
+  }, () => {
+    expect(scenes.length).toBeGreaterThan(20);
+    for (const { file, scene } of scenes) {
+      for (const width of [PANEL, 390, IPAD]) {
+        const l = layout(scene, width);
+        const { rule, tellers, says } = tellersOf(l);
+        const at = `${file} at ${width}`;
+        const boxes = [rule, ...says.map((s) => s.box)];
+        const lines = l.written
+          .filter((w) => w.look === "says" || w.look === "rule-words")
+          .map(({ at: { x, y }, room, size, text }) => ({
+            text,
+            box: { x: x - room / 2, y: y - size / 2, width: room, height: size },
+          }));
+        lines.forEach(({ text, box }, i) => {
+          expect(
+            boxes.some((b) => within(box, b)),
+            `${at}: ${text}`,
+          ).toBe(true);
+          for (const other of lines.slice(i + 1)) {
+            expect(overlap(box, other.box), `${at}: ${text} and ${other.text}`).toBe(false);
+          }
+        });
+        // A sentence's sign and the prize stand apart and within the panel.
+        const panel = { x: 0, y: 0, width: l.width, height: l.height };
+        for (const { id, badge, prize } of tellers) {
+          expect(within(badge, panel) && within(prize, panel), `${at}: ${id}`).toBe(true);
+          expect(overlap(badge, prize), `${at}: ${id}`).toBe(false);
+        }
+      }
+    }
+  });
+});

@@ -1,0 +1,302 @@
+{
+  "description": "The task mirror-and-turn-cells-quarter-back of the lesson of mirrors and turns of grade 2, the twin of mirror-and-turn-quarter-back-two-dots seen flat: Bram's card of 2 by 2 cut along the diagonal from its top right corner to its bottom left, the top left half green — A1 whole, and of A2 and B1 the quarters at the top and the left —, a red dot at the top left corner and a blue one at the middle of the bottom edge, turned a quarter back, against the clock hands, three quarters the way they go; no mirror stands. Five pictures that take no tap: A a quarter the way clock hands go; B a quarter back, the key; C half round; D as a mirror below lays it; E turned back with both dots left. The sequence taps the turn three times, past A's card and C's to B's, and a tap on B is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "green"
+        }
+      },
+      "quarter_colors": {
+        "A2:top": "green",
+        "A2:left": "green",
+        "B1:top": "green",
+        "B1:left": "green"
+      },
+      "node_marks": {
+        "v0:h0": {
+          "color": "red"
+        },
+        "v1:h2": {
+          "color": "blue"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "card": {}
+    },
+    "options_tap": false,
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "green"
+            }
+          },
+          "quarter_colors": {
+            "A1:top": "green",
+            "A1:right": "green",
+            "B2:top": "green",
+            "B2:right": "green"
+          },
+          "node_marks": {
+            "v2:h0": {
+              "color": "red"
+            },
+            "v0:h1": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "quarter_colors": {
+            "A1:bottom": "green",
+            "A1:left": "green",
+            "B2:bottom": "green",
+            "B2:left": "green"
+          },
+          "node_marks": {
+            "v0:h2": {
+              "color": "red"
+            },
+            "v2:h1": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B2": {
+              "color": "green"
+            }
+          },
+          "quarter_colors": {
+            "A2:right": "green",
+            "A2:bottom": "green",
+            "B1:right": "green",
+            "B1:bottom": "green"
+          },
+          "node_marks": {
+            "v2:h2": {
+              "color": "red"
+            },
+            "v1:h0": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "quarter_colors": {
+            "A1:bottom": "green",
+            "A1:left": "green",
+            "B2:bottom": "green",
+            "B2:left": "green"
+          },
+          "node_marks": {
+            "v0:h2": {
+              "color": "red"
+            },
+            "v1:h0": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "quarter_colors": {
+            "A1:bottom": "green",
+            "A1:left": "green",
+            "B2:bottom": "green",
+            "B2:left": "green"
+          },
+          "node_marks": {
+            "v0:h0": {
+              "color": "red"
+            },
+            "v1:h2": {
+              "color": "blue"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "turn": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "green"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 1,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise"
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 3,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A1", "A2", "B1", "B2", "v2:h0", "v0:h1", "v2:h1", "v0:h2"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": [
+            "A1:bottom",
+            "A1:left",
+            "A2:right",
+            "A2:bottom",
+            "B1:top",
+            "B1:left",
+            "B2:top",
+            "B2:right",
+            "v1:h0",
+            "v2:h1",
+            "v0:h2",
+            "v2:h2"
+          ]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["v1:h0", "v2:h1"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["v0:h0", "v2:h1", "v0:h2", "v1:h2"]
+        }
+      ]
+    }
+  }
+}

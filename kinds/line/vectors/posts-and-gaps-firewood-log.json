@@ -1,0 +1,101 @@
+{
+  "description": "The task posts-and-gaps-firewood-log: a log of four pieces, 5 minutes a cut, the line's each. The goal asks the minutes, the counter total at its greatest where the log is in four pieces, and the key is 15, the task's: three cuts. Each cut adds 5 to the total.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "each": {
+        "cut": 5,
+        "unit": "min"
+      }
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 4
+        },
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [2, 3, 4]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [2, 3, 4]
+      }
+    ]
+  }
+}

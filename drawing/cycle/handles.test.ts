@@ -1,6 +1,6 @@
 // The handles of cycle through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's, a
-// dial's form and the peg's or a day's; the two moves play every scene vector of a dial, a wheel,
+// dial's form and the peg's or a day's; the three moves play every scene vector of a dial, a wheel,
 // a page and a strip as the rules do; the way and the answer give the panel what they read off
 // the scene, or are refused; a hint is a highlight of a part the panel lays, the lessons of clock
 // times and of the days of the week alike; and on a task's scene in child mode the shell's handles
@@ -65,6 +65,11 @@ function handleOf(move: Move, scene: Json): { readonly name: string; readonly ar
     const day = typeof scene === "object" && scene !== null && !("dial" in scene);
     return { name: "choose", args: day ? { day: move.choose } : { clock: move.choose } };
   }
+  // The handle supposes the hour kept and no other, so a move of another is none it carries.
+  if ("suppose" in move && Object.hasOwn(move.suppose, "hour") && move.suppose.hour === "kept") {
+    const { hour: _, ...args } = move.suppose;
+    return { name: "suppose", args };
+  }
   return { name: "", args: {} };
 }
 
@@ -84,7 +89,7 @@ describe("the arguments of the handles of cycle", () => {
     (schema.$defs.move.oneOf[form] as { properties: { hop: { properties: unknown } } }).properties
       .hop.properties as { by: { minimum: number; maximum: number } };
 
-  test("name a clock and the hours, or the peg's days, or a day, as the kind's schema does", () => {
+  test("name a clock and its hops, or the peg's days, or a day, as the kind's schema does", () => {
     const [dialHop, pegHop] = forms("hop");
     const [clock, day] = forms("choose");
     for (const named of [dialHop, clock]) {
@@ -103,6 +108,13 @@ describe("the arguments of the handles of cycle", () => {
       pattern: schema.$defs.day.pattern,
       not: { enum: schema.$defs.day.not.enum },
     });
+    const { by } = schema.$defs.supposed.properties;
+    expect(props("suppose").by).toMatchObject({
+      minimum: by.minimum,
+      maximum: by.maximum,
+      not: { const: 0 },
+    });
+    expect(props("suppose").clock).toMatchObject({ pattern: schema.$defs.clock.pattern });
     expect(props("show_best_path")).toBeUndefined();
   });
 
@@ -112,7 +124,8 @@ describe("the arguments of the handles of cycle", () => {
     for (const { file: name, scene: s } of vectors) {
       for (const clock of s.turning ?? []) {
         expect(handles.fits("hop", { clock, by: 1 }), name).toBe(true);
-        expect(handles.fits("hop", { clock, by: -12 }), name).toBe(true);
+        expect(handles.fits("hop", { clock, by: -s.reach }), name).toBe(true);
+        expect(handles.fits("suppose", { clock, by: s.reach }), name).toBe(true);
       }
       for (const clock of s.among ?? []) {
         expect(handles.fits("choose", { clock }), name).toBe(true);
@@ -123,10 +136,10 @@ describe("the arguments of the handles of cycle", () => {
         expect(handles.fits("choose", { day: day.id }), name).toBe(true);
       }
     }
-    for (const by of [-20, -7, 1, 7, 20]) expect(handles.fits("hop", { by })).toBe(true);
+    for (const by of [-31, -20, -7, 1, 7, 20, 31]) expect(handles.fits("hop", { by })).toBe(true);
     const past: [string, unknown][] = [
       ["hop", { clock: "A", by: 0 }],
-      ["hop", { clock: "A", by: 13 }],
+      ["hop", { clock: "A", by: 145 }],
       ["hop", { clock: "A", by: 1.5 }],
       ["hop", { clock: "A" }],
       ["hop", { clock: "a-b", by: 1 }],
@@ -134,7 +147,12 @@ describe("the arguments of the handles of cycle", () => {
       ["choose", { clock: "" }],
       ["choose", { clock: "abcdefghijklm" }],
       ["hop", { by: 0 }],
-      ["hop", { by: 21 }],
+      ["hop", { by: 32 }],
+      ["suppose", { clock: "T", by: 0 }],
+      ["suppose", { clock: "T", by: -145 }],
+      ["suppose", { clock: "T" }],
+      ["suppose", { by: -6 }],
+      ["suppose", { clock: "T", by: -6, hour: "kept" }],
       ["hop", { by: 1, day: "sat" }],
       ["choose", { clock: "A", day: "sat" }],
       ["choose", { day: "peg" }],
@@ -148,10 +166,11 @@ describe("the arguments of the handles of cycle", () => {
     }
   });
 
-  test("are two moves and two showings, all of the class solve", () => {
+  test("are three moves and two showings, all of the class solve", () => {
     expect(cycleHandles.map((h) => [h.name, h.class])).toEqual([
       ["hop", "solve"],
       ["choose", "solve"],
+      ["suppose", "solve"],
       ["show_best_path", "solve"],
       ["show_answer", "solve"],
     ]);
@@ -179,10 +198,10 @@ describe("the handles of cycle through the shell", () => {
     ]);
     expect(wayShown(read)).toMatchObject({
       way: [
-        { clock: "A", hour: 10, hop: 1 },
-        { clock: "A", hour: 11, hop: 2 },
-        { clock: "A", hour: 12, hop: 3 },
-        { clock: "A", hour: 1, hop: 4 },
+        { clock: "A", hour: 10, hop: 1, each: 60 },
+        { clock: "A", hour: 11, hop: 2, each: 60 },
+        { clock: "A", hour: 12, hop: 3, each: 60 },
+        { clock: "A", hour: 1, hop: 4, each: 60 },
       ],
     });
     expect(answerShown(read)).toEqual({
@@ -231,6 +250,25 @@ describe("the handles of cycle through the shell", () => {
     expect(await fish.call("hop", { by: 7 }, 0)).toMatchObject({ state: { hops: 7 } });
   });
 
+  test("play the fork of the minutes: the hour kept, then the hops back that meet its goal", async () => {
+    const fork = await opened({ scene: scene("cycle-minutes-fork") });
+    expect(await fork.call("suppose", { clock: "T", by: -6 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { hops: { T: 0 }, supposed: { clock: "T", by: -6, hour: "kept" } },
+    });
+    expect(await fork.call("suppose", { clock: "T", by: -1 }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "same-hour",
+    });
+    expect(await fork.call("undo", {}, 1)).toMatchObject({ outcome: "done", version: 2 });
+    expect(await fork.call("hop", { clock: "T", by: -6 }, 2)).toMatchObject({
+      outcome: "done",
+      version: 3,
+      state: { hops: { T: -6 }, supposed: null },
+    });
+  });
+
   test("refuse a showing with nothing to show, a move the rules refuse, and arguments past their schema", async () => {
     const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
       const w = await opened({ scene: scene(name) });
@@ -260,6 +298,9 @@ describe("the handles of cycle through the shell", () => {
     await refused("cycle-lesson-key", "choose", "not-choosable", { clock: "A" });
     await refused("cycle-lesson-fork", "choose", "op-not-in-scene", { clock: "T" });
     await refused("cycle-lesson-key", "hop", "bad-arguments", { clock: "A", by: 0 });
+    await refused("cycle-minutes-key", "suppose", "op-not-in-scene", { clock: "A", by: 5 });
+    await refused("cycle-wheel-key", "suppose", "not-a-move", { clock: "A", by: 5 });
+    await refused("cycle-minutes-key", "hop", "too-far", { clock: "A", by: 25 });
     const far = await opened({ scene: scene("cycle-lesson-fork") });
     expect(await far.call("hop", { clock: "T", by: -12 }, 0)).toMatchObject({ outcome: "done" });
     expect(await far.call("hop", { clock: "T", by: -1 }, 1)).toMatchObject({
@@ -276,6 +317,11 @@ describe("the handles of cycle through the shell", () => {
       ["cycle-lesson-key", ["A-on"]],
       ["cycle-lesson-fork", ["T-short"]],
       ["cycle-lesson-riddle", ["R-short"]],
+      ["cycle-minutes-riddle", ["R-long"]],
+      ["cycle-minutes-key", ["A-9"]],
+      ["cycle-minutes-key", ["A-12-1"]],
+      ["cycle-minutes-key", ["A-on"]],
+      ["cycle-minutes-fork", ["T-short"]],
       ["cycle-wheel-key", ["sheet-sat"]],
       ["cycle-wheel-key", ["sat-sun"]],
       ["cycle-wheel-key", ["week"]],
@@ -305,7 +351,7 @@ describe("the handles of cycle through the shell", () => {
     "on a task's scene in child mode, %s, pass the shell's handles and refuse the kind's",
     async (name, hop, choose, part) => {
       const task = await opened({ scene: scene(name), mode: "child" });
-      const args: { [handle: string]: Json } = { hop, choose };
+      const args: { [handle: string]: Json } = { hop, choose, suppose: { clock: "A", by: 1 } };
       for (const handle of cycleHandles) {
         expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(
           {

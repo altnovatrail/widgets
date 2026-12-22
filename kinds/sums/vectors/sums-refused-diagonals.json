@@ -1,0 +1,22 @@
+{
+  "description": "What the kind refuses of a grid: diagonals asked on a grid of two rows of three, which is not square.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[1, 2, 3], [4, 5, "?"]],
+      "diagonals": true,
+      "sum": 10
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/diagonals",
+        "message": "diagonals only of a square grid"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "description": "The rectangle of a staircase's steps asked of a drawing of lines, which has none: refused at the goal, as the operation push is at its place.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0]
+    },
+    "lines": [["A", "B"]],
+    "operations": {
+      "push": {}
+    },
+    "goal": {
+      "rectangle": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rectangle",
+        "message": "a plane figure, which its moves go round or push out"
+      },
+      {
+        "path": "/operations/push",
+        "message": "a plane figure, whose steps it pushes out"
+      }
+    ]
+  }
+}

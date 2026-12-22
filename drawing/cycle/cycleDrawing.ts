@@ -1,20 +1,20 @@
-// The panel of cycle as SVG in the widget's document, in the mode of its scene. A dial: its rows of
-// clocks, each face with its hours, its label and, under a clock that turns, its two buttons; the
-// state over them — the clock chosen ringed, a turned clock's start faded and its hops numbered,
-// the hands as each clock shows now. A wheel of days: the days round a ring, the sheets, the
-// buttons and the strip's room; the state over them — the day chosen ringed, the peg, its start
-// faded, the hops numbered from today and the strip of the days counted. A month's page or a strip
-// of dates: the headings, the dates with their marks, blots and "?", and the buttons; the state
-// over them — the peg on its date, its start faded and the trail of its hops numbered. Over each
-// the marks — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
-// solver's showings the tutor asks, the way and the answer, in every mode; the learner's taps and keys
-// as moves; and, under the panel, the line that says why the rules refused a tap. A hop moves the
-// hands an hour at a time, or the peg a day, or a week once round a wheel or a row down a page.
-// What lies where, what a touch means, how a hop runs and what a showing lays are worked out in
-// layout.ts, showing.ts, shown.ts, daysShown.ts, wheel.ts, wheelShowing.ts, page.ts, pageShowing.ts, gesture.ts
-// and marks.ts; the document, its touch, keys, camera, frames and the showings kept by their
-// version are the panel's every kind shares, panelDrawing.ts; this module lays what is the kind's
-// own.
+// The panel of cycle as SVG in the widget's document, in the mode of its scene. A dial: its rows
+// of clocks, each face with its hours, its label and, under a clock that turns, its two buttons;
+// the state over them — the clock chosen ringed, a turned clock's start faded and its hops
+// numbered, the hands as each clock shows now. A wheel of days: the days round a ring, the sheets,
+// the buttons and the strip's room; the state over them — the day chosen ringed, the peg, its
+// start faded, the hops numbered from today and the strip of the days counted. A month's page or a
+// strip of dates: the headings, the dates with their marks, blots and "?", and the buttons; the
+// state over them — the peg on its date, its start faded and the trail of its hops numbered. Over
+// each the marks — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor
+// —; the solver's showings the tutor asks, the way and the answer, in every mode; the learner's
+// taps and keys as moves; and, under the panel, the line that says why the rules refused a tap. A
+// hop moves the hands an hour or five minutes at a time, or the peg a day, or a week once round a
+// wheel or a row down a page. What lies where, what a touch means, how a hop runs and what a
+// showing lays are worked out in layout.ts, showing.ts, shown.ts, daysShown.ts, wheel.ts,
+// wheelShowing.ts, page.ts, pageShowing.ts, gesture.ts and marks.ts; the document, its touch,
+// keys, camera, frames and the showings kept by their version are the panel's every kind shares,
+// panelDrawing.ts; this module lays what is the kind's own.
 import { handPart } from "../../kinds/cycle/dial.js";
 import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
@@ -26,7 +26,7 @@ import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import type { Mark } from "../solver.js";
 import { pageShownLaid, wheelShownLaid } from "./daysShown.js";
-import { pageTargets, type Target, tapSaid, targets, wheelTargets } from "./gesture.js";
+import { pageTargets, reachIn, type Target, tapSaid, targets, wheelTargets } from "./gesture.js";
 import { type Layout, layout, onDial, unlaid } from "./layout.js";
 import { markFigures, pageMarkFigures, panelMarks, wheelMarkFigures } from "./marks.js";
 import { laysPage, type PageLayout, pageLayout } from "./page.js";
@@ -40,7 +40,7 @@ import {
 } from "./pageShowing.js";
 import { type Held, heldOf, motionOf, movingAt, shownParts, stateLaid } from "./showing.js";
 import { joined, type Showing, shownLaid, shownSaid } from "./shown.js";
-import { pageSaid, said, wheelSaid } from "./text.js";
+import { pageSaid, said, wheelPanel } from "./text.js";
 import { laysWheel, type WheelLayout, wheelLayout } from "./wheel.js";
 import {
   type WheelHeld,
@@ -126,21 +126,22 @@ export class CycleDrawing extends ShowingPanelDrawing<
     return laysWheel(l) || laysPage(l) ? [] : targets(l);
   }
 
-  // A clock that turns refuses a hop past a whole turn from its start; the peg one past twenty
-  // days from its start, or off the dates of a page or a strip.
+  // A clock that turns refuses a hop further from its start than its scene lets it, a whole turn by
+  // hours and two hours or as many as the scene says by minutes; the peg one past the days its
+  // count needs, or off the dates of a page or a strip.
   protected override refuses(scene: Scene): boolean {
     if (onWheel(scene) || onPage(scene)) return scene.hop !== null;
     return onDial(scene) && scene.turning !== null;
   }
 
-  // A hop of each hour a clock turned, or of each leg the peg runs, from where the view before
-  // stood.
+  // A hop of each number a clock's hand passed, or of each leg the peg runs, from where the view
+  // before stood.
   protected override motion(before: Seen, view: Seen, _change: Change<Move>): number {
     const { scene } = view;
     if (onWheel(scene)) {
       const from = wheelHeldOf(scene, before.state);
       this.#fromWheel = from;
-      return wheelMotionOf(from, wheelHeldOf(scene, view.state));
+      return wheelMotionOf(from, wheelHeldOf(scene, view.state), scene.wheel.days.length);
     }
     if (onPage(scene)) {
       const from = pageHeldOf(scene, before.state);
@@ -180,13 +181,13 @@ export class CycleDrawing extends ShowingPanelDrawing<
 
   // A tap's move played — the panel holds nothing chosen: every tap is a move —, and what the panel
   // says of it: why, on the line under the panel too, where the rules refused it.
-  protected entered(_view: Seen, _l: PanelLayout, target: Target): void {
+  protected entered(seen: Seen, _l: PanelLayout, target: Target): void {
     const taken = this.surface.play(target.move);
     const refused = taken.ok ? undefined : taken.reason;
     const view = this.view;
     const l = this.layout;
     const parts = view === undefined || l === undefined ? [] : this.shown(view, l);
-    const words = tapSaid(target, parts, refused, this.lang);
+    const words = tapSaid(target, parts, refused, this.lang, reachIn(seen.scene));
     if (refused === undefined) this.say(words);
     else this.refuse(words);
     this.lay();
@@ -202,7 +203,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
       const showing = this.showing(view);
       const shown = showing === undefined ? undefined : wheelShownLaid(w.scene, w.l, held, showing);
       return {
-        label: wheelSaid(this.lang).panel,
+        label: wheelPanel(this.lang, w.scene.wheel.unit),
         keys: said(this.lang).keys,
         figures: [
           ...w.l.figures,
@@ -262,7 +263,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
     return flying === undefined ? parts : parts.filter((part) => part.id !== pegPart);
   }
 
-  // The parts a mark is laid on: while a hop runs the hands stand between two hours, so a mark on
+  // The parts a mark is laid on: while a hop runs the hands stand between two numbers, so a mark on
   // a hand waits for it to land.
   #marked(view: Seen, l: Layout): readonly StagePart[] {
     const parts = this.shown(view, l);
@@ -276,9 +277,9 @@ export class CycleDrawing extends ShowingPanelDrawing<
   // What the state lays, or, while a hop runs, the frame of its motion now.
   #laid(l: Layout, held: Held): Drawn[] {
     const share = this.moving;
-    if (share === undefined || this.#from === undefined) return stateLaid(l, held);
+    if (share === undefined || this.#from === undefined) return stateLaid(l, held, this.lang);
     const { held: now, turn } = movingAt(this.#from, held, share);
-    return stateLaid(l, now, turn);
+    return stateLaid(l, now, this.lang, turn);
   }
 
   // The wheel's state as the frame now lays it: as it stands, or, while the peg hops, its motion's.

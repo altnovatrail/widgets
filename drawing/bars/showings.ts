@@ -16,11 +16,11 @@
 
 import { countIs, countsOf, standing } from "../../kinds/bars/counts.js";
 import type { Scene, State } from "../../kinds/bars/kind.js";
-import { thingPart } from "../../kinds/bars/scene.js";
+import { packOf, thingPart } from "../../kinds/bars/scene.js";
 import { reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { path, rect, words } from "../line/shapes.js";
-import { inBox, type StagePart } from "../panel.js";
+import type { StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import {
   cellPart,
@@ -81,6 +81,12 @@ export const NOTHING: Showing = {
   over: [],
 };
 
+/** Whether a part is a pack of ten: its group's ID, "-p" and its place. */
+const isPack = (part: string): boolean => /-p\d+$/.test(part);
+
+/** Whether a scene lays a kind in packs of ten. */
+const inPacks = (scene: Scene): boolean => [...scene.things.values()].some((thing) => thing.packs);
+
 /** A witness's member as a list of strings or of numbers, as the kind writes it. */
 const listOf = <T>(witness: Scene["witness"], member: string): readonly T[] =>
   (witness?.[member] ?? []) as unknown as readonly T[];
@@ -135,8 +141,8 @@ export function stepsShown(scene: Scene): Showing | string {
  * The goal's answer at a state: of `reach`, the things the group still lacks of the answer's, past
  * those the state added, laid faded; of `heads`, the heads grown at the answer, from the left,
  * ringed; of `same`, the things its fewest moves still put into a row laid faded at its end, and
- * those they still take from another ringed; the group a goal names ringed; of `paired`, the
- * things left over ringed; and the option that answers ringed. Refused with no goal, `no-goal`; where it would lay nothing — no option and
+ * those they still take from another ringed, but for things in packs of ten; the group a goal
+ * names ringed; of `paired`, the things left over ringed; and the option that answers ringed. Refused with no goal, `no-goal`; where it would lay nothing — no option and
  * nothing to add, ring or name —, `no-answer`.
  */
 export function answerShown(scene: Scene, state: State): Showing | string {
@@ -151,7 +157,8 @@ export function answerShown(scene: Scene, state: State): Showing | string {
     const count = Math.max(0, answer - added);
     if (count > 0) faded = [{ group: goal.to, thing: goal.thing, count }];
   }
-  if (goal.asks === "same") {
+  // Things in packs of ten move by the ten, which no faded thing or ring of one shows.
+  if (goal.asks === "same" && !inPacks(scene)) {
     const still = sameAnswer(scene, countsOf(scene, state));
     faded = still.faded;
     framed.push(...still.leaving);
@@ -174,7 +181,8 @@ export function answerShown(scene: Scene, state: State): Showing | string {
  * order they stand, and the things of the longer left over: the rows named, each by its group, or
  * by its kind where the rows are by kind; or else the two the goal compares, or the panel's two.
  * Refused on a scene of parts, `no-rows`; a row the panel does not lay, or none named where it lays
- * one, `no-row`; with none named where it lays three or four, `name-rows`.
+ * one, `no-row`; with none named where it lays three or more, `name-rows`; a row of things in
+ * packs of ten, which pair by no one thing, `in-packs`.
  */
 export function pairsShown(
   scene: Scene,
@@ -187,12 +195,15 @@ export function pairsShown(
   const [a, b] = two;
   if (a == null || b == null) return "no-row";
   const counts = countsOf(scene, state);
-  return { ...NOTHING, ...pairsOf(thingsOf(scene, counts, a), thingsOf(scene, counts, b)) };
+  const [one, other] = [thingsOf(scene, counts, a), thingsOf(scene, counts, b)];
+  if ([...one, ...other].some(isPack)) return "in-packs";
+  return { ...NOTHING, ...pairsOf(one, other) };
 }
 
 /**
- * A row's things numbered from 1 at a state, in the order they stand: the row by its group, or by
- * its kind where the rows are by kind. What it shows the row shows already, so it reveals nothing
+ * A row's things numbered from 1 at a state, in the order they stand, a pack of ten by its ten —
+ * 10, 20, then the ones on from them —: the row by its group, or by its kind where the rows are by
+ * kind. What it shows the row shows already, so it reveals nothing
  * the solver knows. Refused on a scene of parts, `no-rows`; a row the panel does not lay, `no-row`.
  */
 export function countShown(scene: Scene, state: State, row: string): Showing | string {
@@ -200,7 +211,14 @@ export function countShown(scene: Scene, state: State, row: string): Showing | s
   const selection = rowNamed(scene, row);
   if (selection === null) return "no-row";
   const things = thingsOf(scene, countsOf(scene, state), selection);
-  return { ...NOTHING, counts: things.map((part, i) => ({ part, count: i + 1 })) };
+  let count = 0;
+  return {
+    ...NOTHING,
+    counts: things.map((part) => {
+      count += isPack(part) ? packOf : 1;
+      return { part, count };
+    }),
+  };
 }
 
 /** The members of two lists, each once by its key, the later's kept where both have one. */
@@ -247,10 +265,6 @@ function pairLine(a: Box, b: Box): string {
   return `M${r(left.x + left.width)} ${r(y)} L${r(right.x)} ${r(right.y + right.height / 2)}`;
 }
 
-/** Whether a box's centre lies within another. */
-const centredIn = (b: Box, around: Box): boolean =>
-  inBox({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, around);
-
 /**
  * The figures of the things a showing lays faded, in their groups' slots past those the group's
  * things stand in and, in a row, past the places things left it: a picture and its strip of parts,
@@ -265,7 +279,7 @@ function fadedFigures(l: Layout, scene: Scene, faded: readonly Faded[]): Figure[
     if (g === undefined || thing === undefined) continue;
     const held =
       l.things.filter((t) => t.standing.group === one.group).length +
-      l.left.filter((b) => centredIn(b, g.box)).length +
+      l.left.filter((place) => place.group === g.group.id).length +
       (laid.get(one.group) ?? 0);
     laid.set(one.group, (laid.get(one.group) ?? 0) + one.count);
     for (const slot of g.slots.slice(held, held + one.count)) {

@@ -1,0 +1,48 @@
+{
+  "description": "The task patterns-picnic-fruit-kiwi: a strawberry, a banana, a kiwi and a banana, twice, as the statement says the row goes, and the goal the place of the 11th kiwi. The key is 43, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "strawberry": {
+          "picture": "strawberry"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        }
+      },
+      "holds": ["strawberry", "banana", "kiwi", "banana", "strawberry", "banana", "kiwi", "banana"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "nth": {
+          "kiwi": 11
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 43,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["strawberry", "banana", "kiwi", "banana"],
+        "copies": [1, 5]
+      },
+      "row": ["strawberry", "banana", "kiwi", "banana", "strawberry", "banana", "kiwi", "banana"]
+    }
+  }
+}

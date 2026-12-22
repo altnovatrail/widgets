@@ -1,0 +1,156 @@
+{
+  "description": "A row that takes a shape away, as grade 2 writes it: circle + circle = 16, square − circle = 9, the \"?\" the square, the row of options 7, 8, 9, 16 and 17. Row 1 tells the circle 8, then row 2 the square, 9 and the circle 8 added back, 17, the key. Writing 8 in the circle and 17 in the square and choosing 17 meets the goal; 9, the row's number alone, meets nothing. The circle off both sides of row 2, where it lies on one side alone, is not-level.",
+  "scene": {
+    "things": {
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "circle",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 16
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "square"
+          },
+          {
+            "thing": "circle",
+            "minus": true
+          }
+        ],
+        "right": [
+          {
+            "number": 9
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [7, 8, 9, 16, 17],
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "circle",
+            "number": 8
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 8
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "square",
+            "number": 17
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "circle": 8,
+            "square": 17
+          },
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 17
+        },
+        "state": {
+          "chosen": 17,
+          "values": {
+            "circle": 8,
+            "square": 17
+          },
+          "taken": {}
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "thing": "circle",
+            "row": 2
+          }
+        },
+        "refused": "not-level"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "circle",
+          "number": 8
+        },
+        {
+          "row": 2,
+          "thing": "square",
+          "number": 17
+        }
+      ]
+    }
+  }
+}

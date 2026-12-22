@@ -1,0 +1,47 @@
+{
+  "description": "The task patterns-number-beads-thirty-ninth: the first eight beads of a long string, cards 3, 7, 7, 1 twice, and the goal the number on bead 39, a place past the row the line draws. The key is 7, the task's key, read off the scene with no move: 39 is nine copies of the part and three places more.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "c3": {
+          "card": 3
+        },
+        "c7": {
+          "card": 7
+        },
+        "c1": {
+          "card": 1
+        }
+      },
+      "holds": ["c3", "c7", "c7", "c1", "c3", "c7", "c7", "c1"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 39
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["c3", "c7", "c7", "c1"],
+        "copies": [1, 5]
+      },
+      "row": ["c3", "c7", "c7", "c1", "c3", "c7", "c7", "c1"]
+    }
+  }
+}

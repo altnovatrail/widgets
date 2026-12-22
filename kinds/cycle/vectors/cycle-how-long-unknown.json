@@ -29,11 +29,11 @@
     "errors": [
       {
         "path": "/goal/how-long/from",
-        "message": "a clock of the dial that shows a time on the hour or at half past"
+        "message": "a clock of the dial that shows a time whose minutes count in fives"
       },
       {
         "path": "/goal/how-long/to",
-        "message": "a clock of the dial that shows a time on the hour or at half past"
+        "message": "a clock of the dial that shows a time whose minutes count in fives"
       }
     ]
   }

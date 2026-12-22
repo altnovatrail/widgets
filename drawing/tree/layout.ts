@@ -2,8 +2,9 @@
 // and the order its tree is laid in, top to bottom: the choices — each level a group, its label
 // over its things in a row, or the one group —, side by side in centred lines; a hairline; the tree
 // laid from left to right, the root a dot at the left edge, each level a column, a row kept for
-// every leaf of the tree grown whole, so that growing a node lays its children where they stay and
-// no node moves under a mark; a tick cell beside each leaf where the scene asks one, or where a
+// every leaf of the tree grown as far as the scene's moves may grow it — whole, but where they leave
+// some of it undrawn —, so that growing a node lays its children where they stay and no node moves
+// under a mark; a tick cell beside each leaf where the scene asks one, or where a
 // leaf may be joined, the "=" in its place; and the options, pills in centred lines, each with the
 // things its picture shows. A map's roads lay no choices: the places stand in the tree's columns.
 // What a state lays — the nodes grown and laid, the branches, the option chosen — is shown.ts's.
@@ -16,7 +17,7 @@ import { hiddenOptions } from "../../kinds/tree/parts.js";
 import {
   choicePart,
   choicesOf,
-  leaves,
+  drawable,
   type Node,
   type Option,
   type Order,
@@ -56,8 +57,10 @@ export interface Sizes {
   /**
    * The tree: a node's cell, wider where a thing is a name tag, and its thing; the spine's gap, and
    * the least it narrows to on a narrow panel; the rows; the root's dot within its target; a tick
-   * cell and its room from its leaf; and, on an iPad, the height the rows narrow to keep the tree
-   * within, never closer than a phone's rows, null where the rows keep their pitch.
+   * cell and its room from its leaf; and, on an iPad, the heights the rows narrow to keep within a
+   * tree laid whole and one the scene's moves leave partly undrawn, which stands low so that the
+   * statement over the panel stays in sight, never closer than a phone's rows, null where the rows
+   * keep their pitch.
    */
   readonly tree: {
     readonly cell: number;
@@ -67,6 +70,7 @@ export interface Sizes {
     readonly leastGap: number;
     readonly row: number;
     readonly tall: number | null;
+    readonly low: number | null;
     readonly dot: number;
     readonly root: number;
     readonly tick: number;
@@ -105,6 +109,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       leastGap: 8,
       row: 32,
       tall: null,
+      low: null,
       dot: 8,
       root: 24,
       tick: 28,
@@ -125,6 +130,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       leastGap: 12,
       row: 52,
       tall: 640,
+      low: 288,
       dot: 12,
       root: 44,
       tick: 44,
@@ -204,8 +210,13 @@ export interface Layout {
   readonly tree: Box;
   /** The spine's gap between two columns, where a branch turns down to its children. */
   readonly gap: number;
+  /** Whether every node of the tree has its place, none left out as never drawn. */
+  readonly whole: boolean;
   readonly groups: readonly LaidGroup[];
-  /** Every node of the tree grown whole in the order, top to bottom, each before its children. */
+  /**
+   * Every node of the tree in the order that the scene's moves may draw, or of the tree grown whole,
+   * top to bottom, each before its children.
+   */
   readonly nodes: ReadonlyMap<string, LaidNode>;
   /** The leaves of the tree in the order joined to a leaf above as the same way, by that leaf. */
   readonly joined: ReadonlyMap<string, string>;
@@ -353,12 +364,32 @@ function layChoices(
  */
 const ordersOf = (scene: Scene): readonly Order[] => (scene.growAll ? orderNames : [scene.order]);
 
-/** The rows' pitch for a count of rows kept: the device's, or on an iPad what keeps the tree within its height. */
-export function rowOf(s: Sizes, rows: number): number {
+/**
+ * The rows' pitch for a count of rows kept: the device's, or on an iPad what keeps the tree within
+ * its height, that of a tree laid whole or the lower one of a tree partly undrawn.
+ */
+export function rowOf(s: Sizes, rows: number, whole = true): number {
   const t = s.tree;
-  if (t.tall === null) return t.row;
-  return Math.max(LEAST_ROW, Math.min(t.row, Math.floor(t.tall / Math.max(1, rows))));
+  const height = whole ? t.tall : t.low;
+  if (height === null) return t.row;
+  return Math.max(LEAST_ROW, Math.min(t.row, Math.floor(height / Math.max(1, rows))));
 }
+
+/** The nodes laid of a tree, each with the children laid: all, or those the nodes that may stand grown grow. */
+type Laying = ReadonlyMap<string, { readonly node: Node; readonly children: readonly string[] }>;
+
+function layingOf(nodes: ReadonlyMap<string, Node>, may: ReadonlySet<string> | null): Laying {
+  const grows = (id: string | null) => id === null || may === null || may.has(id);
+  return new Map(
+    [...nodes.values()]
+      .filter((node) => grows(node.parent))
+      .map((node) => [node.id, { node, children: grows(node.id) ? node.children : [] }] as const),
+  );
+}
+
+/** How many rows a tree takes: one for each node with no child laid. */
+const rowsOf = (laying: Laying): number =>
+  [...laying.values()].filter(({ children }) => children.length === 0).length;
 
 /**
  * The columns across: the root's target, and for each level the spine's gap and a cell, as the
@@ -385,13 +416,13 @@ function columnsOf(
 }
 
 /**
- * Every node of the tree grown whole in an order laid from a top: each leaf a row, top to bottom,
- * and each other node at the middle of its first and last leaf, in its level's column; a leaf's
- * tick cell at its room from the cell, where the panel keeps one.
+ * Every node laid of a tree from a top: each with no child laid a row, top to bottom, and each
+ * other node at the middle of its first and last row, in its level's column; a leaf's tick cell at
+ * its room from the cell, where the panel keeps one.
  */
 function layTree(
   scene: Scene,
-  order: Order,
+  nodes: Laying,
   top: number,
   row: number,
   columns: { gap: number; cell: number; root: number },
@@ -399,15 +430,14 @@ function layTree(
   ticks: boolean,
 ): Map<string, LaidNode> {
   const t = s.tree;
-  const nodes = scene.trees[order];
   const span = new Map<string, { first: number; last: number }>();
   let n = 0;
-  for (const node of nodes.values())
-    if (node.children.length === 0) span.set(node.id, { first: n, last: n++ });
-  for (const node of [...nodes.values()].reverse()) {
-    if (node.children.length === 0) continue;
-    const first = span.get(node.children[0] as string)?.first ?? 0;
-    const last = span.get(node.children.at(-1) as string)?.last ?? 0;
+  for (const { node, children } of nodes.values())
+    if (children.length === 0) span.set(node.id, { first: n, last: n++ });
+  for (const { node, children } of [...nodes.values()].reverse()) {
+    if (children.length === 0) continue;
+    const first = span.get(children[0] as string)?.first ?? 0;
+    const last = span.get(children.at(-1) as string)?.last ?? 0;
     span.set(node.id, { first, last });
   }
   const middle = (id: string): number => {
@@ -418,7 +448,7 @@ function layTree(
   const tick = Math.min(t.tick, row - INSET);
   const thing = Math.min(t.thing, cell - INSET, row - INSET);
   const laid = new Map<string, LaidNode>();
-  for (const node of nodes.values()) {
+  for (const { node } of nodes.values()) {
     const y = middle(node.id);
     if (node.id === ROOT) {
       const side = Math.min(root, row);
@@ -538,13 +568,15 @@ export function layOptions(
 
 /**
  * The panel laid for a scene of the mode of ways at a width, its tree in an order — the scene's
- * own where none is given —, without the options a lesson's step hides, by `hidden`.
+ * own where none is given —, without the options a lesson's step hides, by `hidden`; the tree laid
+ * by what the scene's moves may draw of it, or whole where `whole`, as a showing lays it.
  */
 export function layout(
   scene: Scene,
   width: number,
   order: Order = scene.order,
   hidden: readonly string[] = [],
+  whole = false,
 ): Layout {
   const on = device(width);
   const s = SIZES[on];
@@ -556,14 +588,15 @@ export function layout(
     top += 2 * s.rule + 1;
   }
   const orders = ordersOf(scene);
-  const kept = Math.max(...orders.map((o) => leaves(scene, scene.trees[o]).length));
-  const row = rowOf(s, kept);
+  const may = whole ? null : drawable(scene);
+  const kept = Math.max(...orders.map((o) => rowsOf(layingOf(scene.trees[o], may))));
+  const row = rowOf(s, kept, may === null);
   const { joined: all } = waysOf(scene);
   // A leaf joined lays "=" in place of its tick cell: the panel keeps their room where one may be.
   const ticks = scene.ticks || (all.size > 0 && orders.includes("any"));
   const tickRoom = ticks ? s.tree.tickGap + Math.min(s.tree.tick, row - INSET) : 0;
   const columns = columnsOf(scene, width, s, tickRoom);
-  const nodes = layTree(scene, order, top, row, columns, s, ticks);
+  const nodes = layTree(scene, layingOf(scene.trees[order], may), top, row, columns, s, ticks);
   const joined = new Map([...all].filter(([leaf]) => nodes.has(leaf)));
   const treeWidth = columns.root + scene.depth * (columns.gap + columns.cell) + tickRoom;
   const tree: Box = { x: s.edge, y: top, width: treeWidth, height: kept * row };
@@ -577,6 +610,7 @@ export function layout(
     row,
     tree,
     gap: columns.gap,
+    whole: may === null,
     groups: choices.groups,
     nodes,
     joined,

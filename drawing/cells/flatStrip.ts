@@ -13,6 +13,7 @@ import {
   boxPart as boxArrowPart,
   framedPart,
   PLAY_PART,
+  runPart,
 } from "../../kinds/cells/parts.js";
 import type { Direction } from "../../kinds/cells/path.js";
 import type { Sheet, State } from "../../kinds/cells/sheet.js";
@@ -35,7 +36,7 @@ import { arrowLabel, flatWords, framedLabel, type Language } from "./text.js";
 export const stripOf = (scene: Scene): StripOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "strip")?.options as StripOptions | undefined;
 
-export { arrowPart, BOX_PART, boxArrowPart, framedPart, PLAY_PART };
+export { arrowPart, BOX_PART, boxArrowPart, framedPart, PLAY_PART, runPart };
 
 /** The room before ▶ on its line, and between two lines of the strip, in CSS px. */
 export const PLAY_GAP = 8;
@@ -46,6 +47,11 @@ export const ARROW_INSET = 6;
 /** The share of an arrow's cell a frame's count takes after its arrows, and its type's of the cell. */
 export const COUNT_SHARE = 0.6;
 export const COUNT_TYPE = 0.34;
+/**
+ * A run of a frame under it, a square of a target's 24 CSS px, by the brief of the lesson of paths
+ * of grade 2; the room between two runs, and between the frame and its runs.
+ */
+export const RUN = { size: 24, gap: 6, off: 6 } as const;
 
 /**
  * An item of the strip where it lies: an arrow's one cell, or a frame's, one for each arrow of it
@@ -58,6 +64,8 @@ export interface LaidItem {
   readonly cells: readonly Box[];
   /** The room of a frame's count, after its arrows. */
   readonly count?: Box;
+  /** The runs of a frame laid under it, the first at the left, where the strip lays them. */
+  readonly runs?: readonly Box[];
 }
 
 export interface StripLaid {
@@ -91,6 +99,9 @@ export function arrowSide(items: readonly Item[], side: number, room: number, be
   const longest = Math.max(1, ...items.map(cellsWide));
   return Math.max(1, Math.min(side, Math.floor(room / (longest + beside))));
 }
+
+/** How wide the runs of a frame lie in a row under it. */
+const runsWidth = (frame: Frame): number => frame.repeat * RUN.size + (frame.repeat - 1) * RUN.gap;
 
 /** How wide an item lies at an arrow's side: its arrows' cells, and a frame's count in whole pixels. */
 export const itemWidth = (item: Item, arrow: number): number =>
@@ -151,24 +162,64 @@ export function stripLayout(
 ): StripLaid {
   const room = Math.max(1, width - 2 * edge);
   const arrow = arrowSide(options.items, side, room);
+  // Where the strip lays a frame's runs, the frame takes the room of its runs where they are wider.
+  const runsOf = (item: Item): Frame | undefined =>
+    options.runs === true ? frameOf(item) : undefined;
+  const own = options.items.map((item) => itemWidth(item, arrow));
   const placed = inLines(
     [
-      ...options.items.map((item) => ({ width: itemWidth(item, arrow), gap: 0 })),
+      ...options.items.map((item, i) => {
+        const frame = runsOf(item);
+        const w = own[i] as number;
+        // Two frames side by side keep their runs a run's gap apart, so the rows read as two.
+        const before = i > 0 && frame !== undefined && runsOf(options.items[i - 1] as Item);
+        return {
+          width: frame === undefined ? w : Math.max(w, runsWidth(frame)),
+          gap: before ? RUN.gap : 0,
+        };
+      }),
       { width: arrow, gap: PLAY_GAP },
     ],
     room,
   );
+  const lines = (placed[placed.length - 1]?.line ?? 0) + 1;
+  // A line that holds a frame's runs keeps their room under its arrows.
+  const tall = Array.from(
+    { length: lines },
+    (_, line) =>
+      arrow +
+      (options.items.some((item, i) => placed[i]?.line === line && runsOf(item) !== undefined)
+        ? RUN.off + RUN.size
+        : 0),
+  );
+  const lineTop = (line: number): number =>
+    top + tall.slice(0, line).reduce((sum, h) => sum + h + LINE_GAP, 0);
   const boxes = placed.map(
-    (p): Box => ({
-      x: Math.floor((width - lineWidth(placed, p.line)) / 2) + p.along,
-      y: top + p.line * (arrow + LINE_GAP),
-      width: p.width,
+    (p, i): Box => ({
+      x:
+        Math.floor((width - lineWidth(placed, p.line)) / 2) +
+        p.along +
+        Math.floor((p.width - (own[i] ?? p.width)) / 2),
+      y: lineTop(p.line),
+      width: own[i] ?? p.width,
       height: arrow,
     }),
   );
-  const items = options.items.map((item, i) => laidItem(item, i + 1, boxes[i] as Box, arrow));
-  const line = placed[placed.length - 1]?.line ?? 0;
-  const under = top + (line + 1) * arrow + line * LINE_GAP;
+  const items = options.items.map((item, i) => {
+    const box = boxes[i] as Box;
+    const laid = laidItem(item, i + 1, box, arrow);
+    const frame = runsOf(item);
+    if (frame === undefined) return laid;
+    const left = Math.round(box.x + (box.width - runsWidth(frame)) / 2);
+    const runs = Array.from({ length: frame.repeat }, (_, k) => ({
+      x: left + k * (RUN.size + RUN.gap),
+      y: box.y + arrow + RUN.off,
+      width: RUN.size,
+      height: RUN.size,
+    }));
+    return { ...laid, runs };
+  });
+  const under = lineTop(lines - 1) + (tall[lines - 1] ?? arrow);
   const box = options.box === undefined ? null : boxLayout(options.box.length, width, under);
   return {
     items,
@@ -235,6 +286,17 @@ export function itemFigures(items: readonly Item[], laid: readonly LaidItem[]): 
     );
     if (frame === undefined || item.count === undefined) return cells;
     const { box, count } = item;
+    // Each run of the frame a small box with its number, under the frame's band.
+    const runs = (item.runs ?? []).flatMap((run, k) => [
+      rect("strip-run", run.x + 0.5, run.y + 0.5, run.width - 1, run.height - 1, run.width / 4),
+      words(
+        "strip-count",
+        run.x + run.width / 2,
+        run.y + run.height / 2,
+        Math.round(run.height / 2),
+        String(k + 1),
+      ),
+    ]);
     return [
       rect("strip-frame", box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1, side / 5),
       ...cells,
@@ -245,6 +307,7 @@ export function itemFigures(items: readonly Item[], laid: readonly LaidItem[]): 
         Math.max(8, Math.round(side * COUNT_TYPE)),
         countSaid(frame.repeat),
       ),
+      ...runs,
     ];
   });
 }
@@ -361,6 +424,14 @@ export function stripParts(
         box: item.cells[k] as Box,
       }),
     );
+    const runs = (item.runs ?? []).map(
+      (run, k): StagePart => ({
+        id: runPart(item.at, k + 1),
+        label: w.run(k + 1, item.runs?.length ?? 0, item.at),
+        look: "",
+        box: run,
+      }),
+    );
     return [
       {
         id: arrowPart(item.at),
@@ -369,6 +440,7 @@ export function stripParts(
         box: item.box,
       },
       ...framed,
+      ...runs,
     ];
   });
   const box: StagePart[] =

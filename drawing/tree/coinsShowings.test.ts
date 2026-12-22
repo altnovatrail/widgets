@@ -214,6 +214,68 @@ describe("the answer", () => {
     ).toHaveLength(1);
   });
 
+  test("of change the tray gives: its coins faded, smallest first, past those taken, any that make it", () => {
+    const answer = (name: string, state: State) =>
+      coinsAnswer(namedCoins(name), state, solverNamed(name, state));
+    const strip = (...coins: number[]) => ({ taken: { strip: coins } });
+    expect(answer("coins-2-key", { taken: {} })).toEqual({
+      ...NOTHING,
+      counted: ["ravi"],
+      faded: [2, 2, 10],
+      tally: true,
+      framed: ["option-14"],
+    });
+    expect(answer("coins-2-key", strip(2))).toMatchObject({ faded: [2, 10] });
+    expect(answer("coins-2-key", strip(10, 2, 2))).toMatchObject({ faded: [], tally: true });
+    expect(answer("coins-2-fork", strip(2))).toMatchObject({ faded: [10, 20] });
+    expect(answer("coins-2-box", { taken: {} })).toMatchObject({
+      counted: ["ravi"],
+      faded: [2, 2, 20],
+    });
+    // Two coins of 1 go on by 2 and 10, though 10, 2 and 2 are fewer.
+    expect(answer("tree-coins-change-tray", strip(1, 1))).toMatchObject({ faded: [2, 10] });
+    expect(answer("coins-2-own-kite", strip(1))).toMatchObject({ faded: [1, 20] });
+    // Past the change, off it, the coin paid itself in the tray, or 10 before the 2 and 2 the tray
+    // would lay under it, past the next ten: undo first.
+    for (const state of [strip(20), strip(2, 2, 2), { taken: { ravi: [50] } }, strip(10)]) {
+      expect(answer("coins-2-key", state)).toBe("other-payment");
+    }
+  });
+
+  test("of change an option may answer too: the option whatever the tray holds", () => {
+    const drum = { ...(jsonIn(folder, "coins-2-key") as object), moves: ["take", "choose"] };
+    const state = { taken: { strip: [20] }, chosen: null };
+    expect(coinsAnswer(sceneOf(drum), state, solverFor(drum, state))).toEqual({
+      ...NOTHING,
+      counted: ["ravi"],
+      tally: true,
+      framed: ["option-14"],
+    });
+  });
+
+  test("of change no coins of the till make, or with no graph: the counting on and the option alone", () => {
+    const drum = {
+      coins: {
+        holders: [{ id: "ravi", look: "hand", coins: [50] }],
+        goods: [{ id: "drum", picture: "drum", price: 36 }],
+        strip: [10, 5],
+        tray: 3,
+      },
+      options: ["14", "26"].map((id) => ({ id, label: id })),
+      moves: ["take"],
+      goal: { coins: { ask: "change", good: "drum", paid: "ravi" } },
+    };
+    const alone = {
+      ...NOTHING,
+      counted: ["ravi"],
+      tally: true,
+      framed: ["option-14"],
+    };
+    expect(coinsAnswer(sceneOf(drum), {}, solverFor(drum))).toEqual(alone);
+    const none: Solver = () => ({ ok: false, reason: "no-graph" });
+    expect(coinsAnswer(namedCoins("coins-2-key"), {}, none)).toEqual(alone);
+  });
+
   test("is refused with no goal, off the payment, with no way, on ways and with no graph", () => {
     expect(coinsAnswer(riddle, {}, asked)).toBe("no-goal");
     const fives = { taken: { purse: [5, 5] } };
@@ -261,6 +323,42 @@ describe("what a showing of coins lays", () => {
       l.slots.slice(1, 3).map((b) => b.x + b.width / 2),
     );
     expect(badges(shown.figures)).toEqual(["2", "7", "8"]);
+  });
+
+  test("the change still to lay: 2 and 10 faded after the 2 taken, 40 and 50 under them in green", () => {
+    const drum = namedCoins("coins-2-key");
+    const l = coinsLayout(drum, PANEL);
+    const two = { taken: { strip: [2] } };
+    const showing = surely(coinsAnswer(drum, two, solverNamed("coins-2-key", two)));
+    const shown = coinsShownLaid(l, drum, two, showing);
+    expect(shown.stamps.map((s) => s.box.x + s.box.width / 2)).toEqual(
+      l.slots.slice(1, 3).map((b) => b.x + b.width / 2),
+    );
+    const counts = shown.figures.filter((f) => f.look === "tray-count shown");
+    expect(counts.map(text)).toEqual(["40", "50"]);
+    expect(counts.map((f) => (f.el === "text" ? f.x : 0))).toEqual(
+      l.counts.slice(1, 3).map((b) => b.x + b.width / 2),
+    );
+    // The coin paid is counted on in its badge; no slot of the tray takes one.
+    expect(badges(shown.figures)).toEqual(["50"]);
+    const said = (lang: "en" | "ru") =>
+      coinsShownSaid(l, drum, two, coinsPartsOf(l, drum, two, lang), showing, lang)
+        .filter((p) => p.id.startsWith("tray."))
+        .map((p) => p.look);
+    expect(said("en")).toEqual([
+      "counted on to 38",
+      "counted 40, answer 2",
+      "counted 50, answer 10",
+      "",
+      "",
+    ]);
+    expect(said("ru")).toEqual([
+      "досчитано до 38",
+      "счёт 40, ответ 2",
+      "счёт 50, ответ 10",
+      "",
+      "",
+    ]);
   });
 
   test("the counting on of the riddle's hand, biggest first, and the hidden coins' value", () => {

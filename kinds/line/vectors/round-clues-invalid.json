@@ -1,0 +1,52 @@
+{
+  "description": "Round a ring no name stands in front of another, and with an odd count of seats no name sits opposite one.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "ada": {
+          "picture": "girl",
+          "name": "Ada"
+        },
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "mei": {
+          "picture": "girl",
+          "name": "Mei"
+        }
+      },
+      "holds": ["ada", null, "?", null, null],
+      "box": ["ivo", "mei"],
+      "clues": [
+        {
+          "id": "front",
+          "before": ["ada", "ivo"]
+        },
+        {
+          "id": "across",
+          "opposite": ["ada", "mei"]
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/clues/0/before",
+        "message": "a clue of an open line: round a ring no name stands in front of another"
+      },
+      {
+        "path": "/line/clues/1/opposite",
+        "message": "a clue of a ring of an even count of places, where each has one opposite"
+      }
+    ]
+  }
+}

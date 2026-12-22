@@ -1,0 +1,33 @@
+{
+  "description": "What the kind refuses of a column as it reads, each with its path: a sign that is none, an operand of three cells, a number of two digits that starts with 0, a cell of no form.",
+  "scene": {
+    "column": {
+      "sign": "x",
+      "operands": [[1, 2, 3], [0, 5]],
+      "result": ["ab"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/column/sign",
+        "message": "one of +, -"
+      },
+      {
+        "path": "/column/operands/0",
+        "message": "an array of 1 to 2 items"
+      },
+      {
+        "path": "/column/operands/1/0",
+        "message": "a digit from 1: a number of two digits or more starts with none of 0"
+      },
+      {
+        "path": "/column/result/0",
+        "message": "a digit from 0 to 9, null, \"?\", \"*\" or a capital letter"
+      }
+    ]
+  }
+}

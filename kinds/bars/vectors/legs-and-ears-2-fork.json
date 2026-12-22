@@ -1,0 +1,213 @@
+{
+  "description": "The fork of grade 2's lesson legs-and-ears: eight heads of girls and dogs, 22 socks, 16 for everybody and 6 left. Two more to every head take 16, two more to half of them 8; to one, then the next, until none is left, 3 heads: 3 dogs, and 5 girls, the number asked.",
+  "scene": {
+    "bars": {
+      "things": {
+        "dog": {
+          "picture": "dog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "girl": {
+          "picture": "girl",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 8,
+            "kinds": ["girl", "dog"]
+          }
+        }
+      ],
+      "whole": 22,
+      "fill": true,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        }
+      ]
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence",
+        "of": "girl"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "dog": 0,
+          "girl": 8
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 8
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 8,
+              "girl": 0
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 4
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 4,
+              "girl": 4
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 3
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 3,
+              "girl": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 3,
+              "girl": 5
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 3,
+              "girl": 5
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 3,
+              "girl": 5
+            }
+          },
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "dog": 3,
+              "girl": 5
+            }
+          },
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "fence-1",
+        "fence-2",
+        "fence-3",
+        "fence-4",
+        "fence-5",
+        "fence-6",
+        "fence-7",
+        "fence-8"
+      ],
+      "each": [2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 6,
+      "steps": [2, 4, 6]
+    }
+  }
+}

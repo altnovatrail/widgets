@@ -220,7 +220,8 @@ const r = (value: number): number => Math.round(value * 10) / 10;
 export const polygon = (look: string, points: readonly Point[]): Drawn =>
   path(look, `M${points.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")} Z`);
 
-const boxOf = (points: readonly Point[]): Box => boxAround(points, 0);
+/** The box round points, with no room past them. */
+export const boxOf = (points: readonly Point[]): Box => boxAround(points, 0);
 
 /** A cube of a tower as laid: its part, its level from the table, its faces in sight and their middle. */
 export interface LaidCube {
@@ -306,7 +307,7 @@ export interface BuildingOptions {
 }
 
 /** The arrow's shaft and head pointing at the middle of the front edge from outside it, and its word. */
-function arrowAt(
+export function arrowAt(
   a: Arrow,
   word: string | null,
   mid: Point,

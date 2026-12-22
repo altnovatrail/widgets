@@ -324,10 +324,17 @@ export interface CardBox {
   readonly lines: readonly TextLine[];
 }
 
+/** The words of a text, between its spaces. */
+const wordsOf = (text: string): string[] => text.split(/\s+/).filter((w) => w !== "");
+
+/** A line of marks alone, a "?" or a "." with no letter beside it. */
+const MARKS = /^\p{P}+$/u;
+
 /**
  * A text broken into lines no wider than a width at a type's size, by words, a word wider than a
  * line by characters, never inside one: each character reckoned at the widest of its class keeps
- * a line within its width in every engine. A character wider than a line takes a line alone.
+ * a line within its width in every engine. A character wider than a line takes a line alone, and
+ * the marks a broken word ends with take its last letter with them where the line holds both.
  */
 export function wrap(text: string, width: number, size: number): string[] {
   const room = width / size;
@@ -337,16 +344,24 @@ export function wrap(text: string, width: number, size: number): string[] {
     if (line !== "") lines.push(line);
     line = "";
   };
-  for (const word of text.split(/\s+/).filter((w) => w !== "")) {
+  for (const word of wordsOf(text)) {
     const joined = line === "" ? word : `${line} ${word}`;
     if (reckon(joined) <= room) {
       line = joined;
       continue;
     }
     push();
+    const first = lines.length;
     for (const character of Array.from(word)) {
       if (line !== "" && reckon(line + character) > room) push();
       line += character;
+    }
+    while (lines.length > first && MARKS.test(line)) {
+      const before = Array.from(lines.at(-1) as string);
+      const last = before.pop() as string;
+      if (before.length === 0 || reckon(last + line) > room) break;
+      lines[lines.length - 1] = before.join("");
+      line = last + line;
     }
   }
   push();
@@ -383,10 +398,27 @@ export interface TaskBox {
   readonly lines: readonly TextLine[];
 }
 
-/** The type and the room around a task's text, smaller on a phone. */
-const TASK: Readonly<Record<Device, { readonly size: number; readonly pad: number }>> = {
-  ipad: { size: 15, pad: 12 },
-  phone: { size: 11.5, pad: 6 },
+/** A task's card's sizes in CSS px: its type, the room around its text and the least it is high. */
+interface TaskSize {
+  readonly size: number;
+  readonly pad: number;
+  readonly least: number;
+}
+
+/**
+ * A task's card beside others, at least as high as a large creature's with its ID, and one across
+ * the panel, under others, at least as high as an option: on a phone the type is an option's too,
+ * and the room keeps the tag on the top edge of the card chosen off the first line of its text.
+ */
+const TASK: Readonly<Record<Device, Readonly<Record<"beside" | "across", TaskSize>>>> = {
+  ipad: {
+    beside: { size: 15, pad: 12, least: cardBox(CARD_SIZES.ipad.large, [], "A").height },
+    across: { size: 15, pad: 12, least: 48 },
+  },
+  phone: {
+    beside: { size: 11.5, pad: 6, least: cardBox(CARD_SIZES.phone.large, [], "A").height },
+    across: { size: 12.5, pad: 8, least: 36 },
+  },
 };
 
 /** Every size of type a card's lines are laid at, a card's ID, its words and a task's text, in CSS px. */
@@ -395,19 +427,30 @@ export function typeSizes(): number[] {
     ...Object.values(CARD_SIZES).flatMap((d) =>
       Object.values(d).flatMap((s) => [s.label, s.words]),
     ),
-    ...Object.values(TASK).map((t) => t.size),
+    ...Object.values(TASK).flatMap((t) => [t.beside.size, t.across.size]),
   ];
   return [...new Set(sizes)].sort((a, b) => a - b);
+}
+
+/** A task's card's width, a large creature's card's at least. */
+const taskWidth = (width: number, on: Device): number =>
+  Math.max(width, CARD_SIZES[on].large.width);
+
+/** Whether a task's card of a width, side by side with others, breaks no word of its text. */
+export function holdsWords(text: string, width: number, on: Device): boolean {
+  const { size, pad } = TASK[on].beside;
+  const room = (taskWidth(width, on) - 2 * pad) / size;
+  return wordsOf(text).every((word) => reckon(word) <= room);
 }
 
 /**
  * The box of a card of a task as wide as the panel gives it, a large creature's card at least,
  * and as high as one with its ID, or as its text needs: the text alone, with no picture of it.
+ * One of tasks laid one under another lies `across` the panel, as high as its text alone needs.
  */
-export function taskBox(text: string, width: number, on: Device): TaskBox {
-  const { size, pad } = TASK[on];
-  const large = CARD_SIZES[on].large;
-  const wide = Math.max(width, large.width);
+export function taskBox(text: string, width: number, on: Device, across = false): TaskBox {
+  const { size, pad, least } = TASK[on][across ? "across" : "beside"];
+  const wide = taskWidth(width, on);
   const height = size * LEADING;
   const lines = wrap(text, wide - 2 * pad, size).map((line, i) => ({
     look: "text" as const,
@@ -416,6 +459,5 @@ export function taskBox(text: string, width: number, on: Device): TaskBox {
     y: pad + height * i + height / 2,
     size,
   }));
-  const least = cardBox(large, [], "A").height;
   return { width: wide, height: Math.max(least, 2 * pad + height * lines.length), lines };
 }

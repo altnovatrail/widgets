@@ -1,0 +1,72 @@
+{
+  "description": "The task ordering-park-walk-crossed-between: nineteen children walk behind the park's tree, on place 0, Ana thirteenth from the front and Ali twelfth from the back, so eighth from the front and ahead of her; no place numbered, the row's front and back named by words, and no row of options, as the answer is tapped beside the sheet. The key is 4, places 9 to 12.",
+  "scene": {
+    "line": {
+      "places": 20,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "tree": {
+          "picture": "tree"
+        },
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "ana": {
+          "picture": "girl",
+          "name": "Ana"
+        },
+        "ali": {
+          "picture": "boy",
+          "name": "Ali"
+        }
+      },
+      "holds": [
+        "tree",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "ali",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "ana",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "between": {
+        "places": [13, 8]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "apart": 5
+    }
+  }
+}

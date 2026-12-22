@@ -1,0 +1,236 @@
+{
+  "description": "The fork of the lesson of mirrors and turns of grade 2: Ada's card of 2 by 2 seen flat, A1 red, B2 blue and a green dot at the middle of its top edge, turned a quarter back, against the clock hands: three quarters the way they go, as a card turns no other way. Three pictures: A a quarter the way clock hands go, B half round, C a quarter back, the key, the dot at the left, the red down and the blue up. Each sequence is an option of the fork, a move of the card from its start: one quarter, two, three; after the third a tap on C meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "blue"
+        }
+      },
+      "node_marks": {
+        "v1:h0": {
+          "color": "green"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "card": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "blue"
+            }
+          },
+          "node_marks": {
+            "v2:h1": {
+              "color": "green"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "node_marks": {
+            "v1:h2": {
+              "color": "green"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "red"
+            }
+          },
+          "node_marks": {
+            "v0:h1": {
+              "color": "green"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "turn": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "blue"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 1
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "blue"
+            }
+          },
+          "card": {
+            "turn": 1,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "blue"
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 3
+          }
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "blue"
+            }
+          },
+          "card": {
+            "turn": 3,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "blue"
+            }
+          },
+          "card": {
+            "turn": 3,
+            "mirrored": false
+          },
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A2", "B1", "v0:h1", "v2:h1"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A1", "A2", "B1", "B2", "v0:h1", "v1:h2"]
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "differs": []
+        }
+      ]
+    }
+  }
+}

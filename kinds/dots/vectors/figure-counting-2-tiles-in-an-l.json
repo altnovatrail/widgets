@@ -1,0 +1,73 @@
+{
+  "description": "The task figure-counting-tiles-in-an-l as the second year's lesson of counting figures gives it to a child alone, with no row of options and no move: five square tiles, a row of three and a column of three sharing their corner tile. The rectangles are 11: the five tiles, squares, and along the row and down the column two of two tiles and one of three each.",
+  "scene": {
+    "paper": {
+      "across": 3,
+      "down": 3,
+      "out": [[1, 1], [2, 1], [1, 2], [2, 2]]
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B0", "B1", "C1", "C0"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["C0", "C1", "D1", "D0"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["A1", "A2", "B2", "B1"]
+        },
+        {
+          "pieces": [5],
+          "corners": ["A2", "A3", "B3", "B2"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A0", "A1", "C1", "C0"]
+        },
+        {
+          "pieces": [1, 4],
+          "corners": ["A0", "A2", "B2", "B0"]
+        },
+        {
+          "pieces": [2, 3],
+          "corners": ["B0", "B1", "D1", "D0"]
+        },
+        {
+          "pieces": [4, 5],
+          "corners": ["A1", "A3", "B3", "B1"]
+        },
+        {
+          "pieces": [1, 2, 3],
+          "corners": ["A0", "A1", "D1", "D0"]
+        },
+        {
+          "pieces": [1, 4, 5],
+          "corners": ["A0", "A3", "B3", "B0"]
+        }
+      ]
+    }
+  }
+}

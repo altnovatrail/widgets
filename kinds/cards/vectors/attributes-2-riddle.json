@@ -1,0 +1,249 @@
+{
+  "description": "The riddle and the Box of grade 2's lesson on signs: numbers sorted into two circles, less than 50 and ends in 5, three in the middle and two outside in the box; the circle ends in 5 holds its own part and the middle, 6. A tap chooses an option, 3 the own part alone; a number and a part take none.",
+  "scene": {
+    "signs": [
+      {
+        "id": "lt50",
+        "label": "less than 50",
+        "values": [
+          {
+            "id": "yes",
+            "label": "less than 50"
+          },
+          {
+            "id": "no",
+            "label": "50 or more"
+          }
+        ]
+      },
+      {
+        "id": "end5",
+        "label": "ends in 5",
+        "values": [
+          {
+            "id": "yes",
+            "label": "ends in 5"
+          },
+          {
+            "id": "no",
+            "label": "another ending"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "numbers",
+        "cards": [
+          {
+            "id": "n12",
+            "number": 12,
+            "signs": {
+              "lt50": "yes",
+              "end5": "no"
+            }
+          },
+          {
+            "id": "n31",
+            "number": 31,
+            "signs": {
+              "lt50": "yes",
+              "end5": "no"
+            }
+          },
+          {
+            "id": "n40",
+            "number": 40,
+            "signs": {
+              "lt50": "yes",
+              "end5": "no"
+            }
+          },
+          {
+            "id": "n48",
+            "number": 48,
+            "signs": {
+              "lt50": "yes",
+              "end5": "no"
+            }
+          },
+          {
+            "id": "n5",
+            "number": 5,
+            "signs": {
+              "lt50": "yes",
+              "end5": "yes"
+            }
+          },
+          {
+            "id": "n25",
+            "number": 25,
+            "signs": {
+              "lt50": "yes",
+              "end5": "yes"
+            }
+          },
+          {
+            "id": "n45",
+            "number": 45,
+            "signs": {
+              "lt50": "yes",
+              "end5": "yes"
+            }
+          },
+          {
+            "id": "n55",
+            "number": 55,
+            "signs": {
+              "lt50": "no",
+              "end5": "yes"
+            }
+          },
+          {
+            "id": "n75",
+            "number": 75,
+            "signs": {
+              "lt50": "no",
+              "end5": "yes"
+            }
+          },
+          {
+            "id": "n95",
+            "number": 95,
+            "signs": {
+              "lt50": "no",
+              "end5": "yes"
+            }
+          },
+          {
+            "id": "n60",
+            "number": 60,
+            "signs": {
+              "lt50": "no",
+              "end5": "no"
+            }
+          },
+          {
+            "id": "n83",
+            "number": 83,
+            "signs": {
+              "lt50": "no",
+              "end5": "no"
+            }
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "less than 50",
+          "of": {
+            "sign": "lt50",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "ends in 5",
+          "of": {
+            "sign": "end5",
+            "is": "yes"
+          }
+        }
+      ],
+      "outside": {},
+      "cards": "numbers"
+    },
+    "options": [
+      {
+        "id": "option-3",
+        "label": "3",
+        "number": 3
+      },
+      {
+        "id": "option-6",
+        "label": "6",
+        "number": 6
+      },
+      {
+        "id": "option-7",
+        "label": "7",
+        "number": 7
+      },
+      {
+        "id": "option-12",
+        "label": "12",
+        "number": 12
+      }
+    ],
+    "choose": {
+      "from": []
+    },
+    "goal": {
+      "regions": ["in-1-2", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "option-3"
+        },
+        "state": {
+          "chosen": ["option-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-6"
+        },
+        "state": {
+          "chosen": ["option-6"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "in-1-2"
+        },
+        "refused": "not-choosable"
+      },
+      {
+        "move": {
+          "choose": "n55"
+        },
+        "refused": "not-choosable"
+      },
+      {
+        "move": {
+          "choose": "option-6"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 4,
+        "in-1-2": 3,
+        "in-2": 3,
+        "out": 2
+      },
+      "option": "option-6"
+    }
+  }
+}

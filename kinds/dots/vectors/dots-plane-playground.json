@@ -1,0 +1,71 @@
+{
+  "description": "A playground of eight sides that steps up and down, its left steps 8 m each and its floor 20 m, the rest unmarked: no side across at the top or down at the right is told alone, yet those across add up to the floor and those down to the left ones, so the perimeter is 20 + 20 + 16 + 16 = 72. Written lengths cannot meet it, the sides not told alone; the choice of 72 does.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 12], [0, 6], [4, 6], [4, 0], [12, 0], [12, 6], [16, 6], [16, 12]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {},
+        {
+          "length": 8
+        },
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 20
+        }
+      ],
+      "unit": "m"
+    },
+    "box": [36, 56, 72, 52],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 36
+        },
+        "state": {
+          "chosen": 36
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 72
+        },
+        "state": {
+          "chosen": 72
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 72,
+    "asks": "value",
+    "witness": {
+      "sides": [8, null, 8, null, null, null, null, 20],
+      "steps": [],
+      "across": 40,
+      "down": 32
+    }
+  }
+}

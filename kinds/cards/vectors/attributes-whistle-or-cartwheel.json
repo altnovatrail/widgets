@@ -1,0 +1,42 @@
+{
+  "description": "attributes-whistle-or-cartwheel: two circles with no box, their totals 9 and 7 and 4 in the middle; whistle, a cartwheel or both, the middle once: 12.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "can whistle",
+          "total": 9
+        },
+        {
+          "label": "cartwheel",
+          "total": 7
+        }
+      ],
+      "regions": {
+        "in-1-2": 4
+      }
+    },
+    "goal": {
+      "regions": ["in-1", "in-1-2", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 5,
+        "in-1-2": 4,
+        "in-2": 3
+      }
+    }
+  }
+}

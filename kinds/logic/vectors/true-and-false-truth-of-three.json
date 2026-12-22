@@ -1,0 +1,123 @@
+{
+  "description": "The task true-and-false-who-tells-the-truth-of-three: 3 people, exactly one of them tells the truth; the goal asks which are knights. A choice of none meets nothing, of bea the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ash",
+          "label": "Ash",
+          "picture": "boy",
+          "text": "Bea is lying.",
+          "says": {
+            "is": "liar",
+            "of": "bea"
+          }
+        },
+        {
+          "id": "bea",
+          "label": "Bea",
+          "picture": "girl",
+          "text": "Cai is lying.",
+          "says": {
+            "is": "liar",
+            "of": "cai"
+          }
+        },
+        {
+          "id": "cai",
+          "label": "Cai",
+          "picture": "boy",
+          "text": "Ash tells the truth.",
+          "says": {
+            "is": "knight",
+            "of": "ash"
+          }
+        }
+      ],
+      "rule": {
+        "is": "one-true",
+        "text": "Exactly one of them tells the truth."
+      },
+      "sets": [
+        {
+          "id": "set-a-c",
+          "of": ["ash", "cai"],
+          "words": "Ash and Cai"
+        }
+      ]
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["ash", "cai", "bea", "none", "set-a-c"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bea"
+        },
+        "state": {
+          "chosen": "bea"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-bea"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-ash",
+          "truths": {
+            "ash": true,
+            "bea": false,
+            "cai": false
+          },
+          "breaks": "says:bea"
+        },
+        {
+          "case": "true-bea",
+          "truths": {
+            "ash": false,
+            "bea": true,
+            "cai": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "true-cai",
+          "truths": {
+            "ash": false,
+            "bea": false,
+            "cai": true
+          },
+          "breaks": "says:ash"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "description": "Ключ of grade 2's lesson of rules, its fourth step: the key's one scene with the goal of the turned machine, met by \"-18\" under \"+18\" and \"halve\" under \"double\", its key the fewest moves, 2. The states the step answers with words of their own meet it not: one turned box still empty, either of the two; \"double\" under \"double\"; and the two operations put under each other's box.",
+  "scene": {
+    "chain": {
+      "ops": ["+18", "double"],
+      "tiles": ["?", null, 60]
+    },
+    "turned": [null, null],
+    "box": [12, 21, 30, 42, "-18", "halve", "double"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-18"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "-18"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "double"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "-18",
+            "turn-op-2": "double"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "halve"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "-18",
+            "turn-op-2": "halve"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "halve"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-2": "halve"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "halve"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "halve",
+            "turn-op-2": "halve"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "-18"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 30,
+            "turn-op-1": "halve",
+            "turn-op-2": "-18"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-18"
+          }
+        },
+        {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "halve"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "turn-op-1": "-18",
+          "turn-op-2": "halve"
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

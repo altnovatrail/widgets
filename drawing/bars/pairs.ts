@@ -42,14 +42,14 @@ export const thingsOf = (scene: Scene, counts: Counts, selection: Selection): st
     .map((one) => one.part);
 
 /**
- * The two rows a goal compares: the selections of difference, the groups of same; under any other
- * goal, or none, the panel's two rows where it lays two. Null where it lays another number: of three
- * or four, which two to pair is the tutor's to say.
+ * The two rows a goal compares: the selections of difference, the groups of same or of age-gap;
+ * under any other goal, or none, the panel's two rows where it lays two. Null where it lays another
+ * number: of three or four, which two to pair is the tutor's to say.
  */
 export function comparedOf(scene: Scene): readonly [Selection, Selection] | null {
   const { goal } = scene;
   if (goal?.asks === "difference") return [goal.a, goal.b];
-  if (goal?.asks === "same") {
+  if (goal?.asks === "same" || goal?.asks === "age-gap") {
     return [
       { of: null, in: goal.a },
       { of: null, in: goal.b },

@@ -1,0 +1,167 @@
+{
+  "description": "The lesson of digits' column filled whole: 46 + 27, the result's two cells empty, the box of digits, no choice of a card, the goal the column filled, its key the carry over the tens, 1, then the result's tens and ones, 7 and 3. The ones first, 3, then the carry, then the tens: the column filled; a carry of 0 meets nothing, a ten carried is the one the goal asks.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[4, 6], [2, 7]],
+      "result": [null, null]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-3-2": 7,
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 0,
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 0,
+            "cell-3-2": 6,
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 6
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 7, 3],
+    "asks": "values",
+    "witness": {
+      "places": ["carry-2", "cell-3-2", "cell-3-1"],
+      "steps": [
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-3-1",
+          "lost": [0, 1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["column-1"]
+        }
+      ]
+    }
+  }
+}

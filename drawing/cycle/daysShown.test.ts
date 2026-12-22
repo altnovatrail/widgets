@@ -75,6 +75,21 @@ describe("the way on a wheel", () => {
     });
   });
 
+  test("of a count past twenty days, rings today at each whole week and the days left after them", () => {
+    expect(wheelWay(namedWheel("cycle-wheel-weeks-key"))).toEqual({
+      landed: [
+        { part: "fri", hop: 7 },
+        { part: "fri", hop: 14 },
+        { part: "fri", hop: 21 },
+        { part: "sat", hop: 22 },
+        { part: "sun", hop: 23 },
+        { part: "mon", hop: 24 },
+        { part: "tue", hop: 25 },
+      ],
+      framed: [],
+    });
+  });
+
   test("is laid on a wheel whose peg does not hop, and refused with no goal", () => {
     expect(shownOf(wayShown(namedWheel("cycle-wheel-riddle"))).landed).toHaveLength(8);
     expect(wayShown(goalless("cycle-wheel-key", wheelOf))).toBe("no-goal");
@@ -101,6 +116,13 @@ describe("the way on a page or a strip", () => {
     });
     expect(pageWay(namedPage("calendar-hidden-names-twentieth"))).toEqual({
       landed: parts("13", "6"),
+      framed: [],
+    });
+  });
+
+  test("of how many times a day comes, rings its dates down the column, the last the count", () => {
+    expect(pageWay(namedPage("calendar-drum-lessons-fridays"))).toEqual({
+      landed: parts("7", "14", "21", "28"),
       framed: [],
     });
   });
@@ -134,6 +156,10 @@ describe("the answer on a wheel, a page and a strip", () => {
     expect(pageAnswer(namedPage("calendar-kite-fair-date"))).toEqual({
       landed: [],
       framed: ["17"],
+    });
+    expect(pageAnswer(namedPage("calendar-drum-lessons-fridays"))).toEqual({
+      landed: [],
+      framed: ["head-fri", "7", "14", "21", "28"],
     });
   });
 
@@ -172,6 +198,21 @@ describe("what a showing lays", () => {
     expect(at(10)).toEqual([]);
     // Three hops back write 1 to 3 in the gaps the way's 7, 6 and 5 cross.
     expect(at(-3)).toEqual(["1", "2", "3", "4", "8", "9", "10"]);
+  });
+
+  test("on a wheel that folds the weeks, writes the last whole week at the gap into today and the days left on from it", () => {
+    const scene = namedWheel("cycle-wheel-weeks-key");
+    const l = wheelLayout(scene, PANEL);
+    const way = shownOf(wayShown(scene));
+    const at = (hops: number) =>
+      wheelShownLaid(scene, l, wheelHeldOf(scene, { hops }), way).figures;
+    expect(numbers(at(0))).toEqual(["21", "22", "23", "24", "25"]);
+    const boxes = at(0).map(boxOf);
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+    }
+    // The peg on the answer writes 22 to 25 itself.
+    expect(numbers(at(26))).toEqual(["21"]);
   });
 
   test("on a page, writes each number at its date where the trail writes none", () => {

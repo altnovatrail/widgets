@@ -1,5 +1,6 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
+import { constraintsLimit, solve } from "../../cores/constraints.ts";
 import type { Json, SceneError } from "../../cores/kind.ts";
 import { stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
@@ -552,7 +553,10 @@ describe("a row of places", () => {
       { path: "/clues/3/not-next-to", message: "the ID of a name of who" },
     ]);
     expect(errorsOf({ ...key, clues: [{ id: "a", who: "kit", at: ["1"] }] })).toEqual([
-      { path: "/clues/0", message: 'a clue of one form on a table: "has" or "not" a thing' },
+      {
+        path: "/clues/0",
+        message: 'a clue of one form on a table: "has" or "not" a thing, or "one-of" several',
+      },
     ]);
     expect(errorsOf({ ...houses, goal: { match: { whose: "3" } } })).toEqual([
       {
@@ -716,6 +720,29 @@ describe("the limits", () => {
     expect(graph.ok && graph.graph.nodes.length).toBe(209 * 7);
     expect(209 * 7).toBeLessThanOrEqual(limit);
   });
+
+  test("hold six clues on four names, every match of them searched at a thousandth of the core's work", () => {
+    const pairs = ["ana", "ben", "cal", "dot"].map((id) => ({ id, name: id }));
+    // Clues that refuse as little as they can, so that the search goes as far as it does.
+    const clues = [0, 1, 2, 3, 0, 1].map((i, n) => {
+      const who = pairs[i]?.id;
+      const all = ["cat", "dog", "fish", "hen"];
+      return n < 4
+        ? { id: `c${n}`, who, not: all[3 - i] }
+        : { id: `c${n}`, who, "one-of": all.slice(0, 3) };
+    });
+    const { problem } = matchOf(
+      read({
+        who: pairs,
+        what: ["cat", "dog", "fish", "hen"].map((id) => ({ id, picture: id })),
+        clues,
+        box: ["ana"],
+      }),
+    );
+    const solved = solve(problem, constraintsLimit, true);
+    expect("outcome" in solved && solved.outcome).toBe("many");
+    expect(solved.work).toBeLessThan(constraintsLimit / 1000);
+  });
 });
 
 describe("the schema", () => {
@@ -737,6 +764,10 @@ describe("the schema", () => {
   const stateValid = ajv.compile({ $ref: `${id}#/$defs/state`, unevaluatedProperties: false });
   const keyValid = ajv.compile({ $ref: `${id}#/$defs/key` });
 
+  // The key's clues told over, each by an ID of its own; and Kit's thing one of several.
+  const sixClues = [0, 1, 2].flatMap((n) => key.clues.map((c) => ({ ...c, id: `${c.id}-${n}` })));
+  const oneOf = (things: readonly string[]) => ({ id: "kit-one-of", who: "kit", "one-of": things });
+
   // A scene, whether the schema takes it, and whether the kind reads it. The kind refuses some
   // that the schema takes — groups of different sizes, clues no match fits —, never the reverse.
   const samples: readonly (readonly [string, unknown, boolean, boolean])[] = [
@@ -745,7 +776,13 @@ describe("the schema", () => {
     ["no goal", without(key, "goal"), true, true],
     ["a pair given", { ...key, given: { remy: "robot" } }, true, true],
     ["one name", { ...key, who: [key.who[0]] }, false, false],
-    ["five clues", { ...key, clues: [1, 2, 3, 4, 5].map(() => key.clues[0]) }, false, false],
+    ["six clues", { ...key, clues: sixClues }, true, true],
+    ["seven clues", { ...key, clues: [...sixClues, key.clues[0]] }, false, false],
+    ["one of two things", { ...key, clues: [...key.clues, oneOf(["drum", "kite"])] }, true, true],
+    ["one of every thing", { ...key, clues: [oneOf(["drum", "kite", "robot"])] }, true, false],
+    ["one of one thing", { ...key, clues: [oneOf(["drum"])] }, false, false],
+    ["one of a thing twice", { ...key, clues: [oneOf(["drum", "drum"])] }, false, false],
+    ["one of several on a row", { ...houses, clues: [oneOf(["1", "2"])] }, false, false],
     ["no clue", { ...key, clues: [] }, false, false],
     ["no box", without(key, "box"), false, false],
     ["a member more", { ...key, more: 1 }, false, false],
@@ -921,8 +958,8 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [["box-remy"], 3, "untold"] as Json[]) expect(keyValid(k)).toBe(true);
-    for (const k of [0, 5, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
+    for (const k of [["box-remy"], 0, 3, "untold"] as Json[]) expect(keyValid(k)).toBe(true);
+    for (const k of [-1, 5, "unreachable", ["box-a", "box-b"], ["remy"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

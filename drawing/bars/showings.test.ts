@@ -13,8 +13,10 @@ import { jsonIn } from "../vectors.fixture.ts";
 import { type Figure, type Layout, layout } from "./layout.ts";
 import {
   answerShown,
+  countShown,
   joined,
   NOTHING,
+  pairsShown,
   type Showing,
   shownLaid,
   shownSaid,
@@ -22,7 +24,16 @@ import {
   stepsShown,
 } from "./showings.ts";
 import { partsOf, stepsOf } from "./shown.ts";
-import { folder, named, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  folder,
+  named,
+  namedRows,
+  PANEL,
+  sceneOf,
+  vectors,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const showing = (shown: Showing | string): Showing => {
   if (typeof shown === "string") throw new Error(shown);
@@ -283,5 +294,25 @@ describe("what the parts say of a showing", () => {
       "ru",
     );
     expect(parts.find((part) => part.id === "option-4")?.look).toBe("выбран, ответ");
+  });
+});
+
+describe("showings over packs of ten", () => {
+  const lemons = namedRows("bars-packs-lemons");
+  const move = namedRows("bars-packs-move");
+
+  test("number a row's packs by their tens, then its ones on from them", () => {
+    expect(showing(countShown(lemons, {} as State, "b")).counts).toEqual([
+      { part: "b-p1", count: 10 },
+      { part: "b-p2", count: 20 },
+      { part: "b-1", count: 21 },
+      { part: "b-2", count: 22 },
+      { part: "b-3", count: 23 },
+    ]);
+  });
+
+  test("pair no rows in packs, and lay no faded lemon of same's moves", () => {
+    expect(pairsShown(lemons, {} as State, undefined)).toBe("in-packs");
+    expect(answerShown(move, { counts: { a: { lemon: 34 }, b: { lemon: 12 } } })).toBe("no-answer");
   });
 });

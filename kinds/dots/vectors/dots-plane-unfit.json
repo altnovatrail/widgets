@@ -1,0 +1,33 @@
+{
+  "description": "A rectangle whose sides across are given 8 and 9: the sides going right do not add up to those going left, so the lengths do not fit the figure.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {
+          "length": 4
+        },
+        {
+          "length": 9
+        },
+        {
+          "length": 4
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides",
+        "message": "lengths that fit the figure: the sides going right add up to 8, the others 9"
+      }
+    ]
+  }
+}

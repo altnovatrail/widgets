@@ -1,0 +1,20 @@
+{
+  "description": "Two corners at one place: refused at the second.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4], [4, 0]],
+      "sides": [{}, {}, {}, {}]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/corners/3",
+        "message": "a corner at a place of its own"
+      }
+    ]
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "description": "The task paths-cells-piglet-long-way-round of the lesson of paths of grade 2, the twin of paths-piglet-long-way-round seen flat: a maze of rooms of 6 by 6, a wall on every side but a door, the pig the walker of step from F1 with its trail, a pear on B6, an apple on C1, a potato on C5, an ear of corn on E5 and a carrot on F2. The goal is the thing the pig can reach, the potato. The sequence is refused the wall to the carrot and walks the doors to the potato.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6,
+      "things": {
+        "pear": {
+          "picture": "pear"
+        },
+        "apple": {
+          "picture": "apple"
+        },
+        "potato": {
+          "picture": "potato"
+        },
+        "corn": {
+          "picture": "corn"
+        },
+        "carrot": {
+          "picture": "carrot"
+        }
+      },
+      "holds": {
+        "B6": "pear",
+        "C1": "apple",
+        "C5": "potato",
+        "E5": "corn",
+        "F2": "carrot"
+      },
+      "doors": [
+        ["E1", "F1"],
+        ["D1", "E1"],
+        ["D1", "D2"],
+        ["C2", "D2"],
+        ["B2", "C2"],
+        ["B2", "B3"],
+        ["B3", "B4"],
+        ["B4", "C4"],
+        ["C4", "D4"],
+        ["D4", "D5"],
+        ["C5", "D5"],
+        ["C2", "C3"],
+        ["D2", "D3"],
+        ["B1", "C1"],
+        ["A1", "B1"],
+        ["A1", "A2"],
+        ["A2", "A3"],
+        ["A3", "A4"],
+        ["A4", "A5"],
+        ["A5", "A6"],
+        ["A6", "B6"],
+        ["B6", "C6"],
+        ["C6", "D6"],
+        ["A5", "B5"],
+        ["F2", "F3"],
+        ["F3", "F4"],
+        ["F4", "F5"],
+        ["F5", "F6"],
+        ["E6", "F6"],
+        ["E5", "E6"],
+        ["E4", "E5"],
+        ["E3", "E4"],
+        ["E2", "E3"]
+      ]
+    },
+    "view": "flat",
+    "operations": {
+      "step": {
+        "cell": "F1",
+        "figure": {
+          "picture": "pig"
+        },
+        "trail": true
+      }
+    },
+    "goal": {
+      "step_reach_thing": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "step_at": "F1",
+      "step_trail": ["F1"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "step": {
+            "to": "F2"
+          }
+        },
+        "refused": "wall"
+      },
+      {
+        "move": {
+          "step": {
+            "to": "E1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "E1",
+          "step_trail": ["F1", "E1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D1",
+          "step_trail": ["F1", "E1", "D1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D2",
+          "step_trail": ["F1", "E1", "D1", "D2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C2",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B2",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B3",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2", "B3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "B4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "B4",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2", "B3", "B4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C4",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2", "B3", "B4", "C4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D4",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2", "B3", "B4", "C4", "D4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "D5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "D5",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2", "B3", "B4", "C4", "D4", "D5"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "step": {
+            "to": "C5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "step_at": "C5",
+          "step_trail": ["F1", "E1", "D1", "D2", "C2", "B2", "B3", "B4", "C4", "D4", "D5", "C5"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-potato"],
+    "asks": "parts",
+    "witness": {
+      "at": "C5",
+      "way": ["F1", "E1", "D1", "D2", "C2", "B2", "B3", "B4", "C4", "D4", "D5"]
+    }
+  }
+}

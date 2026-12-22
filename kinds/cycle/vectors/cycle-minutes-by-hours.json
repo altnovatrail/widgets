@@ -1,0 +1,37 @@
+{
+  "description": "A goal of 90 minutes from a clock that turns by whole hours, which no number of its hops comes to, refused at the goal's minutes.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [90]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/later",
+        "message": "whole hours, which the clock it counts from hops by"
+      }
+    ]
+  }
+}

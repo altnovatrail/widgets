@@ -15,6 +15,11 @@ export interface Stamp {
   /** The square the figures are scaled to, on the stage. */
   readonly box: Box;
   readonly figures: readonly Drawn[];
+  /**
+   * A transform of the square of 100 by 100 within the box, for figures whose points cannot be
+   * turned one by one: a letter, a text, mirrored and turned so.
+   */
+  readonly within?: string;
 }
 
 /** How far a thing keeps from each side of its cell, in CSS px. */

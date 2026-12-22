@@ -1,0 +1,62 @@
+{
+  "description": "How many of a day the page does not have, on a page: refused at the goal's day.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "first": "wed",
+      "length": 28
+    },
+    "goal": {
+      "how-many": {
+        "day": "noday"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/how-many/day",
+        "message": "a day of the page"
+      }
+    ]
+  }
+}

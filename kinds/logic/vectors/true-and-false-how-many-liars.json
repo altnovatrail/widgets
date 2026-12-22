@@ -1,0 +1,114 @@
+{
+  "description": "The task true-and-false-row-of-four-how-many-liars: 4 people, each of them always tells the truth or always lies; the goal asks how many are liars. A choice of 2 meets nothing, of 1 the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ayo",
+          "label": "Ayo",
+          "picture": "boy",
+          "text": "Eva is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "eva"
+          }
+        },
+        {
+          "id": "eva",
+          "label": "Eva",
+          "picture": "girl",
+          "text": "Ayo is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "ayo"
+          }
+        },
+        {
+          "id": "ike",
+          "label": "Ike",
+          "picture": "boy",
+          "text": "At least one of my neighbours is a liar.",
+          "says": {
+            "neighbours": "a-liar"
+          }
+        },
+        {
+          "id": "zoe",
+          "label": "Zoe",
+          "picture": "girl",
+          "text": "All my neighbours are knights.",
+          "says": {
+            "neighbours": "knights"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      }
+    },
+    "table": true,
+    "box": ["0", "1", "2", "3", "4"],
+    "goal": {
+      "how-many": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-ayo",
+          "truths": {
+            "ayo": true,
+            "eva": false,
+            "ike": true,
+            "zoe": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-ayo",
+          "truths": {
+            "ayo": false,
+            "eva": true,
+            "ike": null,
+            "zoe": null
+          },
+          "breaks": "says:zoe"
+        }
+      ]
+    }
+  }
+}

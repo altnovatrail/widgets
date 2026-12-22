@@ -1,0 +1,49 @@
+{
+  "description": "Pears dealt out onto a plate that already holds one: deal gives only to holders given nothing. Refused at the holder.",
+  "scene": {
+    "bars": {
+      "things": {
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "groups": [
+        {
+          "id": "basket",
+          "items": {
+            "pear": 9
+          }
+        },
+        {
+          "id": "x",
+          "holder": "plate",
+          "items": {
+            "pear": 1
+          }
+        },
+        {
+          "id": "y",
+          "holder": "plate",
+          "items": {}
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "deal": {
+        "to": ["x", "y"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/deal/to/0",
+        "message": "a holder given nothing"
+      }
+    ]
+  }
+}

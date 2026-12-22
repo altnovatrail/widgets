@@ -113,7 +113,7 @@ describe("the key of the lesson", () => {
   test("is laid at the test host's width within 480 by 400", () => {
     const l = layout(scene, PAGE_WIDTH);
     expect(l.device).toBe("ipad");
-    expect(l.drawn).toEqual({ x: 80, y: SIZES.ipad.top, width: 480, height: 360 });
+    expect(l.drawn).toEqual({ x: 120, y: SIZES.ipad.top, width: 400, height: 300 });
     expect(l.picks).toBe(true);
   });
 
@@ -171,9 +171,9 @@ describe("the key of the lesson", () => {
 });
 
 describe("the other drawings", () => {
-  test("the flag is 220 across on a phone, and no piece of it a target: the scene plays no pick", () => {
+  test("the flag is 150 across on a phone over its options, and no piece of it a target: the scene plays no pick", () => {
     const l = layout(named("dots-lesson-riddle"), PANEL);
-    expect(l.drawn).toEqual({ x: 39, y: 6, width: 220, height: 220 });
+    expect(l.drawn).toEqual({ x: 74, y: 6, width: 150, height: 150 });
     expect(l.pieces.map((piece) => piece.number)).toEqual([1, 2, 3, 4]);
     expect(l.picks).toBe(false);
     expect(l.items.map((item) => item.thing)).toEqual([4, 6, 8]);
@@ -182,8 +182,8 @@ describe("the other drawings", () => {
   test("a sheet of squared paper is the same drawing: its cells the pieces, each a square", () => {
     const scene = named("figure-counting-paper-boot");
     const l = layout(scene, PANEL);
-    const cell = 260 / 3;
-    expect(l.drawn?.width).toBeCloseTo(260, 9);
+    const cell = 150 / 2;
+    expect(l.drawn?.width).toBeCloseTo(3 * cell, 9);
     expect(l.drawn?.height).toBeCloseTo(2 * cell, 9);
     expect(l.pieces).toHaveLength(4);
     for (const piece of l.pieces) {
@@ -226,6 +226,46 @@ describe("the other drawings", () => {
     expect(l.pieces[0]?.shape).toHaveLength(38);
     expect(l.pieces[0]?.outline.map((polygon) => polygon.length)).toEqual([32, 3, 3, 3, 3, 3, 3]);
     expectOutlines(panelParts(l, "en"), "teeth");
+  });
+});
+
+describe("the height of a drawing over the things to tap under it", () => {
+  const foot = (box: Box | null | undefined) => (box as Box).y + (box as Box).height;
+
+  test("keeps the numbers, and the empty copy, in the 230 a phone's sheet shows", () => {
+    const riddle = layout(named("figure-counting-2-riddle"), PANEL);
+    expect(riddle.drawn?.height).toBe(SIZES.phone.over.options);
+    expect(foot(riddle.items[0]?.box)).toBeLessThanOrEqual(230);
+    const box = layout(named("figure-counting-2-box"), PANEL);
+    expect(box.drawn?.height).toBe(SIZES.phone.over.copies);
+    expect((box.copies?.y as number) + 36).toBeLessThanOrEqual(230);
+    // The strip is low as it is: its numbers and two lines of copies, the ten of its last step.
+    const strip = layout(named("figure-counting-2-key"), PANEL);
+    expect(strip.drawn).toMatchObject({ width: 260, height: 65 });
+    expect((strip.copies?.y as number) + 40 + 36).toBeLessThanOrEqual(230);
+  });
+
+  test("is 300 on an iPad, and the device's whole room where nothing lies under it", () => {
+    for (const file of ["figure-counting-2-riddle", "figure-counting-2-box"]) {
+      expect(layout(named(file), PAGE_WIDTH).drawn?.height, file).toBe(300);
+    }
+    const tiles = named("figure-counting-2-tiles-in-an-l");
+    expect(layout(tiles, PAGE_WIDTH).drawn?.height).toBe(400);
+    expect(layout(tiles, PANEL).drawn?.height).toBe(220);
+  });
+
+  test("stays the device's whole where a piece would hold less than 44", () => {
+    // The first year's flag has 37 over the copies of a phone's panel, and its key 40 over the
+    // options; a drawing whose lines cross close by, for the pen alone, 25.
+    for (const [file, height] of [
+      ["dots-lesson-flag-copies", 220],
+      ["dots-lesson-key", 195],
+      ["figure-counting-two-lines-cross", 220],
+    ] as const) {
+      expect(layout(named(file), PANEL).drawn?.height, file).toBe(height);
+    }
+    const flag = layout(named("dots-lesson-flag-copies"), PAGE_WIDTH);
+    expect(flag.drawn?.height).toBe(300);
   });
 });
 

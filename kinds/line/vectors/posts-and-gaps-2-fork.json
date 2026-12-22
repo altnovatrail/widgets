@@ -1,0 +1,118 @@
+{
+  "description": "The fork of grade 2's lesson of posts and gaps: a log for seven pieces, six lines to saw at, 4 minutes a cut, which a finger does not saw; the row of options stands under it for the step that counts. Each option supposes how many cuts the minutes go with, laid from the left end: seven, one for each piece, the last at the log's end; six, one for each line; five, a line left whole. A scene with a supposition has no goal.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "body": "log",
+      "each": {
+        "cut": 4,
+        "unit": "min"
+      },
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n11": {
+          "card": 11
+        },
+        "n20": {
+          "card": 20
+        },
+        "n24": {
+          "card": 24
+        },
+        "n28": {
+          "card": 28
+        }
+      },
+      "box": ["n6", "n11", "n20", "n24", "n28"],
+      "shown": []
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "cuts": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "cuts": 0
+          }
+        },
+        "refused": "no-cuts"
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 102
+          }
+        },
+        "refused": "no-cuts"
+      },
+      {
+        "move": {
+          "suppose": {
+            "gaps": 6
+          }
+        },
+        "refused": "no-cuts"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

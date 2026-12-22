@@ -344,6 +344,45 @@ The limit of work of 6 000 000:
 - A reading past its tries stops in 0.36 s on the stand-in on 5 × 6 and in 0.54 s on 26 × 26, where each try grows a part across more cells: below the slowest scene past the limits of the same run, paper of 6 × 6, 0.60 s.
 - The other scenes of the same run took what 2.7 gives within its times on the stand-in, the slowest past the limits paper of 6 × 6, 0.60 s, and fold of 8 × 8, 0.47 s.
 
+### 2.9. The pile's row and lift of `cells`
+
+**The measurement.** The whole state graph of each scene below by `prove` of `cores/search.ts` over `cells`, built from the layer by `tsc`, at the limits of `kinds/cells/index.ts`, 3 000 states and work of 6 000 000, in Node v24.21.0 in the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-22, five runs in a row, by a script written for the measurement and not kept. The scenes: six square leaves of a pile on 2 × 7, each lying on the one before, the goal `pile_at` of place 2, with its row, `"row": true`, with its lift, `"lift": true`, and with neither, a tap that chooses; and ten leaves of one cell on 1 × 10, a lift and one clue, the second leaf on the first, the goal of place 10. The counts of states are the same in every run. The load average was 84 as the runs began, other agents' tests on the machine, so the times are not recorded.
+
+| Scene | States | Key |
+|---|---|---|
+| six leaves, a row | 1,957 | the second leaf |
+| six leaves, a lift | 7 | the second leaf |
+| six leaves, a choice | 7 | the second leaf |
+| ten leaves, a lift, one clue | 768 | untold |
+
+- A row's states are every row begun of the leaves, in any order, whatever the clues: 1 + 6 + 30 + 120 + 360 + 720 + 720 = 1,957 for six, within the limit of states; seven leaves would be 13,700, past it, so a row holds six at most, `maxRowLeaves` of `kinds/cells/pile.ts`.
+- A lift's states are the sets of leaves lifted that no leaf still lying covers: a chain of leaves lifts one way, 7 states for six, and ten leaves with one clue are the most, 2^10 less the 2^8 sets with the lower leaf lifted and the upper not, 768.
+- A choice beside a lift or a row is the tutor's alone, by the handle, and the search tries none: with it, each state of a row of six leaves would be seven, past the limit.
+
+### 2.10. A step with its trail on the boards of the lessons of paths of `cells`
+
+**The measurement.** Every way a walker of `step` with its trail can stand on a board with no walls and no rocks — a state of the trail for each self-avoiding walk from its first cell, the empty walk too —, counted by a depth-first search written for the measurement and not kept, in Node v24.21.0 in the devcontainer, on an AMD Ryzen AI 9 365 laptop, 2026-12-22. The kind's limit, `kinds/cells/index.ts`, is 3 000 states; the vectors' proofs agree: `paths-step-trail-beside-frame` on 4 × 4 decides, a board of 5 by 5 with a trail ends `undecided: limit`.
+
+| Board, first cell | States of the trail |
+|---|---|
+| 3 × 4, a corner | 309 |
+| 4 × 4, a corner | 2,111 |
+| 4 × 5, a corner | 13,591 |
+| 5 × 5, a corner | 153,745 |
+
+The same count of a trail a scene bounds, its walks no longer than `most`:
+
+| Board, first cell | Most steps | States of the trail |
+|---|---|---|
+| 5 × 5, E1, a corner | 8 | 1,055 |
+| 5 × 5, E1, a corner | 9 | 2,003 |
+| 5 × 5, E1, a corner | 10 | 3,715 |
+| 5 × 5 with rocks on C1, C2 and C3, E1 | 12 | 1,364 |
+| 7 × 7, C1 | 8 | 2,502 |
+| 7 × 7, C1 | 11 | 29,466 |
+
+- A trail with no end is within the limit on a board of 16 cells at most. Bounded by the length of the way it is meant for, a trail stays within it on the lessons' boards of 5 by 5; the way of 11 steps on the board of 7 by 7 does not fit, so its walker leaves none, each state a cell, 49.
+
 ## 3. The canvas of `cells` against the prototype
 
 ### 3.1. A fold of the sheet of 4 × 4 on the table, frame by frame
@@ -534,6 +573,25 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Chromium's shares, 16 and a half minutes in one check, past three quarters of the shared limit, take 8 and a half and 8 by their numbers, odd and even: a drawing deals its vectors among its shares by weight, so the 15 files of each half took 1,455 s and 1,431 s together in the run of all of them. `ci-test`, 13 minutes, nears three quarters.
 - One test of `ci-test` failed in that run, beside two other recipes with the browsers: `drawing/cells/pieces.engines.test.ts` read a piece's box before its turn was laid, 96 by 144 where 144 by 96 was asked; alone it passed three times in a row.
 
+### 5.6. Grade 2's lessons, and the checks past their limit
+
+**The measurement.** On the pull request of epic E54, the run of the workflow CI at `4457981` (run 51044295491), 2026-12-22, the seven checks of measurements 5.5: each job from its `startedAt` to its `completedAt`, and each file's time as Vitest prints it in the job's log, summed by what the file holds. Three jobs were cancelled at their limit, so their sums lack the files not yet played: of 33 walks of grade 1's lessons and 24 of grade 2's.
+
+| Check | The job | Its files' time together |
+|---|---|---|
+| "TypeScript / test", Chromium and Node | cancelled at 20 min | Node 179 s; the drawings' and the test host's 1,190 s; grade 1's lessons 1,305 s, 31 files; grade 2's 652 s, 17 files |
+| "TypeScript / engines", WebKit | cancelled at 20 min | the drawings' and the test host's 811 s; grade 1's 1,502 s; grade 2's 909 s, 22 files |
+| "TypeScript / firefox", Firefox | cancelled at 30 min, 14 of them the image's build | the drawings' and the test host's 773 s; grade 1's 1,177 s, 30 files; grade 2's 703 s, 17 files |
+| "TypeScript / vectors", Chromium | 29 min, 14 of them the image's build | `cells` 499 s of 2,497 s |
+| "TypeScript / vectors-even", Chromium | 29 min, 14 of them the image's build | `cells` 477 s of 2,445 s |
+| "TypeScript / webkit-vectors", WebKit | 22 min, 13 of them the image's build | `cells` 575 s of 1,489 s |
+| "TypeScript / firefox-vectors", Firefox | 22 min, 13 of them the image's build | `cells` 511 s of 1,452 s |
+
+- The image was built, not loaded: the branch changed the Dockerfile, the cache's key is its hash, and only a push to `main` saves an entry. The shared checks build it once and hand it on by an artifact of the run; each job of `browsers` builds its own.
+- The lessons are two thirds of an engine's time but for the shares and Node's tests, grade 1's alone near half. With grade 1's apart, at `2e96e3f` (run 51051386331, Vitest's `Duration`), WebKit's took 589 s and what stayed 571 s, Firefox's 685 s and 734 s, Chromium's 536 s; `ci-test` did not end in the 15 minutes its image left it, 2,467 s of its files played, 799 s of them grade 2's lessons. Every grade's lessons in one check of Chromium are about 2,200 s of files, 12 minutes on three workers, and leave `ci-test` about 10, an estimate.
+- Each half of Chromium's shares ran 15 minutes, three quarters of the shared limit. With `cells` apart a half has about 1,980 s of files, 11 minutes, and `cells`' four files, near four minutes each on three workers, about 8; the odd half took 671 s there.
+- The image's build is as slow as `snapshot.ubuntu.com`, whose packages its last step installs: in that run from two and a half minutes to more than the 30 of a job, on runners started at the same second. A job cancelled so is rerun, not mended.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`
@@ -674,6 +732,23 @@ As the script prints it — the frames in flight below upright, past upright, at
 - At 100 px alone the container gives the widths of the measurement in the engines; at a card's sizes `✓` in Chromium passes the reckoning of 1.04, and `🍎` in Firefox reaches its 1.30.
 - Apple's devices are the widest: eight classes of ten pass the reckoning before, the narrow by 0.14 and wide Latin by 0.19. Their first face named, `system-ui`, is the system's own, so nothing is put in its place, and its letters are wider than the container's and Android's faces; the page keeps only the widest of the sizes, so which size gives it is not measured. The Android phone passes in three classes, by 0.04 at most.
 - Each class is now reckoned a little past the widest of the three engines and the three devices, as before; "others", which reckons every character no class lists, stays wider than every letter.
+
+### 8.3. The words of the lessons' tasks to recognise on a phone's panel
+
+**The measurement.** On 2026-12-22 a script, not kept, laid the stage of recognition of the 30 lessons of each of `olympiad-tasks-1` and `olympiad-tasks-2`, as they stood in `modules` on the branch of epic E54, three cards of tasks a lesson, by `layout` of `drawing/cards/layout.ts` in Node, and counted the words of a task broken across lines; and in Playwright's three engines at the versions `package-lock.json` pins it measured each Cyrillic lower-case letter as the page of measurements 8.2 does. A scene is a lesson in one language, 60 in each.
+
+| Panel, CSS px | Russian, side by side: scenes with a word broken, words | Russian now | English, either way |
+|---|---|---|---|
+| 298, a lesson on a phone of 390 | 58, 270 | 0 | 0 |
+| 390 | 25, 32 | 0 | 0 |
+| 600 | 22, 29 | 0 | 0 |
+| 754 | 2, 2 | 0 | 0 |
+| 1024 | 0 | 0 | 0 |
+
+- **The letters.** `ж`, `м`, `ф`, `ш`, `щ`, `ы` and `ю` are 0.71 to 0.84 of the type's size at their widest, in Firefox; every other is 0.62 at most, where the class reckons all of them 0.95. The devices of measurements 8.2 gave the class's widest letter alone, so how wide the other letters are on Apple's is not measured.
+- **Side by side with those letters reckoned apart**, at 298: at 0.64, the container's own widths, 27 scenes still break a word, 34 words; at 0.77, with the most that Apple's face passed the container's in a class of letters, 42 scenes, 79 words.
+- **The panel's height** at 298, the Russian scenes: side by side 210 at the median and 376 at most, 10 scenes past 290; now 239 and 359, 4 past 290.
+- In the three engines every line of the 120 scenes, at 298 and at 754, lies within its card.
 
 ## 9. State graphs of the kind `cards`
 
@@ -1029,3 +1104,23 @@ The showings:
 - The course's scenes take at most 1,024 states and 1,032,064 units of work, step 4 of the key, its four slots under the note and four under the word beside three strips, 151.2 ms on the stand-in for a phone; the topic's tasks, at most 11 states, under 1 ms there. The largest graph a scene holds, a note of four codes of three signs read beside six words with both rows of slots, 1,798 states and 2,656,852 units, about a quarter of the limit of work, 242.9 ms there. No scene the schema takes passes the kind's limits.
 - Each showing, the largest's among them, takes at most 0.4 ms on the stand-in, the riddle's suppositions; `show_lookup` and `show_answer` read the note and the word by the core's derivation, a few tens of units of work each.
 - Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 2.
+
+## 16. State graphs of the kind `solids`
+
+### 16.1. Grade 2's buildings, the plan given and a large grid, at the limits of `line`
+
+**The measurement.** A temporary Vitest file in Node 24.21.0, on 2026-12-22, on the machine of 6.1 in the devcontainer, with other sessions' runs on it, the load average 30 to 85: `stateGraph` of `cores/search.ts` on each scene, the median of five runs in a row, by the kind's source. The limits are those `kinds/solids/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000. The scenes are the new vectors of grade 2, `solids-plan-given`, `solids-three-rows` and `solids-three-rows-count`; the plan given of `solids-plan-given` with four grids to paint, from the left, the front, the right and behind, each of 3 columns by 5 squares, its goal still the view from the left; a building in depth of twenty cubes, three rows, two towers of five, with a grid from the left to paint and its goal; a row of five towers two high, a grid of ten squares beside two pictures; grade 1's plan of `solids-cubes-plan`, its cards 1, 2 and 3 a tower's height; and that plan with its back left tower five high, which makes the card 5 a height too.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `solids-plan-given`, a grid of 3 by 5 toward its view | 52 | 29,707 | 10.8 |
+| `solids-three-rows` | 6 | 3,065 | 0.7 |
+| `solids-three-rows-count` | 6 | 3,085 | 3.3 |
+| the plan given, four grids of 3 by 5 | 52 | 36,643 | 7.1 |
+| twenty cubes in depth, a grid of 3 by 5 toward its view | 30 | 11,876 | 2.8 |
+| a row of five towers two high, a grid of ten squares | 3,072 | 5,210,148 | 725.4 |
+| `solids-cubes-plan`, five squares, cards 1, 2 and 3 | 1,024 | 2,407,695 | 538.4 |
+| that plan with a tower of five, cards 1, 2, 3 and 5 | 3,125 | 9,975,020 | 1,733.7 |
+
+- A grid past nine squares whose every painting passes the limit adds a state for each square its view fills, one chain, so grade 2's scenes stay under 60 states whatever grids they hold; a grid of nine squares or fewer, or a larger one whose every painting keeps within the limit, keeps a state for every painting, as grade 1's.
+- A plan of five squares with four heights among its cards is 5^5 = 3,125 states and work within 0.3% of the limit: a sixth square, or a fifth height among the cards, passes it and the scene is refused as beyond the limit. Grade 1's plans, whose towers are four high at most, take no card past 4.

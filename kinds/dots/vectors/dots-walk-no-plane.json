@@ -1,0 +1,30 @@
+{
+  "description": "A walk, a walk all round and a rectangle of steps asked of a sheet of squared paper: each is of a plane figure alone, and the walk is refused at its operation and at the goal.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 1
+    },
+    "operations": {
+      "walk": {}
+    },
+    "goal": {
+      "round": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/round",
+        "message": "a plane figure, which its moves go round or push out"
+      },
+      {
+        "path": "/operations/walk",
+        "message": "a plane figure, along whose sides it goes"
+      }
+    ]
+  }
+}

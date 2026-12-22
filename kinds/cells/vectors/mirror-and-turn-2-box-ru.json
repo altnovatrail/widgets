@@ -1,0 +1,218 @@
+{
+  "description": "The last stage of the lesson of mirrors and turns of grade 2, the scene of mirror-and-turn-2-riddle-ru laid again in Russian, in which the word ТОН reads НОТ, its three pictures taking no tap of the widget, as the program crosses them out: a tap on B is refused, no-tap, and the card held to the mirror at its left lies as B, the key, shows it, a half turn as A.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "marks": {
+        "B1": {
+          "color": "green"
+        }
+      },
+      "node_marks": {
+        "v0:h0": {
+          "color": "blue"
+        },
+        "v0:h1": {
+          "letter": "Т"
+        },
+        "v1:h1": {
+          "letter": "О"
+        },
+        "v2:h1": {
+          "letter": "Н"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "card": {
+        "mirror": "left"
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "A2": {
+              "color": "green"
+            }
+          },
+          "node_marks": {
+            "v2:h2": {
+              "color": "blue"
+            },
+            "v2:h1": {
+              "letter": "Т",
+              "turned": 2
+            },
+            "v1:h1": {
+              "letter": "О",
+              "turned": 2
+            },
+            "v0:h1": {
+              "letter": "Н",
+              "turned": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B2": {
+              "color": "green"
+            }
+          },
+          "node_marks": {
+            "v2:h0": {
+              "color": "blue"
+            },
+            "v2:h1": {
+              "letter": "Т",
+              "mirrored": true
+            },
+            "v1:h1": {
+              "letter": "О",
+              "mirrored": true
+            },
+            "v0:h1": {
+              "letter": "Н",
+              "mirrored": true
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 2,
+          "marks": {
+            "B2": {
+              "color": "green"
+            }
+          },
+          "node_marks": {
+            "v2:h0": {
+              "color": "blue"
+            },
+            "v0:h1": {
+              "letter": "Т"
+            },
+            "v1:h1": {
+              "letter": "О"
+            },
+            "v2:h1": {
+              "letter": "Н"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "card_as": {
+        "mirror": "left"
+      }
+    },
+    "options_tap": false
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "B1": {
+          "color": "green"
+        }
+      },
+      "card": {
+        "turn": 0,
+        "mirrored": false
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "refused": "no-tap"
+      },
+      {
+        "move": {
+          "card": {
+            "mirror": "left"
+          }
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 0,
+            "mirrored": true
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "card": {
+            "turn": "clockwise",
+            "quarters": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "B1": {
+              "color": "green"
+            }
+          },
+          "card": {
+            "turn": 2,
+            "mirrored": false
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A2", "B2", "v2:h0", "v2:h1", "v2:h2"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["v0:h1", "v2:h1"]
+        }
+      ]
+    }
+  }
+}

@@ -45,6 +45,18 @@ describe("a tap on a place", () => {
     expect(enterDoes(log)).toBe("cut");
   });
 
+  test("crosses a place out where the scene lets it, and takes the cross back by the same move", () => {
+    const circle = scene({
+      line: { places: 5, first: 1, closed: true },
+      operations: { cross_out: {}, jump: { from: 1, step: 3 } },
+    });
+    for (const out of [[], [4]]) {
+      const shown = picture(circle, { posts: [], out });
+      expect(tapMove(shown, 4)).toEqual({ cross_out: { at: 4 } });
+      expect(enterDoes(shown)).toBe("cross");
+    }
+  });
+
   test("jumps where the jumper lands there, forward first, and is nothing elsewhere", () => {
     const frog = scene({
       line: { places: 9, first: 1 },

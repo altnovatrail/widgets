@@ -227,3 +227,44 @@ describe("what a showing lays", () => {
     expect(showingMarks(k, all, new Map([["tile-1", 10]]), "tile-1")).toEqual([]);
   });
 });
+
+describe("boxes that double and halve", () => {
+  const doubled = read({
+    chain: { ops: ["+6", "double"], tiles: ["?", null, 40] },
+    turned: [null, null],
+    box: [14, 20, 26, 34, "-6", "halve", "double"],
+    goal: { tile: "tile-1" },
+  });
+  const halved = read({
+    chain: { ops: ["+8", "?"], tiles: [22, null, 15] },
+    box: ["double", "+15", "+30", "halve"],
+    goal: { op: "op-2" },
+  });
+
+  test("turn round to halve under double, written in the text language at a word's size", () => {
+    const opposite = shown(turnedShown(doubled));
+    expect(opposite.turned).toEqual([-6, "halve"]);
+    expect([...shownOn(doubled, opposite)]).toEqual([
+      ["turn-op-1", { card: "-6", look: "turned" }],
+      ["turn-op-2", { card: "halve", look: "turned" }],
+    ]);
+    const plain = read({ chain: { ops: ["+6", "double"], tiles: ["?", null, 40] }, box: [14] });
+    const l = layout(plain, 298, [], "ru");
+    const words = laidTurned(plain, l, opposite).flatMap((d) =>
+      d.el === "text" ? [[d.text, d.size] as const] : [],
+    );
+    const c = l.chain;
+    expect(words).toEqual([
+      ["−6", c?.font],
+      ["пополам", (c?.font ?? 0) * (c?.word ?? 0)],
+    ]);
+  });
+
+  test("answer a box asked by its word, and mark its card", () => {
+    const answer = shown(answerShown(halved));
+    expect(answer.answer).toEqual({ part: "op-2", card: "halve" });
+    expect(showingMarks(halved, answer, new Map(), null)).toEqual([
+      { id: "box-halve", kind: "answer" },
+    ]);
+  });
+});

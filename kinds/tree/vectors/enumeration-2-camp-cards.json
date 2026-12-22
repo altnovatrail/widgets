@@ -1,0 +1,64 @@
+{
+  "description": "Grade 2's lesson, Сам, its third task, the twin of enumeration-camp-cards-each-way: each of five friends sends a card to each other, 20 cards, a card and the one back two; the answer the task's own.",
+  "scene": {
+    "things": {
+      "ada": {
+        "name": "Ada"
+      },
+      "ben": {
+        "name": "Ben"
+      },
+      "cleo": {
+        "name": "Cleo"
+      },
+      "dev": {
+        "name": "Dev"
+      },
+      "eli": {
+        "name": "Eli"
+      }
+    },
+    "from": ["ada", "ben", "cleo", "dev", "eli"],
+    "pick": 2,
+    "ways": "lists",
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "ada.ben",
+        "ada.cleo",
+        "ada.dev",
+        "ada.eli",
+        "ben.ada",
+        "ben.cleo",
+        "ben.dev",
+        "ben.eli",
+        "cleo.ada",
+        "cleo.ben",
+        "cleo.dev",
+        "cleo.eli",
+        "dev.ada",
+        "dev.ben",
+        "dev.cleo",
+        "dev.eli",
+        "eli.ada",
+        "eli.ben",
+        "eli.cleo",
+        "eli.dev"
+      ]
+    }
+  }
+}

@@ -1,6 +1,8 @@
 // The words of the panel of sums in the text language: the parts' labels for a screen reader
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
-// each with what the scene gives it, its number, the "?" or empty; a line by its name and its
+// a column's cell by its row and its place value, a carry place by the column it stands over, a borrow on a difference,
+// each with what the scene gives it, its number, the "?", empty, a star or a letter; a column by its
+// place value; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
 // state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
 // place's step and number, a number shown, a part ringed, the answer framed, the totals darts can
@@ -10,6 +12,8 @@
 // and its total, an option by its number. The row of options is named as line names it. A language it
 // lacks falls back to English.
 
+import { isLetter, type Sign, STAR } from "../../kinds/sums/column.js";
+import type { Holds } from "../../kinds/sums/figure.js";
 import { type Language, text } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -18,7 +22,23 @@ const words = {
   en: {
     brick: (row: number, place: number) => `Row ${row}, brick ${place}`,
     circle: (n: number) => `Circle ${n}`,
+    square: (n: number) => `Box ${n}`,
+    row: (n: number) => `Row ${n}`,
+    result: "Result",
+    places: ["ones", "tens", "hundreds"],
+    carry: (place: string) => `Carry over the ${place}`,
+    borrow: (place: string) => `Borrow from the ${place}`,
+    column: (place: string) => `The ${place} column`,
+    star: "star",
+    letter: (letter: string) => `letter ${letter}`,
     circles: (ns: readonly number[]) => `circles ${ns.join(", ")}`,
+    squares: (ns: readonly number[]) => `boxes ${ns.join(", ")}`,
+    gridLines: {
+      row: (n: number) => `Row ${n}`,
+      column: (n: number) => `Column ${n}`,
+      diagonal: (n: number) =>
+        n === 1 ? "The diagonal from the top left" : "The diagonal from the top right",
+    } as Readonly<Record<string, (n: number) => string>>,
     lines: {
       right: "The right side",
       bottom: "The bottom side",
@@ -28,6 +48,8 @@ const words = {
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `sum ${n}`,
     card: (n: number) => `Card ${n}`,
+    digit: (n: number) => `Digit ${n}`,
+    digits: "The box of digits",
     empty: "empty",
     chosen: "chosen",
     spent: "used",
@@ -41,13 +63,23 @@ const words = {
       wall: "A wall of number bricks.",
       triangle: "A magic triangle.",
       cross: "A magic cross.",
+      grid: "A grid of numbers, each line with its sum.",
+      column: "A calculation in columns.",
       target: "Number targets.",
     } as Readonly<Record<string, string>>,
+    columnKeys:
+      "Arrows move among the places to fill and the digits; Enter or Space taps there, Escape lets a place go.",
     keys: "Arrows move among the places to fill and the cards; Enter or Space taps there, Escape lets a place go.",
     targetKeys: "Arrows move among the rings and the options; Enter or Space taps there.",
     picked: "tap a card among the options to put it there.",
+    pickedDigit: "tap a digit in the box to put it there.",
+    pickedFilled: (n: string) =>
+      `tap a card among the options to put it there, or card ${n} again to empty the place.`,
+    pickedFilledDigit: (n: string) =>
+      `tap a digit in the box to put it there, or digit ${n} again to empty the place.`,
     used: "That card is in a place already: choose a place first to move it there.",
     placeFirst: "Tap a place first, then a card.",
+    placeFirstDigit: "Tap a place first, then a digit.",
     noDart: "Every dart is thrown: undo a throw to throw it again.",
     thrown: (left: number) =>
       left === 0
@@ -66,7 +98,23 @@ const words = {
   ru: {
     brick: (row: number, place: number) => `Ряд ${row}, кирпич ${place}`,
     circle: (n: number) => `Круг ${n}`,
+    square: (n: number) => `Клетка ${n}`,
+    row: (n: number) => `Строка ${n}`,
+    result: "Результат",
+    places: ["единицы", "десятки", "сотни"],
+    carry: (place: string) => `Перенос над разрядом: ${place}`,
+    borrow: (place: string) => `Заём из разряда: ${place}`,
+    column: (place: string) => `Столбец: ${place}`,
+    star: "звёздочка",
+    letter: (letter: string) => `буква ${letter}`,
     circles: (ns: readonly number[]) => `круги ${ns.join(", ")}`,
+    squares: (ns: readonly number[]) => `клетки ${ns.join(", ")}`,
+    gridLines: {
+      row: (n: number) => `Ряд ${n}`,
+      column: (n: number) => `Столбец ${n}`,
+      diagonal: (n: number) =>
+        n === 1 ? "Диагональ от левого верхнего угла" : "Диагональ от правого верхнего угла",
+    } as Readonly<Record<string, (n: number) => string>>,
     lines: {
       right: "Правая сторона",
       bottom: "Нижняя сторона",
@@ -76,6 +124,8 @@ const words = {
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `сумма ${n}`,
     card: (n: number) => `Карточка ${n}`,
+    digit: (n: number) => `Цифра ${n}`,
+    digits: "Ящик цифр",
     empty: "пусто",
     chosen: "выбрана",
     spent: "использована",
@@ -89,13 +139,23 @@ const words = {
       wall: "Стена из числовых кирпичей.",
       triangle: "Магический треугольник.",
       cross: "Магический крест.",
+      grid: "Таблица чисел с суммой каждой линии.",
+      column: "Пример в столбик.",
       target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
+    columnKeys:
+      "Стрелки ведут по местам и цифрам; Enter или пробел касается там, Escape снимает выбор места.",
     keys: "Стрелки ведут по местам и карточкам; Enter или пробел касается там, Escape снимает выбор места.",
     targetKeys: "Стрелки ведут по кольцам и вариантам; Enter или пробел касается там.",
     picked: "коснитесь карточки среди вариантов, чтобы поставить её сюда.",
+    pickedDigit: "коснитесь цифры в ящике, чтобы поставить её сюда.",
+    pickedFilled: (n: string) =>
+      `коснитесь карточки среди вариантов, чтобы поставить её сюда, или ещё раз карточки ${n}, чтобы освободить место.`,
+    pickedFilledDigit: (n: string) =>
+      `коснитесь цифры в ящике, чтобы поставить её сюда, или ещё раз цифры ${n}, чтобы освободить место.`,
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
     placeFirst: "Сначала коснитесь места, потом карточки.",
+    placeFirstDigit: "Сначала коснитесь места, потом цифры.",
     noDart: "Все дротики брошены: отмените бросок, чтобы бросить снова.",
     thrown: (left: number) =>
       left === 0 ? "дротик брошен, больше не осталось" : `дротик брошен, осталось ${left}`,
@@ -113,31 +173,73 @@ const words = {
 
 export const said = (lang: Language) => words[lang];
 
-/** The row of options, as line names it. */
-export const boxLabel = (lang: Language): string => text(lang).box;
+/** The row of options, as line names it, or the box of digits beside a column. */
+export const boxLabel = (lang: Language, digits = false): string =>
+  digits ? words[lang].digits : text(lang).box;
 
-/** What a place holds as the scene gives it: its number, the "?", or empty. */
-export const heldLabel = (holds: number | null | "?", lang: Language): string =>
-  holds === null ? words[lang].empty : String(holds);
+/** What a place holds as the scene gives it: its number, the "?", empty, a star or a letter. */
+export function heldLabel(holds: Holds, lang: Language): string {
+  if (holds === null) return words[lang].empty;
+  if (holds === STAR) return words[lang].star;
+  return isLetter(holds) ? words[lang].letter(holds) : String(holds);
+}
 
 /** A brick, "Row 1, brick 2: 6". */
-export const brickLabel = (
+export const brickLabel = (row: number, place: number, holds: Holds, lang: Language): string =>
+  `${words[lang].brick(row, place)}: ${heldLabel(holds, lang)}`;
+
+/** A circle, "Circle 2: ?", or a grid's box, "Box 2: ?". */
+export const circleLabel = (n: number, holds: Holds, lang: Language, box = false): string =>
+  `${(box ? words[lang].square : words[lang].circle)(n)}: ${heldLabel(holds, lang)}`;
+
+/** A column's place value by its column from the right, the ones 1. */
+const placeName = (column: number, lang: Language): string =>
+  words[lang].places[column - 1] ?? String(column);
+
+/** A cell of a column, by its row from the top, the result's by its name: "Row 1, tens: 7". */
+export const cellLabel = (
   row: number,
-  place: number,
-  holds: number | null | "?",
+  column: number,
+  result: boolean,
+  holds: Holds,
   lang: Language,
-): string => `${words[lang].brick(row, place)}: ${heldLabel(holds, lang)}`;
+): string => {
+  const w = words[lang];
+  return `${result ? w.result : w.row(row)}, ${placeName(column, lang)}: ${heldLabel(holds, lang)}`;
+};
 
-/** A circle, "Circle 2: ?". */
-export const circleLabel = (n: number, holds: number | null | "?", lang: Language): string =>
-  `${words[lang].circle(n)}: ${heldLabel(holds, lang)}`;
+/**
+ * A carry place, by the column it stands over: on a sum what it carries, "Carry over the tens:
+ * empty"; on a difference what it lends, "Borrow from the tens: 1".
+ */
+export const carryLabel = (column: number, sign: Sign, holds: Holds, lang: Language): string => {
+  const place = placeName(column, lang);
+  const said = sign === "+" ? words[lang].carry(place) : words[lang].borrow(place);
+  return `${said}: ${heldLabel(holds, lang)}`;
+};
 
-/** A line's name, "The right side". */
-export const lineName = (line: string, lang: Language): string => words[lang].lines[line] ?? line;
+/** A column, by its place value: "The ones column". */
+export const columnLabel = (column: number, lang: Language): string =>
+  words[lang].column(placeName(column, lang));
 
-/** A line, by its name and its circles, "The right side: circles 1, 2, 3". */
-export const lineLabel = (line: string, circles: readonly number[], lang: Language): string =>
-  `${lineName(line, lang)}: ${words[lang].circles(circles)}`;
+/** A line's name, "The right side", or a grid's by its place, "Row 2", "Column 1". */
+export function lineName(line: string, lang: Language): string {
+  const [, of, n] = /^(row|column|diagonal)-(\d)$/.exec(line) ?? [];
+  const named = of === undefined ? undefined : words[lang].gridLines[of];
+  return named === undefined ? (words[lang].lines[line] ?? line) : named(Number(n));
+}
+
+/**
+ * A line, by its name and its circles, "The right side: circles 1, 2, 3", or a grid's by its
+ * boxes, "Row 1: boxes 1, 2, 3".
+ */
+export const lineLabel = (
+  line: string,
+  circles: readonly number[],
+  lang: Language,
+  boxes = false,
+): string =>
+  `${lineName(line, lang)}: ${(boxes ? words[lang].squares : words[lang].circles)(circles)}`;
 
 /** A sum's tag, by its line and its sum, "The right side: sum 11". */
 export const tagLabel = (line: string, sum: number, lang: Language): string =>

@@ -1,0 +1,231 @@
+{
+  "description": "The task mirror-and-turn-cells-clear-card-page of the lesson of mirrors and turns of grade 2, the twin of mirror-and-turn-clear-card-like-a-page seen flat: two clear cards of 2 by 3, card 1, the sheet, red at A3 and B2; card 2, blue at A1, A2 and B3 as drawn, turned over like a page, its left and right changed, and laid on card 1, so its blue falls on A3, A2 and B1 and covers the red at A3. Five pictures that take no tap: A card 2 laid as drawn; B card 2 turned half round; C the view, the key; D the red over the blue where they meet; E one blue square left where it was. The sequence lays card 2, and a tap on C is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 3,
+      "marks": {
+        "A3": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "red"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "A1": {
+                "color": "blue"
+              },
+              "A2": {
+                "color": "blue"
+              },
+              "B3": {
+                "color": "blue"
+              }
+            },
+            "mirrored": true
+          }
+        ]
+      }
+    },
+    "options_tap": false,
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "blue"
+            },
+            "B3": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "red"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "red"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 2,
+          "cols": 3,
+          "marks": {
+            "A2": {
+              "color": "blue"
+            },
+            "A3": {
+              "color": "blue"
+            },
+            "B2": {
+              "color": "red"
+            },
+            "B3": {
+              "color": "blue"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A3": {
+          "color": "red"
+        },
+        "B2": {
+          "color": "red"
+        }
+      },
+      "overlay": 1,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "overlay": {
+            "card": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A3": {
+              "color": "red"
+            },
+            "B2": {
+              "color": "red"
+            }
+          },
+          "overlay": 2,
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A1", "A3", "B1", "B3"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A1", "A2", "A3", "B1", "B2", "B3"]
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A3"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["B1", "B3"]
+        }
+      ]
+    }
+  }
+}

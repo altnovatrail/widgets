@@ -60,6 +60,9 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
   if ("take" in move) return { name: "take", args: move.take as unknown as Json };
   if ("pair" in move) return { name: "pair", args: move.pair as unknown as Json };
+  if ("deal" in move) return { name: "deal", args: move.deal as unknown as Json };
+  if ("pack" in move) return { name: "pack", args: move.pack as unknown as Json };
+  if ("year" in move) return { name: "year", args: move.year as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   return { name: "", args: {} };
 }
@@ -110,6 +113,8 @@ describe("the arguments of the handles of bars", () => {
     for (const [name, member] of [
       ["add", "count"],
       ["grow", "count"],
+      ["deal", "count"],
+      ["pack", "count"],
     ] as const) {
       const count = moveOf(name)?.properties?.[member];
       expect(props(name)[member]).toMatchObject({
@@ -135,6 +140,7 @@ describe("the arguments of the handles of bars", () => {
       for (const group of s.groups) {
         if (group.heads !== null) {
           expect(handles.fits("grow", { in: group.id, count: 10 }), name).toBe(true);
+          expect(handles.fits("grow", { in: group.id, count: -12 }), name).toBe(true);
         }
       }
       for (const option of s.options ?? []) {
@@ -154,12 +160,17 @@ describe("the arguments of the handles of bars", () => {
     }
     const past: [string, unknown][] = [
       ["add", { to: "fence", thing: "duck", count: 0 }],
-      ["add", { to: "fence", thing: "duck", count: 21 }],
+      ["add", { to: "fence", thing: "duck", count: 101 }],
       ["add", { to: "fence", thing: "duck" }],
       ["add", { to: "whole", thing: "duck", count: 1 }],
       ["add", { to: "fence", thing: "Duck", count: 1 }],
       ["add", { to: "fence", thing: "duck", count: 1, more: 1 }],
-      ["grow", { in: "fence", count: 11 }],
+      ["grow", { in: "fence", count: 13 }],
+      ["grow", { in: "fence", count: -13 }],
+      ["grow", { in: "fence", count: 0 }],
+      ["year", { count: 0 }],
+      ["year", { count: 51 }],
+      ["year", {}],
       ["grow", { in: "fence", count: 1.5 }],
       ["grow", { in: "a-b", count: 1 }],
       ["choose", { option: "" }],
@@ -168,7 +179,12 @@ describe("the arguments of the handles of bars", () => {
       ["show_steps", { group: "fence" }],
       ["show_answer", { option: "5" }],
       ["move", { from: "a", to: "b" }],
-      ["move", { from: "a", to: "b", count: 21 }],
+      ["move", { from: "a", to: "b", count: 101 }],
+      ["move", { from: "deal", to: "b", count: 1 }],
+      ["deal", { count: 0 }],
+      ["deal", { count: 101 }],
+      ["deal", {}],
+      ["pack", { count: 1, size: 6 }],
       ["move", { from: "add", to: "b", count: 1 }],
       ["move", { from: "a", to: "b", count: 1, thing: "Bird" }],
       ["show_pairs", { rows: ["a"] }],
@@ -182,13 +198,16 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are six moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are nine moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
       ["grow", "solve"],
       ["move", "solve"],
       ["pair", "solve"],
+      ["deal", "solve"],
+      ["pack", "solve"],
+      ["year", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -312,6 +331,7 @@ describe("the handles of bars through the shell", () => {
       count: 20,
     });
     await refused("bars-lesson-fork", "grow", "no-heads", { in: "fence", count: 7 });
+    await refused("bars-lesson-fork", "grow", "none-grown", { in: "fence", count: -1 });
     await refused("bars-lesson-fork", "grow", "not-in-scene", { in: "yard", count: 1 });
     await refused("bars-lesson-notebook", "grow", "op-not-in-scene", { in: "fence", count: 1 });
     await refused("bars-lesson-fork", "choose", "op-not-in-scene", { option: "2" });
@@ -366,6 +386,9 @@ describe("the handles of bars through the shell", () => {
       move: { from: "fence", to: "pond", count: 1 },
       take: { from: "fence", thing: "cow", count: 1 },
       pair: { things: ["fence-1", "pond-1"] },
+      deal: { count: 1 },
+      pack: { count: 1 },
+      year: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {
@@ -453,6 +476,53 @@ describe("the handles of bars through the shell", () => {
       outcome: "done",
       state: { chosen: "3" },
     });
+  });
+
+  test("on a step that hides the button of pack, of deal or of heads, refuse its handle too", async () => {
+    const heads = { counts: { fence: { hen: 8, rabbit: 2 } }, chosen: null };
+    for (const [name, handle, state, button, args] of [
+      ["equal-groups-2-key", "pack", { packed: 2 }, "pack", {}],
+      ["equal-groups-2-fork", "deal", { dealt: 2 }, "deal", {}],
+      ["legs-and-ears-2-key", "grow", heads, "grow-fence", { in: "fence" }],
+    ] as const) {
+      const step = (hidden: object) =>
+        opened({
+          mode: "child",
+          segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], ...hidden }] },
+        });
+      const bare = await step({ hidden: [button] });
+      expect(await bare.call(handle, { ...args, count: 2 }, 0)).toMatchObject({
+        outcome: "refused",
+        reason: "bad-arguments",
+      });
+      const shown = await step({});
+      expect(await shown.call(handle, { ...args, count: 2 }, 0)).toMatchObject({
+        outcome: "done",
+        state,
+      });
+    }
+    // So with the button that passes a year.
+    const ages = (hidden: object) =>
+      opened({
+        mode: "child",
+        segment: {
+          scenes: { s: scene("ages-2-fork") },
+          steps: [{ scene: "s", moves: [], ...hidden }],
+        },
+      });
+    const aged = await ages({ hidden: ["year"] });
+    expect(await aged.call("year", { count: 3 }, 0)).toMatchObject({ reason: "bad-arguments" });
+    const passing = await ages({});
+    expect(await passing.call("year", { count: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { years: 3 },
+    });
+    // A scene that plays neither says so, as before.
+    const none = await opened({
+      mode: "child",
+      segment: { scenes: { s: scene("bars-compare-key") }, steps: [{ scene: "s", moves: [] }] },
+    });
+    expect(await none.call("pack", { count: 1 }, 0)).toMatchObject({ reason: "op-not-in-scene" });
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

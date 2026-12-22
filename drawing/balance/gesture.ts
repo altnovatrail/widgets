@@ -7,13 +7,15 @@
 // the chain, an option with no place chosen plays nothing and says to tap a place first, or says
 // nothing while a lesson's step hides the row. A thing on a pan, a pan and a balance take no tap:
 // they are the pen's to mark. On rows of shapes and numbers the targets and taps are
-// rowGesture.ts's. The arrows move a cursor along the targets, in order, and Enter or Space taps
-// there. Nothing here names the DOM.
+// rowGesture.ts's, and on a scene of moves on the balances weighGesture.ts's; a number beside
+// balances with no moves is chosen as one beside rows. The arrows move a cursor along the targets,
+// in order, and Enter or Space taps there. Nothing here names the DOM.
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box, Point } from "../frame.js";
 import { hitIn, tapIn } from "../panel.js";
 import type { Layout } from "./layout.js";
 import { type RowTarget, rowTapOn, rowTargets } from "./rowGesture.js";
+import { type WeighTarget, weighs, weighTargets } from "./weighGesture.js";
 
 /**
  * What a tap lands on: an option, a thing's ID or a word, or a place of the row, from 1; on rows,
@@ -24,17 +26,19 @@ export type Target =
       | { readonly option: string }
       | { readonly place: number }
     ))
-  | RowTarget;
+  | RowTarget
+  | WeighTarget;
 
 /**
  * What a tap may land on, in the keys' order: the options, then the places of the row; on rows, the
- * shapes, then the numbers of the box. A scene of moves on the balances has none, its moves being
- * no tap.
+ * shapes, then the numbers of the box; on a scene of moves on the balances, the things on the pans,
+ * then the share pills; beside balances with no moves, the numbers that answer their count.
  */
 export function targets(scene: Scene, l: Layout): readonly Target[] {
   if (l.rows !== null) return rowTargets(scene, l.rows);
-  if (scene.moves.length > 0) return [];
+  if (weighs(scene, l)) return weighTargets(l);
   return [
+    ...l.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n })),
     ...l.options.map((o) => ({ id: o.id, box: o.box, option: o.option })),
     ...(l.row?.places ?? []).map((p, i) => ({ id: p.id, box: p.box, place: i + 1 })),
   ];
@@ -57,12 +61,12 @@ export interface Tap {
 }
 
 /**
- * What a tap on a target does, with a place of the row chosen or none, on rows a shape or none, and
- * the row laid or hidden by a lesson's step.
+ * What a tap on a target of options or rows does, with a place of the row chosen or none, on rows a
+ * shape or none, and the row laid or hidden by a lesson's step.
  */
 export function tapOn(
   scene: Scene,
-  target: Target,
+  target: Exclude<Target, WeighTarget>,
   place: number | null,
   shape: string | null = null,
   laid = true,
@@ -93,5 +97,6 @@ export function tap(
   shape: string | null = null,
 ): Tap | undefined {
   const target = tapIn(targets(scene, l), from, to);
-  return target === undefined ? undefined : tapOn(scene, target, place, shape, l.row !== null);
+  if (target === undefined || "held" in target || "share" in target) return undefined;
+  return tapOn(scene, target, place, shape, l.row !== null);
 }

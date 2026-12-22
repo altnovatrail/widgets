@@ -1,10 +1,12 @@
-// Paper on the flat panel of cells: its lines and their bands, a tap on a line folding the narrower
-// part over and on a cell punching it, the holes' shapes, what the paper lays and says at a state,
-// and the task of folding a star's hole played by taps alone to the picture it meets.
+// Paper on the flat panel of cells: its lines and their bands, a tap on a line folding the
+// statement's or the narrower part over and on a cell punching it, the holes' shapes, what the paper lays and says at a state,
+// the task of folding a star's hole played by taps alone to the picture it meets, and a tall sheet
+// folded twice measured on a phone.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
-import { flat, middle, named, PANEL, read, stateAfter } from "./flat.fixture.ts";
+import type { PaperAs } from "../../kinds/cells/punch.ts";
+import { flat, middle, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
 import { tap, targets } from "./flatGesture.ts";
 import {
@@ -24,6 +26,8 @@ import { HELD_NONE } from "./flatPieces.ts";
 const star = (): Scene => named("paper-flat-star");
 const fold: Move = { paper: { fold: { line: "v2", lay: "left" } } };
 const punch: Move = { paper: { punch: { cell: "B4" } } };
+/** The fold of the star's statement, right onto left. */
+const stated: Move = { paper: { fold: { line: "v2", lay: "right" } } };
 
 /** The boxes of a scene's cells at a phone's panel. */
 const cellsOf = (scene: Scene) => flatLayout(scene, PANEL).cells;
@@ -48,12 +52,13 @@ describe("the lines of the paper", () => {
     );
   });
 
-  test("fold their narrower part over at a tap, the left one on a tie", () => {
+  test("fold the part the statement folds at a tap, else their narrower one, the left on a tie", () => {
     const scene = star();
     const shown = paperAt(scene, kind.start(scene));
     if (shown === undefined) throw new Error("no paper");
-    expect(foldTapped(shown, "v2")).toEqual(fold);
-    expect(foldTapped(shown, "nothing")).toBeUndefined();
+    expect(foldTapped(scene, shown, "v2")).toEqual(stated);
+    expect(foldTapped({ ...scene, goal: null }, shown, "v2")).toEqual(fold);
+    expect(foldTapped(scene, shown, "nothing")).toBeUndefined();
     const wide = read({
       sheet: { rows: 1, cols: 4 },
       view: "flat",
@@ -61,8 +66,16 @@ describe("the lines of the paper", () => {
     });
     const open = paperAt(wide, kind.start(wide));
     if (open === undefined) throw new Error("no paper");
-    expect(foldTapped(open, "v1")).toEqual({ paper: { fold: { line: "v1", lay: "left" } } });
-    expect(foldTapped(open, "v3")).toEqual({ paper: { fold: { line: "v3", lay: "right" } } });
+    expect(foldTapped(wide, open, "v1")).toEqual({ paper: { fold: { line: "v1", lay: "left" } } });
+    expect(foldTapped(wide, open, "v3")).toEqual({ paper: { fold: { line: "v3", lay: "right" } } });
+    // A line tapped before the statement's own order may have its side wider, which no fold lays over.
+    const goal = scene.goal;
+    if (goal === null) throw new Error("no goal");
+    const lays = new Map([["v3", "left"]]);
+    const early = { ...wide, goal: { ...goal, options: { ...(goal.options as PaperAs), lays } } };
+    const narrow: Move = { paper: { fold: { line: "v3", lay: "right" } } };
+    expect(foldTapped(early, open, "v3")).toEqual(narrow);
+    expect(stateAfter(wide, narrow).paper).toMatchObject({ folded: { A4: "A3" } });
   });
 });
 
@@ -158,10 +171,39 @@ describe("the task of a star's hole", () => {
       return played;
     };
     tapOn("v2");
-    tapOn("B4");
-    expect(flatParts(scene, state, l, "en").find((p) => p.id === "B1")?.look).toContain("punched");
+    tapOn("B1");
+    expect(flatParts(scene, state, l, "en").find((p) => p.id === "B4")?.look).toContain("punched");
     expect(flatShown(scene, state, l).figures.some((f) => f.look === "flat-paper-off")).toBe(false);
     tapOn("option-c");
     expect(kind.meets(scene, state)).toBe(true);
+  });
+});
+
+describe("a tall sheet folded twice on a phone", () => {
+  test("lays the sheet of 6 by 4 and its five pictures within a phone's panel, at each fold, targets 24 by 24", () => {
+    const scene = named("mirror-and-turn-cells-two-folds");
+    const l = flatLayout(scene, PANEL);
+    expect([l.sheet.width, l.sheet.height]).toEqual([160, 240]);
+    // Five pictures of 6 by 4 lie three and two at a cell of 21, where one of 28 lays them in three
+    // lines and a panel of 858, past a phone's screen.
+    expect(l.height).toBe(572);
+    expect([l.pictures?.cell, new Set(l.pictures?.copies.map((c) => c.box.y)).size]).toEqual([
+      21, 2,
+    ]);
+    const panel = { x: 0, y: 0, width: PANEL, height: l.height };
+    const folds: Move[] = [
+      { paper: { fold: { line: "h3", lay: "bottom" } } },
+      { paper: { fold: { line: "v2", lay: "right" } } },
+      { paper: { punch: { cell: "A2" } } },
+    ];
+    for (let n = 0; n <= folds.length; n++) {
+      const state = stateAfter(scene, ...folds.slice(0, n));
+      for (const part of flatParts(scene, state, l, "en")) {
+        expect(within(part.box, panel), `${part.id} after ${n}`).toBe(true);
+      }
+      for (const target of targets(scene, l, state)) {
+        expect(Math.min(target.box.width, target.box.height), target.id).toBeGreaterThanOrEqual(24);
+      }
+    }
   });
 });

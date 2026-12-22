@@ -42,7 +42,7 @@
     "errors": [
       {
         "path": "/goal/how-long",
-        "message": "a scene with no operation choose: the hours are a number, which no clock shows"
+        "message": "a scene with no operation choose: how long it is, no clock shows"
       }
     ]
   }

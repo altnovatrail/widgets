@@ -1,0 +1,20 @@
+{
+  "description": "A figure whose sides cross, a bow of four corners: refused at its corners.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 8], [8, 0], [0, 8]],
+      "sides": [{}, {}, {}, {}]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/corners",
+        "message": "a figure whose sides meet at their corners alone: sides 1 and 3 touch or cross"
+      }
+    ]
+  }
+}

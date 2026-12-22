@@ -1,0 +1,24 @@
+{
+  "description": "Words under the ends of a row whose last child has a name, whose room the word would take: the kind refuses them.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "end_words": true,
+      "things": { "boy": { "picture": "boy" }, "ann": { "picture": "girl", "name": "Ann" } },
+      "holds": ["boy", "boy", "ann"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/end_words",
+        "message": "words under the ends only of an open row of things, not upright, with no posts, gears, story, lines or room past its places, no name on its end places or open to them"
+      }
+    ]
+  }
+}

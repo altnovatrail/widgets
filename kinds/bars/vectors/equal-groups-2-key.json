@@ -1,0 +1,144 @@
+{
+  "description": "Steps 1 to 3 of the key of grade 2's lesson equal-groups: 22 eggs in lines of 6, a box drawn round a line at a tap. Three boxes are full; the 4 eggs left fill none, and a fourth box is refused, short. The goal asks the boxes for all the eggs, 4, which no box short of full can make here; the options are the parts a step marks, and a tap on one is no move.",
+  "scene": {
+    "bars": {
+      "things": {
+        "egg": {
+          "picture": "egg"
+        }
+      },
+      "groups": [
+        {
+          "id": "eggs",
+          "holder": "basket",
+          "items": {
+            "egg": 22
+          },
+          "line": 6
+        }
+      ],
+      "rows": "aligned",
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "22",
+          "label": "22"
+        }
+      ]
+    },
+    "operations": {
+      "pack": {
+        "thing": "egg",
+        "size": 6
+      }
+    },
+    "goal": {
+      "groups": {
+        "size": 6,
+        "round": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "packed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "refused": "short"
+      }
+    ],
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 3
+          }
+        },
+        "state": {
+          "packed": 3
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 4
+          }
+        },
+        "refused": "short"
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": 22,
+      "size": 6,
+      "full": 3,
+      "left": 4
+    }
+  }
+}

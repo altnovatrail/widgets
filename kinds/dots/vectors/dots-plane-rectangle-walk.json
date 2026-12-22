@@ -1,0 +1,41 @@
+{
+  "description": "The rectangle of the steps asked beside a walk, which takes the taps on the sides, so that no tap would push a step out: refused at the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [8, 3], [8, 6], [12, 6], [12, 9], [0, 9]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 16
+        },
+        {
+          "length": 12
+        }
+      ],
+      "unit": "cm"
+    },
+    "operations": {
+      "push": {},
+      "walk": {}
+    },
+    "goal": {
+      "rectangle": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/rectangle",
+        "message": "no walk and no write beside it, which take the taps that push the steps out"
+      }
+    ]
+  }
+}

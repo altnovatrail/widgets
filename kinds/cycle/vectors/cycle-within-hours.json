@@ -1,0 +1,32 @@
+{
+  "description": "A clock that turns by whole hours, told how far it goes: it goes a whole turn, and the scene is refused.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "10:00"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "within": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/within",
+        "message": "a hop of minutes: a clock turned by whole hours goes a whole turn"
+      }
+    ]
+  }
+}

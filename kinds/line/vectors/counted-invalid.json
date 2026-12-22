@@ -1,0 +1,32 @@
+{
+  "description": "A ring asked a place counted from its back, a place off the ring: a ring has no ends, so the kind refuses both.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true
+    },
+    "operations": {},
+    "goal": {
+      "counted": {
+        "at": 9,
+        "from": "back"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/counted/at",
+        "message": "a place of the line, a whole number from 1 to 6"
+      },
+      {
+        "path": "/goal/counted",
+        "message": "an open row: a ring has no ends to count from"
+      }
+    ]
+  }
+}

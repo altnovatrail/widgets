@@ -179,7 +179,18 @@ describe("the handles of the moves", () => {
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
     expect(UNHANDLED).toEqual([]);
-    for (const move of ["pick", "keep", "drop", "check", "lay", "move", "choose"]) {
+    for (const move of [
+      "pick",
+      "keep",
+      "drop",
+      "check",
+      "lay",
+      "move",
+      "walk",
+      "write",
+      "push",
+      "choose",
+    ]) {
       expect(names, move).toContain(move);
     }
   });

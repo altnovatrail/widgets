@@ -1,5 +1,5 @@
 {
-  "description": "A scene the schema takes and the kind refuses, each error at its place: a group of a thing the scene does not name, two groups of one ID, two options of one ID, more than 20 things in all, and a goal that reads a thing the scene lacks.",
+  "description": "A scene the schema takes and the kind refuses, each error at its place: a group of a thing the scene does not name, two groups of one ID, two options of one ID, and a goal that reads a thing the scene lacks.",
   "scene": {
     "bars": {
       "things": {
@@ -65,10 +65,6 @@
       {
         "path": "/bars/groups/3/items/swan",
         "message": "a thing of the scene"
-      },
-      {
-        "path": "/bars/groups",
-        "message": "at most 20 things in all"
       },
       {
         "path": "/bars/options/1/id",

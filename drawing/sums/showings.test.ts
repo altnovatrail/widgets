@@ -96,7 +96,7 @@ describe("the refusals", () => {
     const target = sceneOf({ targets: [{ id: "a", rings: [3, 1], hits: [1] }] });
     expect(stepsShown(target)).toBe("no-figure");
     expect(answerShown(target)).toBe("no-figure");
-    const open = named("sums-cases");
+    const open = named("cases");
     expect(stepsShown(open)).toBe("no-steps");
     expect(answerShown(open)).toBe("no-answer");
   });

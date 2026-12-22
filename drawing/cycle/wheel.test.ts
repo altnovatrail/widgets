@@ -1,16 +1,19 @@
-// Where the panel of cycle lays a wheel of days: the key of the lesson at the brief's sizes on a
-// phone and at the test host's width, smaller where its sheet would pass a phone's panel, and
-// centred as a whole; the room of the buttons and the strip kept on the same wheel with no hop, by
+// Where the panel of cycle lays a wheel of days: the key of the lesson on a phone, its pills a
+// finger's targets, and at the brief's size at the test host's width, smaller where its sheet would
+// pass a phone's panel, and centred as a whole; the buttons on a phone in the wheel's corners, in
+// sight; the room of the buttons and the strip kept on the same wheel with no hop, by
 // the riddle's goal, and on a wheel only to look at none; a sheet with no date by its tag, a
-// dated one by its date; the sheet asked across the wheel from the other; the parts and
-// their words; a panel too narrow; and, on every scene vector of a wheel at every width, every
-// part within the panel, the gaps' frames apart and at least 12 CSS px along, no two days, sheets
-// or rings' numbers overlapping, and the days a tap chooses and the buttons a finger's targets.
+// dated one by its date; the sheet asked across the wheel from the other; the parts and their words;
+// a wheel of the months, its twelve pills and the frames past them; a panel too narrow; and, on
+// every scene vector of a wheel at every width, every part within the panel, the gaps' frames apart
+// and at least 12 CSS px along, no two days, sheets, buttons or rings' numbers overlapping, and the
+// days a tap chooses and the buttons a finger's targets.
 import { describe, expect, test } from "vitest";
 import { overlap as polygonsOverlap } from "../../template/outline.ts";
 import type { Box, Point } from "../frame.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import { BUTTON, TARGET } from "./layout.ts";
+import { wheelPanel } from "./text.ts";
 import {
   expectOutlines,
   namedWheel,
@@ -22,15 +25,21 @@ import {
   within,
 } from "./vectors.fixture.ts";
 import {
+  FOLDED_CELLS,
+  folds,
   hopBox,
   keepsRoom,
   type LaidSheet,
   laysWheel,
+  MONTHS,
   pegAround,
+  ringOf,
   STRIP_CELLS,
+  sheetSize,
   WHEEL,
   WHEEL_SIZES,
   type WheelLayout,
+  weeksIn,
   wheelButtonParts,
   wheelLayout,
   wheelParts,
@@ -56,60 +65,66 @@ describe("the key of the lesson", () => {
   test("lays the seven days round the ring from Monday at the top, on clockwise", () => {
     const l = wheelLayout(scene, 390);
     expect(l.device).toBe("phone");
-    expect(l.scale).toBe(1);
+    const s = WHEEL_SIZES.phone.scale;
+    expect(l.scale).toBe(s);
     expect(l.days.map((d) => d.day.id)).toEqual(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
     const mon = dayIn(l, "mon");
     expect(middle(mon.box).x).toBeCloseTo(l.centre.x);
-    expect(middle(mon.box).y).toBeCloseTo(l.centre.y - WHEEL.ring);
-    expect(mon.box.width).toBe(56);
-    expect(mon.box.height).toBe(28);
+    expect(middle(mon.box).y).toBeCloseTo(l.centre.y - WHEEL.ring * s);
+    // Its pills are as low as a finger's target may be.
+    expect(mon.box.width).toBeCloseTo(56 * s);
+    expect(mon.box.height).toBeCloseTo(28 * s);
+    expect(mon.box.height).toBeGreaterThanOrEqual(TARGET);
     const tue = middle(dayIn(l, "tue").box);
     expect(tue.x).toBeGreaterThan(l.centre.x);
-    expect(distance(tue, l.centre)).toBeCloseTo(85);
-    // The wheel is the brief's 220 across, its widest pills' outer edges.
+    expect(distance(tue, l.centre)).toBeCloseTo(85 * s);
+    // The wheel is the brief's 220 across times its scale, its widest pills' outer edges.
     const xs = l.days.flatMap((d) => [d.box.x, d.box.x + d.box.width]);
-    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(221.8, 0);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(221.8 * s, 0);
   });
 
-  test("lays the sheet today outside Saturday's pill, and on a phone's panel lays the wheel smaller so it fits", () => {
+  test("lays the sheet today outside Saturday's pill, on a phone's panel as on a phone's whole width", () => {
     const wide = wheelLayout(scene, 390);
     const sheet = wide.sheets[0];
     expect(sheet?.at).toBe("sat");
-    expect(sheet?.box.width).toBe(40);
-    expect(sheet?.box.height).toBe(44);
+    // Its tag kept at 10 has it a little wider than 40 times the scale.
+    expect(sheet?.box.width).toBeCloseTo(37.6, 1);
+    expect(sheet?.box.height).toBeCloseTo(44 * wide.scale);
     expect(overlap(sheet?.box as Box, dayIn(wide, "sat").box)).toBe(false);
     expect(middle(sheet?.box as Box).x).toBeLessThan(dayIn(wide, "sat").box.x);
     const narrow = wheelLayout(scene, PANEL);
-    expect(narrow.scale).toBeLessThan(1);
-    expect(narrow.scale).toBeGreaterThan(0.9);
+    expect(narrow.scale).toBe(wide.scale);
     expect((narrow.sheets[0]?.box.x ?? 0) >= 4 - 1e-9).toBe(true);
     // The days stay a finger's targets.
     expect(dayIn(narrow, "mon").box.height).toBeGreaterThanOrEqual(TARGET);
   });
 
-  test("frames each gap 20 along the ring, from the pills' inner edge to 16 past their outer edge", () => {
+  test("frames each gap 20 along the ring times the scale, from the pills' inner edge to 16 past their outer edge", () => {
     const l = wheelLayout(scene, 390);
     const gap = l.gaps.find((g) => g.from === "sat");
     const corners = gap?.corners ?? [];
     const sides = corners.map((p, i) => distance(p, corners[(i + 1) % 4] ?? p));
-    expect(sides[0]).toBeCloseTo(20);
-    expect(sides[1]).toBeCloseTo(14 + 14 + 16);
+    expect(sides[0]).toBeCloseTo(20 * l.scale);
+    expect(sides[1]).toBeCloseTo((14 + 14 + 16) * l.scale);
     const c = corners.reduce((m, p) => ({ x: m.x + p.x / 4, y: m.y + p.y / 4 }), { x: 0, y: 0 });
-    expect(distance(c, l.centre)).toBeCloseTo(85 + 8);
+    expect(distance(c, l.centre)).toBeCloseTo((85 + 8) * l.scale);
     // Its middle halfway between Saturday and Sunday.
     expect(Math.atan2(c.x - l.centre.x, l.centre.y - c.y)).toBeCloseTo(
       (5.5 * 2 * Math.PI) / 7 - 2 * Math.PI,
     );
   });
 
-  test("lays «−1», «+1» and «+7» under the wheel, 44 by 36 and 16 apart, then the strip's room", () => {
+  test("lays «−1», «+1» and «+7» at the wheel's foot, 44 by 36, between and beside its last numbers, then the strip's room", () => {
     const l = wheelLayout(scene, 390);
     expect(l.buttons.map((b) => b.button)).toEqual(["back", "on", "week"]);
     const [back, on, week] = l.buttons.map((b) => b.box);
     expect(back).toMatchObject({ width: BUTTON.width, height: BUTTON.height });
-    expect((on?.x ?? 0) - ((back?.x ?? 0) + (back?.width ?? 0))).toBeCloseTo(BUTTON.gap);
-    expect(middle(on as Box).x).toBeCloseTo(195);
-    expect(middle(week as Box).x).toBeGreaterThan(195);
+    for (const button of [on, week]) expect(button).toMatchObject({ width: 44, height: 36 });
+    expect(back?.y).toBe(on?.y);
+    expect(week?.y).toBe(on?.y);
+    expect((back?.x ?? 0) + 44).toBeLessThan(l.centre.x);
+    expect(on?.x).toBeGreaterThan(l.centre.x);
+    expect((week?.x ?? 0) - ((on?.x ?? 0) + 44)).toBeCloseTo(8);
     const faces = l.figures.filter((f) => f.look === "button-face");
     expect(faces.map((f) => (f.el === "text" ? f.text : ""))).toEqual(["−1", "+1", "+7"]);
     // The strip keeps twenty cells of 28 by 32, two lines of ten, under the buttons.
@@ -196,6 +211,91 @@ describe("the key of the lesson", () => {
   });
 });
 
+describe("a wheel whose peg goes past twenty days", () => {
+  const scene = namedWheel("cycle-wheel-weeks-key");
+
+  test("folds the weeks: one ring of numbers, and one line of ten cells", () => {
+    expect(folds(scene)).toBe(true);
+    expect(folds(namedWheel("cycle-wheel-key"))).toBe(false);
+    for (const width of WIDTHS) {
+      const l = wheelLayout(scene, width);
+      expect(l.rings).toHaveLength(1);
+      expect(l.cells).toHaveLength(FOLDED_CELLS);
+      expect(new Set(l.cells.map((c) => c.y)).size).toBe(1);
+      expect(l.cells.every((c) => c.x >= 0 && c.x + c.width <= width)).toBe(true);
+      const left = l.cells[0]?.x ?? 0;
+      const last = l.cells.at(-1);
+      expect(left).toBeCloseTo(width - (last?.x ?? 0) - (last?.width ?? 0));
+    }
+    expect([6, 7, 20, 21, 31].map(weeksIn)).toEqual([0, 1, 2, 3, 4]);
+    // The room its two rings and second line leave is the wheel's and the sheet's.
+    const near = wheelLayout(namedWheel("cycle-wheel-key"), PANEL);
+    expect(wheelLayout(scene, PANEL).scale).toBeGreaterThanOrEqual(near.scale);
+  });
+});
+
+describe("a wheel of the months", () => {
+  const scene = namedWheel("calendar-boat-seventeen-months");
+
+  test("lays the twelve months from January at the top, on clockwise, each a finger's target on a phone", () => {
+    const l = wheelLayout(scene, 390);
+    expect(l.days).toHaveLength(12);
+    const s = WHEEL_SIZES.phone.scale;
+    expect(l.scale).toBe(s);
+    const jan = middle(dayIn(l, "jan").box);
+    expect(jan.x).toBeCloseTo(l.centre.x);
+    expect(jan.y).toBeCloseTo(l.centre.y - MONTHS.ring * s);
+    const apr = middle(dayIn(l, "apr").box);
+    expect(apr.x).toBeCloseTo(l.centre.x + MONTHS.ring * s);
+    expect(apr.y).toBeCloseTo(l.centre.y);
+    for (const d of wheelLayout(scene, PANEL).days) {
+      expect(d.box.width).toBeGreaterThanOrEqual(TARGET);
+      expect(d.box.height).toBeGreaterThanOrEqual(TARGET);
+      // A short name keeps its size: no narrower pill shrinks it.
+      expect(d.name).toBeCloseTo(WHEEL.name * wheelLayout(scene, PANEL).scale);
+    }
+  });
+
+  test("frames each gap past the pills, over none of them, with two rings of numbers of a year each", () => {
+    for (const width of WIDTHS) {
+      const l = wheelLayout(scene, width);
+      expect(l.rings).toHaveLength(2);
+      expect([1, 12, 13, 20].map((n) => ringOf(l, n))).toEqual([0, 0, 1, 1]);
+      for (const gap of l.gaps)
+        for (const d of l.days) {
+          const { x, y, width: w, height: h } = d.box;
+          const pill = [
+            { x, y },
+            { x: x + w, y },
+            { x: x + w, y: y + h },
+            { x, y: y + h },
+          ];
+          expect(polygonsOverlap(gap.corners, pill), `${gap.from} ${d.day.id}`).toBe(false);
+        }
+    }
+  });
+
+  test("writes the sheet's month and date, and names its parts and buttons by the month", () => {
+    const l = wheelLayout(scene, PANEL);
+    const parts = wheelParts(scene, l, "en");
+    const label = (id: string) => parts.find((p) => p.id === id)?.label;
+    expect(label("apr")).toBe("April, 20");
+    expect(label("dec-jan")).toBe("December–January");
+    expect(label("sheet-apr")).toBe("Sheet April, 20");
+    expect(l.sheets[0]?.date).toBe(20);
+    expect(wheelButtonParts(l, "en", "month").map((p) => [p.id, p.label])).toEqual([
+      ["back", "1 month back"],
+      ["on", "1 month on"],
+    ]);
+    expect(wheelButtonParts(l, "ru", "month").map((p) => p.label)).toEqual([
+      "на месяц назад",
+      "на месяц вперёд",
+    ]);
+    expect(wheelPanel("en", "month")).toBe("Months of the year.");
+    expect(wheelPanel("ru", "month")).toBe("Месяцы года.");
+  });
+});
+
 describe("the room under the wheel", () => {
   test("is kept by the riddle's goal, with no button", () => {
     const riddle = wheelLayout(namedWheel("cycle-wheel-riddle"), PANEL);
@@ -221,6 +321,42 @@ describe("the room under the wheel", () => {
   });
 });
 
+describe("the buttons on a phone", () => {
+  test("of a wheel that folds its weeks stand with it in the panel's first 230, two beside it at its foot", () => {
+    // The lesson's key, its sheet "yesterday" under Thursday; its fork; and a sheet at the side.
+    for (const file of [
+      "cycle-wheel-weeks-key",
+      "cycle-wheel-weeks-fork",
+      "calendar-kite-show-tomorrow-sheet",
+    ]) {
+      const l = wheelLayout(namedWheel(file), PANEL);
+      expect(l.buttons, file).toHaveLength(3);
+      for (const { box } of l.buttons) expect(box.y + box.height, file).toBeLessThanOrEqual(230);
+      for (const { box } of l.days) expect(box.y + box.height, file).toBeLessThan(230);
+      expect(l.cells[0]?.y, file).toBeLessThan(250);
+    }
+    // Where a row is too narrow for the three, a week on stands over a day on.
+    const [, on, week] = wheelLayout(namedWheel("cycle-wheel-weeks-key"), PANEL).buttons;
+    expect((week?.box.y ?? 0) + 36).toBeLessThan(on?.box.y ?? 0);
+  });
+
+  test("of a wheel of the months stand in sight too, beside its last numbers", {
+    timeout: 60_000,
+  }, () => {
+    for (const { file, scene } of wheels.filter((w) => w.scene.wheel.unit === "month")) {
+      for (const { box } of wheelLayout(scene, PANEL).buttons) {
+        expect(box.y + box.height, file).toBeLessThanOrEqual(230);
+      }
+    }
+  });
+
+  test("go under a wheel whose panel is too narrow for them beside it", () => {
+    const l = wheelLayout(namedWheel("cycle-wheel-key"), 200);
+    const foot = Math.max(...l.days.map((d) => d.box.y + d.box.height));
+    for (const { box } of l.buttons) expect(box.y).toBeGreaterThan(foot);
+  });
+});
+
 describe("a sheet with no date", () => {
   const tagOf = (l: WheelLayout) => {
     const tag = l.figures.find((f) => f.look === "sheet-tag");
@@ -229,21 +365,21 @@ describe("a sheet with no date", () => {
   };
 
   test("writes its tag in its middle at 10 on a phone's panel, the sheet as wide as the tag needs", () => {
-    // The fork's "yesterday": the sheet 64 wide, the wheel still at the brief's 0.93.
+    // The fork's "yesterday": the sheet 63 wide, the wheel at its phone's scale.
     const fork = wheelLayout(namedWheel("cycle-wheel-fork"), PANEL);
     const sheet = fork.sheets[0] as LaidSheet;
     expect(sheet.tagSize).toBe(10);
-    expect(sheet.box.width).toBeCloseTo(64, 0);
+    expect(sheet.box.width).toBeCloseTo(63, 0);
     expect(sheet.box.height).toBeCloseTo(44 * fork.scale);
-    expect(fork.scale).toBeCloseTo(0.93, 2);
+    expect(fork.scale).toBe(WHEEL_SIZES.phone.scale);
     expect(tagOf(fork).y).toBeCloseTo(middle(sheet.box).y);
     expect(fork.figures.some((f) => f.look === "sheet-date")).toBe(false);
-    // The key's "today": its sheet about 38 wide, the wheel at about the brief's 0.9.
+    // The key's "today": its sheet about 38 wide, the wheel at the same scale.
     const key = wheelLayout(namedWheel("cycle-wheel-key"), PANEL);
     expect(key.sheets[0]?.tagSize).toBe(10);
     expect(key.sheets[0]?.box.width).toBeCloseTo(38, 0);
-    expect(key.scale).toBeCloseTo(0.9, 1);
-    expect(key.height).toBeCloseTo(403, 0);
+    expect(key.scale).toBe(fork.scale);
+    expect(key.height).toBeCloseTo(347, 0);
   });
 
   test("writes it at the kind's 9 times the scale on an iPad, the key's panel 520 high and the fork's 529", () => {
@@ -272,12 +408,80 @@ describe("a sheet with no date", () => {
     expect(within(l.sheets[0]?.box as Box, { x: 0, y: 0, width: PANEL, height: l.height })).toBe(
       true,
     );
-    expect(l.scale).toBeGreaterThan(0.5);
+    expect(l.scale).toBeGreaterThan(0.45);
+    // The days stay a finger's targets on the smaller wheel, clear of each other.
+    for (const [i, { box }] of l.days.entries()) {
+      expect(box.height).toBeCloseTo(TARGET);
+      expect(overlap(box, l.days[(i + 1) % 7]?.box as Box)).toBe(false);
+    }
     // "yesterday" by Wednesday, at the wheel's side: the wheel at 0.81 on a phone's panel.
     const dad = wheelLayout(namedWheel("calendar-dad-home-sixteen-days"), PANEL);
     expect(dad.sheets[0]?.tagSize).toBe(10);
     expect(dad.scale).toBeCloseTo(0.81, 2);
   });
+});
+
+describe("a sheet with a Russian tag", () => {
+  const RUSSIAN: Readonly<Record<string, string>> = {
+    today: "сегодня",
+    yesterday: "вчера",
+    tomorrow: "завтра",
+    October: "октябрь",
+  };
+  const inRussian = (file: string) => {
+    const json = jsonIn(folder, file) as { wheel: { sheets: { tag: string }[] } };
+    const sheets = json.wheel.sheets.map((s) => ({ ...s, tag: RUSSIAN[s.tag] }));
+    return wheelOf({ ...json, wheel: { ...json.wheel, sheets } });
+  };
+
+  test("takes the width its word needs, so that the lessons' wheels keep a phone's full size", () => {
+    for (const file of [
+      "cycle-wheel-key",
+      "cycle-wheel-fork",
+      "cycle-wheel-riddle",
+      "cycle-wheel-weeks-key",
+      "cycle-wheel-weeks-fork",
+      "cycle-wheel-weeks-riddle",
+      "calendar-kite-show-tomorrow-sheet",
+      "calendar-bike-ride-nine-days-before",
+      "calendar-dad-home-sixteen-days",
+    ]) {
+      const l = wheelLayout(inRussian(file), PANEL);
+      expect(l.scale, file).toBe(WHEEL_SIZES.phone.scale);
+      expect(l.sheets[0]?.tagSize, file).toBe(10);
+      expect(l.sheets[0]?.box.width, file).toBeLessThan(52);
+    }
+  });
+
+  test("keeps a letter wider than the plain ones at its own class", () => {
+    const wide = (tag: string) => sheetSize(tag, null, 1).width;
+    expect(wide("октябрь")).toBeCloseTo(7 * 0.65 * 10 + 6);
+    expect(wide("июнь")).toBe(wide("июль"));
+    expect(wide("экзамен") - wide("экзанен")).toBeCloseTo(10 * (0.95 - 0.65));
+  });
+
+  test("writes a month's name over its date at 6 or more on a phone's panel", () => {
+    const sheet = wheelLayout(inRussian("calendar-swim-badge-five-months"), PANEL).sheets[0];
+    expect(sheet?.tagSize).toBeGreaterThan(6);
+    expect((sheet?.tagSize ?? 0) * 7 * 0.65).toBeLessThan(sheet?.box.width ?? 0);
+  });
+});
+
+test("keeps the days and the months apart on a panel narrower than a phone's, each a finger high where they can be", {
+  timeout: 60_000,
+}, () => {
+  for (const { file, scene } of wheels) {
+    for (const width of [160, 228, 270]) {
+      const { days, scale } = wheelLayout(scene, width);
+      for (const [i, { box }] of days.entries()) {
+        const next = days[(i + 1) % days.length]?.box as Box;
+        expect(overlap(box, next), `${file} at ${width}: ${i}`).toBe(false);
+      }
+      const high = days[0]?.box.height ?? 0;
+      const least = scene.wheel.unit === "month" ? 0.8 : 0.46;
+      if (scale >= least) expect(high, `${file} at ${width}`).toBeGreaterThanOrEqual(TARGET);
+    }
+  }
 });
 
 describe("the sheet asked", () => {
@@ -351,6 +555,13 @@ describe("every scene vector of a wheel", () => {
           for (const b of boxes.slice(i + 1)) expect(overlap(a, b), `${i}`).toBe(false);
         }
         for (const b of numbers) expect(within(b, panel)).toBe(true);
+        // The buttons lie clear of them all, and of the gaps' frames and each other.
+        const buttons = l.buttons.map((b) => b.box);
+        for (const [i, b] of buttons.entries()) {
+          for (const other of [...boxes, ...l.gaps.map((g) => g.box), ...buttons.slice(i + 1)]) {
+            expect(overlap(b, other), `button ${i}`).toBe(false);
+          }
+        }
         if (scene.choose) {
           for (const d of l.days) expect(d.box.height).toBeGreaterThanOrEqual(TARGET);
         }
@@ -358,7 +569,9 @@ describe("every scene vector of a wheel", () => {
           expect(b.box.width).toBeGreaterThanOrEqual(TARGET);
           expect(overlap(b.box, l.cells[0] as Box)).toBe(false);
         }
-        expect(l.cells.length).toBe(keepsRoom(scene) ? STRIP_CELLS : 0);
+        expect(l.cells.length).toBe(
+          keepsRoom(scene) ? (folds(scene) ? FOLDED_CELLS : STRIP_CELLS) : 0,
+        );
         // A day's name is written within its pill.
         for (const d of l.days) {
           expect(d.name).toBeLessThanOrEqual(WHEEL.name * l.scale + 1e-9);
@@ -369,7 +582,11 @@ describe("every scene vector of a wheel", () => {
 });
 
 test("lays the peg's way round through each day's peg, inside every pill, and tells a wheel's panel from a dial's", () => {
-  for (const file of ["cycle-wheel-key", "calendar-trip-second-sheet"]) {
+  for (const file of [
+    "cycle-wheel-key",
+    "calendar-trip-second-sheet",
+    "calendar-boat-seventeen-months",
+  ]) {
     const l = wheelLayout(namedWheel(file), PANEL);
     expect(laysWheel(l)).toBe(true);
     for (const d of l.days) {
@@ -378,8 +595,8 @@ test("lays the peg's way round through each day's peg, inside every pill, and te
       expect(at.y, `${file} ${d.day.id}`).toBeCloseTo(d.peg.y);
     }
     // The peg is a disc: no point of a pill lies within its radius.
-    for (let k = 0; k < 56; k++) {
-      const at = pegAround(l, (k * Math.PI) / 28);
+    for (let k = 0; k < 168; k++) {
+      const at = pegAround(l, (k * Math.PI) / 84);
       for (const { box: b, day } of l.days) {
         const x = Math.min(Math.max(at.x, b.x), b.x + b.width);
         const y = Math.min(Math.max(at.y, b.y), b.y + b.height);

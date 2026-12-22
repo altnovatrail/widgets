@@ -1,6 +1,7 @@
 // The layout of a scene of coins at the brief's sizes, on a phone's panel and on an iPad: the shelf
 // and its tags, the holders side by side and in lines, their coins in balanced lines clear of their
-// frames' details, the strip, the tray of eight in 298, the options; and every vector of the mode
+// frames' details, the strip, the tray of eight in 298 and the room of its counts where it counts on
+// from the price, the options; and every vector of the mode
 // at every width, every part within the panel and none overlapping another.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
@@ -135,7 +136,7 @@ function clearOfFrame(h: LaidHolder, at: string): void {
   for (const c of h.coins) {
     const where = `${at} ${c.id}`;
     expect(within(c.box, h.frame), where).toBe(true);
-    // The disc of 10 and 20 fills the coin's box; the others are smaller about its middle.
+    // The disc of 10, 20 and 50 fills the coin's box; the others are smaller about its middle.
     const r = c.box.width / 2;
     const cx = c.box.x + r;
     const cy = c.box.y + r;
@@ -145,8 +146,24 @@ function clearOfFrame(h: LaidHolder, at: string): void {
   }
 }
 
+describe("a good's tag", () => {
+  test.each(WIDTHS)("keeps its hole clear of a price of one to three figures at %d", (width) => {
+    for (const price of [8, 36, 100]) {
+      const goods = [{ id: "car", picture: "car", price }];
+      const holders = [{ id: "ravi", look: "hand", coins: [50, 50] }];
+      const l = coinsLayout(sceneOf({ coins: { holders, goods } }), width);
+      const tag = l.goods[0]?.tag as { x: number; width: number };
+      const seen = (look: string) => bounds(l.figures.find((f) => f.look === look) as Drawn);
+      const [hole, face] = [seen("tag-hole"), seen("tag-face")];
+      expect(hole.x0, String(price)).toBeGreaterThan(tag.x);
+      expect(face.x0 - hole.x1, String(price)).toBeGreaterThan(3);
+      expect(face.x1, String(price)).toBeLessThan(tag.x + tag.width - 3);
+    }
+  });
+});
+
 describe("the brief's sizes", () => {
-  test("the key on a phone's panel: a coin 32 at 36, the good 44 with its tag 36 by 24, the tray's slots", () => {
+  test("the key on a phone's panel: a coin 32 at 36, the good 44 with its tag 44 by 24, the tray's slots", () => {
     const l = coinsLayout(namedCoins("tree-coins-key"), PANEL);
     expect(l.device).toBe("phone");
     const purse = holder(l, "purse");
@@ -158,11 +175,14 @@ describe("the brief's sizes", () => {
     ]);
     const [boat] = l.goods;
     expect(boat?.box).toMatchObject({ width: 44, height: 44 });
-    expect(boat?.tag).toMatchObject({ width: 36, height: 24 });
+    expect(boat?.tag).toMatchObject({ width: 44, height: 24 });
     expect(boat && boat.tag.y > boat.box.y + boat.box.height).toBe(true);
     expect(l.figures.some((f) => f.look === "shelf")).toBe(true);
     const face = l.figures.find((f) => f.look === "tag-face");
     expect(face?.el === "text" && face.text).toBe("8");
+    // The tag's hole in its cut end, clear of the price.
+    const hole = l.figures.find((f) => f.look === "tag-hole");
+    expect(hole && bounds(hole).x1).toBeLessThan((boat?.tag.x ?? 0) + 12);
     // The shelf over the holder, the holder over the hairline, the tray, then the options.
     expect(boat && boat.tag.y + boat.tag.height < purse.box.y).toBe(true);
     const rule = l.figures.find((f) => f.look === "rule");
@@ -212,6 +232,41 @@ describe("the brief's sizes", () => {
     expect(
       within(eight.tray as Box, { x: edge, y: 0, width: PANEL - 2 * edge, height: eight.height }),
     ).toBe(true);
+  });
+
+  test("a tray that counts change on from the price keeps a count's room under each slot", () => {
+    const drum = namedCoins("tree-coins-change-tray");
+    const json = JSON.parse(
+      readFileSync("kinds/tree/vectors/tree-coins-change-tray.json", "utf8"),
+    ).scene;
+    const options = ["4", "14"].map((id) => ({ id, label: id }));
+    const told = sceneOf({ ...json, moves: ["choose"], options });
+    for (const [width, size] of [
+      [PANEL, COIN_SIZES.phone.count],
+      [640, COIN_SIZES.ipad.count],
+    ] as const) {
+      const l = coinsLayout(drum, width);
+      expect(l.counts).toHaveLength(6);
+      for (const [i, c] of l.counts.entries()) {
+        const slot = l.slots[i] as Box;
+        expect(c).toEqual({
+          x: slot.x,
+          y: bottom(l.tray as Box) + size.gap,
+          width: slot.width,
+          height: size.size,
+        });
+        expect(within(c, { x: 0, y: 0, width, height: l.height })).toBe(true);
+      }
+      // A scene of change the learner only chooses on keeps no such room.
+      const plain = coinsLayout(told, width);
+      expect(plain.counts).toEqual([]);
+      expect((plain.options[0]?.box.y ?? 0) + size.gap + size.size).toBe(
+        coinsLayout(sceneOf({ ...json, moves: ["take", "choose"], options }), width).options[0]?.box
+          .y,
+      );
+    }
+    // Neither does a scene of the fewest coins, whose tray pays a price.
+    expect(coinsLayout(namedCoins("tree-coins-key"), PANEL).counts).toEqual([]);
   });
 
   test("on an iPad: coins 48 at 54, the goods 64, the slots 48", () => {

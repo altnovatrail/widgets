@@ -1,9 +1,10 @@
 // The dial of the kind cycle: clocks in rows, each a round face of twelve hours with a short hour
 // hand and a long minute hand. A clock shows a time, a "?" in place of its hands, or its hands
-// swapped, a wrong option of a task, which shows no time. A clock that turns hops whole hours round
-// the face, past 12 to 1; the hours from a clock to another are counted on the same way, and a row
-// of clocks that a "?" closes moves on by one step of them. The reading finds no answer: what a
-// goal asks is the kind's.
+// swapped, a wrong option of a task, which shows no time. A clock that turns hops round the face by
+// whole hours, its short hand a number a hop, or by five minutes, its long hand a number a hop and
+// its short one a twelfth as far, past 12 into the next hour; how long it is from a clock to another
+// is counted on the same way, and a row of clocks that a "?" closes moves on by one step. The
+// reading finds no answer: what a goal asks is the kind's.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -24,6 +25,16 @@ export const maxLabel = 24;
 /** The most whole hours a clock stands turned from its start, either way: a whole turn. */
 export const maxTurn = 12;
 
+/** The minutes from a number of the face to the next, as the long hand tells them. */
+export const five = 5;
+
+/** The minutes of an hour, and of a whole turn of the short hand. */
+export const hourMinutes = 60;
+export const turnMinutes = maxTurn * hourMinutes;
+
+/** The minutes a hop of a clock takes: an hour, the short hand's number, or five, the long hand's. */
+export type HopMinutes = typeof hourMinutes | typeof five;
+
 /** The fewest clocks of a row that show a time before its "?": its step is shown twice. */
 export const minShown = 3;
 
@@ -36,8 +47,8 @@ export const idPattern = "^[A-Za-z0-9]{1,12}$";
 /** A time as a scene writes it, "H:MM": the hour from 1 to 12 with no zero before it. */
 export const timePattern = "^(1[0-2]|[1-9]):[0-5][0-9]$";
 
-/** A time on the hour or at half past, as a clock a goal reads shows and a goal asks. */
-export const hourTimePattern = "^(1[0-2]|[1-9]):(00|30)$";
+/** A time whose long hand points at a number, as a clock a goal reads shows and a goal asks. */
+export const fiveTimePattern = "^(1[0-2]|[1-9]):[0-5][05]$";
 
 /** The text of a clock that shows no hands, the asked clock of a row. */
 export const asked = "?";
@@ -82,14 +93,14 @@ export const gapPart = (clock: string, from: number): string =>
 /** The part of a hand of a clock. */
 export const handPart = (clock: string, hand: "short" | "long"): string => `${clock}-${hand}`;
 
-/** A clock's two buttons, which hop it an hour back and an hour on. */
+/** A clock's two buttons, which turn it a hop back and a hop on. */
 export type Button = "back" | "on";
 
 /** The part of a button under a clock that turns. */
 export const buttonPart = (clock: string, button: Button): string => `${clock}-${button}`;
 
 const timeRe = new RegExp(timePattern);
-const hourTimeRe = new RegExp(hourTimePattern);
+const fiveTimeRe = new RegExp(fiveTimePattern);
 const idRe = new RegExp(idPattern);
 
 /** The time a text names, by the pattern given; undefined where it names none. */
@@ -99,11 +110,11 @@ function parseTime(value: unknown, pattern: RegExp): Time | undefined {
   return [Number(hour), Number(minutes)];
 }
 
-/** A time on the hour or at half past, read at its place, as a goal asks one. */
-export function readHourTime(value: unknown, path: string, errors: SceneError[]): Time | undefined {
-  const time = parseTime(value, hourTimeRe);
+/** A time whose long hand points at a number, read at its place, as a goal asks one. */
+export function readFiveTime(value: unknown, path: string, errors: SceneError[]): Time | undefined {
+  const time = parseTime(value, fiveTimeRe);
   if (time === undefined) {
-    errors.push({ path, message: 'a time on the hour or at half past, as "6:30"' });
+    errors.push({ path, message: 'a time whose minutes count in fives, as "6:35"' });
   }
   return time;
 }
@@ -114,8 +125,9 @@ export const timeText = ([hour, minutes]: Time): string =>
 
 export const sameTime = (a: Time, b: Time): boolean => a[0] === b[0] && a[1] === b[1];
 
-/** Whether a time is on the hour or at half past. */
-export const onTheHalf = ([, minutes]: Time): boolean => minutes === 0 || minutes === 30;
+/** Whether a time's minutes count in fives, its long hand at a number. */
+export const onTheFive = ([, minutes]: Time): boolean =>
+  divideWithRemainder(minutes, five).remainder === 0;
 
 /**
  * The time a clock shows: its own, or null for a "?" and for hands swapped, whose picture is the
@@ -123,51 +135,63 @@ export const onTheHalf = ([, minutes]: Time): boolean => minutes === 0 || minute
  */
 export const shown = (clock: Clock): Time | null => (clock.swapped ? null : clock.time);
 
+/** The number the long hand points at, at a time whose minutes count in fives: 12 at the hour. */
+const longAt = ([, minutes]: Time): number => (minutes === 0 ? 12 : minutes / five);
+
 /**
- * Where the hands of a time on the hour or at half past point, as a child reads them: the long
- * hand at 12 or at 6, the short hand at its hour or between it and the next. It throws on any
- * other minute, whose hands point at no number: a goal asks no such time.
+ * Where the hands of a time point, as a child reads them: the long hand at a number, 12 at the
+ * hour, 6 at half past, each number five minutes; the short hand at its hour or between it and the
+ * next. It throws on a minute whose long hand points at no number: a goal asks no such time.
  */
 export function hands(time: Time): { readonly long: number; readonly short: number[] } {
-  if (!onTheHalf(time)) {
-    throw new RangeError(`hands point at numbers on the hour and at half past: ${timeText(time)}`);
+  if (!onTheFive(time)) {
+    throw new RangeError(`the long hand points at a number every five minutes: ${timeText(time)}`);
   }
   const [hour, minutes] = time;
-  return minutes === 0 ? { long: 12, short: [hour] } : { long: 6, short: [hour, hourAfter(hour)] };
+  return { long: longAt(time), short: minutes === 0 ? [hour] : [hour, hourAfter(hour)] };
 }
 
+/** The minutes a time stands past 12 o'clock on the face, 0 to 719. */
+const pastTwelve = ([hour, minutes]: Time): number =>
+  divideWithRemainder(hour * hourMinutes + minutes, turnMinutes).remainder;
+
 /**
- * A time turned by whole hours, on where the count is above 0 and back where it is below: after 12
- * comes 1 and before 1 comes 12, and the minutes stay, the long hand running whole turns.
+ * A time turned by hops, on where the count is above 0 and back where it is below: by whole hours
+ * the minutes stay, the long hand running whole turns, after 12 comes 1 and before 1 comes 12; by
+ * five minutes both hands go, and the hour with the long hand past 12.
  */
-export function turned([hour, minutes]: Time, by: number): Time {
-  return [divideWithRemainder(hour - 1 + by, 12).remainder + 1, minutes];
+export function turned(time: Time, by: number, hop: HopMinutes = hourMinutes): Time {
+  const at = divideWithRemainder(pastTwelve(time) + by * hop, turnMinutes).remainder;
+  const { quotient, remainder } = divideWithRemainder(at, hourMinutes);
+  return [quotient === 0 ? 12 : quotient, remainder];
 }
 
-/**
- * The whole hours on from a time to another round the face, 0 to 11: the hops of the short hand
- * from the one hour to the other, past 12 to 1. The minutes are not counted.
- */
-export const hoursOn = (from: Time, to: Time): number =>
-  divideWithRemainder(to[0] - from[0], 12).remainder;
+/** The minutes on from a time to another round the face, past 12 to 1, 0 to 719. */
+export const minutesOn = (from: Time, to: Time): number =>
+  divideWithRemainder(pastTwelve(to) - pastTwelve(from), turnMinutes).remainder;
 
-/** The hour of the time a clock lands on at each hop of a turn of whole hours, in turn. */
-export function landings(time: Time, by: number): number[] {
+/** The time a clock shows after each hop of a turn, in turn. */
+export function timesOf(time: Time, by: number, hop: HopMinutes): Time[] {
   const step = by < 0 ? -1 : 1;
-  const hours: number[] = [];
-  for (let hop = step; step > 0 ? hop <= by : hop >= by; hop += step) {
-    hours.push(turned(time, hop)[0]);
-  }
-  return hours;
+  const times: Time[] = [];
+  for (let n = step; step > 0 ? n <= by : n >= by; n += step) times.push(turned(time, n, hop));
+  return times;
 }
 
 /**
- * Whether a clock shows a time on the hour or at half past, as one a goal reads and one that turns
- * does: no "?", no hands swapped, no other minute.
+ * The number of the face the hand that hops lands on at each hop of a turn, in turn: the short
+ * hand's hour, by whole hours, or the long hand's number, by five minutes.
  */
-export function showsHalf(clock: Clock | undefined): boolean {
+export const landings = (time: Time, by: number, hop: HopMinutes = hourMinutes): number[] =>
+  timesOf(time, by, hop).map((at) => (hop === five ? longAt(at) : at[0]));
+
+/**
+ * Whether a clock shows a time whose long hand points at a number, as one a goal reads and one
+ * that turns does: no "?", no hands swapped, no other minute.
+ */
+export function showsFive(clock: Clock | undefined): boolean {
   const time = clock === undefined ? null : shown(clock);
-  return time !== null && onTheHalf(time);
+  return time !== null && onTheFive(time);
 }
 
 export const clockOf = (dial: Dial, id: string): Clock | undefined =>
@@ -183,16 +207,16 @@ export interface RowStep {
   readonly from: string;
   /** The clock with a "?" that closes the row. */
   readonly asked: string;
-  /** The whole hours on from each clock to the next, 1 to 11. */
+  /** The minutes on from each clock to the next, 5 to 715: whole hours, or not. */
   readonly step: number;
 }
 
 /**
  * How a row of the dial moves on, or, in words, what such a row is where this one is none: its
  * last clock, and that one alone, has a "?"; the clocks before it, so many that their step is
- * shown twice, each show a time on the hour or at half past, all with the same minutes; and the
- * whole hours on from each to the next are one count, never none. A step is counted on: a row
- * that reads as going back by 3 hours goes on by 9, and comes to the same time.
+ * shown twice, each show a time whose long hand points at a number; and the minutes on from each
+ * to the next are one count, never none. A step is counted on: a row that reads as going back by 3
+ * hours goes on by 9, and comes to the same time.
  */
 export function rowStep(dial: Dial, row: readonly string[]): RowStep | string {
   const clocks = row.map((id) => clockOf(dial, id) as Clock);
@@ -201,17 +225,15 @@ export function rowStep(dial: Dial, row: readonly string[]): RowStep | string {
   if (last === undefined || last.time !== null || before.some((clock) => clock.time === null)) {
     return `a row that its one clock with a "${asked}" closes`;
   }
-  if (before.length < minShown || !before.every(showsHalf)) {
-    return `a row of ${minShown} clocks or more before its "${asked}", each with a time on the hour or at half past`;
+  if (before.length < minShown || !before.every(showsFive)) {
+    return `a row of ${minShown} clocks or more before its "${asked}", each with a time whose minutes count in fives`;
   }
   const times = before.map((clock) => shown(clock) as Time);
   const [first, second] = times as [Time, Time, ...Time[]];
-  const step = hoursOn(first, second);
-  const kept = times.every(
-    (time, i) => time[1] === first[1] && (i === 0 || hoursOn(times[i - 1] as Time, time) === step),
-  );
+  const step = minutesOn(first, second);
+  const kept = times.every((time, i) => i === 0 || minutesOn(times[i - 1] as Time, time) === step);
   if (step === 0 || !kept) {
-    return "a row whose clocks move on by one step of whole hours, 1 to 11";
+    return "a row whose clocks move on by one step, the same from each to the next";
   }
   return { from: (before.at(-1) as Clock).id, asked: last.id, step };
 }

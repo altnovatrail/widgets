@@ -1,0 +1,28 @@
+{
+  "description": "Ticks past three and a side's member of no such name: refused at the first, the sides read no further.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4]],
+      "sides": [
+        {
+          "ticks": 4
+        },
+        {
+          "more": 1
+        },
+        {}
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides/0/ticks",
+        "message": "a whole number from 1 to 3"
+      }
+    ]
+  }
+}

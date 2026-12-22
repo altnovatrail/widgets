@@ -8,7 +8,8 @@ import type { Scene } from "../../kinds/line/kind.ts";
 import type { State } from "../../kinds/line/line.ts";
 import type { OrderOptions } from "../../kinds/line/order.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { layout } from "./layout.ts";
+import { aboveName } from "./clear.ts";
+import { layout, type Point } from "./layout.ts";
 import { picture } from "./picture.ts";
 import { BREAK_OUT } from "./suppose.ts";
 import { stepLine } from "./text.ts";
@@ -127,7 +128,7 @@ describe("a step of a queue's derivation", () => {
     expect(stepLine({ n: 3, by: ["one-each"] }, "ru")).toBe(
       "Шаг 3: по правилу «на месте одно имя».",
     );
-    expect(stepLine({ n: 5, stuck: "Yan" }, "ru")).toBe("Шаг 5: проба — тогда Yan негде встать.");
+    expect(stepLine({ n: 5, stuck: "Yan" }, "ru")).toBe("Шаг 5: проба. Yan: места не остаётся.");
   });
 });
 
@@ -146,7 +147,9 @@ describe("a showing of a queue on the stage", () => {
       [l.spots[1]?.at, 2],
       [l.spots[3]?.at, 2],
     ]);
-    expect(step.rings).toEqual([{ at: l.spots[2]?.at, r: l.thing / 2 + BREAK_OUT }]);
+    expect(step.rings).toEqual([
+      aboveName(l.spots[2]?.at as Point, l.thing, l.thing / 2 + BREAK_OUT),
+    ]);
   });
 
   test("lays a place the story leaves empty bare, and frames the option's whole cell", () => {

@@ -9,7 +9,7 @@ import handles from "./bars.handles.json" with { type: "json" };
 import { countsOf, standing } from "./counts.ts";
 import { bars, limit, workLimit } from "./index.ts";
 import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
-import { maxItems, maxOptions, maxParts, thingPart } from "./scene.ts";
+import { maxOptions, maxParts, thingPart } from "./scene.ts";
 import { barsSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): Scene => {
@@ -65,7 +65,12 @@ const without = (value: object, member: string): object =>
 describe("the reading", () => {
   test("gives the things, the groups in their order, the options and the goal, with its answer", () => {
     const scene = read(farm);
-    expect(scene.things.get("dog")).toEqual({ picture: "dog", parts: 4, part: "leg" });
+    expect(scene.things.get("dog")).toEqual({
+      picture: "dog",
+      parts: 4,
+      part: "leg",
+      packs: false,
+    });
     expect(scene.groups).toEqual([
       {
         id: "yard",
@@ -76,8 +81,10 @@ describe("the reading", () => {
           ["hen", 2],
         ],
         room: 3,
+        copies: 1,
         heads: null,
         span: null,
+        line: null,
       },
       {
         id: "pen",
@@ -85,8 +92,10 @@ describe("the reading", () => {
         label: null,
         items: [["hen", 3]],
         room: 3,
+        copies: 1,
         heads: null,
         span: null,
+        line: null,
       },
     ]);
     expect(scene.whole).toBeNull();
@@ -110,7 +119,12 @@ describe("the reading", () => {
       },
       operations: {},
     });
-    expect(scene.things.get("cupcake")).toEqual({ picture: "cupcake", parts: null, part: null });
+    expect(scene.things.get("cupcake")).toEqual({
+      picture: "cupcake",
+      parts: null,
+      part: null,
+      packs: false,
+    });
     expect(scene.groups[1]?.items).toEqual([]);
     expect(scene.options).toBeNull();
     expect(scene.goal).toBeNull();
@@ -141,21 +155,19 @@ describe("the reading", () => {
       { path: "/bars", message: 'the member "groups" is missing' },
     ]);
     expect(errorsOf({ bars: { ...farm.bars, things: {} } })).toEqual([
-      { path: "/bars/things", message: "1 to 8 things" },
+      { path: "/bars/things", message: "1 to 12 things" },
     ]);
     expect(errorsOf({ bars: { ...farm.bars, things: [] } })).toEqual([
       { path: "/bars/things", message: "an object" },
     ]);
-    const nine = Object.fromEntries(
-      ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map((id) => [id, { picture: "hen" }]),
-    );
-    expect(errorsOf({ bars: { ...farm.bars, things: { ...nine, ...farm.bars.things } } })).toEqual([
-      { path: "/bars/things", message: "1 to 8 things" },
-    ]);
+    const eleven = Object.fromEntries([..."abcdefghijk"].map((id) => [id, { picture: "hen" }]));
+    expect(
+      errorsOf({ bars: { ...farm.bars, things: { ...eleven, ...farm.bars.things } } }),
+    ).toEqual([{ path: "/bars/things", message: "1 to 12 things" }]);
     const thing = (look: object) =>
       errorsOf({ bars: { ...farm.bars, things: { ...farm.bars.things, dog: look } } });
     expect(thing({ picture: "dog", parts: 0, part: "leg" })).toEqual([
-      { path: "/bars/things/dog/parts", message: "a whole number from 1 to 4" },
+      { path: "/bars/things/dog/parts", message: "a whole number from 1 to 6" },
     ]);
     expect(thing({ picture: "dog", parts: 4, part: "paw" })).toEqual([
       { path: "/bars/things/dog/part", message: "one of leg, wheel, ear" },
@@ -182,14 +194,20 @@ describe("the reading", () => {
     // A label's length is in characters: 24 of two code units each are 24.
     expect(group({ label: "🐔".repeat(24) })).toEqual([]);
     expect(group({ label: 5 })).toHaveLength(1);
-    expect(group({ items: { dog: 21 } })).toEqual([
-      { path: "/bars/groups/0/items/dog", message: "a whole number from 1 to 20" },
+    expect(group({ items: { dog: 101 } })).toEqual([
+      { path: "/bars/groups/0/items/dog", message: "a whole number from 1 to 100" },
+    ]);
+    expect(group({ items: { dog: 25 } })).toEqual([
+      {
+        path: "/bars/groups/0/items",
+        message: "at most 24 things a group lays, a pack of ten as one",
+      },
     ]);
     expect(group({ items: ["dog"] })).toEqual([
       { path: "/bars/groups/0/items", message: "an object" },
     ]);
     expect(errorsOf({ bars: { ...farm.bars, groups: [] } })).toEqual([
-      { path: "/bars/groups", message: "an array of 1 to 4 items" },
+      { path: "/bars/groups", message: "an array of 1 to 6 items" },
     ]);
     expect(errorsOf({ bars: { ...farm.bars, groups: [5] } })).toEqual([
       { path: "/bars/groups/0", message: "an object" },
@@ -222,7 +240,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired",
+          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups, age, age-gap, sum-of-ages, years-until, years-ago",
       },
     ]);
     expect(errorsOf({ ...farm, goal: { parts: { at: "pen" } } })).toEqual([
@@ -244,7 +262,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired",
+          "one goal, of parts, most-parts, reach, heads, difference, most, fewest, same, paired, even-out, to-reach, total, in-each, groups, age, age-gap, sum-of-ages, years-until, years-ago",
       },
     ]);
   });
@@ -405,8 +423,8 @@ describe("the bar of the whole, add and reach", () => {
   });
 
   test("refuses a bar, a room, a pair or a goal of reach out of their forms", () => {
-    expect(errorsOf(withBars({ whole: 21 }))).toEqual([
-      { path: "/bars/whole", message: "a whole number from 1 to 20" },
+    expect(errorsOf(withBars({ whole: 101 }))).toEqual([
+      { path: "/bars/whole", message: "a whole number from 1 to 100" },
     ]);
     expect(errorsOf(withBars({ fill: "yes" }))).toEqual([
       { path: "/bars/fill", message: "true or false" },
@@ -417,9 +435,9 @@ describe("the bar of the whole, add and reach", () => {
     const fence = (members: object) =>
       withBars({ groups: [key.bars.groups[0], { id: "fence", items: { duck: 2 }, ...members }] });
     expect(errorsOf(fence({ room: 1 }))).toEqual([
-      { path: "/bars/groups/1/room", message: "a whole number from 2 to 20" },
+      { path: "/bars/groups/1/room", message: "a whole number from 2 to 24" },
     ]);
-    expect(errorsOf(fence({ room: 21 }))).toHaveLength(1);
+    expect(errorsOf(fence({ room: 25 }))).toHaveLength(1);
     const adds = (value: unknown) => errorsOf({ ...key, operations: { add: value } });
     expect(adds([{ to: "barn", thing: "cat" }])).toEqual([
       { path: "/operations/add/0/to", message: "a group of the scene" },
@@ -471,13 +489,18 @@ describe("the bar of the whole, add and reach", () => {
       chosen: "7",
     });
     expect(bars.moves(scene, start)).toEqual([add(1), { choose: "5" }, { choose: "7" }]);
-    expect(refusal(scene, start, add(20))).toBe("too-many");
+    // A group lays 24 things at most, though the panel holds 100 in all.
+    expect(refusal(scene, start, add(25))).toBe("too-many");
+    expect(play(scene, start, add(24))).toEqual({
+      counts: { yard: { dog: 1 }, fence: { duck: 24 } },
+      chosen: null,
+    });
     expect(refusal(scene, start, { add: { to: "yard", thing: "duck", count: 1 } })).toBe(
       "not-in-scene",
     );
     for (const move of [
       add(0),
-      add(21),
+      add(101),
       add(1.5),
       { add: { to: "fence", thing: "duck" } },
       { add: { to: "fence", thing: 1, count: 1 } },
@@ -516,9 +539,9 @@ describe("the bar of the whole, add and reach", () => {
     const seven = play(given, bars.start(given), add(5));
     expect(seven).toEqual({ counts: { yard: { dog: 1 }, fence: { duck: 7 } } });
     expect(refusal(given, seven, add(1))).toBe("too-many");
-    for (const n of [0, 21, 2.5, "5"]) {
+    for (const n of [0, 101, 2.5, "5"]) {
       expect(errorsOf(most(n)), String(n)).toEqual([
-        { path: "/operations/add/0/most", message: "a whole number from 1 to 20" },
+        { path: "/operations/add/0/most", message: "a whole number from 1 to 100" },
       ]);
     }
     // The answer of reach, five ducks, is past a most of four.
@@ -545,7 +568,7 @@ describe("the bar of the whole, add and reach", () => {
       ["fence", [["duck", 0]]],
     ];
     expect(counts(null)).toEqual(given);
-    expect(counts({ counts: { yard: { dog: -1 }, fence: { duck: 21 } } })).toEqual(given);
+    expect(counts({ counts: { yard: { dog: -1 }, fence: { duck: 25 } } })).toEqual(given);
     expect(counts({ counts: { yard: 3, fence: { duck: 4, cat: 2 } } })).toEqual([
       ["yard", [["dog", 1]]],
       ["fence", [["duck", 4]]],
@@ -567,15 +590,40 @@ describe("the bar of the whole, add and reach", () => {
     });
     const counts = countsOf(scene, { counts: { yard: { dog: 1 }, fence: { duck: 3 } } });
     expect(standing(scene, counts)).toEqual([
-      { part: "yard-1", group: "yard", thing: "dog", hidden: false, head: false, cells: [1, 4] },
-      { part: "fence-1", group: "fence", thing: "duck", hidden: true, head: false, cells: [5, 6] },
-      { part: "fence-2", group: "fence", thing: "duck", hidden: false, head: false, cells: [7, 8] },
+      {
+        part: "yard-1",
+        group: "yard",
+        thing: "dog",
+        hidden: false,
+        head: false,
+        ten: false,
+        cells: [1, 4],
+      },
+      {
+        part: "fence-1",
+        group: "fence",
+        thing: "duck",
+        hidden: true,
+        head: false,
+        ten: false,
+        cells: [5, 6],
+      },
+      {
+        part: "fence-2",
+        group: "fence",
+        thing: "duck",
+        hidden: false,
+        head: false,
+        ten: false,
+        cells: [7, 8],
+      },
       {
         part: "fence-3",
         group: "fence",
         thing: "duck",
         hidden: false,
         head: false,
+        ten: false,
         cells: [9, 10],
       },
     ]);
@@ -592,6 +640,7 @@ describe("the bar of the whole, add and reach", () => {
         thing: "cupcake",
         hidden: false,
         head: false,
+        ten: false,
         cells: null,
       },
     ]);
@@ -644,14 +693,11 @@ describe("the bar of the whole, add and reach", () => {
     expect(refused(withBars({ whole: 13 }))).toEqual([
       "a whole that things of the kind added make, one or more",
     ]);
-    const crowded = withBars({
-      things: { ...key.bars.things, egg: { picture: "egg" } },
-      groups: [{ id: "yard", items: { egg: 19 } }, key.bars.groups[1]],
-      whole: 4,
-    });
-    expect(refused({ ...crowded, operations: {} })).toEqual([
-      "a whole made within 20 things in all",
+    // A dog and 25 ducks make 54 legs, past the 24 things a group lays.
+    expect(refused({ ...withBars({ whole: 54 }), operations: {} })).toEqual([
+      "a whole made within 100 things in all and 24 a group",
     ]);
+    expect(refused({ ...withBars({ whole: 52 }), operations: {} })).toEqual([]);
     const mixed = withBars({
       things: { ...key.bars.things, hen: legs("hen", 2) },
       groups: [{ id: "yard", items: { dog: 1, hen: 1 } }, key.bars.groups[1]],
@@ -678,9 +724,10 @@ describe("the bar of the whole, add and reach", () => {
         ],
       },
     };
+    // Each group takes 0 to 24, the most a group lays: 25 counts each.
     const graph = stateGraph(bars, scene, "0");
-    expect(graph.ok && graph.graph.nodes.length).toBe(231 * 7);
-    expect(231 * 7).toBeLessThan(limit);
+    expect(graph.ok && graph.graph.nodes.length).toBe(25 * 25 * 7);
+    expect(25 * 25 * 7).toBeLessThan(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit);
   });
 });
@@ -731,8 +778,8 @@ describe("heads behind a fence, grow and heads", () => {
       const scene = withFence({ heads: value, ...members });
       return errorsOf({ ...scene, bars: { ...scene.bars, things } });
     };
-    expect(heads({ count: 11, kinds: ["hen", "cat"] })).toEqual([
-      { path: "/bars/groups/1/heads/count", message: "a whole number from 1 to 10" },
+    expect(heads({ count: 13, kinds: ["hen", "cat"] })).toEqual([
+      { path: "/bars/groups/1/heads/count", message: "a whole number from 1 to 12" },
     ]);
     expect(heads({ count: 6, kinds: ["hen"] })).toHaveLength(1);
     expect(heads({ count: 6, kinds: ["hen", "fox"] })).toEqual([
@@ -753,7 +800,7 @@ describe("heads behind a fence, grow and heads", () => {
     expect(heads({ count: 6, kinds: ["hen", "cat"] }, { holder: "pen" })).toEqual([elsewhere]);
     expect(heads({ count: 6, kinds: ["hen", "cat"] }, { items: { hen: 1 } })).toEqual([elsewhere]);
     expect(heads({ count: 6, kinds: ["hen", "cat"] }, { room: 5 })).toEqual([
-      { path: "/bars/groups/1/room", message: "a whole number from 6 to 20" },
+      { path: "/bars/groups/1/room", message: "a whole number from 6 to 24" },
     ]);
     const twice = {
       ...fork,
@@ -767,10 +814,13 @@ describe("heads behind a fence, grow and heads", () => {
     ]);
     const crowded = {
       ...fork,
-      bars: { ...fork.bars, groups: [{ id: "yard", items: { hen: 15 } }, fork.bars.groups[1]] },
+      bars: { ...fork.bars, groups: [{ id: "yard", items: { hen: 25 } }, fork.bars.groups[1]] },
     };
     expect(errorsOf(crowded)).toEqual([
-      { path: "/bars/groups", message: "at most 20 things in all" },
+      {
+        path: "/bars/groups/0/items",
+        message: "at most 24 things a group lays, a pack of ten as one",
+      },
     ]);
     const operations = (value: unknown) => errorsOf({ ...fork, operations: value });
     expect(operations({ grow: { in: "fence" } })).toEqual([
@@ -814,7 +864,8 @@ describe("heads behind a fence, grow and heads", () => {
     expect(refusal(scene, start, grow(1, "yard"))).toBe("not-in-scene");
     for (const move of [
       grow(0),
-      grow(11),
+      grow(13),
+      grow(-13),
       grow(1.5),
       { grow: { in: "fence" } },
       { grow: { in: 1, count: 1 } },
@@ -826,6 +877,28 @@ describe("heads behind a fence, grow and heads", () => {
     const plain = read({ ...fork, operations: {} });
     expect(bars.start(plain)).toEqual({});
     expect(refusal(plain, {}, grow(1))).toBe("op-not-in-scene");
+  });
+
+  test("takes heads back by a count below 0, down to the fence as the scene gives it", () => {
+    const scene = read({ ...fork, bars: { ...fork.bars, options: opts("1", "2") } });
+    const start = bars.start(scene);
+    const three = play(scene, start, { choose: "1" }, grow(3));
+    expect(play(scene, three, grow(-1))).toEqual({
+      counts: { yard: {}, fence: { cat: 2, hen: 4 } },
+      chosen: "1",
+    });
+    expect(play(scene, three, grow(-3), { choose: "1" })).toEqual(start);
+    expect(refusal(scene, three, grow(-4))).toBe("none-grown");
+    expect(refusal(scene, start, grow(-1))).toBe("none-grown");
+    // The move back is listed only where a head has grown.
+    expect(bars.moves(scene, three).slice(0, 2)).toEqual([grow(1), grow(-1)]);
+    // The graph holds the same states as without the way back.
+    const graph = stateGraph(
+      bars,
+      { ...fork, bars: { ...fork.bars, options: opts("1", "2") } },
+      "0",
+    );
+    expect(graph.ok && graph.graph.nodes.length).toBe(7 * 3);
   });
 
   test("reads the heads of a state from outside by the grown kind, the rest plain", () => {
@@ -1041,6 +1114,15 @@ describe("the tasks of the topic", () => {
     "compare-groups-frogs-hop-ponds": "A",
     "compare-groups-ines-gives-fruit": "4",
     "compare-groups-lollipop-jars": "4",
+    // Grade 2, whose task lays its options beside the sheet.
+    "legs-and-ears-ladybirds-under-a-leaf": "5",
+    "legs-and-ears-ducks-and-sheep-barn": "4",
+    "legs-and-ears-hens-and-rabbits-garden": "3",
+    "legs-and-ears-goats-and-hens-farm": "7",
+    "compare-groups-birds-fly-across": "6",
+    "compare-groups-stones-for-a-path": "9",
+    "compare-groups-lemon-box-given": "15",
+    "compare-groups-strawberry-boxes-even": "12",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -1061,6 +1143,8 @@ describe("the tasks of the topic", () => {
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
+      // The lessons of grade 2 name their own vectors by the topic and the grade.
+      .filter((file) => !/^(legs-and-ears|compare-groups)-2-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });
@@ -1073,7 +1157,7 @@ describe("the limits", () => {
         things: { cow: legs("cow", maxParts), hen: legs("hen", 2) },
         groups: [
           { id: "a", items: { cow: 10, hen: 5 } },
-          { id: "b", items: { hen: maxItems - 15 } },
+          { id: "b", items: { hen: 5 } },
         ],
         options: opts("50", "60", "70", "80", "40", "30").slice(0, maxOptions),
       },
@@ -1083,7 +1167,7 @@ describe("the limits", () => {
     expect(graph.ok && graph.graph.nodes.length).toBe(maxOptions + 1);
     expect(maxOptions + 1).toBeLessThan(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 100);
-    expect(proofJson(prove(bars, scene, "0"))).toMatchObject({ key: 60 });
+    expect(proofJson(prove(bars, scene, "0"))).toMatchObject({ key: 80 });
   });
 });
 
@@ -1164,7 +1248,8 @@ describe("the schema", () => {
     ["a group's ID of digits after a letter", group({ id: "g12" }), true, true],
     ["the key of the lesson", key, true, true],
     ["a bar not filled", withBars({ fill: false }), true, true],
-    ["a bar of 21", withBars({ whole: 21 }), false, false],
+    ["a bar of 100", withBars({ whole: 100 }), true, false],
+    ["a bar of 101", withBars({ whole: 101 }), false, false],
     ["a filling with no bar", { ...key, bars: without(key.bars, "whole") }, false, false],
     ["a filling of no boolean", withBars({ fill: 1 }), false, false],
     ["a room of 0", group({ room: 0 }), false, false],
@@ -1192,7 +1277,7 @@ describe("the schema", () => {
       true,
     ],
     ["heads that do not grow", { ...fork, operations: {} }, true, true],
-    ["heads of 11", withFence({ heads: { count: 11, kinds: ["hen", "cat"] } }), false, false],
+    ["heads of 13", withFence({ heads: { count: 13, kinds: ["hen", "cat"] } }), false, false],
     ["heads of one kind", withFence({ heads: { count: 6, kinds: ["hen"] } }), false, false],
     [
       "heads of one kind twice",
@@ -1333,7 +1418,7 @@ describe("the schema", () => {
       false,
     ],
     ["a picture of no set", things({ picture: "spider" }), false, false],
-    ["parts of 5", things({ picture: "dog", parts: 5, part: "leg" }), false, false],
+    ["parts of 7", things({ picture: "dog", parts: 7, part: "leg" }), false, false],
     ["parts with no part", things({ picture: "dog", parts: 4 }), false, false],
     ["a part with no parts", things({ picture: "dog", part: "leg" }), false, false],
     ["a part of no kind", things({ picture: "dog", parts: 4, part: "paw" }), false, false],
@@ -1344,7 +1429,12 @@ describe("the schema", () => {
     ["an empty label", group({ label: "" }), false, false],
     ["a group of three kinds", group({ items: { dog: 1, hen: 1, cat: 1 } }), false, false],
     ["a count of 0", group({ items: { dog: 0 } }), false, false],
-    ["a count of 21", group({ items: { dog: 21 } }), false, false],
+    ["a line of 5 with no rows", group({ line: 5 }), true, false],
+    ["a line of 1", group({ line: 1 }), false, false],
+    ["a line of 11", group({ line: 11 }), false, false],
+    ["a group named undo", group({ id: "undo" }), false, false],
+    ["a count of 101", group({ items: { dog: 101 } }), false, false],
+    ["a count of 25, not in packs", group({ items: { dog: 25 } }), true, false],
     ["a group's member more", group({ size: 2 }), false, false],
     ["one option", options(opts("6")), false, false],
     ["seven options", options(opts("1", "2", "3", "4", "5", "6", "7")), false, false],
@@ -1369,7 +1459,12 @@ describe("the schema", () => {
       true,
       false,
     ],
-    ["21 things in all", group({ items: { dog: 18 } }), true, false],
+    [
+      "a thing in packs with parts",
+      things({ picture: "dog", parts: 4, part: "leg", packs: true }),
+      false,
+      false,
+    ],
     ["two options of one ID", options(opts("6", "6")), true, false],
     ["a goal of a thing the scene lacks", { ...farm, goal: { parts: { of: "cat" } } }, true, false],
     [
@@ -1573,8 +1668,12 @@ describe("the schema", () => {
       { add: { to: "pond", thing: "teddy-bear", count: 20 } },
       { grow: { in: "fence", count: 1 } },
       { grow: { in: "fence", count: 10 } },
+      { grow: { in: "fence", count: -1 } },
+      { grow: { in: "fence", count: -12 } },
       { move: { from: "a", to: "b", count: 1 } },
-      { move: { from: "a", to: "b", count: 20, thing: "duck" } },
+      { move: { from: "a", to: "b", count: 100, thing: "duck" } },
+      { deal: { count: 1 } },
+      { pack: { count: 3 } },
       { take: { from: "fence", thing: "duck", count: 1 } },
       { pair: { things: ["guests-1", "cupcakes-20"] } },
       { pair: { things: ["cupcakes-1", "g-7"] } },
@@ -1583,19 +1682,23 @@ describe("the schema", () => {
     }
     for (const move of [
       { add: { to: "fence", thing: "duck", count: 0 } },
-      { add: { to: "fence", thing: "duck", count: 21 } },
+      { add: { to: "fence", thing: "duck", count: 101 } },
       { add: { to: "fence", thing: "duck" } },
       { add: { to: "big-fence", thing: "duck", count: 1 } },
       { add: { to: "fence", thing: "duck", count: 1, more: 1 } },
       { add: { to: "fence", thing: "duck", count: 1 }, choose: "6" },
       { add: { to: "fence", thing: "duck", count: 1 }, more: 1 },
       { grow: { in: "fence", count: 0 } },
-      { grow: { in: "fence", count: 11 } },
+      { grow: { in: "fence", count: 13 } },
+      { grow: { in: "fence", count: -13 } },
       { grow: { in: "fence" } },
       { grow: { in: "fence", count: 1, more: 1 } },
       { grow: { in: "fence", count: 1 }, choose: "6" },
       { move: { from: "a", to: "b", count: 0 } },
-      { move: { from: "a", to: "b", count: 21 } },
+      { move: { from: "a", to: "b", count: 101 } },
+      { deal: { count: 0 } },
+      { deal: {} },
+      { pack: { count: 1, size: 6 } },
       { move: { from: "a", count: 1 } },
       { move: { from: "a", to: "b", count: 1, thing: "Duck" } },
       { move: { from: "a", to: "b", count: 1, more: 1 } },
@@ -1625,12 +1728,16 @@ describe("the schema", () => {
       { counts: { fence: { cat: 2, hen: 4 } }, chosen: null },
       { pairs: {} },
       { pairs: { "cupcakes-1": "guests-1", "cupcakes-4": "guests-7" }, chosen: null },
+      { dealt: 7, chosen: null },
+      { packed: 3 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
     for (const state of [
       { counts: { fence: { duck: -1 } } },
-      { counts: { fence: { duck: 21 } } },
+      { counts: { fence: { duck: 101 } } },
+      { dealt: -1 },
+      { packed: 1.5 },
       { counts: { fence: 5 } },
       { counts: { "big-fence": { duck: 1 } } },
       { counts: { fence: { Duck: 1 } } },
@@ -1648,7 +1755,7 @@ describe("the schema", () => {
     for (const k of [
       1,
       14,
-      80,
+      100,
       ["yard"],
       ["joss"],
       ["saucers-7"],
@@ -1659,7 +1766,7 @@ describe("the schema", () => {
     }
     for (const k of [
       0,
-      81,
+      101,
       2.5,
       ["yard", "pen"],
       ["big-yard"],

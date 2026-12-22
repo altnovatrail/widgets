@@ -2,15 +2,19 @@
 // top, the squares the statement names the building stands on framed and the others dotted, each
 // square of the ground with the number written on it. A square chosen by a tap, before a card of
 // the row of options writes on it, is marked. The solver's answer writes each square's number in its own
-// look over what the square holds. Nothing here names the DOM.
+// look over what the square holds. The plan given in place of the building frames every square,
+// writes each tower's number on its square and an empty square none, and lays the arrow under the
+// front row with its word; what makes a view outlines its towers' squares and fades the others'.
+// Nothing here names the DOM.
 
-import { floorOf } from "../../kinds/solids/count.js";
+import { floorOf, towersOf } from "../../kinds/solids/count.js";
 import { planPart } from "../../kinds/solids/parts.js";
 import type { Scene } from "../../kinds/solids/scene.js";
 import type { Rows } from "../../kinds/solids/views.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
-import type { Sizes } from "./sizes.js";
+import { arrowAt, boxOf } from "./building.js";
+import type { Arrow, Sizes } from "./sizes.js";
 import { type Language, planLabel, planSquareLabel, rowOf } from "./text.js";
 
 export { planPart };
@@ -80,7 +84,8 @@ export function planAnswer(
 /**
  * The plan laid from its top left corner at the size of its squares: one row of squares for each
  * row of the building, the back row at the top, one square for each place from the left; the
- * numbers the state writes, and the square chosen, by its tower's part, or none.
+ * numbers the state writes, and the square chosen, by its tower's part, or none. The plan given
+ * frames every square of the floor, an empty one said to hold none.
  */
 export function layPlan(
   rows: Rows,
@@ -90,9 +95,10 @@ export function layPlan(
   s: Pick<Sizes, "planSquare" | "planNumber">,
   at: Point,
   lang: Language,
+  given = false,
 ): LaidPlan {
   const side = s.planSquare;
-  const on = groundOf(rows, ground);
+  const on = given ? new Set(floorOf(rows)) : groundOf(rows, ground);
   const places = rows[0]?.length ?? 0;
   const squares = floorOf(rows).map((square, i): LaidPlanSquare => {
     const row = Math.floor(i / places);
@@ -149,4 +155,61 @@ export function layPlan(
     squares,
     figures,
   };
+}
+
+/** The plan given as laid: the plan, the arrow under it, and the room round both. */
+export interface LaidGivenPlan extends LaidPlan {
+  /** The arrow and its word; null where the scene's words give no arrow. */
+  readonly arrow: Box | null;
+  readonly room: Box;
+}
+
+/**
+ * The plan given in place of the building, laid from its top left corner: every square framed,
+ * each tower's number on its square, and the arrow pointing up at the middle of the front row
+ * with its word under it, where the words give one, as a task's picture of a plan draws it.
+ */
+export function layGivenPlan(
+  rows: Rows,
+  arrow: { readonly sizes: Arrow; readonly word: string | null } | null,
+  s: Pick<Sizes, "planSquare" | "planNumber">,
+  at: Point,
+  lang: Language,
+): LaidGivenPlan {
+  const plan = layPlan(rows, null, towersOf(rows), null, s, at, lang, true);
+  if (arrow === null) return { ...plan, arrow: null, room: plan.box };
+  const mid = { x: plan.box.x + plan.box.width / 2, y: plan.box.y + plan.box.height };
+  const laid = arrowAt(arrow.sizes, arrow.word, mid, { x: 0, y: 1 });
+  const arrowBox = boxOf(laid.points);
+  const corners = [plan.box, arrowBox].flatMap((b) => [
+    { x: b.x, y: b.y },
+    { x: b.x + b.width, y: b.y + b.height },
+  ]);
+  return {
+    ...plan,
+    figures: [...plan.figures, ...laid.figures],
+    arrow: arrowBox,
+    room: boxOf(corners),
+  };
+}
+
+/**
+ * What makes a view, laid on the plan given: each square of a tower that makes it outlined within
+ * its frame, and the number of each tower the view does not show faded under a veil of the
+ * square's own ground.
+ */
+export function planMakers(
+  laid: LaidPlan,
+  makers: readonly string[],
+  faded: readonly string[],
+  s: Pick<Sizes, "planSquare">,
+): Drawn[] {
+  const side = s.planSquare;
+  const inset = side / 10;
+  return laid.squares.flatMap((q) => {
+    if (faded.includes(q.square)) return [rect("plan-faded", q.box.x, q.box.y, side, side)];
+    if (!makers.includes(q.square)) return [];
+    const width = side - 2 * inset;
+    return [rect("maker", q.box.x + inset, q.box.y + inset, width, width, inset)];
+  });
 }

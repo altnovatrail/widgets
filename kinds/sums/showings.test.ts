@@ -183,18 +183,25 @@ describe("the limits of the brief", () => {
   });
 
   test("lay every showing of the largest within a part of the core's limit of work", () => {
-    // The most a showing derives: a wall that settles nothing, a sixth of the core's limit.
+    // A wall that settles nothing under a top of 20, a sixth of the core's limit; under a top of
+    // 100, the largest number, past it, so its showings lay nothing, within the time the limit holds.
     const derived = derive(figureProblem(figureOf(open)).problem, constraintsLimit);
     expect(derived.work).toBeLessThan(constraintsLimit / 6);
-    // The "?" found by ten tries, and four darts thrown into three rings, each solve of a total a
-    // small part of the core's limit.
+    const widest = read({ wall: [[100], [null, null], [null, null, null]] });
+    expect(derive(figureProblem(figureOf(widest)).problem, constraintsLimit)).toMatchObject({
+      undecided: "limit",
+    });
+    expect(solvingSteps(widest)).toEqual([]);
+    expect(answer(widest)?.numbers).toEqual({});
+    // The "?" found by ten tries, a hundredth of the core's limit, and four darts thrown into three
+    // rings, each solve of a total a small part of it.
     const tries = read({
       wall: [[20], [null, null], [0, "?", 0]],
       box: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       goal: { value: "brick-1-2" },
     });
-    expect(solvingSteps(tries, constraintsLimit / 500)).toHaveLength(3);
-    expect(answer(tries, constraintsLimit / 500)?.numbers).toEqual({
+    expect(solvingSteps(tries, constraintsLimit / 100)).toHaveLength(3);
+    expect(answer(tries, constraintsLimit / 100)?.numbers).toEqual({
       "brick-1-2": 10,
       "brick-2-1": 10,
       "brick-2-2": 10,
@@ -205,5 +212,77 @@ describe("the limits of the brief", () => {
       goal: { impossible: 4 },
     });
     expect(dartTotals(four, constraintsLimit / 10_000)).toHaveLength(9);
+  });
+});
+
+describe("the limits of grade 2's figures", () => {
+  // A wall of four rows, a triangle of four on a side, a cross of arms of two and a magic square.
+  const pool = (magic: object) => ({ magic, box: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], once: true });
+  const asked = (slots: number) => ["?", ...Array.from({ length: slots - 1 }, () => null)];
+  const empty = [null, null, null];
+
+  test("hold each figure's largest graph as small as a wall's of three rows", () => {
+    for (const [scene, states] of [
+      [
+        {
+          wall: [[30], [null, null], empty, [0, "?", 0, 0]],
+          box: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          goal: { value: "brick-1-2" },
+        },
+        131,
+      ],
+      [pool({ shape: "triangle", side: 4, slots: asked(9), sum: 20 }), 121],
+      [pool({ shape: "cross", arm: 2, slots: asked(9), sum: 20 }), 121],
+      [pool({ shape: "grid", diagonals: true, slots: [asked(3), empty, empty], sum: 15 }), 121],
+    ] as const) {
+      const graph = stateGraph(sums, scene, "0");
+      if (!graph.ok) throw new Error(graph.undecided);
+      expect(graph.graph.nodes.length).toBe(states);
+      expect(graph.graph.work).toBeLessThan(workLimit / 20);
+    }
+  });
+
+  test("lay nothing past the core's limit of work where nothing narrows the figure", {
+    timeout: 60_000,
+  }, () => {
+    for (const input of [
+      { wall: [[60], [null, null], empty, [null, null, null, null]] },
+      pool({ shape: "cross", arm: 2, slots: asked(9), sum: 20 }),
+      { magic: { shape: "grid", slots: [asked(3), empty, empty], sum: 60 } },
+    ]) {
+      const scene = read(input);
+      expect(derive(figureProblem(figureOf(scene)).problem, constraintsLimit)).toMatchObject({
+        undecided: "limit",
+      });
+      expect(solvingSteps(scene)).toEqual([]);
+      expect(answer(scene)?.numbers).toEqual({});
+    }
+    // A figure a task gives settles within a small part of it, the key's grid every box.
+    const grid = read({
+      magic: {
+        shape: "grid",
+        slots: [
+          [14, null, 23],
+          [null, "?", 18],
+          [25, 16, null],
+        ],
+        sums: {
+          "row-1": 58,
+          "row-2": 65,
+          "row-3": 68,
+          "column-1": 56,
+          "column-2": 67,
+          "column-3": 68,
+        },
+      },
+    });
+    const steps = solvingSteps(grid, constraintsLimit / 100);
+    expect(steps?.map((step) => [step.at, step.number, step.by])).toEqual([
+      ["slot-2", 21, "line-row-1"],
+      ["slot-9", 27, "line-row-3"],
+      ["slot-4", 17, "line-column-1"],
+      ["slot-5", 30, "line-row-2"],
+    ]);
+    expect(steps?.[0]?.ring).toEqual(["line-row-1"]);
   });
 });

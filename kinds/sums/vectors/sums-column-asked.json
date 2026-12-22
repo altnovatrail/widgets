@@ -1,0 +1,144 @@
+{
+  "description": "A sum with one digit asked, its ones all given: \"?7 + 26 = 63\", the box of digits, the goal the digit on the \"?\", 3. The fork's option 4, the ten of the ones left out, rings the tens; the carry and the \"?\" filled; the card 3 chosen meets the goal too.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [["?", 7], [2, 6]],
+      "result": [6, 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-1-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-1-2",
+            "number": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-3-1",
+            "number": 3
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 2
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 12
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "at": "cell-1-2",
+      "steps": [
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["column-2"]
+        }
+      ]
+    }
+  }
+}

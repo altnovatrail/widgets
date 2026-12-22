@@ -797,7 +797,7 @@ describe("a scene seen flat", () => {
     });
   });
 
-  test("lays the step, the paper, the path, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end and a piece laid over of the kind", () => {
+  test("lays the step, the paper, the path, the cut, the figures, the tap, the strip, the card, the fill, the candidates, the count from an end, a piece laid over, an option walked, clear cards and a pile of the kind", () => {
     expect(registry.operations.filter((op) => op.flat === true).map((op) => op.name)).toEqual([
       "step",
       "paper",
@@ -807,10 +807,13 @@ describe("a scene seen flat", () => {
       "choose",
       "strip",
       "card",
+      "overlay",
+      "pile",
       "fill",
       "candidates",
       "count_from",
       "lay_on",
+      "walk_option",
     ]);
     const valid = new Ajv2020({ strict: true, strictTypes: false })
       .addSchema(cellsSchema(registry))

@@ -31,7 +31,7 @@ import {
   type Square,
 } from "../../kinds/cells/polyomino.js";
 import { figurePart } from "../../kinds/cells/set.js";
-import { cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
+import { cellAt, cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
@@ -72,15 +72,54 @@ const polyominoOf = (scene: Scene): PolyominoOptions | undefined =>
     | undefined;
 
 /**
- * The rules' short code of a refusal as the panel words it: on a scene that lays one piece at a
- * time from a set of more, a second piece is refused as one lying already, to be lifted first,
- * where the rules say every figure is laid; any other code as it is.
+ * The holes of a sheet outside its board, by their cells: those that reach the sheet's side through
+ * holes, as the corners cut off a boat, where a child sees the board's edge and no hole.
  */
-export function refusalOn(scene: Scene, reason: string): string {
-  if (reason !== "all-laid") return reason;
-  return polyominoOf(scene)?.pieces === 1 && (piecesOf(scene)?.pieces.length ?? 0) > 1
-    ? "one-laid"
-    : reason;
+function outsideOf({ holes, rows, cols }: Sheet): ReadonlySet<number> {
+  const outside = new Set<number>();
+  const next = [...holes].filter((cell) => {
+    const [r, c] = [Math.floor(cell / cols), cell % cols];
+    return r === 0 || c === 0 || r === rows - 1 || c === cols - 1;
+  });
+  for (let cell = next.pop(); cell !== undefined; cell = next.pop()) {
+    if (outside.has(cell)) continue;
+    outside.add(cell);
+    const c = cell % cols;
+    for (const beside of [
+      cell - cols,
+      cell + cols,
+      ...(c > 0 ? [cell - 1] : []),
+      ...(c < cols - 1 ? [cell + 1] : []),
+    ]) {
+      if (holes.has(beside)) next.push(beside);
+    }
+  }
+  return outside;
+}
+
+/** Whether a move lays a figure over a hole outside the board. */
+function laysOutside(sheet: Sheet, move: Move | undefined): boolean {
+  const cells = (move?.polyomino as { lay?: { cells?: unknown } } | undefined)?.lay?.cells;
+  if (!Array.isArray(cells)) return false;
+  const outside = outsideOf(sheet);
+  return cells.some((name) => {
+    const cell = typeof name === "string" ? cellAt(sheet, name) : undefined;
+    return cell !== undefined && outside.has(cell);
+  });
+}
+
+/**
+ * The rules' short code of a refusal as the panel words it. On a scene that lays fewer pieces at a
+ * time than its set has, one more is refused as the pieces lying already, one to be lifted first,
+ * where the rules say every figure is laid. A figure laid over a hole outside the board is refused
+ * as one that passes the board's side, where the rules say a hole. Any other code as it is.
+ */
+export function refusalOn(scene: Scene, reason: string, move?: Move): string {
+  if (reason === "hole") return laysOutside(scene.sheet, move) ? "off-board" : reason;
+  const own = polyominoOf(scene);
+  if (reason !== "all-laid" || own === undefined) return reason;
+  if (own.pieces >= (piecesOf(scene)?.pieces.length ?? 0)) return reason;
+  return own.pieces === 1 ? "one-laid" : "most-laid";
 }
 
 /**
@@ -109,7 +148,7 @@ function pastSlot(way: readonly Square[]): (square: Square) => boolean {
  */
 function withRoom(scene: Scene, pieces: Pieces): Pieces {
   const lay = scene.operations.find(({ op }) => op.name === LAY_ON)?.options as LayOn | undefined;
-  if (lay === undefined) return pieces;
+  if (lay === undefined || lay.holeOnly === true) return pieces;
   return {
     ...pieces,
     pieces: pieces.pieces.map((piece) => {
@@ -186,18 +225,41 @@ function across(squares: readonly Square[]): number {
  */
 export const span = (piece: Piece): number => across(piece.around ?? piece.ways[0] ?? []);
 
+/** The sizes of the pieces in CSS px, on one device. */
+export interface PieceSizes {
+  /** The most a cell's side is on a board with pieces. */
+  readonly cell: number;
+  /** The tallest the board and its set stand while a smaller cell shortens them. */
+  readonly tall: number;
+  /** The room at each side of the set. */
+  readonly edge: number;
+  /** The room of a piece's letter under its slot. */
+  readonly letter: number;
+}
+
 /**
- * The sizes of the pieces in CSS px, on one device, by the brief of the lesson of pieces: the most
- * a cell's side is on a board with pieces, 32 on a phone and 48 on an iPad; the room at each side
- * of the set, which leaves four slots of three cells and their gaps the 612 of a panel of 640; and
- * the room of a piece's letter under its slot.
+ * The sizes by the briefs of the lessons of pieces. The room of an iPad's set leaves four slots of
+ * three cells and their gaps the 612 of a panel of 640. The board and its set stand no taller than
+ * the room a lesson's sheet leaves them over the tutor's words, so that a piece asked of the whole
+ * set is chosen with every piece in sight: on a phone as tall as a floor of 3 rows over four pieces
+ * of three cells.
  */
-export const PIECE_SIZES: Readonly<
-  Record<Device, { readonly cell: number; readonly edge: number; readonly letter: number }>
-> = {
-  phone: { cell: 32, edge: 9, letter: 22 },
-  ipad: { cell: 48, edge: 14, letter: 28 },
+export const PIECE_SIZES: Readonly<Record<Device, PieceSizes>> = {
+  phone: { cell: 32, tall: 376, edge: 9, letter: 22 },
+  ipad: { cell: 48, tall: 390, edge: 14, letter: 28 },
 };
+
+/**
+ * The least side of a cell a smaller one takes: a target's 24, where the scene has an operation a
+ * tap on a cell may play or a piece is one cell wide; 20 where only pieces two cells wide or more
+ * are tapped.
+ */
+export function leastSide(scene: Scene, { pieces }: Pieces): number {
+  const played = scene.operations.some(({ op }) => op.name !== LAY_ON);
+  const narrow = ({ ways: [way = []] }: Piece): number =>
+    1 + Math.min(Math.max(...way.map(([r]) => r)), Math.max(...way.map(([, c]) => c)));
+  return played || pieces.some((piece) => narrow(piece) < 2) ? 24 : 20;
+}
 
 /** The room between two slots of a line. */
 export const SLOT_GAP = 12;

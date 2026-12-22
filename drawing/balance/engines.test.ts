@@ -43,6 +43,8 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
+// Every scene vector of the kind opened in turn, which grows with each lesson's.
+const everyVector = { timeout: 120_000 };
 
 bundleInEngines("balance", (on) => {
   let tab: Tab;
@@ -69,8 +71,8 @@ bundleInEngines("balance", (on) => {
     }, to);
 
   test(
-    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, on every scene vector the engine plays",
-    slow,
+    "gives every option and place a tap makes a move on 36 by 36, a shape and a number of rows 28 by 28, a thing on balances that move 32 by 32, on every scene vector the engine plays",
+    everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
         const ready = await open(vector.scene, { seed: vector.seed });
@@ -79,8 +81,8 @@ bundleInEngines("balance", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
         const l = layout(read.scene, 640, "en");
-        const least = l.rows === null ? 36 : 28;
         for (const t of targets(read.scene, l)) {
+          const least = "held" in t ? 32 : l.rows === null ? 36 : 28;
           const box = at.get(t.id);
           expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);

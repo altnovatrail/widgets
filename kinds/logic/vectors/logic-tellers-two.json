@@ -1,0 +1,94 @@
+{
+  "description": "Two boxes, one with the key, both signs false: the smallest row, with no table. No one of them is a knight, so the option in words answers.",
+  "scene": {
+    "truth": {
+      "look": "boxes",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The key is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The key is in box A.",
+          "says": {
+            "prize": "in",
+            "at": "a"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "key"
+      },
+      "rule": {
+        "is": "all-false",
+        "text": "One box hides the key. Both signs are false."
+      }
+    },
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["a", "b", "none"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-none"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a": true,
+            "b": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a": false,
+            "b": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

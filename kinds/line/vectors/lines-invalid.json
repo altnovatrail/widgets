@@ -1,0 +1,36 @@
+{
+  "description": "A scene the kind refuses: a row laid in lines whose posts the scene plays, which a row laid in lines never does.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        }
+      },
+      "holds": ["red", "red", "red", "red", "red", "red", "red", "red", "red"],
+      "lines": {
+        "each": 3,
+        "omit": {
+          "from": 4,
+          "to": 6
+        }
+      }
+    },
+    "operations": {
+      "post": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/post",
+        "message": "an operation a row laid in lines plays: fill, choose or suppose"
+      }
+    ]
+  }
+}

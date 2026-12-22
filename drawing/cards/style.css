@@ -2,7 +2,7 @@
    by the shared look of a creature of `drawing/creatures.css`, a card of a task in its
    frame, the card chosen ringed in blue with its tag, a thing painted by the shared look of a thing
    of `drawing/things.css` on its holder's light backdrop of `drawing/holders.css`, with its number
-   or faded, the options as pills, the table of signs, and the marks of a lesson's step, the tutor
+   or faded, two circles with their parts and slots, the options as pills, the table of signs, and the marks of a lesson's step, the tutor
    and the keys, in the light theme and the dark one, which init and settings choose by data-theme
    on the root. No font is fetched: the system's own faces serve. */
 @import "../things.css";
@@ -223,6 +223,83 @@ body {
   fill: none;
   stroke: var(--break);
   stroke-width: 2.5;
+}
+/* Two circles: the box round them hairlined, each ring in a colour of its own, a part a tap
+   chooses shaded blue where chosen, a total or a count written in ink, a slot to fill dashed with
+   the number filled in it blue, and the slot chosen for a number on the marks' violet. A number
+   card in a part shows its number on a thing's small card. */
+.circles .outside {
+  fill: none;
+  stroke: var(--card-line);
+  stroke-width: 1.5;
+}
+.circles .ring-circle-1,
+.circles .ring-circle-2 {
+  fill: none;
+  stroke-width: 2;
+}
+.circles .ring-circle-1 {
+  stroke: var(--accent);
+}
+.circles .ring-circle-2 {
+  stroke: var(--amber);
+}
+.circles .region {
+  fill: transparent;
+}
+.circles .region.chosen {
+  fill: var(--accent-tint);
+}
+.circles .circles-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.circles .count {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.circles .count.filled {
+  fill: var(--accent-ink);
+}
+.circles .slot.fill {
+  cursor: pointer;
+}
+.circles .slot-face {
+  fill: var(--pill);
+  stroke: var(--tile-ask);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.circles .slot .pick {
+  fill: var(--violet-tint);
+}
+.circles .slot .pick-ring {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+}
+/* A count a fork supposes, dashed in ink, and the tag over the total it breaks, in the break's red. */
+.circles .supposed-face {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.circles .broken-tag {
+  fill: var(--card);
+  stroke: var(--break);
+  stroke-width: 1.5;
+}
+.circles .broken-words {
+  fill: var(--break);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.card .number-card {
+  fill: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .card.choosable,
 .option.choosable {

@@ -1,0 +1,36 @@
+{
+  "description": "Four parts a tap fills from a box of six numbers, with no goal: 7 ways each, 2,401 states, within the limit of states but past the limit of work.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog",
+          "total": 8
+        }
+      ],
+      "outside": {
+        "label": "20 children",
+        "total": 20
+      },
+      "fill": {
+        "at": ["in-1", "in-1-2", "in-2", "out"],
+        "numbers": [3, 5, 6, 8, 11, 14]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "limit"
+  }
+}

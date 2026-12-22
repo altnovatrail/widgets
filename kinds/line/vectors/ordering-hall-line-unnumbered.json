@@ -1,0 +1,65 @@
+{
+  "description": "The task ordering-hall-line-from-front as the lesson of ordering poses it: seventeen children in a line, Rui fourth from the back, no place numbered, the row's front and back named by words, and no row of options, as the answer is tapped beside the sheet. The goal asks his place counted from the front, and the key is 14: 17 - 4 + 1.",
+  "scene": {
+    "line": {
+      "places": 17,
+      "first": 1,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "rui": {
+          "picture": "boy",
+          "name": "Rui"
+        }
+      },
+      "holds": [
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "rui",
+        "girl",
+        "boy",
+        "girl"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "counted": {
+        "at": 14,
+        "from": "front"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "front": 14,
+      "back": 4
+    }
+  }
+}

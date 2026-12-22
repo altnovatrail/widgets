@@ -130,6 +130,32 @@ describe("what a vector draws", () => {
     expect(drawn(fork, [refused]).filter((thing) => thing.startsWith("a supposition"))).toEqual([]);
   });
 
+  test("reads the tellers, what is hidden, the table of the cases, the options and the goal", () => {
+    expect(drawn(jsonOf("logic-tellers-key"))).toEqual([
+      "tellers as chests",
+      "a prize hidden",
+      "a table of cases",
+      "the row of options of tellers",
+      "the option untold",
+      "goal where",
+    ]);
+    expect(drawn(jsonOf("logic-tellers-try"))).toContain("the row of options of sets of tellers");
+    expect(drawn(jsonOf("logic-tellers-one-false"))).toEqual(
+      expect.arrayContaining(["the row of options of cards of numbers", "goal how-many"]),
+    );
+  });
+
+  test("names each case of the tellers played to a state by what it breaks", () => {
+    const ends = (file: string, id: string) =>
+      drawn(jsonOf(file), [
+        [{ move: { suppose: { case: id } }, state: { chosen: null, supposed: { case: id } } }],
+      ]).filter((thing) => thing.startsWith("a case that"));
+    const key = ["in-a", "in-b", "in-c"].flatMap((id) => ends("logic-tellers-key", id));
+    expect(key).toContain("a case that fits");
+    expect(key).toContain("a case that breaks the rule");
+    expect(ends("logic-tellers-key", "in-z")).toEqual([]);
+  });
+
   test("is nothing for a vector the kind does not take or with no start", () => {
     const key = jsonOf("logic-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);

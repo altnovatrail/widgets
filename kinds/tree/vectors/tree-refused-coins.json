@@ -1,5 +1,5 @@
 {
-  "description": "Coins the kind refuses, with every error at its place: a holder's ID of the tray, a look of no name, a coin of 3, a hand of seven coins, two holders of one ID, a good of a price past 20 and one of a picture of no set, two goods of one ID, a tray of nine, a thing beside the coins and grow among the moves.",
+  "description": "Coins the kind refuses, with every error at its place: a holder's ID of the tray, a look of no name, a coin of 3, a hand of seven coins, two holders of one ID, a good of a price past 100 and one of a picture of no set, two goods of one ID, a tray of nine, a thing beside the coins and grow among the moves.",
   "scene": {
     "things": {
       "bus": {
@@ -33,7 +33,7 @@
         {
           "id": "kite",
           "picture": "kite",
-          "price": 21
+          "price": 101
         },
         {
           "id": "robot",
@@ -74,7 +74,7 @@
       },
       {
         "path": "/coins/holders/0/coins/1",
-        "message": "a coin's value, one of 1, 2, 5, 10, 20, or ? where hidden"
+        "message": "a coin's value, one of 1, 2, 5, 10, 20, 50, or ? where hidden"
       },
       {
         "path": "/coins/holders/1/coins",
@@ -86,7 +86,7 @@
       },
       {
         "path": "/coins/goods/0/price",
-        "message": "a whole number from 1 to 20"
+        "message": "a whole number from 1 to 100"
       },
       {
         "path": "/coins/goods/1/picture",

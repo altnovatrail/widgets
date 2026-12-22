@@ -1,0 +1,105 @@
+{
+  "description": "The task ordering-cake-queue-turtle-joins, a hedgehog in the beaver's place, which the set of pictures lacks: the cake at the front, place 0, then the duck, the swan, the frog, the hedgehog and the penguin, and the task's five names among the options in the alphabet's order. The turtle joins the end, then the swan and the turtle swap. The goal asks who is second, and the key is the turtle. The learner only chooses, as six names and five options change through more states than the kind takes.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "things": {
+        "cake": {
+          "picture": "cake"
+        },
+        "duck": {
+          "picture": "duck",
+          "name": "Duck"
+        },
+        "swan": {
+          "picture": "swan",
+          "name": "Swan"
+        },
+        "frog": {
+          "picture": "frog",
+          "name": "Frog"
+        },
+        "hedgehog": {
+          "picture": "hedgehog",
+          "name": "Hedgehog"
+        },
+        "penguin": {
+          "picture": "penguin",
+          "name": "Penguin"
+        },
+        "turtle": {
+          "picture": "turtle",
+          "name": "Turtle"
+        }
+      },
+      "holds": ["cake", "duck", "swan", "frog", "hedgehog", "penguin", null],
+      "box": ["duck", "hedgehog", "penguin", "swan", "turtle"],
+      "story": [
+        {
+          "joins": "turtle"
+        },
+        {
+          "swaps": ["swan", "turtle"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "swan"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "swan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "turtle"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "turtle"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "frog"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-turtle"],
+    "asks": "parts",
+    "witness": {
+      "story": [
+        ["cake", "duck", "swan", "frog", "hedgehog", "penguin", "turtle"],
+        ["cake", "duck", "turtle", "frog", "hedgehog", "penguin", "swan"]
+      ]
+    }
+  }
+}

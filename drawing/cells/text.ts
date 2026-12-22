@@ -9,6 +9,14 @@ import type { Picture, Place } from "./picture.js";
 
 export type Language = "en" | "ru";
 
+/** A shape in a square to say: its shape, its colour, and how it is turned, as a sheet gives it. */
+interface CellSignSaid {
+  readonly sign: string;
+  readonly color: string;
+  readonly turned?: number;
+  readonly mirrored?: true;
+}
+
 /** The drawing's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
   return tag.toLowerCase().split("-")[0] === "ru" ? "ru" : "en";
@@ -17,6 +25,27 @@ export function language(tag: string): Language {
 const colors: Record<Language, Record<string, string>> = {
   en: { red: "red", blue: "blue", green: "green", yellow: "yellow" },
   ru: { red: "красная", blue: "синяя", green: "зелёная", yellow: "жёлтая" },
+};
+
+/** A leaf's colour in Russian, of the masculine «лист». */
+const leafColors: Record<string, string> = {
+  red: "красный",
+  orange: "оранжевый",
+  yellow: "жёлтый",
+  green: "зелёный",
+  blue: "синий",
+  purple: "фиолетовый",
+  pink: "розовый",
+  white: "белый",
+  brown: "коричневый",
+};
+
+/** A shape's colour in Russian by the shape's gender: masculine, neuter, feminine. */
+const signColors: Record<string, readonly [string, string, string]> = {
+  red: ["красный", "красное", "красная"],
+  blue: ["синий", "синее", "синяя"],
+  green: ["зелёный", "зелёное", "зелёная"],
+  yellow: ["жёлтый", "жёлтое", "жёлтая"],
 };
 
 const pieces: Record<Language, Record<string, string>> = {
@@ -41,6 +70,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-tap": "The options are pictures: they take no tap.",
     "on-trail": "The trail has been on that cell already: step back along it.",
     "trail-start": "That step was made before: go on from here.",
+    "trail-end": "The trail goes no farther: step back along it.",
+    "trail-done": "The way is walked to its end.",
     "no-line": "That line is off the paper.",
     "not-given": "The paper is not folded along that line here.",
     "no-side": "That side is not the line's.",
@@ -62,11 +93,21 @@ const reasons: Record<Language, Record<string, string>> = {
     overlap: "Another figure lies there.",
     "all-laid": "Every figure is on the sheet already.",
     "one-laid": "One figure is on the board already: lift it to lay another.",
+    "most-laid": "No more figures go on the board: lift one to lay another.",
+    "off-board": "The piece does not fit on the board there.",
     laid: "That figure is on the sheet already.",
     "not-laid": "No figure lies on that cell.",
     "no-figures": "The figures are not on the sheet.",
     "no-rectangle": "The rectangle is not on the sheet.",
     "rectangle hole": "A rectangle cannot go over a hole.",
+    "pile covered": "Something else lies on top. Lift that first.",
+    "pile lifted": "That one is lifted off already.",
+    "pile not-last": "Lay back what you lifted last first.",
+    "pile in-row": "That leaf is in the row already.",
+    "pile no-lift": "No leaf is lifted off here.",
+    "pile no-row": "There is no row of the order here.",
+    "overlay laid": "That card is laid already.",
+    "overlay not-next": "Lay the cards in their order.",
   },
   ru: {
     hole: "На дырку ничего не ложится.",
@@ -84,6 +125,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-tap": "Варианты — картинки: их не нажимают.",
     "on-trail": "След уже был на этой клетке: шагни назад по нему.",
     "trail-start": "Этот шаг сделан раньше: иди дальше отсюда.",
+    "trail-end": "Дальше след не идёт: шагни назад по нему.",
+    "trail-done": "Путь уже пройден до конца.",
     "no-line": "Эта линия не на бумаге.",
     "not-given": "По этой линии здесь не сгибают.",
     "no-side": "У этой линии нет такой стороны.",
@@ -105,11 +148,21 @@ const reasons: Record<Language, Record<string, string>> = {
     overlap: "Там уже лежит фигура.",
     "all-laid": "Все фигуры уже на листе.",
     "one-laid": "Одна фигура уже на доске: подними её, чтобы положить другую.",
+    "most-laid": "Больше фигур на доску нельзя: подними одну, чтобы положить другую.",
+    "off-board": "Там фигура не помещается на доске.",
     laid: "Эта фигура уже на листе.",
     "not-laid": "На этой клетке нет фигуры.",
     "no-figures": "Фигур нет на листе.",
     "no-rectangle": "Прямоугольника нет на листе.",
     "rectangle hole": "Прямоугольник не может проходить через дырку.",
+    "pile covered": "Сверху лежит что-то другое. Сначала сними его.",
+    "pile lifted": "Это уже снято.",
+    "pile not-last": "Сначала верни то, что снято последним.",
+    "pile in-row": "Этот лист уже в ряду.",
+    "pile no-lift": "Здесь листы не снимают.",
+    "pile no-row": "Здесь нет ряда порядка.",
+    "overlay laid": "Эта карточка уже положена.",
+    "overlay not-next": "Клади карточки по порядку.",
   },
 };
 
@@ -372,14 +425,30 @@ const counted = (n: number, one: string, few: string, many: string): string => {
   return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
 };
 
+/** The first two names of a list, and how many more there are: a label's length has a limit. */
+const few = (names: readonly string[], more: (n: number) => string, and: string): string =>
+  names.length <= 2
+    ? names.join(` ${and} `)
+    : `${names.slice(0, 2).join(", ")} ${more(names.length - 2)}`;
+
 const flat = {
   en: {
     empty: "empty",
     chosen: "chosen",
+    // The row of the option a fork walks, and the cell the walk could not enter.
+    walked: "its way is drawn",
+    walkedOff: "its way is drawn, up to where it leaves the board",
+    stopsBefore: "the way stops before it",
     tile: (color: string) => `${color} tile`,
     square: (color: string) => `${color} square`,
     mark: (color: string, dot: boolean) => `${color} ${dot ? "dot" : "band"}`,
     signs: { sun: "sun", star: "star", heart: "heart", diamond: "diamond" },
+    letter: (letter: string) => `letter ${letter}`,
+    // A word on a picture, its letters as they read, row by row from the top, and how they stand.
+    word: (letters: string, turn: number) =>
+      `the word ${letters}${["", ", turned a quarter", ", upside down", ", turned three quarters"][turn] ?? ""}`,
+    letterTurned: (letter: string, turn: number) =>
+      `${letter}${["", " turned a quarter", " upside down", " turned three quarters"][turn] ?? ""}`,
     hole: (shape: string | undefined, cell: string) =>
       `${shape === undefined ? "" : `${shape} `}hole at ${cell}`,
     where: {
@@ -407,6 +476,30 @@ const flat = {
       `${letter === "" ? "piece" : letter}, ${squares} ${squares === 1 ? "square" : "squares"}`,
     turned: ["", "turned a quarter", "turned half round", "turned three quarters"],
     over: "turned over",
+    leaf: (color: string, shape: string) =>
+      `${color} ${({ rectangle: "rectangle", square: "square", circle: "circle", diamond: "diamond", hexagon: "hexagon", triangle: "triangle" } as Record<string, string>)[shape] ?? shape}`,
+    liesOn: (leaves: readonly string[]) =>
+      `under it: ${few(leaves, (n) => `and ${n} more`, "and")}`,
+    liesUnder: (leaves: readonly string[]) =>
+      `on top of it: ${few(leaves, (n) => `and ${n} more`, "and")}`,
+    lifted: "lifted off",
+    rowCaption: "1 — put down first",
+    pile: (leaves: number) => `A pile of ${leaves} leaves on a table, seen from above.`,
+    inRow: (n: number) => `in the row, place ${n}`,
+    place: (n: number) => `place ${n} from the bottom`,
+    untold: "It cannot be told",
+    card: (n: number) => `card ${n}`,
+    cardLaid: "laid",
+    quarters: (color: string, sides: readonly string[]) => `${color} at the ${sides.join(" and ")}`,
+    quarterSides: { top: "top", right: "right", bottom: "bottom", left: "left" },
+    cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) =>
+      [
+        `${color} ${({ sun: "sun", star: "star", heart: "heart", diamond: "diamond" } as Record<string, string>)[sign] ?? sign}`,
+        ...(mirrored === true ? ["mirrored"] : []),
+        ...(turned === undefined || turned === 0
+          ? []
+          : [["", "a quarter turn", "half a turn", "three quarter turns"][turned] ?? ""]),
+      ].join(", "),
     laid: "on the board",
     laidOn: (letter: string) => (letter === "" ? "laid over the hole" : `laid over ${letter}`),
     answer: "the answer",
@@ -418,10 +511,10 @@ const flat = {
     pieceHow: (turns: boolean) =>
       `${turns ? "tap it again to turn it, " : ""}tap a cell to lay it there.`,
     pieceFirst: "Tap a piece first.",
-    off: "The piece does not fit on the board there.",
     arrows: { up: "up", left: "left", right: "right", down: "down" },
     arrow: (n: number) => `arrow ${n}`,
     framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
+    run: (k: number, repeat: number, frame: number) => `run ${k} of ${repeat} of frame ${frame}`,
     times: (n: number, arrows: string) => `${n} times: ${arrows}`,
     option: (letter: string, arrows: string) => `option ${letter}: ${arrows}`,
     cutOption: (letter: string, parts: number) =>
@@ -466,10 +559,18 @@ const flat = {
   ru: {
     empty: "пусто",
     chosen: "выбрано",
+    walked: "путь нарисован",
+    walkedOff: "путь нарисован до края поля",
+    stopsBefore: "путь обрывается перед этой клеткой",
     tile: (color: string) => `${color} плитка`,
     square: (color: string) => `${color} клетка`,
     mark: (color: string, dot: boolean) => `${color} ${dot ? "точка" : "полоса"}`,
     signs: { sun: "солнце", star: "звезда", heart: "сердце", diamond: "ромб" },
+    letter: (letter: string) => `буква ${letter}`,
+    word: (letters: string, turn: number) =>
+      `слово ${letters}${["", ", повёрнуто на четверть", ", вверх ногами", ", повёрнуто на три четверти"][turn] ?? ""}`,
+    letterTurned: (letter: string, turn: number) =>
+      `${letter}${["", " повёрнута на четверть", " вверх ногами", " повёрнута на три четверти"][turn] ?? ""}`,
     hole: (shape: string | undefined, cell: string) =>
       `дырка${shape === undefined ? "" : ` «${shape}»`} в ${cell}`,
     where: {
@@ -498,6 +599,41 @@ const flat = {
       `${letter === "" ? "фигура" : letter}, ${squares} ${counted(squares, "клетка", "клетки", "клеток")}`,
     turned: ["", "повёрнута на четверть", "повёрнута на пол-оборота", "повёрнута на три четверти"],
     over: "перевёрнута",
+    leaf: (color: string, shape: string) =>
+      `${leafColors[color] ?? color} ${({ rectangle: "прямоугольник", square: "квадрат", circle: "круг", diamond: "ромб", hexagon: "шестиугольник", triangle: "треугольник" } as Record<string, string>)[shape] ?? shape}`,
+    liesOn: (leaves: readonly string[]) => `под ним: ${few(leaves, (n) => `и ещё ${n}`, "и")}`,
+    liesUnder: (leaves: readonly string[]) => `сверху: ${few(leaves, (n) => `и ещё ${n}`, "и")}`,
+    lifted: "снят",
+    rowCaption: "1 — положили раньше всех",
+    pile: (leaves: number) => `Стопка из ${leaves} листов на столе, вид сверху.`,
+    inRow: (n: number) => `в ряду, место ${n}`,
+    place: (n: number) => `место ${n} снизу`,
+    untold: "Нельзя сказать",
+    card: (n: number) => `карточка ${n}`,
+    cardLaid: "положена",
+    quarters: (color: string, sides: readonly string[]) => `${color} четверть ${sides.join(" и ")}`,
+    quarterSides: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
+    cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) => {
+      const [name, gender] = (
+        {
+          sun: ["солнце", 1],
+          star: ["звезда", 2],
+          heart: ["сердце", 1],
+          diamond: ["ромб", 0],
+        } as Record<string, [string, number]>
+      )[sign] ?? [sign, 2];
+      return [
+        `${signColors[color]?.[gender] ?? color} ${name}`,
+        ...(mirrored === true ? ["зеркально"] : []),
+        ...(turned === undefined || turned === 0
+          ? []
+          : [
+              ["", "поворот на четверть", "поворот на пол-оборота", "поворот на три четверти"][
+                turned
+              ] ?? "",
+            ]),
+      ].join(", ");
+    },
     laid: "на доске",
     laidOn: (letter: string) => (letter === "" ? "наложена на дыру" : `наложена на ${letter}`),
     answer: "ответ",
@@ -509,10 +645,10 @@ const flat = {
     pieceHow: (turns: boolean) =>
       `${turns ? "коснитесь её ещё раз, чтобы повернуть, " : ""}коснитесь клетки, чтобы положить её туда.`,
     pieceFirst: "Сначала коснитесь фигуры.",
-    off: "Там фигура не помещается на доске.",
     arrows: { up: "вверх", left: "влево", right: "вправо", down: "вниз" },
     arrow: (n: number) => `стрелка ${n}`,
     framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
+    run: (k: number, repeat: number, frame: number) => `круг ${k} из ${repeat} рамки ${frame}`,
     // A frame repeats its arrows 2 to 9 times: 2–4 раза, 5–9 раз.
     times: (n: number, arrows: string) => `${n} ${n < 5 ? "раза" : "раз"}: ${arrows}`,
     option: (letter: string, arrows: string) => `вариант ${letter}: ${arrows}`,
@@ -566,30 +702,27 @@ export const colorName = (color: string, lang: Language): string => colors[lang]
 
 /**
  * What the flat panel is, for a screen reader: its sheet by its rows and columns, where it lays
- * one, and how many pieces lie under it or, with no sheet, apart.
+ * one, or, where leaves lie on it, the table with its pile; and how many pieces lie under it or,
+ * with no sheet, apart.
  */
 export function flatPanelSaid(
   sheet: { readonly rows: number; readonly cols: number } | null,
   pieces: number,
   lang: Language,
+  leaves = 0,
 ): string {
   const said = flat[lang];
+  const board = sheet === null ? undefined : said.panel(sheet.rows, sheet.cols);
+  const seen = leaves > 0 ? said.pile(leaves) : board;
   return [
-    ...(sheet === null ? [] : [said.panel(sheet.rows, sheet.cols)]),
+    ...(seen === undefined ? [] : [seen]),
     ...(pieces === 0 ? [] : [said.pieces(pieces, sheet !== null)]),
   ].join(" ");
 }
 
 /** What a tap on the flat panel says where it plays no move. */
 export type TapSaid =
-  | "picked"
-  | "first"
-  | "piece"
-  | "turned"
-  | "piece-first"
-  | "off"
-  | "fill-picked"
-  | "fill-first";
+  "picked" | "first" | "piece" | "turned" | "piece-first" | "off" | "fill-picked" | "fill-first";
 
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its
@@ -623,7 +756,7 @@ export function flatTapSaid(
   if (tap.said === "piece") return `${label}: ${said.pieceHow(turns)}`;
   if (tap.said === "turned") return label;
   if (tap.said === "piece-first") return said.pieceFirst;
-  if (tap.said === "off") return said.off;
+  if (tap.said === "off") return refusal("off-board", lang);
   return tap.said === "first" ? said.first : "";
 }
 

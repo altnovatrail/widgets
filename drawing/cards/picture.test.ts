@@ -12,6 +12,7 @@ import {
   cardBox,
   creature,
   device,
+  holdsWords,
   LEADING,
   type Look,
   PHONE_MAX,
@@ -365,6 +366,30 @@ describe("the boxes", () => {
     );
     expect(taskBox(text.repeat(6), 200, "ipad").height).toBeGreaterThan(200);
   });
+
+  test("of a task's card across the panel is as high as its text, an option's at least", () => {
+    const text = "Сложи 27 и 45 столбиком. Какая цифра в десятках ответа?";
+    const beside = taskBox(text, 286, "phone");
+    const across = taskBox(text, 286, "phone", true);
+    expect(across.width).toBe(286);
+    expect(across.lines.map((l) => l.text).join(" ")).toBe(text);
+    // The letters are larger than side by side, and the first line stays under the chosen tag.
+    expect(across.lines[0]?.size).toBeGreaterThan(beside.lines[0]?.size ?? 0);
+    expect(across.lines[0]?.x).toBeGreaterThan(beside.lines[0]?.x ?? 0);
+    const first = across.lines[0] as { x: number; size: number };
+    expect(across.height).toBeCloseTo(2 * first.x + across.lines.length * first.size * LEADING);
+    expect(taskBox("Да?", 286, "phone", true).height).toBe(36);
+    expect(taskBox("Да?", 700, "ipad", true).height).toBe(48);
+  });
+
+  test("of a task's card beside others tell whether it holds each word of its text", () => {
+    expect(holdsWords("Add 27 and 45 in a column.", 92, "phone")).toBe(true);
+    expect(holdsWords("Сложи 27 и 45 столбиком.", 92, "phone")).toBe(false);
+    expect(holdsWords("Сложи 27 и 45 столбиком.", 230, "ipad")).toBe(true);
+    // A card is a large creature's width at least, whatever it is given.
+    expect(holdsWords("two", 1, "phone")).toBe(true);
+    expect(holdsWords("", 92, "phone")).toBe(true);
+  });
 });
 
 describe("wrapping", () => {
@@ -382,6 +407,16 @@ describe("wrapping", () => {
     expect(wrap("ab abcdefghij", 36, 10)).toEqual(["ab", "abcde", "fghij"]);
     expect(wrap("abcdefg", 1, 10)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
     expect(wrap("🍎🍎🍎", 30, 10)).toEqual(["🍎🍎", "🍎"]);
+  });
+
+  test("leaves no mark of a broken word alone on a line where its last letter fits beside it", () => {
+    expect(wrap("abcde?", 36, 10)).toEqual(["abcd", "e?"]);
+    expect(wrap("abcde?!", 36, 10)).toEqual(["abcd", "e?!"]);
+    expect(wrap("abcde? no", 36, 10)).toEqual(["abcd", "e? no"]);
+    // No room for both, and a letter that would leave its own line empty: the mark stays alone.
+    expect(wrap("ab?", 8, 10)).toEqual(["a", "b", "?"]);
+    // A mark that is a word of its own was broken off no word.
+    expect(wrap("abcde ?", 36, 10)).toEqual(["abcde", "?"]);
   });
 
   test("reckons each character by its class, wide letters and Cyrillic wider than Latin", () => {
@@ -422,7 +457,7 @@ describe("wrapping", () => {
       }
     }
     // Every size a card's lines are laid at, once each.
-    expect(typeSizes()).toEqual([10, 11.5, 12, 15]);
+    expect(typeSizes()).toEqual([10, 11.5, 12, 12.5, 15]);
     // A character no class lists is reckoned wider than every listed one, and one past the basic
     // plane wider still.
     const others = TYPE_CLASSES.at(-2)?.reckoned ?? 0;

@@ -1,0 +1,61 @@
+{
+  "description": "The task figure-counting-dot-paper-step-shape as the second year's lesson of counting figures gives it to a child alone, with no row of options and no move: six shapes on dot paper, a big square, a long rectangle, a shape of six square corners, one with a slanting side, a small square and a triangle. The rectangles are 3, the squares among them; the six corners are no rectangle, though all are square.",
+  "scene": {
+    "lattice": {
+      "across": 12,
+      "down": 9,
+      "look": "dots"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "blue",
+        "corners": [[0, 0], [3, 0], [3, 3], [0, 3]]
+      },
+      {
+        "id": "b",
+        "color": "red",
+        "corners": [[5, 0], [6, 0], [6, 4], [5, 4]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[8, 0], [11, 0], [11, 1], [9, 1], [9, 3], [8, 3]]
+      },
+      {
+        "id": "d",
+        "color": "yellow",
+        "corners": [[0, 5], [3, 5], [2, 7], [0, 7]]
+      },
+      {
+        "id": "e",
+        "color": "orange",
+        "corners": [[5, 6], [6, 6], [6, 7], [5, 7]]
+      },
+      {
+        "id": "f",
+        "color": "purple",
+        "corners": [[8, 5], [11, 8], [8, 8]]
+      }
+    ],
+    "goal": {
+      "count": {
+        "of": "rectangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "bands": ["a", "b", "e"]
+    }
+  }
+}

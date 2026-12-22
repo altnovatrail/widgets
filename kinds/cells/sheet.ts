@@ -59,9 +59,30 @@ const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly half
   diamond: { mirror: true, half: true },
 };
 
+/**
+ * The letters a node or a side may carry, a sign of their own written in the scene's language:
+ * each one a mirror at its side leaves as it is, so that a picture's letters never differ only in
+ * their facing — in Latin A H I M O T U V W X Y, in Cyrillic А Ж М Н О П Т Ф Х Ш.
+ */
+export const signLetters = [..."AHIMOTUVWXY", ..."АЖМНОПТФХШ"] as const;
+
+/** The letters that look the same after a half turn too: H I O X, and Ж Н О Ф Х. */
+const halfSame: ReadonlySet<string> = new Set([..."HIOX", ..."ЖНОФХ"]);
+/** A Cyrillic letter that looks as a Latin one does, which a picture compares as that letter. */
+const lookalike: Readonly<Record<string, string>> = {
+  А: "A",
+  Н: "H",
+  М: "M",
+  О: "O",
+  Т: "T",
+  Х: "X",
+};
+
 /** A sign drawn upright but where it is mirrored, then turned by quarters clockwise. */
 export interface SignMark {
   readonly sign?: Sign;
+  /** A letter in place of a sign, one of `signLetters`, laid as a sign is. */
+  readonly letter?: string;
   /** Quarter turns clockwise, 1 to 3; upright where absent. */
   readonly turned?: number;
   /** Whether the sign is mirrored before it is turned; never false, left out instead. */
@@ -73,6 +94,11 @@ export interface SignMark {
  * signs as a child sees them; "" where there is none.
  */
 export function signShown(mark: SignMark): string {
+  // A mirror at its side leaves every letter as it is, so only its turn shows.
+  if (mark.letter !== undefined) {
+    const letter = lookalike[mark.letter] ?? mark.letter;
+    return `letter ${letter}|${(mark.turned ?? 0) % (halfSame.has(letter) ? 2 : 4)}`;
+  }
   if (mark.sign === undefined) return "";
   const same = symmetric[mark.sign];
   const turned = (mark.turned ?? 0) % (same.half ? 2 : 4);
@@ -85,6 +111,12 @@ export function signShown(mark: SignMark): string {
  * card turned or seen in a mirror shows it.
  */
 export interface PlaceMark extends Mark, SignMark {}
+
+/** A shape in the middle of a square, of a colour, as a clear card shows one beside its colours. */
+export interface CellSign extends SignMark {
+  readonly sign: Sign;
+  readonly color: Color;
+}
 
 export interface Sheet {
   readonly rows: number;
@@ -125,6 +157,11 @@ export interface Sheet {
    * has none: what a picture of paper punched and opened shows; none where none is punched.
    */
   readonly punches?: ReadonlyMap<number, SignMark>;
+  /**
+   * The shapes in the middle of squares, by the cell's index, each a sign of a colour in a square
+   * that has no colour of its own: what a clear card and its picture show; none where none is.
+   */
+  readonly signs?: ReadonlyMap<number, CellSign>;
   /** The cell asked, the "?", by index: an empty cell; none where the scene asks none. */
   readonly asked?: number;
   /** The frames of a sum, on a sheet whose things are cards of numbers; none where it has none. */
@@ -282,24 +319,43 @@ export function readPlaceMark(
   errors: SceneError[],
 ): PlaceMark | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, [], ["color", "number", "sign", "turned", "mirrored"]);
+  const o = object(
+    value,
+    path,
+    errors,
+    [],
+    ["color", "number", "sign", "letter", "turned", "mirrored"],
+  );
   if (o === undefined) {
     return undefined;
   }
-  if (o.color === undefined && o.number === undefined && o.sign === undefined) {
-    errors.push({ path, message: "a colour, a number, a sign, or more than one" });
+  if (
+    o.color === undefined &&
+    o.number === undefined &&
+    o.sign === undefined &&
+    o.letter === undefined
+  ) {
+    errors.push({ path, message: "a colour, a number, a sign or a letter, or more than one" });
     return undefined;
   }
-  const sign = readSign(o, path, errors);
+  if (o.sign !== undefined && o.letter !== undefined) {
+    errors.push({ path: pointer(path, "letter"), message: "a sign or a letter, not both" });
+    return undefined;
+  }
+  const sign = readSign(o, path, errors, true);
   const mark = readColorNumber(o, path, errors, before);
   return mark === undefined || sign === undefined ? undefined : { ...mark, ...sign };
 }
 
-/** The sign of a mark read as an object, with its turn and its mirror; {} where it has none. */
+/**
+ * The sign of a mark read as an object, or its letter where a letter may stand in its place, with
+ * its turn and its mirror; {} where it has none.
+ */
 export function readSign(
   o: Readonly<Record<string, unknown>>,
   path: string,
   errors: SceneError[],
+  lettered = false,
 ): SignMark | undefined {
   const before = errors.length;
   const sign =
@@ -308,14 +364,29 @@ export function readSign(
       : (string(o.sign, pointer(path, "sign"), errors, signs, `one of ${signs.join(", ")}`) as
           | Sign
           | undefined);
+  const letter =
+    !lettered || o.letter === undefined
+      ? undefined
+      : string(
+          o.letter,
+          pointer(path, "letter"),
+          errors,
+          signLetters,
+          `a letter a mirror leaves as it is, one of ${signLetters.join(" ")}`,
+        );
   const turned =
     o.turned === undefined ? 0 : integer(o.turned, pointer(path, "turned"), errors, 0, 3);
   if (o.mirrored !== undefined && typeof o.mirrored !== "boolean") {
     errors.push({ path: pointer(path, "mirrored"), message: "true or false" });
   }
   for (const member of ["turned", "mirrored"]) {
-    if (o[member] !== undefined && o.sign === undefined) {
-      errors.push({ path: pointer(path, member), message: "only a sign is turned or mirrored" });
+    if (o[member] !== undefined && o.sign === undefined && (!lettered || o.letter === undefined)) {
+      errors.push({
+        path: pointer(path, member),
+        message: lettered
+          ? "only a sign or a letter is turned or mirrored"
+          : "only a sign is turned or mirrored",
+      });
     }
   }
   if (errors.length > before) {
@@ -323,6 +394,7 @@ export function readSign(
   }
   return {
     ...(sign === undefined ? {} : { sign }),
+    ...(letter === undefined ? {} : { letter }),
     ...(turned === 0 || turned === undefined ? {} : { turned }),
     ...(o.mirrored === true ? { mirrored: true as const } : {}),
   };
@@ -355,6 +427,42 @@ function readPunches(
 }
 
 /**
+ * The shapes in squares, by the cell's name: each a sign of a colour, turned and mirrored as a sign
+ * is, on a cell that is no hole and has no colour of its own, whole or of a quarter.
+ */
+function readCellSigns(
+  placed: Sheet,
+  quarters: ReadonlyMap<number, Color>,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): ReadonlyMap<number, CellSign> {
+  const found = new Map<number, CellSign>();
+  const members = value === undefined ? {} : (map(value, path, errors) ?? {});
+  for (const [name, item] of Object.entries(members)) {
+    const before = errors.length;
+    const at = pointer(path, name);
+    const cell = readCell(placed, name, at, errors);
+    const o = object(item, at, errors, ["sign", "color"], ["turned", "mirrored"]);
+    const sign = o === undefined ? undefined : readSign(o, at, errors);
+    const color =
+      o === undefined
+        ? undefined
+        : string(o.color, pointer(at, "color"), errors, colors, `one of ${colors.join(", ")}`);
+    if (cell === undefined || sign?.sign === undefined || errors.length > before) continue;
+    const painted =
+      placed.marks.get(cell)?.color !== undefined ||
+      [0, 1, 2, 3].some((side) => quarters.has(cell * 4 + side));
+    if (placed.holes.has(cell)) {
+      errors.push({ path: at, message: "a shape on a hole: no card is there" });
+    } else if (painted) {
+      errors.push({ path: at, message: "a shape in a square with a colour of its own" });
+    } else found.set(cell, { ...sign, sign: sign.sign, color: color as Color });
+  }
+  return found;
+}
+
+/**
  * The sheet of a scene: its size, its holes — never every cell —, its walls between cells side by
  * side and off the holes, and the marks of its cells, none on a hole, and of its nodes and sides,
  * none beside holes alone; no cell named twice; and the first number, where it is a table of numbers.
@@ -368,7 +476,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ["rows", "cols"],
     [
       ...["holes", "walls", "doors", "marks", "node_marks", "side_marks", "numbers", "things"],
-      ...["holds", "quarter_colors", "quarter_holes", "punches", "asked", "frames"],
+      ...["holds", "quarter_colors", "quarter_holes", "punches", "signs", "asked", "frames"],
     ],
   );
   if (o === undefined) {
@@ -467,6 +575,13 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
   }
 
   const punches = readPunches(placed, o.punches, pointer(path, "punches"), errors);
+  const cellSigns = readCellSigns(
+    { ...placed, marks },
+    quarters.colors,
+    o.signs,
+    pointer(path, "signs"),
+    errors,
+  );
 
   const things = readCellThings(
     o.things,
@@ -507,6 +622,7 @@ export function readSheet(value: unknown, path: string, errors: SceneError[]): S
     ...(quarters.colors.size > 0 ? { quarterColors: quarters.colors } : {}),
     ...(quarters.holes.size > 0 ? { quarterHoles: quarters.holes } : {}),
     ...(punches.size > 0 ? { punches } : {}),
+    ...(cellSigns.size > 0 ? { signs: cellSigns } : {}),
     ...square,
   };
 }

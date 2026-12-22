@@ -1,15 +1,19 @@
 // Where the panel of cards lays each part, in CSS pixels, from the scene and the width alone: the
 // groups that only show, side by side in a band of small cards split by hairlines; each group of
 // cards to choose or to mark on its own, its heading above, its cards in centred lines, large up
-// to five and medium past them; the options as pills; and the table of signs, a row for each card
-// and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts.
+// to five and medium past them, those of tasks one under another where a line would break a word;
+// the options as pills; and the table of signs, a row for each card and a column for each
+// condition; a group of tiles apart, end to end or round a ring, by tiles.ts; two circles first,
+// their cards in their parts, and their box of numbers under the options, by circles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
 // here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
-// hides options, columns of the table or the row of options moves no part either: an option, a column or a
-// tile of the box hidden leaves its room empty, and the table hidden whole takes none, nor do the
-// last lines of options hidden whole, nor the box hidden whole, where nothing is laid under them,
-// the panel ending under what is shown; a box hidden whole with something under it leaves its room
-// empty, with no hairline of its own. Nothing here names the DOM.
+// hides options, columns of the table or the row of options moves no part either: an option, a
+// column or a tile of the box hidden leaves its room empty, and the table hidden whole takes none,
+// nor do the last lines of options hidden whole, nor the box hidden whole, where nothing is laid
+// under them, the panel ending under what is shown; a box or the options hidden whole with
+// something under them leave their room empty, with no hairline of their own. Nothing here names
+// the DOM.
+import { laidIn } from "../../kinds/cards/circles.js";
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
 import {
@@ -17,13 +21,21 @@ import {
   columnId,
   hiddenBox,
   hiddenColumns,
+  hiddenNumbers,
   hiddenOptions,
   laidOptions,
   rowId,
 } from "../../kinds/cards/parts.js";
-import type { Card, Group, Holder } from "../../kinds/cards/scene.js";
+import {
+  type Card,
+  type Group,
+  type Holder,
+  numberBox,
+  numberId,
+} from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Box, Point } from "../frame.js";
+import { type CirclesLaid, layCircles, numberPills } from "./circles.js";
 import {
   CARD_SIZES,
   type CardSize,
@@ -31,6 +43,7 @@ import {
   creature,
   type Device,
   device,
+  holdsWords,
   LEADING,
   reckon,
   taskBox,
@@ -81,6 +94,13 @@ export interface LaidCard {
   readonly thing: boolean;
   /** A domino tile, its halves where they lie; none for a card of no tile. */
   readonly tile: TileLaid | null;
+}
+
+/** A number of the box of numbers of two circles, its pill where it lies. */
+export interface LaidNumber {
+  readonly id: string;
+  readonly n: number;
+  readonly box: Box;
 }
 
 export interface LaidGroup {
@@ -146,6 +166,10 @@ export interface Layout {
   readonly half: number;
   /** The joints of every chain and ring, each where two neighbours touch. */
   readonly joints: readonly JointLaid[];
+  /** Two circles and their parts; none for a scene of none. */
+  readonly circles: CirclesLaid | null;
+  /** The box of numbers of two circles, its whole room and the numbers shown; none where none is laid. */
+  readonly numbers: { readonly box: Box; readonly pills: readonly LaidNumber[] } | null;
 }
 
 /** The room the panel and its parts take, by where it stands. */
@@ -223,7 +247,8 @@ const ID_GAP = 3;
 
 /**
  * What a tap acts on, in no order: the cards and options a tap chooses, the options whose count it
- * lays or whose tile it tries, and, where a tap lays tiles, the gaps and the tiles of the box.
+ * lays or whose tile it tries, where a tap lays tiles, the gaps and the tiles of the box, and,
+ * where a tap fills two circles, the slots and the numbers of their box.
  */
 export function acted(scene: Scene): ReadonlySet<string> {
   return new Set([
@@ -231,15 +256,17 @@ export function acted(scene: Scene): ReadonlySet<string> {
     ...scene.counters.map((c) => c.id),
     ...scene.options.filter((o) => o.try !== null).map((o) => o.id),
     ...(scene.box.length > 0 ? [...scene.gaps, ...scene.box] : []),
+    ...(scene.circles?.fill?.at ?? []),
+    ...(scene.circles?.fill?.numbers ?? []).map(numberId),
   ]);
 }
 
 /**
  * The groups that stand in a band of examples, on a scene of two groups or more: every group but
  * the last that holds no thing, no tap chooses from, the table has no row of and that holds no card
- * of the goal's answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
- * the five to choose or to mark. A card of the answer is never a small card with no ID, since the
- * tutor's answer names it.
+ * of the goal's answer — the examples above the cards a lesson asks about, as the Bips and the
+ * not-Bips above the five to choose or to mark. A card of the answer is never a small card with no
+ * ID, since the tutor's answer names it.
  */
 export function examples(scene: Scene): ReadonlySet<string> {
   const main = new Set([...(scene.choose?.from ?? []), ...(scene.table?.rows ?? [])]);
@@ -295,6 +322,12 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   const tableShown = scene.table !== null && gone.size < scene.table.columns.length;
   const hiddenOption = hiddenOptions(scene, hidden);
   const box = hiddenBox(scene, hidden);
+  const numbersHidden = hiddenNumbers(scene, hidden);
+  const fill = scene.circles?.fill ?? null;
+  // Whether the box of numbers takes a room: shown, or hidden whole with the table under it.
+  const boxRoom = fill !== null && (!numbersHidden.whole || tableShown);
+  let circlesLaid: CirclesLaid | null = null;
+  let numbers: Layout["numbers"] = null;
   let y = room.top;
   let sections = 0;
   // The sections drawn so far: a hairline goes only under one, so none is left above a section
@@ -328,18 +361,24 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     const slot = tasks ? CARD_SIZES[on].large.width : size.width;
     const per = Math.max(1, Math.floor((room0 + gap) / (slot + gap)));
     const count = Math.ceil(group.cards.length / per);
-    const inLine = Math.ceil(group.cards.length / count);
+    const most = Math.ceil(group.cards.length / count);
+    // A card of a task takes its share of the line, as wide as the room lets the most of them.
+    const taskWidth = (n: number) => Math.max(slot, (room0 - gap * (n - 1)) / n);
+    // Tasks side by side whose cards would break a word are laid one under another, each across the
+    // room and as high as its text needs: a word cut in two is hard for a child to read.
+    const stacked =
+      most > 1 &&
+      group.cards.some((c) => c.text !== null && !holdsWords(c.text, taskWidth(most), on));
+    const inLine = stacked ? 1 : most;
     const lines: Card[][] = [];
     for (let i = 0; i < group.cards.length; i += inLine) {
       lines.push(group.cards.slice(i, i + inLine));
     }
-    // A card of a task takes its share of the line, as wide as the room lets the most of them.
-    const taskWidth = (n: number) => Math.max(slot, (room0 - gap * (n - 1)) / n);
     const laid = lines.map((line) => {
       const w = tasks ? taskWidth(inLine) : slot;
       const boxes = line.map((card) => {
         if (card.text !== null) {
-          const t = taskBox(card.text, w, on);
+          const t = taskBox(card.text, w, on, stacked);
           return { card, width: w, height: t.height, picture: null, lines: t.lines };
         }
         // A thing among creatures is drawn by its picture, with no words of its signs.
@@ -532,11 +571,56 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     };
   };
 
+  // Two circles first, their cards in their parts as small faces, a number card by its number.
+  const circles = scene.circles;
+  if (circles !== null) {
+    const parts = laidIn(scene);
+    const height = layCircles(circles, parts, { x: room.side, y: 0 }, inner, on).box.height;
+    section(height, (top) => {
+      const laid = layCircles(circles, parts, { x: room.side, y: top }, inner, on);
+      circlesLaid = laid;
+      const t = THING_SIZES[on];
+      for (const region of laid.regions) {
+        const held = parts.get(region.id) ?? [];
+        region.cards.forEach((at, i) => {
+          const card = held[i] as Card;
+          const b = at.box;
+          cards.push({
+            id: card.id,
+            group: circles.cards as string,
+            box: b,
+            picture:
+              card.picture === null
+                ? null
+                : { x: b.x + t.inset, y: b.y + t.inset, side: b.width - 2 * t.inset },
+            lines:
+              card.number === null
+                ? []
+                : [
+                    {
+                      look: "number-card",
+                      text: String(card.number),
+                      x: b.x + b.width / 2,
+                      y: b.y + b.height / 2,
+                      size: laid.size.label,
+                      anchor: "middle" as const,
+                    },
+                  ],
+            choosable: choosable.has(card.id),
+            learn: false,
+            thing: true,
+            tile: null,
+          });
+        });
+      }
+    });
+  }
   // The groups in the scene's order: each run of examples side by side in bands, each run of
   // groups of things side by side in lines of holders, each other group on its own.
   type Run = { sort: "examples" | "things" | "tiles" | "one"; groups: Group[] };
   const runs: Run[] = [];
   for (const group of scene.groups) {
+    if (group.id === circles?.cards) continue;
     const sort = isThings(group)
       ? "things"
       : isTiles(group)
@@ -549,15 +633,17 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       last.groups.push(group);
     else runs.push({ sort, groups: [group] });
   }
-  // Whether anything is shown under the runs from an index on: a group, an option or the table.
+  // Whether anything is laid under the runs from an index on: a group, an option, the box of
+  // numbers or the table.
   const under = (from: number) =>
-    from < runs.length || hiddenOption.size < scene.options.length || tableShown;
+    from < runs.length || hiddenOption.size < scene.options.length || boxRoom || tableShown;
   for (const [i, run] of runs.entries()) {
     if (run.sort === "tiles") {
       const group = run.groups[0] as Group;
       const b = tileBlock(group);
       const whole = box.whole && group.id === scene.place?.box;
-      // The row of options hidden whole at the bottom takes no room; with something under it, its room stays.
+      // The row of options hidden whole at the bottom takes no room; with something under it, its
+      // room stays.
       if (whole && !under(i + 1)) continue;
       section(
         b.height,
@@ -669,44 +755,72 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     let shownRows = rows.length;
     while (
       !tableShown &&
+      !boxRoom &&
       shownRows > 0 &&
       rows[shownRows - 1]?.every((p) => hiddenOption.has(p.id))
     )
       shownRows -= 1;
     const height =
       heights.slice(0, shownRows).reduce((s, h) => s + h, 0) + o.gap * Math.max(shownRows - 1, 0);
-    // Options hidden whole with nothing under them take no section, nor its hairline.
+    // Options hidden whole with nothing under them take no section; over the box of numbers they
+    // keep their room, with no hairline of their own.
+    const anyShown = laidOptions(scene).some((option) => !hiddenOption.has(option.id));
     if (shownRows > 0)
-      section(height, (top) => {
-        let ly = top;
-        rows.forEach((row, i) => {
-          const rowWidth = row.reduce((s, p) => s + p.width, 0) + o.gap * (row.length - 1);
-          const rowHeight = heights[i] as number;
-          let x = room.side + (inner - rowWidth) / 2;
-          for (const pill of row) {
-            const start = ly + rowHeight / 2 - ((pill.lines.length - 1) * o.size * LEADING) / 2;
-            if (hiddenOption.has(pill.id)) {
+      section(
+        height,
+        (top) => {
+          let ly = top;
+          rows.forEach((row, i) => {
+            const rowWidth = row.reduce((s, p) => s + p.width, 0) + o.gap * (row.length - 1);
+            const rowHeight = heights[i] as number;
+            let x = room.side + (inner - rowWidth) / 2;
+            for (const pill of row) {
+              const start = ly + rowHeight / 2 - ((pill.lines.length - 1) * o.size * LEADING) / 2;
+              if (hiddenOption.has(pill.id)) {
+                x += pill.width + o.gap;
+                continue;
+              }
+              options.push({
+                id: pill.id,
+                box: { x, y: ly, width: pill.width, height: rowHeight },
+                lines: pill.lines.map((text, k) => ({
+                  look: "option",
+                  text,
+                  x: x + pill.width / 2,
+                  y: start + k * o.size * LEADING,
+                  size: o.size,
+                  anchor: "middle" as const,
+                })),
+                choosable: choosable.has(pill.id),
+              });
               x += pill.width + o.gap;
-              continue;
             }
-            options.push({
-              id: pill.id,
-              box: { x, y: ly, width: pill.width, height: rowHeight },
-              lines: pill.lines.map((text, k) => ({
-                look: "option",
-                text,
-                x: x + pill.width / 2,
-                y: start + k * o.size * LEADING,
-                size: o.size,
-                anchor: "middle" as const,
-              })),
-              choosable: choosable.has(pill.id),
-            });
-            x += pill.width + o.gap;
-          }
-          ly += rowHeight + o.gap;
-        });
-      });
+            ly += rowHeight + o.gap;
+          });
+        },
+        true,
+        anyShown,
+      );
+  }
+
+  // The box of numbers under the options, its numbers hidden leaving their room; hidden whole, it
+  // takes none where nothing is laid under it, so a step that shows the options alone lays them
+  // next to the circles.
+  if (fill !== null && boxRoom) {
+    const laid = numberPills(fill.numbers, room.side, 0, inner, on);
+    section(
+      laid.height,
+      (top) => {
+        numbers = {
+          box: { x: room.side, y: top, width: inner, height: laid.height },
+          pills: laid.pills
+            .filter((p) => !numbersHidden.members.has(p.id))
+            .map((p) => ({ ...p, box: { ...p.box, y: p.box.y + top } })),
+        };
+      },
+      true,
+      !numbersHidden.whole,
+    );
   }
 
   // The table: its first column the cards' IDs, then a column for each condition, each laid where
@@ -825,6 +939,8 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     rules,
     half,
     joints,
+    circles: circlesLaid,
+    numbers,
   };
 }
 
@@ -916,6 +1032,17 @@ export function partBoxes(l: Layout): ReadonlyMap<string, Box> {
     }
   }
   for (const j of l.joints) boxes.set(j.id, j.box);
+  if (l.circles !== null) {
+    for (const c of l.circles.circles) {
+      const r = c.radius;
+      boxes.set(c.id, { x: c.centre.x - r, y: c.centre.y - r, width: 2 * r, height: 2 * r });
+    }
+    for (const region of l.circles.regions) boxes.set(region.id, region.box);
+  }
+  if (l.numbers !== null) {
+    boxes.set(numberBox, l.numbers.box);
+    for (const pill of l.numbers.pills) boxes.set(pill.id, pill.box);
+  }
   for (const o of l.options) boxes.set(o.id, o.box);
   if (l.table !== null) {
     for (const r of l.table.rows) boxes.set(rowId(r.card), r.box);

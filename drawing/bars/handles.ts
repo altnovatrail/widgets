@@ -1,11 +1,13 @@
 // The handles of bars beside the shell's: the taps of the panel — things of a kind put into a
 // group or taken back, plain heads of a fence grown, things moved from a row to another, two things
-// of two rows paired, an option chosen — as the learner makes them, any count as a fork's option
-// makes it, all of the class solve; the solver's showings, the count in steps, the answer and the
-// pairs of two rows, read off the scene with no search, of the class solve too; and a row's things
-// numbered, of the class show, from the module of show handles. The shell's highlight shows a part.
+// of two rows paired, rounds dealt out, boxes packed, years passed, an option chosen — as the
+// learner makes them, any count as a fork's option makes it, all of the class solve; the solver's
+// showings, the count in steps, the answer and the pairs of two rows, read off the scene with no
+// search, of the class solve too; and a row's things numbered, of the class show, from the module
+// of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
-import { optionPart } from "../../kinds/bars/parts.js";
+import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
+import { headsGroup } from "../../kinds/bars/scene.js";
 import { moveHandle, sceneHandle } from "../handles.js";
 import { type BarsHandle, showCount, spec } from "./show.js";
 import { answerShown, pairsShown, stepsShown } from "./showings.js";
@@ -30,6 +32,38 @@ const choose: BarsHandle = {
   },
 };
 
+/**
+ * A handle that plays a move by a button a lesson's step may hide: refused as `bad-arguments` where
+ * the scene plays it and the button is not among the panel's parts, so that nothing is done that
+ * the learner has no way to take back.
+ */
+const byButton = (
+  plays: BarsHandle,
+  scenePlays: (scene: Scene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
+  button: (args: Parameters<BarsHandle["run"]>[0]) => string,
+): BarsHandle => ({
+  ...plays,
+  run(args, hand) {
+    const hidden =
+      hand.parts.length > 0 && scenePlays(hand.scene, args) && !hand.parts.includes(button(args));
+    return hidden ? { ok: false, reason: "bad-arguments" } : plays.run(args, hand);
+  },
+});
+
+/** Deals rounds or packs boxes as the learner's button does. */
+const rounds = (name: "deal" | "pack", button: string): BarsHandle =>
+  byButton(
+    moveHandle(
+      spec(name),
+      (args): Move =>
+        name === "deal"
+          ? { deal: { count: args.count as number } }
+          : { pack: { count: args.count as number } },
+    ),
+    (scene) => scene[name] !== null,
+    () => button,
+  );
+
 /** The handles of bars beside the shell's, in the order of their file. */
 export const barsHandles: readonly BarsHandle[] = [
   // Their schemas hold each argument to its type: a group, a thing and an option by the kind's
@@ -46,11 +80,16 @@ export const barsHandles: readonly BarsHandle[] = [
       take: { from: args.from as string, thing: args.thing as string, count: args.count as number },
     }),
   ),
-  moveHandle(
-    spec("grow"),
-    (args): Move => ({
-      grow: { in: args.in as string, count: args.count as number },
-    }),
+  // Of a group that shows no heads the rules refuse, in their own words.
+  byButton(
+    moveHandle(
+      spec("grow"),
+      (args): Move => ({
+        grow: { in: args.in as string, count: args.count as number },
+      }),
+    ),
+    (scene, args) => scene.grow && headsGroup(scene.groups)?.id === args.in,
+    (args) => growPart(args.in as string),
   ),
   moveHandle(
     spec("move"),
@@ -66,6 +105,13 @@ export const barsHandles: readonly BarsHandle[] = [
   moveHandle(
     spec("pair"),
     (args): Move => ({ pair: { things: args.things as readonly [string, string] } }),
+  ),
+  rounds("deal", DEAL_PART),
+  rounds("pack", PACK_PART),
+  byButton(
+    moveHandle(spec("year"), (args): Move => ({ year: { count: args.count as number } })),
+    (scene) => scene.year !== null,
+    () => YEAR_PART,
   ),
   choose,
   sceneHandle(spec("show_steps"), (scene: Scene) => stepsShown(scene)),

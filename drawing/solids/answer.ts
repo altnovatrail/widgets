@@ -92,8 +92,9 @@ function sideOfGoal(scene: Scene): From | undefined {
 /**
  * What makes the view from a side or from above, or from the side the goal names where none is
  * given: each column's tower, and the towers the view does not show; from above every tower that
- * holds a cube. Refused where no building of towers is drawn in depth — dice, a wall, the goal of
- * a building, whose views stand for one —, and where no side is given and the goal names none.
+ * holds a cube; on the plan given, the drawing lays them on the towers' squares. Refused where no
+ * building of towers is laid — dice, a wall, the goal of a building, whose views stand for one —,
+ * and where no side is given and the goal names none.
  */
 export function makersShown(
   scene: Scene,

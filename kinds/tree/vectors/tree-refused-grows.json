@@ -1,0 +1,93 @@
+{
+  "description": "Nodes that grow that the kind refuses: one the tree lacks, a leaf, one whose parent neither is grown nor grows, one grown at the start, one named twice, a node of no text; on a scene that plays no grow, with a goal of the tree grown whole.",
+  "scene": {
+    "things": {
+      "bus": {
+        "picture": "bus"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      },
+      "hat": {
+        "picture": "hat"
+      }
+    },
+    "levels": [
+      {
+        "things": ["bus", "car"]
+      },
+      {
+        "things": ["kite", "drum"]
+      },
+      {
+        "things": ["hat"]
+      }
+    ],
+    "grows": ["ship", "bus.kite.hat", "car.kite", "root", "bus", "bus", 3],
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/grows",
+        "message": "grows only where the scene plays grow and no grow-all"
+      },
+      {
+        "path": "/grows",
+        "message": "grows only where the goal asks no tree grown whole"
+      },
+      {
+        "path": "/grows/0",
+        "message": "a node of the tree"
+      },
+      {
+        "path": "/grows/1",
+        "message": "a node with children to grow, no leaf"
+      },
+      {
+        "path": "/grows/2",
+        "message": "a node whose parent is grown"
+      },
+      {
+        "path": "/grows/3",
+        "message": "a node not grown at the start"
+      },
+      {
+        "path": "/grows/5",
+        "message": "a node named once"
+      },
+      {
+        "path": "/grows/6",
+        "message": "a node of the tree"
+      },
+      {
+        "path": "/goal/ways",
+        "message": "grown only where the scene plays grow or grow-all"
+      }
+    ]
+  }
+}

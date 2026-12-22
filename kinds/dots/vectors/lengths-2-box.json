@@ -1,0 +1,75 @@
+{
+  "description": "Step 2 of Шкатулка of the second year's lesson of lengths: the riddle's step sign, its steps pushed out by taps, and the row of options 28, 44 and 56, on which the lesson's step puts its mark and no tap plays a choice. The steps pushed meet nothing; the key is the perimeter, 56.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [8, 3], [8, 6], [12, 6], [12, 9], [0, 9]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 16
+        },
+        {
+          "length": 12
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [28, 44, 56],
+    "operations": {
+      "push": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pushed": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "push": "across"
+        },
+        "state": {
+          "pushed": ["across"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "down"
+        },
+        "state": {
+          "pushed": ["across", "down"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 56
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 56,
+    "asks": "value",
+    "witness": {
+      "sides": [null, null, null, null, null, null, 16, 12],
+      "steps": [],
+      "across": 32,
+      "down": 24
+    }
+  }
+}

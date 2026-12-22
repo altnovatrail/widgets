@@ -1,0 +1,38 @@
+{
+  "description": "A scene the kind refuses: lines left out from place 2, which no line starts, to place 7, which ends none.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        }
+      },
+      "holds": ["red", "red", "red", "red", "red", "red", "red", "red", "red"],
+      "lines": {
+        "each": 3,
+        "omit": {
+          "from": 2,
+          "to": 7
+        }
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lines/omit/from",
+        "message": "the first place of a line between the row's first line and its last"
+      },
+      {
+        "path": "/line/lines/omit/to",
+        "message": "the last place of a line between the row's first line and its last"
+      }
+    ]
+  }
+}

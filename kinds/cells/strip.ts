@@ -83,6 +83,11 @@ export interface StripOptions extends Walk {
    * drawing lays no button to play it.
    */
   readonly shown?: true;
+  /**
+   * Whether each run of a frame is laid under it, a part of its own, for a lesson's step to cross
+   * out each run as it is done.
+   */
+  readonly runs?: true;
 }
 
 function refuse(reason: string): Played<State> {
@@ -283,8 +288,34 @@ export const strip: Operation<StripOptions> = {
             "Only true: the strip is shown for the pen to mark and no move does an arrow of it, so a drawing lays no button that plays it. Never beside an empty arrow, which nobody could then try.",
           const: true,
         },
+        runs: {
+          description:
+            "Only true: each run of a frame is laid under it, a part of its own, \"run-<n>-<k>\", the frame's place on the strip and the run from 1, for a lesson's step to cross out each run as it is done. Only beside a frame.",
+          const: true,
+        },
       },
       required: ["from", "arrows"],
+      allOf: [
+        {
+          description: "The runs of a frame stand only on a strip with a frame.",
+          if: {
+            properties: { runs: { description: "A strip whose runs are laid." } },
+            required: ["runs"],
+          },
+          // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+          then: {
+            properties: {
+              arrows: {
+                description: "A strip with a frame.",
+                contains: {
+                  description: "A frame: neither an arrow nor an empty one.",
+                  not: { type: ["string", "null"] },
+                },
+              },
+            },
+          },
+        },
+      ],
       // The box stands beside an empty arrow and nowhere else, as the reading has it.
       if: {
         properties: {
@@ -367,7 +398,7 @@ export const strip: Operation<StripOptions> = {
 
   read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, ["from", "arrows"], ["figure", "box", "shown"]);
+    const o = object(value, path, errors, ["from", "arrows"], ["figure", "box", "shown", "runs"]);
     if (o === undefined) return undefined;
     const from = readCell(sheet, o.from, pointer(path, "from"), errors);
     if (from !== undefined && sheet.holes.has(from)) {
@@ -407,12 +438,19 @@ export const strip: Operation<StripOptions> = {
         message: "a strip only shown beside an empty arrow, which no move could then try",
       });
     }
+    const runs = Object.hasOwn(o, "runs");
+    if (runs && o.runs !== true) {
+      errors.push({ path: pointer(path, "runs"), message: "true, or left out" });
+    } else if (runs && listed !== undefined && !items.some((item) => typeof item === "object")) {
+      errors.push({ path: pointer(path, "runs"), message: "runs beside a strip with no frame" });
+    }
     if (from === undefined || errors.length > before) return undefined;
     const read = items as Item[];
     return {
       from,
       ...(figure === undefined ? {} : { figure }),
       ...(shown ? { shown: true as const } : {}),
+      ...(runs ? { runs: true as const } : {}),
       items: read,
       ...(empty
         ? { box, ...walk(sheet, from, []) }

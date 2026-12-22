@@ -1,0 +1,41 @@
+{
+  "description": "A rectangle whose sides 1 and 4 share one tick, though its other sides tell them 8 and 4: refused at the sides.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "ticks": 1
+        },
+        {
+          "length": 4
+        },
+        {
+          "length": 8
+        },
+        {
+          "ticks": 1
+        }
+      ],
+      "unit": "cm"
+    },
+    "box": [12, 24],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides",
+        "message": "lengths that fit the figure: sides 1 and 4 share their ticks and would be 8 and 4"
+      }
+    ]
+  }
+}

@@ -4,10 +4,11 @@
 // the wrap; the fence closed, open and over heads; the buttons and their room; a group past its
 // room; and, on every scene vector of the mode at every width and state, every part within the
 // panel, no two groups, things, cells, gaps or targets overlapping, and every target a finger's.
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { PICTURES } from "../../drawing/line/pictures.ts";
 import { countsOf } from "../../kinds/bars/counts.ts";
-import type { Scene } from "../../kinds/bars/kind.ts";
+import type { Scene, State } from "../../kinds/bars/kind.ts";
 import type { Box } from "../frame.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import {
@@ -24,7 +25,7 @@ import {
   TARGET,
 } from "./layout.ts";
 import { HEAD_FIGURES, PART_FIGURES } from "./parts.ts";
-import { partsOf } from "./shown.ts";
+import { partsOf, shownFigures } from "./shown.ts";
 import {
   folder,
   named,
@@ -265,12 +266,71 @@ describe("heads over a fence", () => {
     ).toBe(true);
   });
 
-  test("keep the room of the button where the goal asks them and the scene plays no grow", () => {
-    const json = jsonIn(folder, "bars-lesson-fork");
-    const still = sceneOf({ ...json, operations: {} });
-    const a = laid(still, PANEL);
-    expect(groupIn(a, "fence").buttons).toEqual([]);
-    expect(a.bar?.cells.map((c) => c.box)).toEqual(laid(fork, PANEL).bar?.cells.map((c) => c.box));
+  test("keep the room of the button a step hides, so the key's cells and gaps stand where the notebook lays them", () => {
+    const [key, notebook] = [named("legs-and-ears-2-key"), named("legs-and-ears-2-notebook")];
+    for (const width of WIDTHS) {
+      const at = (scene: Scene, state: State, hidden: readonly string[] = []) =>
+        layout(scene, width, countsOf(scene, state), [], hidden);
+      const marked = at(key, {}, [
+        "grow-fence",
+        ...["4", "6", "8", "14"].map((n) => `option-${n}`),
+      ]);
+      const counted = at(notebook, { counts: { fence: { rabbit: 4, hen: 6 } } });
+      expect(groupIn(marked, "fence").buttons).toEqual([]);
+      expect(groupIn(counted, "fence").buttons).toHaveLength(1);
+      expect(marked.options).toEqual([]);
+      for (const l of [marked, counted]) {
+        expect(l.bar?.cells.slice(0, 28).map((c) => c.box)).toEqual(
+          at(notebook, {}).bar?.cells.map((c) => c.box),
+        );
+        expect(l.things.map((t) => t.picture)).toEqual(
+          at(notebook, {}).things.map((t) => t.picture),
+        );
+      }
+    }
+  });
+
+  test("keep no room for a button or a line of cells no head of the scene ever takes", () => {
+    const riddle = laid(named("legs-and-ears-2-riddle"), PANEL);
+    const box = laid(named("legs-and-ears-2-box"), PANEL);
+    expect(oneMore(named("legs-and-ears-2-riddle"))).toBe(0);
+    expect(oneMore(named("legs-and-ears-2-box"))).toBe(2);
+    const { button } = SIZES.phone;
+    expect(cellIn(box, 1).box.y - cellIn(riddle, 1).box.y).toBe(button.above + button.height);
+    // The numbers right under the bar's three lines, as near its foot as any bar's.
+    const l = SIZES.phone;
+    const foot = cellIn(riddle, 30).step.y + 0.6 * l.bar.step;
+    expect((riddle.options[0]?.box.y ?? 0) - foot).toBeCloseTo(l.option.above, 5);
+    expect(riddle.height).toBeLessThan(300);
+  });
+
+  test("lie in lines as even as they go: ten in fives on a phone, eleven in six and five", () => {
+    const rows = (count: number, width: number): number[] => {
+      const json = jsonIn(folder, "bars-lesson-fork") as {
+        bars: { groups: [{ heads: object }, ...object[]] };
+      };
+      const [fence, ...rest] = json.bars.groups;
+      const heads = { count, kinds: ["hen", "cat"] };
+      const bars = { ...json.bars, whole: 2 * count + 2, groups: [{ ...fence, heads }, ...rest] };
+      const at = laid(sceneOf({ ...json, bars }), width);
+      const tops = at.things.map((t) => t.picture.y);
+      return [...new Set(tops)].map((y) => tops.filter((top) => top === y).length);
+    };
+    expect(rows(9, PANEL)).toEqual([9]);
+    expect(rows(10, PANEL)).toEqual([5, 5]);
+    expect(rows(11, PANEL)).toEqual([6, 5]);
+    expect(rows(12, PANEL)).toEqual([6, 6]);
+    expect(rows(12, 640)).toEqual([12]);
+  });
+
+  test("take no more lines for the room their group keeps than its places fill", () => {
+    const json = jsonIn(folder, "legs-and-ears-2-key") as { bars: { groups: [object] } };
+    const [fence] = json.bars.groups;
+    const heads = { count: 3, kinds: ["hen", "rabbit"] };
+    const bars = { ...json.bars, whole: 8, groups: [{ ...fence, heads, room: 12 }] };
+    const { slots } = groupIn(laid(sceneOf({ ...json, bars, goal: undefined }), PANEL), "fence");
+    const tops = slots.map((slot) => slot.y);
+    expect([...new Set(tops)].map((y) => tops.filter((top) => top === y).length)).toEqual([6, 6]);
   });
 });
 
@@ -313,6 +373,47 @@ describe("strips side by side", () => {
         }
       }
     }
+  });
+});
+
+describe("a strip of six parts", () => {
+  test("lies in two lines of three under its thing, a duck's two in one", () => {
+    const scene = named("bars-ladybirds-hide");
+    for (const width of WIDTHS) {
+      const l = layout(
+        scene,
+        width,
+        countsOf(scene, { counts: { yard: { duck: 4 }, bush: { ladybird: 4 } } }),
+      );
+      const s = SIZES[l.device];
+      const bug = l.things.find((t) => t.standing.part === "bush-1");
+      const duck = l.things.find((t) => t.standing.part === "yard-1");
+      const lines = (t: typeof bug) => [...new Set(t?.strip.map((cell) => cell.y))];
+      expect(lines(bug)).toHaveLength(2);
+      expect(bug?.strip.slice(3).map((cell) => cell.x)).toEqual(
+        bug?.strip.slice(0, 3).map((cell) => cell.x),
+      );
+      // The cells keep the brief's width: six side by side would be under five on a phone.
+      expect(bug?.strip[0]?.width).toBe(s.strip.width);
+      expect(lines(duck)).toHaveLength(1);
+      // The part's box is its picture and its own strip, within its slot.
+      expect(bug?.box.height).toBe(s.thing + s.strip.gap + 2 * s.strip.height);
+      expect(duck?.box.height).toBe(s.thing + s.strip.gap + s.strip.height);
+    }
+  });
+
+  test("lies on the fence under each of twelve heads, in two lines of heads on a phone", () => {
+    const scene = named("bars-heads-ladybirds");
+    const state = { counts: { fence: { hen: 7, ladybird: 5 } } };
+    const l = layout(scene, PANEL, countsOf(scene, state));
+    expect(new Set(l.things.map((t) => t.picture.y)).size).toBe(2);
+    expect(l.things.map((t) => t.strip.length)).toEqual([
+      ...Array.from({ length: 5 }, () => 6),
+      ...Array.from({ length: 7 }, () => 2),
+    ]);
+    expect(
+      new Set(layout(scene, 640, countsOf(scene, state)).things.map((t) => t.picture.y)),
+    ).toHaveLength(1);
   });
 });
 
@@ -413,4 +514,50 @@ describe("every scene vector of the mode of parts", () => {
       }
     },
   );
+});
+
+describe("the limits of the mode of parts", () => {
+  test("lay a bar of 100 in lines of ten on a phone and of twenty on an iPad, within the panel", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { cow: { picture: "cow", parts: 4, part: "leg" } },
+        groups: [{ id: "field", holder: "yard", items: { cow: 24 } }],
+        whole: 100,
+        fill: true,
+      },
+    });
+    expect(barGrid(100, "phone")).toEqual({ perLine: 10, pitch: 28 });
+    expect(barGrid(100, "ipad")).toEqual({ perLine: 20, pitch: 30 });
+    for (const width of WIDTHS) {
+      const l = laid(scene, width);
+      const bar = l.bar;
+      if (bar === null) throw new Error("no bar");
+      const lines = new Set(bar.cells.filter((c) => !c.over).map((c) => c.box.y));
+      expect(lines.size).toBe(l.device === "phone" ? 10 : 5);
+      for (const c of bar.cells) {
+        expect(c.box.x + c.box.width, String(c.n)).toBeLessThanOrEqual(width);
+        expect(c.box.width).toBeGreaterThanOrEqual(TARGET - 6);
+      }
+      for (const p of partsOf(l, scene, null, "en")) {
+        expect(within(p.box, { x: 0, y: 0, width, height: l.height }), p.id).toBe(true);
+      }
+    }
+  });
+
+  test("tint the bar of six groups each in its own tint", () => {
+    const scene = sceneOf({
+      bars: {
+        things: { hen: { picture: "hen", parts: 2, part: "leg" } },
+        groups: ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, items: { hen: 1 } })),
+        whole: 12,
+        fill: true,
+      },
+    });
+    const l = laid(scene, PANEL);
+    expect(l.groups.map((g) => g.n)).toEqual([1, 2, 3, 4, 5, 6]);
+    const tints = shownFigures(l, scene, null).flatMap((f) => (f.el === "stamp" ? [] : [f.look]));
+    expect(new Set(tints)).toEqual(new Set([1, 2, 3, 4, 5, 6].map((n) => `tint tint-${n}`)));
+    const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+    for (const n of [5, 6]) expect(css).toContain(`.tint-${n} {`);
+  });
 });

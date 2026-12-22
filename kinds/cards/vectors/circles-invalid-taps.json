@@ -1,0 +1,38 @@
+{
+  "description": "A goal of parts no tap answers: a count the givens leave open, where a tap fills.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "can swim",
+          "total": 9
+        },
+        {
+          "label": "can skate",
+          "total": 7
+        }
+      ],
+      "regions": {
+        "in-1-2": "?"
+      },
+      "fill": {
+        "at": ["in-1-2"],
+        "numbers": [2, 3]
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a count the givens tell, where a tap answers the goal"
+      }
+    ]
+  }
+}

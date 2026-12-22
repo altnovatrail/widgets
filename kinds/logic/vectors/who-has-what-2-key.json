@@ -1,0 +1,162 @@
+{
+  "description": "The key of grade 2's lesson who-has-what: Olga, Dan, Chloe and Finn bring a lantern, a book, a drum and a kite; the lantern is lent to Olga, a clue of not that no word of the statement says, Dan brings the drum or the book, Finn the drum. The goal asks who brings the kite, Olga, at the end of a chain: Finn's drum leaves Dan the book, and the book leaves Olga the kite. A tap on Finn, Dan or Chloe, the lesson's wrong names, meets nothing.",
+  "scene": {
+    "who": [
+      {
+        "id": "olga",
+        "name": "Olga"
+      },
+      {
+        "id": "dan",
+        "name": "Dan"
+      },
+      {
+        "id": "chloe",
+        "name": "Chloe"
+      },
+      {
+        "id": "finn",
+        "name": "Finn"
+      }
+    ],
+    "what": [
+      {
+        "id": "lantern",
+        "picture": "lantern"
+      },
+      {
+        "id": "book",
+        "picture": "book"
+      },
+      {
+        "id": "drum",
+        "picture": "drum"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      }
+    ],
+    "clues": [
+      {
+        "id": "olga-lantern",
+        "who": "olga",
+        "not": "lantern"
+      },
+      {
+        "id": "dan-two",
+        "who": "dan",
+        "one-of": ["drum", "book"]
+      },
+      {
+        "id": "finn-drum",
+        "who": "finn",
+        "has": "drum"
+      }
+    ],
+    "table": true,
+    "box": ["olga", "dan", "chloe", "finn"],
+    "goal": {
+      "match": {
+        "whose": "kite"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "finn"
+        },
+        "state": {
+          "chosen": "finn"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dan"
+        },
+        "state": {
+          "chosen": "dan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "chloe"
+        },
+        "state": {
+          "chosen": "chloe"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "olga"
+        },
+        "state": {
+          "chosen": "olga"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-olga"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "olga",
+          "lost": ["lantern"],
+          "left": ["book", "drum", "kite"],
+          "by": ["olga-lantern"]
+        },
+        {
+          "name": "dan",
+          "lost": ["lantern", "kite"],
+          "left": ["book", "drum"],
+          "by": ["dan-two"]
+        },
+        {
+          "name": "finn",
+          "lost": ["lantern", "book", "kite"],
+          "left": ["drum"],
+          "by": ["finn-drum"]
+        },
+        {
+          "name": "olga",
+          "lost": ["drum"],
+          "left": ["book", "kite"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "dan",
+          "lost": ["drum"],
+          "left": ["book"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "olga",
+          "lost": ["book"],
+          "left": ["kite"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "chloe",
+          "lost": ["book", "drum", "kite"],
+          "left": ["lantern"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

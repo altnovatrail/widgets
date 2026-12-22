@@ -1,9 +1,9 @@
 // The moves of the kind cycle on a month's page and on a strip of dates, and what its goal asks. A
 // learner hops the peg from date to date by whole days, a day on or back or a week at once, a row
 // down the page, never off the dates laid. The goal's answer is read off the scene, whatever a
-// move reaches: the day a date stands under, or the date so many days after a date. A state meets
-// a goal of a date where the peg stands on the date asked; a goal of a day is met by no state,
-// since no move of a page names a day.
+// move reaches: the day a date stands under, how many dates stand under a day, or the date so
+// many days after a date. A state meets a goal of a date where the peg stands on the date asked; a
+// goal of a day or of how many is met by no state, since no move of a page names a day or a number.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Played } from "../../cores/kind.js";
 import { datesOf, landings, lays, maxAway, placeOf } from "./page.js";
@@ -79,7 +79,8 @@ export function pageMeets(scene: PageScene, state: unknown): boolean {
 /**
  * What a goal of a page asks. The day of a date, by the day's part, with the witness of the look
  * up the column: the date, its row of weeks, the dates over it from the nearest up, and the day.
- * Or the date after a date, a number, with the witness of the count: the date counted from — and
+ * How many dates stand under a day, a number, with the witness of the day and those dates down its
+ * column. Or the date after a date, a number, with the witness of the count: the date counted from — and
  * where the scene names it as the n-th day of a name, that day, the count and its dates up to it —,
  * the days, the date of each in turn, the date asked, and, where the page has a peg, its start
  * with the hops from it that meet the goal.
@@ -95,6 +96,10 @@ export function pageAsks(scene: PageScene): Ask<PageState> {
       day: answer,
     };
     return { key: "parts", parts: [dayPart(answer)], witness };
+  }
+  if (goal?.asks === "how-many") {
+    const dates = datesOf(page, goal.day);
+    return { key: "value", value: dates.length, witness: { day: goal.day, dates } };
   }
   if (goal?.asks === "date-after" && date !== null) {
     const { from, days, nth } = goal;

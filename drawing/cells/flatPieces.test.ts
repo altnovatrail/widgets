@@ -7,10 +7,11 @@
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
+import type { LayOn } from "../../kinds/cells/lay.ts";
 import type { Square } from "../../kinds/cells/polyomino.ts";
-import type { State } from "../../kinds/cells/sheet.ts";
+import { cellName, type State } from "../../kinds/cells/sheet.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { flatVectors, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
+import { flatVectors, named, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.ts";
 import {
   boardLaid,
@@ -22,8 +23,10 @@ import {
   type Held,
   LEFT,
   layTaps,
+  leastSide,
   onBoard,
   PIECE_SIZES,
+  type Pieces,
   type PiecesAt,
   type PiecesLaid,
   piecesFigures,
@@ -265,6 +268,71 @@ describe("the slots of the pieces", () => {
     // Twelve cells in 280: cells of 16, the board and the piece alike.
     expect(l.side).toBe(16);
     expect(laid.slots[0]?.slot.width).toBe(192);
+  });
+
+  const linesOf = (laid: PiecesLaid): number =>
+    new Set(laid.slots.map(({ slot }) => slot.y + slot.height)).size;
+
+  test("take smaller cells where the board and its set would stand too tall: six pieces in two rows on a phone", () => {
+    const { l, laid } = laidOf(named("pieces-2-key"), PANEL);
+    expect(l.side).toBe(26);
+    // Two rows of three: 52, 104 and 78, then 104, 52 and 78, each box a target's size.
+    expect(laid.slots.map(({ slot }) => slot.width)).toEqual([52, 104, 78, 104, 52, 78]);
+    for (const file of [
+      ...["pieces-2-key", "pieces-2-fork", "pieces-2-riddle", "pieces-desk-two-of-six"],
+      ...["pieces-playroom-floor-open-hole", "pieces-yard-hole-turned-over"],
+    ]) {
+      for (const width of [PANEL, 330, 374, 390]) {
+        const set = laidOf(named(file), width);
+        expect(set.l.height, `${file} at ${width}`).toBeLessThanOrEqual(PIECE_SIZES.phone.tall);
+        expect(linesOf(set.laid), `${file} at ${width}`).toBe(2);
+        expect(set.l.side % 2).toBe(0);
+        for (const part of piecesParts(named(file), kind.start(named(file)), set.laid, "en")) {
+          expect(Math.min(part.box.width, part.box.height), file).toBeGreaterThanOrEqual(24);
+        }
+      }
+    }
+    // Pieces two cells wide, only tapped, take cells under a target's size; one laid on cells never.
+    expect(laidOf(named("pieces-yard-hole-turned-over"), PANEL).l.side).toBe(20);
+    expect(laidOf(named("pieces-desk-two-of-six"), PANEL).l.side).toBe(24);
+    // A board whose cells take taps keeps a target's size beside the same options.
+    const yard = named("pieces-yard-hole-turned-over");
+    const walked = read({
+      ...written("pieces-yard-hole-turned-over"),
+      operations: { path: { from: "A1" } },
+    });
+    expect(leastSide(yard, piecesOf(yard) as Pieces)).toBe(20);
+    expect(leastSide(walked, piecesOf(walked) as Pieces)).toBe(24);
+    // What stands low enough keeps the device's cell.
+    expect(laidOf(key, PANEL).l.side).toBe(PIECE_SIZES.phone.cell);
+  });
+
+  test("take smaller cells on an iPad where a set of five or six would lie in two rows, so it lies in one", () => {
+    const sides = (file: string) => {
+      const { l, laid } = laidOf(named(file), PAGE_WIDTH);
+      expect(l.height, file).toBeLessThanOrEqual(PIECE_SIZES.ipad.tall);
+      expect(linesOf(laid), file).toBe(1);
+      return l.side;
+    };
+    expect(sides("pieces-2-key")).toBe(30);
+    expect(sides("pieces-desk-two-of-six")).toBe(26);
+    expect(sides("pieces-2-riddle")).toBe(34);
+    expect(sides("pieces-yard-hole-turned-over")).toBe(28);
+    expect(sides("pieces-key")).toBe(PIECE_SIZES.ipad.cell);
+    // Grade 1's tasks of five pieces too.
+    expect(sides("pieces-box-lid-pair")).toBe(42);
+    expect(sides("pieces-garden-path-hole")).toBe(42);
+  });
+
+  test("stand as low as they can where no cell keeps the board and its set within the height", () => {
+    const tall = read({
+      sheet: { rows: 14, cols: 3 },
+      view: "flat",
+      operations: { polyomino: { shapes: [["A1", "A2", "B1"]] } },
+    });
+    const { l } = laidOf(tall, PANEL);
+    expect(l.side).toBe(24);
+    expect(l.height).toBeGreaterThan(PIECE_SIZES.phone.tall);
   });
 
   test("write each letter under its slot, and none under a shape", () => {
@@ -583,7 +651,8 @@ describe("what a state lays of the pieces", () => {
     const scenes = [...flatVectors, { file: "a line over a square", scene: square }];
     for (const { file, scene } of scenes) {
       const ids = [...(piecesOf(scene)?.pieces ?? [])].flatMap(({ id }) => id ?? []);
-      if (!scene.operations.some(({ op }) => op.name === "lay_on") || ids.length < 2) continue;
+      const lay = scene.operations.find(({ op }) => op.name === "lay_on")?.options as LayOn;
+      if (lay === undefined || lay.holeOnly === true || ids.length < 2) continue;
       for (const width of [PANEL, 390, PAGE_WIDTH]) {
         const { l, laid } = laidOf(scene, width);
         const panel = { x: 0, y: 0, width, height: l.height };
@@ -836,6 +905,90 @@ describe("the taps that lay a figure", () => {
         expect(tapped.move).toEqual(move);
       }
       state = kind.start(scene);
+    }
+  });
+});
+
+describe("the lesson of pieces of grade 2", () => {
+  const boat = named("pieces-2-key");
+  const [C, F] = [
+    ["A1", "A2", "B1", "B2", "C2"],
+    ["A3", "A4", "B3", "B4", "C3"],
+  ] as const;
+  const six = ["a", "b", "c", "d", "e", "f"].map((id) => `figure-${id}`);
+
+  /** Lays figures by the learner's taps from the start: the piece, its turns, the cell. */
+  function tapped(width: number, ...figures: readonly (readonly string[])[]): State {
+    const { laid } = laidOf(boat, width);
+    let state = kind.start(boat);
+    let held = HELD_NONE;
+    for (const cells of figures) {
+      const taps = layTaps(boat, cells);
+      if (taps === undefined) throw new Error(`no piece lies on ${cells}`);
+      for (let tap = 0; tap <= taps.way; tap += 1) {
+        held = pieceTapped(at(boat, state, laid, held), taps.piece).held;
+      }
+      const placed = placeTapped(at(boat, state, laid, held), cell(boat, taps.cell));
+      const next = kind.play(boat, state, placed.move as Move, { version: 0, seed: "0" });
+      if (!next.ok) throw new Error(next.reason);
+      state = next.state;
+      held = { ...held, piece: null };
+    }
+    return state;
+  }
+
+  test("counts the boat with its pieces hidden, each cell where the later steps have it", () => {
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const first = flatLayout(boat, width, six);
+      const later = flatLayout(boat, width);
+      expect(first.cells).toEqual(later.cells);
+      expect(first.height).toBeLessThan(later.height);
+      const parts = flatParts(boat, kind.start(boat), first, "en").map((p) => p.id);
+      expect(parts.filter((id) => id.startsWith("figure-"))).toEqual([]);
+      // The cells the step's crosses go on, and the parts the next steps mark.
+      expect(parts).toEqual(expect.arrayContaining([...C, ...F]));
+      expect(flatParts(boat, kind.start(boat), later, "en").map((p) => p.id)).toEqual(
+        expect.arrayContaining(six),
+      );
+    }
+  });
+
+  test("lays the pair by taps in either order to the state step 4 waits for, and its wrong states", () => {
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const right = tapped(width, C, F);
+      expect(right.polyomino).toEqual([C, F]);
+      expect(kind.meets(boat, right)).toBe(true);
+      expect(tapped(width, F, C)).toEqual(right);
+      // Nothing laid, C alone, F alone, and a lay that is neither.
+      expect(kind.start(boat).polyomino).toEqual([]);
+      for (const wrong of [C, F, ["A1", "A2", "A3", "A4", "B1", "B2"]]) {
+        const state = tapped(width, wrong);
+        expect(state.polyomino).toEqual([wrong]);
+        expect(kind.meets(boat, state)).toBe(false);
+      }
+    }
+  });
+
+  test("lays B, then D, over the boat in the fork, the squares left bare as its options say", () => {
+    const forked = named("pieces-2-fork");
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const { l, laid } = laidOf(forked, width);
+      // Only the boat is laid over, so the set lies as in the key and no slot keeps more room.
+      expect(laid.slots.map(({ slot }) => slot)).toEqual(
+        laidOf(boat, width).laid.slots.map(({ slot }) => slot),
+      );
+      const bare = (piece: string): readonly string[] =>
+        piecesShown(forked, stateAfter(forked, { lay_on: { piece } }), laid, l.cells).flatMap(
+          (f) => {
+            if (f.look !== "flat-left" || f.el !== "rect") return [];
+            const i = l.cells.findIndex(
+              (c) => c.x + LEFT.inset === f.x && c.y + LEFT.inset === f.y,
+            );
+            return [cellName(forked.sheet, i)];
+          },
+        );
+      expect(bare("b")).toEqual(["B3", "B4", "C2", "C3"]);
+      expect(bare("d")).toEqual(["B1", "B2", "B3", "B4", "C2", "C3"]);
     }
   });
 });

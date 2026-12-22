@@ -1,0 +1,124 @@
+{
+  "description": "The riddle of the second year's lesson of counting figures, \"Eva drew a square window with four square panes. A square is a rectangle too. How many rectangles can you see?\" A drawing of lines, its panes numbered down each column: 1 at the top left, 2 under it, 3 at the top right, 4 under it. The rectangles are 9: the four panes, two columns and two rows of two, and the whole. The guess is one tap: 4, the small panes alone, 6, those from the left side alone, and 8 meet nothing; 9 does.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "M": [4, 0],
+      "B": [8, 0],
+      "N": [0, 4],
+      "O": [4, 4],
+      "P": [8, 4],
+      "D": [0, 8],
+      "Q": [4, 8],
+      "C": [8, 8]
+    },
+    "lines": [
+      ["A", "M", "B"],
+      ["N", "O", "P"],
+      ["D", "Q", "C"],
+      ["A", "N", "D"],
+      ["M", "O", "Q"],
+      ["B", "P", "C"]
+    ],
+    "box": [4, 6, 8, 9],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "chosen": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "chosen": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "M", "O", "N"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["N", "O", "Q", "D"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["M", "B", "P", "O"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["O", "P", "C", "Q"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A", "M", "Q", "D"]
+        },
+        {
+          "pieces": [1, 3],
+          "corners": ["A", "B", "P", "N"]
+        },
+        {
+          "pieces": [2, 4],
+          "corners": ["N", "P", "C", "D"]
+        },
+        {
+          "pieces": [3, 4],
+          "corners": ["M", "B", "C", "Q"]
+        },
+        {
+          "pieces": [1, 2, 3, 4],
+          "corners": ["A", "B", "C", "D"]
+        }
+      ]
+    }
+  }
+}

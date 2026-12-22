@@ -1,0 +1,117 @@
+{
+  "description": "The task legs-and-ears-ducks-and-sheep-barn: six heads of ducks and sheep, 20 legs. Every head has 2 legs, 12, and the 8 left give two more to 4 heads: 4 sheep, the grown kind.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "sheep": {
+          "picture": "sheep",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 6,
+            "kinds": ["duck", "sheep"]
+          }
+        }
+      ],
+      "whole": 20,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "duck": 6,
+          "sheep": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 4
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 2,
+              "sheep": 4
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 1,
+              "sheep": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": -1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 2,
+              "sheep": 4
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": ["fence-1", "fence-2", "fence-3", "fence-4", "fence-5", "fence-6"],
+      "each": [2, 2, 2, 2, 2, 2],
+      "left": 8,
+      "steps": [2, 4, 6, 8]
+    }
+  }
+}

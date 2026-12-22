@@ -1,0 +1,46 @@
+{
+  "description": "The task patterns-stickers-hearts-twenty-six: a star and two hearts, twice, as the statement says the stickers go, of a strip of 26, and the goal how many are hearts. The key is 17, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "heart": {
+          "shape": "heart",
+          "color": "red"
+        }
+      },
+      "holds": ["star", "heart", "heart", "star", "heart", "heart"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "heart",
+        "length": 26
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["star", "heart", "heart"],
+        "copies": [1, 4]
+      },
+      "row": ["star", "heart", "heart", "star", "heart", "heart"]
+    }
+  }
+}

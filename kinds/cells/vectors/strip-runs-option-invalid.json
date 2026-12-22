@@ -1,0 +1,48 @@
+{
+  "description": "Runs of a frame on an option's strip, which the kind refuses: an option's strip lies in a row of options, which lays no runs, so its runs would be parts no step could find; only the scene's own strip lays them.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": { "gift": { "picture": "gift" } },
+      "holds": { "A3": "gift" }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "C1",
+            "figure": { "picture": "robot" },
+            "arrows": [{ "repeat": 2, "arrows": ["up", "right"] }],
+            "runs": true
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "C1",
+            "figure": { "picture": "robot" },
+            "arrows": ["right", "right", "up"]
+          }
+        }
+      }
+    ],
+    "goal": { "strip_to": { "thing": "gift" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/0/operations/strip/runs",
+        "message": "runs under the scene's own strip alone, never an option's"
+      }
+    ]
+  }
+}

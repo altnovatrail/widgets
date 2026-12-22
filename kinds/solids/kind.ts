@@ -14,12 +14,16 @@
 // dots, with the thing chosen and, where the scene names a view to look at, the eye — five times
 // the states, which is why a scene looks only where it names one —, which the search core still
 // lays and holds within the kind's limits, so that a hint leads to the answer from wherever the
-// learner is.
+// learner is. A grid larger than the lesson's of nine squares, where every painting of the
+// scene's grids beside the box passes the limit, is no grid of every painting: the graph paints
+// it toward the goal's view alone, a square at a time in the order of a state's list, and the
+// goal is met on the state as on any grid, so a grid of three columns by five squares keeps the
+// graph small, a learner's painting in another order lying outside it.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { addsOf, floorOf, towersOf } from "./count.js";
 import { breaksOf, facePart, maxDots } from "./dice.js";
-import { boxPart, cardsOf, maxTower, readScene, type Scene, type Side, sides } from "./scene.js";
+import { boxPart, cardsOf, planMost, readScene, type Scene, type Side, sides } from "./scene.js";
 import { bySquare, gridOf, ringOf, sideView, squareName, squaresOf } from "./views.js";
 
 export type { Scene } from "./scene.js";
@@ -125,6 +129,53 @@ function grids(scene: Scene): { readonly id: string; readonly squares: readonly 
   });
 }
 
+/**
+ * The most squares of a grid whose every painting the state graph holds whatever it costs: the
+ * lesson's grid of three columns by three squares, 512 paintings, beside five pictures 3,072
+ * states, so that a scene of such grids past the limit is refused as before.
+ */
+export const everyWay = 9;
+
+/**
+ * Whether the state graph holds every painting of the scene's grids: where none is larger than
+ * nine squares, or where every painting of them all, beside each choice of the box, keeps within
+ * the kind's limit of states — a row of five towers two high, ten squares, beside two pictures.
+ */
+function paintsEveryWay(scene: Scene, limit: number): boolean {
+  const all = grids(scene).map((grid) => grid.squares.length);
+  if (all.every((squares) => squares <= everyWay)) return true;
+  const choices = scene.goal !== null && "plan" in scene.goal ? 1 : scene.box.length + 1;
+  let states = choices;
+  for (const squares of all) {
+    for (let square = 0; square < squares && states <= limit; square++) states *= 2;
+  }
+  return states <= limit;
+}
+
+/**
+ * The paints the state graph tries on a grid: every square, where the graph holds every painting;
+ * else, on a grid of the side the goal asks, the first square in the order of a state's list that
+ * is painted otherwise than the view shows, painted or emptied, so that the graph holds one
+ * painting for each square on the way to the view; none on any other grid.
+ */
+function paints(
+  scene: Scene,
+  state: State,
+  { id, squares }: { readonly id: string; readonly squares: readonly string[] },
+  every: boolean,
+): Move[] {
+  const part = (square: string): Move => ({ paint: `view-${id}-${square}` });
+  if (every) return squares.map(part);
+  const view = scene.views.find((v) => v.id === id);
+  const goal = scene.goal;
+  if (scene.rows === null || view === undefined || goal === null || !("view" in goal)) return [];
+  if (view.from !== goal.view) return [];
+  const shown = new Set(squaresOf(scene.rows, goal.view));
+  const painted = new Set(state.painted[id] ?? []);
+  const next = squares.find((square) => shown.has(square) !== painted.has(square));
+  return next === undefined ? [] : [part(next)];
+}
+
 /** The square's part, "view-<id>-<column>-<level>", read into its view and its square. */
 const squarePart = /^view-(.+)-([1-9])-([1-9])$/;
 
@@ -132,13 +183,15 @@ const squarePart = /^view-(.+)-([1-9])-([1-9])$/;
 const heightsOf = (scene: Scene) => (scene.plan && scene.rows !== null ? towersOf(scene.rows) : {});
 
 /**
- * The numbers a square of the plan takes: the cards' of the box that a tower may be high, so that
- * a plan of five squares beside six cards keeps within the kind's limit of states.
+ * The numbers a square of the plan takes: the cards' of the box that a tower of the plan may be
+ * high, so that a plan of five squares beside six cards keeps within the kind's limit of states.
  */
-const heightCards = (scene: Scene) =>
-  cardsOf(scene.box)
+const heightCards = (scene: Scene) => {
+  const most = planMost(scene);
+  return cardsOf(scene.box)
     .map((card) => card.number)
-    .filter((n) => n >= 1 && n <= maxTower);
+    .filter((n) => n >= 1 && n <= most);
+};
 
 /** How many cubes each tower of the wall needs, in the order of its places; none with no wall. */
 const needsOf = (scene: Scene) =>
@@ -336,10 +389,8 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
         : played;
     },
 
-    moves: (scene: Scene): readonly Move[] => [
-      ...grids(scene).flatMap(({ id, squares }) =>
-        squares.map((square) => ({ paint: `view-${id}-${square}` })),
-      ),
+    moves: (scene: Scene, state: State): readonly Move[] => [
+      ...grids(scene).flatMap((grid) => paints(scene, state, grid, paintsEveryWay(scene, limit))),
       ...Object.keys(heightsOf(scene)).flatMap((at) =>
         heightCards(scene).map((number) => ({ fill: { at, number } })),
       ),

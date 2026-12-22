@@ -80,9 +80,9 @@ describe("the mode of rows", () => {
     }
   });
 
-  test("refuses a bar, a thing with parts, rows of kinds spread or past four, and a span not spread", () => {
+  test("refuses a bar, a thing with parts, rows of kinds not aligned or past six, and a span not spread", () => {
     expect(errorsOf(withRows({ rows: "across" }))).toEqual([
-      { path: "/bars/rows", message: "one of aligned, spread" },
+      { path: "/bars/rows", message: "one of aligned, spread, bands" },
     ]);
     expect(errorsOf(withRows({ by: "colour" }))).toEqual([
       { path: "/bars/by", message: "one of group, kind" },
@@ -94,9 +94,11 @@ describe("the mode of rows", () => {
     expect(errorsOf(withRows({ things: { ...ponds.bars.things, duck: legs } }))).toEqual([
       { path: "/bars/things/duck", message: "a thing of a row, no parts" },
     ]);
-    expect(errorsOf(withRows({ rows: "spread", by: "kind" }))).toEqual([
-      { path: "/bars/rows", message: "rows of kinds aligned" },
-    ]);
+    for (const rows of ["spread", "bands"]) {
+      expect(errorsOf(withRows({ rows, by: "kind" }))).toEqual([
+        { path: "/bars/rows", message: "rows of kinds aligned" },
+      ]);
+    }
     const five = Object.fromEntries(
       ["a", "b", "c", "d", "e"].map((id) => [id, { picture: "duck" }]),
     );
@@ -138,12 +140,24 @@ describe("the mode of rows", () => {
           groups: [
             { id: "x", items: { a: 1, b: 1 } },
             { id: "y", items: { c: 1, d: 1 } },
-            { id: "z", items: {} },
+            { id: "z", items: { e: 1, f: 1 } },
+            { id: "w", items: {} },
           ],
         }),
-        operations: { add: [{ to: "z", thing: "e" }] },
+        bars: {
+          ...withRows({}).bars,
+          things: { ...five, f: { picture: "duck" }, g: { picture: "duck" } },
+          by: "kind",
+          groups: [
+            { id: "x", items: { a: 1, b: 1 } },
+            { id: "y", items: { c: 1, d: 1 } },
+            { id: "z", items: { e: 1, f: 1 } },
+            { id: "w", items: {} },
+          ],
+        },
+        operations: { add: [{ to: "w", thing: "g" }] },
       }),
-    ).toEqual([{ path: "/bars/by", message: "at most 4 kinds, a row each" }]);
+    ).toEqual([{ path: "/bars/by", message: "at most 6 kinds, a row each" }]);
     expect(
       errorsOf(
         withRows({ groups: [{ ...ponds.bars.groups[0], span: "1" }, ponds.bars.groups[1]] }),

@@ -1,0 +1,138 @@
+{
+  "description": "The riddle of grade 2's lesson of cutting, by spec's brief draft/lesson-2-cutting/, and its last stage: Tom's garden bed, a sheet of 2 by 4 seen flat, tulips on A1, A3, A4 and B3, and three ways to share it among four as a task's options — A the four columns, B two standing pairs at the ends and two lying between them, C parts of three, two, two and one squares. The goal asks four parts of one shape, turned but not turned over, a tulip in each: A's second column has none, C's parts have unlike squares; B's pairs, two of them turned, hold a tulip each, the key. The tap on A meets nothing, the tap on B the goal, and B tapped again is let go. An option the scene lacks and a cut, which the scene does not allow, are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4,
+      "things": {
+        "tulip": {
+          "picture": "tulip"
+        }
+      },
+      "holds": {
+        "A1": "tulip",
+        "A3": "tulip",
+        "A4": "tulip",
+        "B3": "tulip"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v1:A", "v1:B", "v2:A", "v2:B", "v3:A", "v3:B"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v1:A", "v1:B", "v3:A", "v3:B", "h1:2", "h1:3"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v1:A", "v2:B", "v3:A", "v3:B", "h1:2", "h1:3"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "flip": false,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:A"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [["A1", "B1"], ["A2", "B2"], ["A3", "B3"], ["A4", "B4"]],
+          "unlike": "things"
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "parts": [["A1", "B1"], ["A2", "A3"], ["A4", "B4"], ["B2", "B3"]]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "B1", "B2"], ["A2", "A3"], ["A4", "B4"], ["B3"]],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

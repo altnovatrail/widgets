@@ -3,60 +3,80 @@
 // posts on, the counters with the values a goal asks of them, what each place holds where the
 // line has things — on a queue that changes, the queue the state keeps —, the part, the queue,
 // the gears' ways or the rails supposed with what it gives; and the parts the stage lays — each
-// place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps between
-// neighbouring places and the row of options with each of its things too, a line of gears its panel of ways
-// with each way, a row of a notebook's letters its row of them. A lesson's step that hides the end
-// of a row shows the row up to its first place hidden, as the kind's parts read it; one that hides
-// things of the row of options or ways of the panel shows the others alone, so that no tap, key or part
-// reaches what it hides. Nothing here names the DOM.
+// place, each gap and the jumper —, their IDs, labels, looks and boxes, a line of things its gaps
+// between neighbouring places and the row of options with each of its things too, a line of gears
+// its panel of ways with each way, a row of a notebook's letters its row of them. A lesson's step
+// that hides the end of a row shows the row up to its first place hidden, as the kind's parts read
+// it; one that hides things of the row of options or ways of the panel shows the others alone, so
+// that no tap, key or part reaches what it hides. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
-import { queueIn } from "../../kinds/line/change.js";
+import { type ChangeOptions, queueIn } from "../../kinds/line/change.js";
+import { crossedOf } from "../../kinds/line/cross.js";
+import type { Each } from "../../kinds/line/each.js";
 import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
-import type { Jumper } from "../../kinds/line/jump.js";
+import { type Jumper, jumpsMade } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
-import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
+import { isPlace, type Line, lastPlace, placesOf, type State } from "../../kinds/line/line.js";
+import { linePart } from "../../kinds/line/lines.js";
+import { type CutsSupposition, cutsSupposition, supposedCutsOf } from "../../kinds/line/log.js";
 import { countersOf } from "../../kinds/line/operation.js";
 import {
   boxPart,
   boxShown,
   drawnAsPosts,
   gapId,
+  gapsAreParts,
   holdsThings,
   LETTERS,
   lettersHidden,
   shownLine,
   waysShown,
 } from "../../kinds/line/parts.js";
+import type { PatternOptions } from "../../kinds/line/pattern.js";
 import { lineCounters } from "../../kinds/line/posts.js";
-import { type Run, rowOf, runOf } from "../../kinds/line/story.js";
+import { afterPart } from "../../kinds/line/ring.js";
+import { type RunSupposition, runSupposition } from "../../kinds/line/run.js";
+import { type Change, type Run, rowOf, runOf } from "../../kinds/line/story.js";
 import {
+  type PlaceSupposition,
+  placeSupposition,
   type QueueSupposition,
   queueSupposition,
   type RailsSupposition,
   railsSupposition,
   type Supposition,
+  supposedAtOf,
   supposedOf,
   supposedQueueOf,
   supposedRailsOf,
+  supposedRunOf,
   supposition,
 } from "../../kinds/line/suppose.js";
 import type { Held } from "../../kinds/line/things.js";
 import { type GearsOptions, marksOf } from "../../kinds/line/turn.js";
 import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kinds/line/ways.js";
 import { boxRound } from "../frame.js";
+import type { StagePart } from "../panel.js";
 import { thingCentre } from "./box.js";
+import { endSaid } from "./ends.js";
 import { WAYS } from "./gears.js";
+import { hopFrames } from "./hops.js";
 import {
   type Box,
   boxAround,
   gapFrame,
+  isOmitted,
   JUMPER,
+  LABEL,
   type Layout,
+  nameOf,
   perch,
   placeBox,
+  REACH,
   type Spot,
+  shownNumber,
   stretchPoints,
 } from "./layout.js";
 import {
@@ -68,6 +88,7 @@ import {
   thingName,
   wayName,
 } from "./text.js";
+import { NAME, wordsWidth } from "./words.js";
 
 /** A counter as the widget shows it: its value, and what the goal asks of it. */
 export interface Counted {
@@ -77,6 +98,8 @@ export interface Counted {
   readonly target?: number;
   /** Whether the goal asks the counter's greatest or least value. */
   readonly asks?: "max" | "min";
+  /** The unit's words written after the value, where the line names one for it. */
+  readonly unit?: string;
 }
 
 export { boxPart, gapId } from "../../kinds/line/parts.js";
@@ -84,6 +107,8 @@ export { boxPart, gapId } from "../../kinds/line/parts.js";
 export interface Picture {
   /** The line the step shows: the scene's, or its row up to the first place a lesson's step hides. */
   readonly line: Line;
+  /** Whether the row goes on past its last place, as `goesOn` has it, and the step hides none of it. */
+  readonly goesOn: boolean;
   /** Whether a lesson's step hides the row of a notebook's letters. */
   readonly lettersHidden: boolean;
   /** Whether the scene lets the learner put posts, and cut. */
@@ -93,6 +118,9 @@ export interface Picture {
   readonly jumper?: Jumper & { readonly at: number };
   readonly posts: readonly number[];
   readonly cuts: readonly number[];
+  /** Whether the scene lets the learner cross places out, and the places crossed out. */
+  readonly cross: boolean;
+  readonly out: readonly number[];
   /** The gaps between neighbouring posts, each by its two posts, forward; on a ring a lone post's to itself. */
   readonly gaps: readonly (readonly [number, number])[];
   /** The stretch a goal asks a post on every place of. */
@@ -114,8 +142,8 @@ export interface Picture {
   readonly fill: boolean;
   readonly choose: boolean;
   /**
-   * The things of the row of options a lesson's step shows, by their IDs, in its order; none where the line
-   * has no box. The layout's cells of the box are theirs, index for index.
+   * The things of the row of options a lesson's step shows, by their IDs, in its order; none where
+   * the line has no box. The layout's cells of the box are theirs, index for index.
    */
   readonly box: readonly string[];
   /**
@@ -127,10 +155,16 @@ export interface Picture {
   readonly chosen: string | null;
   /** The part supposed last, with what it gives along the line, or null where none is. */
   readonly supposed: (Supposition & { readonly part: readonly string[] }) | null;
+  /** The place supposed last to be the one asked, with the part laid before it, or null where none is. */
+  readonly placed: PlaceSupposition | null;
+  /** The run of places supposed last, with the named things on it, or null where none is. */
+  readonly run: RunSupposition | null;
   /** The queue supposed last, its names on the "?" and the first clue it breaks, or null where none is. */
   readonly tried: QueueSupposition | null;
   /** The rails supposed last, with what they give along the posts, or null where none are. */
   readonly railed: RailsSupposition | null;
+  /** The cuts of a log supposed last, with what they give along it, or null where none are. */
+  readonly sawn: CutsSupposition | null;
   /**
    * The queue the state keeps where the scene lets the learner change it: its front place, its
    * names front first, and how many places it may take; null where the scene plays no change.
@@ -170,11 +204,12 @@ function gearsShown(scene: Scene, state: State, supposing: boolean): GearsShown 
   };
 }
 
-/** A queue that changes, as a state keeps it. */
+/** A queue that changes, as a state keeps it, and the forms of a change the scene plays. */
 export interface Queued {
   readonly front: number;
   readonly names: readonly string[];
   readonly room: number;
+  readonly forms: readonly Change["form"][];
 }
 
 /**
@@ -184,6 +219,17 @@ export interface Queued {
 function changedRow(line: Line, run: Run, names: readonly string[], state: State): Held[] {
   const filled = filledOf(line, state);
   return rowOf(line, run, names).map((held, i) => held ?? filled.get(line.first + i) ?? null);
+}
+
+/**
+ * Whether the statement's row goes on past the places drawn: the scene's goal asks a place past the
+ * last, a count to a length past it, or the place of a thing's nth that lies past it.
+ */
+export function goesOn(scene: Scene): boolean {
+  if (scene.goal?.goal.name !== "pattern") return false;
+  const { ask, at, length, value } = scene.goal.options as PatternOptions;
+  const last = lastPlace(scene.line);
+  return (at ?? last) > last || length !== null || (ask === "nth" && (value ?? last) > last);
 }
 
 /**
@@ -217,28 +263,40 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const measured = asked?.asks;
 
   // The operation change reads only a line that lays a queue, so its run is never a reason here.
-  const run = named.has("change") ? (runOf(line) as Run) : undefined;
+  const changing = scene.operations.find(({ op }) => op.name === "change")?.options as
+    | ChangeOptions
+    | undefined;
+  const run = changing === undefined ? undefined : (runOf(line) as Run);
   const names = run === undefined ? undefined : queueIn(line, run, state);
   const part = named.has("suppose") ? supposedOf(line, state) : null;
+  const at = named.has("suppose") ? supposedAtOf(scene.line, state) : null;
+  const span = named.has("suppose") ? supposedRunOf(scene.line, state) : null;
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const rails = named.has("suppose") ? supposedRailsOf(line, state) : null;
+  const sawn = named.has("suppose") ? supposedCutsOf(line, state) : null;
   // The counters the line shows, where it names them; every one where it does not.
   const shows = (name: string) => line.shown === null || line.shown.includes(name);
   const counters: Counted[] = [];
-  const add = (name: string, value: number) => {
+  const add = (name: string, value: number, unit?: string | null) => {
     if (!shows(name)) return;
     counters.push({
       name,
       value,
       ...(targets.has(name) ? { target: targets.get(name) as number } : {}),
       ...(measured?.name === name ? { asks: measured.key } : {}),
+      ...(unit == null ? {} : { unit }),
     });
   };
-  // The line's own counters where the line has posts or may get them, or the goal names one.
-  const ownNamed = Object.keys(lineCounters).some((n) => targets.has(n) || measured?.name === n);
+  // The line's own counters where the line has posts or may get them, or the goal names one; the
+  // total of each cut or gap wherever the line names each, so it grows as the learner plays.
+  const { total, ...own } = lineCounters;
+  const ownNamed = Object.keys(own).some((n) => targets.has(n) || measured?.name === n);
   if (named.has("post") || line.posts.length > 0 || stretch !== undefined || ownNamed) {
-    for (const [name, counter] of Object.entries(lineCounters))
+    for (const [name, counter] of Object.entries(own))
       add(name, counter.value(line, undefined, state));
+  }
+  if (line.each !== null && total !== undefined) {
+    add("total", total.value(line, undefined, state), line.each.unit);
   }
   for (const { op, options } of scene.operations) {
     for (const [name, counter] of countersOf(op, line, options)) {
@@ -249,12 +307,15 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
 
   return {
     line,
+    goesOn: goesOn(scene) && line.places === scene.line.places,
     lettersHidden: lettersHidden(scene, hidden),
     post: named.has("post"),
     cut: named.has("cut"),
     ...(jumper === undefined ? {} : { jumper }),
     posts,
     cuts,
+    cross: named.has("cross_out"),
+    out: named.has("cross_out") ? crossedOf(line, state) : [],
     gaps,
     ...(stretch === undefined ? {} : { stretch }),
     counters,
@@ -264,7 +325,7 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
         : holdsThings(line) && !drawnAsPosts(scene)
           ? Array.from({ length: line.places }, (_, i) => thingAt(line, state, line.first + i))
           : null,
-    gapped: holdsThings(line),
+    gapped: gapsAreParts(line),
     posted: drawnAsPosts(scene),
     fill: named.has("fill"),
     choose: named.has("choose"),
@@ -272,10 +333,15 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     panel: waysShown(hidden),
     chosen: chosenOf(line, state),
     supposed: part === null ? null : { part, ...supposition(line, part) },
+    placed: at === null ? null : placeSupposition(scene.line, state, at),
+    run: span === null ? null : runSupposition(scene.line, span),
     tried: queue === null ? null : queueSupposition(line, queue),
     railed: rails === null ? null : railsSupposition(line, state, rails),
+    sawn: sawn === null ? null : cutsSupposition(line, state, sawn),
     queue:
-      run === undefined || names === undefined ? null : { front: run.front, names, room: run.room },
+      run === undefined || names === undefined || changing === undefined
+        ? null
+        : { front: run.front, names, room: run.room, forms: changing.forms },
     gears: gearsShown(scene, state, named.has("suppose")),
     turn: named.has("turn"),
   };
@@ -294,6 +360,17 @@ export const stillPosts = (shown: Picture): boolean =>
  */
 export const raised = (shown: Picture): boolean =>
   shown.post || shown.cut || shown.jumper !== undefined || shown.line.posts.length > 0;
+
+/**
+ * Whether the bar lies under the stage and takes no room it has no use for, so that the ring and the
+ * options under it stand as high on a phone's sheet as they can: round a ring where the learner
+ * makes no move but a choice, which another tap changes, or where the jumps made are drawn, as an
+ * option of a lesson's fork makes them.
+ */
+export const barUnder = (shown: Picture): boolean =>
+  shown.line.closed &&
+  !(shown.post || shown.cut || shown.cross || shown.fill || shown.turn || shown.queue !== null) &&
+  (shown.jumper === undefined || shown.jumper.trail);
 
 /**
  * How many items of the keys' sequence lie past the places: the ways of the panel under a line of
@@ -330,14 +407,6 @@ export function itemLabel(shown: Picture, index: number, lang: Language): string
 /** The index of a place among the line's, by its number. */
 export const indexOf = (line: Line, place: number): number => place - line.first;
 
-/** A part the stage lays: its ID, its label, what it shows, and its box on the stage. */
-export interface StagePart {
-  readonly id: string;
-  readonly label: string;
-  readonly look: string;
-  readonly box: Box;
-}
-
 /** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
   if (shown.gears !== null) return gearLabel(shown.gears, shown.line.first, place, lang);
@@ -348,12 +417,26 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
       ? []
       : [heldName(held[indexOf(shown.line, place)] ?? null, shown.line.things, lang)]),
     ...(shown.posts.includes(place) ? [postName(shown, lang)] : []),
-    ...(shown.cuts.includes(place) ? [said.cutAt] : []),
+    ...(shown.cuts.includes(place) ? [shown.line.body === null ? said.cutAt : said.sawnAt] : []),
+    ...(shown.out.includes(place) ? [said.crossedOut] : []),
     ...(shown.jumper?.from === place ? [said.start] : []),
     ...(shown.railed?.past === place ? [said.railsPast] : []),
+    ...endSaid(shown.line, place, lang),
     ...supposedSaid(shown, place, lang),
   ];
-  return what.length === 0 ? said.place(place) : `${said.place(place)}: ${what.join(", ")}`;
+  const called = placeName(shown.line, place, lang);
+  return what.length === 0 ? called : `${called}: ${what.join(", ")}`;
+}
+
+/** What a place is called: by its number, or on a log or a pole its line from the left, or its end. */
+function placeName(line: Line, place: number, lang: Language): string {
+  const said = text(lang);
+  if (line.body !== null) {
+    const words = said.body[line.body];
+    if (place === line.first) return words.left;
+    return place === lastPlace(line) ? words.right : words.line(place - line.first);
+  }
+  return line.numbers === "back" ? said.placeBack(shownNumber(line, place)) : said.place(place);
 }
 
 /** What a post is called: its picture's name, or a post where it has none. */
@@ -392,8 +475,10 @@ export function gearLabel(shown: GearsShown, first: number, place: number, lang:
 
 /**
  * What a supposition says of a place: of a queue tried, the name it puts on a "?" and whether the
- * first clue it breaks names the place; of a part, that it agrees with the place's thing, or, where
- * it breaks, what it puts there; nothing where it lays nothing.
+ * first clue it breaks names the place; of a place, that it is the one tried, or what the part laid
+ * before it puts there; of the cuts of a log, that one is tried there, the first line they leave
+ * whole or the end one falls on; of a run, that it takes the place, and a named thing there; of a part, that it agrees with the place's thing, or, where it breaks, what
+ * it puts there; nothing where it lays nothing.
  */
 function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
   const said = text(lang);
@@ -405,12 +490,33 @@ function supposedSaid(shown: Picture, place: number, lang: Language): string[] {
       ...(tried.breaks?.places.includes(place) === true ? [said.breaksClue] : []),
     ];
   }
+  const placed = shown.placed;
+  if (placed !== null) {
+    if (placed.place === place) return [said.placeTried];
+    const laid = placed.laid.find((on) => on.place === place);
+    return laid === undefined ? [] : [said.laidOn(heldName(laid.thing, shown.line.things, lang))];
+  }
+  const sawn = shown.sawn;
+  if (sawn !== null) {
+    if (sawn.whole === place) return [said.leftWhole];
+    if (sawn.past === place) return [said.cutPast];
+    return sawn.laid.includes(place) ? [said.cutTried] : [];
+  }
+  const run = shown.run;
+  if (run !== null) {
+    if (place < run.from || place > run.to) return [];
+    return [run.named.includes(place) ? said.runTakes : said.inRun];
+  }
   const supposed = shown.supposed;
   if (supposed === null) return [];
   if (supposed.breaks === place)
     return [said.breaks(heldName(supposed.puts, shown.line.things, lang))];
   return supposed.laid.some((laid) => laid.place === place) ? [said.agrees] : [];
 }
+
+/** Whether a place stands on the run supposed. */
+const inRun = ({ run }: Picture, place: number): boolean =>
+  run !== null && place >= run.from && place <= run.to;
 
 /** What a place shows, as text: a part changed where it differs. */
 function placeLook(shown: Picture, place: number): string {
@@ -422,10 +528,19 @@ function placeLook(shown: Picture, place: number): string {
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
+    shown.out.includes(place) ? "out" : "",
     shown.supposed?.breaks === place ||
     shown.tried?.breaks?.places.includes(place) === true ||
-    shown.railed?.past === place
+    shown.railed?.past === place ||
+    shown.sawn?.whole === place ||
+    shown.sawn?.past === place ||
+    shown.run?.named.includes(place) === true
       ? "break"
+      : "",
+    shown.placed?.place === place ||
+    inRun(shown, place) ||
+    shown.sawn?.laid.includes(place) === true
+      ? "supposed"
       : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
@@ -445,22 +560,41 @@ function partBox(l: Layout, i: number): Box {
   return placeBox(l, i);
 }
 
+/** The width of the longest name a line's things carry, as it is written; 0 where none has one. */
+const longestName = (line: Line): number =>
+  Math.max(0, ...[...line.things.values()].map((t) => wordsWidth(nameOf(t) ?? "", NAME)));
+
+/** The square a place of the ring after its turn takes, as large as a place's target on a ring. */
+function squareOf(l: Layout, { at }: Spot): Box {
+  const side = Math.min(l.pitch, REACH);
+  return { x: at.x - side / 2, y: at.y - side / 2, width: side, height: side };
+}
+
 /**
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
- * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
- * gap between places of the same ID, its box round both; the row of a notebook's letters, where a
- * step does not hide it; the jumper; and the row of options with each of its things. Their IDs are those of
- * `parts` of `kinds/line/parts.ts`, but for the gaps between posts, which come with the state.
+ * neighbouring places, round a ring the last's to the first; each gap between posts, one part with
+ * a gap between places of the same ID, its box round both; a ring's gap between two neighbours, of
+ * either sort, by the frame of its hop, its outline; each place of the ring after its turn;
+ * the row of a notebook's letters, where a step does not hide it; each line of a row laid in lines;
+ * the jumper; and the row of options with each of its things. A place a row laid in lines leaves
+ * out, and a gap beside one, is none. Their IDs are those of `parts` of `kinds/line/parts.ts`, but
+ * for the gaps between posts, which come with the state.
  */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
   const said = text(lang);
   const line = shown.line;
-  const parts: StagePart[] = l.spots.map((spot, i) => ({
-    id: String(spot.number),
-    label: placeLabel(shown, spot.number, lang),
-    look: placeLook(shown, spot.number),
-    box: partBox(l, i),
-  }));
+  const parts: StagePart[] = l.spots.flatMap((spot, i) =>
+    isOmitted(l, i)
+      ? []
+      : [
+          {
+            id: String(spot.number),
+            label: placeLabel(shown, spot.number, lang),
+            look: placeLook(shown, spot.number),
+            box: partBox(l, i),
+          },
+        ],
+  );
   if (l.ways !== undefined) {
     parts.push({ id: WAYS, label: said.ways, look: "", box: l.ways.box });
     l.ways.ways.forEach((way, i) => {
@@ -473,25 +607,41 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     });
   }
   const between = new Map<string, StagePart>();
-  if (shown.gapped) {
-    const pairs = line.closed ? l.spots.length : l.spots.length - 1;
-    for (let i = 0; i < pairs; i++) {
-      const a = (l.spots[i] as Spot).number;
-      const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
-      const id = gapId([a, b]);
-      between.set(id, { id, label: said.between(a, b), look: "", box: gapFrame(l, i).box });
-    }
-  }
   // A gap between posts is a part where the stage draws it, its rail or a rail supposed, or where
   // the gaps between places are parts: where nothing is drawn, the parts would count the gaps.
   const drawn = line.rails || shown.gapped || shown.railed !== null;
+  // Round a ring a gap between two neighbours reports the frame a hop over it is drawn along.
+  const hops = line.closed && drawn ? hopFrames(l, longestName(line)) : [];
+  const turned = (i: number) => {
+    const hop = hops[i];
+    return hop === undefined ? undefined : { box: hop.box, outline: [hop.corners] };
+  };
+  if (shown.gapped) {
+    const pairs = line.closed ? l.spots.length : l.spots.length - 1;
+    for (let i = 0; i < pairs; i++) {
+      if (isOmitted(l, i) || isOmitted(l, (i + 1) % l.spots.length)) continue;
+      const a = (l.spots[i] as Spot).number;
+      const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
+      const id = gapId([a, b]);
+      const [na, nb] = [shownNumber(line, a), shownNumber(line, b)];
+      const frame = turned(i) ?? { box: gapFrame(l, i).box };
+      between.set(id, { id, label: said.between(na, nb), look: "", ...frame });
+    }
+  }
   for (const gap of drawn ? shown.gaps : []) {
     const id = gapId(gap);
-    const box = boxAround(stretchPoints(l, indexOf(line, gap[0]), indexOf(line, gap[1])), 8);
+    const label = said.gap(shownNumber(line, gap[0]), shownNumber(line, gap[1]));
+    const [from, to] = [indexOf(line, gap[0]), indexOf(line, gap[1])];
+    const frame = (from + 1) % l.spots.length === to ? turned(from) : undefined;
+    if (frame !== undefined) {
+      between.set(id, { id, label, look: "", ...frame });
+      continue;
+    }
+    const box = boxAround(stretchPoints(l, from, to), 8);
     const same = between.get(id);
     between.set(id, {
       id,
-      label: said.gap(gap[0], gap[1]),
+      label,
       look: "",
       box: same === undefined ? box : boxRound(same.box, box),
     });
@@ -506,16 +656,38 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       between.set(part.id, { ...part, label: `${part.label}: ${word}`, look: "break" });
   }
   parts.push(...between.values());
+  l.after?.spots.forEach((spot, i) => {
+    const held = heldName(line.after?.[i] ?? null, line.things, lang);
+    const label =
+      line.after?.[i] === null ? said.afterUntold(spot.number) : said.after(spot.number, held);
+    parts.push({ id: afterPart(spot.number), label, look: "", box: squareOf(l, spot) });
+  });
   const letters = lettersBox(shown, l);
   if (letters !== undefined) {
     parts.push({ id: LETTERS, label: said.letters, look: "", box: letters });
+  }
+  // A row a narrow stage turns has no line of its own for a part: the scene lays it in one.
+  for (const [first, last] of line.lines === null ? [] : (l.lines?.rows ?? [])) {
+    const [a, b] = [l.spots[first] as Spot, l.spots[last] as Spot];
+    const [from, to] = [a.number, line.first + lineEnd(line, first)];
+    const things = boxAround([a.at, b.at], l.thing / 2);
+    // The line's last number stands under its things: a ring round the line takes it in.
+    const numbered = l.labelled[last] === true ? l.numberOff + LABEL / 2 - l.thing / 2 : 0;
+    parts.push({
+      id: linePart(from, to),
+      label: said.linePlaces(shownNumber(line, from), shownNumber(line, to)),
+      look: "",
+      box: { ...things, height: things.height + numbered },
+    });
   }
   if (shown.jumper !== undefined) {
     const at = perch(l, indexOf(line, shown.jumper.at));
     const r = JUMPER.radius + 4;
     parts.push({
       id: "jumper",
-      label: said.jumper(shown.jumper.at),
+      label: shown.jumper.trail
+        ? said.jumped(shown.jumper.at, jumpsMade(line, shown.jumper, shown.jumper.at).length)
+        : said.jumper(shown.jumper.at),
       look: String(shown.jumper.at),
       box: { x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r },
     });
@@ -534,6 +706,13 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   }
   return parts;
 }
+
+/**
+ * The index of the last place of the line a place starts, by its index, in the scene's whole row:
+ * a step that hides the row's end shows a line whose room is the whole row's places.
+ */
+const lineEnd = (line: Line, first: number): number =>
+  Math.min(line.room, first + (line.lines?.each ?? 1)) - 1;
 
 /**
  * The box of the row of a notebook's letters: under the places shown, a slot wide at each end, as
@@ -558,6 +737,12 @@ export function lettersBox(shown: Picture, l: Layout): Box | undefined {
 export const boxCentre = (l: Layout, index: number) =>
   l.box === undefined ? undefined : thingCentre(l.box, index);
 
+/** What each cut or gap takes, as the bar says it beside the spacing: "Each cut: 4 min". */
+export function eachText(each: Each, lang: Language): string {
+  const value = each.unit === null ? String(each.value) : `${each.value} ${each.unit}`;
+  return `${text(lang).each(each.of)}: ${value}`;
+}
+
 /** A counter's label and what it shows: its name, its value, and what the goal asks of it. */
 export function counterText(
   counted: Counted,
@@ -572,7 +757,9 @@ export function counterText(
         : counted.asks === "min"
           ? said.least
           : "";
-  return { name: counterName(counted.name, lang), value: String(counted.value), asked };
+  const value =
+    counted.unit === undefined ? String(counted.value) : `${counted.value} ${counted.unit}`;
+  return { name: counterName(counted.name, lang), value, asked };
 }
 
 /** The moves of a picture's jumper, forward and, where the scene allows it, back. */

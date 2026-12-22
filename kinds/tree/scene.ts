@@ -167,6 +167,11 @@ export interface Scene {
   readonly nodes: ReadonlyMap<string, Node>;
   /** The nodes grown at the start, sorted by UTF-16 code units. */
   readonly grown: readonly string[];
+  /**
+   * The nodes alone that grow may grow, sorted as those grown; null where the scene names none, and
+   * every node may.
+   */
+  readonly grows: readonly string[] | null;
   /** Whether a tick cell stands beside each leaf, for the pen; it changes no rule. */
   readonly ticks: boolean;
   /** The statement's rules, which take ways away; none where the scene gives none. */
@@ -216,6 +221,20 @@ export function choicesOf(
  */
 export const leaves = (scene: Pick<Scene, "nodes">, nodes = scene.nodes): Node[] =>
   [...nodes.values()].filter((node) => node.children.length === 0);
+
+/**
+ * The nodes that may ever stand grown on a scene whose moves leave some of its tree undrawn: those
+ * grown at the start and, where it plays grow, those `grows` names. Null where the whole tree may
+ * be drawn: by the scene's moves, or, where it plays none, by the pen, which marks and draws on it.
+ */
+export function drawable(
+  scene: Pick<Scene, "nodes" | "grown" | "grows" | "grow" | "growAll" | "choose">,
+): ReadonlySet<string> | null {
+  if (scene.growAll || (scene.grow ? scene.grows === null : !scene.choose)) return null;
+  const may = new Set([...scene.grown, ...(scene.grow ? (scene.grows ?? []) : [])]);
+  const all = [...scene.nodes.values()].every((n) => n.children.length === 0 || may.has(n.id));
+  return all ? null : may;
+}
 
 /** Text sorted by UTF-16 code units, as a state names nodes, whatever the locale. */
 export const byUnits = (a: string, b: string): number => Number(a > b) - Number(a < b);
@@ -453,18 +472,22 @@ function readGroup(
   return { group, order: order as Order };
 }
 
-/** The nodes grown at the start: each a node of the tree whose parent is grown too, none a leaf. */
-function readGrown(
+/**
+ * Nodes that grow, by their IDs: each a node of the tree whose parent is among them or grown before
+ * them, none a leaf, none named twice and none grown before.
+ */
+function readNodes(
   value: unknown,
+  path: string,
   errors: SceneError[],
   nodes: ReadonlyMap<string, Node> | undefined,
+  start: readonly string[] = [],
+  least = 0,
 ): string[] | undefined {
-  if (value === undefined) return [ROOT];
-  const path = "/grown";
-  const items = array(value, path, errors);
+  const items = array(value, path, errors, least);
   if (items === undefined) return undefined;
   const before = errors.length;
-  const given = new Set(items.filter((item): item is string => typeof item === "string"));
+  const given = new Set<unknown>([...items, ...start]);
   const grown = new Set<string>();
   for (const [i, item] of items.entries()) {
     const at = pointer(path, i);
@@ -473,6 +496,8 @@ function readGrown(
       errors.push({ path: at, message: "a node of the tree" });
     } else if (grown.has(item)) {
       errors.push({ path: at, message: "a node named once" });
+    } else if (start.includes(item)) {
+      errors.push({ path: at, message: "a node not grown at the start" });
     } else if (node !== undefined && node.children.length === 0) {
       errors.push({ path: at, message: "a node with children to grow, no leaf" });
     } else if (node?.parent != null && !given.has(node.parent)) {
@@ -482,6 +507,30 @@ function readGrown(
     }
   }
   return errors.length > before ? undefined : [...grown].sort(byUnits);
+}
+
+/**
+ * The nodes alone that grow may grow, beside the moves and the goal of the scene: only where it
+ * plays grow, never grow-all, which grows every node, nor where the goal asks the whole tree grown.
+ */
+function readGrows(
+  value: unknown,
+  errors: SceneError[],
+  nodes: ReadonlyMap<string, Node> | undefined,
+  grown: readonly string[] | undefined,
+  moves: ReadonlySet<MoveName> | undefined,
+  goal: Goal | null | undefined,
+): string[] | null | undefined {
+  if (value === undefined) return null;
+  const path = "/grows";
+  if (moves !== undefined && (!moves.has("grow") || moves.has("grow-all"))) {
+    errors.push({ path, message: "grows only where the scene plays grow and no grow-all" });
+  }
+  if (goal?.ways === "grown") {
+    errors.push({ path, message: "grows only where the goal asks no tree grown whole" });
+  }
+  // Whether a parent is grown at the start is told only once the start's nodes read.
+  return readNodes(value, path, errors, grown === undefined ? undefined : nodes, grown, 1);
 }
 
 /** The things an option's picture shows: 1 to maxLevels of the scene's, each once. */
@@ -703,8 +752,9 @@ function readChoices(
  * A scene of tree as its schema has it, or every error it names. Beyond the schema it refuses a
  * level's thing the scene does not name, a thing two levels lay or none does, a group's thing the
  * scene does not name or the group names twice, a thing the group lacks, a pick past the group, a
- * tree of more than maxLeaves leaves grown whole, a node grown at the start that the tree in the
- * scene's order lacks, that is a leaf, whose parent is not grown, or that is named twice, two
+ * tree of more than maxLeaves leaves grown whole, a node grown at the start, or one grows names, that
+ * the tree in the scene's order lacks, that is a leaf, whose parent is not grown, or that is named
+ * twice, grows without grow, beside grow-all or beside a goal of the tree grown whole, two
  * options of one ID, choose on a scene with no options, grow-all on a scene with no group, grown
  * asked of a scene that plays neither grow nor grow-all, two things apart of one level, a rule of an
  * order where a way orders no group's every thing or at a place past the order, and an option's
@@ -718,7 +768,7 @@ export function readScene(input: unknown): Read<Scene> {
   if (isObject(input) && Object.hasOwn(input, "coins")) return readCoinsScene(input);
   const errors: SceneError[] = [];
   const optional = ["levels", "from", "pick", "ways", "order", "roads", "start", "end", "via"];
-  optional.push("rules", "grown", "ticks", "options", "moves", "goal");
+  optional.push("rules", "grown", "grows", "ticks", "options", "moves", "goal");
   const root = object(input, "", errors, ["things"], optional);
   if (root === undefined) return { ok: false, errors };
   const things = readThings(root.things, errors);
@@ -730,13 +780,15 @@ export function readScene(input: unknown): Read<Scene> {
     errors.push({ path: "/rules", message: "rules only beside the levels or one group" });
   }
   const rules = roads ? [] : readRules(root.rules, errors, things, choices);
-  const grown = readGrown(root.grown, errors, choices?.nodes);
+  const grown =
+    root.grown === undefined ? [ROOT] : readNodes(root.grown, "/grown", errors, choices?.nodes);
   let ticks = false;
   if (typeof root.ticks === "boolean") ticks = root.ticks;
   else if (root.ticks !== undefined) errors.push({ path: "/ticks", message: "true or false" });
   const options = root.options === undefined ? null : readOptions(root.options, errors, things);
   const moves = readMoves(root.moves, errors);
   const goal = root.goal === undefined ? null : readGoal(root.goal, errors, null);
+  const grows = readGrows(root.grows, errors, choices?.nodes, grown, moves, goal);
   for (const name of ["take", "guess"] as const) {
     if (moves?.has(name) === true) {
       errors.push({ path: "/moves", message: `${name} only where the scene has coins` });
@@ -767,6 +819,7 @@ export function readScene(input: unknown): Read<Scene> {
     choices === undefined ||
     rules === undefined ||
     grown === undefined ||
+    grows === undefined ||
     options === undefined ||
     moves === undefined ||
     goal === undefined ||
@@ -780,6 +833,7 @@ export function readScene(input: unknown): Read<Scene> {
       things,
       ...choices,
       grown,
+      grows,
       ticks,
       rules,
       options,
@@ -880,6 +934,7 @@ function readCoinsScene(input: { readonly [member: string]: unknown }): Read<Sce
       trees: { any: rootAlone, after: rootAlone },
       nodes: rootAlone,
       grown: [],
+      grows: null,
       ticks: false,
       rules: [],
       options,

@@ -56,16 +56,25 @@ const OUT: Readonly<Record<string, number>> = {
   hint: 18.5,
 };
 
-/** A card's cells and a wall's bricks touch their neighbours: their marks are drawn this much further in. */
+/**
+ * A card's cells and a wall's bricks touch their neighbours, and a column and its cells, a grid's
+ * lines and its boxes lie a few pixels from theirs: their marks are drawn this much further in.
+ */
 const TOUCHING = 4;
+
+/** The parts whose marks are drawn further in. */
+const CLOSE = /^((brick|box|cell|column)-|line-(row|column|diagonal)-\d)/;
+
+/** Whether a part's marks are drawn further in: a box of a grid is a slot with an outline. */
+const isClose = (part: Pick<StagePart, "id" | "outline">): boolean =>
+  CLOSE.test(part.id) || (part.id.startsWith("slot-") && part.outline !== undefined);
 
 /** The radius of a mark's corners round a brick, a card or the box. */
 const CORNER = 4;
 
 /** A mark's shape on the stage: a rectangle with its corners' radius, or a polygon. */
 export type MarkShape =
-  | { readonly rect: Box & { readonly r: number } }
-  | { readonly polygon: readonly Point[] };
+  { readonly rect: Box & { readonly r: number } } | { readonly polygon: readonly Point[] };
 
 const unit = (a: Point, b: Point): Point => {
   const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
@@ -86,14 +95,14 @@ export function widened(corners: readonly Point[], out: number): Point[] {
 /**
  * The shape of a mark round its part, within a panel of a size: a line by its band widened, a
  * circle as a circle, a tag as a pill, a brick, a card or the box as a rectangle a little round,
- * those that touch their neighbours drawn closer in.
+ * those that touch their neighbours or lie close to them drawn further in.
  */
 export function markShape(
   mark: Mark,
   part: Pick<StagePart, "id" | "box" | "outline">,
   panel: { readonly width: number; readonly height: number },
 ): MarkShape {
-  const base = OUT[mark.kind] ?? 6;
+  const base = Math.max(0, (OUT[mark.kind] ?? 6) - (isClose(part) ? TOUCHING : 0));
   // A ring's outline is its disc or its halves: its mark is the circle round its outer edge.
   const roundOnTarget = ROUND_ON_TARGET.test(part.id);
   const band = roundOnTarget ? undefined : part.outline?.[0];
@@ -101,12 +110,15 @@ export function markShape(
     return { polygon: widened(band, base).map((p) => pointInPanel(p, panel)) };
   }
   const { id, box } = part;
-  const touching = id.startsWith("brick-") || id.startsWith("box-");
-  const out = Math.max(0, base - (touching ? TOUCHING : 0));
   const rect = inPanel(
-    { x: box.x - out, y: box.y - out, width: box.width + 2 * out, height: box.height + 2 * out },
+    {
+      x: box.x - base,
+      y: box.y - base,
+      width: box.width + 2 * base,
+      height: box.height + 2 * base,
+    },
     panel,
   );
   const round = id.startsWith("slot-") || id.startsWith("sum-") || roundOnTarget;
-  return { rect: { ...rect, r: round ? Math.min(rect.width, rect.height) / 2 : CORNER + out } };
+  return { rect: { ...rect, r: round ? Math.min(rect.width, rect.height) / 2 : CORNER + base } };
 }

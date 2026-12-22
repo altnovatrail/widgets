@@ -2,11 +2,12 @@
 // sheet is seen from straight above as it lies: a cell the paper is folded off shows the stage under
 // a dashed outline, a cell a part is folded over shows that part's back, and a cell with more layers
 // than one says how many in a pill in its corner. Each line the paper may fold along is drawn dashed
-// across it, and a tap near it folds the paper's narrower part over, as a tap on a line's tab does on
-// the table; a tap on a cell punches through every layer there and opens the sheet. The open sheet
-// shows each hole in the shape the statement's punch cuts: where the holes are the statement's, each
-// as the goal lays its layer, mirrored by its folds, and elsewhere the shape upright, since the
-// state keeps no fold to lay a layer by.
+// across it, and a tap near it folds over the part the statement folds there, so that a learner who
+// follows the statement lays the paper as it does, or the paper's narrower part, as a tap on a
+// line's tab does on the table; a tap on a cell punches through every layer there and opens the
+// sheet. The open sheet shows each hole in the shape the statement's punch cuts: where the holes are
+// the statement's, each as the goal lays its layer, mirrored by its folds, and elsewhere the shape
+// upright, since the state keeps no fold to lay a layer by.
 
 import { punchedOf } from "../../kinds/cells/holes.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
@@ -19,7 +20,7 @@ import { holeStamp } from "./flatSigns.js";
 import type { Stamp } from "./flatThings.js";
 import { foldMove, tabSide } from "./fold.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { type Picture, picture } from "./picture.js";
+import { type Extent, type Picture, paperExtent, picture } from "./picture.js";
 import { type Language, lineLabel, text } from "./text.js";
 
 /** Whether the scene allows paper. */
@@ -75,10 +76,29 @@ export function linesAt(shown: Picture, cells: readonly Box[]): readonly LineAt[
   });
 }
 
-/** The fold a tap on a line makes: its narrower part laid over, the left or the top on a tie. */
-export const foldTapped = (shown: Picture, name: string): Move | undefined => {
+/** What the scene's statement folds and punches, where its goal is paper as it leaves it. */
+const statedPaper = (scene: Scene): PaperAs | undefined =>
+  scene.goal?.goal.name === "paper_as" ? (scene.goal.options as PaperAs) : undefined;
+
+/** Whether a line halves the paper as it lies now. */
+const halved = (e: Extent, line: GridLine): boolean => {
+  const [first, last] = line.vertical ? [e.c0, e.c1] : [e.r0, e.r1];
+  return line.k - first === last + 1 - line.k;
+};
+
+/**
+ * The fold a tap on a line makes: the part the statement lays over along the line where it is no
+ * wider than the other as the paper lies now, so that the lines tapped in another order fold too,
+ * else its narrower part, the left or the top on a tie.
+ */
+export const foldTapped = (scene: Scene, shown: Picture, name: string): Move | undefined => {
   const line = gridLine(name);
-  return line === undefined ? undefined : foldMove(shown, line, tabSide(shown, line));
+  if (line === undefined) return undefined;
+  const near = tabSide(shown, line);
+  const stated = statedPaper(scene)?.lays.get(name);
+  // On a tie the narrower part is the left or the top, so only there may the statement ask the other.
+  const tie = halved(paperExtent(shown), line);
+  return foldMove(shown, line, tie && (stated === "right" || stated === "bottom") ? "b" : near);
 };
 
 /** The cells a tap punches through: each the paper lies on while it is folded; none once open. */
@@ -98,8 +118,7 @@ export const punchTapped = (shown: Picture, cell: number): Move => ({
 export function holeShapes(scene: Scene, state: State): ReadonlyMap<number, SignMark> {
   const punched = punchedOf(scene.sheet, state);
   if (punched === undefined) return new Map();
-  const goal =
-    scene.goal?.goal.name === "paper_as" ? (scene.goal.options as PaperAs).holes : undefined;
+  const goal = statedPaper(scene)?.holes;
   if (goal !== undefined && goal.size === punched.size && [...punched].every((c) => goal.has(c))) {
     return goal;
   }

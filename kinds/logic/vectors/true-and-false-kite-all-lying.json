@@ -1,0 +1,141 @@
+{
+  "description": "The task true-and-false-kite-everyone-is-lying: 4 people, everyone is lying; the goal asks where the kite is. A choice of none meets nothing, of mia the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "jin",
+          "label": "Jin",
+          "picture": "boy",
+          "text": "Ned has the kite.",
+          "says": {
+            "prize": "in",
+            "at": "ned"
+          }
+        },
+        {
+          "id": "mia",
+          "label": "Mia",
+          "picture": "girl",
+          "text": "I do not have the kite.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "ned",
+          "label": "Ned",
+          "picture": "boy",
+          "text": "Una has the kite.",
+          "says": {
+            "prize": "in",
+            "at": "una"
+          }
+        },
+        {
+          "id": "una",
+          "label": "Una",
+          "picture": "girl",
+          "text": "Jin has the kite.",
+          "says": {
+            "prize": "in",
+            "at": "jin"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "kite"
+      },
+      "rule": {
+        "is": "all-false",
+        "text": "One of them has the kite. Everyone is lying."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["jin", "ned", "una", "mia", "none"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mia"
+        },
+        "state": {
+          "chosen": "mia"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-mia"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-jin",
+          "truths": {
+            "jin": false,
+            "mia": true,
+            "ned": false,
+            "una": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-mia",
+          "truths": {
+            "jin": false,
+            "mia": false,
+            "ned": false,
+            "una": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-ned",
+          "truths": {
+            "jin": true,
+            "mia": true,
+            "ned": false,
+            "una": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-una",
+          "truths": {
+            "jin": false,
+            "mia": true,
+            "ned": true,
+            "una": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

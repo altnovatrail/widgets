@@ -1,0 +1,44 @@
+{
+  "description": "A story whose swap names a name the queue has not when it comes, Bo having left: the kind refuses the story.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "ana": {
+          "picture": "girl",
+          "name": "Ana"
+        },
+        "bo": {
+          "picture": "boy",
+          "name": "Bo"
+        },
+        "cy": {
+          "picture": "boy",
+          "name": "Cy"
+        }
+      },
+      "holds": ["ana", "bo", "cy", null, null],
+      "story": [
+        {
+          "leaves": "bo"
+        },
+        {
+          "swaps": ["bo", "cy"]
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/story/1/swaps",
+        "message": "a name in the queue when the change comes"
+      }
+    ]
+  }
+}

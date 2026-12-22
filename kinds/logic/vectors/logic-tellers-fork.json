@@ -1,0 +1,117 @@
+{
+  "description": "Three children, each a knight or a liar, as a lesson's fork asks of them, with no goal: the table tries Kai, the first. With Kai a knight Lia is a knight and Mo a liar, and all fits; with Kai a liar Lia is a liar and Mo a knight, who then says that no one is a knight, so Mo's sentence breaks.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "kai",
+          "label": "Kai",
+          "picture": "boy",
+          "text": "Lia is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "lia"
+          }
+        },
+        {
+          "id": "lia",
+          "label": "Lia",
+          "picture": "girl",
+          "text": "Mo is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "mo"
+          }
+        },
+        {
+          "id": "mo",
+          "label": "Mo",
+          "text": "None of us is a knight.",
+          "says": {
+            "knights": 0
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "A knight always tells the truth, a liar always lies."
+      },
+      "sets": [
+        {
+          "id": "kai-lia",
+          "of": ["lia", "kai"],
+          "words": "Kai and Lia"
+        },
+        {
+          "id": "kai-mo",
+          "of": ["kai", "mo"],
+          "words": "Kai and Mo"
+        }
+      ]
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["kai", "mo", "kai-lia", "kai-mo", "none"],
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "true-kai"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "true-kai"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "false-kai"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "false-kai"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "kai-mo"
+        },
+        "state": {
+          "chosen": "kai-mo",
+          "supposed": {
+            "case": "false-kai"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

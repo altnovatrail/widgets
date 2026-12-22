@@ -1,5 +1,5 @@
 {
-  "description": "A row with a clock off the hour and the half, 2:10, and one with its hands swapped: a goal reads neither, and the scene is refused.",
+  "description": "A row with a clock whose minutes count in no fives, 2:12, and one with its hands swapped: a goal reads neither, and the scene is refused.",
   "scene": {
     "dial": {
       "face": "numbers",
@@ -10,7 +10,7 @@
         },
         {
           "id": "b",
-          "time": "2:10"
+          "time": "2:12"
         },
         {
           "id": "c",
@@ -41,7 +41,7 @@
     "errors": [
       {
         "path": "/goal/next/row",
-        "message": "a row of 3 clocks or more before its \"?\", each with a time on the hour or at half past"
+        "message": "a row of 3 clocks or more before its \"?\", each with a time whose minutes count in fives"
       }
     ]
   }

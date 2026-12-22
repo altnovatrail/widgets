@@ -1,0 +1,110 @@
+{
+  "description": "The task true-and-false-row-of-four-how-many-truthful: 4 people, each of them always tells the truth or always lies; the goal asks how many are knights. A choice of 4 meets nothing, of 2 the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "cal",
+          "label": "Cal",
+          "text": "Ema is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "ema"
+          }
+        },
+        {
+          "id": "ema",
+          "label": "Ema",
+          "text": "Tia is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "tia"
+          }
+        },
+        {
+          "id": "leo",
+          "label": "Leo",
+          "text": "At least one of my neighbours is a liar.",
+          "says": {
+            "neighbours": "a-liar"
+          }
+        },
+        {
+          "id": "tia",
+          "label": "Tia",
+          "text": "Leo is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "leo"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      }
+    },
+    "box": ["0", "1", "3", "2", "4"],
+    "goal": {
+      "how-many": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-cal",
+          "truths": {
+            "cal": true,
+            "ema": false,
+            "leo": true,
+            "tia": true
+          },
+          "breaks": "says:tia"
+        },
+        {
+          "case": "false-cal",
+          "truths": {
+            "cal": false,
+            "ema": true,
+            "leo": true,
+            "tia": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

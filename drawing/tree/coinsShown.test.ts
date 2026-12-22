@@ -1,5 +1,6 @@
 // What a state of coins lays and says: the coins of a value taken their last ones in the holder,
-// laid as rings, the tray's coins biggest first, a hidden coin's "?" and the value tried on it, the
+// laid as rings, the tray's coins biggest first, or smallest first with the money counted on from
+// the price under each where the tray answers change, a hidden coin's "?" and the value tried on it, the
 // option chosen and its holder ringed, the parts in the keys' order with their words in both
 // languages; and every vector at every state its sequences reach, all within the panel, no part
 // moving from one state to the next.
@@ -89,6 +90,35 @@ describe("what a state lays", () => {
         ]),
       ),
     ).toEqual([10, 2, 1]);
+  });
+
+  test("a tray that answers change lays its coins smallest first, each with the money counted on from the price", () => {
+    const drum = namedCoins("tree-coins-change-tray");
+    const l = coinsLayout(drum, PANEL);
+    const state = { taken: { strip: [10, 2, 2] } };
+    const laid = coinsShownFigures(l, drum, state);
+    expect(laid.stamps.map(face)).toEqual(["50", "2", "2", "10"]);
+    const counts = laid.figures.filter((f) => f.look === "tray-count");
+    expect(counts.map((f) => (f.el === "text" ? f.text : ""))).toEqual(["38", "40", "50"]);
+    for (const [i, f] of counts.entries()) {
+      const at = l.counts[i] as { x: number; width: number };
+      expect(f.el === "text" && f.x).toBe(at.x + at.width / 2);
+    }
+    const looks = (lang: "en" | "ru") =>
+      coinsPartsOf(l, drum, state, lang)
+        .filter((p) => p.id.startsWith("tray."))
+        .map((p) => [p.label, p.look]);
+    expect(looks("en").slice(0, 4)).toEqual([
+      ["2", "counted on to 38"],
+      ["2", "counted on to 40"],
+      ["10", "counted on to 50"],
+      ["empty", ""],
+    ]);
+    expect(looks("ru")[2]).toEqual(["10", "досчитано до 50"]);
+    expect(coinsPartsOf(l, drum, state, "en").find((p) => p.id === "tray")?.look).toBe("2, 2, 10");
+    expect(coinsShownFigures(l, drum, {}).figures.filter((f) => f.look === "tray-count")).toEqual(
+      [],
+    );
   });
 
   test("a coin taken from the strip lies in the tray; the strip stays", () => {

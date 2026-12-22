@@ -1,0 +1,136 @@
+{
+  "description": "The task true-and-false-robot-doors-one-true: 4 doors, exactly one sign is true; the goal asks where the robot is. A choice of d4 meets nothing, of d3 the goal.",
+  "scene": {
+    "truth": {
+      "look": "doors",
+      "tellers": [
+        {
+          "id": "d1",
+          "label": "1",
+          "text": "The robot is not behind door 4.",
+          "says": {
+            "prize": "not-in",
+            "at": "d4"
+          }
+        },
+        {
+          "id": "d2",
+          "label": "2",
+          "text": "The robot is behind door 1.",
+          "says": {
+            "prize": "in",
+            "at": "d1"
+          }
+        },
+        {
+          "id": "d3",
+          "label": "3",
+          "text": "The robot is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "d4",
+          "label": "4",
+          "text": "The robot is here.",
+          "says": {
+            "prize": "here"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "robot"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One door hides the robot. Exactly one sign is true."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["d1", "d2", "d3", "d4", "none"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "d4"
+        },
+        "state": {
+          "chosen": "d4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d3"
+        },
+        "state": {
+          "chosen": "d3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d3"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-d1",
+          "truths": {
+            "d1": true,
+            "d2": true,
+            "d3": true,
+            "d4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d2",
+          "truths": {
+            "d1": true,
+            "d2": false,
+            "d3": true,
+            "d4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d3",
+          "truths": {
+            "d1": true,
+            "d2": false,
+            "d3": false,
+            "d4": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-d4",
+          "truths": {
+            "d1": false,
+            "d2": false,
+            "d3": true,
+            "d4": true
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

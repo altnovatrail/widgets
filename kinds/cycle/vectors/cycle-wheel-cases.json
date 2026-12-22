@@ -1,5 +1,5 @@
 {
-  "description": "The moves on a wheel with no goal, its peg hopping and its days to tap: the peg 20 days on and no further, 20 days back and no further, a day chosen kept through a hop, moved by another tap and let go by a second, and what the kind refuses — a hop past 20 days from the start, of no days, of days past 20 or not whole, with no days, with a member more, the hop of a dial's clock, a tap on no day of the wheel and on what is no day, and a move of two operations.",
+  "description": "The moves on a wheel with no goal, its peg hopping and its days to tap: the peg 20 days on and no further, 20 days back and no further, a day chosen kept through a hop, moved by another tap and let go by a second, and what the kind refuses — a hop past 20 days from the start, of no days, of days past 31 or not whole, with no days, with a member more, the hop of a dial's clock, a tap on no day of the wheel and on what is no day, and a move of two operations.",
   "scene": {
     "wheel": {
       "days": [
@@ -32,8 +32,8 @@
     ],
     [
       { "move": { "hop": { "by": 0 } }, "refused": "not-a-move" },
-      { "move": { "hop": { "by": 21 } }, "refused": "not-a-move" },
-      { "move": { "hop": { "by": -21 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 32 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": -32 } }, "refused": "not-a-move" },
       { "move": { "hop": { "by": 1.5 } }, "refused": "not-a-move" },
       { "move": { "hop": {} }, "refused": "not-a-move" },
       { "move": { "hop": { "by": 1, "more": 1 } }, "refused": "not-a-move" },

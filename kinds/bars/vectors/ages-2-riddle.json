@@ -1,0 +1,111 @@
+{
+  "description": "The riddle of grade 2's lesson ages: Nora is 13 and Max 8, a candle a year in bands of ten; how old will Nora be when Max is 13? 18. The rows stand as they are now and play no year, so an option alone answers: 18, not 13, her age now.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "nora",
+          "label": "Nora",
+          "items": {
+            "candle": 13
+          }
+        },
+        {
+          "id": "max",
+          "label": "Max",
+          "items": {
+            "candle": 8
+          }
+        }
+      ],
+      "rows": "bands",
+      "options": [
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "13",
+          "label": "13"
+        },
+        {
+          "id": "18",
+          "label": "18"
+        },
+        {
+          "id": "21",
+          "label": "21"
+        }
+      ]
+    },
+    "goal": {
+      "age": {
+        "who": "nora",
+        "in": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "chosen": "13"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "chosen": "18"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": 5
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "people": ["nora"],
+      "ages": [13],
+      "years": 5,
+      "reached": [18]
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "description": "The task round-dance-ring-opposite-chen: ten children in a ring, their names under them and no place numbered; Chen's opposite is five places on, Iris. A line through the middle joins Akin and Freya, opposite each other, so that the ring says what opposite is. Hiro, a place short, does not meet the goal.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "akin": {
+          "picture": "boy",
+          "name": "Akin"
+        },
+        "bea": {
+          "picture": "girl",
+          "name": "Bea"
+        },
+        "chen": {
+          "picture": "boy",
+          "name": "Chen"
+        },
+        "dana": {
+          "picture": "girl",
+          "name": "Dana"
+        },
+        "efe": {
+          "picture": "boy",
+          "name": "Efe"
+        },
+        "freya": {
+          "picture": "girl",
+          "name": "Freya"
+        },
+        "hiro": {
+          "picture": "boy",
+          "name": "Hiro"
+        },
+        "iris": {
+          "picture": "girl",
+          "name": "Iris"
+        },
+        "jamal": {
+          "picture": "boy",
+          "name": "Jamal"
+        },
+        "leila": {
+          "picture": "girl",
+          "name": "Leila"
+        }
+      },
+      "holds": ["akin", "bea", "chen", "dana", "efe", "freya", "hiro", "iris", "jamal", "leila"],
+      "box": ["dana", "hiro", "jamal", "iris", "bea"],
+      "chords": [[1, 6]]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "opposite": {
+        "of": 3,
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "hiro"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "hiro"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "iris"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "iris"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-iris"],
+    "asks": "parts",
+    "witness": {
+      "half": 5,
+      "across": [3, 8]
+    }
+  }
+}

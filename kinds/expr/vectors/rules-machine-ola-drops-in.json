@@ -1,0 +1,70 @@
+{
+  "description": "The task rules-machine-ola-drops-in, \"Ola drops 25 into the machine. Which number comes out at the end?\" The 25 the statement gives is laid on the tile in, which its picture leaves empty. Its options laid as the row of options, its key after its trap values: a trap chosen, then the key, which meets the goal; the key put on the place asked meets it too.",
+  "scene": {
+    "chain": {
+      "ops": ["+40", "-2"],
+      "tiles": [25, null, "?"]
+    },
+    "box": [65, 67, 62, 64, 63],
+    "goal": {
+      "tile": "tile-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 65
+        },
+        "state": {
+          "filled": {},
+          "chosen": 65
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 63
+        },
+        "state": {
+          "filled": {},
+          "chosen": 63
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 63
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-3": 63
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 63,
+    "asks": "value",
+    "witness": {
+      "tiles": [25, 65, 63],
+      "ops": [40, -2]
+    }
+  }
+}

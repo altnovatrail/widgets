@@ -1,0 +1,68 @@
+{
+  "description": "The fork of the second year's lesson of lengths, \"Ana makes one more step sign. Only two sides have numbers. How many centimetres of ribbon go all round it?\" A staircase of three steps with its floor, 13 cm, and its right side, 8 cm, the only lengths, so the perimeter is 13 + 13 + 8 + 8 = 42. Each of the fork's three options pushes the steps of both ways out, which lays the rectangle and changes no length; the scene plays no choice, so no state meets the goal. The figure stands a little taller than its lengths ask, so that each of its steps is as long as a finger on a phone.",
+  "scene": {
+    "plane": {
+      "corners": [[9, 0], [13, 0], [13, 9], [0, 9], [0, 6], [4, 6], [4, 3], [9, 3]],
+      "sides": [
+        {},
+        {
+          "length": 8
+        },
+        {
+          "length": 13
+        },
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "unit": "cm"
+    },
+    "operations": {
+      "push": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "pushed": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "push": "across"
+        },
+        "state": {
+          "pushed": ["across"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "push": "down"
+        },
+        "state": {
+          "pushed": ["across", "down"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 42,
+    "asks": "value",
+    "witness": {
+      "sides": [null, 8, 13, null, null, null, null, null],
+      "steps": [],
+      "across": 26,
+      "down": 16
+    }
+  }
+}

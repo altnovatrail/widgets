@@ -4,7 +4,9 @@
 // each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's; each slot
 // of the group the scene fills, by the member it stands for, "slot:drum", that of a member the
 // scene gives among them, where the scene plays fill; the row of options, "box", and each item,
-// "box-remy", "box-untold". They follow the scene alone, never the layout, so a part keeps its ID
+// "box-remy", "box-untold". On tellers: the rule's words, "rule"; each teller, "teller:a", and its
+// sentence, "says:a"; and in the table of the cases each case at the head of its row, "head:in-a",
+// each row, "row:in-a", each column under its teller, "col:a", and each cell, "cell:in-a:b". They follow the scene alone, never the layout, so a part keeps its ID
 // on an iPad and on a phone. No state changes them.
 //
 // A lesson's step may hide the row of options whole, by "box", or an item of it by its own name, so that the
@@ -13,10 +15,22 @@
 import { cellId, columnId, rowId } from "../cards/parts.js";
 import { hiddenSection } from "../hidden.js";
 import { boxPart, type Scene } from "./scene.js";
+import { casesOf, type Truth } from "./truth.js";
 
 export type Part = {
   readonly id: string;
-  readonly of: "place" | "head" | "row" | "column" | "cell" | "slot" | "box" | "item";
+  readonly of:
+    | "place"
+    | "head"
+    | "row"
+    | "column"
+    | "cell"
+    | "slot"
+    | "box"
+    | "item"
+    | "rule"
+    | "teller"
+    | "says";
 };
 
 /** The part of a name or a thing at the head of its row or column: "head:<id>". */
@@ -25,23 +39,34 @@ export const headPart = (member: string): string => `head:${member}`;
 /** The part of a slot, by the member it stands for: "slot:<id>". */
 export const slotPart = (member: string): string => `slot:${member}`;
 
+/** The part of the words of the tellers' rule. */
+export const RULE_PART = "rule";
+
+/** The part of a teller: "teller:<id>". */
+export const tellerPart = (teller: string): string => `teller:${teller}`;
+
+/** The part of a teller's sentence: "says:<id>". */
+export const saysPart = (teller: string): string => `says:${teller}`;
+
 /** The part of the row of options, round its cells. */
 export const BOX_PART = "box";
 
 /**
- * Every part of the scene, in the order the panel reports them: the places of the row; the
+ * Every part of the scene, in the order the panel reports them: the rule, then each teller and its
+ * sentence, then the table of their cases; or the places of the row; the
  * table's heads — the names, then the things —, its rows, its columns and its cells, row by row;
  * the slots, where the scene plays fill, in the order of the group it fills; the row of options and its
  * items in the box's order. The box or an item of it that the step's hidden parts name is left
  * out; any other name hides nothing.
  */
 export function parts(
-  scene: Pick<Scene, "who" | "what" | "row" | "table" | "fill" | "box">,
+  scene: Pick<Scene, "who" | "what" | "row" | "table" | "fill" | "box" | "truth">,
   hidden: readonly string[] = [],
 ): Part[] {
   const out: Part[] = [];
   if (scene.row !== null) out.push(...scene.what.map((p): Part => ({ id: p.id, of: "place" })));
-  if (scene.table) {
+  if (scene.truth !== null) out.push(...truthParts(scene.truth, scene.table));
+  else if (scene.table) {
     for (const m of [...scene.who, ...scene.what]) out.push({ id: headPart(m.id), of: "head" });
     for (const name of scene.who) out.push({ id: rowId(name.id), of: "row" });
     for (const thing of scene.what) out.push({ id: columnId(thing.id), of: "column" });
@@ -64,3 +89,19 @@ export function parts(
 /** What a lesson's step hides of the row of options: the box whole, or which of its items by their parts. */
 export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) =>
   hiddenSection(BOX_PART, scene.box.map(boxPart), hidden);
+
+/** The parts of the tellers, and of the table of their cases where the panel draws it. */
+function truthParts(truth: Truth, table: boolean): Part[] {
+  const out: Part[] = [{ id: RULE_PART, of: "rule" }];
+  const ids = truth.tellers.map((t) => t.id);
+  for (const id of ids) {
+    out.push({ id: tellerPart(id), of: "teller" }, { id: saysPart(id), of: "says" });
+  }
+  if (!table) return out;
+  const cases = casesOf(truth).map((c) => c.id);
+  for (const id of cases) out.push({ id: headPart(id), of: "head" });
+  for (const id of cases) out.push({ id: rowId(id), of: "row" });
+  for (const id of ids) out.push({ id: columnId(id), of: "column" });
+  for (const row of cases) for (const id of ids) out.push({ id: cellId(row, id), of: "cell" });
+  return out;
+}

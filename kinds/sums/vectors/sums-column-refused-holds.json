@@ -1,0 +1,21 @@
+{
+  "description": "A column whose every digit is given and that does not hold: 36 + 28 is 64, not 65.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[3, 6], [2, 8]],
+      "result": [6, 5]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/column/result",
+        "message": "the sum of the operands, 64"
+      }
+    ]
+  }
+}

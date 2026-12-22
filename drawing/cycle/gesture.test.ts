@@ -6,11 +6,12 @@
 // strip at every width.
 import { describe, expect, test } from "vitest";
 import { tapIn } from "../panel.ts";
-import { movedParts, pageTargets, tapSaid, targets, wheelTargets } from "./gesture.ts";
+import { movedParts, pageTargets, reachIn, tapSaid, targets, wheelTargets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { datePegBox, laidDate, pageLayout } from "./page.ts";
 import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
+import { refusal } from "./text.ts";
 import {
   named,
   namedPage,
@@ -66,19 +67,56 @@ describe("the key of the lesson", () => {
     const y = targets(l).find((t) => t.id === "y");
     if (y === undefined) throw new Error("y");
     expect(tapSaid(y, chosen, undefined, "ru")).toBe("Часы y, 1:30, выбраны");
-    expect(tapSaid(on, turnedOn, "too-far", "en")).toBe(
+    const reach = reachIn(scene);
+    expect(reach).toEqual({ hours: 12 });
+    expect(tapSaid(on, turnedOn, "too-far", "en", reach)).toBe(
       "A whole turn from the start is as far as the clock goes.",
     );
-    expect(tapSaid(on, turnedOn, "too-far", "ru")).toBe(
+    expect(tapSaid(on, turnedOn, "too-far", "ru", reach)).toBe(
       "Дальше целого оборота от начала часы не идут.",
     );
-    expect(tapSaid(on, turnedOn, "not-turning", "en")).toBe("That tap is not allowed.");
+    expect(tapSaid(on, turnedOn, "not-turning", "en", reach)).toBe("That tap is not allowed.");
+  });
+
+  test("says of a clock that turns by minutes how far its scene lets it, in both languages", () => {
+    const minutes = named("cycle-minutes-key");
+    const [back, on] = targets(layout(minutes, PANEL));
+    expect([back?.move, on?.move]).toEqual([
+      { hop: { clock: "A", by: -1 } },
+      { hop: { clock: "A", by: 1 } },
+    ]);
+    if (on === undefined) throw new Error("A-on");
+    const near = reachIn(minutes);
+    expect(near).toEqual({ hours: 2 });
+    expect(tapSaid(on, [], "too-far", "en", near)).toBe(
+      "The clock goes no further than 2 hours from its start.",
+    );
+    expect(tapSaid(on, [], "too-far", "ru", near)).toBe(
+      "Дальше двух часов от начала часы не идут.",
+    );
+    expect(refusal("too-far", "en", reachIn(named("cycle-minutes-within")))).toBe(
+      "The clock goes no further than 4 hours from its start.",
+    );
+    expect(refusal("too-far", "en", { hours: 1 })).toBe(
+      "The clock goes no further than 1 hour from its start.",
+    );
+    expect(refusal("too-far", "ru", { hours: 1 })).toBe(
+      "Дальше одного часа от начала часы не идут.",
+    );
+    expect(refusal("too-far", "ru", { hours: 11 })).toBe(
+      "Дальше одиннадцати часов от начала часы не идут.",
+    );
+    expect(refusal("too-far", "en", { hours: 12 })).toBe(
+      "A whole turn from the start is as far as the clock goes.",
+    );
   });
 
   test("marks for a lesson's next tap the clock chosen, or the button that hops the way the clock turns", () => {
     expect(movedParts({ move: { choose: "y" } })).toEqual(["y"]);
     expect(movedParts({ move: { hop: { clock: "A", by: 4 } } })).toEqual(["A-on"]);
     expect(movedParts({ move: { hop: { clock: "T", by: -3 } } })).toEqual(["T-back"]);
+    // A supposition is a fork's option's, no tap's.
+    expect(movedParts({ move: { suppose: { clock: "T", by: -6, hour: "kept" } } })).toEqual([]);
   });
 });
 
@@ -117,11 +155,25 @@ describe("a wheel that hops the peg and chooses a day, the key's scene with a ta
     if (tue === undefined) throw new Error("tue");
     const chosen = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 0, chosen: "tue" }), "ru");
     expect(tapSaid(tue, chosen, undefined, "ru")).toBe("Tuesday, выбран");
-    expect(tapSaid(week, hopped, "too-far", "en")).toBe(
+    const reach = reachIn(scene);
+    expect(tapSaid(week, hopped, "too-far", "en", reach)).toBe(
       "Twenty days from the start is as far as the peg goes.",
     );
-    expect(tapSaid(week, hopped, "too-far", "ru")).toBe(
-      "Дальше двадцати дней от начала колышек не идёт.",
+    expect(tapSaid(week, hopped, "too-far", "ru", reach)).toBe(
+      "Дальше двадцати дней от начала прищепка не идёт.",
+    );
+    const month = reachIn(namedWheel("cycle-wheel-weeks-key"));
+    expect(tapSaid(week, hopped, "too-far", "en", month)).toBe(
+      "No further than 31 days from the start.",
+    );
+    expect(tapSaid(week, hopped, "too-far", "ru", month)).toBe("Дальше 31 дня от начала нельзя.");
+    const year = reachIn(namedWheel("calendar-boat-seventeen-months"));
+    expect(year).toEqual({ months: 20 });
+    expect(tapSaid(week, hopped, "too-far", "en", year)).toBe(
+      "Twenty months from the start is as far as the peg goes.",
+    );
+    expect(tapSaid(week, hopped, "too-far", "ru", year)).toBe(
+      "Дальше двадцати месяцев от начала прищепка не идёт.",
     );
     expect(tapSaid(tue, chosen, "no-day", "en")).toBe("That tap is not allowed.");
   });
@@ -204,7 +256,7 @@ describe("the fish's page", () => {
     expect(tapSaid(week, parts(7), undefined, "en")).toBe("Peg, blot");
     expect(tapSaid(on, parts(1), undefined, "en")).toBe("Peg, 12");
     expect(tapSaid(week, parts(20), "off-page", "en")).toBe("The peg stays on the dates.");
-    expect(tapSaid(week, parts(20), "off-page", "ru")).toBe("Колышек не уходит с дат.");
+    expect(tapSaid(week, parts(20), "off-page", "ru")).toBe("Прищепка не уходит с дат.");
   });
 
   test("gives no button where the scene plays no hop", () => {

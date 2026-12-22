@@ -1,0 +1,180 @@
+{
+  "description": "The pile of pile-flat-choose, whose taps lift the top leaves off one by one: yellow, under blue, is refused, purple and then red come off, blue is refused while green lies on it, green and then blue come off, and blue again is refused as lifted; the leaf chosen by the tutor is let go when it is lifted, and a lifted leaf is chosen no more. The scene has no goal: a lesson's step judges its state, as no tap chooses a leaf.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "yellow",
+            "shape": "rectangle",
+            "color": "yellow",
+            "from": "A1",
+            "to": "B3"
+          },
+          {
+            "id": "blue",
+            "shape": "hexagon",
+            "color": "blue",
+            "from": "B2",
+            "to": "C4"
+          },
+          {
+            "id": "red",
+            "shape": "triangle",
+            "color": "red",
+            "from": "A4",
+            "to": "C5"
+          },
+          {
+            "id": "green",
+            "shape": "circle",
+            "color": "green",
+            "from": "C1",
+            "to": "D2"
+          },
+          {
+            "id": "purple",
+            "shape": "diamond",
+            "color": "purple",
+            "from": "C3",
+            "to": "D5"
+          }
+        ],
+        "on": [
+          ["blue", "yellow"],
+          ["red", "blue"],
+          ["green", "blue"],
+          ["purple", "red"],
+          ["purple", "blue"]
+        ],
+        "lift": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pile": null,
+      "pile_lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pile": {
+            "lift": "yellow"
+          }
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "purple"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "red"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": "red",
+          "pile_lifted": ["purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "red"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["red", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "blue"
+          }
+        },
+        "refused": "covered"
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "green"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["red", "green", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "blue"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null,
+          "pile_lifted": ["blue", "red", "green", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "lift": "blue"
+          }
+        },
+        "refused": "lifted"
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "blue"
+          }
+        },
+        "refused": "lifted"
+      },
+      {
+        "move": {
+          "pile": {
+            "row": "blue"
+          }
+        },
+        "refused": "no-row"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,23 +1,38 @@
 // Pictures of a sheet on the flat panel of cells, worked out with no DOM: "which picture shows the
-// card turned". A sheet drawn as a picture is its squares, each in its colour, the dots and the bands
-// of its nodes and sides, its signs and the holes punched in it; the card lays its own sheet so as it
+// card turned". A sheet drawn as a picture is its squares, each in its colour or a quarter of it in
+// a colour, a triangle from the square's side to its middle, the shapes in squares in their colours,
+// the dots and the bands of its nodes and sides, its signs and the holes punched in it; the card lays its own sheet so as it
 // lies, and a task's options that each show a sheet lie under it as small cards, each with its
 // letter under it, the picture and its letter its option's part and a tap's target. A picture's
 // label says what it shows, square by square and mark by mark, so a screen reader tells the cards
 // apart as the eye does.
-import { type Lie, laidCell, laidMark, laidPlace, upright } from "../../kinds/cells/card.js";
+import {
+  type Lie,
+  laidCell,
+  laidMark,
+  laidPlace,
+  laidSide,
+  upright,
+} from "../../kinds/cells/card.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { chosenOption, optionPart } from "../../kinds/cells/options.js";
-import { cellName, type PlaceMark, type Sheet, type State } from "../../kinds/cells/sheet.js";
+import { quarterColor, quarterSides } from "../../kinds/cells/quarter.js";
+import {
+  type CellSign,
+  cellName,
+  type PlaceMark,
+  type Sheet,
+  type State,
+} from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
-import { type Drawn, rect, words } from "../line/shapes.js";
+import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
-import { type Copies, copiesOf } from "./flatCuts.js";
+import { type Copies, copiesOf, fewestLines } from "./flatCuts.js";
 import { optionLetters } from "./flatOptions.js";
 import { LETTER_TYPE } from "./flatPieces.js";
 import { dotFigure, holeStamp, signStamp } from "./flatSigns.js";
-import type { Stamp } from "./flatThings.js";
+import { inMiddle, type Stamp } from "./flatThings.js";
 import { colorName, flatWords, type Language } from "./text.js";
 
 /** A sheet drawn: its squares, tiles, bands and dots, and its signs and holes, scaled to boxes. */
@@ -52,6 +67,32 @@ export function placeOn(
   const [x, y] = laidPlace(sheet.cols, lie, name);
   const side = cells[0]?.width ?? 0;
   return [(cells[0]?.x ?? 0) + (x / 2) * side, (cells[0]?.y ?? 0) + (y / 2) * side];
+}
+
+/**
+ * How far a letter at the sheet's edge stands in from it, as a share of a cell's side: a word laid
+ * along the middle line of a card of 2 by 2 reads at its left, its middle and its right, on the
+ * card, as the brief of the lesson of mirrors and turns of grade 2 lays it.
+ */
+export const LETTER_IN = 0.35;
+
+/**
+ * Where a mark of a node or a side is drawn on the stage as the sheet lies: at its point, but a
+ * letter on the sheet's edge stands in from the edge, so that it is written on the sheet.
+ */
+export function markOn(
+  sheet: Sheet,
+  lie: Lie,
+  name: string,
+  mark: PlaceMark,
+  cells: readonly Box[],
+): readonly [number, number] {
+  const [x, y] = placeOn(sheet, lie, name, cells);
+  if (mark.letter === undefined) return [x, y];
+  const [px, py] = laidPlace(sheet.cols, lie, name);
+  const step = LETTER_IN * (cells[0]?.width ?? 0);
+  const inward = (p: number, n: number): number => (p === 0 ? step : p === 2 * n ? -step : 0);
+  return [x + inward(px, sheet.cols), y + inward(py, sheet.rows)];
 }
 
 /** Each mark of a node, then of a side, in the sheet's order, by its place's name. */
@@ -98,6 +139,8 @@ export function marksFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
     name,
     mark: laidMark(lie, mark),
     point: placeOn(sheet, lie, name, cells),
+    // A letter stands in from the sheet's edge; a dot or a band beside it stays on its place.
+    at: markOn(sheet, lie, name, mark, cells),
   }));
   const bands = marks.flatMap(({ name, mark, point }) =>
     mark.color === undefined || isNode(name)
@@ -107,16 +150,100 @@ export function marksFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
   const dots = marks.flatMap(({ name, mark, point: [x, y] }) =>
     mark.color === undefined || !isNode(name) ? [] : [dotFigure(mark.color, x, y, side)],
   );
-  const signs = marks.flatMap(({ mark, point }) =>
-    mark.sign === undefined ? [] : [signStamp(mark, aboutPoint(point, side * SIGN_SHARE))],
+  const signs = marks.flatMap(({ mark, at }) =>
+    mark.sign === undefined && mark.letter === undefined
+      ? []
+      : [signStamp(mark, aboutPoint(at, side * SIGN_SHARE))],
   );
   return { figures: [...bands, ...dots], stamps: signs };
 }
 
+/** The corners of a square's side, clockwise, by the side: top, right, bottom, left. */
+function sideCorners(
+  side: number,
+  b: Box,
+): readonly [readonly [number, number], readonly [number, number]] {
+  const [x0, y0, x1, y1] = [b.x, b.y, b.x + b.width, b.y + b.height];
+  if (side === 0)
+    return [
+      [x0, y0],
+      [x1, y0],
+    ];
+  if (side === 1)
+    return [
+      [x1, y0],
+      [x1, y1],
+    ];
+  if (side === 2)
+    return [
+      [x1, y1],
+      [x0, y1],
+    ];
+  return [
+    [x0, y1],
+    [x0, y0],
+  ];
+}
+
+/** A quarter of a square in a colour, by its side: the triangle from that side to the middle. */
+export function quarterFigure(color: string, side: number, b: Box): Drawn {
+  const [[ax, ay], [bx, by]] = sideCorners(side, b);
+  const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
+  return path(`flat-quarter ${color}`, `M${ax} ${ay} L${bx} ${by} L${cx} ${cy} Z`);
+}
+
+/** How far a tile's colour stands in from its square's side, half its edge, in CSS px. */
+const EDGE = 0.5;
+
+/**
+ * A square's colours, by its quarters' — top, right, bottom, left —: a tile where all four are one
+ * colour, else each quarter in a colour.
+ */
+export function colouredSquare(
+  quarters: readonly (string | undefined)[],
+  b: Box,
+): readonly Drawn[] {
+  const [first] = quarters;
+  if (first !== undefined && quarters.length === 4 && quarters.every((q) => q === first)) {
+    return [rect(`flat-tile ${first}`, b.x, b.y, b.width, b.height)];
+  }
+  // A tile's edge is the paper's, half a pixel in from the square's: a quarter beside it ends there.
+  const inner = {
+    x: b.x + EDGE,
+    y: b.y + EDGE,
+    width: b.width - 2 * EDGE,
+    height: b.height - 2 * EDGE,
+  };
+  return quarters.flatMap((color, side) =>
+    color === undefined ? [] : [quarterFigure(color, side, inner)],
+  );
+}
+
+/** The colours of a cell's quarters by the side each faces — top, right, bottom, left — as the card lies. */
+export function laidQuarters(
+  sheet: Sheet,
+  lie: Lie,
+  cell: number,
+): readonly (string | undefined)[] {
+  const quarters: (string | undefined)[] = [undefined, undefined, undefined, undefined];
+  for (let q = 0; q < 4; q++) quarters[laidSide(lie, q)] = quarterColor(sheet, cell * 4 + q);
+  return quarters;
+}
+
+/** How large a shape in a square is, as a share of the square's side. */
+export const CELL_SIGN_SHARE = 0.72;
+
+/** A shape in a square, of its colour, in the square's middle. */
+export const cellSignStamp = (sign: CellSign, square: Box): Stamp => ({
+  ...signStamp(sign, inMiddle(square, square.width * CELL_SIGN_SHARE)),
+  look: `flat-sign ${sign.sign} ${sign.color}`,
+});
+
 /**
  * A sheet drawn on the squares of its cells as given, laid as the card lies: each cell's square but
- * a hole's, on the square of the cell it lies on now, its colour a tile over it; what its nodes and
- * sides carry; and each hole a punch made, of its shape.
+ * a hole's, on the square of the cell it lies on now, its colour a tile over it, or each quarter's
+ * a triangle, each turned with the card; what its nodes and sides carry; each shape in a square,
+ * turned with the card; and each hole a punch made, of its shape.
  */
 export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upright): SheetDrawn {
   const side = cells[0]?.width ?? 0;
@@ -127,9 +254,13 @@ export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
     const box = at(cell);
     if (box === undefined || sheet.holes.has(cell)) continue;
     squares.push(rect("flat-cell", box.x, box.y, box.width, box.height));
-    const color = sheet.marks.get(cell)?.color;
-    if (color !== undefined) tiles.push(rect(`flat-tile ${color}`, box.x, box.y, side, side));
+    const square = { x: box.x, y: box.y, width: side, height: side };
+    tiles.push(...colouredSquare(laidQuarters(sheet, lie, cell), square));
   }
+  const shapes = [...(sheet.signs ?? [])].flatMap(([cell, sign]) => {
+    const box = at(cell);
+    return box === undefined ? [] : [cellSignStamp(laidMark(lie, sign), box)];
+  });
   const marks = marksFigures(sheet, cells, lie);
   const holes = [...(sheet.punches ?? [])].flatMap(([cell, mark]) => {
     const box = at(cell);
@@ -137,7 +268,7 @@ export function sheetFigures(sheet: Sheet, cells: readonly Box[], lie: Lie = upr
   });
   return {
     figures: [...squares, ...tiles, ...marks.figures],
-    stamps: [...marks.stamps, ...holes],
+    stamps: [...marks.stamps, ...shapes, ...holes],
   };
 }
 
@@ -167,13 +298,15 @@ export function optionPictures(scene: Scene): readonly OptionPicture[] | undefin
 /**
  * The sizes of the pictures in CSS px, on one device, as the lesson of mirrors and
  * turns measures them: a cell of 28 on a phone, so four cards of 2 by 2 lie in one line 260 wide, and 40 on an
- * iPad; the room of a letter under a card; the gaps between cards and lines.
+ * iPad; the least a cell shrinks to so that the pictures lie in fewer lines; the room of a letter
+ * under a card; the gaps between cards and lines.
  */
 export const PICTURE_SIZES: Readonly<
   Record<
     Device,
     {
       readonly cell: number;
+      readonly least: number;
       readonly letter: number;
       readonly pad: number;
       readonly gap: number;
@@ -181,11 +314,26 @@ export const PICTURE_SIZES: Readonly<
     }
   >
 > = {
-  phone: { cell: 28, letter: 22, pad: 0, gap: 12, line: 12 },
-  ipad: { cell: 40, letter: 28, pad: 0, gap: 16, line: 14 },
+  phone: { cell: 28, least: 21, letter: 22, pad: 0, gap: 12, line: 12 },
+  ipad: { cell: 40, least: 26, letter: 28, pad: 0, gap: 16, line: 14 },
 };
 
 export type PicturesLaid = Copies<OptionPicture>;
+
+/** The least side of a target in CSS px, which a picture is no narrower than. */
+const TARGET = 24;
+
+/**
+ * The side of a cell of so many pictures of a sheet within a room: the device's, or a smaller one
+ * where that lays them in fewer lines — the largest that gives the fewest lines a cell no smaller
+ * than the device's least can give, a picture no narrower than a target. So the pictures and the
+ * sheet they are told from stand in sight together: five tall sheets of 6 by 4 on a phone lie in
+ * two lines, not three.
+ */
+export function pictureCell(n: number, cols: number, room: number, on: Device): number {
+  const sizes = PICTURE_SIZES[on];
+  return fewestLines(n, cols, room, sizes, Math.max(sizes.least, Math.ceil(TARGET / cols)));
+}
 
 /** The pictures laid on a panel of a width from a height down, within a room. */
 export const picturesLayout = (
@@ -195,7 +343,11 @@ export const picturesLayout = (
   top: number,
   room: number,
   on: Device,
-): PicturesLaid => copiesOf(pictures, sheet, width, top, room, PICTURE_SIZES[on]);
+): PicturesLaid =>
+  copiesOf(pictures, sheet, width, top, room, {
+    ...PICTURE_SIZES[on],
+    cell: pictureCell(pictures.length, sheet.cols, room, on),
+  });
 
 /** What the pictures draw that no state changes: each sheet as given, and its letter under it. */
 export function picturesDrawn(laid: PicturesLaid): SheetDrawn {
@@ -236,19 +388,61 @@ function whereSaid(sheet: Sheet, [x, y]: readonly [number, number], name: string
   return row === col ? row : w.both(row, col);
 }
 
+/** Where a cell of a sheet lies, in words, or its name where none say it. */
+const cellWhere = (sheet: Sheet, cell: number, lang: Language): string =>
+  whereSaid(
+    sheet,
+    [2 * (cell % sheet.cols) + 1, 2 * Math.floor(cell / sheet.cols) + 1],
+    cellName(sheet, cell),
+    lang,
+  );
+
+/**
+ * A square's colours in words, by its quarters' — top, right, bottom, left —: its colour where all
+ * four are one, else each colour once by the sides its quarters face, so a picture of half squares
+ * keeps within a label's length; none where it has no colour.
+ */
+export function quartersSaid(quarters: readonly (string | undefined)[], lang: Language): string[] {
+  const w = flatWords(lang);
+  const [first] = quarters;
+  if (first !== undefined && quarters.length === 4 && quarters.every((q) => q === first)) {
+    return [colorName(first, lang)];
+  }
+  const colors = [...new Set(quarters.filter((color) => color !== undefined))];
+  return colors.map((color) =>
+    w.quarters(
+      colorName(color, lang),
+      quarters.flatMap((q, side) =>
+        q === color ? [w.quarterSides[quarterSides[side] ?? "top"]] : [],
+      ),
+    ),
+  );
+}
+
 /**
  * What a sheet shows, in words, mark by mark in the order it gives them: each square's colour and
- * where it is, each dot's or band's colour and each sign, where it is, and each hole of a shape.
+ * where it is, or each coloured quarter of it, each shape in a square with its colour, where it
+ * is, each dot's or band's colour and each sign, where it is, and each hole of a shape.
  */
 export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
   const w = flatWords(lang);
   const squares = [...sheet.marks].flatMap(([cell, mark]) => {
     if (mark.color === undefined) return [];
-    const [x, y] = [2 * (cell % sheet.cols) + 1, 2 * Math.floor(cell / sheet.cols) + 1];
-    return [
-      `${colorName(mark.color, lang)} ${whereSaid(sheet, [x, y], cellName(sheet, cell), lang)}`,
-    ];
+    return [`${colorName(mark.color, lang)} ${cellWhere(sheet, cell, lang)}`];
   });
+  const quartered = [
+    ...new Set([...(sheet.quarterColors?.keys() ?? [])].map((q) => Math.floor(q / 4))),
+  ]
+    .sort((a, b) => a - b)
+    .flatMap((cell) =>
+      quartersSaid(
+        [0, 1, 2, 3].map((side) => quarterColor(sheet, cell * 4 + side)),
+        lang,
+      ).map((said) => `${said} ${cellWhere(sheet, cell, lang)}`),
+    );
+  const shapes = [...(sheet.signs ?? [])].map(
+    ([cell, sign]) => `${w.cellSign(sign)} ${cellWhere(sheet, cell, lang)}`,
+  );
   const marks = placeMarks(sheet).flatMap(([name, mark]) => {
     const where = whereSaid(sheet, laidPlace(sheet.cols, upright, name), name, lang);
     return [
@@ -261,7 +455,33 @@ export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
   const holes = [...(sheet.punches ?? [])].map(([cell, mark]) =>
     w.hole(mark.sign === undefined ? undefined : w.signs[mark.sign], cellName(sheet, cell)),
   );
-  return [...squares, ...marks, ...holes];
+  return [...squares, ...quartered, ...shapes, ...marks, ...wordSaid(sheet, lang), ...holes];
+}
+
+/**
+ * The letters of a sheet as a word, in words: as they read on the sheet as it is drawn, row by row
+ * from the top, each from the left, and how they stand — the word's turn where all stand one way,
+ * each letter's where they do not; none where the sheet has no letter.
+ */
+export function wordSaid(sheet: Sheet, lang: Language): readonly string[] {
+  const point = (name: string) => laidPlace(sheet.cols, upright, name);
+  const lettered = placeMarks(sheet)
+    .filter(([, mark]) => mark.letter !== undefined)
+    .sort(([a], [b]) => point(a)[1] - point(b)[1] || point(a)[0] - point(b)[0]);
+  if (lettered.length === 0) return [];
+  const w = flatWords(lang);
+  const turnOf = (mark: PlaceMark): number => (mark.turned ?? 0) % 4;
+  const turns = new Set(lettered.map(([, mark]) => turnOf(mark)));
+  if (turns.size === 1) {
+    const letters = lettered.map(([, mark]) => mark.letter as string).join(" ");
+    return [w.word(letters, turnOf(lettered[0]?.[1] ?? {}))];
+  }
+  return [
+    w.word(
+      lettered.map(([, mark]) => w.letterTurned(mark.letter as string, turnOf(mark))).join(", "),
+      0,
+    ),
+  ];
 }
 
 /**

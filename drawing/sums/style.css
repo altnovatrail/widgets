@@ -1,6 +1,6 @@
 /* The panel of sums: a wall's bricks — a given one solid, one to fill a dashed outline, the "?"
    dashed in the marks' violet — or a magic figure's circles alike, a hairline along each line and
-   a sum's tag a pill; each number in the ink, a number put into the "?" in violet, a supposition's
+   a sum's tag a pill; a column's cells, carry places, sign and rule; each number in the ink, a number put into the "?" in violet, a supposition's
    numbers faded, the solver's showings in green; the row of options, its hairlines and its
    cards in the shared look of a thing, a pool's spent card faded, the card chosen on a disc of the
    violet; a target's rings, darts, labels, totals and options; the marks over them — a showing's rings, the part a supposition breaks at, the place
@@ -112,6 +112,44 @@ body {
   fill: none;
   stroke: var(--hair);
   stroke-width: 1px;
+}
+/* A column: a cell to fill an open box, the "?" in violet, a letter's cell edged in blue; a carry
+   place a small open box; the sign and the rule in the ink; a star in the muted ink, a letter in
+   blue, small at its cell's corner where a digit stands for it. A digit given has no box. */
+.cell,
+.carry {
+  fill: var(--surface);
+  stroke-width: 1.5px;
+}
+.cell.open,
+.carry.open {
+  stroke: var(--frame);
+  stroke-dasharray: 5 4;
+}
+.cell.asked {
+  stroke: var(--violet);
+  stroke-dasharray: 5 4;
+}
+.cell.letter {
+  stroke: var(--blue);
+}
+.sign {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.sum-rule {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.star-sign {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.letter-sign,
+.letter-tag {
+  fill: var(--blue);
+  font-weight: 700;
 }
 .tag {
   fill: var(--surface);

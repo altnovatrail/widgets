@@ -1,0 +1,27 @@
+{
+  "description": "Ticks that mark one side alone tell no twin: refused at the ticks.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "ticks": 1
+        },
+        {},
+        {},
+        {}
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides/0/ticks",
+        "message": "ticks two sides share or more"
+      }
+    ]
+  }
+}

@@ -79,7 +79,7 @@
     },
     {
       "name": "add",
-      "description": "Put things of a kind into a group, as the learner does by the button «+» under it, one at a tap, or several at once as a fork's option does: each thing stands in the group past those it holds, with the strip of its parts, and where the bar fills, its cells fill on from the last thing's, the count in steps written under each thing's last cell. Refused for a group or a kind the scene does not let join, past 20 things in all, and on a scene that does not play add. The learner can undo it.",
+      "description": "Put things of a kind into a group, as the learner does by the button «+» under it, one at a tap, or several at once as a fork's option does: each thing stands in the group past those it holds, with the strip of its parts, and where the bar fills, its cells fill on from the last thing's, the count in steps written under each thing's last cell. Refused for a group or a kind the scene does not let join, past 24 things a group lays — a pack of ten as one — or 100 in all, and on a scene that does not play add. The learner can undo it.",
       "inputSchema": {
         "description": "The group, the kind and how many.",
         "type": "object",
@@ -91,7 +91,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "thing": {
@@ -104,7 +104,7 @@
             "description": "How many things.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 20
+            "maximum": 100
           }
         },
         "required": ["to", "thing", "count"],
@@ -126,7 +126,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "thing": {
@@ -139,7 +139,7 @@
             "description": "How many things.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 20
+            "maximum": 100
           }
         },
         "required": ["from", "thing", "count"],
@@ -149,7 +149,7 @@
     },
     {
       "name": "grow",
-      "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. Refused for a group that shows no heads, for more heads than are still plain, and on a scene that does not play grow. The learner can undo it.",
+      "description": "Grow plain heads over a fence, as the learner does by the button «+2» under it, one at a tap, or several at once as a fork's option does: each head grown takes the grown kind's parts, more of the same part, the heads grown standing first from the left, and where the bar fills, it fills on by the parts they take. A count below 0 takes the last heads grown back to the plain kind's parts, as a tap on a head that has grown does with one. Refused for a group that shows no heads, for more heads than are still plain, for more taken back than have grown, on a lesson's step that hides the button, and on a scene that does not play grow. The learner can undo it.",
       "inputSchema": {
         "description": "The group and how many heads.",
         "type": "object",
@@ -161,14 +161,18 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "count": {
-            "description": "How many heads grow.",
+            "description": "How many heads grow, or go back below 0; never 0.",
             "type": "integer",
-            "minimum": 1,
-            "maximum": 10
+            "minimum": -12,
+            "maximum": 12,
+            "not": {
+              "description": "No head.",
+              "const": 0
+            }
           }
         },
         "required": ["in", "count"],
@@ -178,7 +182,7 @@
     },
     {
       "name": "move",
-      "description": "Move things from a row to another along a way the scene gives, as the learner does by a tap on a thing and a tap on the other row, one at a time, or several at once as a fork's option does: they leave the end of the row they leave, their places left as faint rings, and join the end of the other in the moved tint. Of the kind named, or else the last things of the row. Refused for a way the scene does not give, for more things than the group holds then, and on a scene that does not play move. The learner can undo it.",
+      "description": "Move things from a row to another along a way the scene gives, as the learner does by a tap on a thing and a tap on the other row, one at a time, or several at once as a fork's option does: they leave the end of the row they leave, their places left as faint rings, and join the end of the other in the moved tint. Of the kind named, or else the last things of the row; of a kind in packs of ten, ten at a time move a pack, and the rest as many ones, the packs and ones laid anew. Along any of the scene's ways, more than one and its way back on a scene of one kind. Refused for a way the scene does not give, for more things than the group holds then, past 24 things the group joined lays, and on a scene that does not play move. The learner can undo it.",
       "inputSchema": {
         "description": "The groups, how many and the kind.",
         "type": "object",
@@ -190,7 +194,7 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "to": {
@@ -200,14 +204,14 @@
             "maxLength": 12,
             "not": {
               "description": "A word other parts begin with.",
-              "enum": ["whole", "option", "add", "grow"]
+              "enum": ["whole", "option", "add", "grow", "deal", "pack", "packed", "year", "undo"]
             }
           },
           "count": {
             "description": "How many things.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 20
+            "maximum": 100
           },
           "thing": {
             "description": "The kind of thing, by its ID among the scene's things, as \"bird\"; where it is left out, the last things of the row go, whatever their kind.",
@@ -223,7 +227,7 @@
     },
     {
       "name": "pair",
-      "description": "Join a thing of one row to a thing of the other with a line, as the learner does by a tap on one and a tap on the other: a thing already paired leaves its pair for the new one, and the same two again are parted. Refused for a thing the scene does not lay, for two things of one row, for a pair whose line would cross another's, and on a scene that does not play pair. The learner can undo it.",
+      "description": "Join a thing of one row to a thing of the other with a line, as the learner does by a tap on one and a tap on the other: a thing already paired leaves its pair for the new one, and the same two again are parted. Refused for a thing the scene does not lay, for two things of one row, for a pair whose line would cross another's, for two things of different places where the scene pairs by place, and on a scene that does not play pair. The learner can undo it.",
       "inputSchema": {
         "description": "The two things.",
         "type": "object",
@@ -243,6 +247,67 @@
           }
         },
         "required": ["things"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "deal",
+      "description": "Deal things out into the empty holders the scene names, as the learner does by the button «÷»: each round takes a thing for each holder, in their order, from the groups that hold them, the first first, each from the end of its row, and gives each holder one. Rounds as many as the count, one at a tap or several at once as a fork's option does. Refused for more rounds than the things left make, past 24 things a holder lays, on a lesson's step that hides the button, and on a scene that does not play deal. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many rounds.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many rounds.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pack",
+      "description": "Pack the things of the scene's group into boxes of its size where they stand, as the learner does by the button «+» with a box: the things stand in lines of a box's worth, and each box is a frame round the next line, the things packed so far written at the line's end; no thing moves. Boxes as many as the count, one at a tap or several at once. Refused as short where fewer things than a box are left and the scene lets no last box be short, as empty once everything is packed, on a lesson's step that hides the button, and on a scene that does not play pack. The learner can undo it, by the button ↶ beside the box too.",
+      "inputSchema": {
+        "description": "How many boxes.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many boxes.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "year",
+      "description": "Pass years for everyone at once, on a scene whose rows are ages, a thing for each year, as the learner does by the button «+1» with a cake, or go back, by «−1»: each year puts one thing more at the end of every row, in the added tint, or takes one from each, its place left as a faint ring, and the time is written between the buttons, \"in 4 years\". Years as many as the count, below 0 back, one at a tap or several at once as a fork's option does. Refused before the first year of the youngest, past the most years the scene lets pass, 24 things a row lays — a pack of ten as one — or 100 in all, and on a scene that does not play year. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many years.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many years: on from the time shown, or back below 0; never 0.",
+            "type": "integer",
+            "minimum": -50,
+            "maximum": 50,
+            "not": {
+              "description": "No year.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["count"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -288,7 +353,7 @@
     },
     {
       "name": "show_pairs",
-      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
+      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, for a row of a kind in packs of ten, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
       "inputSchema": {
         "description": "The two rows to pair; none for those the goal compares.",
         "type": "object",
@@ -313,7 +378,7 @@
     },
     {
       "name": "show_count",
-      "description": "Number a row's things from 1, in the order they stand, so that the learner counts them with you: what the row shows already. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, and for a row the scene does not lay.",
+      "description": "Number a row's things from 1, in the order they stand — a pack of ten by the tens, 10, 20, then its ones on from them —, so that the learner counts them with you: what the row shows already. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, and for a row the scene does not lay.",
       "inputSchema": {
         "description": "The row to number.",
         "type": "object",

@@ -40,6 +40,7 @@ import {
 import { PANEL } from "./flat.fixture.ts";
 import { flatLayout } from "./flat.ts";
 import { targets } from "./flatGesture.ts";
+import { optionPictures } from "./flatPictures.ts";
 import { named, vectors } from "./play.engines.ts";
 import { isFlat, PLAYED_AT, SAMPLE } from "./sample.ts";
 
@@ -105,15 +106,18 @@ bundleInEngines("cells", (on) => {
       if (!read.ok) throw new Error(`${file} is no scene`);
       const at = await parts();
       const aimed = targets(read.scene, flatLayout(read.scene, PLAYED_AT));
-      // A count from an end, a lay of one piece or part over another and a cell's candidates are
+      // A count from an end, a lay of one piece or part over another, a walk of an option's strip and a cell's candidates are
       // the moves no tap makes, and a strip only shown has no move at all: a scene that plays
-      // these alone, as the mat of the lesson of cutting, has no target.
+      // these alone, as the mat of the lesson of cutting, has no target. The paper takes a tap at
+      // a state alone, and of the options that take no tap a picture alone is a target, refused.
       const tapped = Object.entries(vector.scene.operations).filter(
         ([op, set]) =>
-          !["count_from", "lay_on", "candidates"].includes(op) &&
+          !["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) &&
           (set as { shown?: boolean }).shown !== true,
       );
-      const offered = read.scene.options?.ids ?? [];
+      const refused = read.scene.options?.untapped === true;
+      const offered =
+        refused && optionPictures(read.scene) === undefined ? [] : (read.scene.options?.ids ?? []);
       expect(aimed.length > 0, file).toBe(tapped.length + offered.length > 0);
       for (const t of aimed) {
         const box = at.get(t.id);

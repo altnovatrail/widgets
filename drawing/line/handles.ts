@@ -2,11 +2,11 @@
 // fork makes it; the solver's showings at the state now — the best path, each move's outcome, the
 // distance and the graph's layers —; the showings of the rule of a row read off the scene, the
 // copies of its part and the answer of its goal; those of a queue, its answer and a step of its
-// derivation; and the answer of gears; all of the class solve. And the count of the posts
-// or the gaps, of the class show, from the module of show handles. A new operation of the registry
-// comes with its handle here and in the file of handles, once the drawing plays it: until then it
-// stands in `UNDRAWN` of sample.ts. A tap's handle that names a place, a thing among the options or a
-// way of the panel a lesson's step hides is refused, as no tap reaches it.
+// derivation; and the answer of gears and of a ring; all of the class solve. And the count of the
+// posts or the gaps, of the class show, from the module of show handles. A new operation of the
+// registry comes with its handle here and in the file of handles, once the drawing plays it: until
+// then it stands in `UNDRAWN` of sample.ts. A tap's handle that names a place, a thing among the
+// options or a way of the panel a lesson's step hides is refused, as no tap reaches it.
 import type { Json } from "../../cores/kind.js";
 import { type Way, wayPart } from "../../kinds/line/gears.js";
 import type { Move } from "../../kinds/line/kind.js";
@@ -15,6 +15,7 @@ import { boxPart, parts } from "../../kinds/line/parts.js";
 import { moveHandle, solverHandle } from "../handles.js";
 import type { Shown } from "../solver.js";
 import { gearsGoal } from "./chain.js";
+import { roundGoal } from "./round.js";
 import { copiesOf, ruleGoal } from "./rule.js";
 import { type LineHandle, showCount, spec } from "./show.js";
 import { orderGoal, queueAnswer, queueStep } from "./told.js";
@@ -62,7 +63,7 @@ const fill: LineHandle = {
 /**
  * A move of a tap as its handle plays it, refused as `bad-arguments` where it names a part the
  * lesson's step hides, by `named`: a thing of the box chosen or joining a queue, a way of the panel
- * marked on a gear. A lesson's own moves on it still play.
+ * marked on a gear, a place supposed, the last of a run. A lesson's own moves on it still play.
  */
 const tapped = (
   name: string,
@@ -90,9 +91,9 @@ const showPeriod: LineHandle = {
 };
 
 /**
- * Lays the answer of the scene's goal of patterns, of a queue's or of gears', read off the scene
- * with no search of moves: so it shows on a row only to look at, which no move can fill, and past
- * the kind's limit.
+ * Lays the answer of the scene's goal of patterns, of a queue's, of gears' or of a ring's, read off
+ * the scene with no search of moves: so it shows on a row only to look at, which no move can fill,
+ * and past the kind's limit.
  */
 const showAnswer: LineHandle = {
   ...spec("show_answer"),
@@ -105,6 +106,11 @@ const showAnswer: LineHandle = {
     const gears = gearsGoal(hand.scene);
     if (typeof gears !== "string") {
       hand.drawing.chain(gears, hand.version);
+      return { ok: true };
+    }
+    const round = roundGoal(hand.scene);
+    if (typeof round !== "string") {
+      hand.drawing.round(round, hand.version);
       return { ok: true };
     }
     const order = orderGoal(hand.scene);
@@ -132,14 +138,19 @@ const showStep: LineHandle = {
 export const lineHandles: readonly LineHandle[] = [
   move("post", (args) => ({ post: args })),
   move("cut", (args) => ({ cut: args })),
-  move("jump", (args) => ({ jump: args.direction as Json })),
+  move("jump", (args) => ({ jump: args.times === undefined ? (args.direction as Json) : args })),
   fill,
   tapped(
     "choose",
     (args) => ({ choose: args.thing as Json }),
     (args) => thingOf(args.thing),
   ),
-  move("suppose", (args) => ({ suppose: args })),
+  tapped(
+    "suppose",
+    (args) => ({ suppose: args }),
+    // A run whose last place shows shows whole, as a step hides a row's end alone.
+    (args) => String(Array.isArray(args.run) ? args.run[1] : args.at),
+  ),
   tapped(
     "change",
     (args) => ({ change: args }),
@@ -151,6 +162,7 @@ export const lineHandles: readonly LineHandle[] = [
     (args) => ({ turn: args }),
     (args) => wayPart(args.way as Way),
   ),
+  move("cross_out", (args) => ({ cross_out: args })),
   showing("show_best_path", "best_path"),
   showing("show_outcomes", "outcomes"),
   showing("show_distance", "distance"),

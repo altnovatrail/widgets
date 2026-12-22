@@ -11,9 +11,13 @@ import {
   readPart,
   takeName,
 } from "../../cores/registry.js";
-import { type Line, readLine, type State } from "./line.js";
+import type { ChangeOptions } from "./change.js";
+import type { Jumper } from "./jump.js";
+import { type Line, lastPlace, readLine, type State } from "./line.js";
 import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
-import { lineCounters } from "./posts.js";
+import type { PatternOptions } from "./pattern.js";
+import { lineCounters, ownCounters } from "./posts.js";
+import type { RoundOptions } from "./round.js";
 
 export interface Scene {
   readonly line: Line;
@@ -21,6 +25,18 @@ export interface Scene {
   readonly operations: readonly { readonly op: Operation; readonly options: unknown }[];
   readonly goal: { readonly goal: Goal; readonly options: unknown } | null;
 }
+
+/** The operations a row laid in lines plays: no post, cut, jumper, queue or gear stands on it. */
+const inLines = new Set(["fill", "choose", "suppose"]);
+
+/** The operations a log or a pole plays: it has no room for a post, a jumper or a thing on it. */
+const onBody = new Set(["cut", "choose", "suppose"]);
+
+/**
+ * The one operation a ring not drawn whole, or drawn again after its turn, plays: nothing is put on
+ * its places, which a state would then hold on a ring the learner does not see change.
+ */
+const besideRing = "choose";
 
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
@@ -87,10 +103,12 @@ export function lineKind(
       // operations are no map, which ones the scene meant is unknown: the goal reads every
       // operation's counters, and the map's own error stands alone.
       const counters = new Map<string, Count | undefined>(
-        Object.entries(lineCounters).map(([named, counter]) => [
-          named,
-          line === undefined ? undefined : (state: State) => counter.value(line, undefined, state),
-        ]),
+        line === undefined
+          ? Object.keys(lineCounters).map((named) => [named, undefined])
+          : ownCounters(line).map(([named, counter]) => [
+              named,
+              (state: State) => counter.value(line, undefined, state),
+            ]),
       );
       const chosen = new Map<string, unknown>();
       const allowed = map(o.operations, "/operations", errors);
@@ -140,6 +158,94 @@ export function lineKind(
           ? undefined
           : (found: Goal, v, p, e) => found.read(v, line, p, e, counters),
       );
+
+      if (line?.lines != null) {
+        for (const named of chosen.keys()) {
+          if (inLines.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a row laid in lines plays: fill, choose or suppose",
+          });
+        }
+      }
+
+      if (line != null && line.body !== null) {
+        for (const named of chosen.keys()) {
+          if (onBody.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a log or a pole plays: cut, choose or suppose",
+          });
+        }
+      }
+
+      if (line != null && (line.unseen !== null || line.after !== null)) {
+        for (const named of chosen.keys()) {
+          if (named === besideRing) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "choose alone, on an unseen ring or one drawn again after its turn",
+          });
+        }
+      }
+
+      // The jumper's place answers where a goal asks its landing: one that started elsewhere, or
+      // jumps by another step, could stand on the answer before it jumps, or on its way there.
+      const jumper = chosen.get("jump") as Jumper | undefined;
+      const given = goal?.goal.name === "lands" ? (goal.options as RoundOptions).given : undefined;
+      if (jumper !== undefined && given !== undefined) {
+        for (const name of ["from", "step"] as const) {
+          if (jumper[name] === given[name]) continue;
+          errors.push({
+            path: pointer("/operations/jump", name),
+            message: `the ${name} of the goal lands, ${given[name]}, whose jumps it makes`,
+          });
+        }
+      }
+
+      // Nothing stands on a place past the row but the thing the box chooses: a scene that plays
+      // other operations and not the box's choice could never meet the goal that asks it.
+      const far = goal?.goal.name === "pattern" ? (goal.options as PatternOptions).at : null;
+      const playsChoice = chosen.size === 0 || chosen.has("choose");
+      if (line !== undefined && far != null && far > lastPlace(line) && !playsChoice) {
+        errors.push({
+          path: "/goal/pattern/at",
+          message: "a place past the row only where the scene plays choose, or plays nothing",
+        });
+      }
+
+      // A value of each cut counts the cuts a learner makes, so the scene plays them, or supposes
+      // them, where a finger is not to cut; one named whose parameters do not read has its own error
+      // alone, as do operations that are no map.
+      const lacks = (name: string) => allowed !== undefined && !Object.hasOwn(allowed, name);
+      const supposes = chosen.has("suppose") ? chosen.get("suppose") === "cuts" : !lacks("suppose");
+      if (line?.each?.of === "cut" && lacks("cut") && !supposes) {
+        errors.push({
+          path: "/line/each/cut",
+          message: "a value of each cut only where the scene allows cut or supposes cuts",
+        });
+      }
+
+      // An order asked is reached by swaps alone: a name that left and joined again would be no
+      // swap, and the fewest moves no count of swaps.
+      if (goal?.goal.name === "sorted") {
+        const forms = (chosen.get("change") as ChangeOptions | undefined)?.forms;
+        const swapsAlone = forms?.every((form) => form === "passes" || form === "swaps");
+        if (lacks("change") || swapsAlone === false) {
+          errors.push({
+            path: "/goal/sorted",
+            message: "an order asked where the scene plays change by passes or swaps alone",
+          });
+        }
+      }
+
+      // A row numbered from the back writes the jumper's place by a number it does not draw.
+      if (line?.numbers === "back" && chosen.has("jump")) {
+        errors.push({
+          path: "/line/numbers",
+          message: "numbers from the back where the scene plays no jump",
+        });
+      }
 
       if (goal !== null) {
         for (const op of registry.operations) {

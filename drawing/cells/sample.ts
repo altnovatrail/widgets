@@ -19,11 +19,13 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "beside-grid-56-d2-3.json",
   "bishop-grid-56-d1-1.json",
+  "card-letters-cases.json",
   "counter-div-56-d2-1.json",
   "counter-div-56-d4-2.json",
   "cut-cases.json",
   "cut-gaps-56-d2-1.json",
   "cut-grid-56-d4-1.json",
+  "cutting-cells-letter-i-four-parts.json",
   "cutting-key.json",
   "cutting-key-cut.json",
   "cutting-paper-three-parts.json",
@@ -37,23 +39,24 @@ export const SAMPLE: readonly string[] = [
   "goal-some-cells.json",
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
-  "mirror-and-turn-key.json",
+  "mirror-and-turn-cells-quarter-back.json",
+  "mirror-and-turn-cells-two-folds.json",
   "mirror-grid-56-d3-5.json",
   "mosaic-grid-56-d2-2.json",
   "nodes-gaps-56-d4-2.json",
   "number-div-56-d2-2.json",
+  "overlay-flat-key.json",
   "paper-as-alone.json",
-  "paper-flat-star.json",
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
-  "paths-bear-honey-up-then-frame.json",
+  "paths-2-fork.json",
+  "paths-2-key.json",
   "paths-fork.json",
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
-  "paths-key.json",
-  "paths-robot-frame-three-times.json",
   "perimeter-grid-56-d2-1.json",
+  "pile-flat-choose.json",
   "pieces-corner-tiles-rug.json",
   "pieces-fork.json",
   "pieces-hole.json",
@@ -92,8 +95,8 @@ const members = (value: unknown): Record<string, unknown> => (isObject(value) ? 
  * them. The lists are empty once every operation of the registry and every member of the sheet is
  * drawn.
  */
-export const UNDRAWN: readonly string[] = ["tangram", "overlay", "pile"];
-export const UNDRAWN_MEMBERS: readonly string[] = ["quarter_colors", "quarter_holes"];
+export const UNDRAWN: readonly string[] = ["tangram"];
+export const UNDRAWN_MEMBERS: readonly string[] = ["quarter_holes"];
 /** What a drawing lays: operations by their names, and members of the sheet. */
 interface Laid {
   readonly operations: readonly string[];
@@ -102,15 +105,19 @@ interface Laid {
 
 /**
  * What the flat panel lays and the table does not: the operations it plays — by a tap, or, a count
- * from an end, a piece or a part of the sheet laid over another and a cell's candidates, which no
- * tap makes, by its handle alone, as a lesson's fork plays them —, the card and a square's fill
- * among them, and the members of the sheet beyond those both lay, a square's "?" and frames among
- * them. A scene seen flat is drawn where it allows and names nothing but these and what both lay; a
- * scene on the table, where it has none of them.
+ * from an end, a piece or a part of the sheet laid over another, an option's strip walked and a cell's candidates, which no
+ * tap makes, by its handle alone, as a lesson's fork plays them —, the card, a square's fill, a
+ * pile and clear cards among them, and the members of the sheet beyond those both lay, a square's
+ * "?" and frames, the shapes in squares and a quarter's paint among them. A scene seen flat is
+ * drawn where it allows and names nothing but these and what both lay; a scene on the table, where
+ * it has none of them.
  */
 export const FLAT_ALONE: Laid = {
-  operations: [...["choose", "strip", "count_from", "lay_on", "card"], ...["fill", "candidates"]],
-  members: ["things", "holds", "asked", "frames"],
+  operations: [
+    ...["choose", "strip", "count_from", "lay_on", "card"],
+    ...["fill", "candidates", "pile", "overlay", "walk_option"],
+  ],
+  members: ["things", "holds", "asked", "frames", "signs", "quarter_colors"],
 };
 
 /**
@@ -126,10 +133,12 @@ const BOTH: Laid = {
 
 /**
  * What an option's sheet may show for the flat panel to lay its picture: its size, its holes, its
- * cells' paint, the marks of its nodes and sides, and the holes punched — no wall and no door.
+ * cells' paint, a quarter's paint, the shapes in squares, the marks of its nodes and sides, and the
+ * holes punched — no wall and no door.
  */
 const PICTURED: readonly string[] = [
-  ...["rows", "cols", "holes", "marks", "node_marks", "side_marks", "punches"],
+  ...["rows", "cols", "holes", "marks", "quarter_colors", "signs"],
+  ...["node_marks", "side_marks", "punches"],
 ];
 
 /**
@@ -154,9 +163,11 @@ const CELL_TAPS: readonly string[] = ["choose", "step", "fill", "path"];
 /** Whether a scene is seen flat, and so lies on the flat panel. */
 export const isFlat = (scene: unknown): boolean => members(scene).view === "flat";
 
-/** Whether marks of nodes or sides hold a sign, which the table does not draw. */
+/** Whether marks of nodes or sides hold a sign or a letter, which the table does not draw. */
 const signed = (marks: unknown): boolean =>
-  Object.values(members(marks)).some((mark) => members(mark).sign !== undefined);
+  Object.values(members(marks)).some(
+    (mark) => members(mark).sign !== undefined || members(mark).letter !== undefined,
+  );
 
 /** Whether a strip is only shown, laid with no ▶ in the room it keeps. */
 const shown = (strip: unknown): boolean => members(strip).shown === true;
@@ -277,6 +288,12 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
       ) &&
       // The "?" small in its corner and a count's number take the same corner of a cell.
       !(operations.includes("fill") && operations.includes("count_from")) &&
+      // A quarter's paint of the sheet the panel lays as clear cards show it or as the card lies,
+      // and nowhere else.
+      !(
+        named.includes("quarter_colors") &&
+        !operations.some((name) => name === "overlay" || name === "card")
+      ) &&
       // A tap near a side cuts it wherever the scene allows a cut, so beside a cell's own tap the
       // panel lays no cut.
       !(
@@ -354,6 +371,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   for (const name of operations) found.add(`operation ${name}`);
   if (framed(members(scene.operations).strip)) found.add("strip frame");
   if (shown(members(scene.operations).strip)) found.add("strip shown");
+  if (members(members(scene.operations).strip).runs === true) found.add("strip runs");
   for (const option of optionsOf(scene) ?? []) {
     for (const [name, value] of Object.entries(members(option.sheet)))
       if (name !== "rows" && name !== "cols" && !empty(value)) found.add(`option sheet ${name}`);

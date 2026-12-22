@@ -1,0 +1,182 @@
+{
+  "description": "The moves the kind refuses on tellers: a fill, which such a scene never plays, pairs and what names no case supposed, a case of no row, an item the box lacks; and on a scene that plays no suppose, the vector beside, every case.",
+  "scene": {
+    "truth": {
+      "look": "chests",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The medal is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The medal is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "text": "The medal is not in chest A.",
+          "says": {
+            "prize": "not-in",
+            "at": "a"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "medal"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One chest hides the medal. Exactly one sign is true."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["a", "b", "c", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "a",
+            "thing": "b"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "a": "b"
+            }
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-d"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "true-a"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {}
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-a",
+            "pairs": {}
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": "in-a"
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-c"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-c"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a": true,
+            "b": true,
+            "c": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a": false,
+            "b": false,
+            "c": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-c",
+          "truths": {
+            "a": false,
+            "b": true,
+            "c": true
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

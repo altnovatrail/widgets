@@ -578,7 +578,13 @@ describe("a scene of sticks", () => {
     expect(goal({ of: "triangle" })).toEqual([
       {
         path: "/goal/count/of",
-        message: "sticks or square: sticks on the sides of a lattice make no triangle",
+        message: "sticks or square: the count of sticks reads their squares alone",
+      },
+    ]);
+    expect(goal({ of: "rectangle" })).toEqual([
+      {
+        path: "/goal/count/of",
+        message: "sticks or square: the count of sticks reads their squares alone",
       },
     ]);
     expect(goal({ of: "square", in: "bands" })).toEqual([
@@ -721,9 +727,10 @@ describe("a scene of sticks", () => {
     );
     expect(
       errorsOf({ ...two, sticks: rows(7), goal: { count: { of: "sticks" } }, box: [19, 20] }),
-    ).toEqual([
-      { path: "/box", message: "no box beside a count past 20, the greatest number a box holds" },
-    ]);
+    ).toEqual([{ path: "/box", message: "a box that holds the count" }]);
+    expect(
+      errorsOf({ ...two, sticks: rows(7), goal: { count: { of: "sticks" } }, box: [19, 37] }),
+    ).toEqual([]);
     expect(errorsOf({ ...riddle, box: [2, 4] })).toEqual([
       { path: "/box", message: "a box that holds the count" },
     ]);

@@ -4,16 +4,25 @@
 // the panel says after a tap — what the groups hold and how far the bar is filled, a thing or an
 // option as it stands, or why the rules refused it —, in English and in Russian.
 import { describe, expect, test } from "vitest";
-import { countsOf } from "../../kinds/bars/counts.ts";
+import { countsOf, packedOf } from "../../kinds/bars/counts.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
-import { movedParts, type Target, tapSaid, targets } from "./gesture.ts";
+import { movedParts, noWay, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";
 import { panelLayout } from "./rows.ts";
 import { partsOf } from "./shown.ts";
-import { named, namedRows, overlap, PANEL, rowVectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  named,
+  namedRows,
+  overlap,
+  PANEL,
+  rowVectors,
+  sceneOf,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const laid = (scene: Scene, state: unknown = {}): Layout =>
-  panelLayout(scene, PANEL, countsOf(scene, state));
+  panelLayout(scene, PANEL, countsOf(scene, state), [], [], [], packedOf(scene, state));
 
 const ducks = (count: number) => ({ counts: { yard: { dog: 1 }, fence: { duck: count } } });
 
@@ -52,6 +61,33 @@ describe("the targets", () => {
   test("grow one head at a tap of «+2»", () => {
     expect(targets(laid(fork), fork).map((t) => [t.id, t.move])).toEqual([
       ["grow-fence", { grow: { in: "fence", count: 1 } }],
+    ]);
+  });
+
+  test("are each head grown first, a tap on any taking the last one's legs back, and no plain head", () => {
+    const l = laid(fork, { counts: { fence: { cat: 2, hen: 4 } } });
+    const back = { grow: { in: "fence", count: -1 } };
+    expect(targets(l, fork).map((t) => [t.id, t.move])).toEqual([
+      ["fence-1", back],
+      ["fence-2", back],
+      ["grow-fence", { grow: { in: "fence", count: 1 } }],
+    ]);
+    // A head is a finger's target on a phone, its strip with it.
+    const [first] = targets(l, fork);
+    expect(first?.box).toEqual(l.things[0]?.box);
+    expect(Math.min(first?.box.width ?? 0, first?.box.height ?? 0)).toBeGreaterThanOrEqual(24);
+  });
+
+  test("leave out the heads grown where a step hides their button, or the scene grows none", () => {
+    const state = { counts: { fence: { cat: 2, hen: 4 } } };
+    const hidden = panelLayout(fork, PANEL, countsOf(fork, state), [], [], ["grow-fence"]);
+    expect(targets(hidden, fork)).toEqual([]);
+    const riddle = named("legs-and-ears-2-riddle");
+    expect(targets(laid(riddle), riddle).map((t) => t.id)).toEqual([
+      "option-3",
+      "option-6",
+      "option-12",
+      "option-15",
     ]);
   });
 
@@ -96,6 +132,31 @@ describe("the targets in rows", () => {
     const frogs = namedRows("compare-groups-frogs-hop-ponds");
     const frogTaps = targets(laid(frogs), frogs).filter((t) => !t.id.startsWith("option-"));
     expect(frogTaps.map((t) => t.id)).toEqual(Array.from({ length: 7 }, (_, i) => `a-${i + 1}`));
+  });
+
+  test("in bands take a tap on any line of a row, and refuse a row no way leads to", () => {
+    const box = namedRows("compare-groups-2-box");
+    const l = laid(box);
+    const rows = (picked: string) =>
+      targets(l, box, picked).filter((t) => t.move && "move" in t.move);
+    expect(rows("a-3").map((t) => t.id)).toEqual(["b", "c"]);
+    expect(rows("b-3").map((t) => t.id)).toEqual(["a", "c"]);
+    const [a, c] = rows("b-3");
+    // Plate A's row goes on in the second band.
+    expect(a?.more).toHaveLength(1);
+    expect(a?.more?.[0]?.y).toBeGreaterThan(c?.box.y ?? 0);
+    expect(c?.more).toEqual([]);
+    expect(noWay(c as Target, "not-in-scene")).toBe(true);
+    expect(noWay(c as Target, "too-many")).toBe(false);
+    expect(noWay({ id: "option-7", box: l.groups[0]?.box as Target["box"] }, "not-in-scene")).toBe(
+      false,
+    );
+    expect(tapSaid(c as Target, box, l, [], "not-in-scene", "en")).toBe(
+      "Things can't go that way here.",
+    );
+    expect(tapSaid(c as Target, box, l, [], "not-in-scene", "ru")).toBe(
+      "Туда отсюда перекладывать нельзя.",
+    );
   });
 
   test("are none of the things of a scene that moves none", () => {
@@ -172,6 +233,7 @@ describe("the part a move's taps land on", () => {
       "add-fence-duck",
     ]);
     expect(movedParts({ move: { grow: { in: "fence", count: 2 } } })).toEqual(["grow-fence"]);
+    expect(movedParts({ move: { grow: { in: "fence", count: -2 } } })).toEqual(["fence"]);
     expect(movedParts({ move: { choose: "5" } })).toEqual(["option-5"]);
     expect(movedParts({ move: { move: { from: "a", to: "b", count: 1 } } })).toEqual(["a", "b"]);
     expect(movedParts({ move: { take: { from: "b", thing: "duck", count: 1 } } })).toEqual(["b"]);
@@ -206,6 +268,9 @@ describe("what the panel says after a tap", () => {
     expect(said(fork, twoCats, growHead, undefined, "ru")).toBe(
       "Забор, выросло: 2. Заполнено: 16 из 16.",
     );
+    const back = targets(laid(fork, twoCats), fork)[0] as Target;
+    const one = { counts: { fence: { cat: 1, hen: 5 } } };
+    expect(said(fork, one, back)).toBe("Fence, grown: 1. Filled: 14 of 16.");
   });
 
   test("is what the group holds alone where the bar is kept plain", () => {
@@ -221,11 +286,14 @@ describe("what the panel says after a tap", () => {
   });
 
   test("is why the rules refused it", () => {
-    expect(said(notebook, ducks(0), addDuck, "too-many")).toBe(
-      "Twenty things are as many as the panel holds.",
-    );
+    expect(said(notebook, ducks(0), addDuck, "too-many")).toBe("No more things fit there.");
+    expect(said(notebook, ducks(0), addDuck, "too-many", "ru")).toBe("Больше сюда не поместится.");
+    expect(said(fork, {}, growHead, "none-left")).toBe("Too few things are left for that.");
+    expect(said(fork, {}, growHead, "none-left", "ru")).toBe("Осталось слишком мало вещей.");
     expect(said(fork, {}, growHead, "no-heads", "ru")).toBe("Все головы уже выросли.");
-    // The button that has put the five ducks its scene lets it says that most, not twenty.
+    expect(said(fork, {}, growHead, "none-grown")).toBe("Not so many heads have grown.");
+    expect(said(fork, {}, growHead, "none-grown", "ru")).toBe("Столько голов не выросло.");
+    // The button that has put the five ducks its scene lets it says that most, not the panel's.
     expect(said(notebook, ducks(5), addDuck, "too-many")).toBe("This button puts no more than 5.");
     expect(said(notebook, ducks(5), addDuck, "too-many", "ru")).toBe(
       "Эта кнопка добавляет не больше 5.",
@@ -274,6 +342,10 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(pair, key, parted, [], "crossing", "en")).toBe(
       "Lines may not cross: join them in order from the left.",
     );
+    expect(tapSaid(pair, key, parted, [], "place", "en")).toBe(
+      "Join two things in the same place.",
+    );
+    expect(tapSaid(pair, key, parted, [], "place", "ru")).toBe("Соедините вещи на одном месте.");
     const stray: Target = { ...pair, move: { pair: { things: ["cupcakes-9", "guests-1"] } } };
     expect(tapSaid(stray, key, parted, [], undefined, "en")).toBe("");
   });
@@ -292,5 +364,148 @@ describe("what the panel says after a tap", () => {
   test("is nothing of a group the scene lacks", () => {
     const stray: Target = { ...addDuck, move: { add: { to: "pond", thing: "duck", count: 1 } } };
     expect(said(notebook, ducks(0), stray)).toBe("");
+  });
+});
+
+describe("ages", () => {
+  const gap = namedRows("bars-ages-gap");
+  const target = (id: string, state = {}) =>
+    targets(laid(gap, state), gap).find((t) => t.id === id) as Target;
+
+  test("pass a year for everyone by one button and go back by the other, no candle a target", () => {
+    expect(target("year").move).toEqual({ year: { count: 1 } });
+    expect(target("year-back").move).toEqual({ year: { count: -1 } });
+    expect(movedParts({ move: { year: { count: 4 } } })).toEqual(["year"]);
+    expect(movedParts({ move: { year: { count: -2 } } })).toEqual(["year-back"]);
+    // The candles a year put there are no things added that a tap takes back.
+    expect(targets(laid(gap, { years: 4 }), gap).map((t) => t.id)).toEqual([
+      ...["year-back", "year"],
+      ...["option-2", "option-6", "option-10", "option-16"],
+    ]);
+  });
+
+  test("say the time and what each row holds, or why a year is refused", () => {
+    const said = (years: number, refused?: string, lang: "en" | "ru" = "en") =>
+      tapSaid(target("year"), gap, laid(gap, { years }), [], refused, lang);
+    expect(said(4)).toBe("In 4 years. Mia, things: 15. Tom, things: 9.");
+    expect(said(-1, undefined, "ru")).toBe("1 год назад. Mia, вещей: 10. Tom, вещей: 4.");
+    expect(said(10, "too-many")).toBe("This button goes no further than 10 years on.");
+    expect(said(10, "too-many", "ru")).toBe("Вперёд можно только на 10 лет.");
+    expect(said(-4, "not-born")).toBe("Someone would not be born yet.");
+    expect(said(-4, "not-born", "ru")).toBe("Тогда кто-то ещё не родился.");
+    // Past what the rows hold, where the scene names no most.
+    const sum = namedRows("bars-ages-sum");
+    expect(tapSaid(target("year"), sum, laid(sum, { years: 17 }), [], "too-many", "en")).toBe(
+      "No more things fit there.",
+    );
+    // Fifty years either way at most, though everyone is born and the rows hold more.
+    const old = sceneOf({
+      bars: {
+        things: { ten: { picture: "candle", packs: true } },
+        groups: [{ id: "gran", items: { ten: 50 } }],
+        rows: "aligned",
+      },
+      operations: { year: {} },
+    });
+    const end = (id: string, years: number, lang: "en" | "ru") => {
+      const l = laid(old, { years });
+      const tapped = targets(l, old).find((t) => t.id === id) as Target;
+      return tapSaid(tapped, old, l, [], "too-many", lang);
+    };
+    expect(end("year", 50, "en")).toBe("This button goes no further than 50 years on.");
+    expect(end("year-back", -50, "en")).toBe("This button goes no further than 50 years back.");
+    expect(end("year-back", -50, "ru")).toBe("Назад можно только на 50 лет.");
+  });
+});
+
+describe("packs, deal and pack", () => {
+  const move = namedRows("bars-packs-move");
+  const pears = namedRows("bars-deal-pears");
+  const eggs = namedRows("bars-pack-eggs");
+
+  test("move a pack chosen as ten at a tap on the other row, and a lemon as one", () => {
+    const l = laid(move);
+    const pick = targets(l, move).find((t) => t.id === "a-p1");
+    expect(pick?.pick).toBe("a-p1");
+    const to = targets(l, move, "a-p1").find((t) => t.id === "b");
+    expect(to?.move).toEqual({ move: { from: "a", to: "b", count: 10, thing: "lemon" } });
+    expect(targets(l, move, "a-1").find((t) => t.id === "b")?.move).toEqual({
+      move: { from: "a", to: "b", count: 1, thing: "lemon" },
+    });
+    // What the rows hold after it counts a pack as ten.
+    const after = laid(move, { counts: { a: { lemon: 24 }, b: { lemon: 22 } } });
+    expect(tapSaid(to as Target, move, after, [], undefined, "en")).toBe(
+      "A, things: 24. B, things: 22.",
+    );
+  });
+
+  test("deal a round and pack a box at a tap of their buttons, and say what they made", () => {
+    const deal = targets(laid(pears), pears).find((t) => t.id === "deal") as Target;
+    expect(deal.move).toEqual({ deal: { count: 1 } });
+    // A pear dealt out is no thing added: a tap on it takes nothing back.
+    expect(targets(laid(pears, { dealt: 2 }), pears).map((t) => t.id)).toEqual(["deal"]);
+    expect(movedParts({ move: { deal: { count: 1 } } })).toEqual(["deal"]);
+    expect(tapSaid(deal, pears, laid(pears, { dealt: 2 }), [], undefined, "en")).toBe(
+      "Plate, things: 2. Plate, things: 2. Plate, things: 2.",
+    );
+    expect(tapSaid(deal, pears, laid(pears, { dealt: 7 }), [], "none-left", "ru")).toBe(
+      "Осталось слишком мало вещей.",
+    );
+    const pack = targets(laid(eggs), eggs).find((t) => t.id === "pack") as Target;
+    expect(pack.move).toEqual({ pack: { count: 1 } });
+    expect(movedParts({ move: { pack: { count: 2 } } })).toEqual(["pack"]);
+    expect(tapSaid(pack, eggs, laid(eggs, { packed: 3 }), [], undefined, "en")).toBe(
+      "Boxes packed: 3. In them: 18.",
+    );
+    expect(tapSaid(pack, eggs, laid(eggs, { packed: 1 }), [], undefined, "ru")).toBe(
+      "Уложено коробок: 1. В них: 6.",
+    );
+  });
+
+  test("say why no box is packed: too few things left, or none", () => {
+    const said = (scene: Scene, packed: number, reason: string, lang: "en" | "ru") => {
+      const l = laid(scene, { packed });
+      const pack = targets(l, scene).find((t) => t.id === "pack") as Target;
+      return tapSaid(pack, scene, l, [], reason, lang);
+    };
+    const key = namedRows("equal-groups-2-key");
+    expect(said(key, 3, "short", "en")).toBe("Only 4 are left: a box holds 6.");
+    expect(said(key, 3, "short", "ru")).toBe("Осталось 4, а в коробке — 6.");
+    const box = namedRows("equal-groups-2-box");
+    expect(said(box, 4, "short", "en")).toBe("Only 1 is left: a box holds 5.");
+    expect(said(box, 4, "short", "ru")).toBe("Осталось 1, а в коробке — 5.");
+    expect(said(eggs, 4, "empty", "en")).toBe("Everything is packed.");
+    expect(said(eggs, 4, "empty", "ru")).toBe("Всё уже уложено.");
+    // Refused before any box, the whole group is left.
+    expect(said(key, 0, "short", "en")).toBe("Only 22 are left: a box holds 6.");
+  });
+
+  test("take the last box back by the arrow beside pack's button, which is no move", () => {
+    const l = laid(eggs, { packed: 2 });
+    const undo = targets(l, eggs).find((t) => t.id === "undo") as Target;
+    expect(undo).toEqual({ id: "undo", box: l.targets[1]?.box, undo: true });
+    expect(tapSaid(undo, eggs, l, [], undefined, "en")).toBe("Boxes packed: 2. In them: 12.");
+    expect(tapSaid(undo, eggs, laid(eggs), [], undefined, "en")).toBe(
+      "Boxes packed: 0. In them: 0.",
+    );
+    expect(tapSaid(undo, eggs, laid(eggs), [], "no-undo", "en")).toBe(
+      "There is nothing to undo here.",
+    );
+    expect(tapSaid(undo, eggs, laid(eggs), [], "no-undo", "ru")).toBe("Здесь отменять нечего.");
+  });
+
+  test("leave the options of a scene that deals or packs to the lesson's marks", () => {
+    for (const [name, ids] of [
+      ["equal-groups-2-key", ["pack", "undo"]],
+      ["equal-groups-2-fork", ["deal"]],
+    ] as const) {
+      const scene = namedRows(name);
+      const l = laid(scene);
+      expect(l.options).toHaveLength(4);
+      expect(targets(l, scene).map((t) => t.id)).toEqual(ids);
+      expect(l.targets.map((t) => t.id)).toEqual(ids);
+    }
+    const riddle = namedRows("equal-groups-2-riddle");
+    expect(targets(laid(riddle), riddle)).toHaveLength(4);
   });
 });

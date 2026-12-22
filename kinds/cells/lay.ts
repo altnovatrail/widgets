@@ -7,7 +7,7 @@
 // the piece faded in the way that covers the most, and rings the squares left over and left bare,
 // which follow from the scene and are read here, never kept. It brings no goal closer: whether the
 // piece covers is shown, and which piece is asked stays the learner's to find.
-import { isObject, object } from "../../cores/json.js";
+import { isObject, object, pointer } from "../../cores/json.js";
 import type { Json, Played } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import { cutsOf, partsOf } from "./cut.js";
@@ -37,6 +37,8 @@ export interface LayOn {
    * one cell holds, by the thing's ID in the sheet's order, which names the part the cell lies in.
    */
   readonly parts?: ReadonlyMap<string, number>;
+  /** Whether a piece is laid over the hole alone, never over another piece. */
+  readonly holeOnly?: true;
 }
 
 /** A piece laid over squares: where it lies and what does not match, each in reading order. */
@@ -131,6 +133,7 @@ export function laidOn(
   const { piece, on } = held;
   if (typeof piece !== "string" || !options.pieces.has(piece)) return undefined;
   if (on === undefined) return options.hole.length === 0 ? undefined : { piece };
+  if (options.holeOnly === true) return undefined;
   return typeof on === "string" && options.pieces.has(on) ? { piece, on } : undefined;
 }
 
@@ -284,8 +287,15 @@ export const layOn: Operation<LayOn> = {
   schema: {
     options: {
       description:
-        "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; on a scene with no polyomino and no options, the parts of the sheet, each named by a thing that one cell holds, its letter — the cells joined to that cell across sides that no cut, wall or hole parts —, one laid over another, turned by quarters and never turned over; no parameters.",
+        "Lay a piece over another piece, or over the cells to fill, the board's hole, in the way that covers the most, turned and turned over only as its polyomino lets it: the move of a fork's option, which shows the squares left over and left bare and changes nothing else. The pieces are the figures of the set of the scene's operation polyomino, or, where it gives none, the figures of the scene's options, each of which gives the polyomino one shape; on a scene with no polyomino and no options, the parts of the sheet, each named by a thing that one cell holds, its letter — the cells joined to that cell across sides that no cut, wall or hole parts —, one laid over another, turned by quarters and never turned over.",
       type: "object",
+      properties: {
+        on: {
+          description:
+            "What the pieces are laid over: the hole alone, on a scene that gives pieces and has a hole, so that the panel keeps no room beside a piece for another laid over it. Left out, over the hole and over one another.",
+          const: "hole",
+        },
+      },
       unevaluatedProperties: false,
     },
     move: {
@@ -317,8 +327,15 @@ export const layOn: Operation<LayOn> = {
   // The pieces are the scene's, which the kind binds once the scene has read.
   read(value, sheet, path, errors) {
     const before = errors.length;
-    object(value, path, errors, []);
-    return errors.length > before ? undefined : { pieces: new Map(), hole: holeOf(sheet).hole };
+    const on = object(value, path, errors, [], ["on"])?.on;
+    const { hole } = holeOf(sheet);
+    if (on !== undefined && on !== "hole") {
+      errors.push({ path: pointer(path, "on"), message: "hole, or left out" });
+    } else if (on !== undefined && hole.length === 0) {
+      errors.push({ path: pointer(path, "on"), message: "the sheet has no cell to fill" });
+    }
+    if (errors.length > before) return undefined;
+    return { pieces: new Map(), hole, ...(on === undefined ? {} : { holeOnly: true }) };
   },
 
   bind(options, scene, path, errors) {
@@ -347,6 +364,13 @@ export const layOn: Operation<LayOn> = {
         path,
         message:
           "the scene gives no piece to lay: a set of its operation polyomino, options that each give the polyomino one shape, or, with no polyomino, two things of the sheet, each in one cell, which name their parts",
+      });
+      return undefined;
+    }
+    if (options.holeOnly === true) {
+      errors.push({
+        path: pointer(path, "on"),
+        message: "the scene lays the parts of its sheet, one over another, never over a hole",
       });
       return undefined;
     }
@@ -379,6 +403,7 @@ export const layOn: Operation<LayOn> = {
     if (!known || !named(piece) || (on !== undefined && !named(on))) {
       return refuse("not-a-piece");
     }
+    if (on !== undefined && options.holeOnly === true) return refuse("hole-only");
     if (on === undefined && options.hole.length === 0) return refuse("no-hole");
     const now = laidOn(options, state);
     if (now !== undefined && now.piece === piece && now.on === on) return { ok: true, state };

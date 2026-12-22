@@ -3,10 +3,24 @@
   "scene": {
     "dial": {
       "face": "numbers",
-      "clocks": [{ "id": "n", "time": "?" }, { "id": "A", "time": "9:00" }],
+      "clocks": [
+        {
+          "id": "n",
+          "time": "?"
+        },
+        {
+          "id": "A",
+          "time": "9:00"
+        }
+      ],
       "rows": [["n", "A"]]
     },
-    "goal": { "earlier": { "from": "n", "hours": [2, 1] } }
+    "goal": {
+      "earlier": {
+        "from": "n",
+        "hours": [2, 1]
+      }
+    }
   },
   "seed": "0",
   "sequences": [],
@@ -15,9 +29,12 @@
     "errors": [
       {
         "path": "/goal/earlier/from",
-        "message": "a clock of the dial that shows a time on the hour or at half past"
+        "message": "a clock of the dial that shows a time whose minutes count in fives"
       },
-      { "path": "/goal/earlier/hours", "message": "an array of exactly 1 items" }
+      {
+        "path": "/goal/earlier/hours",
+        "message": "an array of exactly 1 items"
+      }
     ]
   }
 }

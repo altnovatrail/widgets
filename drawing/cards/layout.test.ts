@@ -12,6 +12,7 @@ import type { Box, Point } from "../frame.ts";
 import { tapOn } from "./gesture.ts";
 import {
   examples,
+  type LaidCard,
   type Layout,
   layout,
   partBoxes,
@@ -22,6 +23,7 @@ import {
   tableCards,
 } from "./layout.ts";
 import { CARD_SIZES, reckon } from "./picture.ts";
+import { chosenTag } from "./showing.ts";
 
 const folder = new URL("../../kinds/cards/vectors/", import.meta.url);
 
@@ -132,6 +134,54 @@ describe("the panel's sections", () => {
       l.cards.every((c) => c.picture === null && c.lines.every((t) => t.anchor === "start")),
     ).toBe(true);
     expect(new Set(l.cards.map((c) => c.box.height)).size).toBe(1);
+  });
+
+  // Three tasks to tell the topic of, as a lesson asks it in Russian, whose words are long.
+  const tasks = read({
+    signs,
+    groups: [
+      {
+        id: "tasks",
+        cards: [
+          ["th0", "Сложи 27 и 45 столбиком. Какая цифра в десятках ответа?"],
+          ["th1", "Два кирпича рядом в сумме дают кирпич над ними. Что наверху?"],
+          ["th2", "Машина прибавляет 10 к каждому числу. Входит 34. Что выходит?"],
+        ].map(([id, text]) => ({ id, text, signs: { colour: "blue" } })),
+      },
+    ],
+    choose: {},
+  });
+  // The width of a lesson's panel on a phone of 390 CSS px.
+  const LESSON = 298;
+
+  test("lay tasks one under another across the panel where side by side would break a word", () => {
+    const l = layout(tasks, LESSON);
+    const words = tasks.groups[0]?.cards.map((c) => c.text?.split(" "));
+    expect(l.cards.map((c) => c.lines.flatMap((t) => t.text.split(" ")))).toEqual(words);
+    for (const [i, c] of l.cards.entries()) {
+      expect(c.box.x).toBe(ROOM.phone.side);
+      expect(c.box.width).toBe(LESSON - 2 * ROOM.phone.side);
+      expect(c.box.height).toBeGreaterThanOrEqual(TARGET);
+      const above = l.cards[i - 1]?.box;
+      // Room for the tag of the one chosen between two.
+      if (above !== undefined)
+        expect(c.box.y - above.y - above.height).toBeGreaterThanOrEqual(ROOM.phone.tag);
+    }
+    // The first line lies under the tag, which stands half in the card.
+    const [first] = l.cards as [LaidCard];
+    const tag = chosenTag(first.box, "мой выбор", "phone", LESSON).box;
+    const line = first.lines[0] as { y: number; size: number };
+    expect(tag.y + tag.height).toBeLessThanOrEqual(line.y - line.size / 2);
+  });
+
+  test("keep tasks side by side where each line holds its words", () => {
+    const wide = layout(tasks, PAGE_WIDTH);
+    expect(new Set(wide.cards.map((c) => c.box.y)).size).toBe(1);
+    const english = layout(named("recog.json"), LESSON);
+    expect(new Set(english.cards.map((c) => c.box.y)).size).toBe(1);
+    expect(english.cards[0]?.box.width).toBeCloseTo(
+      (LESSON - 2 * ROOM.phone.side - 2 * ROOM.phone.gap.large) / 3,
+    );
   });
 
   test("lay the table at the mockup's sizes, its rows in the order the table names its groups", () => {

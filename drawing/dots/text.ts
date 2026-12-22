@@ -1,11 +1,13 @@
 // The words of the panel of dots in the text language: the parts' labels for a screen reader
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, a band by its colour and its side by its number, a stick, an empty place and a cell of
-// a lattice of sticks, a symbol of a text and a place of it, the row of options and its things, the line of
+// a lattice of sticks, a symbol of a text and a place of it, a plane figure and its side by its
+// number, the row of options and its things, the line of
 // copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
 // the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
-// move puts it on or takes it from —; the panel's name and its keys; and what it says of a tap
+// move puts it on or takes it from —, and a side's length, given, asked or written, its ticks and
+// the steps pushed out, and a side walked; the panel's name and its keys; and what it says of a tap
 // the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
 // to English.
 
@@ -65,6 +67,20 @@ const words = {
     noSign: "no sign",
     lifted: "lifted",
     digitsPanel: "Digits laid with sticks.",
+    figure: "Figure",
+    edge: "Side",
+    asked: "asked",
+    written: "written",
+    ticks: "ticks",
+    pushed: "steps pushed",
+    planePanel: "A figure with the lengths of its sides.",
+    noSide: "Tap a side of the figure first, then its length.",
+    given: "That side's length is given already.",
+    walked: "walked",
+    notNext: "Go along the edge: tap the side the ladybird faces.",
+    walkedRound: "The ladybird has gone all the way round.",
+    walkFirst: "First walk the ladybird all the way round.",
+    noStep: "Tap a step going across or a step going down.",
   },
   ru: {
     piece: "Кусок",
@@ -115,17 +131,40 @@ const words = {
     noSign: "не знак",
     lifted: "поднята",
     digitsPanel: "Цифры из палочек.",
+    figure: "Фигура",
+    edge: "Сторона",
+    asked: "спрошена",
+    written: "написано",
+    ticks: "засечки",
+    pushed: "ступеньки вынесены",
+    planePanel: "Фигура с длинами сторон.",
+    noSide: "Сначала коснись стороны фигуры, потом её длины.",
+    given: "Длина этой стороны уже дана.",
+    walked: "пройдена",
+    notNext: "Иди по краю: коснись той стороны, куда смотрит божья коровка.",
+    walkedRound: "Божья коровка уже обошла весь край.",
+    walkFirst: "Сначала проведи божью коровку по всему краю.",
+    noStep: "Коснись ступеньки, которая идёт вбок или вниз.",
   },
 } as const;
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a copy kept of no piece
- * shaded, or of pieces kept already, and a stick laid where one lies; any other in general words.
+ * shaded, or of pieces kept already, a stick laid where one lies, a length tapped with no side
+ * chosen, and a length on a side whose length is given; a side walked that does not lead on from the
+ * ladybird, or once she has gone all round, and a length before she has; a long or a tall side
+ * tapped for a step; any other in general words.
  */
 export function refusal(reason: string, lang: Language): string {
   const w = words[lang];
   if (reason === "none-picked") return w.nonePicked;
   if (reason === "taken") return w.taken;
+  if (reason === "no-side") return w.noSide;
+  if (reason === "given") return w.given;
+  if (reason === "not-next") return w.notNext;
+  if (reason === "walked-round") return w.walkedRound;
+  if (reason === "walk-first") return w.walkFirst;
+  if (reason === "no-step") return w.noStep;
   return reason === "kept" ? w.keptAlready : w.refused;
 }
 
@@ -251,4 +290,41 @@ export function sideLook(side: Side, ringed: boolean, lang: Language): string {
     ...(side.down === 0 ? [] : [`${w.down} ${side.down}`]),
     ...(ringed ? [w.sideRinged] : []),
   ].join(", ");
+}
+
+/** A side of a plane figure, by its number from the first corner: "Side 2". */
+export const edgeLabel = (side: number, lang: Language): string => `${words[lang].edge} ${side}`;
+
+/**
+ * What a side of a plane figure shows: the length the picture gives it, "9 cm", or "asked" for its
+ * "?"; the length the learner wrote there, "written: 9 cm"; its ticks, "ticks: 2"; "walked" once
+ * the ladybird has gone along it; and "chosen"
+ * while it is the side a length is written on next. The numbers follow a colon or stand as the
+ * picture writes them, so no language bends a word.
+ */
+export function edgeLook(
+  shown: {
+    readonly given: string | null;
+    readonly asked: boolean;
+    readonly written: string | null;
+  },
+  ticks: number,
+  now: { readonly walked: boolean; readonly chosen: boolean },
+  lang: Language,
+): string {
+  const w = words[lang];
+  return [
+    ...(shown.given === null ? [] : [shown.given]),
+    ...(shown.asked && shown.written === null ? [w.asked] : []),
+    ...(shown.written === null ? [] : [`${w.written}: ${shown.written}`]),
+    ...(ticks === 0 ? [] : [`${w.ticks}: ${ticks}`]),
+    ...(now.walked ? [w.walked] : []),
+    ...(now.chosen ? [w.chosen] : []),
+  ].join("; ");
+}
+
+/** What the figure shows once a push lays its steps out: "steps pushed: across, down". */
+export function planeLook(pushed: readonly ("across" | "down")[], lang: Language): string {
+  const w = words[lang];
+  return pushed.length === 0 ? "" : `${w.pushed}: ${pushed.map((way) => w[way]).join(", ")}`;
 }

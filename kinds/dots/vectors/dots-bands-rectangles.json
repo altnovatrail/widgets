@@ -1,0 +1,102 @@
+{
+  "description": "Bands on pegs counted as rectangles: a long band, a square, a leaning rectangle and a triangle; the rectangles are 3, the square among them. A check of the triangle rings its first corner that is not square; of the long band rings nothing, its sides of two lengths breaking no rectangle.",
+  "scene": {
+    "lattice": {
+      "across": 12,
+      "down": 6,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [3, 0], [3, 1], [0, 1]]
+      },
+      {
+        "id": "b",
+        "color": "blue",
+        "corners": [[5, 0], [7, 0], [7, 2], [5, 2]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[9, 0], [11, 2], [10, 3], [8, 1]]
+      },
+      {
+        "id": "d",
+        "color": "yellow",
+        "corners": [[0, 3], [2, 5], [0, 5]]
+      }
+    ],
+    "box": [2, 3, 4],
+    "operations": {
+      "check": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "checked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "check": ["d"]
+        },
+        "state": {
+          "checked": ["d"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "check": ["a"]
+        },
+        "state": {
+          "checked": ["a"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "checked": ["a"],
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "checked": ["a"],
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "bands": ["a", "b", "c"]
+    }
+  }
+}

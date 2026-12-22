@@ -1,0 +1,73 @@
+{
+  "description": "Загадка and Шкатулка of grade 2's lesson of rules, \"The first box takes away 4, the second doubles it, and 80 came out\": 42 chosen, the trap of undoing -4 first, meets nothing, nor do 40, the middle tile, and 84, the double left as it is; 44 meets the goal.",
+  "scene": {
+    "chain": {
+      "ops": ["-4", "double"],
+      "tiles": ["?", null, 80]
+    },
+    "box": [40, 42, 44, 84],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 42
+        },
+        "state": {
+          "filled": {},
+          "chosen": 42
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "filled": {},
+          "chosen": 40
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 84
+        },
+        "state": {
+          "filled": {},
+          "chosen": 84
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 44
+        },
+        "state": {
+          "filled": {},
+          "chosen": 44
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 44,
+    "asks": "value",
+    "witness": {
+      "tiles": [44, 40, 80],
+      "ops": [-4, "double"]
+    }
+  }
+}

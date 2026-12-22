@@ -1,18 +1,23 @@
 // The JSON Schema 2020-12 of the kind cards: its root a scene, and under $defs a move, a state and
 // the form of a scene's key, with the parts they share. It follows the conventions of the module
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
-// kind's reading refuses for a reason a schema cannot say — an ID given twice, a sign or a value the
-// scene does not name, a card that leaves a sign out — may still match it.
+// kind's reading refuses for a reason a schema cannot say — an ID given twice, a sign or a value
+// the scene does not name, a card that leaves a sign out — may still match it.
+import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import {
+  circleIds,
   countForms,
   dominoForms,
   hidden,
   holders,
   layouts,
+  maxBox,
   maxCards,
   maxChain,
+  maxCircleLabel,
   maxColumns,
+  maxCount,
   maxDots,
   maxEach,
   maxGroups,
@@ -23,13 +28,15 @@ import {
   maxSigns,
   maxText,
   maxValues,
+  maxWays,
   minRing,
   nameId,
   partId,
+  regionIds,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.2";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -43,6 +50,29 @@ const label = (description: string, max = maxLabel): Schema => ({
   type: "string",
   minLength: 1,
   maxLength: max,
+});
+
+/** A way the parts of two circles are supposed: a count for each part it names. */
+const way = (description: string): Schema => ({
+  description,
+  type: "object",
+  propertyNames: { description: "A part, by its ID.", enum: [...regionIds] },
+  additionalProperties: {
+    description: "The count.",
+    type: "integer",
+    minimum: 0,
+    maximum: maxCount,
+  },
+  minProperties: 1,
+});
+
+/** A total of a circle or of the box round them: a whole number to 100, or a ? asked. */
+const total = (what: string): Schema => ({
+  description: `${what}: a whole number, or a ? asked; none written where left out.`,
+  oneOf: [
+    { description: "The total.", type: "integer", minimum: 0, maximum: maxCount },
+    { description: "Asked.", const: "?" },
+  ],
 });
 
 const groupIds = (description: string): Schema => ({
@@ -198,7 +228,7 @@ export function cardsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cards",
     description:
-      "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them or what the tiles' dots tell. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       signs: {
@@ -303,6 +333,11 @@ export function cardsSchema(): Schema {
               "Whether a tap chooses the options that lay no count; true where left out, and false to leave them for the pen.",
             type: "boolean",
           },
+          regions: {
+            description:
+              "Whether a tap chooses a part of two circles, by its ID, as a card or an option; false where left out. Only on two circles.",
+            type: "boolean",
+          },
         },
         unevaluatedProperties: false,
       },
@@ -404,15 +439,31 @@ export function cardsSchema(): Schema {
               "For a goal of a cloud, whether every cloud hides as many dots, as it must where more than one does; false where left out.",
             type: "boolean",
           },
+          regions: {
+            description:
+              "A goal of the count in parts of two circles: the parts whose counts it adds, each once, in any order; the key is their count together, as the totals given tell it, or untold where the givens leave it open.",
+            type: "array",
+            items: { description: "A part, by its ID.", enum: [...regionIds] },
+            minItems: 1,
+            maxItems: regionIds.length,
+            uniqueItems: true,
+          },
+          bound: {
+            description:
+              "For a goal of parts, the least or the most count the parts can hold together where the givens leave it open; the key is that count.",
+            enum: ["least", "most"],
+          },
           among: groupIds(
             "The groups whose cards the goal ranges over; where left out, every group but the one it learns from, and for a goal of tiles every group, or for fits every row of tiles.",
           ),
         },
-        oneOf: (["signs", "like", "differs", ...countForms, "domino"] as const).map((form) => ({
-          description: `A goal of the form ${form}.`,
-          properties: { [form]: { description: `The goal's ${form}.` } },
-          required: [form],
-        })),
+        oneOf: (["signs", "like", "differs", ...countForms, "domino", "regions"] as const).map(
+          (form) => ({
+            description: `A goal of the form ${form}.`,
+            properties: { [form]: { description: `The goal's ${form}.` } },
+            required: [form],
+          }),
+        ),
         dependentRequired: {
           total: ["domino"],
           same: ["total"],
@@ -420,6 +471,7 @@ export function cardsSchema(): Schema {
           parts: ["each"],
           number: ["group-holds"],
           "group-holds": ["number"],
+          bound: ["regions"],
         },
         allOf: (
           [
@@ -432,6 +484,7 @@ export function cardsSchema(): Schema {
             "group-fewest",
             "group-holds",
             "domino",
+            "regions",
           ] as const
         )
           .map(
@@ -441,6 +494,10 @@ export function cardsSchema(): Schema {
             }),
           )
           .concat([
+            {
+              description: "A goal of parts ranges over no groups.",
+              not: has("among", "regions"),
+            },
             {
               description: "A goal of a cloud names its total.",
               anyOf: [
@@ -480,8 +537,109 @@ export function cardsSchema(): Schema {
         required: ["box"],
         unevaluatedProperties: false,
       },
+      circles: {
+        description:
+          "Two circles that overlap, each with its label and its total, and a box round them for the outside where it is named: the cards of a group laid in the parts their signs put them in, a count or a ? written in a part, the parts and totals a tap fills with a number of the box of numbers, and the ways a fork supposes the parts. Its parts are in-1, only in the first circle, in-1-2, in both, in-2, only in the second, and out, in the box outside both.",
+        type: "object",
+        properties: {
+          sets: {
+            description: "The two circles, the first on the left.",
+            type: "array",
+            items: {
+              description: "A circle.",
+              type: "object",
+              properties: {
+                label: label("The circle's label, as a cat or has a 2.", maxCircleLabel),
+                total: total("The circle's total, the count of both its parts"),
+                of: condition(
+                  "The condition a card of the circles meets to lie in the circle; only where the circles lay cards, and then on each circle.",
+                ),
+              },
+              required: ["label"],
+              unevaluatedProperties: false,
+            },
+            minItems: 2,
+            maxItems: 2,
+          },
+          outside: {
+            description:
+              "The box round the circles, and the part outside both inside it; none where left out.",
+            type: "object",
+            properties: {
+              label: label("The box's label, as 20 children.", maxCircleLabel),
+              total: total("The count of every part, the box's whole"),
+            },
+            unevaluatedProperties: false,
+          },
+          cards: {
+            description:
+              "The group whose cards the circles lay, by its ID, each a thing or a number card in the part inside each circle whose condition it meets, at most 6 in a part; the group has no section of its own.",
+            $ref: "#/$defs/id",
+          },
+          regions: {
+            description:
+              "What a part that holds no cards shows written in it: its count, or a ? asked. A part left out shows nothing; where the circles lay no cards its count is not told.",
+            type: "object",
+            propertyNames: { description: "A part, by its ID.", enum: [...regionIds] },
+            additionalProperties: {
+              description: "The count, or a ?.",
+              oneOf: [
+                { description: "The count.", type: "integer", minimum: 0, maximum: maxCount },
+                { description: "Asked.", const: "?" },
+              ],
+            },
+          },
+          fill: {
+            description:
+              "The parts and the circles' totals a tap fills with a number of the box: a part that holds no cards and no count, a circle whose total is not written.",
+            type: "object",
+            properties: {
+              at: {
+                description: "The slots, by their IDs: a part, or a circle for its total.",
+                type: "array",
+                items: {
+                  description: "A slot.",
+                  enum: [...circleIds, ...regionIds],
+                },
+                minItems: 1,
+                maxItems: circleIds.length + regionIds.length,
+                uniqueItems: true,
+              },
+              numbers: {
+                description: "The numbers of the box, in the order it lays them.",
+                type: "array",
+                items: {
+                  description: "A number.",
+                  type: "integer",
+                  minimum: 0,
+                  maximum: maxCount,
+                },
+                minItems: 1,
+                maxItems: maxBox,
+                uniqueItems: true,
+              },
+            },
+            required: ["at", "numbers"],
+            unevaluatedProperties: false,
+          },
+          suppose: {
+            description:
+              "The ways a fork supposes the parts, each once: a count for each part it names, a part that holds no cards, no count and no slot. A way laid shows its counts in the parts and marks each circle, and the box, whose parts then do not add up to its total.",
+            type: "array",
+            items: way("A way."),
+            minItems: 1,
+            maxItems: maxWays,
+            uniqueItems: true,
+          },
+        },
+        required: ["sets"],
+        unevaluatedProperties: false,
+      },
     },
-    required: ["groups"],
+    anyOf: [
+      { description: "Groups of cards.", ...has("groups") },
+      { description: "Two circles, which may hold no group.", ...has("circles") },
+    ],
     not: {
       description: "No tile tried where a tap lays tiles.",
       properties: {
@@ -532,6 +690,13 @@ export function cardsSchema(): Schema {
             minItems: 2,
             maxItems: 2,
           },
+          number: {
+            description:
+              "A number card of two circles, its whole number drawn on a small card; only in the group the circles lay.",
+            type: "integer",
+            minimum: 0,
+            maximum: maxCount,
+          },
           signs: {
             description:
               "The value the card gives each sign of the scene, every one, by its ID; left out in a scene of no signs.",
@@ -541,7 +706,7 @@ export function cardsSchema(): Schema {
           },
         },
         required: ["id"],
-        allOf: apart(["text", "picture", "tile"]),
+        allOf: apart(["text", "picture", "tile", "number"]),
       },
       group: {
         description: "A group of cards, with its heading and its holder where it has them.",
@@ -671,7 +836,7 @@ export function cardsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; or a tile an option tries in the gap.",
+          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of two circles; or their parts supposed.",
         type: "object",
         properties: {
           choose: { description: "The card or the option, by its ID.", $ref: "#/$defs/id" },
@@ -704,6 +869,25 @@ export function cardsSchema(): Schema {
             required: ["card"],
             unevaluatedProperties: false,
           },
+          fill: {
+            description:
+              "A number of the box filled in a slot of two circles, in place of the one there; the same number again takes it back.",
+            type: "object",
+            properties: {
+              at: { description: "The slot.", enum: [...circleIds, ...regionIds] },
+              number: {
+                description: "The number of the box.",
+                type: "integer",
+                minimum: 0,
+                maximum: maxCount,
+              },
+            },
+            required: ["at", "number"],
+            unevaluatedProperties: false,
+          },
+          suppose: way(
+            "The parts of two circles supposed, by a way of the scene, in place of the way before; the same way again takes it back.",
+          ),
         },
         oneOf: [
           { description: "A tap that chooses.", ...has("choose") },
@@ -711,11 +895,13 @@ export function cardsSchema(): Schema {
           { description: "A tap that lays a tile.", ...has("place") },
           { description: "A tap that turns a tile.", ...has("turn") },
           { description: "A tap that tries a tile.", ...has("try") },
+          { description: "A tap that fills a slot.", ...has("fill") },
+          { description: "A fork's option that supposes.", ...has("suppose") },
         ],
       },
       state: {
         description:
-          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; and the tile tried where one is.",
+          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in two circles where any is; and the way their parts are supposed where one is.",
         type: "object",
         properties: {
           chosen: {
@@ -750,12 +936,31 @@ export function cardsSchema(): Schema {
             description: "The tile tried in the gap, by its card's ID; left out where none is.",
             $ref: "#/$defs/id",
           },
+          filled: {
+            description:
+              "The number filled in each slot of two circles that holds one, by the slot's ID; left out where none is.",
+            type: "object",
+            propertyNames: {
+              description: "A slot's ID.",
+              enum: [...circleIds, ...regionIds],
+            },
+            additionalProperties: {
+              description: "The number.",
+              type: "integer",
+              minimum: 0,
+              maximum: maxCount,
+            },
+            minProperties: 1,
+          },
+          supposed: way(
+            "The way the parts of two circles are supposed, as the scene names it; left out where none is.",
+          ),
         },
         required: ["chosen"],
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud.",
+          "The key of a scene, the form of the kind solver's proof: the IDs of the cards that meet the goal, sorted by UTF-16 code units, each once, none where no card meets it; for a goal of a count, its whole number; for a goal of the most, the fewest or a group, the option that names the answer; for a goal of tiles, the tiles it chooses, or the dots of a hidden half or a cloud; for a goal of parts of two circles, their count, or untold.",
         oneOf: [
           {
             description: "The cards that meet the goal, or the option that names the answer.",
@@ -764,6 +969,7 @@ export function cardsSchema(): Schema {
             uniqueItems: true,
           },
           { description: "A count's whole number.", type: "integer", minimum: 0 },
+          untoldKeySchema,
         ],
       },
     },

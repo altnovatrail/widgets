@@ -1,13 +1,22 @@
 // The shapes on pegs or on dot paper of a scene of dots: a lattice of pegs, so many across and
 // down, and the bands stretched on it, each a closed line of its colour round the pegs it turns
-// at, in order round it. A band is a triangle or a square by its corners, a square on its corner
-// too. What a band checked lays — each side's steps from peg to peg, the corners that are square
-// and the first side or corner that breaks a square — is worked out here, in whole numbers, for
-// the panel to draw. The module finds no answer: what a goal counts is counted beside it.
+// at, in order round it. A band is a triangle, a square or a rectangle by its corners, a square on
+// its corner too and a square a rectangle as well. What a band checked lays — each side's steps
+// from peg to peg, the corners that are square and the first side or corner that breaks the shape
+// counted — is worked out here, in whole numbers, for the panel to draw. The module finds no answer: what a goal counts is counted beside it.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { idPattern, colors as lineColors, maxIdLength } from "../line/things.js";
-import { crosses, inside, type Place, type Shape, shapeOf, turn, twiceArea } from "./pieces.js";
+import {
+  crosses,
+  fits,
+  inside,
+  type Place,
+  type Shape,
+  shapeOf,
+  turn,
+  twiceArea,
+} from "./pieces.js";
 
 /**
  * The fewest and the most pegs of a lattice across or down: the most are the rows of points of
@@ -52,7 +61,7 @@ export const bandPart = (id: string): string => `band-${id}`;
 export const sidePart = (id: string, side: number): string => `${bandPart(id)}:${side}`;
 
 /** Whether two stretches share a place: they cross, or an end of one lies on the other. */
-function meet(a: Place, b: Place, c: Place, d: Place): boolean {
+export function meet(a: Place, b: Place, c: Place, d: Place): boolean {
   const on = (p: Place, from: Place, to: Place): boolean =>
     turn(from, to, p) === 0 &&
     (p.x - from.x) * (to.x - p.x) >= 0 &&
@@ -60,8 +69,8 @@ function meet(a: Place, b: Place, c: Place, d: Place): boolean {
   return crosses(a, b, c, d) || on(c, a, b) || on(d, a, b) || on(a, c, d) || on(b, c, d);
 }
 
-/** The sides of a band, each from a corner to the next round it. */
-const sidesOf = (corners: readonly Place[]): (readonly [Place, Place])[] =>
+/** The sides of a band or of any polygon, each from a corner to the next round it. */
+export const sidesOf = (corners: readonly Place[]): (readonly [Place, Place])[] =>
   corners.map((from, i) => [from, corners[(i + 1) % corners.length] as Place] as const);
 
 function readLattice(value: unknown, errors: SceneError[]): Lattice | undefined {
@@ -196,8 +205,11 @@ export function readBands(
   return lattice === undefined || errors.length > before ? undefined : { lattice, bands };
 }
 
-/** The figure a band is by its corners: a triangle, a square, or neither. */
+/** The narrowest figure a band is by its corners: a triangle, a square, a rectangle, or none. */
 export const bandShape = (band: Band): Shape | null => shapeOf(band.corners);
+
+/** Whether a band is a figure of the shape asked: a square band is a rectangle too. */
+export const bandIs = (band: Band, of: Shape): boolean => fits(band.corners, of);
 
 /** A side of a band from peg to peg: its steps across and down, each from 0, never both 0. */
 export interface Side {
@@ -210,7 +222,10 @@ export interface Side {
  * corners that are square, by their numbers from 1, never one where the band bends inwards; and
  * what breaks a square — the first side, from the band's first corner, of another length than
  * the first, or with every side equal the first corner that is not square —, null where the band
- * is a square, and there alone: corners that all turn one way by a quarter are four.
+ * is a square, and there alone: corners that all turn one way by a quarter are four. Beside a
+ * count of rectangles the sides' lengths break nothing: what breaks one is the first corner that
+ * is not square, null where the band is a rectangle: corners that are all
+ * square are four.
  */
 export interface Laid {
   readonly band: string;
@@ -219,7 +234,7 @@ export interface Laid {
   readonly breaks: { readonly side: number } | { readonly corner: number } | null;
 }
 
-export function laidOf(band: Band): Laid {
+export function laidOf(band: Band, of: Shape | null = null): Laid {
   const { corners } = band;
   const steps = sidesOf(corners).map(([from, to]) => ({ x: to.x - from.x, y: to.y - from.y }));
   const length = (step: Place): number => step.x * step.x + step.y * step.y;
@@ -233,9 +248,13 @@ export function laidOf(band: Band): Laid {
   });
   const side = steps.findIndex((step) => length(step) !== length(steps[0] as Place));
   const corner = corners.findIndex((_, i) => !square.includes(i + 1));
+  const sides = steps.map((step) => ({ across: Math.abs(step.x), down: Math.abs(step.y) }));
+  if (of === "rectangle") {
+    return { band: band.id, sides, square, breaks: corner !== -1 ? { corner: corner + 1 } : null };
+  }
   return {
     band: band.id,
-    sides: steps.map((step) => ({ across: Math.abs(step.x), down: Math.abs(step.y) })),
+    sides,
     square,
     breaks: side !== -1 ? { side: side + 1 } : corner !== -1 ? { corner: corner + 1 } : null,
   };

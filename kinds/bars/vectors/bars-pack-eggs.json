@@ -1,0 +1,87 @@
+{
+  "description": "Twenty-two eggs in a basket, a box of six drawn round a line at a time, the last let be short. The goal groups asks how many boxes the eggs take, the last not full: 4. A fifth box finds nothing left to pack.",
+  "scene": {
+    "bars": {
+      "things": {
+        "egg": {
+          "picture": "egg"
+        }
+      },
+      "groups": [
+        {
+          "id": "a",
+          "holder": "basket",
+          "label": "A",
+          "items": {
+            "egg": 22
+          }
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "pack": {
+        "thing": "egg",
+        "size": 6,
+        "rest": true
+      }
+    },
+    "goal": {
+      "groups": {
+        "size": 6,
+        "round": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "packed": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pack": {
+            "count": 3
+          }
+        },
+        "state": {
+          "packed": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "state": {
+          "packed": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pack": {
+            "count": 1
+          }
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "things": 22,
+      "size": 6,
+      "full": 3,
+      "left": 4
+    }
+  }
+}

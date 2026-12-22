@@ -1,0 +1,44 @@
+{
+  "description": "The task lengths-stepped-playground as the second year's lesson of lengths gives it to a child alone: a playground with a step on either side, 8 m and 8 m going up on its left and its floor 20 m, so the sides going down on its right are 16 m together and those across its top 20 m, and the fence all round is 72 m.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 8], [0, 4], [2, 4], [2, 0], [8, 0], [8, 4], [10, 4], [10, 8]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {},
+        {
+          "length": 8
+        },
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 20
+        }
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 72,
+    "asks": "value",
+    "witness": {
+      "sides": [8, null, 8, null, null, null, null, 20],
+      "steps": [],
+      "across": 40,
+      "down": 32
+    }
+  }
+}

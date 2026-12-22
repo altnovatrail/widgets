@@ -1,5 +1,5 @@
 // What a lesson's step hides of the panel of bars, by the IDs of the kind's parts: an option, and
-// the options whole, in either mode. An option hidden is not drawn and takes no tap; every part shown
+// the options whole, in either mode, and the button that grows heads, its room kept. An option hidden is not drawn and takes no tap; every part shown
 // lies where it lies with nothing hidden; and the options' last lines hidden whole take no room,
 // since nothing lies under them, so the panel ends above them.
 import { describe, expect, test } from "vitest";
@@ -57,6 +57,22 @@ describe("the parts of the kind a step hides", () => {
       expect(parts(scene, ["option-99", "box", "whole", "yard", "guests-1"])).toEqual(parts(scene));
     },
   );
+});
+
+describe("the button of heads a step hides", () => {
+  test("is no part, is not drawn and takes no tap, its room kept", () => {
+    const scene = named("legs-and-ears-2-key");
+    const ids = parts(scene).map((p) => p.id);
+    expect(parts(scene, ["grow-fence"]).map((p) => p.id)).toEqual(
+      ids.filter((id) => id !== "grow-fence"),
+    );
+    for (const width of WIDTHS) {
+      const l = unmoved(scene, width, ["grow-fence"]);
+      expect(l.height).toBe(laid(scene, width).height);
+      expect(l.figures.some((f) => f.look === "button")).toBe(false);
+      expect(targets(l, scene).map((t) => t.id)).not.toContain("grow-fence");
+    }
+  });
 });
 
 describe("an option a step hides", () => {

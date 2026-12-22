@@ -1,0 +1,137 @@
+{
+  "description": "The task true-and-false-crown-chests-one-false: 4 chests, exactly one sign is false; the goal asks where the crown is. A choice of none meets nothing, of c1 the goal.",
+  "scene": {
+    "truth": {
+      "look": "chests",
+      "tellers": [
+        {
+          "id": "c1",
+          "label": "1",
+          "text": "The crown is in chest 3.",
+          "says": {
+            "prize": "in",
+            "at": "c3"
+          }
+        },
+        {
+          "id": "c2",
+          "label": "2",
+          "text": "The crown is in a chest next to this one.",
+          "says": {
+            "prize": "next"
+          }
+        },
+        {
+          "id": "c3",
+          "label": "3",
+          "text": "The crown is not in chest 4.",
+          "says": {
+            "prize": "not-in",
+            "at": "c4"
+          }
+        },
+        {
+          "id": "c4",
+          "label": "4",
+          "text": "The crown is not in chest 2.",
+          "says": {
+            "prize": "not-in",
+            "at": "c2"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "crown"
+      },
+      "rule": {
+        "is": "one-false",
+        "text": "One chest hides the crown. Exactly one sign is false."
+      }
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["c2", "c3", "c4", "c1", "none"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c1"
+        },
+        "state": {
+          "chosen": "c1"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-c1"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-c1",
+          "truths": {
+            "c1": false,
+            "c2": true,
+            "c3": true,
+            "c4": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-c2",
+          "truths": {
+            "c1": false,
+            "c2": false,
+            "c3": true,
+            "c4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-c3",
+          "truths": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-c4",
+          "truths": {
+            "c1": false,
+            "c2": false,
+            "c3": false,
+            "c4": true
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

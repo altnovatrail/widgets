@@ -4,7 +4,9 @@
 // fork's tap supposes beside it, or moves on the balances, as a task's solution makes them, toward
 // a level balance that tells how many of one thing weigh as much as some things, or which number
 // some shapes stand for, a row of shapes and numbers a level balance; or the row of options of numbers
-// beside such rows, a tap on a number the answer and the shapes' numbers written from it. The
+// beside such rows, a tap on a number the answer and the shapes' numbers written from it. Beside
+// balances of things the numbers answer a count: a tap chooses one where the scene gives no moves,
+// and where it does they are parts a lesson's step marks, the moves alone changing the state. The
 // state graph of a tap is the option chosen, the row and the thing supposed, which the search core
 // still lays and holds within the kind's limits, so that a lesson's walkthrough leads to the answer
 // by a tap; that of the moves is every way the balances can be changed, its fewest moves a hint;
@@ -26,8 +28,8 @@ import {
 import { chainOf, holdsChain, paramsOf, type Row, rowOf, supposedOf } from "./chain.js";
 import { measureOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
 import { oddOf } from "./odd.js";
-import { askedOf, type Scene as Given, optionPart, readScene } from "./scene.js";
-import { answerOf, witnessOf } from "./weights.js";
+import { askedOf, asksCount, type Scene as Given, optionPart, readScene } from "./scene.js";
+import { answerOf, countedOf, witnessOf } from "./weights.js";
 
 /** The answer of a goal a tap meets: its option, a thing or untold, and the witness that tells it. */
 export interface Answer {
@@ -38,13 +40,15 @@ export interface Answer {
 /**
  * A scene as the kind plays it: as read, with the answer of a goal a tap meets, and the chain of a
  * goal of the row, every thing heaviest first; beside a box, the shapes' numbers in the order the
- * rows tell them, and the number a goal of a number asks.
+ * rows tell them, the number a goal of a number or of a count asks, and for a count weights that
+ * show it, in the scene's order of things.
  */
 export interface Scene extends Given {
   readonly answer: Answer | null;
   readonly chain: readonly string[] | null;
   readonly found: readonly Found[] | null;
   readonly value: number | null;
+  readonly weights: readonly number[] | null;
 }
 
 /**
@@ -57,11 +61,15 @@ export type Chosen = {
   readonly supposed?: string | null;
 };
 
+/** The number chosen, or none, beside balances whose count it answers. */
+export type Picked = { readonly chosen: number | null };
+
 /**
  * The option chosen, in a scene of options; the balances as moved, in a scene of moves; the number
- * chosen and the numbers written, in a scene of the box.
+ * chosen and the numbers written, in a scene of the box beside rows; the number chosen alone, beside
+ * balances.
  */
-export type State = Chosen | Weighed | Boxed;
+export type State = Chosen | Weighed | Boxed | Picked;
 
 /**
  * A tap on an option, by its ID, a thing put on a place of the row, a thing supposed, a move on the
@@ -138,16 +146,26 @@ function chainFor(scene: Given): readonly string[] | Refusal | null {
   return chain;
 }
 
+const lacksAnswer: Refusal = { path: "/box", message: "a box that holds the answer" };
+
 /**
  * The shapes' numbers the rows tell beside a box, and the number its goal asks, or why the scene is
  * refused: rows that do not tell, one at a time, every shape the goal of the shapes' numbers names,
- * or the things a number asks; a box that lacks that number, or a shape's number of the goal of the
- * shapes' numbers.
+ * or the things a number asks; balances that leave a count open; a box that lacks that number, or a
+ * shape's number of the goal of the shapes' numbers.
  */
-function boxFor(scene: Given): Pick<Scene, "found" | "value"> | Refusal {
-  if (scene.box.length === 0) return { found: null, value: null };
-  const found = foundOf(scene);
+function boxFor(scene: Given): Pick<Scene, "found" | "value" | "weights"> | Refusal {
+  const weights = null;
+  if (scene.box.length === 0) return { found: null, value: null, weights };
   const goal = scene.goal;
+  if (asksCount(goal)) {
+    const counted = countedOf(scene);
+    if ("path" in counted) return counted;
+    return scene.box.includes(counted.count)
+      ? { found: null, value: counted.count, weights: counted.weights }
+      : lacksAnswer;
+  }
+  const found = foundOf(scene);
   if (goal !== null && "values" in goal) {
     const told = shapesOf(scene).every((shape) => found.some((f) => f.thing === shape));
     if (!told) {
@@ -158,13 +176,27 @@ function boxFor(scene: Given): Pick<Scene, "found" | "value"> | Refusal {
       return { path: "/box", message: "a box that holds every shape's number" };
     }
   }
-  if (goal === null || !("weight" in goal)) return { found, value: null };
+  if (goal === null || !("weight" in goal)) return { found, value: null, weights };
   const value = askedValueOf(scene, found);
   if (value === undefined) {
     return { path: "/goal", message: "rows that tell the things asked, one row at a time" };
   }
-  if (!scene.box.includes(value)) return { path: "/box", message: "a box that holds the answer" };
-  return { found, value };
+  if (!scene.box.includes(value)) return lacksAnswer;
+  return { found, value, weights };
+}
+
+/** The number a state holds chosen; one no number of the box counts as none. */
+function pickedOf(scene: Scene, state: unknown): number | null {
+  const chosen = isObject(state) ? state.chosen : null;
+  return typeof chosen === "number" && scene.box.includes(chosen) ? chosen : null;
+}
+
+/** A tap on a number beside balances: the one chosen tapped again is let go. */
+function pick(scene: Scene, state: State, move: unknown): Played<State> {
+  const n = paramsOf(move, ["choose"])?.choose;
+  if (n === undefined) return { ok: false, reason: "not-a-move" };
+  if (typeof n !== "number" || !scene.box.includes(n)) return { ok: false, reason: "not-in-box" };
+  return { ok: true, state: { chosen: pickedOf(scene, state) === n ? null : n } };
 }
 
 /** A tap, a thing put on a place or a thing supposed, in a scene of options. */
@@ -217,11 +249,14 @@ function tap(scene: Scene, state: State, move: unknown): Played<State> {
  * the chain, op-not-in-scene; the option chosen chosen again is let go. A thing put on the row
  * refuses a scene with no row, op-not-in-scene, a place past it, no-place, and a thing the scene
  * lacks, no-thing; a supposition, a scene that is no fork, op-not-in-scene, and a thing the scene
- * lacks, no-thing. A move on the balances refuses as weigh of ./level.ts says.
+ * lacks, no-thing. A number beside balances refuses one no number of the box, not-in-box. A move on
+ * the balances refuses as weigh of ./level.ts says.
  */
 export function balanceKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   const weighs = (scene: Scene) => scene.moves.length > 0;
-  const boxes = (scene: Scene) => scene.box.length > 0;
+  const picks = (scene: Scene) =>
+    scene.box.length > 0 && scene.moves.length === 0 && asksCount(scene.goal);
+  const boxes = (scene: Scene) => scene.box.length > 0 && !asksCount(scene.goal);
   return {
     limit,
     workLimit,
@@ -247,12 +282,14 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
 
     start(scene: Scene): State {
       if (boxes(scene)) return boxStart(scene);
+      if (picks(scene)) return { chosen: null };
       return weighs(scene) ? startOf(scene) : tapped(scene, null, {}, null);
     },
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
     play(scene: Scene, state: State, move: Move): Played<State> {
       if (boxes(scene)) return boxPlay(scene, state, move);
+      if (picks(scene)) return pick(scene, state, move);
       return weighs(scene) ? weigh(scene, state, move) : tap(scene, state, move);
     },
 
@@ -262,6 +299,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
     // after either.
     moves(scene: Scene, state: State): readonly Move[] {
       if (boxes(scene)) return boxMoves(scene, state);
+      if (picks(scene)) return scene.box.map((n) => ({ choose: n }));
       if (weighs(scene)) return weighsFrom(scene, state);
       const things = [...scene.things.keys()];
       const places = Array.from({ length: scene.places }, (_, i) => i + 1);
@@ -276,6 +314,7 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
 
     meets(scene: Scene, state: State): boolean {
       if (boxes(scene)) return boxMeets(scene, state, scene.found ?? [], scene.value);
+      if (picks(scene)) return pickedOf(scene, state) === scene.value;
       if (weighs(scene)) return measureOf(scene, state) !== undefined;
       if (scene.chain !== null) return holdsChain(rowOf(scene, state), scene.chain);
       return scene.answer !== null && chosenOf(scene, state) === scene.answer.option;
@@ -288,6 +327,11 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
         return scene.value === null
           ? { key: "fewest" }
           : { key: "value", value: scene.value, witness: { values: foundJson(scene.found ?? []) } };
+      }
+      if (picks(scene) && scene.value !== null) {
+        const ids = [...scene.things.keys()];
+        const weights = Object.fromEntries(ids.map((id, i) => [id, scene.weights?.[i] ?? 0]));
+        return { key: "value", value: scene.value, witness: { weights } };
       }
       if (askedOf(goal) !== undefined) {
         // The core measures only a state that meets the goal, which shows the count or the number.

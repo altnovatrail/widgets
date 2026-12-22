@@ -1,0 +1,93 @@
+{
+  "description": "The third task of the stage solved alone in grade 2's lesson of alternation, the twin of alternation-hopscotch-from-tile-two: 9 tiles, Ola on tile 2, each hop over one tile. The key is 5, the fewest tiles she never lands on once she hops as far as she can, the one behind her too: 1, 3, 5, 7 and 9.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "shown": [],
+      "things": {
+        "tile": {
+          "shape": "square",
+          "color": "white"
+        }
+      },
+      "holds": ["tile", "tile", "tile", "tile", "tile", "tile", "tile", "tile", "tile"]
+    },
+    "operations": {
+      "jump": {
+        "from": 2,
+        "step": 2
+      }
+    },
+    "goal": {
+      "counters": {
+        "min": "missed"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 2
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "min",
+    "witness": {
+      "path": [
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        },
+        {
+          "jump": "forward"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "at": 8
+      }
+    ]
+  }
+}

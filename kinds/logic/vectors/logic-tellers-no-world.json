@@ -1,0 +1,64 @@
+{
+  "description": "Three chests whose signs no case fits with exactly one true: A and B say the opposite of one another, and C is true with either.",
+  "scene": {
+    "truth": {
+      "look": "chests",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "A",
+          "text": "The medal is in chest B.",
+          "says": {
+            "prize": "in",
+            "at": "b"
+          }
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "text": "The medal is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "text": "Exactly one sign is true.",
+          "says": {
+            "knights": 1
+          }
+        }
+      ],
+      "prize": {
+        "picture": "medal"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One chest hides the medal. Exactly one sign is true."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["a", "b", "c", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/truth/tellers",
+        "message": "sentences that some case and the rule fit"
+      }
+    ]
+  }
+}

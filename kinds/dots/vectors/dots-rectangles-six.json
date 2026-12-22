@@ -1,0 +1,150 @@
+{
+  "description": "A sheet of 3 by 2 cells holds 18 rectangles, which a phone keeps on copies too: the solver keeps them in the count's order, so the graph holds the picks again for each count kept so far, 64 sets of pieces 19 times. The key is 18, and the first copies kept in order are those of one cell.",
+  "scene": {
+    "paper": {
+      "across": 3,
+      "down": 2
+    },
+    "operations": {
+      "pick": {},
+      "keep": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pick": 1
+        },
+        "state": {
+          "picked": [1],
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pick": 2
+        },
+        "state": {
+          "picked": [2],
+          "kept": [[1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": {}
+        },
+        "state": {
+          "picked": [],
+          "kept": [[1], [2]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A0", "A1", "B1", "B0"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B0", "B1", "C1", "C0"]
+        },
+        {
+          "pieces": [3],
+          "corners": ["A1", "A2", "B2", "B1"]
+        },
+        {
+          "pieces": [4],
+          "corners": ["B1", "B2", "C2", "C1"]
+        },
+        {
+          "pieces": [5],
+          "corners": ["A2", "A3", "B3", "B2"]
+        },
+        {
+          "pieces": [6],
+          "corners": ["B2", "B3", "C3", "C2"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A0", "A1", "C1", "C0"]
+        },
+        {
+          "pieces": [1, 3],
+          "corners": ["A0", "A2", "B2", "B0"]
+        },
+        {
+          "pieces": [2, 4],
+          "corners": ["B0", "B2", "C2", "C0"]
+        },
+        {
+          "pieces": [3, 4],
+          "corners": ["A1", "A2", "C2", "C1"]
+        },
+        {
+          "pieces": [3, 5],
+          "corners": ["A1", "A3", "B3", "B1"]
+        },
+        {
+          "pieces": [4, 6],
+          "corners": ["B1", "B3", "C3", "C1"]
+        },
+        {
+          "pieces": [5, 6],
+          "corners": ["A2", "A3", "C3", "C2"]
+        },
+        {
+          "pieces": [1, 3, 5],
+          "corners": ["A0", "A3", "B3", "B0"]
+        },
+        {
+          "pieces": [2, 4, 6],
+          "corners": ["B0", "B3", "C3", "C0"]
+        },
+        {
+          "pieces": [1, 2, 3, 4],
+          "corners": ["A0", "A2", "C2", "C0"]
+        },
+        {
+          "pieces": [3, 4, 5, 6],
+          "corners": ["A1", "A3", "C3", "C1"]
+        },
+        {
+          "pieces": [1, 2, 3, 4, 5, 6],
+          "corners": ["A0", "A3", "C3", "C0"]
+        }
+      ]
+    }
+  }
+}

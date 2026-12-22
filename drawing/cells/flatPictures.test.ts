@@ -11,6 +11,7 @@ import {
   isNode,
   optionPictures,
   PICTURE_SIZES,
+  pictureCell,
   picturesDrawn,
   picturesParts,
   sheetFigures,
@@ -86,6 +87,20 @@ describe("an option's picture", () => {
     expect(flatLayout(named("mirror-and-turn-key"), PAGE_WIDTH).pictures?.cell).toBe(
       PICTURE_SIZES.ipad.cell,
     );
+  });
+
+  test("shrinks its cell where that lays the pictures in fewer lines, to no less than the least", () => {
+    // Five cards of 2 by 2 in one line, five tall sheets three and two; four as they are.
+    expect(pictureCell(4, 2, 280, "phone")).toBe(28);
+    expect(pictureCell(5, 2, 280, "phone")).toBe(23);
+    expect(pictureCell(5, 4, 280, "phone")).toBe(21);
+    // One line of four of 3 by 3 would want a cell of 20, five of 3 by 3 one of 15.
+    expect(pictureCell(4, 3, 280, "phone")).toBe(28);
+    expect(pictureCell(5, 3, 280, "phone")).toBe(28);
+    expect(pictureCell(5, 4, 608, "ipad")).toBe(27);
+    // A picture one cell wide is no narrower than a target.
+    expect(pictureCell(8, 1, 280, "phone")).toBe(24);
+    expect(pictureCell(9, 1, 280, "phone")).toBe(28);
   });
 
   test("draws each sheet and its letter under it", () => {

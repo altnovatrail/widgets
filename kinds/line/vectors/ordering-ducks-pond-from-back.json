@@ -1,0 +1,78 @@
+{
+  "description": "The task ordering-ducks-pond-from-back: seven ducks walk to the pond, the smallest — a chick — second from the front, no place numbered, so no number tells the count. The goal asks its place counted from the back, and the key is 6, the task's, read off the scene: the last place is 1 from the back, the smallest duck's 7 - 2 + 1. Choosing the card 6 meets it, the card 5 does not.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "numbers": "none",
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "chick": {
+          "picture": "chick"
+        },
+        "c5": {
+          "card": 5
+        },
+        "c6": {
+          "card": 6
+        },
+        "c7": {
+          "card": 7
+        }
+      },
+      "holds": ["duck", "chick", "duck", "duck", "duck", "duck", "duck"],
+      "box": ["c5", "c6", "c7"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counted": {
+        "at": 2,
+        "from": "back"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c5"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c6"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "front": 2,
+      "back": 6
+    }
+  }
+}

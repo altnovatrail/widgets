@@ -1,0 +1,146 @@
+{
+  "description": "The question of the lesson's key among options, with a jumper: twelve seats round a table, numbered, and a frog that hops from seat 9 one gap at a time. The goal asks the seat opposite, half the ring's twelve on, past 12 to 1: the key is 3, never 9 + 6 = 15, which no seat has. Six hops bring the frog there, but the goal is met by the card chosen: 15 does not meet it, 3 does.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "c2": {
+          "card": 2
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        },
+        "c15": {
+          "card": 15
+        }
+      },
+      "box": ["c2", "c3", "c4", "c15"]
+    },
+    "operations": {
+      "jump": {
+        "from": 9,
+        "step": 1
+      },
+      "choose": {}
+    },
+    "goal": {
+      "opposite": {
+        "of": 9
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 9,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 10,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 11,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 12,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 3,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c15"
+        },
+        "state": {
+          "posts": [],
+          "at": 3,
+          "chosen": "c15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c3"
+        },
+        "state": {
+          "posts": [],
+          "at": 3,
+          "chosen": "c3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "half": 6,
+      "across": [9, 3]
+    }
+  }
+}

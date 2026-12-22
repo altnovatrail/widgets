@@ -1,0 +1,45 @@
+{
+  "description": "Slots a tap cannot fill: a part with a count written, a circle whose total is written, and a part a tap chooses as well.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog"
+        }
+      ],
+      "regions": {
+        "in-1-2": 5
+      },
+      "fill": {
+        "at": ["circle-1", "circle-2", "in-1-2", "in-2"],
+        "numbers": [3, 5]
+      }
+    },
+    "choose": {
+      "regions": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/fill/at/0",
+        "message": "a circle whose total is not written"
+      },
+      {
+        "path": "/circles/fill/at/2",
+        "message": "a part that holds no cards and no count"
+      },
+      {
+        "path": "/circles/fill/at/3",
+        "message": "a part a tap fills or chooses, not both"
+      }
+    ]
+  }
+}

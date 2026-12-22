@@ -1,0 +1,94 @@
+{
+  "description": "A magic cross of arms of two, its row and its column each its own sum, a tag at its end: the row 8, 15, 20, an empty circle and 9 to 63, the column 12, the \"?\", 20, 14 and 6 to 70. The \"?\" is 18, the key; the row's empty circle, 11, meets nothing.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "arm": 2,
+      "slots": [12, "?", 8, 15, 20, null, 9, 14, 6],
+      "sums": {
+        "row": 63,
+        "column": 70
+      }
+    },
+    "box": [11, 18, 19, 21],
+    "goal": {
+      "value": "slot-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 11
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 18,
+            "slot-6": 11
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "at": "slot-2",
+      "steps": [
+        {
+          "place": "slot-2",
+          "lost": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24,
+            25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
+            47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68,
+            69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+            91, 92, 93, 94, 95, 96, 97, 98, 99, 100
+          ],
+          "left": [18],
+          "by": ["line-column"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+            25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
+            47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68,
+            69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+            91, 92, 93, 94, 95, 96, 97, 98, 99, 100
+          ],
+          "left": [11],
+          "by": ["line-row"]
+        }
+      ]
+    }
+  }
+}

@@ -47,7 +47,7 @@
       },
       {
         "path": "/box",
-        "message": "a box beside no options nor moves: a tap on its numbers answers the rows"
+        "message": "a box beside no options, and beside moves only where the goal asks a count: a tap on its numbers answers the rows"
       },
       {
         "path": "/balances/0/tilt",

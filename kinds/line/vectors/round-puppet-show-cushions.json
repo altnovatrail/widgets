@@ -1,0 +1,244 @@
+{
+  "description": "The task round-puppet-show-cushions: six cushions in a ring, Lupe on the first and Tariq on the third. Hoa sits next to Lupe, Kian opposite Tariq and Ezra not next to Tariq; the goal asks who sits on the cushion with the question mark, and the clues decide Nadia. The four names put on their cushions, the empty ones among them, meet it, and \"It cannot be told\" does not.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "lupe": {
+          "picture": "girl",
+          "name": "Lupe"
+        },
+        "tariq": {
+          "picture": "boy",
+          "name": "Tariq"
+        },
+        "hoa": {
+          "picture": "girl",
+          "name": "Hoa"
+        },
+        "kian": {
+          "picture": "boy",
+          "name": "Kian"
+        },
+        "ezra": {
+          "picture": "boy",
+          "name": "Ezra"
+        },
+        "nadia": {
+          "picture": "girl",
+          "name": "Nadia"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["lupe", null, "tariq", "?", null, null],
+      "box": ["nadia", "ezra", "kian", "hoa", "untold"],
+      "clues": [
+        {
+          "id": "hoa",
+          "next-to": ["hoa", "lupe"]
+        },
+        {
+          "id": "kian",
+          "opposite": ["kian", "tariq"]
+        },
+        {
+          "id": "ezra",
+          "not-next-to": ["ezra", "tariq"]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {},
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "nadia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "4": "nadia"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 6,
+            "thing": "kian"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "4": "nadia",
+            "6": "kian"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "hoa"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "hoa",
+            "4": "nadia",
+            "6": "kian"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "ezra"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "hoa",
+            "4": "nadia",
+            "5": "ezra",
+            "6": "kian"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "nadia"
+        },
+        "state": {
+          "posts": [],
+          "filled": {},
+          "chosen": "nadia"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-nadia"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "lupe",
+          "lost": [2, 3, 4, 5, 6],
+          "left": [1],
+          "by": ["given"]
+        },
+        {
+          "name": "tariq",
+          "lost": [1, 2, 4, 5, 6],
+          "left": [3],
+          "by": ["given"]
+        },
+        {
+          "name": "ezra",
+          "lost": [2, 4],
+          "left": [5, 6],
+          "by": ["ezra"]
+        },
+        {
+          "name": "kian",
+          "lost": [2, 4, 5],
+          "left": [6],
+          "by": ["kian"]
+        },
+        {
+          "name": "nadia",
+          "lost": [6],
+          "left": [2, 4, 5],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ezra",
+          "lost": [6],
+          "left": [5],
+          "by": ["one-each"]
+        },
+        {
+          "name": "nadia",
+          "lost": [5],
+          "left": [2, 4],
+          "by": ["one-each"]
+        },
+        {
+          "name": "hoa",
+          "lost": [4, 5, 6],
+          "left": [2],
+          "by": ["hoa", "one-each"]
+        },
+        {
+          "name": "nadia",
+          "lost": [2],
+          "left": [4],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

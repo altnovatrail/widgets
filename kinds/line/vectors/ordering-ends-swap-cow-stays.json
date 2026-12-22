@@ -1,0 +1,108 @@
+{
+  "description": "The task ordering-ends-swap-cow-stays: the flag at the front, place 0, then the horse, the pig, the goat, the cow, the sheep and the duck; the horse and the duck, at the two ends, swap. The goal asks the cow's place, and the key is 4, the task's: a swap of two others leaves it where it was.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "things": {
+        "flag": {
+          "picture": "flag"
+        },
+        "horse": {
+          "picture": "horse",
+          "name": "Horse"
+        },
+        "pig": {
+          "picture": "pig",
+          "name": "Pig"
+        },
+        "goat": {
+          "picture": "goat",
+          "name": "Goat"
+        },
+        "cow": {
+          "picture": "cow",
+          "name": "Cow"
+        },
+        "sheep": {
+          "picture": "sheep",
+          "name": "Sheep"
+        },
+        "duck": {
+          "picture": "duck",
+          "name": "Duck"
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        },
+        "c5": {
+          "card": 5
+        }
+      },
+      "holds": ["flag", "horse", "pig", "goat", "cow", "sheep", "duck"],
+      "box": ["c3", "c4", "c5"],
+      "story": [
+        {
+          "swaps": ["horse", "duck"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {},
+      "change": {
+        "forms": ["swaps"]
+      }
+    },
+    "goal": {
+      "order": {
+        "where": "cow"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "queue": ["horse", "pig", "goat", "cow", "sheep", "duck"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "swaps": ["duck", "horse"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "queue": ["duck", "pig", "goat", "cow", "sheep", "horse"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "c4"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c4",
+          "queue": ["duck", "pig", "goat", "cow", "sheep", "horse"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "story": [["flag", "duck", "pig", "goat", "cow", "sheep", "horse"]]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "Empty cells: _6 + _6 = 7_, the goal how many fillings make it hold, 5: 16 + 56 to 56 + 16. No state meets it.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[null, 6], [null, 6]],
+      "result": [7, null]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "fillings": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-2-2", "cell-3-1"],
+      "fillings": [[1, 5, 2], [2, 4, 2], [3, 3, 2], [4, 2, 2], [5, 1, 2]]
+    }
+  }
+}

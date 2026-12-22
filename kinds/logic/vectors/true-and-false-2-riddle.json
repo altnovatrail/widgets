@@ -1,0 +1,139 @@
+{
+  "description": "The riddle of grade 2's lesson true-and-false: of Nico, Emi and Hugo each is a knight or a liar; Nico says Emi is a liar, Emi that Hugo is a knight, Hugo that none of them is a knight; the goal asks which are knights. With no table, so that on a phone the sentences and the options are near each other. Hugo, whose own words deny it, Emi with Hugo, who fall with Hugo, and nobody, which makes Hugo's words true, meet nothing; Nico the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "nico",
+          "label": "Nico",
+          "picture": "boy",
+          "text": "Emi is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "emi"
+          }
+        },
+        {
+          "id": "emi",
+          "label": "Emi",
+          "picture": "girl",
+          "text": "Hugo is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "hugo"
+          }
+        },
+        {
+          "id": "hugo",
+          "label": "Hugo",
+          "picture": "boy",
+          "text": "None of us is a knight.",
+          "says": {
+            "knights": 0
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "A knight always tells the truth. A liar always lies."
+      },
+      "sets": [
+        {
+          "id": "emi-hugo",
+          "of": ["emi", "hugo"],
+          "words": "Emi and Hugo"
+        }
+      ]
+    },
+    "words": {
+      "none": "Nobody"
+    },
+    "box": ["nico", "emi", "hugo", "emi-hugo", "none"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "hugo"
+        },
+        "state": {
+          "chosen": "hugo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "emi"
+        },
+        "state": {
+          "chosen": "emi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "emi-hugo"
+        },
+        "state": {
+          "chosen": "emi-hugo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "none"
+        },
+        "state": {
+          "chosen": "none"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nico"
+        },
+        "state": {
+          "chosen": "nico"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-nico"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-nico",
+          "truths": {
+            "nico": true,
+            "emi": false,
+            "hugo": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-nico",
+          "truths": {
+            "nico": false,
+            "emi": true,
+            "hugo": true
+          },
+          "breaks": "says:hugo"
+        }
+      ]
+    }
+  }
+}

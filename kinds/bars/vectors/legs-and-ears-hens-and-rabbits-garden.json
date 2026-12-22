@@ -1,0 +1,101 @@
+{
+  "description": "The task legs-and-ears-hens-and-rabbits-garden: five heads of hens and rabbits, 14 legs. The 4 legs past everybody's 10 make 2 rabbits, and the goal asks the plain kind: 3 hens.",
+  "scene": {
+    "bars": {
+      "things": {
+        "hen": {
+          "picture": "hen",
+          "parts": 2,
+          "part": "leg"
+        },
+        "rabbit": {
+          "picture": "rabbit",
+          "parts": 4,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 5,
+            "kinds": ["hen", "rabbit"]
+          }
+        }
+      ],
+      "whole": 14,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence",
+        "of": "hen"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "hen": 5,
+          "rabbit": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "hen": 4,
+              "rabbit": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "hen": 3,
+              "rabbit": 2
+            }
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "things": ["fence-1", "fence-2", "fence-3", "fence-4", "fence-5"],
+      "each": [2, 2, 2, 2, 2],
+      "left": 4,
+      "steps": [2, 4]
+    }
+  }
+}

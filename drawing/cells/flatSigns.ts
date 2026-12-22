@@ -2,11 +2,12 @@
 // DOM on the flat panel of cells: a dot, a colour of a node, a disc of that colour; a band of a
 // side's colour along it; and a sign — a sun, a star, a heart, a diamond — in the square of 100 by
 // 100 a thing is drawn in, mirrored, then turned by quarters the way clock hands go, as its mark
-// says, so that a sign mirrored or turned in a picture reads apart from one upright. A hole of a
-// shape is the shape cut through the paper to the stage, round where its punch names no sign.
+// says, so that a sign mirrored or turned in a picture reads apart from one upright; a letter of
+// the scene's language is a sign written so. A hole of a shape is the shape cut through the paper
+// to the stage, round where its punch names no sign.
 import type { Sign, SignMark } from "../../kinds/cells/sheet.js";
 import type { Box } from "../frame.js";
-import { circle, type Drawn, path } from "../line/shapes.js";
+import { circle, type Drawn, path, words } from "../line/shapes.js";
 import { bareShape } from "../line/thing.js";
 import type { Stamp } from "./flatThings.js";
 
@@ -97,12 +98,39 @@ export function holeFigures(mark: SignMark): readonly Drawn[] {
   return mark.sign === undefined ? [circle("shape", 50, 50, 34)] : laidSign(mark);
 }
 
-/** A stamp of a sign in its box, under the look of a sign. */
-export const signStamp = (mark: SignMark, box: Box): Stamp => ({
-  look: `flat-sign ${mark.sign ?? ""}`.trim(),
-  box,
-  figures: laidSign(mark),
-});
+/** A stamp of a sign in its box, under the look of a sign; a letter's is the letter's. */
+export const signStamp = (mark: SignMark, box: Box): Stamp =>
+  mark.letter === undefined
+    ? { look: `flat-sign ${mark.sign ?? ""}`.trim(), box, figures: laidSign(mark) }
+    : letterStamp(mark, mark.letter, box);
+
+/** How large a letter is written in the square of 100 by 100 of its sign. */
+export const LETTER_SIZE = 75;
+
+/**
+ * The transform that lays the square of 100 by 100 as a mark lays its sign, mirrored and then
+ * turned by quarters clockwise about its middle; none upright.
+ */
+export function signWithin(mark: SignMark): string | undefined {
+  const turn = (mark.turned ?? 0) % 4;
+  const mirrored = mark.mirrored === true;
+  if (turn === 0 && !mirrored) return undefined;
+  return [
+    ...(turn === 0 ? [] : [`rotate(${90 * turn} 50 50)`]),
+    ...(mirrored ? ["translate(100 0) scale(-1 1)"] : []),
+  ].join(" ");
+}
+
+/** A stamp of a letter in its box, written in the middle, mirrored and turned as its mark lays it. */
+export function letterStamp(mark: SignMark, letter: string, box: Box): Stamp {
+  const within = signWithin(mark);
+  return {
+    look: "flat-letter",
+    box,
+    figures: [words("letter", 50, 50, LETTER_SIZE, letter)],
+    ...(within === undefined ? {} : { within }),
+  };
+}
 
 /** A stamp of a hole in its cell's square, a little inside it, under the look of a hole. */
 export function holeStamp(mark: SignMark, cell: Box): Stamp {
@@ -124,9 +152,14 @@ export const HOLE_INSET = 0.08;
 
 /**
  * The radius of a dot on a cell of a side: 12 CSS px across on the phone's card of cells of 56, as
- * the lesson measures it, so a fifth of the cell across, and at least 3 across.
+ * the lesson measures it, so a fifth of the cell across, and at least 3 across; on a small
+ * picture's cell more of it, up to 8 across, since a step of a lesson tells the pictures apart by
+ * where the dot is alone.
  */
-export const dotRadius = (side: number): number => Math.max(1.5, Math.round(side * 0.107 * 2) / 2);
+export function dotRadius(side: number): number {
+  const half = (r: number): number => Math.round(r * 2) / 2;
+  return Math.max(1.5, Math.min(4, half(side * 0.15)), half(side * 0.107));
+}
 
 /** A dot of a colour at a point of the stage, its radius by the cell's side. */
 export const dotFigure = (color: string, x: number, y: number, side: number): Drawn =>

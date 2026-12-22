@@ -1,0 +1,115 @@
+{
+  "description": "Step 1 of the fork of grade 2's lesson ages: Rosa is 7 and Ned 4; what will their ages add up to in 3 years? 17. Every option of the fork plays the same three years, which meet the goal: three new candles in each row.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "rosa",
+          "label": "Rosa",
+          "items": {
+            "candle": 7
+          }
+        },
+        {
+          "id": "ned",
+          "label": "Ned",
+          "items": {
+            "candle": 4
+          }
+        }
+      ],
+      "rows": "bands"
+    },
+    "operations": {
+      "year": {
+        "most": 3
+      }
+    },
+    "goal": {
+      "sum-of-ages": {
+        "of": ["rosa", "ned"],
+        "in": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "years": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "year": {
+            "count": 3
+          }
+        },
+        "state": {
+          "years": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "refused": "too-many"
+      }
+    ],
+    [
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "year": {
+            "count": 1
+          }
+        },
+        "state": {
+          "years": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "people": ["rosa", "ned"],
+      "ages": [7, 4],
+      "years": 3,
+      "reached": [10, 7]
+    }
+  }
+}

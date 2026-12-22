@@ -1,0 +1,127 @@
+{
+  "description": "The lesson's Загадка: how many apples weigh as much as the melon, by two balances and no moves. A tap on a number answers; the numbers are the trap of the pear's 4, the 3 beside it, both and the right 7, the one count the balances tell.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon"
+      },
+      "pear": {
+        "picture": "pear"
+      },
+      "apple": {
+        "picture": "apple"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon"
+          }
+        ],
+        "right": [
+          {
+            "thing": "pear"
+          },
+          {
+            "thing": "apple",
+            "count": 3
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "pear"
+          }
+        ],
+        "right": [
+          {
+            "thing": "apple",
+            "count": 4
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [3, 4, 7, 11],
+    "goal": {
+      "count": "apple",
+      "as": [
+        {
+          "thing": "melon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "swap": "melon",
+          "balance": "?",
+          "by": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "apple"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "weights": {
+        "melon": 7,
+        "pear": 4,
+        "apple": 1
+      }
+    }
+  }
+}

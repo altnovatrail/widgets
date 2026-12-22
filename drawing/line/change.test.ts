@@ -49,7 +49,12 @@ describe("the queue a state keeps", () => {
   test("stands on the places from the front, the rest empty, and its labels say it", () => {
     const s = bus();
     const shown = picture(s, { posts: [], queue: ["cy", "ama"] });
-    expect(shown.queue).toEqual({ front: 1, names: ["cy", "ama"], room: 4 });
+    expect(shown.queue).toEqual({
+      front: 1,
+      names: ["cy", "ama"],
+      room: 4,
+      forms: ["leaves", "joins", "passes"],
+    });
     expect(shown.held).toEqual(["bus", "cy", "ama", null, null]);
     expect(placeLabel(shown, 2, "en")).toBe("Place 2: Ama");
     expect(nameOn(shown, 1)).toBe("cy");

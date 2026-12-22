@@ -5,28 +5,30 @@
 // the solver's showings the tutor asks, the count in steps and the answer, a group keeping slots
 // for the answer's faded things while they stand. Of rows: a row for each group or kind, the things
 // that came in their tints and the places left, the lines of the pairs, the thing a tap chose to
-// move or to pair on its disc, the buttons and the options. Over all the marks of a lesson's parts
-// and its next tap, the tutor's highlights and the keys' cursor; the learner's taps and keys as
-// moves, a thing of a row chosen for the next tap; and, under the panel, the line that says why the
-// rules refused a tap. A move
-// that fills more of the bar fills each cell it changes one after another. What lies where, what a
-// touch means, what a state and a showing lay and how the bar fills are worked out in layout.ts,
-// rows.ts, gesture.ts, shown.ts, showings.ts, marks.ts and motion.ts; the document, its touch, keys,
-// camera, frames, the part chosen and the showings kept by their version are the panel's every
-// kind shares, panelDrawing.ts; this module lays what is the kind's own.
-import { countsOf } from "../../kinds/bars/counts.js";
+// move or to pair on its disc, the buttons, the time the years reach, and the options. Over all the
+// marks of a lesson's parts and its next tap, the tutor's highlights and the keys' cursor; the
+// learner's taps and keys as moves, a thing of a row chosen for the next tap; and, under the panel,
+// the line that says why the rules refused a tap. A move that fills more of the bar fills each cell
+// it changes one after another. What lies where, what a touch means, what a state and a showing lay
+// and how the bar fills are worked out in layout.ts, rows.ts, gesture.ts, shown.ts, showings.ts,
+// marks.ts and motion.ts; the document, its touch, keys, camera, frames, the part chosen and the
+// showings kept by their version are the panel's every kind shares, panelDrawing.ts; this module
+// lays what is the kind's own.
+import { countsOf, packedOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
+import { hidesYears } from "../../kinds/bars/parts.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
-import { hiddenOf, markBox, type StagePart } from "../panel.js";
+import type { Point } from "../frame.js";
+import { hiddenOf, inAimed, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { type Target, tapSaid, targets } from "./gesture.js";
-import { addPart, type Figure, inParts, type Layout, layout } from "./layout.js";
+import { noWay, type Target, tapSaid, targets } from "./gesture.js";
+import { addPart, type Figure, growPart, inParts, type Layout, layout } from "./layout.js";
 import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
 import { panelLayout, pickedFigures } from "./rows.js";
 import { joined, type Showing, shownLaid, shownSaid, spareOf } from "./showings.js";
-import { partsOf, shownFigures, stepsOf } from "./shown.js";
+import { copiesFigures, partsOf, shownFigures, stepsOf, timeFigures } from "./shown.js";
 import { said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
@@ -46,6 +48,8 @@ export class BarsDrawing extends ShowingPanelDrawing<
 > {
   /** The cells the running motion fills, one after another. */
   #fill?: Fill;
+  /** The target the keys' cursor stood on before the view now being shown. */
+  #under: Target | undefined;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "bars", joined);
@@ -62,7 +66,15 @@ export class BarsDrawing extends ShowingPanelDrawing<
     const pairs = Object.entries(pairsJson(scene, pairsOf(scene, state))).map(
       ([lower, upper]) => [upper, lower] as const,
     );
-    return panelLayout(scene, width, countsOf(scene, state), spares, pairs, hidden);
+    return panelLayout(
+      scene,
+      width,
+      countsOf(scene, state),
+      spares,
+      pairs,
+      hidden,
+      packedOf(scene, state),
+    );
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -77,10 +89,26 @@ export class BarsDrawing extends ShowingPanelDrawing<
     return targets(l, view.scene, this.chosen ?? null);
   }
 
-  // A thing added past twenty or taken back past those added, a head past those left plain, a
-  // pair of one row or across another.
+  // A row in bands takes a tap on any of its lines.
+  protected override holds(target: Target, p: Point): boolean {
+    return [target.box, ...(target.more ?? [])].some((box) => inAimed({ id: target.id, box }, p));
+  }
+
+  // A thing added or moved past what a group lays, or moved along no way, or taken back past those
+  // added, a head past those left plain or grown, a pair of one row or across another, a round or a box past
+  // the things left, or a box taken back where none is packed, a year past the rows' room or before
+  // someone is born, but on a step that hides the buttons of a year.
   protected override refuses(scene: Scene): boolean {
-    return scene.adds.length > 0 || scene.grow || scene.pair;
+    return (
+      scene.adds.length > 0 ||
+      scene.grow ||
+      scene.pair ||
+      scene.ways.length > 0 ||
+      scene.deal !== null ||
+      scene.pack !== null ||
+      (scene.year !== null &&
+        !hidesYears(scene, this.view === undefined ? [] : hiddenOf(this.view)))
+    );
   }
 
   // The cells a new state fills with a look they did not have, one after another; the layout is
@@ -95,16 +123,25 @@ export class BarsDrawing extends ShowingPanelDrawing<
   }
 
   // A new scene takes the tutor's showings away whatever its version, before it is laid out, so
-  // that no group keeps slots for another scene's faded things.
+  // that no group keeps slots for another scene's faded things. The target under the cursor is
+  // held by its part, not its place: an undo or the tutor's move may change how many stand before it.
   override show(view: Seen, change: Change<Move>): void {
     if (view.scene !== this.view?.scene) this.unshown();
+    this.#under = this.aimed;
     super.show(view, change);
+    this.#under = undefined;
   }
 
   // A new state lays the panel at its counts, the showings of the state before gone; a new scene is
-  // laid out anew already.
+  // laid out anew already, its cursor on its first target. A state or a step leaves the cursor on
+  // the target it stood on, or, where that went, on what it came by.
   protected turned(scene: boolean, state: boolean): void {
-    if (state && !scene) this.relay();
+    if (scene) return;
+    if (state) this.relay();
+    const [under, view, l] = [this.#under, this.view, this.layout];
+    if (under === undefined || view === undefined || l === undefined) return;
+    const stands = this.reach(view, l).some((t) => t.id === under.id);
+    this.refocus(stands ? under.id : this.followed(under));
   }
 
   // The parts' labels are the interface's; the boxes stay where they were.
@@ -137,7 +174,10 @@ export class BarsDrawing extends ShowingPanelDrawing<
   // rules refused it.
   protected entered(_view: Seen, _l: Layout, target: Target): void {
     let refused: string | undefined;
-    if (target.move === undefined) {
+    if (target.undo === true) {
+      refused = this.surface.undo() ? undefined : "no-undo";
+      if (refused === undefined) this.refocus(target.id);
+    } else if (target.move === undefined) {
       this.chosen = this.chosen === target.pick ? undefined : target.pick;
       this.owed = true;
       // The rows a thing may go to stand as one target each while it is chosen, so the targets
@@ -147,6 +187,13 @@ export class BarsDrawing extends ShowingPanelDrawing<
       const taken = this.surface.play(target.move);
       refused = taken.ok ? undefined : taken.reason;
       if (taken.ok) this.refocus(this.followed(target));
+      else if (noWay(target, refused)) {
+        // The thing chosen is let go, so that the next tap may choose one of any row.
+        const picked = this.chosen;
+        this.chosen = undefined;
+        this.owed = true;
+        if (picked !== undefined) this.refocus(picked);
+      }
     }
     const view = this.view;
     const l = this.layout;
@@ -159,15 +206,21 @@ export class BarsDrawing extends ShowingPanelDrawing<
 
   // The things added stand before the buttons in the keys' order and change in number with a
   // move, so the cursor follows the part the learner acted on: «+» after an add, so that Enter
-  // adds again; after a take, the thing now last added of its kind, or «+» once none is left, so
-  // that Enter never puts back the thing it took.
+  // adds again; after a take, the thing now last added of its kind, or «+» once none is left, and
+  // after a head gone back the last one still grown, or «+2», so that Enter never puts back what it
+  // took.
   private followed(target: Target): string {
     const move = target.move;
     const view = this.view;
     const l = this.layout;
-    if (move === undefined || !("take" in move) || view === undefined || l === undefined) {
-      return target.id;
+    if (move === undefined || view === undefined || l === undefined) return target.id;
+    if ("grow" in move && move.grow.count < 0) {
+      const grown = this.reach(view, l).filter(
+        (t) => t.move !== undefined && "grow" in t.move && t.move.grow.count < 0,
+      );
+      return grown.at(-1)?.id ?? growPart(move.grow.in);
     }
+    if (!("take" in move)) return target.id;
     const { from, thing } = move.take;
     const left = this.reach(view, l).filter(
       (t) =>
@@ -209,7 +262,9 @@ export class BarsDrawing extends ShowingPanelDrawing<
         ...this.#laid([
           ...l.figures,
           ...state,
-          ...pickedFigures(l, this.chosen ?? null),
+          ...timeFigures(l, this.lang),
+          ...copiesFigures(l, this.lang),
+          ...pickedFigures(l, this.chosen ?? null, view.scene),
           ...(shown?.figures ?? []),
         ]),
         ...this.marked(marks, boxes, (mark, box) => markBox(mark, box, l)),

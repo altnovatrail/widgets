@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
 import type { State } from "../../kinds/solids/kind.ts";
 import type { Lesson } from "../../shell/widget.ts";
+import { none } from "./answer.ts";
 import { layout } from "./layout.ts";
 import { panelMarks, type ShownPart, shown, tapped } from "./showing.ts";
 import type { Language } from "./text.ts";
@@ -42,6 +43,33 @@ describe("the parts", () => {
     expect(on("cubes-and-dice-zara-and-leo").part("leo-front-2").label).toBe(
       "Front row, place 2, 3 cubes",
     );
+  });
+});
+
+describe("the plan given", () => {
+  test("stands for the building: the plan, its squares and the arrow, then the view, then the box", () => {
+    const { parts, part } = on("solids-plan-given");
+    const ids = parts.map((p) => p.id);
+    expect(ids.slice(0, 11)).toEqual([
+      "plan",
+      ...["back", "middle", "front"].flatMap((row) => [1, 2, 3].map((p) => `plan-${row}-${p}`)),
+      "arrow",
+    ]);
+    expect(ids).not.toContain("back-2");
+    expect(ids[11]).toBe("view-left");
+    expect(part("plan-front-2")).toMatchObject({ label: "Front row, place 2: 5", look: "5" });
+    expect(part("arrow").label).toBe("Front");
+  });
+
+  test("lays what makes a view on the squares of its towers", () => {
+    const scene = named("solids-plan-given");
+    const l = layout(scene, 640, "en");
+    const makers = { ...none, makers: ["back-2"], faded: ["back-1"] };
+    const looks = shown(scene, solids.start(scene), l, "en", null, makers).figures.map(
+      (f) => f.look,
+    );
+    expect(looks.filter((look) => look === "maker")).toHaveLength(1);
+    expect(looks.filter((look) => look === "plan-faded")).toHaveLength(1);
   });
 });
 

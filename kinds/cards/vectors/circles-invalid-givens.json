@@ -1,0 +1,34 @@
+{
+  "description": "Givens no count agrees with: 10 in the middle of a circle of 8.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog",
+          "total": 8
+        }
+      ],
+      "regions": {
+        "in-1-2": 10
+      }
+    },
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "givens that no count of the parts agrees with"
+      }
+    ]
+  }
+}

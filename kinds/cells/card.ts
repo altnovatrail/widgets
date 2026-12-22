@@ -43,7 +43,7 @@ function laidPoint(n: number, lie: Lie, [x, y]: Point): Point {
 }
 
 /** Where a side of a cell faces, clockwise from the top, as the card lies. */
-function laidSide(lie: Lie, side: number): number {
+export function laidSide(lie: Lie, side: number): number {
   const mirrored = lie.mirrored && side % 2 === 1 ? (side + 2) % 4 : side;
   return (mirrored + lie.turn) % 4;
 }
@@ -76,11 +76,11 @@ export function afterMove(lie: Lie, move: CardMove): Lie {
 }
 
 /**
- * A sign's mark as the card lies, or as a layer of paper folded so lies: its own mirror and turn
- * after the card's.
+ * A sign's or a letter's mark as the card lies, or as a layer of paper folded so lies: its own
+ * mirror and turn after the card's.
  */
 export function laidMark<M extends PlaceMark>(lie: Lie, mark: M): M {
-  if (mark.sign === undefined) return mark;
+  if (mark.sign === undefined && mark.letter === undefined) return mark;
   const turned = (lie.turn + (lie.mirrored ? 4 - (mark.turned ?? 0) : (mark.turned ?? 0))) % 4;
   const mirrored = lie.mirrored !== (mark.mirrored === true);
   const { turned: _t, mirrored: _m, ...rest } = mark;
@@ -190,6 +190,8 @@ const notOnCard = (sheet: Sheet): string | undefined => {
     return "a table of numbers: a turn would lay its numbers out of order";
   if (sheet.punches !== undefined)
     return "holes punched in the sheet: a card shows colours, numbers, signs and holes";
+  if (sheet.signs !== undefined)
+    return "shapes in squares, a clear card's: a card shows colours, numbers, signs and holes";
   if (sheet.asked !== undefined)
     return "a cell asked on the sheet: a card shows colours, numbers, signs and holes";
   return undefined;
@@ -368,8 +370,7 @@ export const card: Operation<CardOptions> = {
  * option's picture or with none.
  */
 export type CardAs =
-  | { readonly lie: Lie }
-  | { readonly option: string; readonly lies: readonly Lie[] };
+  { readonly lie: Lie } | { readonly option: string; readonly lies: readonly Lie[] };
 
 /** The eight ways the card may lie. */
 const lies: readonly Lie[] = [false, true].flatMap((mirrored) =>

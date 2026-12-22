@@ -1,0 +1,202 @@
+{
+  "description": "The task calendar-swim-badge-five-months on the wheel of the months: Nell's lessons start on the 15th of October, on the sheet, and her badge is 5 months later. The peg hops from October past December to March; five back, to May, are the trap reversed-relation, two on, to December, the trap past-december, and four, to February, the trap off-by-one.",
+  "scene": {
+    "wheel": {
+      "months": [
+        {
+          "id": "jan",
+          "label": "January",
+          "short": "Jan"
+        },
+        {
+          "id": "feb",
+          "label": "February",
+          "short": "Feb"
+        },
+        {
+          "id": "mar",
+          "label": "March",
+          "short": "Mar"
+        },
+        {
+          "id": "apr",
+          "label": "April",
+          "short": "Apr"
+        },
+        {
+          "id": "may",
+          "label": "May",
+          "short": "May"
+        },
+        {
+          "id": "jun",
+          "label": "June",
+          "short": "Jun"
+        },
+        {
+          "id": "jul",
+          "label": "July",
+          "short": "Jul"
+        },
+        {
+          "id": "aug",
+          "label": "August",
+          "short": "Aug"
+        },
+        {
+          "id": "sep",
+          "label": "September",
+          "short": "Sep"
+        },
+        {
+          "id": "oct",
+          "label": "October",
+          "short": "Oct"
+        },
+        {
+          "id": "nov",
+          "label": "November",
+          "short": "Nov"
+        },
+        {
+          "id": "dec",
+          "label": "December",
+          "short": "Dec"
+        }
+      ],
+      "today": "oct",
+      "sheets": [
+        {
+          "at": "oct",
+          "tag": "October",
+          "day": 15
+        }
+      ]
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "after": {
+        "months": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 5
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": -5
+          }
+        },
+        "state": {
+          "hops": -5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 2
+          }
+        },
+        "state": {
+          "hops": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 4
+          }
+        },
+        "state": {
+          "hops": 4
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["mar"],
+    "asks": "parts",
+    "witness": {
+      "from": "oct",
+      "by": 5,
+      "lands": ["nov", "dec", "jan", "feb", "mar"],
+      "month": "mar",
+      "start": "oct",
+      "hops": 5
+    }
+  }
+}

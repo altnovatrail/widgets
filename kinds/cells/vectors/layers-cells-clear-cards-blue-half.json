@@ -1,0 +1,278 @@
+{
+  "description": "The task layers-cells-clear-cards-blue-half: clear card 1 of 3 by 4, yellow at A2, B4 and C1, and card 2, blue at B1 and C1 and in the top left half of A2, laid on it. A2 shows half blue and half yellow, C1 blue: B, the key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "marks": {
+        "A2": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "overlay": {
+        "cards": [
+          {
+            "marks": {
+              "B1": {
+                "color": "blue"
+              },
+              "C1": {
+                "color": "blue"
+              }
+            },
+            "quarter_colors": {
+              "A2:top": "blue",
+              "A2:left": "blue"
+            }
+          }
+        ]
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "marks": {
+            "A2": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "blue"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "marks": {
+            "B1": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "blue"
+            }
+          },
+          "quarter_colors": {
+            "A2:top": "blue",
+            "A2:left": "blue",
+            "A2:right": "yellow",
+            "A2:bottom": "yellow"
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "marks": {
+            "A2": {
+              "color": "yellow"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "marks": {
+            "B1": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "quarter_colors": {
+            "A2:top": "blue",
+            "A2:left": "blue",
+            "A2:right": "yellow",
+            "A2:bottom": "yellow"
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 3,
+          "cols": 4,
+          "marks": {
+            "B1": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            }
+          },
+          "quarter_colors": {
+            "A2:top": "blue",
+            "A2:left": "blue",
+            "A2:right": "yellow",
+            "A2:bottom": "yellow"
+          }
+        }
+      }
+    ],
+    "goal": {
+      "overlay_seen": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A2": {
+          "color": "yellow"
+        },
+        "B4": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        }
+      },
+      "overlay": 1,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "overlay": {
+            "card": 2
+          }
+        },
+        "state": {
+          "marks": {
+            "A2": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "overlay": 2,
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {
+            "A2": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "overlay": 2,
+          "option": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {
+            "A2": {
+              "color": "yellow"
+            },
+            "B4": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            }
+          },
+          "overlay": 2,
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A2:right", "A2:bottom"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A2:top", "A2:left", "C1"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["C1"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["B4"]
+        }
+      ]
+    }
+  }
+}

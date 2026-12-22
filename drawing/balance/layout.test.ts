@@ -90,7 +90,16 @@ describe("the balances", () => {
   });
 
   test("stand one under another where a pan holds more than two lines of two", () => {
-    const scene = named("balance-teapot-cups-spoons");
+    const pic = (picture: string) => ({ picture });
+    const scene = read({
+      things: { teapot: pic("teapot"), cup: pic("cup"), spoon: pic("spoon") },
+      balances: [
+        { left: [{ thing: "teapot" }], right: [{ thing: "cup", count: 2 }], tilt: "level" },
+        { left: [{ thing: "cup" }], right: [{ thing: "spoon", count: 6 }], tilt: "level" },
+      ],
+      options: ["teapot", "cup"],
+      goal: { which: "heaviest" },
+    });
     expect(panCount(scene.balances[1] as Scene["balances"][number], "right")).toBe(6);
     expect(BESIDE).toBe(4);
     const l = layout(scene, SHEET, "en");

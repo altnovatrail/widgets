@@ -1,0 +1,128 @@
+{
+  "description": "Seven numbers in one part, past the six a phone's part lays.",
+  "scene": {
+    "signs": [
+      {
+        "id": "lt30",
+        "label": "less than 30",
+        "values": [
+          {
+            "id": "yes",
+            "label": "less than 30"
+          },
+          {
+            "id": "no",
+            "label": "30 or more"
+          }
+        ]
+      },
+      {
+        "id": "has2",
+        "label": "has a 2",
+        "values": [
+          {
+            "id": "yes",
+            "label": "has a 2"
+          },
+          {
+            "id": "no",
+            "label": "no 2"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "numbers",
+        "cards": [
+          {
+            "id": "n1",
+            "number": 1,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n3",
+            "number": 3,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n4",
+            "number": 4,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n5",
+            "number": 5,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n6",
+            "number": 6,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n7",
+            "number": 7,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          },
+          {
+            "id": "n8",
+            "number": 8,
+            "signs": {
+              "lt30": "yes",
+              "has2": "no"
+            }
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "less than 30",
+          "of": {
+            "sign": "lt30",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "has a 2",
+          "of": {
+            "sign": "has2",
+            "is": "yes"
+          }
+        }
+      ],
+      "cards": "numbers"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/cards",
+        "message": "at most 6 cards in a part, not 7 in in-1"
+      }
+    ]
+  }
+}

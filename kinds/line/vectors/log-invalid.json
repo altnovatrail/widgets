@@ -1,0 +1,25 @@
+{
+  "description": "A log with a unit over its first gap, which would lie on its bark, and on which posts are put, which it has no room for: the kind refuses both.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "body": "log",
+      "unit": "m"
+    },
+    "operations": {
+      "post": {},
+      "cut": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/body",
+        "message": "a log or a pole only of an open line of at most 12 places, not upright, with no posts and none of holds, room, notebook, clues, story, gears, lines, unit, post, numbers"
+      }
+    ]
+  }
+}

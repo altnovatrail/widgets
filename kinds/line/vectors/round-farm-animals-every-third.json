@@ -1,0 +1,196 @@
+{
+  "description": "The task round-farm-animals-every-third: eight animals in a ring count one, two, three from the sheep, and each that says three leaves. The pig, the horse, the sheep, the hen, the cow, the rabbit and the goat go, and the duck is left last, the key. The animals crossed as they go meet the goal with nothing chosen; a cross taken back does not, and the goat, last to leave, chosen does not.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "numbers": "none",
+      "things": {
+        "sheep": {
+          "picture": "sheep"
+        },
+        "cow": {
+          "picture": "cow"
+        },
+        "pig": {
+          "picture": "pig"
+        },
+        "goat": {
+          "picture": "goat"
+        },
+        "hen": {
+          "picture": "hen"
+        },
+        "horse": {
+          "picture": "horse"
+        },
+        "duck": {
+          "picture": "duck"
+        },
+        "rabbit": {
+          "picture": "rabbit"
+        }
+      },
+      "holds": ["sheep", "cow", "pig", "goat", "hen", "horse", "duck", "rabbit"],
+      "box": ["cow", "pig", "goat", "duck", "rabbit"]
+    },
+    "operations": {
+      "choose": {},
+      "cross_out": {}
+    },
+    "goal": {
+      "counted_out": {
+        "from": 1,
+        "step": 3,
+        "ask": "thing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "out": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross_out": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [1, 3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [1, 3, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [1, 2, 3, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 8
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [1, 2, 3, 5, 6, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [1, 2, 3, 4, 5, 6, 8]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cross_out": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "out": [1, 2, 3, 5, 6, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "goat"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "goat",
+          "out": [1, 2, 3, 5, 6, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "duck"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "duck",
+          "out": [1, 2, 3, 5, 6, 8]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-duck"],
+    "asks": "parts",
+    "witness": {
+      "left": [3, 6, 1, 5, 2, 8, 4, 7]
+    }
+  }
+}

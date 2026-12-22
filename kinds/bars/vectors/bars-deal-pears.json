@@ -1,0 +1,110 @@
+{
+  "description": "A basket of 21 pears dealt out onto three plates, a pear for each plate a round. The goal in-each asks how many pears each plate gets: 7, which seven rounds deal. An eighth round finds too few pears left.",
+  "scene": {
+    "bars": {
+      "things": {
+        "pear": {
+          "picture": "pear"
+        }
+      },
+      "groups": [
+        {
+          "id": "basket",
+          "holder": "basket",
+          "label": "Basket",
+          "items": {
+            "pear": 21
+          }
+        },
+        {
+          "id": "x",
+          "holder": "plate",
+          "items": {}
+        },
+        {
+          "id": "y",
+          "holder": "plate",
+          "items": {}
+        },
+        {
+          "id": "z",
+          "holder": "plate",
+          "items": {}
+        }
+      ],
+      "rows": "aligned"
+    },
+    "operations": {
+      "deal": {
+        "to": ["x", "y", "z"]
+      }
+    },
+    "goal": {
+      "in-each": {
+        "into": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "dealt": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "deal": {
+            "count": 1
+          }
+        },
+        "state": {
+          "dealt": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "deal": {
+            "count": 5
+          }
+        },
+        "state": {
+          "dealt": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "deal": {
+            "count": 1
+          }
+        },
+        "state": {
+          "dealt": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "deal": {
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "things": 21,
+      "into": 3,
+      "each": 7,
+      "left": 0
+    }
+  }
+}

@@ -1,23 +1,40 @@
 // Where the line lies on the widget's stage, in CSS pixels: each place's point and the side its
 // post stands out to, by the line's shape — a row, upright, a round ring or a ring with corners —
-// and the stage's width, a row of things in slots kept for its room, a line of posts beside the row of
-// options with its posts on their places and the box under them; the side of a thing on a place, and
-// of a post's picture; a queue's names under their pictures; which places carry their number,
-// and how far from it, a queue's none; the target each place takes a touch in, and the frame of the gap between two neighbouring places; the row of options under the line; a line of
-// gears, a gear on each place and the panel of ways under them, as gears.ts lays them; the path
-// along the line from one place to another, and the outline round a run of places; a jumper's hop;
-// and the camera's framing of parts, with its scale between the stage and the screen. A row whose end
-// a lesson's step hides is laid whole and shows its first places alone, so no place moves when the
-// next step shows the rest; a thing among the options or a way of the panel it hides leaves its cell
-// empty, and the box or the panel hidden whole, or a line of the box at its bottom, takes no room,
-// so the stage grows at its bottom alone. Nothing here names the DOM.
+// and the stage's width, a row of things in slots kept for its room, a line of posts beside the row
+// of options with its posts on their places and the box under them; the side of a thing on a place,
+// and of a post's picture; a queue's names under their pictures; which places carry their number,
+// and how far from it, a queue's none; the target each place takes a touch in, and the frame of the
+// gap between two neighbouring places; the row of options under the line; a line of gears, a gear
+// on each place and the panel of ways under them, as gears.ts lays them; the path along the line
+// from one place to another, and the outline round a run of places; a jumper's hop; and the
+// camera's framing of parts, with its scale between the stage and the screen. A row whose end a
+// lesson's step hides is laid whole and shows its first places alone, so no place moves when the
+// next step shows the rest; a thing among the options or a way of the panel it hides leaves its
+// cell empty, and the box or the panel hidden whole, or a line of the box at its bottom, takes no
+// room, so the stage grows at its bottom alone. A long row laid in lines puts its lines one under
+// another, each as a row of things is laid, a half slot past each line's end for the gap to the
+// next line, its last place numbered, and the lines it leaves out one mark of three dots between
+// those shown. A row that writes no numbers and would lay its places closer than a target takes on
+// a narrow stage turns ten a line, each place where the row has it. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
-import { boxHidden, boxPart, holdsThings, lettered, waysShown } from "../../kinds/line/parts.js";
+import { linesOf, omitted } from "../../kinds/line/lines.js";
+import type { Body } from "../../kinds/line/look.js";
+import {
+  boxHidden,
+  boxPart,
+  holdsThings,
+  lettered,
+  poleInner,
+  waysShown,
+} from "../../kinds/line/parts.js";
+import { unseenAt } from "../../kinds/line/ring.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout, shownBox } from "./box.js";
 import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
+import { type LogSize, logSize, logStrip } from "./log.js";
+import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
 import { labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
@@ -73,31 +90,61 @@ export interface Layout {
   readonly under: number;
   /**
    * The row of a notebook's letters under a row of things' numbers, where a thing of the line has a
-   * letter or the scene keeps room for them: how far under the places the letters' middle lies, and their size; kept whatever the
-   * state, so that the row and the box stay where they are as places are filled.
+   * letter or the scene keeps room for them: how far under the places the letters' middle lies, and
+   * their size; kept whatever the state, so that the row and the box stay where they are as places
+   * are filled.
    */
   readonly letters?: { readonly off: number; readonly size: number };
   /**
-   * A queue's names under their pictures, on a row whose things have names: how far under the
-   * places the names' middle lies, and the width a name may take, its slot less 2 px. A queue writes no number of a place: the child counts from the
-   * front, and a number would give away every answer of "in which place?".
+   * A queue's names under their pictures, on a row or a round ring whose things have names: how far
+   * under the places the names' middle lies, and the width a name may take, its slot less 2 px. A
+   * queue writes no number of a place: the child counts from the front, and a number would give
+   * away every answer of "in which place?".
    */
   readonly names?: { readonly off: number; readonly room: number };
   /**
-   * The row of options under the line, where the line has one and a lesson's step shows a thing of it: its
-   * cells those of the things shown alone, in the box's order, each where it lies with nothing
-   * hidden, its lines down to the last that holds one.
+   * The row of options under the line, where the line has one and a lesson's step shows a thing of
+   * it: its cells those of the things shown alone, in the box's order, each where it lies with
+   * nothing hidden, its lines down to the last that holds one.
    */
   readonly box?: BoxLaid;
   /** A line of gears: their size, every gear's the same. */
   readonly gear?: GearSize;
   /** The panel of ways under a line of gears, where a lesson's step shows a way of it. */
   readonly ways?: WaysLaid;
+  /** A long row of things laid in lines, where the scene lays it so or a narrow stage turns it. */
+  readonly lines?: LinesLaid;
+  /** The middle of the sign that a row of things goes on past its last place, where it does. */
+  readonly onward?: Point;
+  /** A line drawn as a log or a pole: its size. */
+  readonly log?: LogSize;
+  /** Which places an unseen ring or a pole leaves out of the drawing, by their indices, where it is one. */
+  readonly unseen?: readonly boolean[];
+  /** The ring again after its turn, where the scene draws it. */
+  readonly after?: AfterLaid;
+}
+
+/** A long row of things laid in lines. */
+export interface LinesLaid {
+  /** The width of a place's slot along a line. */
+  readonly slot: number;
+  /** The lines laid, each by the indices of its first place and its last, in order. */
+  readonly rows: readonly (readonly [number, number])[];
+  /** How many places of the first line stand before the slot the next lines start at. */
+  readonly lead: number;
+  /** The places left out, by their indices, and the middle of the mark laid for them; null where none are. */
+  readonly omitted: { readonly from: number; readonly to: number; readonly at: Point } | null;
 }
 
 /** The room beside an open line, and round a ring, for the posts, the jumper's hops and the words. */
 export const MARGIN = 32;
 export const RING_MARGIN = 64;
+/**
+ * How far apart a row's places lie before it gives up its margin for them, down to the least, which
+ * holds the widest ring of a mark round an end: a place then takes a finger on a phone's sheet, where
+ * a fence of eleven stands.
+ */
+export const ROW_LEAST = { pitch: 27, margin: 22 } as const;
 /** A row's line lies this far down a stage this high. */
 export const ROW_Y = 80;
 export const ROW_HEIGHT = 124;
@@ -111,9 +158,9 @@ export const FIGURE_HEIGHT = 300;
 export const TARGET = 24;
 /**
  * A round ring of posts that plays no post, cut or jump, as the lesson of posts and gaps sizes it
- * beside the row of options: its radius on a phone's sheet, `narrow`, and on an iPad's, `wide`, along a line
- * between them and held beyond, so that no width steps; and the room it keeps past its posts' tops
- * from the stage's edges.
+ * beside the row of options: its radius on a phone's sheet, `narrow`, and on an iPad's, `wide`,
+ * along a line between them and held beyond, so that no width steps; and the room it keeps past its
+ * posts' tops from the stage's edges.
  */
 export const POSTS_RING = { narrow: 298, least: 54, wide: 630, most: 92, edge: 6 } as const;
 /** How far the spacing and its unit lie out past the posts' tops. */
@@ -124,6 +171,10 @@ export const UNIT_OFF = 10;
  * plays them —, and how far under its things the hairline lies.
  */
 export const SLOT = 64;
+/** The places a line holds of a row a narrow stage turns: a child counts them in tens. */
+export const TURNED = 10;
+/** The widest slot of a long row laid in lines, less, so that its lines stay close under each other. */
+export const LINES_SLOT = 52;
 export const SLOT_EDGE = 5;
 export const ABOVE = 18;
 export const RAISED = 56;
@@ -156,6 +207,55 @@ export const LABEL_OFF = 18;
  * places' numbers and the letters, and under the letters.
  */
 export const LETTER = { least: 16, most: 22, share: 0.6, gap: 3, after: 2 } as const;
+/** The room a path's numbers take under the numbers of a row of things' places. */
+const PATH_ROOM = 15 + LABEL / 2 + 2;
+/**
+ * The mark of the lines a long row leaves out: the room it adds between two lines, in whose middle,
+ * the room of a path's numbers over it too, it stands; its three dots' radius, and how far apart
+ * they lie.
+ */
+export const OMITTED = { room: 20, dot: 2.5, apart: 8 } as const;
+
+/**
+ * The sign that a row goes on past its last place, three dots along the line: the share of a slot
+ * it takes past the last place's, their radius, and how far apart they lie, never past the room.
+ */
+export const ONWARD = { room: 0.6, dot: 2, apart: 6 } as const;
+
+/** How far apart the dots of the sign that a row goes on lie, by the row's slot. */
+export const onwardApart = (l: Layout): number => Math.min(ONWARD.apart, l.pitch * 0.17);
+
+/**
+ * Where the keys' cursor lands from an item to another, by their indices: past the places a row
+ * laid in lines, an unseen ring or a pole leaves out, the way it goes, as the eye steps over the mark; else
+ * where it goes.
+ */
+export const pastOmitted = (l: Layout, from: number, to: number, key?: string): number => {
+  if (l.unseen?.[to] === true) {
+    // Round a ring the cursor goes on the way the key takes it, from its first place on where the
+    // key is Home and back from its last where it is End.
+    const n = l.spots.length;
+    const back = key === "End" || (key !== "Home" && to === (from + n - 1) % n);
+    let at = to;
+    while (l.unseen[at] === true) at = (at + (back ? n - 1 : 1)) % n;
+    return at;
+  }
+  const off = l.lines?.omitted;
+  if (off == null || to < off.from || to > off.to) return to;
+  // A view the step cuts within the places left out ends at them: the cursor stays where it is.
+  const past = to > from ? off.to + 1 : off.from - 1;
+  return past < l.spots.length ? past : from;
+};
+
+/** The item the keys' cursor starts on, by its index: the first place drawn. */
+export const firstItem = (l: Layout): number => Math.max(0, l.unseen?.indexOf(false) ?? 0);
+
+/** Whether a place, by its index, is one a row laid in lines, an unseen ring or a pole leaves out, which nothing draws. */
+export const isOmitted = (l: Layout, index: number): boolean => {
+  if (l.unseen?.[index] === true) return true;
+  const off = l.lines?.omitted;
+  return off != null && index >= off.from && index <= off.to;
+};
 
 /** The size of a notebook's letters under a row of things of a side. */
 export const letterSize = (thing: number): number =>
@@ -240,18 +340,31 @@ function placeFigure(points: readonly Point[], width: number, height: number): P
 }
 
 /** The room a place's number takes along the line, the largest number's. */
-function labelRoom(line: Line, shape: Shape): number {
+export function labelRoom(line: Line, shape: Shape): number {
   if (shape === "upright") return LABEL + 4;
-  return String(line.first + line.places - 1).length * DIGIT + 6;
+  const largest = line.numbers === "back" ? line.places : line.first + line.places - 1;
+  return String(largest).length * DIGIT + 6;
 }
+
+/**
+ * The number written at a place: its own, or counted from the line's last place where the line is
+ * numbered from the back, the last 1.
+ */
+export const shownNumber = (line: Line, place: number): number =>
+  line.numbers === "back" ? line.first + line.places - place : place;
 
 /**
  * Which places carry their number: the first, then every number a multiple of the least step that
  * keeps the numbers apart, and an open line's last, which takes the place of the one before it
- * where both would not fit.
+ * where both would not fit; counted from the last place where the line is numbered from the back,
+ * and none where it is numbered not at all.
  */
 export function labels(line: Line, pitch: number, room: number): boolean[] {
   const n = line.places;
+  if (line.numbers === "none") return Array.from({ length: n }, () => false);
+  if (line.numbers === "back") {
+    return labels({ ...line, first: 1, numbers: "front" }, pitch, room).reverse();
+  }
   const step = STEPS.find((k) => k * pitch >= room) ?? n;
   const shown: number[] = [0];
   const apart = (a: number, b: number) => Math.abs(a - b) * pitch >= room;
@@ -273,6 +386,25 @@ export function labels(line: Line, pitch: number, room: number): boolean[] {
 export const nameOf = (thing: Thing | undefined): string | undefined =>
   thing !== undefined && "picture" in thing ? thing.name : undefined;
 
+/** Whether a row writes words under its things: its things' names, or those of its ends. */
+const wordsUnder = (line: Line): boolean => line.endWords || named(line);
+
+/**
+ * Whether a row of things turns on a stage of a width, ten places a line: where it writes no numbers
+ * of its places and one line of them would lie closer than a target takes. A row with numbers keeps
+ * one line, as each line's end would need its own, and so does one with a notebook's letters.
+ */
+export function turns(line: Line, width: number): boolean {
+  const numbered = line.numbers !== "none" && (line.numbers !== null || !named(line));
+  if (numbered || line.notebook || lettered(line)) return false;
+  // The room counts as places do, so a row that grows into it keeps each place where it was.
+  const slots = Math.max(line.places, line.room);
+  return Math.max(0, width - 2 * SLOT_EDGE) / slots < TARGET && slots > TURNED + before(line);
+}
+
+/** The places before a turned row's tens: the thing its queue stands before, on place 0, is none of them. */
+const before = (line: Line): number => (line.first === 0 ? 1 : 0);
+
 /** Whether a line is a queue for the drawing: a thing of it has a name. */
 export const named = (line: Line): boolean =>
   [...line.things.values()].some((thing) => nameOf(thing) !== undefined);
@@ -282,8 +414,9 @@ export const named = (line: Line): boolean =>
  * ring of things for posts, a cut's stroke and the jumper, where the scene plays them or has posts;
  * `posts` lays a line of things as posts, where its scene is drawn so, `drawnAsPosts`; `still` lays
  * such a line round a ring at `POSTS_RING`'s size, where the scene plays no post, cut or jump.
- * `hidden` is a lesson's step's hidden parts, of which the layout reads the row of options and its things,
- * and the panel of ways and its ways.
+ * `hidden` is a lesson's step's hidden parts, of which the layout reads the row of options and its
+ * things, and the panel of ways and its ways. `goesOn` keeps room past an open row of things for
+ * the sign that it goes on.
  */
 export function layout(
   line: Line,
@@ -292,8 +425,10 @@ export function layout(
   posts = false,
   still = false,
   hidden: readonly string[] = [],
+  goesOn = false,
 ): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
+  if (line.body !== null) return logLayout(line, line.body, width, hidden);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -309,12 +444,23 @@ export function layout(
   let under = 0;
   let letters: Layout["letters"];
   let names: Layout["names"];
+  let onward: Point | undefined;
+  let after: AfterLaid | undefined;
+  if (
+    shape === "row" &&
+    holds &&
+    (line.lines !== null || (!raised && !goesOn && turns(line, width)))
+  ) {
+    return linesLayout(line, width, hidden, goesOn);
+  }
   if (shape === "row" && holds) {
     // Each place in the middle of a slot, the slots side by side and centred.
-    const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / slots);
+    const all = slots + (goesOn ? ONWARD.room : 0);
+    const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
     thing = thingSize(s);
     const y = thing / 2 + (raised ? RAISED : ABOVE);
-    const x0 = (width - slots * s) / 2;
+    const x0 = (width - all * s) / 2;
+    if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
     spots = Array.from({ length: n }, (_, i) => ({
       number: number(i),
       at: { x: x0 + (i + 0.5) * s, y },
@@ -322,7 +468,7 @@ export function layout(
     }));
     under = thing / 2 + HAIR;
     // A queue writes each name under its picture, and its hairline under the names.
-    if (named(line)) {
+    if (wordsUnder(line)) {
       names = { off: thing / 2 + NAME_GAP + NAME / 2, room: s - 2 };
       under = thing / 2 + NAME_GAP + NAME + NAME_AFTER;
     }
@@ -332,13 +478,14 @@ export function layout(
       const size = letterSize(thing);
       letters = { off: under + 4 + LABEL + LETTER.gap + size / 2, size };
     }
-    height = y + under + 4 + LABEL + 15 + LABEL / 2 + 2 + letterRoom(letters);
+    height = y + under + 4 + LABEL + PATH_ROOM + letterRoom(letters);
     centre = { x: width / 2, y };
   } else if (shape === "row") {
-    const s = (width - 2 * MARGIN) / (slots - 1);
+    const margin = rowMargin(width, slots);
+    const s = (width - 2 * margin) / (slots - 1);
     spots = Array.from({ length: n }, (_, i) => ({
       number: number(i),
-      at: { x: MARGIN + i * s, y: ROW_Y },
+      at: { x: margin + i * s, y: ROW_Y },
       normal: { x: 0, y: -1 },
     }));
     height = ROW_HEIGHT;
@@ -361,19 +508,18 @@ export function layout(
     centre = { x: width / 2, y: top + radius };
     spots = ringSpots(centre, radius, n, number);
     height = top + 2 * radius + reach + POSTS_RING.edge;
+  } else if (shape === "round" && holds) {
+    const laid = thingsRing(line, width, raised, named(line));
+    ({ centre, radius, thing, height, names } = laid);
+    spots = ringSpots(centre, radius, n, number);
+    if (laid.after !== undefined) {
+      after = { ...laid.after, spots: ringSpots(laid.after.centre, radius, n, number) };
+    }
   } else if (shape === "round") {
     radius = Math.max(0, Math.min(RADIUS, width / 2 - RING_MARGIN));
-    let margin = RING_MARGIN;
-    if (holds) {
-      thing = Math.min(
-        thingSize(2 * radius * Math.sin(Math.PI / n)),
-        Math.floor(radius * RING_THING),
-      );
-      if (!raised) margin = thing / 2 + ABOVE;
-    }
-    centre = { x: width / 2, y: margin + radius };
+    centre = { x: width / 2, y: RING_MARGIN + radius };
     spots = ringSpots(centre, radius, n, number);
-    height = 2 * (margin + radius);
+    height = 2 * (RING_MARGIN + radius);
   } else {
     const sides = line.sides as readonly number[];
     const room = Math.max(0, width - 2 * RING_MARGIN);
@@ -417,10 +563,15 @@ export function layout(
     const b = spots[(i + 1) % n] as Spot;
     pitch = Math.min(pitch, length(sub(b.at, a.at)));
   }
+  // The places an unseen ring draws lie as far apart as they are, not as its places would.
+  const unseen =
+    line.unseen === null ? undefined : spots.map((spot) => unseenAt(line, spot.number));
+  if (line.unseen !== null) pitch = unseenPitch(line, radius);
   const side = holds ? (thing ?? thingSize(pitch)) : 0;
   // A row of things writes its numbers under its hairline; another line clear of its things.
+  const written = names === undefined || shape === "row" ? 0 : NAME_GAP + NAME + NAME_AFTER;
   const numberOff =
-    under > 0 ? under + 4 + LABEL / 2 : holds ? labelOff(side, LABEL_OFF) : LABEL_OFF;
+    under > 0 ? under + 4 + LABEL / 2 : holds ? labelOff(side, LABEL_OFF) + written : LABEL_OFF;
   // The numbers of a ring lie inside it, where the room between them is less.
   const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
   const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
@@ -435,10 +586,14 @@ export function layout(
     pitch,
     thing: side,
     numberOff,
+    // A queue writes no number where the line names none: the child counts from the front, and a
+    // number would give away every "in which place?". An unseen ring numbers each place it draws.
     labelled:
-      names === undefined
-        ? labels(line, inner, labelRoom(line, shape))
-        : Array.from({ length: n }, () => false),
+      unseen !== undefined
+        ? unseen.map((off) => !off && line.numbers !== "none")
+        : names === undefined || line.numbers !== null || !named(line)
+          ? labels(line, inner, labelRoom(line, shape))
+          : Array.from({ length: n }, () => false),
     out: side / 2,
     picture,
     post: picture > 0 ? POST_PICTURE.off + picture : POST,
@@ -446,7 +601,118 @@ export function layout(
     ...(letters === undefined ? {} : { letters }),
     ...(names === undefined ? {} : { names }),
     ...(box === undefined ? {} : { box }),
+    ...(onward === undefined ? {} : { onward }),
+    ...(unseen === undefined ? {} : { unseen }),
+    ...(after === undefined ? {} : { after }),
   };
+}
+
+/**
+ * A long row of things laid in lines on a stage of a width: a line's places in slots side by side,
+ * as many as a line holds and half a slot more past its end, for the gap to the next line; the
+ * lines one under another, a path's numbers under each and the marks' rings of the next in one
+ * room; the lines left out one mark between those shown; each line's last place numbered; the row
+ * of options under the last line. The sign that the row goes on stands in the half slot past its
+ * last place. A row a narrow stage turns is laid so too, ten a line, the thing on place 0 before the
+ * first and the next lines under its ten, its words under their things and no number written.
+ */
+function linesLayout(
+  line: Line,
+  width: number,
+  hidden: readonly string[],
+  goesOn: boolean,
+): Layout {
+  const lines = line.lines ?? { each: TURNED, omit: null };
+  const lead = line.lines === null ? before(line) : 0;
+  const each = lines.each;
+  // A turned row keeps its slots as wide as the stage has them, for the targets of its places.
+  const all = lead + each + (line.lines === null ? 0 : 0.5);
+  const s = Math.min(LINES_SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
+  const thing = thingSize(s);
+  const x0 = (width - all * s) / 2;
+  const words = line.lines === null && wordsUnder(line);
+  const under = thing / 2 + (words ? NAME_GAP + NAME + NAME_AFTER : HAIR);
+  // A turned row writes no number, so a path's stand straight under its hairline.
+  const numberOff = line.lines === null ? under - 5 : under + 4 + LABEL / 2;
+  const high = thing / 2 + numberOff + LABEL / 2 + PATH_ROOM;
+  const index = (place: number) => place - line.first;
+  const rows: (readonly [number, number])[] = [];
+  const spots: Spot[] = [];
+  const labelled: boolean[] = [];
+  let top = ABOVE;
+  let mark: Point | undefined;
+  const row = { places: line.places - lead, first: line.first + lead };
+  for (const [tenth, to] of linesOf(row, lines)) {
+    // The place before the tens opens the first line, its ten one slot on, as every line's.
+    const from = tenth === row.first ? line.first : tenth;
+    if (omitted(lines, from)) {
+      if (mark === undefined) {
+        mark = { x: x0 + (each * s) / 2, y: top + (OMITTED.room - PATH_ROOM) / 2 };
+        top += OMITTED.room;
+      }
+      for (let place = from; place <= to; place++) {
+        spots.push({ number: place, at: mark, normal: { x: 0, y: -1 } });
+        labelled.push(false);
+      }
+      continue;
+    }
+    const y = top + thing / 2;
+    for (let place = from; place <= to; place++) {
+      const at = { x: x0 + (lead + place - tenth + 0.5) * s, y };
+      spots.push({ number: place, at, normal: { x: 0, y: -1 } });
+      labelled.push(place === to && line.lines !== null && line.numbers !== "none");
+    }
+    rows.push([index(from), index(to)]);
+    top += high;
+  }
+  // The lines the row may grow into keep their height, so the row of options stands still.
+  const grown = { ...row, places: Math.max(line.places, line.room) - lead };
+  if (line.lines === null) top += (linesOf(grown, lines).length - rows.length) * high;
+  const off = lines.omit;
+  const end = spots.at(-1) as Spot;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, top), hidden) : undefined;
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? top,
+    spots,
+    centre: { x: width / 2, y: top / 2 },
+    radius: 0,
+    pitch: s,
+    thing,
+    numberOff,
+    labelled,
+    out: thing / 2,
+    picture: 0,
+    post: POST,
+    under,
+    lines: {
+      slot: s,
+      rows,
+      lead,
+      omitted:
+        off === null || mark === undefined
+          ? null
+          : { from: index(off.from), to: index(off.to), at: mark },
+    },
+    ...(words ? { names: { off: thing / 2 + NAME_GAP + NAME / 2, room: s - 2 } } : {}),
+    ...(box === undefined ? {} : { box }),
+    ...(goesOn ? { onward: { x: end.at.x + 0.75 * s, y: end.at.y } } : {}),
+  };
+}
+
+/**
+ * The lines of a row laid in lines that a run of places passes, each by the indices of its first
+ * and last place in the run; the whole run on a line that is no row laid in lines.
+ */
+export function rowsOf(l: Layout, from: number, to: number): (readonly [number, number])[] {
+  const [a, b] = from <= to ? [from, to] : [to, from];
+  if (l.lines === undefined) return [[a, b]];
+  return l.lines.rows.flatMap(([first, last]) =>
+    Math.max(a, first) <= Math.min(b, last)
+      ? [[Math.max(a, first), Math.min(b, last)] as const]
+      : [],
+  );
 }
 
 /**
@@ -471,13 +737,58 @@ function gearLine(line: Line, width: number, hidden: readonly string[]): Layout 
     pitch: size.pitch,
     thing: 2 * size.outer,
     numberOff: size.outer + 4 + LABEL / 2,
-    labelled: centres.map(() => !lettered),
+    labelled: centres.map(() => !lettered && line.numbers !== "none"),
     out: size.outer,
     picture: 0,
     post: POST,
     under: 0,
     gear: size,
     ...(ways === undefined ? {} : { ways }),
+  };
+}
+
+/** The room beside a row of a count of places on a stage of a width: less where they stand close. */
+const rowMargin = (width: number, places: number): number =>
+  Math.max(
+    ROW_LEAST.margin,
+    Math.min(MARGIN, (width - ROW_LEAST.pitch * Math.max(1, places - 1)) / 2),
+  );
+
+/**
+ * A log or a pole on a stage of a width, from its first place at its left end to its last at its
+ * right, and the row of options under it. It writes no number of a place: one would count the cuts.
+ * A pole's inner places are left out of the drawing.
+ */
+function logLayout(line: Line, body: Body, width: number, hidden: readonly string[]): Layout {
+  const size = logSize(width, body);
+  const pitch = (width - 2 * size.edge) / (line.places - 1);
+  const y = size.above + size.high / 2;
+  const height = size.above + size.high + size.below;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
+  const spots = Array.from({ length: line.places }, (_, i) => ({
+    number: line.first + i,
+    at: { x: size.edge + i * pitch, y },
+    normal: { x: 0, y: -1 },
+  }));
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? height,
+    spots,
+    centre: { x: width / 2, y },
+    radius: 0,
+    pitch,
+    thing: 0,
+    // No number of a place stands there: a path's own numbers lie past it.
+    numberOff: size.high / 2,
+    labelled: spots.map(() => false),
+    out: 0,
+    picture: 0,
+    post: POST,
+    under: 0,
+    log: size,
+    ...(body === "pole" ? { unseen: spots.map(({ number }) => poleInner(line, number)) } : {}),
+    ...(box === undefined ? {} : { box }),
   };
 }
 
@@ -528,8 +839,8 @@ export function postPicture(pitch: number, radius = 0): number {
 }
 
 /**
- * The row of options of a line under a height: the option "It cannot be told" in a cell as wide as its
- * words, and taller cells where a thing of the box has a name to write under its picture.
+ * The row of options of a line under a height: the option "It cannot be told" in a cell as wide as
+ * its words, and taller cells where a thing of the box has a name to write under its picture.
  */
 function boxOf(line: Line, width: number, top: number): BoxLaid {
   const untold = line.box.indexOf(UNTOLD);
@@ -540,9 +851,9 @@ function boxOf(line: Line, width: number, top: number): BoxLaid {
 }
 
 /**
- * The row of options with only the things a lesson's step shows: their cells alone, in the box's order, each
- * where it lies with nothing hidden, the box down to its last line that holds one; none where the
- * step shows none, so it takes no room.
+ * The row of options with only the things a lesson's step shows: their cells alone, in the box's
+ * order, each where it lies with nothing hidden, the box down to its last line that holds one; none
+ * where the step shows none, so it takes no room.
  */
 function boxLaid(line: Line, laid: BoxLaid, hidden: readonly string[]): BoxLaid | undefined {
   const off = boxHidden(line, hidden);
@@ -552,8 +863,8 @@ function boxLaid(line: Line, laid: BoxLaid, hidden: readonly string[]): BoxLaid 
 }
 
 /**
- * Whether two cells of a box or of the panel of ways touch on one line, as two neighbours do with no
- * cell hidden between them: a hairline parts them.
+ * Whether two cells of a box or of the panel of ways touch on one line, as two neighbours do with
+ * no cell hidden between them: a hairline parts them.
  */
 export const adjoining = (a: Box | undefined, b: Box): boolean =>
   a !== undefined && a.y === b.y && Math.abs(a.x + a.width - b.x) < 1e-6;
@@ -563,9 +874,27 @@ export const adjoining = (a: Box | undefined, b: Box): boolean =>
  * of its row: every place shown, and the stage, stay where the whole line lays them.
  */
 export function firstPlaces(l: Layout, places: number): Layout {
-  return places >= l.spots.length
-    ? l
-    : { ...l, spots: l.spots.slice(0, places), labelled: l.labelled.slice(0, places) };
+  if (places >= l.spots.length) return l;
+  const lines = l.lines;
+  return {
+    ...l,
+    spots: l.spots.slice(0, places),
+    labelled: l.labelled.slice(0, places),
+    ...(lines === undefined
+      ? {}
+      : {
+          lines: {
+            ...lines,
+            rows: lines.rows.flatMap(([first, last]) =>
+              first < places ? [[first, Math.min(last, places - 1)] as const] : [],
+            ),
+            // Places left out past the view are no mark: the dots stand for lines still shown
+            // after.
+            omitted:
+              lines.omitted === null || lines.omitted.to + 1 >= places ? null : lines.omitted,
+          },
+        }),
+  };
 }
 
 /** A point beside a place: out along its post's side, or in, the other way, where negative. */
@@ -605,6 +934,14 @@ export function between(l: Layout, from: number, to: number): string {
     }
     const large = 2 * count > n ? 1 : 0;
     return `M ${pt(a.at)} A ${r} ${r} 0 ${large} 1 ${pt((spots[to] as Spot).at)}`;
+  }
+  if (l.lines !== undefined) {
+    return rowsOf(l, from, to)
+      .map(([a, b]) => {
+        const ends = [a, b].map((i) => pt(beside(spots[i] as Spot, -l.under)));
+        return `M ${ends.join(" L ")}`;
+      })
+      .join(" ");
   }
   const route = along(l, from, to).map((i) => beside(spots[i] as Spot, -l.under));
   return `M ${route.map(pt).join(" L ")}`;
@@ -687,6 +1024,7 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
  * moves the number, a row's no higher than its stage's top; on a ring a square on the place.
  */
 export function placeBox(l: Layout, index: number): Box {
+  if (l.log !== undefined) return logStrip(l, index);
   const { at } = l.spots[index] as Spot;
   // A gear takes a touch in a square its pitch on a side, so that neighbours' targets meet.
   if (l.gear !== undefined) {
@@ -696,7 +1034,8 @@ export function placeBox(l: Layout, index: number): Box {
   const side = Math.min(l.pitch, REACH);
   const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row") {
-    const out = Math.min(OUT + l.out, at.y);
+    // A line of a row laid in lines takes a touch no higher than its own top.
+    const out = Math.min(OUT + l.out, l.lines === undefined ? at.y : ABOVE + l.out);
     return { x: at.x - side / 2, y: at.y - out, width: side, height: out + inward };
   }
   const out = OUT + l.out;
@@ -715,7 +1054,7 @@ export function nearest(l: Layout, p: Point): number | undefined {
   let distance = Number.POSITIVE_INFINITY;
   l.spots.forEach((spot, i) => {
     const d = length(sub(p, spot.at));
-    if (d < distance && inBox(placeBox(l, i), p)) {
+    if (d < distance && !isOmitted(l, i) && inBox(placeBox(l, i), p)) {
       best = i;
       distance = d;
     }
@@ -775,6 +1114,13 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
 export function gapFrame(l: Layout, index: number): Frame {
   const a = l.spots[index] as Spot;
   const b = l.spots[(index + 1) % l.spots.length] as Spot;
+  // The gap from a line's last place to the next line's first lies in the half slot past its end.
+  const end = l.lines?.rows.some(([, last]) => last === index) === true;
+  // A turned row's lines end at the stage's edge, so there the frame stands as far in as it needs.
+  if (end && l.lines !== undefined) {
+    const edge = 2 * (l.width - GAP_LEAST / 2 - 1) - a.at.x;
+    return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
+  }
   if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
   const d = sub(b.at, a.at);
   const normal = unit(add(a.normal, b.normal));
@@ -817,6 +1163,12 @@ export function loop(
   beyond: number,
   corner: number,
 ): string | undefined {
+  if (l.lines !== undefined) {
+    const traced = rowsOf(l, from, to).map(([first, last]) =>
+      loop({ ...l, lines: undefined }, first, last, across, beyond, corner),
+    );
+    return traced.length === 0 ? undefined : traced.join(" ");
+  }
   const a = (l.spots[from] as Spot).at;
   const b = (l.spots[to] as Spot).at;
   if (l.shape === "row" || l.shape === "upright") {

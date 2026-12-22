@@ -266,8 +266,8 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, more: 1 })).toEqual([
       { path: "/more", message: "no member of this name is allowed here" },
     ]);
-    expect(errorsOf({ ...key, box: [6, 21] })).toEqual([
-      { path: "/box/1", message: "a whole number from 0 to 20" },
+    expect(errorsOf({ ...key, box: [6, 101] })).toEqual([
+      { path: "/box/1", message: "a whole number from 0 to 100" },
     ]);
     expect(errorsOf({ ...key, box: [1, 2, 3, 4, 5, 6, 7] })).toEqual([
       { path: "/box", message: "an array of 2 to 6 items" },
@@ -283,7 +283,11 @@ describe("the reading", () => {
     ]);
     expect(errorsOf({ ...key, goal: "count" })).toEqual([{ path: "/goal", message: "an object" }]);
     expect(errorsOf({ ...key, goal: {} })).toEqual([
-      { path: "/goal", message: 'one member: "count", "move-one", "reach"' },
+      {
+        path: "/goal",
+        message:
+          'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle"',
+      },
     ]);
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([
       { path: "/goal/count", message: 'the member "of" is missing' },
@@ -416,8 +420,8 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, box: [3, 5, 7] })).toEqual([
       { path: "/box", message: "a box that holds the count" },
     ]);
-    // A triangle cut in six from its top holds 21 triangles, more than a box may: no box is right
-    // beside them.
+    // A triangle cut in six from its top holds 21 triangles, past a first year's numbers: a box
+    // of a second year's holds them, and one that lacks them is refused.
     const base = ["A", "B", "C", "D", "E", "F", "G"];
     const fan = {
       points: { T: [6, 0], ...Object.fromEntries(base.map((name, i) => [name, [2 * i, 9]])) },
@@ -425,8 +429,9 @@ describe("the reading", () => {
       goal: { count: { of: "triangle" } },
     };
     expect(read(fan).figures).toHaveLength(21);
+    expect(errorsOf({ ...fan, box: [9, 21] })).toEqual([]);
     expect(errorsOf({ ...fan, box: [9, 20] })).toEqual([
-      { path: "/box", message: "no box beside a count past 20, the greatest number a box holds" },
+      { path: "/box", message: "a box that holds the count" },
     ]);
     expect(errorsOf({ ...strip(13), goal: { count: { of: "square" } } })).toEqual([
       {
@@ -1400,7 +1405,7 @@ describe("the schema", () => {
     ["a line of a point twice", { ...line, lines: [["A", "B", "A"]] }, false, false],
     ["a box of one number", { ...key, box: [6] }, false, false],
     ["a box of seven", { ...key, box: [0, 1, 2, 3, 4, 5, 6] }, false, false],
-    ["a number of 21", { ...key, box: [6, 21] }, false, false],
+    ["a number of 101", { ...key, box: [6, 101] }, false, false],
     ["a number twice", { ...key, box: [6, 6, 3] }, false, false],
     ["an operation of another name", { ...key, operations: { shade: {} } }, false, false],
     ["an operation's parameter", { ...key, operations: { pick: { size: 2 } } }, false, false],
@@ -1450,7 +1455,7 @@ describe("the schema", () => {
       { pick: 0 },
       { pick: 25 },
       { pick: "1" },
-      { choose: 21 },
+      { choose: 101 },
       { choose: null },
       { pick: 1, choose: 6 },
       { pick: 1, more: 1 },
@@ -1498,7 +1503,7 @@ describe("the schema", () => {
       { picked: [0] },
       { picked: [1, 1] },
       { picked: 1 },
-      { chosen: 21 },
+      { chosen: 101 },
       { chosen: "6" },
       { kept: [1] },
       { kept: [[]] },

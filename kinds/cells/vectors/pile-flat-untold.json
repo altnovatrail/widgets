@@ -1,0 +1,105 @@
+{
+  "description": "Four leaves seen flat, as the olympiad of grade 2 asks: a red rectangle lies on a blue one and on a yellow one, which never touch, and a green circle on red. Blue or yellow may have come first, so the key is untold, with two orders that fit; a tap on blue meets nothing, and a tap on \"It cannot be told\" meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "pile": {
+        "leaves": [
+          {
+            "id": "blue",
+            "shape": "rectangle",
+            "color": "blue",
+            "from": "A1",
+            "to": "B2"
+          },
+          {
+            "id": "yellow",
+            "shape": "rectangle",
+            "color": "yellow",
+            "from": "A4",
+            "to": "B5"
+          },
+          {
+            "id": "red",
+            "shape": "rectangle",
+            "color": "red",
+            "from": "B2",
+            "to": "C4"
+          },
+          {
+            "id": "green",
+            "shape": "circle",
+            "color": "green",
+            "from": "C3",
+            "to": "D4"
+          }
+        ],
+        "on": [["red", "blue"], ["red", "yellow"], ["green", "red"]],
+        "untold": true
+      }
+    },
+    "goal": {
+      "pile_at": {
+        "place": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "pile": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pile": {
+            "leaf": "blue"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": "blue"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "untold"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": "untold"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pile": {
+            "leaf": "untold"
+          }
+        },
+        "state": {
+          "marks": {},
+          "pile": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "orders": [["blue", "yellow", "red", "green"], ["yellow", "blue", "red", "green"]]
+    }
+  }
+}

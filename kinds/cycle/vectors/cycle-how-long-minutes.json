@@ -1,5 +1,5 @@
 {
-  "description": "The goal how-long between clocks that are not whole hours apart, 10 o'clock and half past 2: refused at the clock counted to.",
+  "description": "How long from 10 o'clock to half past 2, on clocks only to look at: 4 hours and 30 minutes, written as a list of the hours and the minutes, as they are no whole hours.",
   "scene": {
     "dial": {
       "face": "numbers",
@@ -23,14 +23,76 @@
     }
   },
   "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
   "sequences": [],
   "proof": {
-    "undecided": "invalid",
-    "errors": [
-      {
-        "path": "/goal/how-long/to",
-        "message": "a clock whole hours from the one the hours are counted from: both on the hour or both at half past"
-      }
-    ]
+    "key": [4, 30],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [10, 0],
+      "minutes": 270,
+      "lands": [
+        [10, 5],
+        [10, 10],
+        [10, 15],
+        [10, 20],
+        [10, 25],
+        [10, 30],
+        [10, 35],
+        [10, 40],
+        [10, 45],
+        [10, 50],
+        [10, 55],
+        [11, 0],
+        [11, 5],
+        [11, 10],
+        [11, 15],
+        [11, 20],
+        [11, 25],
+        [11, 30],
+        [11, 35],
+        [11, 40],
+        [11, 45],
+        [11, 50],
+        [11, 55],
+        [12, 0],
+        [12, 5],
+        [12, 10],
+        [12, 15],
+        [12, 20],
+        [12, 25],
+        [12, 30],
+        [12, 35],
+        [12, 40],
+        [12, 45],
+        [12, 50],
+        [12, 55],
+        [1, 0],
+        [1, 5],
+        [1, 10],
+        [1, 15],
+        [1, 20],
+        [1, 25],
+        [1, 30],
+        [1, 35],
+        [1, 40],
+        [1, 45],
+        [1, 50],
+        [1, 55],
+        [2, 0],
+        [2, 5],
+        [2, 10],
+        [2, 15],
+        [2, 20],
+        [2, 25],
+        [2, 30]
+      ],
+      "to": "B",
+      "end": [2, 30]
+    }
   }
 }

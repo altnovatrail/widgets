@@ -1,0 +1,115 @@
+{
+  "description": "The task of the stickers told in words, 53 less a hidden number, 26, worked out in a column, its goal the number of the row taken away, 27: 7 in the ones, the ten lent, then the tens 2. 33, the ten lent forgotten, meets nothing.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [[5, 3], [null, null]],
+      "result": [2, 6]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "number": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-2-2": 2,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 3,
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 27,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-2-2", "cell-2-1"],
+      "fillings": 1
+    }
+  }
+}

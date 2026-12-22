@@ -1,0 +1,147 @@
+{
+  "description": "The last step of the key of grade 2's lesson of posts and gaps, on the key's own log laid whole: 12 minutes of sawing at 3 minutes a cut, back from the time to the cuts. The key is 4, the fewest cuts that take 12 minutes; the step expects them from the left end, places 1 to 4, which leave five pieces. Three cuts make four pieces, one for each 3 minutes, and take 9 minutes; five take 15.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "log",
+      "each": {
+        "cut": 3,
+        "unit": "min"
+      },
+      "things": {
+        "n7": {
+          "card": 7
+        },
+        "n8": {
+          "card": 8
+        },
+        "n11": {
+          "card": 11
+        },
+        "n21": {
+          "card": 21
+        },
+        "n24": {
+          "card": 24
+        }
+      },
+      "box": ["n7", "n8", "n11", "n21", "n24"],
+      "shown": ["pieces"]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "total": 12
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3, 4]
+      }
+    ]
+  }
+}

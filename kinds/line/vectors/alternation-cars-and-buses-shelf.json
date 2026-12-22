@@ -1,0 +1,45 @@
+{
+  "description": "The task alternation-cars-and-buses-shelf: a car and a bus by turns, the first six drawn, of a row of 40 toys, and the goal how many are buses. The key is 20, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "car": {
+          "picture": "car"
+        },
+        "bus": {
+          "picture": "bus"
+        }
+      },
+      "holds": ["car", "bus", "car", "bus", "car", "bus"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "bus",
+        "length": 40,
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["car", "bus"],
+        "copies": [1, 3, 5]
+      },
+      "row": ["car", "bus", "car", "bus", "car", "bus"]
+    }
+  }
+}

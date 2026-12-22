@@ -5,7 +5,8 @@ import { describe, expect, test } from "vitest";
 import { line } from "../../kinds/line/index.ts";
 import type { Scene } from "../../kinds/line/kind.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { layout } from "./layout.ts";
+import { aboveName } from "./clear.ts";
+import { layout, type Point } from "./layout.ts";
 import { picture, placeLabel, stageParts } from "./picture.ts";
 import { BREAK_OUT, SUPPOSED, supposedLaid, supposedSide, triedLaid } from "./suppose.ts";
 import { NAME } from "./words.ts";
@@ -108,7 +109,7 @@ describe("a queue tried on the stage", () => {
     });
     // Ema is taller than Kai: the first clue, broken on places 1 and 2.
     expect(laid.rings).toEqual(
-      [0, 1].map((i) => ({ at: l.spots[i]?.at, r: l.thing / 2 + BREAK_OUT })),
+      [0, 1].map((i) => aboveName(l.spots[i]?.at as Point, l.thing, l.thing / 2 + BREAK_OUT)),
     );
     expect(placeLabel(shown, 1, "en")).toBe(
       "Place 1: ?, the line tried puts here: Kai, the line tried breaks a clue here",

@@ -1,5 +1,6 @@
 // A queue that changes: one leaves and those behind move up a place, one joins at the end, on the
-// first empty place behind the queue, one passes the name just in front of it and they swap. The
+// first empty place behind the queue, one passes the name just in front of it and they swap, two
+// anywhere in it swap places. The
 // story of a statement — Tom gets his balloon and goes, then Kai joins the end — is a member of the
 // line, read here, which the goal of a queue plays after the clues, and change.ts lets a learner
 // play the same changes on the sheet. What the story reads is the line's alone and reaches no
@@ -16,15 +17,22 @@ export const maxStory = 12;
 /**
  * The forms of a change: `leaves`, the name leaves the queue, and those behind it move up a place;
  * `joins`, the name, waiting in the row of options, stands on the first empty place behind the queue;
- * `passes`, the name swaps places with the one just in front of it.
+ * `passes`, the name swaps places with the one just in front of it; `swaps`, two names anywhere in
+ * the queue swap places.
  */
-export const changeForms = ["leaves", "joins", "passes"] as const;
+export const changeForms = ["leaves", "joins", "passes", "swaps"] as const;
 
-/** A change of the queue, by its form and the name it moves. */
+/** A change of the queue, by its form and the name it moves, and for a swap the other name. */
 export interface Change {
   readonly form: (typeof changeForms)[number];
   readonly name: string;
+  /** The name a swap swaps the first with. */
+  readonly with?: string;
 }
+
+/** The names a change moves: one, or a swap's two. */
+export const changeNames = (change: Change): string[] =>
+  change.with === undefined ? [change.name] : [change.name, change.with];
 
 /**
  * The queue a line lays: its front place, the first that holds a name or a "?", what the queue's
@@ -71,6 +79,14 @@ export function changed(
 ): string[] | string {
   const { form, name } = change;
   const at = queue.indexOf(name);
+  if (form === "swaps") {
+    const other = queue.indexOf(change.with as string);
+    if (at === -1 || other === -1) return "not-in-queue";
+    const next = [...queue];
+    next[at] = change.with as string;
+    next[other] = name;
+    return next;
+  }
   if (form === "joins") {
     if (!frame.box.includes(name)) return "not-in-box";
     if (!named(frame, name)) return "not-a-name";
@@ -87,14 +103,21 @@ export function changed(
   return next;
 }
 
-/** A change a move or a story's item holds, or undefined where it holds none. */
+/**
+ * A change a move or a story's item holds, or undefined where it holds none: a swap holds two
+ * names, one apart from the other.
+ */
 export function changeOf(value: unknown): Change | undefined {
   if (!isObject(value)) return undefined;
   const keys = Object.keys(value);
   const form = changeForms.find((f) => f === keys[0]);
-  const name = form === undefined ? undefined : value[form];
-  return keys.length === 1 && form !== undefined && typeof name === "string"
-    ? { form, name }
+  if (keys.length !== 1 || form === undefined) return undefined;
+  const held = value[form];
+  if (form !== "swaps") return typeof held === "string" ? { form, name: held } : undefined;
+  if (!Array.isArray(held) || held.length !== 2) return undefined;
+  const [name, other] = held;
+  return typeof name === "string" && typeof other === "string" && name !== other
+    ? { form, name, with: other }
     : undefined;
 }
 
@@ -146,7 +169,7 @@ export function readStory(
     const change = changeOf(item);
     if (change === undefined) {
       errors.push({ path: at, message: `a change of one form: ${changeForms.join(", ")}` });
-    } else if (!names.has(change.name)) {
+    } else if (!changeNames(change).every((name) => names.has(name))) {
       errors.push({
         path: pointer(at, change.form),
         message: "a name of the queue: a thing with a name, on a place or in the row of options",
@@ -170,9 +193,11 @@ export function readStory(
     : [...run.items];
   story.forEach((change, i) => {
     if (errors.length > before) return;
+    // With names hidden, who stands where is the goal's to tell: a pass or a swap keeps who is in.
+    const keeps = change.form === "passes" || change.form === "swaps";
     const next =
-      hidden && change.form === "passes"
-        ? queue.includes(change.name)
+      hidden && keeps
+        ? changeNames(change).every((name) => queue.includes(name))
           ? queue
           : "not-in-queue"
         : changed(frame, queue, run.room, change);
@@ -214,11 +239,26 @@ export function storySchema(): {
             "joins",
           ),
           form("The name swaps places with the one just in front of it.", "passes"),
+          {
+            description: "Two names anywhere in the queue swap places.",
+            type: "object",
+            properties: {
+              swaps: {
+                description: "The two names, each once.",
+                type: "array",
+                items: nameSchema("A name."),
+                minItems: 2,
+                maxItems: 2,
+                uniqueItems: true,
+              },
+            },
+            required: ["swaps"],
+          },
         ],
       },
     },
     member: {
-      description: `The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a "?" or, for one that joins, waiting in the row of options. A story the queue cannot play — a name that leaves or passes out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.`,
+      description: `The changes of the queue the statement tells, in its order, on an open line, which the goal of a queue plays after the clues: each name given on a place, hidden on a "?" or, for one that joins, waiting in the row of options. A story the queue cannot play — a name that leaves, passes or swaps out of the queue, the first that passes, a name that joins in the queue or with no empty place behind it — is refused.`,
       type: "array",
       items: { description: "A change.", $ref: "#/$defs/change", unevaluatedProperties: false },
       minItems: 1,

@@ -1,7 +1,9 @@
 // The parts of a scene of sums, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: each brick, by its row from the bottom and its place
 // from the left; or each circle of a magic figure, by its place, each line, the band along its
-// circles, and each line's tag, where the scene gives each line its sum; the row of options and each of its
+// circles, and each line's tag, where the scene gives each line its sum; or each carry place and
+// each cell of a column and each column, the band from its carry to its result's cell; the row of
+// options and each of its
 // cards, a second card of one number by its count; or each board of a target, its rings from the
 // centre, its darts and its total, and the options. They follow the scene alone, never the layout,
 // so a part keeps its ID on an iPad and on a phone.
@@ -10,6 +12,7 @@
 // of a target by its own, so that they come on one scene from a later step with every other part
 // where it stood; a box whose every card is hidden goes whole. No other part of sums hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
+import { columnOf, columnPart, isCell } from "./column.js";
 import type { Scene } from "./scene.js";
 import { boardPart, dartPart, optionPart, ringPart, totalPart } from "./targets.js";
 import type { Place } from "./wall.js";
@@ -24,6 +27,15 @@ export type Part =
       readonly slots: readonly string[];
     }
   | { readonly id: string; readonly of: "tag"; readonly line: string }
+  | { readonly id: string; readonly of: "cell"; readonly row: number; readonly column: number }
+  | { readonly id: string; readonly of: "carry"; readonly column: number }
+  | {
+      readonly id: string;
+      readonly of: "column";
+      readonly column: number;
+      /** Its carry place, where it has one, and its cells from the top. */
+      readonly places: readonly string[];
+    }
   | { readonly id: string; readonly of: "box" }
   | { readonly id: string; readonly of: "card"; readonly number: number; readonly copy: number }
   | { readonly id: string; readonly of: "board"; readonly board: string }
@@ -91,19 +103,31 @@ function targetParts(
 
 /**
  * Every part of the scene, in its order: the bricks from the bottom row up, each row from the left;
- * or the circles, then the lines in the shape's order and their tags; then, where it has one, the row of
+ * or the circles, then the lines in the shape's order and their tags; or a column's carry places from
+ * the left, its cells, the rows from the top, each from the left, then its columns from the left;
+ * then, where it has one, the row of
  * options and its cards in the order it shows them. A target's are its boards' and its options'. The
  * box, a card or an option that the step's hidden parts name is left out; any other name hides
  * nothing.
  */
 export function parts(
-  scene: Pick<Scene, "places" | "magic" | "box" | "targets" | "options" | "throws">,
+  scene: Pick<Scene, "places" | "magic" | "column" | "box" | "targets" | "options" | "throws">,
   hidden: readonly string[] = [],
 ): Part[] {
   if (scene.targets !== null) return targetParts(scene, hidden);
   const all: Part[] = [];
   const magic = scene.magic;
-  if (magic === null) {
+  const column = scene.column;
+  if (column !== null) {
+    for (const spot of scene.places) {
+      if (isCell(spot)) all.push({ id: spot.id, of: "cell", row: spot.row, column: spot.column });
+      else all.push({ id: spot.id, of: "carry", column: columnOf(spot) });
+    }
+    for (let c = column.width; c >= 1; c--) {
+      const places = scene.places.filter((spot) => columnOf(spot) === c);
+      all.push({ id: columnPart(c), of: "column", column: c, places: places.map((p) => p.id) });
+    }
+  } else if (magic === null) {
     for (const { id, row, place } of scene.places as readonly Place[]) {
       all.push({ id, of: "brick", row, place });
     }

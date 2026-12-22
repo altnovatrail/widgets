@@ -30,6 +30,8 @@ export interface PaperAs {
   readonly holes: ReadonlyMap<number, SignMark>;
   /** The count of the statement's punches. */
   readonly punches: number;
+  /** The side the statement lays over at each line it folds along, by the line's name. */
+  readonly lays: ReadonlyMap<string, string>;
 }
 
 /**
@@ -68,7 +70,9 @@ function besidesPunches(sheet: Sheet, shown: Sheet): string | undefined {
                 ? "marks of nodes or sides"
                 : shown.quarterColors !== undefined || shown.quarterHoles !== undefined
                   ? "quarters"
-                  : undefined;
+                  : shown.signs !== undefined
+                    ? "shapes in squares"
+                    : undefined;
   return other === undefined
     ? undefined
     : `${other}: a picture of the paper opened shows its holes punched alone`;
@@ -229,7 +233,13 @@ export const paperAs: Goal<PaperAs> = {
     const folded = foldedBy(sheet, options, o.folds, pointer(path, "folds"), errors);
     if (folded === undefined) return undefined;
     const holes = holesBy(sheet, options, folded, o.punches, pointer(path, "punches"), errors);
-    return holes === undefined ? undefined : { holes, punches: (o.punches as unknown[]).length };
+    if (holes === undefined) return undefined;
+    const folds = o.folds as readonly { readonly line: string; readonly lay: string }[];
+    return {
+      holes,
+      punches: (o.punches as unknown[]).length,
+      lays: new Map(folds.map(({ line, lay }) => [line, lay])),
+    };
   },
 
   meets(sheet, goal, state) {

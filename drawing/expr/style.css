@@ -5,7 +5,8 @@
    the solver's showings lay in its green — a number or an operation on a place, the turned machine
    in its room, the card that answers on a tint —; the marks over them — the part a supposition
    breaks at, the card chosen, the place chosen, a lesson's parts and its next tap, the tutor's
-   highlights and the keys' cursor —, in the light theme and the dark one, which init and settings
+   highlights and the keys' cursor —; and the line under it that says why a place took no card, in
+   the light theme and the dark one, which init and settings
    choose by data-theme on the root. No font is fetched: the system's own faces serve. */
 :root {
   --stage: #f8f7f1;
@@ -167,6 +168,22 @@ body {
 .mark.cursor {
   stroke: var(--ink);
   stroke-width: 2;
+}
+/* Why a place took no card, under the panel, on one line in either language whose room stays while
+   nothing is said. */
+.bar-said {
+  box-sizing: border-box;
+  min-height: clamp(26px, calc(20.6px + 1.807vw), 32px);
+  margin: 0;
+  padding: 0 4px clamp(8px, calc(4.4px + 1.205vw), 12px);
+  color: var(--red);
+  font-size: clamp(12px, calc(10.2px + 0.602vw), 14px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
 }
 /* What the panel says to a screen reader alone. */
 .status {

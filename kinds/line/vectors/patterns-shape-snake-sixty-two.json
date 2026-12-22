@@ -1,0 +1,68 @@
+{
+  "description": "The task patterns-shape-snake-sixty-two: two red circles, a blue square and a green triangle, twice, of a snake of 62 shapes, and the goal how many red circles the snake has. The key is 32, the task's key, read off the scene: fifteen copies and two places more.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "red-circle": {
+          "shape": "circle",
+          "color": "red"
+        },
+        "blue-square": {
+          "shape": "square",
+          "color": "blue"
+        },
+        "green-tri": {
+          "shape": "triangle",
+          "color": "green"
+        }
+      },
+      "holds": [
+        "red-circle",
+        "red-circle",
+        "blue-square",
+        "green-tri",
+        "red-circle",
+        "red-circle",
+        "blue-square",
+        "green-tri"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "red-circle",
+        "length": 62
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 32,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red-circle", "red-circle", "blue-square", "green-tri"],
+        "copies": [1, 5]
+      },
+      "row": [
+        "red-circle",
+        "red-circle",
+        "blue-square",
+        "green-tri",
+        "red-circle",
+        "red-circle",
+        "blue-square",
+        "green-tri"
+      ]
+    }
+  }
+}

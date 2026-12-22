@@ -1,0 +1,40 @@
+{
+  "description": "A scene the kind refuses: the place of the 3rd yellow bead, a thing of the line the part does not hold.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "blue", "red", "blue", "red", "blue"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "nth": {
+          "yellow": 3
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/nth",
+        "message": "a thing of the part that repeats"
+      }
+    ]
+  }
+}

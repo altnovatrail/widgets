@@ -85,7 +85,24 @@ describe("the operation move", () => {
           { from: "a", to: "b" },
         ]),
       ),
-    ).toEqual([{ path: "/operations/move", message: "an array of 1 to 2 items" }]);
+    ).toEqual([{ path: "/operations/move/2", message: "a way of its own" }]);
+    // Ways past a way and its way back carry things of one kind alone: the ponds hold two.
+    expect(
+      errorsOf(
+        moving(
+          [
+            { from: "a", to: "b" },
+            { from: "a", to: "c" },
+          ],
+          { groups: [...ponds.bars.groups, { id: "c", holder: "pond", items: {} }] },
+        ),
+      ),
+    ).toEqual([
+      {
+        path: "/operations/move",
+        message: "one way, or one and its way back, but for things of one kind and no add",
+      },
+    ]);
     expect(errorsOf(moving([{ from: "a", to: "b", by: 1 }]))).toEqual([
       { path: "/operations/move/0/by", message: "no member of this name is allowed here" },
     ]);
@@ -244,9 +261,10 @@ describe("the operation move", () => {
         ],
       },
     };
+    // Each pond takes 0 to 24 birds, the most a group lays, whichever way they came.
     const graph = stateGraph(bars, scene, "0");
-    expect(graph.ok && graph.graph.nodes.length).toBe(231 * 7);
-    expect(231 * 7).toBeLessThan(limit);
+    expect(graph.ok && graph.graph.nodes.length).toBe(25 * 25 * 7);
+    expect(25 * 25 * 7).toBeLessThan(limit);
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit);
   });
 });
@@ -324,8 +342,8 @@ describe("the moves a statement tells", () => {
     expect(fewest({ from: "a", to: "b", count: 1, thing: "hen" })).toEqual([
       { path: "/goal/fewest/after/0/move/thing", message: "a thing of the scene" },
     ]);
-    expect(fewest({ from: "a", to: "b", count: 21 })).toEqual([
-      { path: "/goal/fewest/after/0/move/count", message: "a whole number from 1 to 20" },
+    expect(fewest({ from: "a", to: "b", count: 101 })).toEqual([
+      { path: "/goal/fewest/after/0/move/count", message: "a whole number from 1 to 100" },
     ]);
     expect(errorsOf(asking({ fewest: { after: [{ add: {} }] } }))).toEqual([
       { path: "/goal/fewest/after/0", message: 'the member "move" is missing' },
@@ -523,8 +541,9 @@ describe("same", () => {
       bars: {
         ...ponds.bars,
         groups: [
-          { id: "a", items: { duck: 15 } },
+          { id: "a", items: { duck: 24 } },
           { id: "b", items: { duck: 4 } },
+          ...["c", "d", "e"].map((id) => ({ id, items: { duck: 24 } })),
         ],
       },
     };
@@ -534,8 +553,8 @@ describe("same", () => {
         goal: { same: { a: "a", b: "b" } },
         operations: { add: [{ to: "b", thing: "duck" }] },
       }),
-    ).toEqual([{ path: "/goal/same", message: "as many made within 20 things in all" }]);
-    // Six ducks apart within twenty, and the pond of fewer takes five at most.
+    ).toEqual([{ path: "/goal/same", message: "as many made within 100 things in all" }]);
+    // Six ducks apart within a hundred, and the pond of fewer takes five at most.
     expect(
       errorsOf({
         bars: {
@@ -549,7 +568,7 @@ describe("same", () => {
         operations: { add: [{ to: "b", thing: "duck", most: 5 }] },
       }),
     ).toEqual([
-      { path: "/goal/same", message: "as many made within 20 things in all and the add's most" },
+      { path: "/goal/same", message: "as many made within 100 things in all and the add's most" },
     ]);
     expect(
       keyOf({
@@ -585,13 +604,17 @@ describe("same", () => {
         },
       }),
     ).toMatchObject({ key: 6 });
-    // An odd difference within 19 things leaves room for the one added before the moves.
+    // An odd difference within 99 things leaves room for the one added before the moves.
     expect(
       keyOf({
-        bars: { ...many.bars, things: { duck: { picture: "duck" } } },
+        bars: {
+          ...many.bars,
+          things: { duck: { picture: "duck" } },
+          groups: [{ id: "a", items: { duck: 23 } }, ...many.bars.groups.slice(1)],
+        },
         goal: { same: { a: "a", b: "b" } },
         operations: { add: [{ to: "b", thing: "duck" }], move: [{ from: "a", to: "b" }] },
       }),
-    ).toMatchObject({ key: 6 });
+    ).toMatchObject({ key: 10 });
   });
 });

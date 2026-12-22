@@ -1,16 +1,19 @@
 // The panel of balance as SVG in the widget's document: the balances with their things, the options
-// as pills, the row of the chain with the things its places hold, or rows of shapes and numbers with
-// their beams and the row of options, each shape's number written in it and what is taken off struck; the
-// option chosen, the thing supposed with the balances that break it, the place chosen, the number
-// and the shape chosen, and the "=" of a tipped row, marked over the panel; the
-// learner's taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and
-// the keys' cursor; and the solver's showings the tutor asks for — the lower pans and the option
-// that answers ringed, the chain laid faded on the row, on rows the shapes' numbers and the number
-// asked written in the solver's colour. What lies where and what a touch means is
-// worked out in layout.ts, rows.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts,
-// rowShowing.ts and answer.ts; the document, its touch, keys and camera are the panel's every kind
-// shares, panelDrawing.ts; this module lays what is the kind's own.
+// as pills, the row of the chain with the things its places hold, or rows of shapes and numbers
+// with their beams and the row of options, each shape's number written in it and what is taken off
+// struck; the option chosen, the thing supposed with the balances that break it, the place chosen,
+// the number and the shape chosen, and the "=" of a tipped row, marked over the panel; on a scene
+// of moves the balances as the moves leave them, the thing chosen marked, what a fork supposes off
+// a pan or on it, and the line under the panel saying why the rules refused a move; the learner's
+// taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and the keys'
+// cursor; and the solver's showings the tutor asks for — the lower pans and the option that answers
+// ringed, the chain laid faded on the row, on rows the shapes' numbers and the number asked written
+// in the solver's colour. What lies where and what a touch means is worked out in layout.ts,
+// rows.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts, rowShowing.ts and answer.ts; the
+// document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
+// module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
+import { isRows } from "../../kinds/balance/parts.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
@@ -28,14 +31,42 @@ import {
 import { type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
 import { rowFigures, type Shown, shownFigures } from "./picture.js";
-import { drawnItems, type RowsHeld, rowMarks, rowStrokes, rowsHeldOf } from "./rowShowing.js";
-import { heldOf, markBox, panelMarks, partBoxes, rowThings, shownParts } from "./showing.js";
-import { said, tapSaid } from "./text.js";
+import {
+  drawnItems,
+  heldUnder,
+  type RowsHeld,
+  rowMarks,
+  rowNotes,
+  rowStrokes,
+  rowsHeldOf,
+} from "./rowShowing.js";
+import {
+  framedBoxes,
+  heldMarks,
+  heldOf,
+  markBox,
+  panelMarks,
+  partBoxes,
+  rowThings,
+  shownParts,
+} from "./showing.js";
+import { refusedSaid, said, tapSaid, weighSaid } from "./text.js";
+import { type Held, weighTapOn } from "./weighGesture.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The place of the row chosen, from 1, or on rows of shapes the shape chosen, every copy of it. */
-type Chosen = { readonly place: number | null; readonly shape: string | null };
+/**
+ * The place of the row chosen, from 1, or on rows of shapes the shape chosen, every copy of it, or
+ * on a scene of moves the thing chosen on its pan.
+ */
+type Chosen = {
+  readonly place: number | null;
+  readonly shape: string | null;
+  readonly held?: Held | null;
+};
+
+/** Whether a scene is of moves on the balances of things, laid at the pans its state holds. */
+const weighing = (scene: Scene): boolean => scene.moves.length > 0 && !isRows(scene);
 
 export class BalanceDrawing
   extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
@@ -46,13 +77,28 @@ export class BalanceDrawing
   }
 
   // The options' words where the scene gives none are the interface's, so the panel is laid in
-  // the language; what a lesson's step hides moves no part shown.
+  // the language; what a lesson's step hides moves no part shown. A scene of moves is laid at the
+  // pans its state holds.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, this.lang, hidden);
+    return layout(scene, width, this.lang, hidden, this.view?.state);
+  }
+
+  // A move on the balances the rules refuse is said under the panel, and its undo and reset lie
+  // over it, as a learner tries several moves.
+  protected override refuses(scene: Scene): boolean {
+    return weighing(scene);
+  }
+
+  protected override undoes(scene: Scene): boolean {
+    return weighing(scene);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
-    return shownParts(view.scene, view.state, l, this.lang);
+    return shownParts(view.scene, view.state, l, this.lang, this.chosen?.held ?? null);
+  }
+
+  protected override boxes(view: Seen, l: Layout): ReadonlyMap<string, Box> {
+    return framedBoxes(this.shown(view, l), l);
   }
 
   protected reach(view: Seen, l: Layout): readonly Target[] {
@@ -60,9 +106,11 @@ export class BalanceDrawing
   }
 
   // A new scene, and every new state — the tap that filled the place, an undo, the tutor's move —,
-  // takes the tutor's showings away.
-  protected turned(_scene: boolean, state: boolean): void {
+  // takes the tutor's showings away; a new state of moves lays the pans anew at what it holds.
+  protected turned(scene: boolean, state: boolean): void {
     if (state) this.unshown();
+    const view = this.view;
+    if (state && !scene && view !== undefined && weighing(view.scene)) this.relay();
   }
 
   protected override spoken(): void {
@@ -73,6 +121,20 @@ export class BalanceDrawing
   // A tap on a target: its move played, or the place or the shape it chooses and what the panel
   // says of it.
   protected entered(view: Seen, l: Layout, target: Target): void {
+    if ("held" in target || "share" in target) {
+      const laid = l.balances.some((b) => b.asked);
+      const next = weighTapOn(view.scene, view.state, target, this.chosen?.held ?? null, laid);
+      this.chosen = next.held === null ? undefined : { place: null, shape: null, held: next.held };
+      const taken = next.move === undefined ? undefined : this.surface.play(next.move);
+      if (taken !== undefined && !taken.ok) this.tell(refusedSaid(taken.reason, this.lang), true);
+      else
+        this.tell(
+          weighSaid(view.scene, next.said, this.lang),
+          next.said !== undefined && next.said !== "held",
+        );
+      this.lay();
+      return;
+    }
     const { place = null, shape = null } = this.chosen ?? {};
     const next = tapOn(view.scene, target, place, shape, l.row !== null);
     const chosen = { place: next.place, shape: next.shape ?? null };
@@ -87,17 +149,25 @@ export class BalanceDrawing
     const scene = view.scene;
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
-    const rowsHeld = l.rows === null ? undefined : rowsHeldOf(scene, view.state);
-    const { place = null, shape = null } = this.chosen ?? {};
+    const rowsHeld =
+      l.rows === null ? undefined : heldUnder(rowsHeldOf(scene, view.state), showing?.values);
+    const { place = null, shape = null, held: picked = null } = this.chosen ?? {};
     const marks = [
       ...(showing === undefined ? [] : showingMarks(showing)),
       ...(l.rows === null ? [] : rowMarks(l.rows, rowsHeld as RowsHeld, shape)),
+      ...heldMarks(l, picked),
       ...panelMarks(scene, held, place, view.lesson, this.highlights, cursor),
     ];
-    const [label, keys] = l.rows === null ? [w.panel, w.keys] : [w.rows, w.rowKeys];
+    const [label, keys] =
+      l.rows !== null
+        ? [w.rows, w.rowKeys]
+        : weighing(scene)
+          ? [w.panel, w.weighKeys]
+          : [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));
     for (const thing of [...placed(l), ...rowThings(scene, held, l)]) {
-      out.push(this.#thing(thing.shown, thing.box));
+      const look = "look" in thing && thing.look !== undefined ? ` ${thing.look}` : "";
+      out.push(this.#thing(thing.shown, thing.box, `thing${look}`));
     }
     for (const told of showing === undefined ? [] : shownRow(scene, held, showing, l)) {
       const p = told.place;
@@ -119,7 +189,12 @@ export class BalanceDrawing
           this.#group(rowFigures(item.shown), item.box, `thing value ${item.look}`.trim()),
         );
       }
-      out.push(...rowStrokes(scene, l.rows, rowsHeld as RowsHeld).map((d) => this.figure(d)));
+      out.push(
+        ...[
+          ...rowStrokes(scene, l.rows, rowsHeld as RowsHeld),
+          ...rowNotes(l.rows, rowsHeld as RowsHeld, this.lang),
+        ].map((d) => this.figure(d)),
+      );
     }
     for (const option of l.options) out.push(...option.lines.map((drawn) => this.figure(drawn)));
     out.push(

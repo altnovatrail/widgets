@@ -1,0 +1,31 @@
+{
+  "description": "A rectangle of one side given, 8 cm: the lengths tell no perimeter, the sides up and down unknown.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {},
+        {},
+        {}
+      ],
+      "unit": "cm"
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeter",
+        "message": "a figure whose lengths given tell its perimeter"
+      }
+    ]
+  }
+}

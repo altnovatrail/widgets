@@ -1,0 +1,35 @@
+{
+  "description": "A scene the kind refuses: lines on a row whose things carry a notebook's letters, which a row laid in lines does not write.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red",
+          "letter": "R"
+        },
+        "blue": {
+          "bead": "blue",
+          "letter": "B"
+        }
+      },
+      "holds": ["red", "blue", "red", "blue", "red", "blue"],
+      "lines": {
+        "each": 2
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lines",
+        "message": "lines only of a row of things with no posts, gears, clues, story, names, letters, notebook or room past its places"
+      }
+    ]
+  }
+}

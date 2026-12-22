@@ -4,6 +4,7 @@
 // names of the things on places. A language it lacks falls back to English.
 
 import type { Way } from "../../kinds/line/gears.js";
+import type { Body } from "../../kinds/line/look.js";
 import {
   ASKED,
   type Color,
@@ -16,6 +17,17 @@ import {
 import type { Told } from "./showing.js";
 
 export type Language = "en" | "ru";
+
+/** Ways listed, the last after a comma and a word: "a, b, or c"; one alone as it is. */
+const listed = (ways: readonly string[], word: string): string =>
+  ways.length < 2 ? (ways[0] ?? "") : `${ways.slice(0, -1).join(", ")}, ${word} ${ways.at(-1)}`;
+
+/** Which changes a name chosen may make: pass the one in front, swap with another, leave. */
+export interface Can {
+  readonly passes: boolean;
+  readonly swaps: boolean;
+  readonly leaves: boolean;
+}
 
 /** The drawing's language for a language's tag, by its primary subtag. */
 export function language(tag: string): Language {
@@ -35,10 +47,14 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "That is not one of the options.",
     "no-part": "Suppose a part of one to four things.",
     "no-thing": "The line has no such thing.",
+    "left-out": "That is in the lines left out.",
+    "no-repeat": "This row repeats no part.",
+    "no-run": "Suppose places in a row, by the first and the last.",
     untold: "That answer goes on no place.",
     "no-queue": "Suppose every hidden name once, one on each question mark.",
     "no-ways": "Suppose a way for each gear.",
     "no-rails": "Suppose how many rails, at least one.",
+    "no-cuts": "Suppose how many cuts, at least one.",
     "not-hidden": "That is no name hidden among the options.",
     "not-a-change": "A name leaves, joins or passes the one just in front.",
     "not-in-queue": "That name is not in the line.",
@@ -46,6 +62,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "in-queue": "That name is in the line already.",
     full: "There is no room left at the end of the line.",
     "not-a-name": "Only a name joins the line.",
+    "no-form": "The line does not change that way here.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -59,10 +76,14 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-in-box": "Этого нет среди вариантов.",
     "no-part": "Часть-догадка — от одной до четырёх вещей.",
     "no-thing": "Такой вещи на линии нет.",
+    "left-out": "Это в пропущенных строках.",
+    "no-repeat": "В этом ряду ничего не повторяется.",
+    "no-run": "Догадка — места подряд: первое и последнее из них.",
     untold: "Этот ответ не ставят на место.",
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
     "no-ways": "Догадка — направление для каждой шестерни.",
     "no-rails": "Догадка — сколько перекладин, хотя бы одна.",
+    "no-cuts": "Догадка — сколько распилов, хотя бы один.",
     "not-hidden": "Такого спрятанного имени среди вариантов нет.",
     "not-a-change": "Имя уходит, встаёт в конец или обгоняет того, кто прямо перед ним.",
     "not-in-queue": "Этого имени нет в очереди.",
@@ -70,6 +91,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "in-queue": "Это имя уже стоит в очереди.",
     full: "В конце очереди места больше нет.",
     "not-a-name": "В очередь встаёт только имя.",
+    "no-form": "Здесь очередь так не меняется.",
   },
 };
 
@@ -84,6 +106,7 @@ const counters: Record<Language, Record<string, string>> = {
     distance: "Distance",
     landed: "Landed on",
     missed: "Missed",
+    total: "In all",
   },
   ru: {
     posts: "Столбы",
@@ -95,6 +118,7 @@ const counters: Record<Language, Record<string, string>> = {
     distance: "Расстояние",
     landed: "Был на местах",
     missed: "Пропущено",
+    total: "Всего",
   },
 };
 
@@ -104,32 +128,55 @@ const words = {
     reset: "Start again",
     refused: "That move is not allowed.",
     spacing: "Between places",
+    each: (of: "cut" | "gap"): string => (of === "cut" ? "Each cut" : "Each gap"),
     most: "the most",
     least: "the least",
     jump: (back: boolean, upright: boolean): string =>
       upright ? (back ? "Jump down" : "Jump up") : back ? "Jump back" : "Jump forward",
     line: (places: number, first: number, last: number, shape: string) =>
       `${shape === "upright" ? "An upright line" : shape === "row" ? "A line" : "A ring"} of ${places} places, from ${first} to ${last}.`,
+    goesOn: "The row goes on past them.",
     keys: "Arrows move along the places.",
-    enter: (what: "post" | "cut" | "jump"): string =>
-      what === "post"
-        ? "Enter puts a post on the place."
-        : what === "cut"
-          ? "Enter cuts the line at the place."
-          : "Enter on a place the jumper lands on jumps there.",
+    enter: (what: "post" | "cut" | "cross" | "jump"): string =>
+      ({
+        post: "Enter puts a post on the place.",
+        cut: "Enter cuts the line at the place.",
+        cross: "Enter crosses the place out, or takes its cross back.",
+        jump: "Enter on a place the jumper lands on jumps there.",
+      })[what],
     shiftCut: "Shift and Enter cut the line at the place.",
     cutHow: "To cut the line, draw across it at a place.",
     place: (n: number) => `Place ${n}`,
+    placeBack: (n: number) => `Place ${n} from the back`,
     post: "a post",
     cutAt: "cut",
+    crossedOut: "crossed out",
+    after: (n: number, held: string) => `After the turn, place ${n}: ${held}`,
+    afterUntold: (n: number) => `After the turn, place ${n}: not told`,
+    turned: "Beside it stands the same ring after a turn.",
+    unseen: (places: string) => `A ring too long to draw: only these places are shown: ${places}.`,
+    chord: (a: number, b: number) => `A line joins places ${a} and ${b}.`,
+    counts: (from: number, clockwise: boolean) =>
+      `The count starts on place ${from}, ${clockwise ? "clockwise" : "anticlockwise"}.`,
+    firstPass: (from: number, to: number) =>
+      `The arrow drawn shows the first move: from place ${from} to place ${to}.`,
     start: "the jumper's start",
     agrees: "the part supposed agrees",
     breaks: (name: string) => `the part supposed puts here: ${name}`,
+    laidOn: (name: string) => `the row gone on with puts here: ${name}`,
+    placeTried: "the place tried",
+    inRun: "inside the ring tried",
+    runTakes: "the ring tried takes in a name",
+    front: "front",
+    back: "back",
+    frontOf: "the front of the row",
+    backOf: "the back of the row",
     tried: (name: string) => `the line tried puts here: ${name}`,
     breaksClue: "the line tried breaks a clue here",
     gap: (a: number, b: number): string =>
       a === b ? `The gap round from ${a} back to it` : `The gap from ${a} to ${b}`,
     jumper: (n: number) => `The jumper, on place ${n}`,
+    jumped: (n: number, times: number) => `The jumper, on place ${n}, jumps made: ${times}`,
     distance: (n: number) => (n === 0 ? "The goal is met." : `Moves left to the goal: ${n}`),
     unreachable: "The goal cannot be met from here.",
     counted: (n: number) =>
@@ -144,16 +191,41 @@ const words = {
     letters: "The notebook's letters",
     boxThing: (name: string, chosen: boolean) => `Options: ${name}${chosen ? ", chosen" : ""}`,
     between: (a: number, b: number) => `The gap between places ${a} and ${b}`,
+    linePlaces: (a: number, b: number) => `The line of places ${a} to ${b}`,
     picked: (place: string) => `${place}. Now tap a thing among the options.`,
     pickFirst: "Tap a place first, then a thing among the options.",
     boxKeys:
       "The arrows go on past the places to the row of options. Enter on a place to fill chooses it, and on a thing of the box puts it there.",
     leave: "Leave the line",
     leaves: (name: string) => `${name} leaves the line`,
-    nameChosen: (name: string) =>
-      `${name}. Now tap the one just in front to pass, or the button to leave the line.`,
-    changeKeys:
-      "Enter on a name chooses it; Enter then on the one just in front passes it, and the button under the line makes it leave. Enter on the first empty place behind the line, then on a name among the options, makes the name join.",
+    // Passes and leaving fit the bar in full words; with a swap each way is said shortly, so the
+    // bar keeps to one line and the stage does not move under the finger.
+    nameChosen: (name: string, can: Can) => {
+      if (!can.swaps && can.passes && can.leaves) {
+        return `${name}. Now tap the one just in front to pass, or the button to leave the line.`;
+      }
+      const ways = [
+        ...(can.passes ? ["the one in front to pass"] : []),
+        ...(can.swaps ? ["another name to swap"] : []),
+        ...(can.leaves ? ["the button to leave"] : []),
+      ];
+      return ways.length === 0 ? `${name}.` : `${name}. Tap ${listed(ways, "or")}.`;
+    },
+    changeKeys: (can: Can, joins: boolean) => {
+      const ways = [
+        ...(can.passes ? ["Enter then on the one just in front passes it"] : []),
+        ...(can.swaps ? ["Enter then on another name swaps the two"] : []),
+        ...(can.leaves ? ["the button under the line makes it leave"] : []),
+      ];
+      return [
+        ...(ways.length === 0 ? [] : [`Enter on a name chooses it; ${ways.join(", ")}.`]),
+        ...(joins
+          ? [
+              "Enter on the first empty place behind the line, then on a name among the options, makes the name join.",
+            ]
+          : []),
+      ].join(" ");
+    },
     gears: (places: number, upright: boolean, gap: boolean) =>
       `${upright ? "A column" : "A row"} of ${places} ${places === 1 ? "gear" : "gears, each touching the next"}${gap ? " but where a gap is drawn" : ""}.`,
     gear: (name: string) => `Gear ${name}`,
@@ -172,38 +244,79 @@ const words = {
     railsBare: "the rails supposed leave it bare",
     railsTwice: "the rails supposed lay a second rail here",
     railsPast: "the rails supposed go on past it, with no post to go to",
+    body: {
+      log: {
+        is: "A log, with a dashed line across it at each place to saw.",
+        left: "The left end of the log",
+        right: "The right end of the log",
+        line: (n: number) => `Line ${n} of the log`,
+      },
+      pole: {
+        is: "A pole to saw into pieces, with no line drawn on it.",
+        left: "The left end of the pole",
+        right: "The right end of the pole",
+        line: (n: number) => `Place ${n} of the pole`,
+      },
+    },
+    sawnAt: "sawn",
+    cutTried: "a cut tried here",
+    leftWhole: "the cuts tried leave it whole",
+    cutPast: "the cuts tried go on to it, where nothing is left to saw off",
   },
   ru: {
     undo: "Отменить",
     reset: "Заново",
     refused: "Так ходить нельзя.",
     spacing: "Между местами",
+    each: (of: "cut" | "gap"): string => (of === "cut" ? "Один распил" : "Один промежуток"),
     most: "наибольшее",
     least: "наименьшее",
     jump: (back: boolean, upright: boolean): string =>
       upright ? (back ? "Прыжок вниз" : "Прыжок вверх") : back ? "Прыжок назад" : "Прыжок вперёд",
     line: (places: number, first: number, last: number, shape: string) =>
       `${shape === "upright" ? "Вертикальная линия" : shape === "row" ? "Линия" : "Кольцо"} из ${places} мест, от ${first} до ${last}.`,
+    goesOn: "Ряд продолжается дальше.",
     keys: "Стрелки ведут по местам.",
-    enter: (what: "post" | "cut" | "jump"): string =>
-      what === "post"
-        ? "Enter ставит столб на место."
-        : what === "cut"
-          ? "Enter пилит линию у места."
-          : "Enter на месте, куда прыгун попадает, — прыжок туда.",
+    enter: (what: "post" | "cut" | "cross" | "jump"): string =>
+      ({
+        post: "Enter ставит столб на место.",
+        cut: "Enter пилит линию у места.",
+        cross: "Enter зачёркивает место или убирает крест.",
+        jump: "Enter на месте, куда прыгун попадает, — прыжок туда.",
+      })[what],
     shiftCut: "Shift и Enter пилят линию у места.",
     cutHow: "Чтобы распилить линию, проведите поперёк неё у места.",
     place: (n: number) => `Место ${n}`,
+    placeBack: (n: number) => `Место ${n} с конца`,
     post: "столб",
     cutAt: "распил",
+    crossedOut: "зачёркнуто",
+    after: (n: number, held: string) => `После поворота, место ${n}: ${held}`,
+    afterUntold: (n: number) => `После поворота, место ${n}: не сказано`,
+    turned: "Рядом — то же кольцо после поворота.",
+    unseen: (places: string) => `Кольцо нарисовано не целиком, видны только места: ${places}.`,
+    chord: (a: number, b: number) => `Линия соединяет места ${a} и ${b}.`,
+    counts: (from: number, clockwise: boolean) =>
+      `Счёт — с места ${from}, ${clockwise ? "по часовой стрелке" : "против часовой стрелки"}.`,
+    firstPass: (from: number, to: number) =>
+      `Нарисованная стрелка показывает первый ход: с места ${from} на место ${to}.`,
     start: "старт прыгуна",
     agrees: "часть-догадка совпадает",
     breaks: (name: string) => `часть-догадка ставит сюда: ${name}`,
+    laidOn: (name: string) => `продолжение ряда ставит сюда: ${name}`,
+    placeTried: "пробное место",
+    inRun: "внутри пробного кольца",
+    runTakes: "в пробное кольцо попало имя",
+    front: "начало",
+    back: "конец",
+    frontOf: "начало ряда",
+    backOf: "конец ряда",
     tried: (name: string) => `пробная очередь ставит сюда: ${name}`,
     breaksClue: "пробная очередь здесь нарушает условие",
     gap: (a: number, b: number): string =>
       a === b ? `Промежуток по кругу от ${a} к нему же` : `Промежуток от ${a} до ${b}`,
     jumper: (n: number) => `Прыгун на месте ${n}`,
+    jumped: (n: number, times: number) => `Прыгун на месте ${n}, прыжков: ${times}`,
     distance: (n: number) => (n === 0 ? "Цель выполнена." : `Осталось ходов до цели: ${n}`),
     unreachable: "Отсюда цель не выполнить.",
     counted: (n: number) =>
@@ -218,16 +331,39 @@ const words = {
     letters: "Буквы тетради",
     boxThing: (name: string, chosen: boolean) => `Варианты: ${name}${chosen ? ", выбрано" : ""}`,
     between: (a: number, b: number) => `Промежуток между местами ${a} и ${b}`,
+    linePlaces: (a: number, b: number) => `Строка мест с ${a} по ${b}`,
     picked: (place: string) => `${place}. Теперь нажмите вещь среди вариантов.`,
     pickFirst: "Сначала нажмите место, потом вещь среди вариантов.",
     boxKeys:
       "Стрелки ведут дальше мест к вариантам. Enter на месте, которое заполняют, выбирает его, а на варианте кладёт его туда.",
     leave: "Уйти из очереди",
     leaves: (name: string) => `${name} уходит из очереди`,
-    nameChosen: (name: string) =>
-      `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`,
-    changeKeys:
-      "Enter на имени выбирает его; Enter потом на том, кто прямо перед ним, — обгон, а кнопка под линией — уход. Enter на первом пустом месте за очередью, потом на имени среди вариантов — имя встаёт в конец.",
+    nameChosen: (name: string, can: Can) => {
+      if (!can.swaps && can.passes && can.leaves) {
+        return `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`;
+      }
+      const ways = [
+        ...(can.passes ? ["того, кто впереди, — обгон"] : []),
+        ...(can.swaps ? ["другое имя — обмен"] : []),
+        ...(can.leaves ? ["кнопку — уйти"] : []),
+      ];
+      return ways.length === 0 ? `${name}.` : `${name}. Нажмите ${listed(ways, "или")}.`;
+    },
+    changeKeys: (can: Can, joins: boolean) => {
+      const ways = [
+        ...(can.passes ? ["Enter потом на том, кто прямо перед ним, — обгон"] : []),
+        ...(can.swaps ? ["Enter потом на другом имени — обмен местами"] : []),
+        ...(can.leaves ? ["кнопка под линией — уход"] : []),
+      ];
+      return [
+        ...(ways.length === 0 ? [] : [`Enter на имени выбирает его; ${ways.join(", ")}.`]),
+        ...(joins
+          ? [
+              "Enter на первом пустом месте за очередью, потом на имени среди вариантов — имя встаёт в конец.",
+            ]
+          : []),
+      ].join(" ");
+    },
     gears: (places: number, upright: boolean, gap: boolean) =>
       `${upright ? "Столбик" : "Ряд"} из ${places} ${places % 10 === 1 && places % 100 !== 11 ? "шестерни" : "шестерён"}${places === 1 ? "" : ", каждая касается следующей"}${gap ? ", кроме нарисованного промежутка" : ""}.`,
     gear: (name: string) => `Шестерня ${name}`,
@@ -246,6 +382,24 @@ const words = {
     railsBare: "здесь догадка не кладёт перекладины",
     railsTwice: "здесь догадка кладёт вторую перекладину",
     railsPast: "догадка ведёт перекладину дальше, где нет столба",
+    body: {
+      log: {
+        is: "Бревно, на каждом месте распила — пунктирная линия.",
+        left: "Левый конец бревна",
+        right: "Правый конец бревна",
+        line: (n: number) => `Линия ${n} на бревне`,
+      },
+      pole: {
+        is: "Шест, который пилят на куски, линий на нём нет.",
+        left: "Левый конец шеста",
+        right: "Правый конец шеста",
+        line: (n: number) => `Место ${n} на шесте`,
+      },
+    },
+    sawnAt: "распилено",
+    cutTried: "здесь пробный распил",
+    leftWhole: "пробные распилы оставили её целой",
+    cutPast: "сюда попал лишний пробный распил, отпиливать здесь нечего",
   },
 };
 
@@ -270,9 +424,29 @@ const gearReasons: Record<Language, Record<string, string>> = {
   },
 };
 
-/** What the drawing says of a move the rules refused, by its short code, on a line of gears or not. */
-export function refusal(reason: string, lang: Language, gears = false): string {
-  const own = gears ? gearReasons[lang][reason] : undefined;
+// What a cut at an end of a log or a pole is refused for.
+const endReasons: Record<Language, Readonly<Record<Body, string>>> = {
+  en: {
+    log: "This is the log's end: nothing to saw off here.",
+    pole: "This is the pole's end: nothing to saw off here.",
+  },
+  ru: {
+    log: "Это конец бревна: отпиливать здесь нечего.",
+    pole: "Это конец шеста: отпиливать здесь нечего.",
+  },
+};
+
+/**
+ * What the drawing says of a move the rules refused, by its short code, and by what the line is: a
+ * line of gears, a log or a pole, or none of them.
+ */
+export function refusal(reason: string, lang: Language, on: "gears" | Body | null = null): string {
+  const own =
+    on === "gears"
+      ? gearReasons[lang][reason]
+      : on !== null && reason === "end"
+        ? endReasons[lang][on]
+        : undefined;
   return own ?? reasons[lang][reason] ?? words[lang].refused;
 }
 
@@ -506,6 +680,11 @@ const pictureWords: Readonly<Record<Picture, readonly [en: string, ru: string]>>
   flower: ["flower", "цветок"],
   saucer: ["saucer", "блюдце"],
   daisy: ["daisy", "ромашка"],
+  medal: ["medal", "медаль"],
+  magnet: ["magnet", "магнит"],
+  die: ["die", "игральный кубик"],
+  scissors: ["scissors", "ножницы"],
+  orange: ["orange", "апельсин"],
 };
 
 // The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.
@@ -607,7 +786,7 @@ const reasonWords: Record<
     given: "месту, где имя дано",
     oneEach: "правилу «на месте одно имя»",
     step: (n, why) => `Шаг ${n}: по ${why}.`,
-    stuck: (n, name) => `Шаг ${n}: проба — тогда ${name} негде встать.`,
+    stuck: (n, name) => `Шаг ${n}: проба. ${name}: места не остаётся.`,
   },
 };
 

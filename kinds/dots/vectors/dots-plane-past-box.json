@@ -1,0 +1,35 @@
+{
+  "description": "A triangle of three sides of 60 m has a perimeter of 180, past the greatest number of a box, 100: any box beside the goal is refused at the box. With no box the key would be 180.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 8], [5, 0], [10, 8]],
+      "sides": [
+        {
+          "length": 60
+        },
+        {
+          "length": 60
+        },
+        {
+          "length": 60
+        }
+      ],
+      "unit": "m"
+    },
+    "box": [90, 100],
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "no box beside a count past 100, the greatest number a box holds"
+      }
+    ]
+  }
+}

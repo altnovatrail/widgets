@@ -1,0 +1,101 @@
+{
+  "description": "The fork of the second year's lesson of counting figures, \"Eva put four rubber bands on the pegs. A square is a rectangle too. How many bands are rectangles?\" Pegs 10 across and 5 down: A long, B a square, C a square on its corner, D leaning, with no square corner. Each of the fork's four options is the move check played from the step's position: \"1 — only the red one\" checks B and C, which the panel lays with four square corners each, \"2 — the red and the blue\" checks C, \"3 — the red, the blue and the green\" checks A, B and C, and \"4 — all four\" checks D, whose first corner is the first that breaks a rectangle. The scene plays no choice, so no state meets the goal; the key is 3, A, B and C.",
+  "scene": {
+    "lattice": {
+      "across": 10,
+      "down": 5,
+      "look": "pegs"
+    },
+    "bands": [
+      {
+        "id": "a",
+        "color": "red",
+        "corners": [[0, 0], [3, 0], [3, 1], [0, 1]]
+      },
+      {
+        "id": "b",
+        "color": "blue",
+        "corners": [[4, 2], [6, 2], [6, 4], [4, 4]]
+      },
+      {
+        "id": "c",
+        "color": "green",
+        "corners": [[8, 0], [9, 1], [8, 2], [7, 1]]
+      },
+      {
+        "id": "d",
+        "color": "orange",
+        "corners": [[0, 3], [2, 3], [3, 4], [1, 4]]
+      }
+    ],
+    "operations": {
+      "check": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle",
+        "in": "bands"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "checked": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "check": ["b", "c"]
+        },
+        "state": {
+          "checked": ["b", "c"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "check": ["c"]
+        },
+        "state": {
+          "checked": ["c"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "check": ["a", "b", "c"]
+        },
+        "state": {
+          "checked": ["a", "b", "c"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "check": ["d"]
+        },
+        "state": {
+          "checked": ["d"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "bands": ["a", "b", "c"]
+    }
+  }
+}

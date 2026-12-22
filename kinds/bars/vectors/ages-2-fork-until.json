@@ -1,0 +1,92 @@
+{
+  "description": "Step 2 of the fork of grade 2's lesson ages: Rosa is 7 and Ned 4; in how many years will their ages add up to 19? 4, as each year adds two. 8 passes the years to one of the two alone. The rows stand as they are now.",
+  "scene": {
+    "bars": {
+      "things": {
+        "candle": {
+          "picture": "candle"
+        }
+      },
+      "groups": [
+        {
+          "id": "rosa",
+          "label": "Rosa",
+          "items": {
+            "candle": 7
+          }
+        },
+        {
+          "id": "ned",
+          "label": "Ned",
+          "items": {
+            "candle": 4
+          }
+        }
+      ],
+      "rows": "bands",
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "goal": {
+      "years-until": {
+        "sum": ["rosa", "ned"],
+        "is": 19
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "people": ["rosa", "ned"],
+      "ages": [7, 4],
+      "years": 4,
+      "reached": [11, 8]
+    }
+  }
+}

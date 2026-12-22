@@ -1,0 +1,88 @@
+{
+  "description": "The riddle and the box of grade 2's lesson of posts and gaps: Omar's fence of eleven posts on places 1 to 11, 5 metres apart, its rails drawn, \"5 m\" over the first gap, no number under a post and no counter on the bar; the row of options of the numbers 10, 16, 50 and 55, and a tap on one, the guess. The goal asks the fence's greatest length, and the key is 50, ten gaps of 5 metres; 55 gives a gap to every post, 10 is the gaps and 16 adds the two numbers.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "spacing": 5,
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "things": {
+        "n10": {
+          "card": 10
+        },
+        "n16": {
+          "card": 16
+        },
+        "n50": {
+          "card": 50
+        },
+        "n55": {
+          "card": 55
+        }
+      },
+      "box": ["n10", "n16", "n50", "n55"],
+      "shown": [],
+      "unit": "m",
+      "numbers": "none"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counters": {
+        "max": "length"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "chosen": null
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n55"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+          "chosen": "n55"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n50"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+          "chosen": "n50"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n8"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "chosen": null
+      }
+    ]
+  }
+}

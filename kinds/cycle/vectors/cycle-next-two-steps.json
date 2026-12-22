@@ -36,7 +36,7 @@
     "errors": [
       {
         "path": "/goal/next/row",
-        "message": "a row whose clocks move on by one step of whole hours, 1 to 11"
+        "message": "a row whose clocks move on by one step, the same from each to the next"
       }
     ]
   }

@@ -18,7 +18,7 @@ import {
   upright,
 } from "../../kinds/cells/card.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { MIRROR_PART, signPart, TURN_PART } from "../../kinds/cells/parts.js";
+import { MIRROR_PART, signMarks, signPart, TURN_PART } from "../../kinds/cells/parts.js";
 import { cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -28,9 +28,10 @@ import {
   aboutPoint,
   cellAt,
   isNode,
+  laidQuarters,
+  markOn,
   PICTURE_SIZES,
-  placeMarks,
-  placeOn,
+  quartersSaid,
   type SheetDrawn,
   SIGN_SHARE,
   sheetFigures,
@@ -171,8 +172,9 @@ export const cardShown = (scene: Scene, state: State, cells: readonly Box[]): Sh
 
 /**
  * The card's parts, in their order: each square by its cell's name, on the square it lies on now,
- * its label its colour; each dot, band or sign by `sign-<n>`, its box a square of 24 about where it
- * lies now; the mirror; ⟳. A square's look says nothing: the card's lie is the panel's to say.
+ * its label its colour or its quarters' as they lie now; each dot, band or sign by `sign-<n>`, its
+ * box a square of 24 about where it lies now; the mirror; ⟳. A square's look says nothing: the
+ * card's lie is the panel's to say.
  */
 export function cardParts(
   scene: Scene,
@@ -188,10 +190,17 @@ export function cardParts(
     const box = cells[cellAt(sheet, lie, cell)];
     if (box === undefined || sheet.holes.has(cell)) return [];
     const color = sheet.marks.get(cell)?.color;
+    // A square cut by its diagonals is said as it lies now, its top the side at the top.
+    const said = color === undefined ? quartersSaid(laidQuarters(sheet, lie, cell), lang) : [];
     return [
       {
         id: cellName(sheet, cell),
-        label: color === undefined ? w.empty : w.square(colorName(color, lang)),
+        label:
+          color !== undefined
+            ? w.square(colorName(color, lang))
+            : said.length === 0
+              ? w.empty
+              : said.join(", "),
         look: "",
         box,
       },
@@ -199,19 +208,20 @@ export function cardParts(
   });
   const side = cells[0]?.width ?? 0;
   const reach = signReach(side);
-  // A mark of a number alone is no dot and no sign, and takes no part.
-  const signs = placeMarks(sheet).flatMap(([name, mark], i): StagePart[] => {
+  // A mark of a number alone is no dot, no sign and no letter, and takes no part.
+  const signs = signMarks(sheet).flatMap(({ name, mark, n }): StagePart[] => {
     const label = [
       ...(mark.color === undefined ? [] : [w.mark(colorName(mark.color, lang), isNode(name))]),
       ...(mark.sign === undefined ? [] : [w.signs[mark.sign]]),
+      ...(mark.letter === undefined ? [] : [w.letter(mark.letter)]),
     ].join(", ");
     if (label === "") return [];
     return [
       {
-        id: signPart(i + 1),
+        id: signPart(n),
         label,
         look: "",
-        box: aboutPoint(placeOn(sheet, lie, name, cells), reach),
+        box: aboutPoint(markOn(sheet, lie, name, mark, cells), reach),
       },
     ];
   });

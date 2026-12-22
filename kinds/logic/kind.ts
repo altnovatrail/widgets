@@ -9,17 +9,35 @@
 // read off the scene with no search, with the derivation by steps that a hint and a walkthrough
 // show, or "It cannot be told" where two matches that fit the clues answer apart. A state meets
 // it where the item chosen is the answer, or where every name has its thing or place and every
-// clue holds.
+// clue holds. On a scene of tellers the goal asks where the prize is, which are liars or knights or
+// how many, cases.ts finds its answer, and a supposition is a case of the table.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import { clueHeld } from "../line/clues.js";
 import { UNTOLD } from "../line/things.js";
+import {
+  caseIn,
+  caseSupposed,
+  casesJson,
+  type TruthAnswer,
+  truthAnswer,
+  worldJson,
+} from "./cases.js";
 import { type Answer, answerOf, fits, matchOf, pairsOf, stepJson } from "./match.js";
 import { boxPart, type Group, readScene, type Scene as SceneRead, type WordId } from "./scene.js";
 import { type Pairs, pairsSupposed, supposedOf } from "./suppose.js";
+import type { Truth, TruthQuestion } from "./truth.js";
 
 /** A scene of logic as the kind reads it, with the answer of its goal. */
-export type Scene = SceneRead & { readonly answer: Answer | null };
+export type Scene = SceneRead & {
+  /** The answer of a goal on names and things or places, or null. */
+  readonly answer: Answer | null;
+  /** The answer of a goal on tellers, or null. */
+  readonly truthAnswer: TruthAnswer | null;
+};
+
+/** What a fork's option supposes: pairs, or a case of the tellers by its ID. */
+export type Supposed = { readonly pairs: Pairs } | { readonly case: string };
 
 /**
  * The pairs fill made, by the name's ID to the thing's, the names sorted, where the scene plays
@@ -28,18 +46,18 @@ export type Scene = SceneRead & { readonly answer: Answer | null };
 export type State = {
   readonly pairs?: { readonly [name: string]: string };
   readonly chosen: string | null;
-  /** The pairs supposed last, where the scene plays suppose, or null. */
-  readonly supposed?: { readonly pairs: Pairs } | null;
+  /** The pairs or the case supposed last, where the scene plays suppose, or null. */
+  readonly supposed?: Supposed | null;
 };
 
 /**
  * A member of the box put in a slot, a tap on the slot and then on the member; a tap on an item of
- * the box with no slot chosen; the pairs a fork's option supposes.
+ * the box with no slot chosen; the pairs or the case a fork's option supposes.
  */
 export type Move =
   | { readonly fill: { readonly at: string; readonly thing: string } }
   | { readonly choose: string }
-  | { readonly suppose: { readonly pairs: Pairs } };
+  | { readonly suppose: Supposed };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -92,15 +110,23 @@ export function chosenOf(scene: Scene, state: State): string | null {
   return typeof chosen === "string" && scene.box.includes(chosen) ? chosen : null;
 }
 
+/** What a state holds supposed, or null. */
+function supposedIn(scene: Scene, state: State): Supposed | null {
+  const tried = caseIn(scene, state);
+  if (tried !== null) return { case: tried.id };
+  const pairs = supposedOf(scene, state);
+  return pairs === null ? null : { pairs };
+}
+
 /**
- * A state of the scene, its pairs' names sorted, so that one position is one JSON, with the pairs
+ * A state of the scene, its pairs' names sorted, so that one position is one JSON, with what is
  * supposed where the scene plays suppose.
  */
 function stateOf(
   scene: Scene,
   pairs: ReadonlyMap<string, string>,
   chosen: string | null,
-  supposed: Pairs | null,
+  supposed: Supposed | null,
 ): State {
   const json: Record<string, string> = {};
   for (const name of [...pairs.keys()].sort((a, b) => Number(a > b) - Number(a < b)))
@@ -108,7 +134,7 @@ function stateOf(
   return {
     ...(scene.fill === null ? {} : { pairs: json }),
     chosen,
-    ...(scene.suppose ? { supposed: supposed === null ? null : { pairs: supposed } } : {}),
+    ...(scene.suppose ? { supposed } : {}),
   };
 }
 
@@ -116,13 +142,13 @@ function stateOf(
 const after = (
   scene: Scene,
   state: State,
-  change: { pairs?: ReadonlyMap<string, string>; chosen?: string | null; supposed?: Pairs },
+  change: { pairs?: ReadonlyMap<string, string>; chosen?: string | null; supposed?: Supposed },
 ): State =>
   stateOf(
     scene,
     change.pairs ?? pairsIn(scene, state),
     change.chosen === undefined ? chosenOf(scene, state) : change.chosen,
-    change.supposed ?? supposedOf(scene, state),
+    change.supposed ?? supposedIn(scene, state),
   );
 
 function fill(scene: Scene, state: State, value: unknown): Played<State> {
@@ -154,8 +180,20 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
   return { ok: true, state: after(scene, state, { pairs }) };
 }
 
+/** The supposition a move makes, or why it makes none. */
+function supposing(scene: Scene, value: unknown): Supposed | string {
+  if (!scene.suppose) return "op-not-in-scene";
+  if (scene.truth !== null) {
+    const tried = caseSupposed(scene.truth, value);
+    return typeof tried === "string" ? tried : { case: tried.id };
+  }
+  const pairs = pairsSupposed(scene, value);
+  return typeof pairs === "string" ? pairs : { pairs };
+}
+
 function meets(scene: Scene, state: State): boolean {
-  const { answer } = scene;
+  const { answer, truthAnswer: found } = scene;
+  if (found !== null) return chosenOf(scene, state) === ("told" in found ? found.told : UNTOLD);
   if (answer === null) return false;
   const chosen = chosenOf(scene, state);
   // "It cannot be told" chosen is the learner's answer, whatever else the state holds.
@@ -170,8 +208,21 @@ function meets(scene: Scene, state: State): boolean {
   );
 }
 
+/** The key of a goal on tellers: the item of the box, or a count, with the cases tried. */
+function truthAsks(scene: Scene, truth: Truth, found: TruthAnswer): Ask<State> {
+  const cases = casesJson(truth);
+  if ("untold" in found) {
+    const worlds = found.untold.map((world) => worldJson(truth, world));
+    return { key: "untold", witness: { cases, worlds } };
+  }
+  return scene.question !== null && "how-many" in scene.question
+    ? { key: "value", value: Number(found.told), witness: { cases } }
+    : { key: "parts", parts: [boxPart(found.told)], witness: { cases } };
+}
+
 function asks(scene: Scene): Ask<State> {
-  const { answer } = scene;
+  const { answer, truth, truthAnswer: found } = scene;
+  if (truth !== null && found !== null) return truthAsks(scene, truth, found);
   if (answer === null) return { key: "fewest" };
   if ("untold" in answer) {
     return {
@@ -194,7 +245,8 @@ function asks(scene: Scene): Ask<State> {
  * given; and the words of the box, untold. A choice refuses a member the box lacks, not-in-box, and
  * lets the one chosen go when chosen again. A supposition refuses a scene that plays none,
  * op-not-in-scene; what names no pairs, no-pairs; a name or a member of what the groups lack,
- * no-member; a member of a pair the scene gives, given; and one thing or place for two names, twice.
+ * no-member; a member of a pair the scene gives, given; and one thing or place for two names, twice;
+ * on tellers, what names no case of the table, no-case.
  */
 export function logicKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -205,10 +257,17 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
       const read = readScene(input);
       if (!read.ok) return read;
       const errors: SceneError[] = [];
+      const { truth, box, suppose } = read.scene;
+      if (truth !== null) {
+        const asked = read.scene.question as TruthQuestion | null;
+        const found = truthAnswer(truth, asked, box, errors);
+        if (found === undefined) return { ok: false, errors };
+        return { ok: true, scene: { ...read.scene, answer: null, truthAnswer: found } };
+      }
       const answer = answerOf(read.scene, errors) ?? null;
-      if (read.scene.suppose) fits(read.scene, errors);
+      if (suppose) fits(read.scene, errors);
       if (errors.length > 0) return { ok: false, errors };
-      return { ok: true, scene: { ...read.scene, answer } };
+      return { ok: true, scene: { ...read.scene, answer, truthAnswer: null } };
     },
 
     start: (scene: Scene): State => stateOf(scene, new Map(), null, null),
@@ -225,8 +284,7 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
         return { ok: true, state: after(scene, state, { chosen }) };
       }
       if ("suppose" in m) {
-        if (!scene.suppose) return refuse("op-not-in-scene");
-        const supposed = pairsSupposed(scene, m.suppose);
+        const supposed = supposing(scene, m.suppose);
         if (typeof supposed === "string") return refuse(supposed);
         return { ok: true, state: after(scene, state, { supposed }) };
       }
@@ -254,6 +312,10 @@ export function logicKind(limit: number, workLimit: number): Kind<Scene, State, 
         );
       return [...fills, ...chosen];
     },
+
+    // A case supposed reads as none: no goal asks it, and the search lists no move that makes one.
+    graphState: (scene: Scene, state: State): State =>
+      caseIn(scene, state) === null ? state : { ...state, supposed: null },
 
     hasGoal: (scene: Scene) => scene.question !== null,
     meets,

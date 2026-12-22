@@ -7,15 +7,19 @@
 // the places hold and the row of options are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
-// look.ts.
+// look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, and what each
+// cut or gap takes, by each.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
+import { type Each, readEach } from "./each.js";
 import { type Gears, readGears } from "./gears.js";
-import { type LineLook, lookMembers, readLineLook } from "./look.js";
+import { type Lines, readLines } from "./lines.js";
+import { type LineLook, lookMembers, maxBodyPlaces, readLineLook } from "./look.js";
+import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { type Change, readStory } from "./story.js";
-import { readThings, type Things } from "./things.js";
+import { readThings, type Thing, type Things } from "./things.js";
 
 /** The most places a line holds: the numbers from 0 to 100 among them. */
 export const maxPlaces = 101;
@@ -26,7 +30,7 @@ export const maxNumber = 10_000;
 /** The greatest spacing between two neighbouring places. */
 export const maxSpacing = 10_000;
 
-export interface Line extends Things, LineLook {
+export interface Line extends Things, LineLook, Ring {
   /** The count of places. */
   readonly places: number;
   /** The number of the first place; each next place has the next number. */
@@ -51,6 +55,10 @@ export interface Line extends Things, LineLook {
   readonly story: readonly Change[];
   /** The gears on the places, a gear on each, where the line has them; null where left out. */
   readonly gears: Gears | null;
+  /** How a long row of things is laid in lines; null where it is laid in one. */
+  readonly lines: Lines | null;
+  /** What each cut or each gap takes, which the counter total counts; null where left out. */
+  readonly each: Each | null;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -169,7 +177,17 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "notebook", "clues", "story", "gears", ...lookMembers],
+      ...[
+        "room",
+        "notebook",
+        "clues",
+        "story",
+        "gears",
+        "lines",
+        "each",
+        ...lookMembers,
+        ...ringMembers,
+      ],
     ],
   );
   if (o === undefined) {
@@ -211,10 +229,11 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   }
   const things = readThings(o, { places, closed, most: maxPlaces }, path, errors);
   const look = readLineLook(o, path, errors);
-  if (things === undefined || look === undefined) {
+  const each = o.each === undefined ? null : readEach(o.each, pointer(path, "each"), errors);
+  if (things === undefined || look === undefined || each === undefined) {
     return undefined;
   }
-  const bare: Frame = { places, first, closed, ...things };
+  const bare: Frame = { places, first, closed, sides, ...things };
   const story =
     o.story === undefined ? [] : readStory(o.story, bare, pointer(path, "story"), errors);
   const frame: Frame = { ...bare, story: story ?? [] };
@@ -235,20 +254,119 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     clues: [],
     story: [],
     gears: null,
+    lines: null,
+    each,
     ...things,
     ...look,
+    ...noRing,
   };
+  const ring = readRing(o, line, path, errors);
   const posts =
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
   const gears =
     o.gears === undefined ? null : readGears(o.gears, line, pointer(path, "gears"), errors);
+  const lines =
+    o.lines === undefined ? null : readLines(o.lines, line, pointer(path, "lines"), errors);
+  if (look.numbers === "back" && (closed || gears != null)) {
+    errors.push({
+      path: pointer(path, "numbers"),
+      message: "numbers from the back of an open line with no gears",
+    });
+  }
+  if (look.endWords) {
+    endsBare({ ...line, posts: posts ?? [] }, o, pointer(path, "end_words"), errors);
+  }
+  if (look.body !== null) {
+    bareBody({ ...line, posts: posts ?? [] }, o, pointer(path, "body"), errors);
+  }
+  if (lines != null) {
+    alone({ ...line, posts: posts ?? [], gears: gears ?? null }, o, pointer(path, "lines"), errors);
+  }
   return posts === undefined ||
     clues === undefined ||
     story === undefined ||
     gears === undefined ||
+    lines === undefined ||
+    ring === undefined ||
     errors.length > before
     ? undefined
-    : { ...line, posts, clues, story, gears };
+    : { ...line, posts, clues, story, gears, lines, ...ring };
+}
+
+/**
+ * Adds the error of a row laid in lines that has what the lines do not lay: posts, gears, clues or
+ * a story of names, a name under a thing, a notebook's letters, or room past its places.
+ */
+function alone(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const has = [
+    line.posts.length > 0,
+    line.gears !== null,
+    o.clues !== undefined || o.story !== undefined,
+    [...line.things.values()].some((thing) => "name" in thing || thing.letter !== undefined),
+    line.notebook || line.room > line.places,
+  ];
+  if (has.some(Boolean)) {
+    errors.push({
+      path,
+      message:
+        "lines only of a row of things with no posts, gears, clues, story, names, letters, notebook or room past its places",
+    });
+  }
+}
+
+/** The members of a line that lay something a log or a pole has no room for, or a number on it. */
+export const besideBody = [
+  ...["holds", "room", "notebook", "clues", "story", "gears", "lines"],
+  ...["unit", "post", "numbers"],
+] as const;
+
+/** Adds the error of a line drawn as a log or a pole that is no open line lying bare. */
+function bareBody(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const laid = besideBody.some((member) => o[member] !== undefined);
+  const bare = !line.closed && !line.vertical && line.posts.length === 0 && !laid;
+  if (bare && line.places <= maxBodyPlaces) return;
+  errors.push({
+    path,
+    message: `a log or a pole only of an open line of at most ${maxBodyPlaces} places, not upright, with no posts and none of ${besideBody.join(", ")}`,
+  });
+}
+
+/**
+ * Adds the error of a row whose ends are named by words where it has no two ends to name — a ring —,
+ * is not laid as a row of things side by side, changes its last by a story, grows past it, or gives a named thing
+ * on an end place, or leaves an end place open to one.
+ */
+function endsBare(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const hasName = (thing: Thing) => "name" in thing && thing.name !== undefined;
+  const queue = [...line.things.values()].some(hasName);
+  const named = [line.holds?.[0], line.holds?.at(-1)].some((held) => {
+    const thing = line.things.get(held ?? "");
+    return thing === undefined ? queue : hasName(thing);
+  });
+  const other = [o.gears, o.story, o.lines].some((member) => member !== undefined);
+  const grows = line.room > line.places;
+  const row = !line.closed && !line.vertical && line.holds !== null && line.posts.length === 0;
+  if (row && !other && !named && !grows) return;
+  errors.push({
+    path,
+    message:
+      "words under the ends only of an open row of things, not upright, with no posts, gears, story, lines or room past its places, no name on its end places or open to them",
+  });
 }
 
 /**

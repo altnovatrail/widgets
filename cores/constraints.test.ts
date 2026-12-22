@@ -291,6 +291,59 @@ describe("solve", () => {
     ]);
   });
 
+  test("stands a value so many places on round a ring, past its last place the first", () => {
+    const all = (by: readonly number[], places = 4): readonly Solution[] =>
+      found(
+        solve(
+          {
+            domains: [
+              [1, 2, 3, 4],
+              [1, 2, 3, 4],
+            ],
+            constraints: [{ kind: "around", a: 0, b: 1, places, by }],
+          },
+          LIMIT,
+          true,
+        ),
+      ).solutions;
+    expect(all([1])).toEqual([
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 1],
+    ]);
+    // Half the ring on is half the ring back, so the two read either way round.
+    expect(all([2])).toEqual([
+      [1, 3],
+      [2, 4],
+      [3, 1],
+      [4, 2],
+    ]);
+    expect(all([1, 3])).toHaveLength(8);
+    expect(all([])).toEqual([]);
+    expect(() => all([1], 0)).toThrow("a ring's places are a whole number from 1");
+    expect(() => all([4])).toThrow("the counts of around are places of its ring");
+    expect(() => all([-1])).toThrow("the counts of around are places of its ring");
+  });
+
+  test("takes values off a ring's neighbours from either of the two, as a child does", () => {
+    const derived = derive(
+      {
+        domains: [[2], [1, 2, 3, 4], [1, 3]],
+        constraints: [
+          { kind: "around", a: 0, b: 1, places: 4, by: [2] },
+          { kind: "around", a: 2, b: 1, places: 4, by: [3] },
+        ],
+      },
+      LIMIT,
+    );
+    if ("undecided" in derived) throw new Error("the problem passed the limit");
+    expect(derived.steps.map(({ variable, lost }) => [variable, lost])).toEqual([
+      [1, [1, 2, 3]],
+      [2, [3]],
+    ]);
+  });
+
   test("keeps a value in or out of a set", () => {
     const all = (constraint: Constraint): readonly Solution[] =>
       found(solve({ domains: [[1, 2, 3, 4]], constraints: [constraint] }, LIMIT, true)).solutions;
@@ -872,6 +925,77 @@ describe("match", () => {
     }
     expect(() => solve(code([0], -1), LIMIT)).toThrow(fault);
     expect(() => solve(code([0], 0.5), LIMIT)).toThrow(fault);
+  });
+});
+
+describe("together", () => {
+  // A prize in box 0, 1 or 2 and a sign of box 0, 1 where it is true: "The prize is not here".
+  const sign: Constraint = {
+    kind: "together",
+    variables: [0, 1],
+    rows: [
+      [0, 0],
+      [1, 1],
+      [2, 1],
+    ],
+  };
+  const boxes = (prize: number[], truth: number[], constraint = sign): Problem => ({
+    domains: [prize, truth],
+    constraints: [constraint],
+  });
+
+  test("takes the values of its rows alone, whichever variable it names first", () => {
+    const all = (problem: Problem) => found(solve(problem, LIMIT, true)).solutions;
+    expect(all(boxes([0, 1, 2], [0, 1]))).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 1],
+    ]);
+    const turned: Constraint = {
+      kind: "together",
+      variables: [1, 0],
+      rows: [
+        [0, 0],
+        [1, 2],
+      ],
+    };
+    expect(all(boxes([0, 1, 2], [0, 1], turned))).toEqual([
+      [0, 0],
+      [2, 1],
+    ]);
+    expect(all(boxes([0, 1, 2], [0, 1], { ...sign, rows: [] }))).toEqual([]);
+  });
+
+  test("refuses a value as soon as no row can hold it, a row counted one of the work", () => {
+    // Only a true sign is left: the prize in box 0 is refused before the sign is tried.
+    const result = found(solve(boxes([0, 1], [1]), LIMIT, true));
+    expect(result.solutions).toEqual([[1, 1]]);
+    expect(result.work).toBe(2 * (1 + 3) + (1 + 3));
+  });
+
+  test("derives what is left on either side, and forces the last variable", () => {
+    const left = derived(derive(boxes([0, 1, 2], [0]), LIMIT));
+    expect([left.steps.map(line), left.end]).toEqual([["0:0 by 0"], "solved"]);
+    const told = derived(derive(boxes([1, 2], [0, 1]), LIMIT));
+    expect([told.steps.map(line), told.end]).toEqual([["1:1 by 0"], "open"]);
+    const none = derived(derive(boxes([1, 2], [0]), LIMIT));
+    expect(none.end).toBe("contradiction");
+    expect(force(boxes([2], [0, 1]), LIMIT)).toMatchObject({
+      steps: [{ variable: 1, value: 1, by: 0 }],
+      end: "held",
+    });
+    expect(force(boxes([2], [0]), LIMIT)).toMatchObject({ end: "broken", constraint: 0 });
+  });
+
+  test("refuses no variables, and a row that is not a safe integer for each", () => {
+    expect(() => solve(boxes([0], [0], { ...sign, variables: [], rows: [] }), LIMIT)).toThrow(
+      "a constraint together has variables",
+    );
+    for (const row of [[0], [0, 0.5]]) {
+      expect(() => solve(boxes([0], [0], { ...sign, rows: [row] }), LIMIT)).toThrow(
+        "a row of together has a safe integer for each of its variables",
+      );
+    }
   });
 });
 

@@ -1,0 +1,76 @@
+{
+  "description": "A long rectangle cut by one line down its middle into two squares, on a drawing of lines: its rectangles are 3, the two squares and the whole, and its squares 2. The choice of 2, the squares alone, is the trap of a count too narrow, and of 3 meets the goal.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 4],
+      "E": [4, 4],
+      "F": [8, 4]
+    },
+    "lines": [["A", "B", "C"], ["D", "E", "F"], ["A", "D"], ["B", "E"], ["C", "F"]],
+    "box": [2, 3, 4],
+    "operations": {
+      "pick": {},
+      "choose": {}
+    },
+    "goal": {
+      "count": {
+        "of": "rectangle"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "picked": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "picked": [],
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "picked": [],
+          "chosen": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "pieces": [1],
+          "corners": ["A", "B", "E", "D"]
+        },
+        {
+          "pieces": [2],
+          "corners": ["B", "C", "F", "E"]
+        },
+        {
+          "pieces": [1, 2],
+          "corners": ["A", "C", "F", "D"]
+        }
+      ]
+    }
+  }
+}

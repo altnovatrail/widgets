@@ -47,6 +47,7 @@ describe("what a state holds", () => {
   test("is the option chosen, the row, the thing supposed and the balances that break it", () => {
     expect(heldOf(scene, state)).toEqual({
       chosen: "untold",
+      number: null,
       row: new Map([
         [1, "tractor"],
         [3, "car"],
@@ -61,6 +62,7 @@ describe("what a state holds", () => {
     expect(heldOf(scene, { chosen: null, supposed: "tractor" }).breaks).toEqual([]);
     expect(heldOf(scene, { balances: [] } as unknown as State)).toEqual({
       chosen: null,
+      number: null,
       row: new Map(),
       supposed: null,
       breaks: [],
@@ -147,13 +149,16 @@ describe("the marks", () => {
     ).toEqual([]);
   });
 
-  test("name the parts a move acts on as a tap makes it, a thing chosen on a fork none", () => {
+  test("name the parts a move acts on as a tap makes it, a thing chosen on a fork none, a move on the balances its pans, balances or pill", () => {
     const of = tapped(scene);
     expect(of({ move: { choose: "same" } })).toEqual(["option-same"]);
     expect(of({ move: { choose: "car" } })).toEqual([]);
     expect(of({ move: { order: { at: 3, thing: "car" } } })).toEqual(["order-3"]);
     expect(of({ move: { suppose: { thing: "car" } } })).toEqual(["option-car"]);
-    expect(of({ move: { off: "car", balance: 1 } as never })).toEqual([]);
+    expect(of({ move: { off: "car", balance: 1 } })).toEqual(["b1-left", "b1-right"]);
+    expect(of({ move: { swap: "car", balance: "?", by: 2 } })).toEqual(["asked", "b2"]);
+    expect(of({ move: { swap: "car", balance: 1, by: 2 } })).toEqual(["b1", "b2"]);
+    expect(of({ move: { share: 2, balance: 2 } })).toEqual(["b2-share"]);
     const plain = read({ ...forkInput, suppose: false });
     expect(tapped(plain)({ move: { choose: "car" } })).toEqual(["option-car"]);
   });

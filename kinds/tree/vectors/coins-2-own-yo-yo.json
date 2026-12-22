@@ -1,0 +1,44 @@
+{
+  "description": "Сам of grade 2's lesson of coins, the twin of coins-yo-yo-paid-with-two-twenties: a yo-yo of 33 paid with 20 and 20, the change 7 counted on in the tray, 5 and 2, or 2, 2, 2 and 1; no option is the scene's, since the task's answer is its slot's.",
+  "scene": {
+    "coins": {
+      "holders": [{ "id": "elif", "look": "hand", "coins": [20, 20] }],
+      "goods": [{ "id": "yo-yo", "picture": "yo-yo", "price": 33 }],
+      "strip": [20, 10, 5, 2, 1],
+      "tray": 6
+    },
+    "moves": ["take"],
+    "goal": { "coins": { "ask": "change", "good": "yo-yo", "paid": "elif" } }
+  },
+  "seed": "0",
+  "start": { "state": { "taken": {} }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-5" }, "state": { "taken": { "strip": [5, 2] } }, "goal": true }
+    ],
+    [
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2] } }, "goal": false },
+      { "move": { "take": "strip-2" }, "state": { "taken": { "strip": [2, 2] } }, "goal": false },
+      {
+        "move": { "take": "strip-2" },
+        "state": { "taken": { "strip": [2, 2, 2] } },
+        "goal": false
+      },
+      {
+        "move": { "take": "strip-1" },
+        "state": { "taken": { "strip": [2, 2, 2, 1] } },
+        "goal": true
+      }
+    ],
+    [
+      { "move": { "take": "strip-5" }, "state": { "taken": { "strip": [5] } }, "goal": false },
+      { "move": { "take": "strip-1" }, "state": { "taken": { "strip": [5, 1] } }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": { "holders": { "elif": [20, 40] }, "counting": [33, 34, 35, 36, 37, 38, 39, 40] }
+  }
+}

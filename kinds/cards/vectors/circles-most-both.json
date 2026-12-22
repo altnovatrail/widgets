@@ -1,0 +1,48 @@
+{
+  "description": "The most of 24 children who can like both apples and pears, 15 and 14: the smaller circle whole, 14.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "like apples",
+          "total": 15
+        },
+        {
+          "label": "like pears",
+          "total": 14
+        }
+      ],
+      "outside": {
+        "total": 24
+      },
+      "regions": {
+        "in-1-2": "?"
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"],
+      "bound": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 1,
+        "in-1-2": 14,
+        "in-2": 0,
+        "out": 9
+      },
+      "bound": "most"
+    }
+  }
+}

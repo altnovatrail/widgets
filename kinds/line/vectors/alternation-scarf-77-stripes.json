@@ -1,0 +1,45 @@
+{
+  "description": "The task alternation-scarf-77-stripes: red and white stripes by turns, red first, the first four drawn, of a scarf of 77, and the goal how many white stripes it has, the statement telling the turns. The key is 38, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "white": {
+          "bead": "white"
+        }
+      },
+      "holds": ["red", "white", "red", "white"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "white",
+        "length": 77,
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 38,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red", "white"],
+        "copies": [1, 3]
+      },
+      "row": ["red", "white", "red", "white"]
+    }
+  }
+}

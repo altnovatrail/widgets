@@ -1,0 +1,114 @@
+{
+  "description": "The task round-rabbit-stones: nine stones round a pond, a rabbit on stone 7 that hops two stones at a time. The goal asks where three hops land it, past 9 to 1: the key is 4, its witness the stones 9, 2 and 4. The rabbit hopped there meets it with nothing chosen, and the card 13, the ring read as a line, does not.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        },
+        "c5": {
+          "card": 5
+        },
+        "c13": {
+          "card": 13
+        }
+      },
+      "box": ["c3", "c4", "c5", "c13"]
+    },
+    "operations": {
+      "jump": {
+        "from": 7,
+        "step": 2
+      },
+      "choose": {}
+    },
+    "goal": {
+      "lands": {
+        "from": 7,
+        "step": 2,
+        "jumps": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "at": 7,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 9,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "jump": "forward"
+        },
+        "state": {
+          "posts": [],
+          "at": 4,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "c13"
+        },
+        "state": {
+          "posts": [],
+          "at": 4,
+          "chosen": "c13"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c4"
+        },
+        "state": {
+          "posts": [],
+          "at": 4,
+          "chosen": "c4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "landed": [9, 2, 4]
+    }
+  }
+}

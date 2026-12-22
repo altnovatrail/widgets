@@ -1,0 +1,51 @@
+{
+  "description": "The task lengths-tape-round-drawing as the second year's lesson of lengths gives it to a child alone: a rectangle whose top is 14 cm and whose right side is 9 cm, the sides across from them as long, so the tape all round is 46 cm.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [14, 0], [14, 9], [0, 9]],
+      "sides": [
+        {
+          "length": 14
+        },
+        {
+          "length": 9
+        },
+        {},
+        {}
+      ],
+      "unit": "cm"
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 46,
+    "asks": "value",
+    "witness": {
+      "sides": [14, 9, 14, 9],
+      "steps": [
+        {
+          "side": 3,
+          "length": 14,
+          "by": "across",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 9,
+          "by": "down",
+          "from": [2]
+        }
+      ],
+      "across": 28,
+      "down": 18
+    }
+  }
+}

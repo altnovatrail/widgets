@@ -1,0 +1,32 @@
+{
+  "description": "A side's length asked of a figure with no \"?\": refused at the goal.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 8
+        },
+        {
+          "length": 4
+        },
+        {},
+        {}
+      ]
+    },
+    "goal": {
+      "side-length": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length",
+        "message": "a figure with a side whose length is \"?\""
+      }
+    ]
+  }
+}

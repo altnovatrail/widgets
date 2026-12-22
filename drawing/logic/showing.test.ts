@@ -149,7 +149,7 @@ describe("a supposition of the fork", () => {
     const said = laidOf(scene, state).written.find((w) => w.look === "bar-said");
     expect(said).toEqual({ look: "bar-said", ...l.bar, text: "No place is left for Teo." });
     expect(laidOf(scene, state, "ru").written.map((w) => w.text)).toContain(
-      "Не осталось места для Teo.",
+      "Teo: не осталось места.",
     );
     expect(marksOf(scene, state).map((m) => m.id)).toEqual(["1", "3"]);
     expect(looksOf(scene, state)).toMatchObject({
@@ -205,7 +205,7 @@ describe("a supposition of the fork", () => {
     const answer = named("logic-lesson-fork-answer");
     const state = { chosen: "teo" };
     const held = heldOf(answer, state);
-    expect(held).toEqual({ filled: new Map(), chosen: "teo", supposed: null });
+    expect(held).toEqual({ filled: new Map(), chosen: "teo", supposed: null, tried: null });
     expect(slotHolds(answer, held, { of: "4", group: "what" })).toEqual({
       member: "una",
       how: "given",
@@ -274,7 +274,7 @@ describe("a supposition on a table", () => {
       ["held supposed", "Remy"],
       ["bar-said", "Nothing is left for Zuri."],
     ]);
-    expect(laidOf(scene, state, "ru").written[1]?.text).toBe("Ничего не осталось для Zuri.");
+    expect(laidOf(scene, state, "ru").written[1]?.text).toBe("Zuri: ничего не осталось.");
     expect(marksOf(scene, state)).toEqual([{ id: "cell:zuri:robot", kind: "break" }]);
     expect(looksOf(scene, state)).toMatchObject({
       "cell:remy:drum": "supposed",
@@ -537,14 +537,23 @@ describe("on every scene vector, in every state its sequences reach", () => {
           const at = `${file} at ${width}: ${JSON.stringify(state)}`;
           const held = heldOf(scene, state);
           const laid = stateLaid(scene, held, l, "en");
+          // Of tellers a sentence's sign and the prize have rooms of their own outside the table.
+          const rooms = [
+            ...l.slots.map((slot) => slot.box),
+            ...(l.tellers?.tellers ?? []).flatMap((t) => [t.badge, t.prize]),
+          ];
           for (const stamp of laid.stamps) {
             expect(
-              l.slots.some((slot) => within(stamp.box, slot.box)),
+              rooms.some((room) => within(stamp.box, room)),
               at,
             ).toBe(true);
           }
           for (const figure of laid.figures) {
-            expect(within(pathBox(figure), l.table?.box ?? panel), at).toBe(true);
+            const box = pathBox(figure);
+            expect(
+              [l.table?.box ?? panel, ...rooms].some((room) => within(box, room)),
+              at,
+            ).toBe(true);
           }
           for (const w of laid.written) {
             const box = {

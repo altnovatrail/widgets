@@ -245,8 +245,10 @@ describe("the reading", () => {
     expect(hands([8, 0])).toEqual({ long: 12, short: [8] });
     expect(hands([2, 30])).toEqual({ long: 6, short: [2, 3] });
     expect(hands([12, 30])).toEqual({ long: 6, short: [12, 1] });
-    // At any other minute the hands point at no number.
-    expect(() => hands([12, 20])).toThrow(RangeError);
+    expect(hands([6, 35])).toEqual({ long: 7, short: [6, 7] });
+    expect(hands([12, 5])).toEqual({ long: 1, short: [12, 1] });
+    // At any other minute the long hand points at no number.
+    expect(() => hands([12, 22])).toThrow(RangeError);
   });
 
   test("refuses what the schema says, at its place", () => {
@@ -336,14 +338,14 @@ describe("the reading", () => {
       { path: "/goal/which", message: 'the member "time" is missing' },
     ]);
     expect(errorsOf({ ...open, goal: { which: { time: "6:22" } } })).toEqual([
-      { path: "/goal/which/time", message: 'a time on the hour or at half past, as "6:30"' },
+      { path: "/goal/which/time", message: 'a time whose minutes count in fives, as "6:35"' },
     ]);
     expect(errorsOf({ ...open, goal: { skip: { row: 0 } } })).toEqual([
       { path: "/goal/skip", message: "no member of this name is allowed here" },
       { path: "/goal", message: "one goal, of read, later, earlier, which, how-long, next" },
     ]);
     expect(errorsOf({ ...dough, goal: { later: { from: "A" } } })).toEqual([
-      { path: "/goal/later", message: 'the member "hours" is missing' },
+      { path: "/goal/later", message: "its steps, in hours or in minutes, one of the two" },
     ]);
     expect(errorsOf({ ...dough, goal: { later: { from: "A", hours: [] } } })).toEqual([
       { path: "/goal/later/hours", message: "an array of 1 to 2 items" },
@@ -367,7 +369,7 @@ describe("the reading", () => {
   test("refuses a clock that cannot turn, and one both to turn and to choose", () => {
     const refused = (i: number) => ({
       path: `/operations/hop/clocks/${i}`,
-      message: "a clock of the dial that shows a time on the hour or at half past",
+      message: "a clock of the dial that shows a time whose minutes count in fives",
     });
     const dial = dialOf(
       { id: "n", time: "?" },
@@ -416,7 +418,7 @@ describe("the reading", () => {
     const refused = [
       {
         path: "/goal/earlier/from",
-        message: "a clock of the dial that shows a time on the hour or at half past",
+        message: "a clock of the dial that shows a time whose minutes count in fives",
       },
     ];
     expect(from("?")).toEqual(refused);
@@ -437,7 +439,7 @@ describe("the reading", () => {
     const refused = [
       {
         path: "/goal/read/clock",
-        message: "a clock of the dial that shows a time on the hour or at half past",
+        message: "a clock of the dial that shows a time whose minutes count in fives",
       },
     ];
     expect(errorsOf(one("?"))).toEqual(refused);
@@ -909,6 +911,11 @@ describe("the tasks of the topic", () => {
     "clocks-lamb-feeds-row": "10:30",
     "clocks-quarters-row-five-on": "6:00",
     "clocks-row-three-hours-on": "2:00",
+    // Of grade 2, by minutes.
+    "clocks-kite-went-up": "5:30",
+    "clocks-bike-ride-hour-on": "11:00",
+    "clocks-woods-walk-how-long": "1 hour 45 minutes",
+    "clocks-pony-rides-row": "3:05",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -919,10 +926,13 @@ describe("the tasks of the topic", () => {
     const proved = (proof as { readonly key?: unknown }).key as
       | number
       | readonly (number | string)[];
-    // Hours are the number the task's check holds; a time is written as the task's option writes
-    // it; a clock is the option's letter.
+    // Hours are the number the task's check holds; a time, and how long in hours and minutes, are
+    // written as the task's option writes them; a clock is the option's letter.
     const [first, second] = typeof proved === "number" ? [String(proved)] : proved;
-    const written = typeof first === "number" ? timeText([first, second as number]) : first;
+    const long = "how-long" in ((vector.scene as { readonly goal: object }).goal ?? {});
+    const time = (hour: number, minutes: number) =>
+      long ? `${hour} hour ${minutes} minutes` : timeText([hour, minutes]);
+    const written = typeof first === "number" ? time(first, second as number) : first;
     expect(written).toBe(key);
   });
 
@@ -1224,6 +1234,8 @@ describe("the schema", () => {
       { hop: { clock: "A", by: -1 } },
       { hop: { clock: "T", by: 12 } },
       { hop: { clock: "T", by: -12 } },
+      { hop: { clock: "T", by: 144 } },
+      { suppose: { clock: "T", by: -6, hour: "kept" } },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
@@ -1233,8 +1245,8 @@ describe("the schema", () => {
       { choose: null },
       { choose: "A", more: 1 },
       { hop: { clock: "A", by: 0 } },
-      { hop: { clock: "A", by: 13 } },
-      { hop: { clock: "A", by: -13 } },
+      { hop: { clock: "A", by: 145 } },
+      { hop: { clock: "A", by: -145 } },
       { hop: { clock: "A", by: 1.5 } },
       { hop: { clock: "A-9", by: 1 } },
       { hop: { clock: "A" } },
@@ -1242,6 +1254,10 @@ describe("the schema", () => {
       { hop: { clock: "A", by: 1 }, choose: "y" },
       { hop: "A" },
       { turn: { clock: "A", by: 1 } },
+      { suppose: { clock: "T", by: -6 } },
+      { suppose: { clock: "T", by: 0, hour: "kept" } },
+      { suppose: { clock: "T", by: 1, hour: "moved" } },
+      { suppose: { by: 1, hour: "kept" } },
       {},
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
@@ -1253,6 +1269,8 @@ describe("the schema", () => {
       { hops: { A: 0 } },
       { hops: { A: 4 }, chosen: null },
       { hops: { A: -12, B: 12 }, chosen: "y" },
+      { hops: { T: 0 }, supposed: null },
+      { hops: { T: 0 }, supposed: { clock: "T", by: -6, hour: "kept" } },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
@@ -1261,23 +1279,39 @@ describe("the schema", () => {
       { chosen: "A-9" },
       { chosen: ["y"] },
       { chosen: null, more: 1 },
-      { hops: { A: 13 } },
-      { hops: { A: -13 } },
+      { hops: { A: 145 } },
+      { hops: { A: -145 } },
       { hops: { A: 1.5 } },
       { hops: { A: "4" } },
       { hops: { "A-9": 4 } },
       { hops: [4] },
+      { hops: { T: 0 }, supposed: { clock: "T", by: -6 } },
+      { hops: { T: 0 }, supposed: "T" },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    // A bare number is the hours of how long, or the date a page asks, up to the 31st.
-    for (const k of [[8, 0], [12, 30], [1, 30], ["D"], ["y"], 1, 4, 11, 31] as Json[]) {
+    // A bare number is the hours of how long, or the date a page asks, up to the 31st; hours and
+    // minutes that are no whole hours stand as a time does, and may be less than an hour.
+    for (const k of [
+      [8, 0],
+      [12, 30],
+      [1, 30],
+      [8, 15],
+      [0, 45],
+      ["D"],
+      ["y"],
+      1,
+      4,
+      11,
+      31,
+    ] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
     for (const k of [
       [0, 0],
       [13, 0],
-      [8, 15],
+      [8, 12],
+      [8, 60],
       [30, 8],
       [8],
       [8, 0, 0],

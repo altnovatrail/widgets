@@ -1,0 +1,65 @@
+{
+  "description": "The task ordering-train-ride-queue-length: a queue for the train ride with six children in front of Bea, so that she is seventh, and Bea eleventh from the back; no place numbered, the row's front and back named by words. The key is 17, the children of the queue, the task's key: 7 + 11 - 1, Bea counted once.",
+  "scene": {
+    "line": {
+      "places": 17,
+      "first": 1,
+      "numbers": "none",
+      "end_words": true,
+      "things": {
+        "girl": {
+          "picture": "girl"
+        },
+        "boy": {
+          "picture": "boy"
+        },
+        "bea": {
+          "picture": "girl",
+          "name": "Bea"
+        }
+      },
+      "holds": [
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "bea",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl",
+        "boy",
+        "girl"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "ends": {
+        "thing": "bea",
+        "from": [7, 11]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "before": 6,
+      "after": 10
+    }
+  }
+}

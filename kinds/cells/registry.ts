@@ -25,7 +25,8 @@ import { allPainted, cellsPainted } from "./painted.js";
 import { paper } from "./paper.js";
 import { largestPart, partsBeside } from "./part.js";
 import { path, pathClosed, pathCount, pathTo } from "./path.js";
-import { pile, pileAt } from "./pile.js";
+import { pile } from "./pile.js";
+import { pileAt } from "./pileAt.js";
 import {
   polyomino,
   polyominoCover,
@@ -45,9 +46,10 @@ import { step, stepOn, stepReach, stepReachThing } from "./step.js";
 import { strip, stripEnd, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
+import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.34",
+  version: "3.39",
   operations: [
     fold,
     paint,
@@ -71,6 +73,7 @@ export const registry: Registry = {
     candidates,
     countFrom,
     layOn,
+    walkOption,
   ],
   goals: [
     allPainted,

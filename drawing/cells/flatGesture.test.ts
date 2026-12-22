@@ -153,6 +153,30 @@ describe("the taps of a board of pieces", () => {
     );
   });
 
+  test("say that a piece passes the board where it lies over a corner cut off, and a hole within it a hole", () => {
+    const laid = (...cells: string[]): Move => ({ polyomino: { lay: { cells } } });
+    // The boat's corners C1 and C4 are cut off: the child sees the board's edge there.
+    const boat = named("pieces-2-key");
+    expect(refusalOn(boat, "hole", laid("B1", "B2", "B3", "C1", "C2"))).toBe("off-board");
+    expect(refusalOn(boat, "hole")).toBe("hole");
+    // A frame of 5 by 5 with a hole in its middle, C3, and a bay from its side: D5 and D4.
+    const framed = read({
+      sheet: { rows: 5, cols: 5, holes: ["C3", "D4", "D5"] },
+      view: "flat",
+      operations: { polyomino: { shapes: [["A1", "A2"]] } },
+    });
+    expect(refusalOn(framed, "hole", laid("C2", "C3"))).toBe("hole");
+    expect(refusalOn(framed, "hole", laid("D3", "D4"))).toBe("off-board");
+    expect(refusalOn(framed, "hole", laid("D5", "E5"))).toBe("off-board");
+    expect(refusalOn(framed, "hole", { step: { to: "C3" } })).toBe("hole");
+    const lay = { move: laid("D3", "D4") };
+    expect(flatTapSaid(lay, "", "off-board", "en")).toBe(
+      "The piece does not fit on the board there.",
+    );
+    expect(flatTapSaid(lay, "", "off-board", "ru")).toBe("Там фигура не помещается на доске.");
+    expect(flatTapSaid(lay, "", "hole", "en")).toBe("Nothing lies on a hole.");
+  });
+
   test("show a refusal on the line under the panel, and say a second piece lies while one does", () => {
     expect(refusesTap(key, l)).toBe(true);
     for (const said of ["piece-first", "off", "first", "fill-first"] as const) {
@@ -166,13 +190,22 @@ describe("the taps of a board of pieces", () => {
     // The key lays one piece of four at a time: a second is lifted first, not every one laid.
     expect(refusalOn(key, "all-laid")).toBe("one-laid");
     expect(refusalOn(key, "tile")).toBe("tile");
-    expect(refusalOn(named("pieces-box-lid-pair"), "all-laid")).toBe("all-laid");
+    // A pair of five or six is lifted from too; a set laid whole has every figure on the sheet.
+    expect(refusalOn(named("pieces-box-lid-pair"), "all-laid")).toBe("most-laid");
+    expect(refusalOn(named("pieces-corner-tiles-rug"), "all-laid")).toBe("all-laid");
+    expect(refusalOn(named("positions-key"), "all-laid")).toBe("all-laid");
     const lay = { move: { polyomino: { lay: { cells: ["A2"] } } } };
     expect(flatTapSaid(lay, "", "one-laid", "en")).toBe(
       "One figure is on the board already: lift it to lay another.",
     );
     expect(flatTapSaid(lay, "", "one-laid", "ru")).toBe(
       "Одна фигура уже на доске: подними её, чтобы положить другую.",
+    );
+    expect(flatTapSaid(lay, "", "most-laid", "en")).toBe(
+      "No more figures go on the board: lift one to lay another.",
+    );
+    expect(flatTapSaid(lay, "", "most-laid", "ru")).toBe(
+      "Больше фигур на доску нельзя: подними одну, чтобы положить другую.",
     );
     // No line where no tap is refused: things to choose, a riddle's pieces, a strip only shown.
     for (const name of ["positions-riddle", "pieces-riddle", "positions-fork"]) {

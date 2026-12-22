@@ -240,38 +240,52 @@ describe("the form of a key", () => {
     const schema = tree.json("kinds/expr/expr.schema.json") as { $defs: { key: unknown } };
     for (const key of [10, -3, 0, 2, ["box-leaf"], ["box-a"], "unreachable"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-11, 1.5, "untold", ["box-10"]]) {
+    for (const key of [-51, 1.5, "untold", ["box-10"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
 
-  test("a part of the box, a place's number or untold, as the kind logic declares it", () => {
+  test("a part of the box, a place's number, a count of tellers or untold, as the kind logic declares it", () => {
     const schema = tree.json("kinds/logic/logic.schema.json") as { $defs: { key: unknown } };
-    for (const key of [["box-remy"], 3, "untold"])
+    for (const key of [["box-remy"], 3, 0, "untold"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [0, 5, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
+    for (const key of [-1, 5, "unreachable", ["box-remy", "box-kit"], ["remy"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
 
   test("a count of figures by the search core's form, or the part of the box one stick moved makes, as the kind dots declares it", () => {
     const schema = tree.json("kinds/dots/dots.schema.json") as { $defs: { key: unknown } };
-    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-s2"]])
+    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-100"], ["box-s2"]])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1, 1.5, "untold", ["box-21"], ["box-6", "box-9"], ["s2"], []]) {
+    for (const key of [-1, 1.5, "untold", ["box-101"], ["box-6", "box-9"], ["s2"], []]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
 
-  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, or a number, the hours between two or a date, as the kind cycle declares it", () => {
+  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, or a number, the hours between two, with minutes or none, or a date, as the kind cycle declares it", () => {
     const schema = tree.json("kinds/cycle/cycle.schema.json") as { $defs: { key: unknown } };
-    for (const key of [[8, 0], [12, 30], [1, 30], ["D"], ["x"], ["fri"], 1, 8, 11, 31])
+    for (const key of [
+      [8, 0],
+      [12, 30],
+      [8, 15],
+      [1, 45],
+      [0, 35],
+      ["D"],
+      ["x"],
+      ["fri"],
+      1,
+      8,
+      11,
+      31,
+    ])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
     for (const key of [
-      [0, 30],
+      [0, 0],
       [13, 0],
       [30, 8],
-      [8, 15],
+      [8, 17],
+      [0, 60],
       [8],
       [8, 0, 0],
       ["A", "B"],

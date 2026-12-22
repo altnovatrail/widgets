@@ -1,0 +1,100 @@
+{
+  "description": "The riddle of grade 2's lesson of patterns: red, red, blue, yellow twice on places 1 to 8, the row going on past them, the row of options blue, yellow and red; a tap on a bead of the options is the guess. The goal asks the bead on place 17, past the row: red, as four copies end at 16; blue, the bead of place 7, and yellow, the last of a copy, meet nothing.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["red", "red", "blue", "yellow", "red", "red", "blue", "yellow"],
+      "box": ["blue", "yellow", "red"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing",
+        "at": 17
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "blue"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "blue"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "yellow"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "yellow"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "red"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "green"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-red"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["red", "red", "blue", "yellow"],
+        "copies": [1, 5]
+      },
+      "row": ["red", "red", "blue", "yellow", "red", "red", "blue", "yellow"]
+    }
+  }
+}

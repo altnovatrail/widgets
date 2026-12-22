@@ -3,8 +3,8 @@
 // the room's places under the boxes of a chain that turns no machine; the turned boxes under their
 // boxes; the row of options as line's, its numbers on a line and its operations under them; what a lesson's
 // step hides, every other part where it lies with nothing hidden, so the key's steps 1 to 3 and its
-// step 4 lay every part shown alike, a hidden card with no hairline of its own, and the row of options hidden
-// whole taking no room; the arrows; the parts' IDs and labels; a scene of rule cards
+// step 4 lay every part shown alike, a hidden card with no hairline of its own, and every card and
+// the row of options hidden whole keeping their room, so the panel never grows at a later step; the arrows; the parts' IDs and labels; a scene of rule cards
 // or a walk laid as its room alone; and every part within the panel, apart, on every scene vector
 // the kind reads at a phone's panel and the test host's width.
 import { readdirSync, readFileSync } from "node:fs";
@@ -16,8 +16,20 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import { overlap, within } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
+import { wordsWidth } from "../line/words.ts";
 import { targets } from "./gesture.ts";
-import { CHAIN_SIZES, type Layout, layout, panelParts, SIZES, turnedBox } from "./layout.ts";
+import {
+  CHAIN_SIZES,
+  type Layout,
+  layout,
+  panelParts,
+  SIZES,
+  turnedBox,
+  WORD,
+  wideBoxes,
+  writesWords,
+} from "./layout.ts";
+import { boxWords } from "./text.ts";
 
 /** The panel of the brief's phone of 390 CSS px: the sheet of 306 less its sides. */
 const PANEL = 298;
@@ -132,6 +144,18 @@ describe("the turned row", () => {
     }
   });
 
+  test("lays a chain of three with a word anew, its boxes widened for the words the turned ones may take", () => {
+    const uma = named("expr-lesson-2-own-uma") as ChainScene;
+    const [plain, turning] = [uma, { ...uma, turned: [null, null, null] }].map((s) =>
+      layout(s, PANEL),
+    ) as [Layout, Layout];
+    const widths = (l: Layout) => l.ops.map((op) => op.box.width);
+    expect(widths(plain)[0]).toBeLessThan(widths(plain)[1] as number);
+    expect(new Set(widths(turning)).size).toBe(1);
+    expect(turning.turned.map((t) => t.box.width)).toEqual(widths(turning));
+    expect(turning.chain?.tile).toBeGreaterThanOrEqual(24);
+  });
+
   test("frames a turned box with an arrow pointing left in the gap at each side, by the looks given", () => {
     const l = layout(named("expr-lesson-key"), PANEL);
     const box = l.room[1]?.box as Box;
@@ -234,11 +258,11 @@ describe("what a lesson's step hides", () => {
         expect(p.box, p.id).toEqual(boxOf(scene, all, p.id));
       }
       expect(some.box?.rule).toEqual(all.box?.rule);
-      // The turned row keeps its room; the line of operations goes, and the panel with it.
+      // The turned row keeps its room, and so does the line of operations hidden.
       expect(some.room).toEqual(all.room);
       expect(some.turned).toEqual([]);
-      expect(some.box?.box.height).toBe(40);
-      expect(some.height).toBe(all.height - 40);
+      expect(some.box).toEqual(all.box);
+      expect(some.height).toBe(all.height);
       const looks = some.figures.map((f) => f.look);
       expect(looks.filter((look) => look === "op place")).toHaveLength(0);
       const words = some.figures.flatMap((f) =>
@@ -271,15 +295,15 @@ describe("what a lesson's step hides", () => {
     for (const hair of hairs(one)) {
       if (hair.el === "rect") expect(beside).not.toContain(hair.x);
     }
-    // Only the operations hidden: the turned boxes stay, the box loses its bottom line.
+    // Only the operations hidden: the turned boxes stay, the box keeps its bottom line's room.
     const turned = layout(scene, PANEL, ops);
     expect(turned.turned).toEqual(all.turned);
-    expect(turned.height).toBe(all.height - 40);
+    expect(turned.height).toBe(all.height);
     // A name of a part that never hides, or of none, hides nothing.
     expect(layout(scene, PANEL, ["tile-1", "op-2", "box-12"])).toEqual(all);
   });
 
-  test("hides the row of options whole by its name or by every card of it, taking no room at the panel's bottom", () => {
+  test("hides the row of options whole by its name or by every card of it, its room kept", () => {
     const all = layout(scene, PANEL);
     const none = layout({ ...(scene as ChainScene), box: [] }, PANEL);
     const cards = panelParts(scene, all, "en")
@@ -289,11 +313,11 @@ describe("what a lesson's step hides", () => {
       const l = layout(scene, PANEL, hidden);
       expect(l.box, hidden.join(" ")).toBeNull();
       expect(l.cards).toEqual([]);
-      // No rule, no hairline, no card: the panel ends where a scene with no box ends.
+      // No rule, no hairline, no card, but the panel as high as with every card shown.
       expect(l.figures.filter((f) => f.look === "hair" || f.look === "card")).toEqual([]);
       expect(l.figures).toEqual(none.figures);
-      expect(l.height).toBe(none.height);
-      expect(l.height).toBeLessThan(all.height);
+      expect(l.height).toBe(all.height);
+      expect(l.height).toBeGreaterThan(none.height);
       expect(panelParts(scene, l, "en").map((p) => p.id)).toEqual(
         panelParts(scene, all, "en")
           .map((p) => p.id)
@@ -378,6 +402,129 @@ describe("the parts", () => {
   });
 });
 
+describe("boxes that double and halve", () => {
+  const texts = (l: Layout, look: string) =>
+    l.figures.flatMap((f) => (f.el === "text" && f.look === look ? [f] : []));
+
+  test("write their words in the text language, every box of a machine turned round as wide as the longest word takes", () => {
+    const scene = named("expr-double-key") as ChainScene;
+    expect(writesWords(scene)).toBe(true);
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const [en, ru] = [layout(scene, width, [], "en"), layout(scene, width, [], "ru")];
+      // Every part where it lies in either language.
+      expect(panelParts(scene, ru, "ru").map((p) => p.box)).toEqual(
+        panelParts(scene, en, "en").map((p) => p.box),
+      );
+      expect(texts(en, "given").map((f) => f.el === "text" && f.text)).toEqual([
+        "+6",
+        "double",
+        "40",
+      ]);
+      expect(texts(ru, "given").map((f) => f.el === "text" && f.text)).toEqual([
+        "+6",
+        "удвоить",
+        "40",
+      ]);
+      const c = en.chain;
+      if (c === null) throw new Error("no chain");
+      const word = texts(en, "given")[1];
+      expect(word?.el === "text" && word.size).toBeCloseTo(c.font * c.word);
+      for (const op of [...en.ops, ...en.room]) {
+        for (const text of boxWords()) {
+          expect(wordsWidth(text, c.font * c.word), `${width} ${op.id} ${text}`).toBeLessThan(
+            op.box.width,
+          );
+        }
+      }
+      expect(c.tile).toBeGreaterThanOrEqual(24);
+    }
+    // On a phone the boxes widen past the brief's 52 and the chain shrinks a little to fit.
+    const phone = layout(scene, PANEL);
+    for (const op of phone.ops) expect(op.box.width).toBeGreaterThan(CHAIN_SIZES.phone.two.op);
+    expect(span(phone)).toBeLessThanOrEqual(PANEL - 2 * SIZES.phone.side + 0.01);
+  });
+
+  test("lay three boxes on a phone with the word's alone widened, tiles of 28, arrows of 7 and a word of 11 at least, where they lie in either language", () => {
+    for (const name of ["uma", "covered", "shells"]) {
+      const scene = named(`expr-lesson-2-own-${name}`) as ChainScene;
+      const l = layout(scene, PANEL, [], "ru");
+      const c = l.chain;
+      if (c === null) throw new Error("no chain");
+      expect(c.tile, name).toBeGreaterThanOrEqual(28);
+      expect(c.arrow, name).toBeGreaterThanOrEqual(7);
+      expect(c.font * c.word, name).toBeGreaterThanOrEqual(11);
+      expect(span(l), name).toBeLessThanOrEqual(PANEL - 2 * SIZES.phone.side + 0.01);
+      scene.ops.forEach((op, i) => {
+        const width = l.ops[i]?.box.width as number;
+        if (op !== "double" && op !== "halve") expect(width, name).toBeCloseTo(c.op);
+        else for (const w of boxWords()) expect(wordsWidth(w, c.font * c.word)).toBeLessThan(width);
+      });
+      for (const t of targets(scene, l)) expect(t.box.width).toBeGreaterThanOrEqual(24);
+      expect(panelParts(scene, layout(scene, PANEL), "en").map((p) => p.box)).toEqual(
+        panelParts(scene, l, "en").map((p) => p.box),
+      );
+    }
+    // A chain that writes no word keeps the brief's sizes.
+    const plain = layout(named("rules-machine-zeki-middle-tile"), PANEL);
+    expect(plain.chain?.op).toBe(CHAIN_SIZES.phone.two.op);
+  });
+
+  test("widen every box of a chain of two or of a machine turned round, and of three else those that write a word or may be asked one", () => {
+    const uma = named("expr-lesson-2-own-uma") as ChainScene;
+    expect(wideBoxes(uma)).toEqual([false, true, false]);
+    expect(wideBoxes({ ...uma, turned: [null, null, null] })).toEqual([true, true, true]);
+    expect(wideBoxes({ ...uma, ops: [null, 5, 14], box: ["+6", "halve"] })).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect(wideBoxes({ ...uma, ops: [null, 5, 14], box: ["+6", "+7"] })).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(wideBoxes(named("expr-lesson-2-fork") as ChainScene)).toEqual([true, true]);
+    expect(wideBoxes(named("expr-lesson-key") as ChainScene)).toEqual([false, false]);
+  });
+
+  test("lay a card's word in a cell as wide as the longest word takes, the numbers' cells as they were", () => {
+    const scene = named("expr-double-key");
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      for (const lang of ["en", "ru"] as const) {
+        const l = layout(scene, width, [], lang);
+        const on = width === PANEL ? "phone" : "ipad";
+        const cards = new Map(l.cards.map((c) => [c.id, c.box]));
+        expect(cards.get("box-14")?.width).toBe(46);
+        const halve = cards.get("box-halve") as Box;
+        for (const text of boxWords()) {
+          expect(wordsWidth(text, WORD[on].card)).toBeLessThan(halve.width);
+        }
+        const written = texts(l, "card").map((f) => f.el === "text" && f.text);
+        expect(written.slice(-3)).toEqual(
+          lang === "en" ? ["−6", "halve", "double"] : ["−6", "пополам", "удвоить"],
+        );
+      }
+    }
+  });
+
+  test("are labelled by what they do in both languages", () => {
+    const scene = named("expr-double-key");
+    const l = layout(scene, PANEL);
+    const label = (lang: "en" | "ru", id: string) =>
+      panelParts(scene, l, lang).find((p) => p.id === id)?.label;
+    expect([label("en", "op-2"), label("en", "box-halve"), label("en", "box-double")]).toEqual([
+      "Box 2: doubles",
+      "halves",
+      "doubles",
+    ]);
+    expect([label("ru", "op-2"), label("ru", "box-halve"), label("ru", "box-double")]).toEqual([
+      "Блок 2: удваивает",
+      "делит пополам",
+      "удваивает",
+    ]);
+  });
+});
+
 describe("every scene vector", () => {
   for (const width of [PANEL, PAGE_WIDTH]) {
     test(`lays every part within the panel and apart, every target 24 by 24, at ${width} CSS px`, {
@@ -385,7 +532,7 @@ describe("every scene vector", () => {
     }, () => {
       expect(vectors.length).toBeGreaterThan(30);
       for (const { file, scene } of vectors) {
-        const l = layout(scene, width);
+        const l = layout(scene, width, [], file.length % 2 === 0 ? "en" : "ru");
         const panel = { x: 0, y: 0, width, height: l.height };
         const parts = panelParts(scene, l, "en");
         const ids = parts.map((p) => p.id);

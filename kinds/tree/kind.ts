@@ -1,6 +1,7 @@
 // The kind tree, in its mode of ways: choices step by step, a branch for each. A learner taps a
 // node laid and not grown, grow, and its children are laid, the next level's things, the group's
-// things its branch lacks or the places a road leads on to; or taps an option of those the scene
+// things its branch lacks or the places a road leads on to, on a scene that names the nodes that
+// grow those alone; or taps an option of those the scene
 // lays, choose, the guess of a riddle or the answer of a task, another tap moving the choice and a
 // tap on the option chosen letting it go. A fork's option grows every node of one group at once in an order it names, grow-all, laying
 // the tree anew in that order. Nothing folds a node: undo is the shell's, and the state holds the
@@ -12,7 +13,8 @@
 // on a kind puts its value on the hidden coins, guess; the goal asks the fewest coins that pay a
 // price exactly, the fewest taps the search finds, or, read off the scene, the hidden coins' value,
 // the money of the holders, the holder of the most or the least, a difference or change, met where
-// the option chosen answers.
+// the option chosen answers; change, with no option chosen, met too by the tray, its coins, none
+// of the holder paid, added to the price making the money paid.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -37,6 +39,7 @@ import {
 } from "./coins.js";
 import {
   byUnits,
+  drawable,
   type Node,
   type Option,
   type Order,
@@ -142,14 +145,22 @@ const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 /** The tree in an order. */
 const treeIn = (scene: SceneRead, order: Order): ReadonlyMap<string, Node> => scene.trees[order];
 
-/** Whether a list of nodes is one the taps reach in the tree: each a node with children, its parent grown. */
-const reached = (nodes: ReadonlyMap<string, Node>, value: readonly unknown[]): boolean => {
+/**
+ * Whether a list of nodes is one the taps reach in the tree: each a node with children, its parent
+ * grown, and among those that may stand grown, where the scene's moves leave some undrawn.
+ */
+const reached = (
+  nodes: ReadonlyMap<string, Node>,
+  value: readonly unknown[],
+  may: ReadonlySet<string> | null,
+): boolean => {
   const grown = new Set<unknown>(value);
   return value.every((id) => {
     const node = typeof id === "string" ? nodes.get(id) : undefined;
     return (
       node !== undefined &&
       node.children.length > 0 &&
+      (may === null || may.has(node.id)) &&
       (node.parent === null || grown.has(node.parent))
     );
   });
@@ -158,8 +169,8 @@ const reached = (nodes: ReadonlyMap<string, Node>, value: readonly unknown[]): b
 /**
  * The order and the nodes a state holds grown; from outside, an order the scene does not play
  * grow-all for, or none of the orders, counts as the scene's, and a list no taps reach in that
- * order — no list of text, or a node the tree lacks, a leaf, or one whose parent is not grown —
- * as the scene's start, its order with it.
+ * order — no list of text, or a node the tree lacks, a leaf, one whose parent is not grown, or one
+ * the scene's moves never grow — as the scene's start, its order with it.
  */
 function positionOf(
   scene: SceneRead,
@@ -169,7 +180,7 @@ function positionOf(
   const order =
     scene.growAll && (orderNames as readonly unknown[]).includes(at) ? (at as Order) : scene.order;
   const value: unknown = isObject(state) ? state.grown : undefined;
-  return Array.isArray(value) && reached(treeIn(scene, order), value)
+  return Array.isArray(value) && reached(treeIn(scene, order), value, drawable(scene))
     ? { order, grown: new Set(value as string[]) }
     : { order: scene.order, grown: new Set(scene.grown) };
 }
@@ -209,6 +220,10 @@ const wholeIn = (scene: SceneRead, order: Order): string[] =>
 const whole = (scene: SceneRead, order: Order, grown: ReadonlySet<string>): boolean =>
   wholeIn(scene, order).every((id) => grown.has(id));
 
+/** Whether grow may grow a node: any, or, where the scene names them, one of those it names. */
+export const mayGrow = (scene: Pick<SceneRead, "grows">, id: string): boolean =>
+  scene.grows === null || scene.grows.includes(id);
+
 function grow(scene: SceneRead, state: State, id: unknown): Played<State> {
   if (!scene.grow) return refuse("op-not-in-scene");
   if (typeof id !== "string") return refuse("not-a-move");
@@ -219,6 +234,7 @@ function grow(scene: SceneRead, state: State, id: unknown): Played<State> {
   }
   if (grown.has(id)) return refuse("grown");
   if (node.children.length === 0) return refuse("leaf");
+  if (!mayGrow(scene, id)) return refuse("closed");
   return {
     ok: true,
     state: stateOf(scene, order, new Set([...grown, id]), chosenOf(scene, state)),
@@ -372,6 +388,10 @@ function hiddenOf(scene: SceneRead, coins: Coins, money: number): Read<Scene> {
 function countedOf(scene: SceneRead, coins: Coins, goal: CoinsGoal): Read<Scene> {
   const found = counted(coins, goal);
   if (!found.ok) return found;
+  if (goal.coins === "change" && found.value === 0 && scene.take && scene.options === null) {
+    const message = "coins paid that make more than the price, where the tray gives the change";
+    return { ok: false, errors: [{ path: "/goal/coins", message }] };
+  }
   const id = found.holder ?? String(found.value);
   const answering = scene.options?.find((option) => option.id === id) ?? null;
   if (scene.options !== null && answering === null) {
@@ -422,10 +442,10 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
 /**
  * The kind tree with its limits of states and of work. It refuses what is no move, not-a-move; a
  * move the scene does not play, op-not-in-scene; a node the tree in the state's order lacks or has
- * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; every node grown
- * where the tree in that order stands grown already, grown; an order the kind lacks, no-order; a
- * tap on an option the scene does not lay, no-option; of coins, a part that is no coin of a
- * holder and no kind of the strip, no-part, a hidden coin, hidden, a value every coin of which in
+ * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; one the scene's
+ * grows does not name, closed; every node grown where the tree in that order stands grown already,
+ * grown; an order the kind lacks, no-order; a tap on an option the scene does not lay, no-option;
+ * of coins, a part that is no coin of a holder and no kind of the strip, no-part, a hidden coin, hidden, a value every coin of which in
  * its holder is taken, taken, a tap with the tray full, full, and a guess the strip lacks,
  * not-in-strip. As it reads, beyond the scene's own refusals, it refuses a count with options none
  * of which is the count; of the way missing, a way shown that the tree does not count, ways shown
@@ -433,7 +453,7 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * the hidden coins, a money no value alike makes with the coins shown, a strip a guess cannot give
  * it from, and options none of which is the value; of a goal read off the holders' coins, two
  * holders tied for the most or the least, a difference of no more money, coins paid short of the
- * price, and options none of which answers.
+ * price, a change of 0 that only the tray would give, and options none of which answers.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -510,6 +530,7 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
             (node) =>
               node.children.length > 0 &&
               !grown.has(node.id) &&
+              mayGrow(scene, node.id) &&
               (node.parent === null || grown.has(node.parent)),
           )
         : [];
@@ -534,6 +555,20 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       }
       if (scene.goal?.coins === "fewest" && scene.coins !== null) {
         return paidBy(takenIn(scene.coins, state)) === scene.goal.price;
+      }
+      if (scene.goal?.coins === "change" && scene.coins !== null) {
+        // The option chosen answers; with none, the tray, its coins counted on from the price to
+        // the money paid, as change is given at a till. An empty tray gives no change, and a coin
+        // of the holder paid is the payment, not change.
+        const chosen = chosenOf(scene, state);
+        if (chosen !== null) return chosen === scene.answering;
+        const taken = takenIn(scene.coins, state);
+        return (
+          scene.take &&
+          takenCount(taken) > 0 &&
+          !taken.has(scene.goal.holders[0] ?? "") &&
+          paidBy(taken) === scene.count
+        );
       }
       if (scene.goal?.ways === "grown") {
         const { order, grown } = positionOf(scene, state);

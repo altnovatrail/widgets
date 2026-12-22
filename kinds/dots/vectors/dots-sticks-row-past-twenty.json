@@ -1,0 +1,47 @@
+{
+  "description": "A row of seven squares asked takes 22 sticks, past the numbers of a first year: a box of a second year's numbers holds the count, and its key is 22.",
+  "scene": {
+    "lattice": {
+      "across": 3,
+      "down": 2
+    },
+    "sticks": ["0.0-1.0", "1.0-2.0", "0.1-1.1", "1.1-2.1", "0.0-0.1", "1.0-1.1", "2.0-2.1"],
+    "box": [19, 22],
+    "goal": {
+      "count": {
+        "of": "sticks",
+        "row": 7
+      }
+    },
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 22
+        },
+        "state": {
+          "chosen": 22
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "tally": [4, 7, 10, 13, 16, 19, 22]
+    }
+  }
+}

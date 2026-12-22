@@ -13,7 +13,8 @@
 // order, "<name>_trail", the start first: a move onto the cell before the last takes the last step
 // back, and one onto another cell of the trail is refused, so the trail never crosses itself, a
 // slip is mended by a step back, and the states are no more than the board's ways that do not
-// cross.
+// cross. On a larger board those ways are too many to list, so a scene may bound the trail, "most"
+// steps: a step past them is refused, and the states are the ways no longer than that.
 import { integer, type Members, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation } from "./operation.js";
@@ -59,6 +60,8 @@ export interface Start {
   readonly figure?: CellThing;
   /** Whether the state keeps the trail, the cells the piece has stood on. */
   readonly trail?: true;
+  /** The most steps the trail holds, where the scene bounds it. */
+  readonly most?: number;
 }
 
 /** A goal of standing on a cell, by its index, after a count of moves of a parity where it names one. */
@@ -93,6 +96,22 @@ const mostMoves = maxSide * maxSide;
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
+}
+
+/** The most steps a scene bounds a trail by: its ways past it are more than a search lists. */
+const mostTrail = 64;
+
+/**
+ * The most steps of the trail that parameters give, or undefined where they give none or one that
+ * does not read, its error added: it stands beside a trail alone.
+ */
+function readMost(o: Members, path: string, errors: SceneError[]): number | undefined {
+  if (o.most === undefined) return undefined;
+  const at = pointer(path, "most");
+  const most = integer(o.most, at, errors, 1, mostTrail);
+  if (o.trail === true) return most;
+  errors.push({ path: at, message: "the most steps of a trail, beside no trail" });
+  return undefined;
 }
 
 /** The member "cell" of parameters: a cell of the sheet, no hole, or undefined with its errors. */
@@ -158,7 +177,8 @@ const cellProperty = (description: string) => ({ description, $ref: "#/$defs/cel
  * "no-piece"; where the scene asks for the parity of its moves and the state keeps none,
  * "no-parity"; a hole, "hole"; a stone, "stone"; the piece's own cell, "not-its-move"; by the
  * piece's own rules; where the scene asks for a trail and the state keeps none that ends on the
- * piece, "no-trail"; or a cell of the trail but the one before the last, "on-trail".
+ * piece, "no-trail"; a cell of the trail but the one before the last, "on-trail"; or, where the
+ * scene bounds the trail, a cell past its most steps, "trail-end".
  */
 export function piece(kind: Piece): PieceParts {
   const member = `${kind.name}_at`;
@@ -167,7 +187,7 @@ export function piece(kind: Piece): PieceParts {
   const optional = [
     "parity",
     ...(kind.pictured === true ? ["figure"] : []),
-    ...(kind.trail === true ? ["trail"] : []),
+    ...(kind.trail === true ? ["trail", "most"] : []),
   ];
 
   const operation: Operation<Start> = {
@@ -197,10 +217,30 @@ export function piece(kind: Piece): PieceParts {
                   description: `Whether the state keeps, as ${trailMember}, the cells the piece has stood on in order, the start first: a move onto the cell before the last takes the last step back, one onto another cell of the trail is refused, on-trail. False where left out.`,
                   type: "boolean",
                 },
+                most: {
+                  description:
+                    "The most steps the trail holds, only beside a trail: a move that would make it longer is refused, trail-end, so that the ways of a large board stay few enough to list. Any number where left out.",
+                  type: "integer",
+                  minimum: 1,
+                  maximum: mostTrail,
+                },
               }
             : {}),
         },
         required: ["cell"],
+        ...(kind.trail === true
+          ? {
+              if: {
+                properties: { most: { description: "A trail the scene bounds." } },
+                required: ["most"],
+              },
+              // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+              then: {
+                properties: { trail: { description: "The trail it bounds.", const: true } },
+                required: ["trail"],
+              },
+            }
+          : {}),
         unevaluatedProperties: false,
       },
       move: {
@@ -257,6 +297,7 @@ export function piece(kind: Piece): PieceParts {
           errors.push({ path: pointer(path, flag), message: "true or false" });
         }
       }
+      const most = kind.trail === true ? readMost(o, path, errors) : undefined;
       return errors.length > before || cell === undefined
         ? undefined
         : {
@@ -264,6 +305,7 @@ export function piece(kind: Piece): PieceParts {
             parity: o.parity === true,
             ...(figure === undefined ? {} : { figure }),
             ...(o.trail === true ? { trail: true as const } : {}),
+            ...(most === undefined ? {} : { most }),
           };
     },
 
@@ -314,6 +356,9 @@ export function piece(kind: Piece): PieceParts {
       if (trail !== undefined && !back && trail.includes(to)) {
         return refuse("on-trail");
       }
+      if (trail !== undefined && !back && trail.length > (options.most ?? Infinity)) {
+        return refuse("trail-end");
+      }
       const moved = {
         ...state,
         [member]: cellName(sheet, to),
@@ -341,8 +386,10 @@ export function piece(kind: Piece): PieceParts {
       }
       const trail = options.trail === true ? trailOf(sheet, state, trailMember, from) : undefined;
       if (options.trail === true && trail === undefined) return moves;
-      // Of the trail, only the cell before the last, a step back.
+      // Of the trail, only the cell before the last, a step back: alone where the trail is full.
       const crossed = new Set(trail?.slice(0, -2));
+      const full = trail !== undefined && trail.length > (options.most ?? Infinity);
+      if (full) return [{ to: cellName(sheet, trail[trail.length - 2] as number) }];
       for (let to = 0; to < sheet.rows * sheet.cols; to++) {
         if (
           to !== from &&
@@ -533,10 +580,12 @@ export function piece(kind: Piece): PieceParts {
       if (errors.length > before) return undefined;
       if (start === undefined) return {};
       const { moves, from } = fewest(sheet, start.cell);
-      // Each thing reached by the cell of the fewest moves that holds it, the first in reading order.
+      const most = start.most ?? Infinity;
+      // Each thing reached by the cell of the fewest moves that holds it, the first in reading order;
+      // one farther than a bounded trail goes is never reached.
       const reached = new Map<string, number>();
       moves.forEach((n, cell) => {
-        const id = thingIn(sheet, cell);
+        const id = n > most ? undefined : thingIn(sheet, cell);
         const best = id === undefined ? undefined : reached.get(id);
         if (n > 0 && id !== undefined && (best === undefined || n < (moves[best] as number))) {
           reached.set(id, cell);
@@ -548,7 +597,7 @@ export function piece(kind: Piece): PieceParts {
           path,
           message:
             found === undefined
-              ? `the piece ${kind.name} reaches no cell that holds a thing, so the goal has no answer`
+              ? `the piece ${kind.name} reaches no cell that holds a thing${start.most === undefined ? "" : ` in the ${start.most} steps of its trail`}, so the goal has no answer`
               : `the piece ${kind.name} reaches ${[...reached.keys()].join(", ")}: the answer is one thing`,
         });
         return undefined;

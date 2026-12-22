@@ -9,6 +9,7 @@
 import {
   type Constraint,
   constraintsLimit,
+  type Derived,
   derive,
   type Problem,
   type Step,
@@ -19,6 +20,9 @@ import { integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Rule, type Spot, toFill } from "./figure.js";
 import { maxNumber } from "./wall.js";
+
+/** The forms of a figure, as its errors name it. */
+export type Form = "wall" | "magic" | "grid" | "column";
 
 /** The clue of a place tried, as a step names it. */
 export const TRY = "try";
@@ -37,8 +41,13 @@ export interface Figure {
   readonly box: readonly number[] | null;
   /** Whether the box is a pool of cards, each to go into one place. */
   readonly once: boolean;
-  /** Whether the figure is a magic figure rather than a wall, as its errors name it. */
-  readonly magic: boolean;
+  /** The figure's form, as its errors name it. */
+  readonly form: Form;
+  /**
+   * Places whose numbers differ, each a letter's first cell of a column, with the clue a step names
+   * them by; null where none.
+   */
+  readonly distinct: { readonly clue: string; readonly places: readonly number[] } | null;
 }
 
 /** A figure as a problem of the core: the places to fill, its variables, and each clue's name. */
@@ -55,9 +64,10 @@ export const cardsOf = (box: readonly number[]): number[] =>
   [...new Set(box)].sort((a, b) => a - b);
 
 /**
- * The figure as a problem of the core. A place to fill takes the numbers 0 to maxNumber, or the
- * box's where it is a pool, or the box's alone where cards is true, as a supposition lays only
- * what a card can fill; one of fixed takes its one number. With places tried, each is held to its
+ * The figure as a problem of the core. A place to fill takes the numbers 0 to maxNumber, or those
+ * its spot allows, a column's digit or carry; and of them only the box's where it is a pool, or
+ * where cards is true, as a supposition lays only what a card can fill; one of fixed takes its one
+ * number. The places a figure keeps distinct, a column's letters, are a constraint `distinct`. With places tried, each is held to its
  * number by a constraint `in`, the clue TRY, and a rule whose brick above is given keeps none: the
  * wall is filled up from the number tried, and a given brick the filling breaks is the child's to
  * see. A rule with no place to fill is held as the scene is read, not by the core.
@@ -73,8 +83,16 @@ export function figureProblem(
   const { tried, fixed } = options;
   const places = figure.places.flatMap((spot, index) => (toFill(spot) ? [index] : []));
   const variable = new Map(places.map((place, index) => [place, index]));
-  const own =
-    figure.box !== null && (figure.once || options.cards === true) ? cardsOf(figure.box) : numbers;
+  const cards =
+    figure.box !== null && (figure.once || options.cards === true)
+      ? new Set(cardsOf(figure.box))
+      : null;
+  // A carry of 0 is no carry written, so it needs no card of 0.
+  const own = (spot: Spot): readonly number[] => {
+    const values = spot.values ?? numbers;
+    if (cards === null) return values;
+    return values.filter((n) => cards.has(n) || (spot.carry === true && n === 0));
+  };
   const constraints: Constraint[] = [];
   const clues: string[] = [];
   for (const [place, number] of tried ?? []) {
@@ -100,19 +118,24 @@ export function figureProblem(
     );
     clues.push(rule.clue);
   }
+  if (figure.distinct !== null) {
+    const variables = figure.distinct.places.map((place) => variable.get(place) as number);
+    constraints.push({ kind: "distinct", variables });
+    clues.push(figure.distinct.clue);
+  }
   if (figure.once && figure.box !== null && places.length > 0) {
     constraints.push({ kind: "pool", variables: places.map((_, v) => v), values: figure.box });
     clues.push(POOL);
   }
   const domains = places.map((place) => {
     const number = fixed?.get(place);
-    return number === undefined ? own : [number];
+    return number === undefined ? own(figure.places[place] as Spot) : [number];
   });
   return { problem: { domains, constraints }, clues, places };
 }
 
 /** A step of the derivation as the witness writes it: places and clues by their parts. */
-function stepJson(places: readonly Spot[], figure: FigureProblem, step: Step): Json {
+export function stepJson(places: readonly Spot[], figure: FigureProblem, step: Step): Json {
   const json: Record<string, Json> = {
     place: (places[figure.places[step.variable] as number] as Spot).id,
     lost: [...step.lost],
@@ -125,7 +148,7 @@ function stepJson(places: readonly Spot[], figure: FigureProblem, step: Step): J
 
 /**
  * The goal of a scene: the number on the "?", or every place to fill filled — to the figure's one
- * filling, or from the places tried by the rule alone —; each with its key, read off the scene by
+ * filling, from the places tried by the rule alone, or those of one line or column —; each with its key, read off the scene by
  * the core, and the witness that shows it.
  */
 export type Goal =
@@ -138,25 +161,60 @@ export type Goal =
     }
   | {
       readonly asks: "fill";
-      /** The number each place to fill holds once filled, by the place's index, in its order. */
+      /**
+       * The number each place the goal names holds once filled, by the place's index, in its
+       * order: every place to fill, or those of one line or one column.
+       */
       readonly filling: ReadonlyMap<number, number>;
       readonly witness: { readonly [member: string]: Json };
     };
 
-const valueOk = (n: number, box: readonly number[]): boolean => box.includes(n);
+export const valueOk = (n: number, box: readonly number[]): boolean => box.includes(n);
 
-/** The words of a figure's errors, a wall's or a magic figure's, and its places'. */
-const words = (figure: Figure) =>
-  figure.magic
-    ? { figure: "figure", place: "circle", rule: "its line's sum" }
-    : { figure: "wall", place: "brick", rule: "the sum of the two under it" };
+/** Whether a place is a column's carry place. */
+export const isCarry = (figure: Pick<Figure, "places">, place: number): boolean =>
+  (figure.places[place] as Spot).carry === true;
+
+/** The words of a figure's errors, a wall's, a magic figure's, a grid's or a column's, and its places'. */
+export const words = (figure: Figure) =>
+  ({
+    wall: {
+      part: "",
+      figure: "wall",
+      place: "brick",
+      rule: "the sum of the two under it",
+      numbers: `numbers from 0 to ${maxNumber}`,
+    },
+    magic: {
+      part: "a line by its part, as line-row, with a circle to fill",
+      figure: "figure",
+      place: "circle",
+      rule: "its line's sum",
+      numbers: `numbers from 0 to ${maxNumber}`,
+    },
+    grid: {
+      part: "a line by its part, line-row-1 the top row, with a box to fill",
+      figure: "grid",
+      place: "box",
+      rule: "its line's sum",
+      numbers: `numbers from 0 to ${maxNumber}`,
+    },
+    column: {
+      part: "a column by its part, column-1 the ones, with a cell or a carry to fill",
+      figure: "column",
+      place: "cell",
+      rule: "its column's sum",
+      numbers: "digits",
+    },
+  })[figure.form];
 
 /** Why a figure gives the "?" no one number, by what the core's tell answers. */
-function valueFault(figure: Figure, outcome: "undecided" | "untold" | "none"): string {
+export function valueFault(figure: Figure, outcome: "undecided" | "untold" | "none"): string {
   const w = words(figure);
   if (outcome === "undecided") {
-    // Past the core's one limit of work: a figure of the kind stays far within it, but a reading
-    // names what it could not decide rather than a fault the figure does not have.
+    // Past the core's one limit of work: a figure a task gives, its numbers narrowing its rules,
+    // stays far within it, but one of nine places with little given and no pool may not, and a
+    // reading names what it could not decide rather than a fault the figure does not have.
     return `a ${w.figure} the core of constraints decides within its limit of work`;
   }
   return outcome === "untold"
@@ -167,7 +225,7 @@ function valueFault(figure: Figure, outcome: "undecided" | "untold" | "none"): s
 const none = (figure: Figure): string =>
   figure.once
     ? `a ${words(figure).figure} the cards of the box fill, each once`
-    : `a ${words(figure).figure} some numbers from 0 to ${maxNumber} fill`;
+    : `a ${words(figure).figure} some ${words(figure).numbers} fill`;
 
 /** Why a figure, or a try on it, gives no one filling, by how the core's derivation ends. */
 function fillFault(
@@ -181,7 +239,7 @@ function fillFault(
     return why === "open" ? `a ${w.figure} with one filling: two fillings differ` : none(figure);
   }
   if (why === "open") return `a try that fills every empty ${w.place}, each ${w.rule}`;
-  const within = figure.once ? "the cards of the box each once" : `numbers from 0 to ${maxNumber}`;
+  const within = figure.once ? "the cards of the box each once" : w.numbers;
   return `a try the rule fills the ${w.figure} from, with ${within}`;
 }
 
@@ -257,6 +315,47 @@ function readTried(
   return errors.length > before ? undefined : tried;
 }
 
+/**
+ * One line of a magic figure or one column filled, by its part: each place to fill its rule holds —
+ * of a column its cells, the carry over it and the carry it sends over the next —, each the same
+ * number on every filling, whatever the other lines leave open; or undefined with its error added.
+ */
+function readPartFill(
+  value: string,
+  figure: Figure,
+  box: readonly number[],
+  errors: SceneError[],
+): Goal | undefined {
+  const path = "/goal/fill";
+  // A letter's later cell names a rule too, by a place: no line or column.
+  const rule = figure.places.some((spot) => spot.id === value)
+    ? undefined
+    : figure.rules.find((r) => r.clue === value);
+  const open = (rule?.terms ?? [])
+    .map((term) => term.at)
+    .filter((at) => toFill(figure.places[at] as Spot))
+    .sort((a, b) => a - b);
+  if (open.length === 0) {
+    errors.push({ path, message: words(figure).part });
+    return undefined;
+  }
+  const made = figureProblem(figure);
+  const derived = derive(made.problem, constraintsLimit);
+  if ("undecided" in derived || derived.end === "contradiction") {
+    const outcome = "undecided" in derived ? "undecided" : "none";
+    errors.push({ path, message: valueFault(figure, outcome) });
+    return undefined;
+  }
+  const loose = open.filter((at) => derived.domains[made.places.indexOf(at)]?.length !== 1);
+  if (loose.length > 0) {
+    const ids = loose.map((at) => (figure.places[at] as Spot).id).join(", ");
+    const part = figure.form === "column" ? "column" : "line";
+    errors.push({ path, message: `a ${part} with one filling: two fillings differ at ${ids}` });
+    return undefined;
+  }
+  return fillingGoal(figure, made, derived, open, box, errors);
+}
+
 /** Every place to fill filled, and the derivation, or undefined with its error added. */
 function readFill(
   value: unknown,
@@ -270,6 +369,10 @@ function readFill(
     errors.push({ path, message: `a ${w.figure} with a ${w.place} to fill, empty or the "?"` });
     return undefined;
   }
+  // A wall has no line: its rules are its bricks'.
+  if (typeof value === "string" && figure.form !== "wall") {
+    return readPartFill(value, figure, box, errors);
+  }
   const tried = readTried(value, figure, box, errors);
   if (tried === undefined) return undefined;
   const made = figureProblem(figure, tried === null ? {} : { tried });
@@ -279,10 +382,39 @@ function readFill(
     errors.push({ path, message: fillFault(figure, tried !== null, why) });
     return undefined;
   }
+  return fillingGoal(figure, made, derived, made.places, box, errors);
+}
+
+/**
+ * The goal fill of the places given, each with the one number its derivation leaves it, and the
+ * derivation as its witness; or undefined with its error added where the box lacks a number or the
+ * places hold nothing to write.
+ */
+function fillingGoal(
+  figure: Figure,
+  made: FigureProblem,
+  derived: Extract<Derived, { end: string }>,
+  asked: readonly number[],
+  box: readonly number[],
+  errors: SceneError[],
+): Goal | undefined {
   const filling = new Map(
-    made.places.map((place, v) => [place, (derived.domains[v] as readonly number[])[0] as number]),
+    asked.map((place) => [
+      place,
+      (derived.domains[made.places.indexOf(place)] as readonly number[])[0] as number,
+    ]),
   );
-  const lacks = [...new Set(filling.values())].filter((n) => !valueOk(n, box));
+  // A carry place a column fills with no ten carried needs no card: it is left empty.
+  const written = [...filling].filter(([place, n]) => n !== 0 || !isCarry(figure, place));
+  // Carries of no ten alone are nothing to write: the state the scene starts from would meet it.
+  if (written.length === 0) {
+    errors.push({
+      path: "/goal/fill",
+      message: `a ${words(figure).figure} with a number to write, not carries of no ten alone`,
+    });
+    return undefined;
+  }
+  const lacks = [...new Set(written.map(([, n]) => n))].filter((n) => !valueOk(n, box));
   if (lacks.length > 0) {
     errors.push({
       path: "/box",
@@ -291,7 +423,7 @@ function readFill(
     return undefined;
   }
   const witness = {
-    places: made.places.map((place) => (figure.places[place] as Spot).id),
+    places: asked.map((place) => (figure.places[place] as Spot).id),
     steps: derived.steps.map((step) => stepJson(figure.places, made, step)),
   };
   return { asks: "fill", filling, witness };

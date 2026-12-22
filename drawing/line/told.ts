@@ -14,6 +14,7 @@ import type { OrderOptions } from "../../kinds/line/order.js";
 import type { Queue } from "../../kinds/line/queue.js";
 import { UNTOLD } from "../../kinds/line/things.js";
 import { thingCentre } from "./box.js";
+import { placeRingAt, type Ring } from "./clear.js";
 import { type Box, type Layout, nameOf, type Point, roundedBox } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { ANSWER_OUT } from "./rule.js";
@@ -30,7 +31,7 @@ export function orderGoal(scene: Scene): OrderOptions | "no-goal" | "no-rule" {
 }
 
 /** The things of the row of options that answer a told answer: the name, or the cards of the place's number. */
-function boxOf(line: Line, told: string | number): readonly string[] {
+export function boxOf(line: Line, told: string | number): readonly string[] {
   return line.box.filter((id) => {
     if (typeof told === "string") return id === told;
     const thing = line.things.get(id);
@@ -188,7 +189,7 @@ export interface ToldLaid {
   /** The frames round the things among the options, the option's cell framed whole. */
   readonly frames: readonly string[];
   /** The rings round the places it names. */
-  readonly rings: readonly { readonly at: Point; readonly r: number }[];
+  readonly rings: readonly Ring[];
 }
 
 /** How far a cross's strokes reach from a thing's middle, as a share of its side. */
@@ -228,7 +229,16 @@ export function toldLaid(shown: Picture, l: Layout, told: Told): ToldLaid {
       : [];
     names.push({ ...laid, cross });
   }
-  const frames = told.box.flatMap((id) => {
+  const rings = told.rings.flatMap((place) => {
+    const spot = l.spots[indexOf(line, place)];
+    return spot === undefined ? [] : [placeRingAt(l, spot.at, l.thing / 2 + BREAK_OUT)];
+  });
+  return { names, bare, frames: boxFrames(shown, l, told.box), rings };
+}
+
+/** The frames round things among the options, by their IDs, the option "It cannot be told" framed whole. */
+export function boxFrames(shown: Picture, l: Layout, box: readonly string[]): readonly string[] {
+  return box.flatMap((id) => {
     const index = shown.box.indexOf(id);
     const cell = l.box?.cells[index];
     if (l.box === undefined || cell === undefined) return [];
@@ -249,9 +259,4 @@ export function toldLaid(shown: Picture, l: Layout, told: Told): ToldLaid {
     const half = l.box.size / 2 + ANSWER_OUT;
     return [roundedBox({ x: at.x - half, y: at.y - half, width: 2 * half, height: 2 * half }, 4)];
   });
-  const rings = told.rings.flatMap((place) => {
-    const spot = l.spots[indexOf(line, place)];
-    return spot === undefined ? [] : [{ at: spot.at, r: l.thing / 2 + BREAK_OUT }];
-  });
-  return { names, bare, frames, rings };
 }

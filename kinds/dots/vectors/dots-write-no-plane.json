@@ -1,0 +1,31 @@
+{
+  "description": "Write and push on a drawing of lines, which has no plane figure: each refused at its operation.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [4, 4]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "A"]],
+    "box": [2, 3],
+    "operations": {
+      "write": {},
+      "push": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write",
+        "message": "a plane figure, on whose sides it writes"
+      },
+      {
+        "path": "/operations/push",
+        "message": "a plane figure, whose steps it pushes out"
+      }
+    ]
+  }
+}

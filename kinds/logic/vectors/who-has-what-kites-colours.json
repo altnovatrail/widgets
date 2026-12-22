@@ -1,0 +1,210 @@
+{
+  "description": "Four children and four kites told apart by their colours, which beads show: Tia's is green or yellow, Omar's one of three, and the clues that a statement hides in a story — Lin borrows the red one, so it is not Lin's — stand as a \"not\". The goal asks Eve's kite, the blue one, a bead among the options.",
+  "scene": {
+    "who": [
+      {
+        "id": "tia",
+        "name": "Tia"
+      },
+      {
+        "id": "omar",
+        "name": "Omar"
+      },
+      {
+        "id": "lin",
+        "name": "Lin"
+      },
+      {
+        "id": "eve",
+        "name": "Eve"
+      }
+    ],
+    "what": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      }
+    ],
+    "clues": [
+      {
+        "id": "tia-two",
+        "who": "tia",
+        "one-of": ["green", "yellow"]
+      },
+      {
+        "id": "omar-three",
+        "who": "omar",
+        "one-of": ["red", "green", "yellow"]
+      },
+      {
+        "id": "lin-red",
+        "who": "lin",
+        "not": "red"
+      },
+      {
+        "id": "lin-blue",
+        "who": "lin",
+        "not": "blue"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["red", "blue", "green", "yellow", "untold"],
+    "goal": {
+      "match": {
+        "what": "eve"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "chosen": "red"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "blue"
+        },
+        "state": {
+          "chosen": "blue"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-blue"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "tia",
+          "lost": ["red", "blue"],
+          "left": ["green", "yellow"],
+          "by": ["tia-two"]
+        },
+        {
+          "name": "omar",
+          "lost": ["blue"],
+          "left": ["red", "green", "yellow"],
+          "by": ["omar-three"]
+        },
+        {
+          "name": "lin",
+          "lost": ["red", "blue"],
+          "left": ["green", "yellow"],
+          "by": ["lin-red", "lin-blue"]
+        },
+        {
+          "name": "omar",
+          "lost": ["green"],
+          "left": ["red", "yellow"],
+          "tried": [
+            {
+              "name": "tia",
+              "lost": ["green"],
+              "left": ["yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lin",
+              "lost": ["green", "yellow"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "omar",
+          "lost": ["yellow"],
+          "left": ["red"],
+          "tried": [
+            {
+              "name": "tia",
+              "lost": ["yellow"],
+              "left": ["green"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lin",
+              "lost": ["green", "yellow"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "eve",
+          "lost": ["red"],
+          "left": ["blue", "green", "yellow"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "eve",
+          "lost": ["green"],
+          "left": ["blue", "yellow"],
+          "tried": [
+            {
+              "name": "tia",
+              "lost": ["green"],
+              "left": ["yellow"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lin",
+              "lost": ["green", "yellow"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        },
+        {
+          "name": "eve",
+          "lost": ["yellow"],
+          "left": ["blue"],
+          "tried": [
+            {
+              "name": "tia",
+              "lost": ["yellow"],
+              "left": ["green"],
+              "by": ["one-each"]
+            },
+            {
+              "name": "lin",
+              "lost": ["green", "yellow"],
+              "left": [],
+              "by": ["one-each"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

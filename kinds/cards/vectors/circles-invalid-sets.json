@@ -1,0 +1,34 @@
+{
+  "description": "Two circles the reading refuses: three sets, and a box round them that is no object.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a"
+        },
+        {
+          "label": "b"
+        },
+        {
+          "label": "c"
+        }
+      ],
+      "outside": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/sets",
+        "message": "an array of exactly 2 items"
+      },
+      {
+        "path": "/circles/outside",
+        "message": "an object"
+      }
+    ]
+  }
+}

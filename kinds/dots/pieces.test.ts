@@ -5,6 +5,7 @@ import {
   cut,
   type Drawing,
   figureOf,
+  fits,
   outlineOf,
   type Point,
   readDrawing,
@@ -399,14 +400,19 @@ describe("a figure", () => {
   const at = (...places: (readonly [number, number])[]): Point[] =>
     places.map(([x, y], i) => ({ name: `P${i}`, x, y }));
 
-  test("is a triangle of three corners, a square of four equal sides and a square corner", () => {
+  test("is a triangle of three corners, a square of four equal sides and a square corner, a rectangle of four square corners", () => {
     expect(shapeOf(at([0, 0], [4, 0], [0, 3]))).toBe("triangle");
     expect(shapeOf(at([0, 0], [4, 0], [4, 4], [0, 4]))).toBe("square");
     // On its corner, and leaning.
     expect(shapeOf(at([2, 0], [4, 2], [2, 4], [0, 2]))).toBe("square");
     expect(shapeOf(at([1, 0], [4, 1], [3, 4], [0, 3]))).toBe("square");
-    // A long shape, a diamond with no square corner, a shape of four unequal sides, and five corners.
-    expect(shapeOf(at([0, 0], [8, 0], [8, 4], [0, 4]))).toBeNull();
+    // A long shape, upright and leaning, is a rectangle, and a square is one too.
+    expect(shapeOf(at([0, 0], [8, 0], [8, 4], [0, 4]))).toBe("rectangle");
+    expect(shapeOf(at([2, 0], [6, 4], [4, 6], [0, 2]))).toBe("rectangle");
+    expect(fits(at([0, 0], [4, 0], [4, 4], [0, 4]), "rectangle")).toBe(true);
+    expect(fits(at([0, 0], [8, 0], [8, 4], [0, 4]), "square")).toBe(false);
+    expect(fits(at([0, 0], [4, 0], [0, 3]), "rectangle")).toBe(false);
+    // A diamond with no square corner, a shape of four unequal sides, and five corners.
     expect(shapeOf(at([2, 0], [4, 4], [2, 8], [0, 4]))).toBeNull();
     expect(shapeOf(at([0, 0], [4, 0], [4, 4], [0, 3]))).toBeNull();
     expect(shapeOf(at([0, 0], [4, 0], [4, 4], [0, 4], [1, 2]))).toBeNull();
