@@ -48,8 +48,7 @@ interface Step<Scene, State extends Json, Move extends Json> {
 }
 
 export type Taken<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly message: string };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly message: string };
 
 const at = (pointer: string): string => `#/params/segment${pointer}`;
 

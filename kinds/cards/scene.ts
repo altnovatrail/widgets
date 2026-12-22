@@ -153,13 +153,10 @@ export interface Group {
 
 /** A sign that has a value, or that has any other. */
 export type Literal =
-  | { readonly sign: string; readonly is: string }
-  | { readonly sign: string; readonly not: string };
+  { readonly sign: string; readonly is: string } | { readonly sign: string; readonly not: string };
 
 export type Condition =
-  | Literal
-  | { readonly all: readonly Condition[] }
-  | { readonly any: readonly Condition[] };
+  Literal | { readonly all: readonly Condition[] } | { readonly any: readonly Condition[] };
 
 /** What an option names as an answer: a whole number, a set of groups, or a set of a sign's values. */
 export type Names =

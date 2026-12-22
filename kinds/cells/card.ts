@@ -370,8 +370,7 @@ export const card: Operation<CardOptions> = {
  * option's picture or with none.
  */
 export type CardAs =
-  | { readonly lie: Lie }
-  | { readonly option: string; readonly lies: readonly Lie[] };
+  { readonly lie: Lie } | { readonly option: string; readonly lies: readonly Lie[] };
 
 /** The eight ways the card may lie. */
 const lies: readonly Lie[] = [false, true].flatMap((mirrored) =>

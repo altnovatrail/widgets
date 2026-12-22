@@ -31,8 +31,7 @@ export interface Tried {
 
 /** The answer of a goal of tellers: the item of the box, or two worlds that answer apart. */
 export type TruthAnswer =
-  | { readonly told: string }
-  | { readonly untold: readonly [Solution, Solution] };
+  { readonly told: string } | { readonly untold: readonly [Solution, Solution] };
 
 /** A world the sentences are read in: the teller with the prize, and which sentences are true. */
 interface World {

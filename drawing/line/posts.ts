@@ -10,8 +10,7 @@ import { BREAK_OUT } from "./suppose.js";
 
 /** A post as the stage lays it: a bare post from a point to another, or a picture on a point. */
 export type PostLaid =
-  | { readonly from: Point; readonly to: Point }
-  | { readonly at: Point; readonly side: number };
+  { readonly from: Point; readonly to: Point } | { readonly at: Point; readonly side: number };
 
 export interface PostsLaid {
   readonly posts: readonly PostLaid[];

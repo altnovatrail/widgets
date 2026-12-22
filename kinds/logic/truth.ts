@@ -79,9 +79,7 @@ export interface Truth {
 export const sorts = ["liars", "knights"] as const;
 export type Sort = (typeof sorts)[number];
 export type TruthQuestion =
-  | { readonly where: "prize" }
-  | { readonly which: Sort }
-  | { readonly "how-many": Sort };
+  { readonly where: "prize" } | { readonly which: Sort } | { readonly "how-many": Sort };
 
 /** A case of the table: the prize in a teller, or a teller's sentence true or false. */
 export interface Case {

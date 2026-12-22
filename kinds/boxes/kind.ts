@@ -28,9 +28,7 @@ export type State = {
  * button; or a tap on an option, by its ID.
  */
 export type Move =
-  | { readonly out: string }
-  | { readonly draw: number }
-  | { readonly choose: string };
+  { readonly out: string } | { readonly draw: number } | { readonly choose: string };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 

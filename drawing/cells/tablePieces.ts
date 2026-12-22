@@ -31,8 +31,7 @@ const RING = 0.12;
 // A shape of a glyph, in a square of side 1 about its centre, y down as the glyphs were drawn: an
 // outline of lines and cubic curves, or a circle.
 type Segment =
-  | readonly [number, number]
-  | readonly [number, number, number, number, number, number];
+  readonly [number, number] | readonly [number, number, number, number, number, number];
 type Shape =
   | { readonly from: readonly [number, number]; readonly path: readonly Segment[] }
   | { readonly circle: readonly [number, number, number] };

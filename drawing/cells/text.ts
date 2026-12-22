@@ -722,14 +722,7 @@ export function flatPanelSaid(
 
 /** What a tap on the flat panel says where it plays no move. */
 export type TapSaid =
-  | "picked"
-  | "first"
-  | "piece"
-  | "turned"
-  | "piece-first"
-  | "off"
-  | "fill-picked"
-  | "fill-first";
+  "picked" | "first" | "piece" | "turned" | "piece-first" | "off" | "fill-picked" | "fill-first";
 
 /**
  * What the flat panel says to a screen reader after a tap: of an arrow of the strip chosen, its

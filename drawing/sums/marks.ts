@@ -74,8 +74,7 @@ const CORNER = 4;
 
 /** A mark's shape on the stage: a rectangle with its corners' radius, or a polygon. */
 export type MarkShape =
-  | { readonly rect: Box & { readonly r: number } }
-  | { readonly polygon: readonly Point[] };
+  { readonly rect: Box & { readonly r: number } } | { readonly polygon: readonly Point[] };
 
 const unit = (a: Point, b: Point): Point => {
   const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;

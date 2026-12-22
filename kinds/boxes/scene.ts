@@ -61,8 +61,7 @@ export interface Option {
  * null; or one ball of each colour `each` names, every colour of the bag for `"each": true`.
  */
 export type Want =
-  | { readonly k: number; readonly of: Color | null }
-  | { readonly each: readonly Color[] };
+  { readonly k: number; readonly of: Color | null } | { readonly each: readonly Color[] };
 
 /** The goal, by its name, and what the child wants. */
 export interface Goal {

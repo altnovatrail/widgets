@@ -107,8 +107,7 @@ export type WordName = (typeof wordNames)[number];
 
 /** A picture of a building: from a side, each column's height from the left, or from above. */
 export type Picture =
-  | { readonly shows: readonly number[] }
-  | { readonly top: readonly (readonly number[])[] };
+  { readonly shows: readonly number[] } | { readonly top: readonly (readonly number[])[] };
 
 /** A view the scene lays: a grid to paint, a view asked, or a picture given. */
 export type View =

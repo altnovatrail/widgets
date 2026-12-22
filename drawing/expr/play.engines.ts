@@ -18,9 +18,7 @@ import { isDrawn, SAMPLE } from "./sample.ts";
 
 type Card = number | string;
 type Move =
-  | { choose: Card }
-  | { fill: { at: string; card: Card } }
-  | { suppose: { number: number } };
+  { choose: Card } | { fill: { at: string; card: Card } } | { suppose: { number: number } };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of expr with a start whose scene the panel draws, by their files' names. */

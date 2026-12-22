@@ -136,9 +136,7 @@ function clockTooFar(hours: number, lang: Language): string {
 
 /** How far a scene lets what hops go from its start: a clock the hours, the peg the days. */
 export type Reach =
-  | { readonly hours: number }
-  | { readonly days: number }
-  | { readonly months: number };
+  { readonly hours: number } | { readonly days: number } | { readonly months: number };
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a clock turned further from

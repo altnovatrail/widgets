@@ -94,9 +94,7 @@ export function breaksOf(die: Die, face: OutOfSight, dots: number): string[] {
 
 /** A goal of dice: the dots across from a face in sight, of the faces in sight, or of those out of it. */
 export type DiceGoal =
-  | { readonly opposite: string }
-  | { readonly seen: true }
-  | { readonly hidden: true };
+  { readonly opposite: string } | { readonly seen: true } | { readonly hidden: true };
 
 /** What a goal of dice answers: the card of the number, the number, and the faces that make it. */
 export interface Dotted {

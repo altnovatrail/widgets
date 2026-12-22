@@ -4,12 +4,7 @@
 
 /** A JSON value. A number in a state or a move is a safe integer: the rules are exact. */
 export type Json =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly Json[]
-  | { readonly [name: string]: Json };
+  null | boolean | number | string | readonly Json[] | { readonly [name: string]: Json };
 
 /** One reason a scene does not match the kind's schema. */
 export interface SceneError {
@@ -31,8 +26,7 @@ export interface At {
 
 /** The state a move leads to, or the rules' refusal with the kind's short code of its reason. */
 export type Played<State> =
-  | { readonly ok: true; readonly state: State }
-  | { readonly ok: false; readonly reason: string };
+  { readonly ok: true; readonly state: State } | { readonly ok: false; readonly reason: string };
 
 export interface Kind<Scene, State extends Json, Move extends Json> {
   /** The most states a scene's whole state graph may hold, the same at a build and on a device. */

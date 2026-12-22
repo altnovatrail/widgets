@@ -148,8 +148,7 @@ export function actedOut(line: Line, state: State): boolean {
 
 /** The goal's question: the other gears that turn like one, or how many, or one gear's way. */
 export type GearsOptions =
-  | { readonly like: number; readonly count: boolean }
-  | { readonly way: number };
+  { readonly like: number; readonly count: boolean } | { readonly way: number };
 
 /** The witness of a key: the gears that turn with the driver, against it and not at all. */
 function witness(line: Line, gears: Gears): { readonly [member: string]: Json } {

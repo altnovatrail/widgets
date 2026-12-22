@@ -136,10 +136,7 @@ export function readOptions(value: unknown, errors: SceneError[]): number[] | un
  * the board's part. Each with the witness that shows it.
  */
 export type TargetGoal =
-  | TargetNumber<"score">
-  | TargetNumber<"impossible">
-  | TargetBoard<"most">
-  | TargetBoard<"fewest">;
+  TargetNumber<"score"> | TargetNumber<"impossible"> | TargetBoard<"most"> | TargetBoard<"fewest">;
 
 /** A goal of a target whose key is a whole number. */
 interface TargetNumber<Asks extends string> {
