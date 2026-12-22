@@ -2,7 +2,8 @@
 // drawn from its picture, each thing by the line's picture on its holder's backdrop with the number
 // a state writes on it or faded, each domino tile with its dots, a gap with the tile laid or tried
 // in it and the joints a tried tile breaks, two circles with their parts, labels, totals and slots
-// and the box of numbers to fill them with, the options as pills, the table of signs and the
+// and the box of numbers to fill them with, the counts a fork supposes in them and the circles they
+// break, the options as pills, the table of signs and the
 // hairlines between the sections; the card chosen ringed in blue with its tag; the gap or the slot
 // chosen; the learner's taps and keys as moves; and
 // the marks of a lesson's step, the tutor's highlights with the tag «Hint» on a card, the
@@ -10,7 +11,7 @@
 // and what a touch means is worked out in layout.ts, picture.ts, gesture.ts and showing.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
-import { filledOf } from "../../kinds/cards/circles.js";
+import { brokenBy, filledOf, wayOf } from "../../kinds/cards/circles.js";
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
 import { type Card, type Half, isGap } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
@@ -21,7 +22,7 @@ import { placed } from "../line/thing.js";
 import type { Aimed, StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import type { CirclesLaid, TotalLaid } from "./circles.js";
+import { brokenTag, type CirclesLaid, countBox, type TotalLaid } from "./circles.js";
 import { type Acted, act, aimed, fills } from "./gesture.js";
 import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
@@ -53,6 +54,9 @@ type Seen = View<Scene, State, Move>;
 
 /** The gap chosen for a tile of the box, or the slot of two circles for a number, by its ID. */
 type Chosen = string;
+
+/** How far outside a circle its ring stands where a supposition breaks it. */
+const BREAK_OUT = 4;
 
 export class CardsDrawing
   extends PanelDrawing<Scene, State, Move, Layout, Aimed, Chosen>
@@ -346,8 +350,8 @@ export class CardsDrawing
     const table = l.table;
     if (table !== null) {
       const g = this.el("g", "table", {});
-      // Each run of the table drawn has its sheet, band of headings, hairlines and frame of its own,
-      // so a hidden column's room stays empty.
+      // Each run of the table drawn has its sheet, band of headings, hairlines and frame of its
+      // own, so a hidden column's room stays empty.
       const [ids] = table.spans;
       for (const span of table.spans) {
         g.append(
@@ -409,6 +413,8 @@ export class CardsDrawing
       ...l.joints.map((j) => j.id),
     ];
     const small = new Map([
+      // A circle's mark is round, as the circle is.
+      ...(l.circles?.circles ?? []).map((c) => [c.id, c.radius] as const),
       ...l.cards.filter((c) => c.thing).map((c) => [c.id, corner] as const),
       ...tileParts.map((id) => [id, tileCorner(l.half)] as const),
     ]);
@@ -426,7 +432,9 @@ export class CardsDrawing
 
   // Two circles, back to front: the box round them and its label, each part a tap chooses shaded
   // where chosen, the two rings, their labels, and each total, count, "?" and slot with the number
-  // filled in it, the slot chosen on the marks' violet.
+  // filled in it, the slot chosen on the marks' violet; the counts supposed, dashed in their parts,
+  // and each circle, or the box, they break ringed in red, a tag over its total saying what its
+  // parts hold: a supposition's break, never a verdict.
   #circles(scene: Scene, state: State, chosen: ReadonlySet<string>, c: CirclesLaid): SVGElement {
     const g = this.el("g", "circles", {});
     const filled = filledOf(scene.circles, state.filled);
@@ -491,8 +499,46 @@ export class CardsDrawing
     if (c.outside?.total != null) g.append(slot(null, c.outside.total));
     for (const circle of c.circles)
       if (circle.total !== null) g.append(slot(circle.id, circle.total));
-    for (const region of c.regions)
-      if (region.written !== null) g.append(slot(region.id, region.written));
+    // Under the counts of the tutor's answer the supposition is not drawn, nor what it breaks.
+    const answered = (this.#answer?.regions ?? []).length > 0;
+    const way = answered ? null : wayOf(scene.circles, state.supposed);
+    for (const region of c.regions) {
+      const count = way?.[region.id];
+      if (count !== undefined) {
+        const box = countBox(region, c.size);
+        const s = this.el("g", "supposed", { "data-part": region.id });
+        s.append(
+          this.rect("supposed-face", box, 8),
+          this.#text({
+            look: "count",
+            text: String(count),
+            x: box.x + box.width / 2,
+            y: box.y + box.height / 2,
+            size: c.size.count,
+            anchor: "middle",
+          }),
+        );
+        g.append(s);
+      } else if (region.written !== null) g.append(slot(region.id, region.written));
+    }
+    const said = text(this.lang);
+    for (const broken of brokenBy(scene, way)) {
+      const circle = c.circles.find((one) => one.id === broken.id);
+      const tag = brokenTag(c, broken, said.holds(broken.holds, broken.total));
+      const b = this.el("g", "broken", { "data-part": broken.id });
+      b.append(
+        circle === undefined
+          ? this.rect("break", c.box, 14)
+          : this.el("circle", "break", {
+              cx: String(circle.centre.x),
+              cy: String(circle.centre.y),
+              r: String(circle.radius + BREAK_OUT),
+            }),
+        this.rect("broken-tag", tag.box, tag.box.height / 2),
+        this.#text(tag.text),
+      );
+      g.append(b);
+    }
     return g;
   }
 

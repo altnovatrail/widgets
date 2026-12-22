@@ -1,8 +1,9 @@
 // The handles of cards through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own; choose and count play every scene vector's
 // taps as the rules do; fill writes a number of two circles' box; show_answer gives the panel the
-// answer read off the scene, numbered on a goal of counts, the parts' counts on a goal of parts; and on a task's scene in child mode the shell's handles pass while the kind's, of
-// the class solve, are refused.
+// answer read off the scene, numbered on a goal of counts, the parts' counts on a goal of parts;
+// and on a task's scene in child mode the shell's handles pass while the kind's, of the class
+// solve, are refused.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { canonicalKey } from "../../cores/key.ts";
@@ -90,13 +91,16 @@ function keyOf(value: unknown): string | undefined {
 }
 
 // The handle that plays a tap: choose, its part the move's; count, its part the scene's option
-// that names the move's count; place, turn, try and fill, their arguments the move's own. A move that is
-// no tap, or a count no option names, no handle makes.
+// that names the move's count; place, turn, try and fill, their arguments the move's own; suppose,
+// the move's counts as one argument.
+// A move that is no tap, or a count no option names, no handle makes.
 function handleOf(move: Move, scene: Json): { readonly name: string; readonly args: Json } {
   const none = { name: "", args: {} };
   if (Object.keys(move).length !== 1) return none;
   const { choose, count } = move as { readonly choose?: unknown; readonly count?: unknown };
   if (typeof choose === "string") return { name: "choose", args: { part: choose } };
+  const { suppose } = move as { readonly suppose?: Json };
+  if (suppose !== undefined) return { name: "suppose", args: { counts: suppose } };
   for (const name of ["place", "turn", "try", "fill"] as const) {
     const args = (move as Readonly<Record<string, unknown>>)[name];
     if (args !== undefined) return { name, args: args as Json };
@@ -143,7 +147,7 @@ describe("the arguments of the handles of cards", () => {
     }
   });
 
-  test("are a tap, a count, a tile laid, turned and tried, a number filled, and the answer shown, all of the class solve", () => {
+  test("are a tap, a count, a tile laid, turned and tried, a number filled, the parts supposed, and the answer shown, all of the class solve", () => {
     expect(cardsHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["count", "solve"],
@@ -151,6 +155,7 @@ describe("the arguments of the handles of cards", () => {
       ["turn", "solve"],
       ["try", "solve"],
       ["fill", "solve"],
+      ["suppose", "solve"],
       ["show_answer", "solve"],
     ]);
   });
@@ -161,6 +166,14 @@ describe("the arguments of the handles of cards", () => {
     expect(Object.keys(properties)).toEqual(["at", "number"]);
     expect(properties.at).toMatchObject({ type: "string", pattern: defs.id.pattern });
     expect(properties.number).toMatchObject({ type: "integer", minimum: 0, maximum: 100 });
+  });
+
+  test("name the parts supposed as the kind's schema does", () => {
+    const move = (kindSchema.$defs as { move: { properties: { suppose: Node } } }).move;
+    const names = (move.properties.suppose.propertyNames as { enum: string[] }).enum;
+    const suppose = specs.find((h) => h.name === "suppose")?.inputSchema as Node;
+    const { counts } = suppose.properties as { counts: Node };
+    expect(Object.keys(counts.properties as Node)).toEqual(names);
   });
 });
 
@@ -214,6 +227,23 @@ describe("the handles of cards on two circles", () => {
     });
   });
 
+  test("suppose the parts by a way of the scene, take it back, and refuse any other", async () => {
+    const widget = await opened({ scene: scene("attributes-2-fork.json") });
+    const way = { "in-1": 14, "in-2": 9 };
+    expect(await widget.call("suppose", { counts: way }, 0)).toMatchObject({
+      outcome: "done",
+      state: { chosen: [], supposed: way },
+    });
+    expect(await widget.call("suppose", { counts: { "in-1": 14, "in-2": 3 } }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "not-supposable",
+    });
+    expect(await widget.call("suppose", { counts: { "in-2": 9, "in-1": 14 } }, 1)).toMatchObject({
+      outcome: "done",
+      state: { chosen: [] },
+    });
+  });
+
   test("show the counts of the parts the givens tell, and the option of the answer", async () => {
     const widget = await opened({ scene: scene("attributes-whistle-or-cartwheel.json") });
     expect(await widget.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
@@ -243,7 +273,7 @@ describe("the handles of cards through the shell", () => {
     // The fork's counts and those of the panel's vectors go through count, and the tiles laid,
     // turned and tried through their handles, none skipped unseen.
     expect(made.get("count")).toBeGreaterThanOrEqual(4);
-    for (const name of ["place", "turn", "try", "fill"]) {
+    for (const name of ["place", "turn", "try", "fill", "suppose"]) {
       expect(made.get(name), name).toBeGreaterThanOrEqual(3);
     }
   });
@@ -256,6 +286,7 @@ describe("the handles of cards through the shell", () => {
       turn: { at: "C" },
       try: { card: "C" },
       fill: { at: "in-1", number: 5 },
+      suppose: { counts: { "in-1": 5 } },
     };
     for (const handle of cardsHandles) {
       const args = argsOf[handle.name] ?? { part: "C" };

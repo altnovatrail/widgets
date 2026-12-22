@@ -10,9 +10,19 @@ import { parts } from "../../kinds/cards/parts.ts";
 import { regionIn } from "../../kinds/cards/scene.ts";
 import { PAGE_WIDTH, PHONE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
-import { CIRCLE_SIZES, numberPills, regionBox, regionPath } from "./circles.ts";
+import {
+  brokenTag,
+  CIRCLE_SIZES,
+  countBox,
+  numberPills,
+  regionBox,
+  regionPath,
+  says,
+  type Words,
+} from "./circles.ts";
 import { act, aimed, targets } from "./gesture.ts";
 import { layout, partBoxes, TARGET } from "./layout.ts";
+import { reckon } from "./picture.ts";
 import { answerShown, panelParts, regionsFound, tapped } from "./showing.ts";
 import { refusal, text } from "./text.ts";
 
@@ -141,6 +151,266 @@ describe("two circles", () => {
     expect(regionPath("out", centres, 100, { x: 0, y: 0, width: 300, height: 220 })).toContain(
       "H 300",
     );
+  });
+});
+
+/** The box round lines of words, as wide as the panel reckons them. */
+const around = (words: readonly Words[]): Box => {
+  const boxes = words.map((w) => {
+    const width = reckon(w.text) * w.size;
+    return { x: w.anchor === "start" ? w.x : w.x - width / 2, y: w.y - w.size / 2, width };
+  });
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  const size = words[0]?.size ?? 0;
+  return {
+    x,
+    y,
+    width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+    height: Math.max(...boxes.map((b) => b.y)) + size - y,
+  };
+};
+
+describe("the words of two circles", () => {
+  const circles = (a: string, b: string, whole: string) => {
+    const r = cards.read({
+      circles: {
+        sets: [
+          { label: a, total: 10 },
+          { label: b, total: 7 },
+        ],
+        outside: { label: whole, total: 18 },
+        regions: { "in-1-2": "?", out: 4 },
+      },
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return r.scene;
+  };
+
+  test.each([
+    ["a cat", "a dog", "18 children"],
+    ["кошка", "собака", "18 детей"],
+    ["прыгают через скакалку сегодня", "can jump over the longest rope", "18 детей в нашем классе"],
+  ])("keep %s, %s and %s whole and clear of one another", (a, b, whole) => {
+    for (const width of [PAGE_WIDTH, PHONE_WIDTH, 306]) {
+      const c = layout(circles(a, b, whole), width).circles;
+      if (c === null || c.outside === null) throw new Error("no circles");
+      const [one, two] = c.circles;
+      expect([one, two].map((x) => x.label.map((w) => w.text).join(" "))).toEqual([a, b]);
+      const all = [
+        around(c.outside.label),
+        around(one.label),
+        around(two.label),
+        one.total?.box as Box,
+        two.total?.box as Box,
+      ];
+      all.forEach((x, i) => {
+        expect(within(x, c.box), String(width)).toBe(true);
+        for (const y of all.slice(i + 1)) expect(overlap(x, y), String(width)).toBe(false);
+      });
+      for (const w of one.label) expect(w.size).toBeGreaterThanOrEqual(14);
+    }
+  });
+
+  test.each([
+    ["шахматисты", "велосипедисты"],
+    ["ездят на велосипеде", "занимаются гимнастикой"],
+  ])("break no word of %s and %s, the type smaller where the longest asks", (a, b) => {
+    for (const width of [PAGE_WIDTH, PHONE_WIDTH, 306, 298]) {
+      const c = layout(circles(a, b, "18 детей"), width).circles;
+      if (c === null) throw new Error("no circles");
+      const [one, two] = c.circles;
+      const said = [one, two].map((x) => x.label.map((w) => w.text).join(" "));
+      expect(said, String(width)).toEqual([a, b]);
+      expect(overlap(around(one.label), around(two.label)), String(width)).toBe(false);
+      for (const x of [one, two]) {
+        expect(within(around(x.label), c.box), String(width)).toBe(true);
+        for (const w of x.label) expect(w.size).toBeGreaterThanOrEqual(10);
+      }
+    }
+  });
+
+  test("write the box's total once: not where its label says it", () => {
+    expect(says("18 children", 18)).toBe(true);
+    expect(says("118 children", 18)).toBe(false);
+    expect(says("children", 18)).toBe(false);
+    expect(says(null, 18)).toBe(false);
+    expect(says("18 children", "?")).toBe(false);
+    expect(layout(circles("a", "b", "18 children"), 306).circles?.outside?.total).toBeNull();
+    expect(layout(circles("a", "b", "children"), 306).circles?.outside?.total?.shows).toBe(18);
+  });
+
+  test("lay circles no larger than their fullest part needs", () => {
+    const radius = (file: string, width: number) =>
+      layout(named(file), width).circles?.circles[0].radius ?? 0;
+    // Two lines of cards in the task of numbers, three at the limit of a part.
+    for (const width of [PAGE_WIDTH, 306]) {
+      const { pitch, radius: most } = CIRCLE_SIZES[width === 306 ? "phone" : "ipad"];
+      expect(radius("attributes-2-key.json", width)).toBeLessThan(most);
+      expect(radius("attributes-2-key.json", width)).toBeGreaterThan(2 * pitch);
+      expect(radius("attributes-2-riddle.json", width)).toBe(
+        radius("attributes-2-key.json", width),
+      );
+    }
+    const full = cards.read({
+      signs: [
+        {
+          id: "s",
+          label: "s",
+          values: [
+            { id: "yes", label: "yes" },
+            { id: "no", label: "no" },
+          ],
+        },
+      ],
+      groups: [
+        {
+          id: "g",
+          cards: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `c${n}`, number: n, signs: { s: "yes" } })),
+        },
+      ],
+      circles: {
+        cards: "g",
+        sets: [
+          { label: "a", of: { sign: "s", is: "yes" } },
+          { label: "b", of: { sign: "s", is: "no" } },
+        ],
+      },
+    });
+    if (!full.ok) throw new Error(JSON.stringify(full.errors));
+    const more = layout(full.scene, PAGE_WIDTH).circles?.circles[0].radius ?? 0;
+    expect(more).toBeGreaterThan(radius("attributes-2-key.json", PAGE_WIDTH));
+  });
+});
+
+describe("a lesson's step on two circles", () => {
+  const options = [3, 4, 7, 14, 17].map((n) => `option-${n}`);
+  const key = () => named("attributes-2-key.json");
+
+  test("that hides the box lays the options next to the circles, and none with both hidden", () => {
+    for (const width of [PAGE_WIDTH, 306]) {
+      const bare = layout(key(), width, [...options, "box"]);
+      const chosen = layout(key(), width, ["box"]);
+      const filled = layout(key(), width, options);
+      for (const l of [chosen, filled]) expect(l.circles).toEqual(bare.circles);
+      expect(bare.options).toEqual([]);
+      expect(bare.numbers).toBeNull();
+      expect(bare.rules).toEqual([]);
+      expect(chosen.numbers).toBeNull();
+      expect(chosen.options).toEqual(layout(key(), width).options);
+      // The options hidden leave their room, with no hairline of their own over it.
+      expect(filled.options).toEqual([]);
+      expect(filled.numbers).toEqual(layout(key(), width).numbers);
+      expect(filled.rules).toHaveLength(1);
+      expect(bare.height).toBeLessThan(chosen.height);
+      expect(chosen.height).toBeLessThan(filled.height);
+    }
+  });
+});
+
+describe("a box of numbers under a row of tiles", () => {
+  const r = cards.read({
+    groups: [
+      {
+        id: "chain",
+        layout: "chain",
+        cards: [
+          { id: "t1", tile: [3, 6] },
+          { id: "gap", tile: ["?", "?"] },
+          { id: "t3", tile: [2, 5] },
+        ],
+      },
+      {
+        id: "tiles",
+        cards: [
+          { id: "A", tile: [6, 4] },
+          { id: "B", tile: [6, 2] },
+        ],
+      },
+    ],
+    place: { box: "tiles" },
+    circles: {
+      sets: [
+        { label: "a", total: 9 },
+        { label: "b", total: 7 },
+      ],
+      fill: { at: ["in-1"], numbers: [3, 5] },
+    },
+  });
+
+  test("keeps its place where a step hides the tiles", () => {
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    const numbers = (hidden: readonly string[]) => layout(r.scene, PAGE_WIDTH, hidden).numbers;
+    expect(numbers([])).not.toBeNull();
+    expect(numbers(["tiles"])).toEqual(numbers([]));
+  });
+});
+
+describe("two circles supposed", () => {
+  const fork = () => named("attributes-2-fork.json");
+  const add = { chosen: [], supposed: { "in-1": 14, "in-2": 9 } };
+
+  test("say the counts laid and what a circle broken holds, in both languages", () => {
+    const l = layout(fork(), PAGE_WIDTH);
+    const looks = (lang: "en" | "ru") =>
+      new Map(panelParts(fork(), add, l, lang).map((p) => [p.id, p.look] as const));
+    expect(looks("en").get("in-1")).toBe("supposed 14");
+    expect(looks("en").get("in-1-2")).toBe("");
+    expect(looks("en").get("circle-1")).toBe("20, not 14");
+    expect(looks("ru").get("in-2")).toBe("предположено 9");
+    expect(looks("ru").get("circle-2")).toBe("15, а не 9");
+    for (const lang of ["en", "ru"] as const) {
+      expect(refusal("not-supposable", lang)).not.toBe(text(lang).refused);
+    }
+    expect(tapped(fork())({ move: { suppose: add.supposed } })).toEqual([]);
+  });
+
+  test("lay each count within its part, and each tag over its total, clear of the other", () => {
+    const boxed = named("circles-suppose-box.json");
+    for (const scene of [fork(), boxed]) {
+      for (const width of [PAGE_WIDTH, PHONE_WIDTH, 306]) {
+        for (const lang of ["en", "ru"] as const) {
+          const c = layout(scene, width).circles;
+          if (c === null) throw new Error("no circles");
+          for (const region of c.regions) {
+            expect(within(countBox(region, c.size), region.box), region.id).toBe(true);
+          }
+          const laid = (["circle-1", "circle-2", "outside"] as const).flatMap((id) =>
+            id === "outside" && c.outside === null
+              ? []
+              : [brokenTag(c, { id }, text(lang).holds(300, 100))],
+          );
+          const tags = laid.map((tag) => tag.box);
+          for (const tag of laid) expect(tag.text.size).toBeGreaterThanOrEqual(12);
+          tags.forEach((tag, i) => {
+            expect(within(tag, c.box), String(width)).toBe(true);
+            for (const other of tags.slice(i + 1)) expect(overlap(tag, other)).toBe(false);
+          });
+        }
+      }
+    }
+  });
+
+  test("lay the tag of the box's total beside its label, however long the label is", () => {
+    const boxed = named("circles-suppose-box.json");
+    const circles = boxed.circles;
+    if (circles?.outside == null) throw new Error("no box");
+    for (const label of ["18 детей в нашем классе", "18 children in our whole class", "All"]) {
+      const scene = {
+        ...boxed,
+        circles: { ...circles, outside: { ...circles.outside, label, total: 18 } },
+      };
+      for (const width of [PAGE_WIDTH, PHONE_WIDTH, 306, 298]) {
+        const c = layout(scene, width).circles;
+        if (c?.outside == null) throw new Error("no box laid");
+        for (const lang of ["en", "ru"] as const) {
+          const tag = brokenTag(c, { id: "outside" }, text(lang).holds(24, 18)).box;
+          expect(within(tag, c.box)).toBe(true);
+          for (const words of [c.outside.label, ...c.circles.map((one) => one.label)])
+            expect(overlap(tag, around(words)), `${label} ${width}`).toBe(false);
+        }
+      }
+    }
   });
 });
 

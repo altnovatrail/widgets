@@ -1,15 +1,18 @@
 // Two circles of the kind cards: the part each card of the circles' group lies in, by its signs;
 // what the scene refuses of them once the cards are laid; the numbers a state fills in the parts
-// and the circles' totals; and the goal of the count in some parts, found on the core of
-// constraints — a part's count a variable, each total given a sum of the parts it holds —, so that
-// the middle follows from the totals as a child finds it, or the givens leave it open.
+// and the circles' totals; the circles a way a fork supposes leaves off their totals; and the goal
+// of the count in some parts, found on the core of constraints — a part's count a variable, each
+// total given a sum of the parts it holds —, so that the middle follows from the totals as a child
+// finds it, or the givens leave it open.
 import { constraintsLimit, derive, type Problem, solve, tell } from "../../cores/constraints.js";
 import { isObject, pointer } from "../../cores/json.js";
+import { canonicalKey } from "../../cores/key.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { holds } from "./counts.js";
 import {
   type Card,
   type Circles,
+  circleIds,
   type Goal,
   maxCount,
   maxInRegion,
@@ -17,6 +20,8 @@ import {
   regionIds,
   regionIn,
   type Scene,
+  type Total,
+  type Way,
 } from "./scene.js";
 
 /** The goal of the count in parts of two circles. */
@@ -52,7 +57,8 @@ export function laidIn(scene: Pick<Scene, "groups" | "circles">): ReadonlyMap<Re
 /**
  * What the circles refuse once their cards are laid: a card outside both with no box round them;
  * more cards in a part than a phone's part lays; a count written in a part that holds cards; a
- * slot to fill that holds cards, a count or a total already; and a part a tap both chooses and fills.
+ * slot to fill that holds cards, a count or a total already; a part a tap both chooses and fills;
+ * and a part supposed that holds cards, a count or a slot.
  */
 export function circlesErrors(scene: Scene): SceneError[] {
   const circles = scene.circles;
@@ -96,12 +102,77 @@ export function circlesErrors(scene: Scene): SceneError[] {
       errors.push({ path, message: "a part a tap fills or chooses, not both" });
     }
   });
+  circles.suppose.forEach((way, i) => {
+    for (const at of Object.keys(way) as RegionId[]) {
+      const told = laid.has(at) || typeof circles.regions.get(at) === "number";
+      if (told || circles.fill?.at.includes(at) === true) {
+        errors.push({
+          path: pointer(pointer("/circles/suppose", i), at),
+          message: "a part that holds no cards, no count and no slot",
+        });
+      }
+    }
+  });
   return errors;
 }
 
 /**
- * Each part's count where the scene tells it — its cards, or the count written in it; none where the
- * circles lay a group's cards and the part holds none, nothing written and no slot — else null.
+ * The way of the scene a value names, whatever the order of its members: a move's, or a state's
+ * supposition; none where it names no way of the scene.
+ */
+export function wayOf(circles: Circles | null, value: unknown): Way | null {
+  if (circles === null || !isObject(value)) return null;
+  let key: string;
+  try {
+    key = canonicalKey(value as Json);
+  } catch {
+    return null;
+  }
+  return circles.suppose.find((way) => canonicalKey(way as Json) === key) ?? null;
+}
+
+/** A total the parts supposed do not add up to: a circle's, or the box's, `outside`. */
+export interface Broken {
+  readonly id: "circle-1" | "circle-2" | "outside";
+  /** What its parts hold together, and the total the scene gives it. */
+  readonly holds: number;
+  readonly total: number;
+}
+
+/**
+ * The totals a way breaks: each circle, and the box round them, whose parts the scene and the way
+ * tell together, and whose sum is not its total given. One with a part neither tells is not broken.
+ */
+export function brokenBy(scene: Pick<Scene, "groups" | "circles">, way: Way | null): Broken[] {
+  const circles = scene.circles;
+  if (circles === null || way === null) return [];
+  const known = knownCounts(scene);
+  const parts = partsOf(circles);
+  const off = (id: Broken["id"], total: Total | undefined, of: readonly RegionId[]): Broken[] => {
+    if (typeof total !== "number") return [];
+    let holds = 0;
+    for (const at of of) {
+      const n = way[at] ?? known.get(at) ?? null;
+      if (n === null) return [];
+      holds += n;
+    }
+    return holds === total ? [] : [{ id, holds, total }];
+  };
+  return [
+    ...circles.sets.flatMap((set, i) =>
+      off(
+        circleIds[i] as Broken["id"],
+        set.total,
+        parts.filter((at) => regionIn[at][i]),
+      ),
+    ),
+    ...off("outside", circles.outside?.total, parts),
+  ];
+}
+
+/**
+ * Each part's count where the scene tells it — its cards, or the count written in it; none where
+ * the circles lay a group's cards and the part holds none, nothing written and no slot — else null.
  */
 export function knownCounts(
   scene: Pick<Scene, "groups" | "circles">,
@@ -124,10 +195,10 @@ export function knownCounts(
 }
 
 /**
- * The problem of the core of constraints the circles make: a variable for each part, in their order,
- * its count where the scene tells it, else any from 0 to 100; a sum for each total given, of the
- * parts inside its circle, or of every part for the box round them; and, where the goal adds two
- * parts or more, a variable more for their count together, equal to their sum.
+ * The problem of the core of constraints the circles make: a variable for each part, in their
+ * order, its count where the scene tells it, else any from 0 to 100; a sum for each total given, of
+ * the parts inside its circle, or of every part for the box round them; and, where the goal adds
+ * two parts or more, a variable more for their count together, equal to their sum.
  */
 export function circlesProblem(
   scene: Pick<Scene, "groups" | "circles">,

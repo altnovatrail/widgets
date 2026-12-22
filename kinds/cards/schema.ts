@@ -1,8 +1,8 @@
 // The JSON Schema 2020-12 of the kind cards: its root a scene, and under $defs a move, a state and
 // the form of a scene's key, with the parts they share. It follows the conventions of the module
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
-// kind's reading refuses for a reason a schema cannot say — an ID given twice, a sign or a value the
-// scene does not name, a card that leaves a sign out — may still match it.
+// kind's reading refuses for a reason a schema cannot say — an ID given twice, a sign or a value
+// the scene does not name, a card that leaves a sign out — may still match it.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import {
@@ -28,6 +28,7 @@ import {
   maxSigns,
   maxText,
   maxValues,
+  maxWays,
   minRing,
   nameId,
   partId,
@@ -35,7 +36,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.3";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -49,6 +50,20 @@ const label = (description: string, max = maxLabel): Schema => ({
   type: "string",
   minLength: 1,
   maxLength: max,
+});
+
+/** A way the parts of two circles are supposed: a count for each part it names. */
+const way = (description: string): Schema => ({
+  description,
+  type: "object",
+  propertyNames: { description: "A part, by its ID.", enum: [...regionIds] },
+  additionalProperties: {
+    description: "The count.",
+    type: "integer",
+    minimum: 0,
+    maximum: maxCount,
+  },
+  minProperties: 1,
 });
 
 /** A total of a circle or of the box round them: a whole number to 100, or a ? asked. */
@@ -524,7 +539,7 @@ export function cardsSchema(): Schema {
       },
       circles: {
         description:
-          "Two circles that overlap, each with its label and its total, and a box round them for the outside where it is named: the cards of a group laid in the parts their signs put them in, a count or a ? written in a part, and the parts and totals a tap fills with a number of the box of numbers. Its parts are in-1, only in the first circle, in-1-2, in both, in-2, only in the second, and out, in the box outside both.",
+          "Two circles that overlap, each with its label and its total, and a box round them for the outside where it is named: the cards of a group laid in the parts their signs put them in, a count or a ? written in a part, the parts and totals a tap fills with a number of the box of numbers, and the ways a fork supposes the parts. Its parts are in-1, only in the first circle, in-1-2, in both, in-2, only in the second, and out, in the box outside both.",
         type: "object",
         properties: {
           sets: {
@@ -606,6 +621,15 @@ export function cardsSchema(): Schema {
             },
             required: ["at", "numbers"],
             unevaluatedProperties: false,
+          },
+          suppose: {
+            description:
+              "The ways a fork supposes the parts, each once: a count for each part it names, a part that holds no cards, no count and no slot. A way laid shows its counts in the parts and marks each circle, and the box, whose parts then do not add up to its total.",
+            type: "array",
+            items: way("A way."),
+            minItems: 1,
+            maxItems: maxWays,
+            uniqueItems: true,
           },
         },
         required: ["sets"],
@@ -812,7 +836,7 @@ export function cardsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; or a tile an option tries in the gap.",
+          "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of two circles; or their parts supposed.",
         type: "object",
         properties: {
           choose: { description: "The card or the option, by its ID.", $ref: "#/$defs/id" },
@@ -861,6 +885,9 @@ export function cardsSchema(): Schema {
             required: ["at", "number"],
             unevaluatedProperties: false,
           },
+          suppose: way(
+            "The parts of two circles supposed, by a way of the scene, in place of the way before; the same way again takes it back.",
+          ),
         },
         oneOf: [
           { description: "A tap that chooses.", ...has("choose") },
@@ -869,11 +896,12 @@ export function cardsSchema(): Schema {
           { description: "A tap that turns a tile.", ...has("turn") },
           { description: "A tap that tries a tile.", ...has("try") },
           { description: "A tap that fills a slot.", ...has("fill") },
+          { description: "A fork's option that supposes.", ...has("suppose") },
         ],
       },
       state: {
         description:
-          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; and the tile tried where one is.",
+          "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in two circles where any is; and the way their parts are supposed where one is.",
         type: "object",
         properties: {
           chosen: {
@@ -924,6 +952,9 @@ export function cardsSchema(): Schema {
             },
             minProperties: 1,
           },
+          supposed: way(
+            "The way the parts of two circles are supposed, as the scene names it; left out where none is.",
+          ),
         },
         required: ["chosen"],
       },

@@ -2,9 +2,12 @@
 // alone: the box round them with its label and total, each circle's label and its total over it,
 // the two circles, and in each part the room of its cards, its count, its "?" or its slot to fill —
 // a rectangle within the part, inside the circles it lies in and clear of the other, found from
-// the circles' geometry —; the part outside a strip under the circles inside the box; and the box of
-// numbers to fill with, a line of pills under them. The paths of the parts are the circles' arcs,
-// for a part's shading. Nothing here names the DOM.
+// the circles' geometry —; the part outside a strip under the circles inside the box; and the box
+// of numbers to fill with, a line of pills under them; and where a total a supposition breaks says
+// what its parts hold. The paths of the parts are the circles' arcs, for a part's shading. Nothing
+// here names the DOM.
+
+import type { Broken } from "../../kinds/cards/circles.js";
 import { partsOf } from "../../kinds/cards/circles.js";
 import {
   type Card,
@@ -12,14 +15,16 @@ import {
   circleIds,
   numberId,
   type RegionId,
+  regionIds,
   regionIn,
+  type Total,
 } from "../../kinds/cards/scene.js";
 import type { Box, Point } from "../frame.js";
 import { type Device, LEADING, reckon, wrap } from "./picture.js";
 
 /** The sizes of two circles and what they hold, in CSS px, on one device. */
 export interface CircleSize {
-  /** The most a circle's radius is, on a panel wide enough. */
+  /** The most a circle's radius is, on a panel wide enough, however many cards a part holds. */
   readonly radius: number;
   /** A card in a part, square, and from one card's edge to the next. */
   readonly item: number;
@@ -49,7 +54,7 @@ export const CIRCLE_SIZES: Readonly<Record<Device, CircleSize>> = {
     item: 28,
     pitch: 30,
     slot: { width: 40, height: 32 },
-    label: 12.5,
+    label: 14,
     count: 18,
     pad: 8,
     margin: 3,
@@ -61,7 +66,7 @@ export const CIRCLE_SIZES: Readonly<Record<Device, CircleSize>> = {
     item: 44,
     pitch: 48,
     slot: { width: 52, height: 44 },
-    label: 15,
+    label: 17,
     count: 24,
     pad: 14,
     margin: 4,
@@ -119,7 +124,10 @@ export interface CirclesLaid {
   readonly outside: {
     readonly box: Box;
     readonly label: readonly Words[];
+    /** Its total beside its label; none where the scene gives none or the label says it already. */
     readonly total: TotalLaid | null;
+    /** Where its total stands, or would: after its label, on the label's line. */
+    readonly at: Box;
   } | null;
   readonly circles: readonly [CircleLaid, CircleLaid];
   readonly regions: readonly RegionLaid[];
@@ -232,6 +240,29 @@ function cardsIn(cards: readonly Card[], room: Box, s: CircleSize) {
   });
 }
 
+/**
+ * The room of a part of a circle: two cards wide, and as many lines of them high as the fullest
+ * part of the circles holds, two at least, for a tap and a mark on a part that holds a count.
+ */
+function roomOf(laid: ReadonlyMap<RegionId, readonly Card[]>, s: CircleSize) {
+  const held = regionIds.filter((id) => id !== "out").map((id) => laid.get(id)?.length ?? 0);
+  return { width: 2 * s.pitch, height: Math.max(2, Math.ceil(Math.max(...held) / 2)) * s.pitch };
+}
+
+/** The least radius whose circles hold that room in each part, so the panel is no higher than it need be. */
+function leastRadius(room: { readonly width: number; readonly height: number }, s: CircleSize) {
+  for (let r = s.pitch; r < s.radius; r++) {
+    const centres = [
+      { x: 0, y: 0 },
+      { x: OVERLAP * r, y: 0 },
+    ] as const;
+    const holds = (at: Exclude<RegionId, "out">) =>
+      regionBox(at, centres, r, s.margin, room.width, room.height) !== null;
+    if (holds("in-1") && holds("in-1-2")) return r;
+  }
+  return s.radius;
+}
+
 const centred = (room: Box, width: number, height: number): Box => ({
   x: room.x + (room.width - width) / 2,
   y: room.y + (room.height - height) / 2,
@@ -240,10 +271,37 @@ const centred = (room: Box, width: number, height: number): Box => ({
 });
 
 /**
+ * Whether a label says a total already, as "18 children" the 18: a number of its own in it, never
+ * the digits of a longer one.
+ */
+export const says = (label: string | null, total: Total): boolean =>
+  typeof total === "number" && label?.match(/\d+/g)?.includes(String(total)) === true;
+
+/** The least a circle's label shrinks to for its longest word to stand whole over its half. */
+const LEAST_LABEL = 10;
+
+/** The room of a tag's rounded ends beside its words. */
+const TAG_ENDS = 16;
+
+/** The width of a tag of a type's size, its words inside its rounded ends. */
+const tagWidth = (words: string, size: number) => reckon(words) * size + TAG_ENDS;
+
+/** The height of a tag of a type's size. */
+const tagHeight = (size: number) => Math.max(size * LEADING + 8, 24);
+
+/** The widest a tag of a broken total is in the panel's languages, three digits on each side. */
+const WIDEST_TAG = "000, а не 000";
+
+/** The widest word of the labels, as wide as reckoned at a size of 1. */
+const widestWord = (labels: readonly string[]) =>
+  Math.max(...labels.flatMap((label) => label.split(/\s+/).map(reckon)));
+
+/**
  * Two circles laid at the top of a section at x, y, within a width: the box round them where the
- * scene names one, its label and total on a line at its top; each circle's label, wrapped in two
- * lines at most over its own half, and its total's box under it; the circles; and each part's room.
- * `laid` is the cards of each part, `fills` the slots a tap fills.
+ * scene names one, its label and total on a line of their own at its top, clear of the circles'
+ * labels, the total left out where the label says it; each circle's label, wrapped over its own
+ * half in as many lines as it needs, and its total's box under it; the circles; and each part's
+ * room. `laid` is the cards of each part, `fills` the slots a tap fills.
  */
 export function layCircles(
   circles: Circles,
@@ -256,7 +314,8 @@ export function layCircles(
   const boxed = circles.outside !== null;
   const pad = boxed ? s.pad : 0;
   const inner = width - 2 * pad;
-  const radius = Math.min(s.radius, Math.floor(inner / (2 + OVERLAP)));
+  const room = roomOf(laid, s);
+  const radius = Math.min(leastRadius(room, s), Math.floor(inner / (2 + OVERLAP)));
   const fills = new Set(circles.fill?.at ?? []);
   const line = s.label * LEADING;
   const total = (shows: number | "?" | null, fill: boolean, box: Box): TotalLaid | null =>
@@ -264,16 +323,24 @@ export function layCircles(
   let y = at.y + pad;
   // The box's label and total on a line of their own at its top, the label from its left edge.
   let outside: CirclesLaid["outside"] = null;
-  let head: { label: Words[]; total: TotalLaid | null } | null = null;
+  let head: { label: Words[]; total: TotalLaid | null; at: Box } | null = null;
   if (
     circles.outside !== null &&
     (circles.outside.label !== null || circles.outside.total !== null)
   ) {
+    // Beside the label stands its total or, where a fork may break it, the tag of the break.
+    const breaks = circles.suppose.length > 0 && typeof circles.outside.total === "number";
+    const beside = breaks ? tagWidth(WIDEST_TAG, s.label) : s.slot.width;
     const words =
       circles.outside.label === null
         ? []
-        : wrap(circles.outside.label, inner - s.slot.width - s.gap, s.label);
-    const rowH = Math.max(words.length * line, circles.outside.total === null ? 0 : s.slot.height);
+        : wrap(circles.outside.label, inner - beside - s.gap, s.label);
+    const whole = says(circles.outside.label, circles.outside.total) ? null : circles.outside.total;
+    const rowH = Math.max(
+      words.length * line,
+      whole === null ? 0 : s.slot.height,
+      breaks ? tagHeight(s.label) : 0,
+    );
     const label = words.map((text, i) => ({
       look: "circles-label",
       text: text.trim(),
@@ -288,16 +355,24 @@ export function layCircles(
       y: y + (rowH - s.slot.height) / 2,
       ...s.slot,
     };
-    head = { label, total: total(circles.outside.total, false, slot) };
+    head = { label, total: total(whole, false, slot), at: slot };
     y += rowH + s.gap;
   }
-  // Each circle's label over its own half, its total's box under it.
-  const halfWidth = inner / 2 - s.gap;
+  // Each circle's label over its own half and near its own part, its total's box under it: farther
+  // from the middle, and then in a smaller type, where its longest word, or the tag of a break
+  // beside the other's, asks for the room.
+  const widest = widestWord(circles.sets.map((set) => set.label));
+  const tag = circles.suppose.length > 0 ? tagWidth(WIDEST_TAG, s.label) : 0;
+  const asked = Math.max(widest * s.label, tag) + s.gap;
+  const aside = Math.min(inner / 4, Math.max(radius, asked / 2 + 1));
+  const halfWidth = 2 * aside - s.gap;
+  const type = Math.min(s.label, Math.max(LEAST_LABEL, Math.floor((halfWidth / widest) * 2) / 2));
+  const lead = type * LEADING;
   const labels = circles.sets.map((set, i) => {
-    const words = wrap(set.label, halfWidth, s.label).slice(0, 2);
+    const words = wrap(set.label, halfWidth, type);
     const fill = fills.has(circleIds[i] as string);
     const slotH = set.total === null && !fill ? 0 : s.gap + s.slot.height;
-    return { words, fill, height: words.length * line + slotH };
+    return { words, fill, height: words.length * lead + slotH };
   });
   const labelsH = Math.max(...labels.map((l) => l.height));
   const middle = at.x + width / 2;
@@ -307,18 +382,18 @@ export function layCircles(
   ];
   const laidCircles = circles.sets.map((set, i): CircleLaid => {
     const own = labels[i] as (typeof labels)[number];
-    const cx = i === 0 ? at.x + pad + inner / 4 : at.x + pad + (3 * inner) / 4;
+    const cx = middle + (i === 0 ? -aside : aside);
     const label = own.words.map((text, k) => ({
       look: "circles-label",
       text: text.trim(),
       x: cx,
-      y: y + line * (k + 0.5),
-      size: s.label,
+      y: y + lead * (k + 0.5),
+      size: type,
       anchor: "middle" as const,
     }));
     const slot = {
       x: cx - s.slot.width / 2,
-      y: y + own.words.length * line + s.gap,
+      y: y + own.words.length * lead + s.gap,
       ...s.slot,
     };
     return {
@@ -330,12 +405,17 @@ export function layCircles(
     };
   }) as unknown as [CircleLaid, CircleLaid];
   const circlesBottom = centres[0].y + radius;
-  // The part outside: a strip under the circles, inside the box, as high as a line of cards or a slot.
+  // The part outside: a strip under the circles, inside the box, as high as a line of cards or a
+  // slot, a count supposed there taking a slot's room.
   const outLaid = laid.get("out") ?? [];
   const outHeight = boxed
     ? Math.max(
         outLaid.length > 0 ? s.item : 0,
-        circles.regions.has("out") || fills.has("out") ? s.slot.height : 0,
+        circles.regions.has("out") ||
+          fills.has("out") ||
+          circles.suppose.some((way) => way.out !== undefined)
+          ? s.slot.height
+          : 0,
         s.item,
       )
     : 0;
@@ -346,9 +426,9 @@ export function layCircles(
       box,
       label: head?.label ?? [],
       total: head?.total ?? null,
+      at: head?.at ?? { x: at.x + pad, y: at.y + pad, ...s.slot },
     };
   }
-  const room = { width: 2 * s.pitch, height: 3 * s.pitch };
   const regions = partsOf(circles).map((id): RegionLaid => {
     const roomBox =
       id === "out"
@@ -387,6 +467,51 @@ export function layCircles(
     };
   });
   return { box, outside, circles: laidCircles, regions, size: s };
+}
+
+/** The place of a count in a part: its "?" or slot where one is written, else the middle of its room. */
+export const countBox = (region: RegionLaid, s: CircleSize): Box =>
+  region.written?.box ?? centred(region.box, s.slot.width, s.slot.height);
+
+/**
+ * The tag of a total a supposition breaks, over the total: what its parts hold, "20, not 14",
+ * within the section, a circle's centred on its total, in a smaller type where the other circle's
+ * tag asks for the room, the box's after its label.
+ */
+export function brokenTag(
+  c: CirclesLaid,
+  broken: Pick<Broken, "id">,
+  says: string,
+): { readonly box: Box; readonly text: Words } {
+  const s = c.size;
+  const over =
+    broken.id === "outside"
+      ? c.outside?.at
+      : c.circles.find((circle) => circle.id === broken.id)?.total?.box;
+  const at = over ?? c.box;
+  const [one, two] = c.circles.map((circle) => circle.label[0]?.x ?? circle.centre.x);
+  const room = broken.id === "outside" ? c.box.width : (two as number) - (one as number) - s.gap;
+  const size = Math.min(s.label, (room - TAG_ENDS) / reckon(says));
+  const width = tagWidth(says, size);
+  const height = tagHeight(s.label);
+  const left = broken.id === "outside" ? at.x : at.x + (at.width - width) / 2;
+  const box = {
+    x: Math.max(c.box.x, Math.min(left, c.box.x + c.box.width - width)),
+    y: at.y + (at.height - height) / 2,
+    width,
+    height,
+  };
+  return {
+    box,
+    text: {
+      look: "broken-words",
+      text: says,
+      x: box.x + width / 2,
+      y: box.y + height / 2,
+      size,
+      anchor: "middle",
+    },
+  };
 }
 
 /** The pills of the box of numbers in centred lines, as wide as their numbers or their least. */

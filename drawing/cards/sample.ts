@@ -4,6 +4,7 @@
 // fraction of the time. The panel has no motion, so the sample is played once. What a vector draws
 // is read from its scene, its layout and the taps it plays, so a new member of the scene counts
 // here with no change.
+import { brokenBy, wayOf } from "../../kinds/cards/circles.js";
 import { cards } from "../../kinds/cards/index.js";
 import { laid } from "../../kinds/cards/kind.js";
 import { isGap, regionIds } from "../../kinds/cards/scene.js";
@@ -21,6 +22,7 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/cards/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "attributes-2-fork.json",
   "attributes-circles-numbers-has-two.json",
   "circles-choose-part.json",
   "circles-fill-totals.json",
@@ -101,7 +103,8 @@ const chosenCount = (state: unknown): number => {
  * that lets go, one that lays a count and one that takes it back, one that lays a tile, turns it,
  * tries it or takes the try back —, with the numbers and the faded things it lays; two circles, the
  * box round them, things or number cards in their parts, a part a tap chooses, a slot of a part or
- * of a circle's total, and each tap that writes a number in a slot or takes it back. A vector the
+ * of a circle's total, each tap that writes a number in a slot or takes it back, and the parts
+ * supposed, taken back, and the circles they break. A vector the
  * kind does not take, with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -191,6 +194,11 @@ export function things(vector: Sampled): ReadonlySet<string> {
         const filled = (state as { filled?: Record<string, number> }).filled?.[at];
         found.add(filled === number ? "tap that writes a number" : "tap that takes a number back");
         continue;
+      }
+      if (Object.hasOwn(move, "suppose")) {
+        const way = (state as { supposed?: object }).supposed;
+        found.add(way === undefined ? "supposition taken back" : "counts supposed");
+        if (brokenBy(scene, wayOf(circles, way)).length > 0) found.add("circles broken");
       }
       if (Object.hasOwn(move, "place")) found.add("tap that lays a tile");
       if (Object.hasOwn(move, "turn")) found.add("tap that turns a tile");

@@ -52,7 +52,9 @@ export const maxCount = 100;
 export const maxBox = 8;
 /** The most cards a part of two circles holds, as many as a phone's part of a circle lays. */
 export const maxInRegion = 6;
-/** The most characters of a circle's label, which the panel writes in two lines over half its width. */
+/** The most ways a fork supposes the parts of two circles, as many as a lesson's fork offers. */
+export const maxWays = 4;
+/** The most characters of a circle's label, which the panel writes in lines over half its width. */
 export const maxCircleLabel = 32;
 
 /**
@@ -86,11 +88,14 @@ export interface CircleSet {
   readonly of: Condition | null;
 }
 
+/** A way a fork supposes two circles: a count for each part it names, in the order of the parts. */
+export type Way = { readonly [at in RegionId]?: number };
+
 /**
  * Two circles that overlap, each with its label and its total, and a box round them for the
  * outside where the scene names one: the cards of a group laid in the parts their signs put them
- * in, a count or a "?" written in a part, and the parts and totals a tap fills with a number of a
- * box of numbers.
+ * in, a count or a "?" written in a part, the parts and totals a tap fills with a number of a box
+ * of numbers, and the ways a fork supposes the parts.
  */
 export interface Circles {
   readonly sets: readonly [CircleSet, CircleSet];
@@ -102,6 +107,8 @@ export interface Circles {
   readonly regions: ReadonlyMap<RegionId, number | "?">;
   /** The parts and the circles' totals a tap fills, and the numbers of the box; null for none. */
   readonly fill: { readonly at: readonly string[]; readonly numbers: readonly number[] } | null;
+  /** The ways a fork supposes the parts, each once, none where the scene names none. */
+  readonly suppose: readonly Way[];
 }
 
 /** What a group of things stands in, drawn behind them; none where the group names none. */
@@ -545,7 +552,8 @@ function readGroups(
 /**
  * How a group lays its cards: a group of tiles, every card a tile, in a row where it names no
  * layout, a chain of 2 tiles to maxChain or a ring of minRing to maxChain, and upright only in a
- * row; a group of no tiles names neither. Its cards are those read, undefined where the list did not.
+ * row; a group of no tiles names neither. Its cards are those read, undefined where the list did
+ * not.
  */
 function readLayout(
   o: Readonly<Record<string, unknown>>,
@@ -1041,9 +1049,10 @@ function readTotal(value: unknown, path: string, errors: SceneError[]): Total | 
 
 /**
  * Two circles, read against the scene's signs and groups: two sets, each with its label, its total
- * and, where the circles lay a group's cards, the condition a card meets to lie in it; the box round
- * them; what each part shows; and the parts and totals a tap fills, with the numbers of the box.
- * What follows from the cards' signs — which part each card lies in — is the kind's to check.
+ * and, where the circles lay a group's cards, the condition a card meets to lie in it; the box
+ * round them; what each part shows; the parts and totals a tap fills, with the numbers of the box;
+ * and the ways a fork supposes the parts. What follows from the cards' signs — which part each card
+ * lies in — is the kind's to check.
  */
 function readCircles(
   value: unknown,
@@ -1053,7 +1062,13 @@ function readCircles(
 ): Circles | null | undefined {
   if (value === undefined) return null;
   const path = "/circles";
-  const o = object(value, path, errors, ["sets"], ["outside", "cards", "regions", "fill"]);
+  const o = object(
+    value,
+    path,
+    errors,
+    ["sets"],
+    ["outside", "cards", "regions", "fill", "suppose"],
+  );
   if (o === undefined) return undefined;
   const group = o.cards === undefined ? null : groups.find((g) => g.id === o.cards);
   if (group === undefined) {
@@ -1125,12 +1140,14 @@ function readCircles(
     }
   }
   const fill = o.fill === undefined ? null : readFill(o.fill, errors, parts);
+  const suppose = o.suppose === undefined ? [] : readWays(o.suppose, errors, parts);
   if (
     group === undefined ||
     listed === undefined ||
     sets.length !== 2 ||
     outside === undefined ||
-    fill === undefined
+    fill === undefined ||
+    suppose === undefined
   ) {
     return undefined;
   }
@@ -1140,7 +1157,46 @@ function readCircles(
     cards: group?.id ?? null,
     regions,
     fill,
+    suppose,
   };
+}
+
+/** The ways a fork supposes the parts, each a count for one part or more, and no way twice. */
+function readWays(
+  value: unknown,
+  errors: SceneError[],
+  parts: readonly RegionId[],
+): readonly Way[] | undefined {
+  const path = "/circles/suppose";
+  const items = array(value, path, errors, 1, maxWays);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const seen = new Set<string>();
+  const ways = items.map((item, i): Way => {
+    const at = pointer(path, i);
+    const own = errors.length;
+    const given = map(item, at, errors);
+    if (given === undefined) return {};
+    if (Object.keys(given).length === 0) errors.push({ path: at, message: "a part supposed" });
+    const counts = new Map<string, number>();
+    for (const [id, n] of Object.entries(given)) {
+      if (!(parts as readonly string[]).includes(id)) {
+        errors.push({ path: pointer(at, id), message: "a part of the circles" });
+        continue;
+      }
+      const count = integer(n, pointer(at, id), errors, 0, maxCount);
+      if (count !== undefined) counts.set(id, count);
+    }
+    // The parts in their own order, so one way is one JSON whatever order the scene names them in.
+    const way = Object.fromEntries(
+      parts.flatMap((id) => (counts.has(id) ? [[id, counts.get(id) as number]] : [])),
+    );
+    const key = JSON.stringify(way);
+    if (seen.has(key)) errors.push({ path: at, message: "this way is given twice" });
+    if (errors.length === own) seen.add(key);
+    return way;
+  });
+  return errors.length > before ? undefined : ways;
 }
 
 /** The slots a tap fills, parts and circles' totals each once, and the box's numbers, each once. */
@@ -1215,8 +1271,8 @@ export function shared(group: Group, signs: readonly Sign[]): Literal[] {
 
 /**
  * A scene read by the kind's schema, or every error it names: the taps, the table and the goal are
- * read once the signs, the groups and the options are, against what they name. A scene whose options lay a count numbers its cards by that count alone, so its taps
- * write no numbers.
+ * read once the signs, the groups and the options are, against what they name. A scene whose
+ * options lay a count numbers its cards by that count alone, so its taps write no numbers.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

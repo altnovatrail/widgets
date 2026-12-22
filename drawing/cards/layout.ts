@@ -3,14 +3,16 @@
 // cards to choose or to mark on its own, its heading above, its cards in centred lines, large up
 // to five and medium past them; the options as pills; and the table of signs, a row for each card
 // and a column for each condition; a group of tiles apart, end to end or round a ring, by tiles.ts;
-// two circles first, their cards in their parts, and their box of numbers under them, by circles.ts.
+// two circles first, their cards in their parts, and their box of numbers under the options, by
+// circles.ts.
 // Sections are split by hairlines, and no part has a frame of its own. The state changes nothing
 // here, so a tap moves no part, and a new width lays the same parts again. A lesson's step that
-// hides options, columns of the table or the row of options moves no part either: an option, a column or a
-// tile of the box hidden leaves its room empty, and the table hidden whole takes none, nor do the
-// last lines of options hidden whole, nor the box hidden whole, where nothing is laid under them,
-// the panel ending under what is shown; a box hidden whole with something under it leaves its room
-// empty, with no hairline of its own. Nothing here names the DOM.
+// hides options, columns of the table or the row of options moves no part either: an option, a
+// column or a tile of the box hidden leaves its room empty, and the table hidden whole takes none,
+// nor do the last lines of options hidden whole, nor the box hidden whole, where nothing is laid
+// under them, the panel ending under what is shown; a box or the options hidden whole with
+// something under them leave their room empty, with no hairline of their own. Nothing here names
+// the DOM.
 import { laidIn } from "../../kinds/cards/circles.js";
 import { answer } from "../../kinds/cards/goal.js";
 import type { Scene } from "../../kinds/cards/kind.js";
@@ -261,9 +263,9 @@ export function acted(scene: Scene): ReadonlySet<string> {
 /**
  * The groups that stand in a band of examples, on a scene of two groups or more: every group but
  * the last that holds no thing, no tap chooses from, the table has no row of and that holds no card
- * of the goal's answer — the examples above the cards a lesson asks about, as the Bips and the not-Bips above
- * the five to choose or to mark. A card of the answer is never a small card with no ID, since the
- * tutor's answer names it.
+ * of the goal's answer — the examples above the cards a lesson asks about, as the Bips and the
+ * not-Bips above the five to choose or to mark. A card of the answer is never a small card with no
+ * ID, since the tutor's answer names it.
  */
 export function examples(scene: Scene): ReadonlySet<string> {
   const main = new Set([...(scene.choose?.from ?? []), ...(scene.table?.rows ?? [])]);
@@ -320,6 +322,9 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   const hiddenOption = hiddenOptions(scene, hidden);
   const box = hiddenBox(scene, hidden);
   const numbersHidden = hiddenNumbers(scene, hidden);
+  const fill = scene.circles?.fill ?? null;
+  // Whether the box of numbers takes a room: shown, or hidden whole with the table under it.
+  const boxRoom = fill !== null && (!numbersHidden.whole || tableShown);
   let circlesLaid: CirclesLaid | null = null;
   let numbers: Layout["numbers"] = null;
   let y = room.top;
@@ -603,30 +608,6 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       }
     });
   }
-  // The box of numbers under the circles, its numbers hidden leaving their room; hidden whole, it
-  // takes none where nothing is laid under it.
-  const fill = circles?.fill ?? null;
-  const groupsUnder =
-    scene.groups.some((g) => g.id !== circles?.cards) ||
-    hiddenOption.size < scene.options.length ||
-    tableShown;
-  if (fill !== null && !(numbersHidden.whole && !groupsUnder)) {
-    const laid = numberPills(fill.numbers, room.side, 0, inner, on);
-    section(
-      laid.height,
-      (top) => {
-        numbers = {
-          box: { x: room.side, y: top, width: inner, height: laid.height },
-          pills: laid.pills
-            .filter((p) => !numbersHidden.members.has(p.id))
-            .map((p) => ({ ...p, box: { ...p.box, y: p.box.y + top } })),
-        };
-      },
-      true,
-      !numbersHidden.whole,
-    );
-  }
-
   // The groups in the scene's order: each run of examples side by side in bands, each run of
   // groups of things side by side in lines of holders, each other group on its own.
   type Run = { sort: "examples" | "things" | "tiles" | "one"; groups: Group[] };
@@ -645,15 +626,17 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       last.groups.push(group);
     else runs.push({ sort, groups: [group] });
   }
-  // Whether anything is shown under the runs from an index on: a group, an option or the table.
+  // Whether anything is laid under the runs from an index on: a group, an option, the box of
+  // numbers or the table.
   const under = (from: number) =>
-    from < runs.length || hiddenOption.size < scene.options.length || tableShown;
+    from < runs.length || hiddenOption.size < scene.options.length || boxRoom || tableShown;
   for (const [i, run] of runs.entries()) {
     if (run.sort === "tiles") {
       const group = run.groups[0] as Group;
       const b = tileBlock(group);
       const whole = box.whole && group.id === scene.place?.box;
-      // The row of options hidden whole at the bottom takes no room; with something under it, its room stays.
+      // The row of options hidden whole at the bottom takes no room; with something under it, its
+      // room stays.
       if (whole && !under(i + 1)) continue;
       section(
         b.height,
@@ -765,44 +748,72 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     let shownRows = rows.length;
     while (
       !tableShown &&
+      !boxRoom &&
       shownRows > 0 &&
       rows[shownRows - 1]?.every((p) => hiddenOption.has(p.id))
     )
       shownRows -= 1;
     const height =
       heights.slice(0, shownRows).reduce((s, h) => s + h, 0) + o.gap * Math.max(shownRows - 1, 0);
-    // Options hidden whole with nothing under them take no section, nor its hairline.
+    // Options hidden whole with nothing under them take no section; over the box of numbers they
+    // keep their room, with no hairline of their own.
+    const anyShown = laidOptions(scene).some((option) => !hiddenOption.has(option.id));
     if (shownRows > 0)
-      section(height, (top) => {
-        let ly = top;
-        rows.forEach((row, i) => {
-          const rowWidth = row.reduce((s, p) => s + p.width, 0) + o.gap * (row.length - 1);
-          const rowHeight = heights[i] as number;
-          let x = room.side + (inner - rowWidth) / 2;
-          for (const pill of row) {
-            const start = ly + rowHeight / 2 - ((pill.lines.length - 1) * o.size * LEADING) / 2;
-            if (hiddenOption.has(pill.id)) {
+      section(
+        height,
+        (top) => {
+          let ly = top;
+          rows.forEach((row, i) => {
+            const rowWidth = row.reduce((s, p) => s + p.width, 0) + o.gap * (row.length - 1);
+            const rowHeight = heights[i] as number;
+            let x = room.side + (inner - rowWidth) / 2;
+            for (const pill of row) {
+              const start = ly + rowHeight / 2 - ((pill.lines.length - 1) * o.size * LEADING) / 2;
+              if (hiddenOption.has(pill.id)) {
+                x += pill.width + o.gap;
+                continue;
+              }
+              options.push({
+                id: pill.id,
+                box: { x, y: ly, width: pill.width, height: rowHeight },
+                lines: pill.lines.map((text, k) => ({
+                  look: "option",
+                  text,
+                  x: x + pill.width / 2,
+                  y: start + k * o.size * LEADING,
+                  size: o.size,
+                  anchor: "middle" as const,
+                })),
+                choosable: choosable.has(pill.id),
+              });
               x += pill.width + o.gap;
-              continue;
             }
-            options.push({
-              id: pill.id,
-              box: { x, y: ly, width: pill.width, height: rowHeight },
-              lines: pill.lines.map((text, k) => ({
-                look: "option",
-                text,
-                x: x + pill.width / 2,
-                y: start + k * o.size * LEADING,
-                size: o.size,
-                anchor: "middle" as const,
-              })),
-              choosable: choosable.has(pill.id),
-            });
-            x += pill.width + o.gap;
-          }
-          ly += rowHeight + o.gap;
-        });
-      });
+            ly += rowHeight + o.gap;
+          });
+        },
+        true,
+        anyShown,
+      );
+  }
+
+  // The box of numbers under the options, its numbers hidden leaving their room; hidden whole, it
+  // takes none where nothing is laid under it, so a step that shows the options alone lays them
+  // next to the circles.
+  if (fill !== null && boxRoom) {
+    const laid = numberPills(fill.numbers, room.side, 0, inner, on);
+    section(
+      laid.height,
+      (top) => {
+        numbers = {
+          box: { x: room.side, y: top, width: inner, height: laid.height },
+          pills: laid.pills
+            .filter((p) => !numbersHidden.members.has(p.id))
+            .map((p) => ({ ...p, box: { ...p.box, y: p.box.y + top } })),
+        };
+      },
+      true,
+      !numbersHidden.whole,
+    );
   }
 
   // The table: its first column the cards' IDs, then a column for each condition, each laid where

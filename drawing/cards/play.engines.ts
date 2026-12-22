@@ -10,7 +10,15 @@ import { cards } from "../../kinds/cards/index.ts";
 import type { Move } from "../../kinds/cards/kind.ts";
 import { numberId } from "../../kinds/cards/scene.ts";
 import { parts as partsOf, widgetFrame } from "../../template/harness.ts";
-import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
+import {
+  byHandle,
+  click,
+  namedIn,
+  type Played,
+  playable,
+  stillPlays,
+  type Tab,
+} from "../play.engines.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
 
 export type Vector = Played<unknown, Move>;
@@ -70,9 +78,12 @@ async function tap(page: Tab, id: string): Promise<void> {
 
 /**
  * A tap as the learner makes it: on the part it acts on, where the widget reports it, the gap it
- * needs chosen first by a tap of its own, and another gap chosen let go by Escape.
+ * needs chosen first by a tap of its own, and another gap chosen let go by Escape. A supposition of
+ * two circles has no gesture — a lesson's fork plays it by its option, the tutor by its handle —,
+ * so it is its handle's call.
  */
 export async function touch(page: Tab, scene: unknown, move: Move): Promise<void> {
+  if ("suppose" in move) return byHandle(page, "suppose", { counts: move.suppose });
   const id = tapped(scene, move);
   if (id === undefined) throw new Error(`no tap makes ${JSON.stringify(move)}`);
   const gap = gapFor(move);

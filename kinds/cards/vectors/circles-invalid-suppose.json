@@ -1,0 +1,48 @@
+{
+  "description": "Parts a fork cannot suppose: one that holds a count, and one a tap fills.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog",
+          "total": 8
+        }
+      ],
+      "regions": {
+        "in-1-2": 5
+      },
+      "fill": {
+        "at": ["in-2"],
+        "numbers": [3, 5]
+      },
+      "suppose": [
+        {
+          "in-1": 6,
+          "in-1-2": 5
+        },
+        {
+          "in-2": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/suppose/0/in-1-2",
+        "message": "a part that holds no cards, no count and no slot"
+      },
+      {
+        "path": "/circles/suppose/1/in-2",
+        "message": "a part that holds no cards, no count and no slot"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.3/cards.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cards/1.4/cards.schema.json",
   "title": "A scene of the widget kind cards",
   "description": "Cards in groups, each giving a value to every sign the scene names, or domino tiles laid in a row, a chain or a ring; two circles that overlap, the cards of a group laid in their parts by their signs; options to choose among; how a tap chooses; a table of signs, its rows the cards and its columns conditions of signs; where a tap lays a tile in a gap; and at most one goal, whose answer is the cards that meet it, a count of them, what the tiles' dots tell or the count in parts of the circles. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -963,7 +963,7 @@
       "unevaluatedProperties": false
     },
     "circles": {
-      "description": "Two circles that overlap, each with its label and its total, and a box round them for the outside where it is named: the cards of a group laid in the parts their signs put them in, a count or a ? written in a part, and the parts and totals a tap fills with a number of the box of numbers. Its parts are in-1, only in the first circle, in-1-2, in both, in-2, only in the second, and out, in the box outside both.",
+      "description": "Two circles that overlap, each with its label and its total, and a box round them for the outside where it is named: the cards of a group laid in the parts their signs put them in, a count or a ? written in a part, the parts and totals a tap fills with a number of the box of numbers, and the ways a fork supposes the parts. Its parts are in-1, only in the first circle, in-1-2, in both, in-2, only in the second, and out, in the box outside both.",
       "type": "object",
       "properties": {
         "sets": {
@@ -1109,6 +1109,33 @@
             "numbers"
           ],
           "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "The ways a fork supposes the parts, each once: a count for each part it names, a part that holds no cards, no count and no slot. A way laid shows its counts in the parts and marks each circle, and the box, whose parts then do not add up to its total.",
+          "type": "array",
+          "items": {
+            "description": "A way.",
+            "type": "object",
+            "propertyNames": {
+              "description": "A part, by its ID.",
+              "enum": [
+                "in-1",
+                "in-1-2",
+                "in-2",
+                "out"
+              ]
+            },
+            "additionalProperties": {
+              "description": "The count.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "minProperties": 1
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
         }
       },
       "required": [
@@ -1757,7 +1784,7 @@
       ]
     },
     "move": {
-      "description": "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; or a tile an option tries in the gap.",
+      "description": "A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the box laid in a gap as it lies; the tile in a gap turned round; a tile an option tries in the gap; a number filled in a slot of two circles; or their parts supposed.",
       "type": "object",
       "properties": {
         "choose": {
@@ -1843,6 +1870,26 @@
             "number"
           ],
           "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "The parts of two circles supposed, by a way of the scene, in place of the way before; the same way again takes it back.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A part, by its ID.",
+            "enum": [
+              "in-1",
+              "in-1-2",
+              "in-2",
+              "out"
+            ]
+          },
+          "additionalProperties": {
+            "description": "The count.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "minProperties": 1
         }
       },
       "oneOf": [
@@ -1911,11 +1958,22 @@
           "required": [
             "fill"
           ]
+        },
+        {
+          "description": "A fork's option that supposes.",
+          "properties": {
+            "suppose": {
+              "description": "The member suppose."
+            }
+          },
+          "required": [
+            "suppose"
+          ]
         }
       ]
     },
     "state": {
-      "description": "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; and the tile tried where one is.",
+      "description": "What is chosen; the count laid where a tap has laid one; the tiles laid in gaps where any is; the tile tried where one is; the numbers filled in two circles where any is; and the way their parts are supposed where one is.",
       "type": "object",
       "properties": {
         "chosen": {
@@ -1980,6 +2038,26 @@
           },
           "additionalProperties": {
             "description": "The number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "minProperties": 1
+        },
+        "supposed": {
+          "description": "The way the parts of two circles are supposed, as the scene names it; left out where none is.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A part, by its ID.",
+            "enum": [
+              "in-1",
+              "in-1-2",
+              "in-2",
+              "out"
+            ]
+          },
+          "additionalProperties": {
+            "description": "The count.",
             "type": "integer",
             "minimum": 0,
             "maximum": 100

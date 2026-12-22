@@ -1,0 +1,140 @@
+{
+  "description": "Every part supposed, in a box whose label leaves its total to a number of its own: the circles' totals in their own parts break both circles and the box, 30 against 20; the counts the givens tell break none; one part alone leaves every total untold and breaks none. Another way takes the place of the one before, and the same again is taken back.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 11
+        },
+        {
+          "label": "a dog",
+          "total": 8
+        }
+      ],
+      "outside": {
+        "label": "children in all",
+        "total": 20
+      },
+      "regions": {
+        "in-1-2": "?"
+      },
+      "suppose": [
+        {
+          "in-1": 11,
+          "in-1-2": 5,
+          "in-2": 8,
+          "out": 6
+        },
+        {
+          "in-1": 6,
+          "in-1-2": 5,
+          "in-2": 3,
+          "out": 6
+        },
+        {
+          "in-1": 11
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "in-1": 11,
+            "in-1-2": 5,
+            "in-2": 8,
+            "out": 6
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 11,
+            "in-1-2": 5,
+            "in-2": 8,
+            "out": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 6,
+            "in-1-2": 5,
+            "in-2": 3,
+            "out": 6
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 6,
+            "in-1-2": 5,
+            "in-2": 3,
+            "out": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 11
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 11
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 11
+          }
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 11,
+            "in-1-2": 5,
+            "in-2": 8,
+            "out": 6
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 11,
+            "in-1-2": 5,
+            "in-2": 8,
+            "out": 6
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

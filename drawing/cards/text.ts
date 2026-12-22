@@ -1,10 +1,10 @@
 // The panel's words in the text language: the tags of the card chosen and of a card the
 // tutor shows, what a thing's number and a faded thing say, the dots of a tile and its halves, a
 // joint, a gap chosen, a tile tried and a joint it breaks, the parts of two circles, a slot chosen
-// for a number and the number filled in it, the parts' labels for a screen reader
-// and the log of calls, what the panel says to a screen reader of the card the keys reach and of a
-// tap the rules refused, and what it says of the solver where a lesson's step asks. A language it
-// lacks falls back to English.
+// for a number and the number filled in it, a part's count supposed and the circle it breaks, the
+// parts' labels for a screen reader and the log of calls, what the panel says to a screen reader of
+// the card the keys reach and of a tap the rules refused, and what it says of the solver where a
+// lesson's step asks. A language it lacks falls back to English.
 import type { Half } from "../../kinds/cards/scene.js";
 
 export type Language = "en" | "ru";
@@ -23,6 +23,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-gap": "That is no gap.",
     "not-in-box": "That is not in the box.",
     "not-fillable": "No number is written here.",
+    "not-supposable": "That is no way to try here.",
     "not-laid": "No tile lies there to turn.",
     "not-triable": "That tile is not one to try.",
   },
@@ -34,6 +35,7 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-gap": "Это не пропуск.",
     "not-in-box": "Этого нет в ящике.",
     "not-fillable": "Здесь число не пишут.",
+    "not-supposable": "Такого способа здесь нет.",
     "not-laid": "Там нет плитки, чтобы повернуть.",
     "not-triable": "Эту плитку не пробуют.",
   },
@@ -92,6 +94,10 @@ interface Phrases {
   /** The box of numbers to fill with, and a number filled in a part or a circle's total. */
   readonly numbers: string;
   readonly filled: string;
+  /** Leads the count a supposition lays in a part. */
+  readonly counted: string;
+  /** What the parts of a circle hold against its total, on the tag of a circle a supposition breaks. */
+  readonly holds: (holds: number, total: number) => string;
   /** A count asked, "?", and a slot not filled yet. */
   readonly asked: string;
   readonly empty: string;
@@ -124,6 +130,7 @@ function wordsOf(said: Phrases) {
           : n === null
             ? said.empty
             : String(n),
+    supposed: (n: number) => `${said.counted} ${n}`,
   };
 }
 
@@ -170,6 +177,8 @@ const words = {
             : `neither ${a} nor ${b}`,
     numbers: "Numbers",
     filled: "written",
+    counted: "supposed",
+    holds: (holds, total) => `${holds}, not ${total}`,
     asked: "asked",
     empty: "empty",
   }),
@@ -215,6 +224,8 @@ const words = {
             : `ни ${a}, ни ${b}`,
     numbers: "Числа",
     filled: "написано",
+    counted: "предположено",
+    holds: (holds, total) => `${holds}, а не ${total}`,
     asked: "спрошено",
     empty: "пусто",
   }),

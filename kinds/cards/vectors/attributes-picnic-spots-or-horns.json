@@ -1,0 +1,209 @@
+{
+  "description": "attributes-picnic-spots-or-horns: eight creatures as cards for the pen, no circles; spots, horns or both, the two with both counted once: 5.",
+  "scene": {
+    "signs": [
+      {
+        "id": "colour",
+        "label": "colour",
+        "values": [
+          {
+            "id": "green",
+            "label": "green"
+          },
+          {
+            "id": "blue",
+            "label": "blue"
+          },
+          {
+            "id": "pink",
+            "label": "pink"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow"
+          },
+          {
+            "id": "orange",
+            "label": "orange"
+          },
+          {
+            "id": "purple",
+            "label": "purple"
+          },
+          {
+            "id": "red",
+            "label": "red"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "label": "pattern",
+        "values": [
+          {
+            "id": "plain",
+            "label": "plain"
+          },
+          {
+            "id": "stripes",
+            "label": "stripes"
+          },
+          {
+            "id": "spots",
+            "label": "spots"
+          }
+        ]
+      },
+      {
+        "id": "eyes",
+        "label": "eyes",
+        "values": [
+          {
+            "id": "2",
+            "label": "two eyes"
+          }
+        ]
+      },
+      {
+        "id": "horns",
+        "label": "horns",
+        "values": [
+          {
+            "id": "no",
+            "label": "no horns"
+          },
+          {
+            "id": "yes",
+            "label": "horns"
+          }
+        ]
+      },
+      {
+        "id": "legs",
+        "label": "legs",
+        "values": [
+          {
+            "id": "2",
+            "label": "two legs"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "cards",
+        "cards": [
+          {
+            "id": "A",
+            "signs": {
+              "colour": "green",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "B",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "yes",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "C",
+            "signs": {
+              "colour": "pink",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "yes",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "D",
+            "signs": {
+              "colour": "yellow",
+              "pattern": "stripes",
+              "eyes": "2",
+              "horns": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "E",
+            "signs": {
+              "colour": "orange",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "F",
+            "signs": {
+              "colour": "purple",
+              "pattern": "spots",
+              "eyes": "2",
+              "horns": "yes",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "G",
+            "signs": {
+              "colour": "red",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "yes",
+              "legs": "2"
+            }
+          },
+          {
+            "id": "H",
+            "signs": {
+              "colour": "blue",
+              "pattern": "plain",
+              "eyes": "2",
+              "horns": "no",
+              "legs": "2"
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "count": {
+        "any": [
+          {
+            "sign": "pattern",
+            "is": "spots"
+          },
+          {
+            "sign": "horns",
+            "is": "yes"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "cards": ["A", "B", "C", "F", "G"]
+    }
+  }
+}

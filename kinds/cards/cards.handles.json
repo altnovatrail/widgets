@@ -197,6 +197,51 @@
       "class": "solve"
     },
     {
+      "name": "suppose",
+      "description": "Suppose the counts of the parts of two circles by one of the ways the scene names, as a lesson's fork does by its option: each count is laid in its part, and each circle, and the box round them, whose parts then do not add up to its total is ringed, with what they hold on a tag — a supposition, never an answer. The way supposed already is taken back; another way takes its place. Refused where the counts are none of the scene's ways. The learner can undo it.",
+      "inputSchema": {
+        "description": "The way to suppose, by the counts it lays.",
+        "type": "object",
+        "properties": {
+          "counts": {
+            "description": "The counts of a way, all of them and no other.",
+            "type": "object",
+            "properties": {
+              "in-1": {
+                "description": "The count only in the first circle.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "in-1-2": {
+                "description": "The count in both circles.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "in-2": {
+                "description": "The count only in the second circle.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "out": {
+                "description": "The count outside both circles.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "minProperties": 1,
+            "unevaluatedProperties": false
+          }
+        },
+        "required": ["counts"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_answer",
       "description": "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; on a goal of parts of two circles, write in green the count of each part and each circle's total the scene does not tell, where the givens tell it, and ring the option of the answer; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {

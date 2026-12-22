@@ -1,0 +1,172 @@
+{
+  "description": "The fork of grade 2's lesson on signs: 14 can swim, 9 can ride a bike, 6 both. The first way lays both totals in the own parts, and each circle then holds more than its total, 20 and 15; the second takes the middle away first, 8 and 3, and both add up; the same way again takes it back. A way answers nothing: the count of everyone, 17, is the option chosen, 23 the middle twice. Counts of no way are refused.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "can swim",
+          "total": 14
+        },
+        {
+          "label": "can ride a bike",
+          "total": 9
+        }
+      ],
+      "regions": {
+        "in-1-2": 6
+      },
+      "suppose": [
+        {
+          "in-1": 14,
+          "in-2": 9
+        },
+        {
+          "in-1": 8,
+          "in-2": 3
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "option-6",
+        "label": "6",
+        "number": 6
+      },
+      {
+        "id": "option-11",
+        "label": "11",
+        "number": 11
+      },
+      {
+        "id": "option-17",
+        "label": "17",
+        "number": 17
+      },
+      {
+        "id": "option-23",
+        "label": "23",
+        "number": 23
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "regions": ["in-1", "in-1-2", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "in-1": 14,
+            "in-2": 9
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 14,
+            "in-2": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 8,
+            "in-2": 3
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 8,
+            "in-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 8
+          }
+        },
+        "refused": "not-supposable"
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 14,
+            "in-2": 3
+          }
+        },
+        "refused": "not-supposable"
+      },
+      {
+        "move": {
+          "suppose": [8, 3]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "option-23"
+        },
+        "state": {
+          "chosen": ["option-23"],
+          "supposed": {
+            "in-1": 8,
+            "in-2": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-17"
+        },
+        "state": {
+          "chosen": ["option-17"],
+          "supposed": {
+            "in-1": 8,
+            "in-2": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-2": 3,
+            "in-1": 8
+          }
+        },
+        "state": {
+          "chosen": ["option-17"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 8,
+        "in-1-2": 6,
+        "in-2": 3
+      },
+      "option": "option-17"
+    }
+  }
+}

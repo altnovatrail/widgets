@@ -9,7 +9,14 @@
 
 import { canonicalKey } from "../../cores/key.js";
 import type { Json } from "../../cores/kind.js";
-import { filledOf, knownCounts, partsOf } from "../../kinds/cards/circles.js";
+import {
+  type Broken,
+  brokenBy,
+  filledOf,
+  knownCounts,
+  partsOf,
+  wayOf,
+} from "../../kinds/cards/circles.js";
 import { type Answer, fits } from "../../kinds/cards/goal.js";
 import {
   counter,
@@ -29,6 +36,7 @@ import {
   type Domino,
   type Half,
   numberId,
+  type RegionId,
   regionIn,
 } from "../../kinds/cards/scene.js";
 import { turn } from "../../kinds/cards/tiles.js";
@@ -164,8 +172,9 @@ export interface PanelPart {
  * Every part of the scene in its order, with its label and its box: a card and an option show
  * whether it is chosen, numbered or faded, the gap chosen for a tile as chosen and a gap a tile is
  * tried in as tried; a tile and its halves say the dots they show; a joint a tried tile breaks
- * shows it; a part of two circles or a circle's total the number filled in it; every other part
- * nothing of the state.
+ * shows it; a part of two circles or a circle's total the number filled in it, a part supposed its
+ * count, and a circle a supposition breaks what its parts hold; every other part nothing of the
+ * state.
  */
 export function panelParts(
   scene: Scene,
@@ -180,11 +189,17 @@ export function panelParts(
   const { numbers, faded } = numbersOf(scene, state);
   const tiles = tilesShown(scene, state);
   const filled = filledOf(scene.circles, state.filled);
+  const way = wayOf(scene.circles, state.supposed);
+  const broken = new Map<string, Broken>(brokenBy(scene, way).map((b) => [b.id, b]));
   const look = (id: string) => {
     const n = numbers.get(id);
+    const supposed = way?.[id as RegionId];
+    const off = broken.get(id);
     const written = filled.get(id);
     return [
       written === undefined ? "" : said.shows(null, written),
+      supposed === undefined ? "" : said.supposed(supposed),
+      off === undefined ? "" : said.holds(off.holds, off.total),
       chosen.has(id) || id === gap ? said.chosen : "",
       n === undefined ? "" : said.number(n),
       faded.has(id) || tiles.faded.has(id) ? said.faded : "",

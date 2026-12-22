@@ -279,6 +279,23 @@ body {
   stroke: var(--violet);
   stroke-width: 2.5;
 }
+/* A count a fork supposes, dashed in ink, and the tag over the total it breaks, in the break's red. */
+.circles .supposed-face {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.circles .broken-tag {
+  fill: var(--card);
+  stroke: var(--break);
+  stroke-width: 1.5;
+}
+.circles .broken-words {
+  fill: var(--break);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .card .number-card {
   fill: var(--ink);
   font-weight: 700;

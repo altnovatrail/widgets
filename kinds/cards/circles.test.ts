@@ -1,7 +1,16 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
-import { circlesAnswer, filledOf, knownCounts, laidIn, partsOf, regionOf } from "./circles.ts";
+import {
+  brokenBy,
+  circlesAnswer,
+  filledOf,
+  knownCounts,
+  laidIn,
+  partsOf,
+  regionOf,
+  wayOf,
+} from "./circles.ts";
 import { cards } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { hiddenNumbers, parts } from "./parts.ts";
@@ -298,6 +307,94 @@ describe("two circles", () => {
   });
 });
 
+describe("two circles supposed", () => {
+  const add = { "in-1": 14, "in-2": 9 };
+  const first = { "in-1": 8, "in-2": 3 };
+  const fork = {
+    circles: {
+      sets: [
+        { label: "can swim", total: 14 },
+        { label: "can ride", total: 9 },
+      ],
+      regions: { "in-1-2": 6 },
+      // One way is one JSON, whatever the order the scene names its parts in.
+      suppose: [{ "in-2": 9, "in-1": 14 }, first],
+    },
+    options: [17, 23].map((n) => ({ id: `n${n}`, label: String(n), number: n })),
+    choose: {},
+    goal: { regions: ["in-1", "in-1-2", "in-2"] },
+  };
+  const at = (scene: Scene, state: State, move: Json) =>
+    cards.play(scene, state, move as Move, { version: 0, seed: "0" });
+
+  test("lay a way's counts beside the choice, another in its place, and the same taken back", () => {
+    const scene = read(fork);
+    expect(JSON.stringify(scene.circles?.suppose)).toBe(JSON.stringify([add, first]));
+    expect(cards.moves(scene, cards.start(scene))).toEqual([
+      { choose: "n17" },
+      { choose: "n23" },
+      { suppose: add },
+      { suppose: first },
+    ]);
+    const chosen = play(scene, [{ suppose: add }, { choose: "n17" }]);
+    expect(chosen).toEqual({ chosen: ["n17"], supposed: add });
+    // A way answers nothing: the option chosen does.
+    expect(cards.meets(scene, chosen)).toBe(true);
+    expect(cards.meets(scene, play(scene, [{ suppose: first }]))).toBe(false);
+    expect(play(scene, [{ suppose: add }, { suppose: first }])).toEqual({
+      chosen: [],
+      supposed: first,
+    });
+    expect(play(scene, [{ suppose: first }, { suppose: { "in-2": 3, "in-1": 8 } }])).toEqual({
+      chosen: [],
+    });
+  });
+
+  test("refuse what is no way of the scene, and drop one a state from outside names", () => {
+    const scene = read(fork);
+    for (const way of [{ "in-1": 14 }, { "in-1": 14, "in-2": 3 }, {}] as Json[]) {
+      expect(at(scene, cards.start(scene), { suppose: way })).toEqual({
+        ok: false,
+        reason: "not-supposable",
+      });
+    }
+    expect(at(scene, cards.start(scene), { suppose: "in-1" })).toEqual({
+      ok: false,
+      reason: "not-a-move",
+    });
+    expect(at(read(pets), { chosen: [] }, { suppose: add })).toEqual({
+      ok: false,
+      reason: "not-supposable",
+    });
+    const outside = { chosen: [], supposed: { "in-1": 1 } } as State;
+    expect(at(scene, outside, { choose: "n17" })).toEqual({ ok: true, state: { chosen: ["n17"] } });
+    expect(wayOf(scene.circles, { "in-1": Number.NaN })).toBeNull();
+    expect(wayOf(null, add)).toBeNull();
+  });
+
+  test("break each total given that the parts told and supposed do not add up to", () => {
+    const scene = read(fork);
+    expect(brokenBy(scene, add)).toEqual([
+      { id: "circle-1", holds: 20, total: 14 },
+      { id: "circle-2", holds: 15, total: 9 },
+    ]);
+    expect(brokenBy(scene, first)).toEqual([]);
+    expect(brokenBy(scene, null)).toEqual([]);
+    const boxed = read({
+      circles: {
+        sets: [{ label: "a", total: "?" }, { label: "b" }],
+        outside: { total: 20 },
+        regions: { out: 6 },
+        suppose: [{ "in-1": 9, "in-1-2": 5, "in-2": 3 }, { "in-1": 9 }],
+      },
+    });
+    const [whole, part] = boxed.circles?.suppose ?? [];
+    expect(brokenBy(boxed, whole ?? null)).toEqual([{ id: "outside", holds: 23, total: 20 }]);
+    // A part neither tells leaves every total it stands in untold.
+    expect(brokenBy(boxed, part ?? null)).toEqual([]);
+  });
+});
+
 describe("the schema of two circles", () => {
   const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
   ajv.addSchema(cardsSchema());
@@ -383,6 +480,19 @@ describe("the schema of two circles", () => {
       false,
       false,
     ],
+    ["a way", { circles: { ...two, suppose: [{ "in-1": 3 }] } }, true, true],
+    ["no way", { circles: { ...two, suppose: [] } }, false, false],
+    ["a way of no part", { circles: { ...two, suppose: [{}] } }, false, false],
+    ["a way of words", { circles: { ...two, suppose: ["in-1"] } }, false, false],
+    ["a way of no circle's part", { circles: { ...two, suppose: [{ box: 3 }] } }, false, false],
+    ["a way past 100", { circles: { ...two, suppose: [{ "in-1": 101 }] } }, false, false],
+    ["a way twice", { circles: { ...two, suppose: [{ "in-1": 3 }, { "in-1": 3 }] } }, false, false],
+    [
+      "more ways than a fork offers",
+      { circles: { ...two, suppose: [1, 2, 3, 4, 5].map((n) => ({ "in-1": n })) } },
+      false,
+      false,
+    ],
     ["parts chosen as words", { circles: two, choose: { regions: "yes" } }, false, false],
   ];
 
@@ -398,6 +508,10 @@ describe("the schema of two circles", () => {
     for (const move of cards.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ fill: { at: "in-1" } })).toBe(false);
     expect(moveValid({ fill: { at: "box", number: 3 } })).toBe(false);
+    expect(moveValid({ suppose: { "in-1": 14, "in-2": 9 } })).toBe(true);
+    expect(moveValid({ suppose: {} })).toBe(false);
+    expect(stateValid({ chosen: [], supposed: { "in-1": 14 } })).toBe(true);
+    expect(stateValid({ chosen: [], supposed: { "circle-1": 14 } })).toBe(false);
     expect(stateValid({ chosen: [], filled: {} })).toBe(false);
     expect(stateValid({ chosen: [], filled: { "in-1": 101 } })).toBe(false);
     expect(keyValid("untold")).toBe(true);
