@@ -22,8 +22,8 @@ describe("a coin", () => {
     }
   });
 
-  test("of 10 or 20 is larger than the others", () => {
-    expect(coinValues.map(coinRadius)).toEqual([48, 48, 40, 40, 40]);
+  test("of 10, 20 or 50 is larger than the others", () => {
+    expect(coinValues.map(coinRadius)).toEqual([48, 48, 48, 40, 40, 40]);
     expect(coinRadius(HIDDEN)).toBe(40);
   });
 

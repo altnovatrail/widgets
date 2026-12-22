@@ -5,13 +5,14 @@
 // holder biggest first, so that one payment in any order of taps is one state, the leaves of the
 // tree joined by their meaning. A hidden coin shows a "?", and a guess puts a kind of the strip on
 // every hidden coin at once. The goals of a total, the most or the least, a difference and change
-// are read off the holders' coins, the counting on of each, with no search.
+// are read off the holders' coins, the counting on of each, with no search; change is answered too
+// by the tray, whose coins, counted on from the price, make the money paid.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
 
 /** The values a coin may have, biggest first, the order a holder's coins taken are kept in. */
-export const coinValues = [20, 10, 5, 2, 1] as const;
+export const coinValues = [50, 20, 10, 5, 2, 1] as const;
 
 /** A hidden coin, a "?" in a dashed ring: its value is what a guess or the goal finds. */
 export const HIDDEN = "?";
@@ -46,8 +47,8 @@ export const maxGoods = 6;
 /** The most slots of the tray: eight of them fill a phone's stage. */
 export const maxTray = 8;
 
-/** The highest price of a good, and of a price a goal names. */
-export const maxPrice = 20;
+/** The highest price of a good, and of a price or a total a goal names. */
+export const maxPrice = 100;
 
 /**
  * A holder's ID: a letter of the statement, "A", or a word in kebab-case, at most maxHolderId

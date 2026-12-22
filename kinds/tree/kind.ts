@@ -12,7 +12,8 @@
 // on a kind puts its value on the hidden coins, guess; the goal asks the fewest coins that pay a
 // price exactly, the fewest taps the search finds, or, read off the scene, the hidden coins' value,
 // the money of the holders, the holder of the most or the least, a difference or change, met where
-// the option chosen answers.
+// the option chosen answers; change, with no option chosen, met too by the tray, its coins, none
+// of the holder paid, added to the price making the money paid.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -372,6 +373,10 @@ function hiddenOf(scene: SceneRead, coins: Coins, money: number): Read<Scene> {
 function countedOf(scene: SceneRead, coins: Coins, goal: CoinsGoal): Read<Scene> {
   const found = counted(coins, goal);
   if (!found.ok) return found;
+  if (goal.coins === "change" && found.value === 0 && scene.take && scene.options === null) {
+    const message = "coins paid that make more than the price, where the tray gives the change";
+    return { ok: false, errors: [{ path: "/goal/coins", message }] };
+  }
   const id = found.holder ?? String(found.value);
   const answering = scene.options?.find((option) => option.id === id) ?? null;
   if (scene.options !== null && answering === null) {
@@ -433,7 +438,7 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * the hidden coins, a money no value alike makes with the coins shown, a strip a guess cannot give
  * it from, and options none of which is the value; of a goal read off the holders' coins, two
  * holders tied for the most or the least, a difference of no more money, coins paid short of the
- * price, and options none of which answers.
+ * price, a change of 0 that only the tray would give, and options none of which answers.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -534,6 +539,20 @@ export function treeKind(limit: number, workLimit: number): Kind<Scene, State, M
       }
       if (scene.goal?.coins === "fewest" && scene.coins !== null) {
         return paidBy(takenIn(scene.coins, state)) === scene.goal.price;
+      }
+      if (scene.goal?.coins === "change" && scene.coins !== null) {
+        // The option chosen answers; with none, the tray, its coins counted on from the price to
+        // the money paid, as change is given at a till. An empty tray gives no change, and a coin
+        // of the holder paid is the payment, not change.
+        const chosen = chosenOf(scene, state);
+        if (chosen !== null) return chosen === scene.answering;
+        const taken = takenIn(scene.coins, state);
+        return (
+          scene.take &&
+          takenCount(taken) > 0 &&
+          !taken.has(scene.goal.holders[0] ?? "") &&
+          paidBy(taken) === scene.count
+        );
       }
       if (scene.goal?.ways === "grown") {
         const { order, grown } = positionOf(scene, state);

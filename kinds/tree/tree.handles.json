@@ -154,7 +154,7 @@
               {
                 "description": "A kind of the strip: \"strip-\" and its value, as \"strip-5\".",
                 "type": "string",
-                "pattern": "^strip-(1|2|5|10|20)$",
+                "pattern": "^strip-(1|2|5|10|20|50)$",
                 "maxLength": 8
               }
             ]
@@ -174,7 +174,7 @@
         "properties": {
           "value": {
             "description": "A coin's value, a kind of the strip.",
-            "enum": [1, 2, 5, 10, 20]
+            "enum": [1, 2, 5, 10, 20, 50]
           }
         },
         "required": ["value"],

@@ -1,0 +1,70 @@
+{
+  "description": "The task rules-machine-take-twenty-add-eight, \"Pia feeds a number into the machine. Which number comes out at the end?\" Its options laid as the row of options, its key after its trap values: a trap chosen, then the key, which meets the goal; the key put on the place asked meets it too.",
+  "scene": {
+    "chain": {
+      "ops": ["-20", "+8"],
+      "tiles": [47, null, "?"]
+    },
+    "box": [27, 19, 75, 36, 35],
+    "goal": {
+      "tile": "tile-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 27
+        },
+        "state": {
+          "filled": {},
+          "chosen": 27
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 35
+        },
+        "state": {
+          "filled": {},
+          "chosen": 35
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 35
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-3": 35
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 35,
+    "asks": "value",
+    "witness": {
+      "tiles": [47, 27, 35],
+      "ops": [-20, 8]
+    }
+  }
+}

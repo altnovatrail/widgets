@@ -6,8 +6,9 @@ import { exprKind } from "./kind.js";
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
  * values of line's. A chain has a state for every way of filling its places from the row of options, with
  * each card chosen or none, times every number supposed on a fork: a task's three tiles to fill
- * beside a box of five numbers take 1,296 states, and four places beside eight cards pass the
- * limit, so their scene enters no module.
+ * beside a box of five numbers take 1,296 states, a key's four places beside seven cards 3,200,
+ * at nine tenths of the limit of work where its numbers reach 100, and four places beside eight
+ * cards pass the limit, so their scene enters no module.
  */
 export const limit = 5_000;
 

@@ -1,0 +1,28 @@
+{
+  "description": "A scene against the schema: a box that triples, a box that adds 51, past the step of 50, and a tile of 101, each refused at its place.",
+  "scene": {
+    "chain": {
+      "ops": ["triple", "+51"],
+      "tiles": [3, null, 101]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/chain/ops/0",
+        "message": "an operation, \"+1\" to \"+50\" or \"-1\" to \"-50\", or \"double\" or \"halve\", or \"?\""
+      },
+      {
+        "path": "/chain/ops/1",
+        "message": "an operation, \"+1\" to \"+50\" or \"-1\" to \"-50\", or \"double\" or \"halve\", or \"?\""
+      },
+      {
+        "path": "/chain/tiles/2",
+        "message": "a number from 0 to 100, \"?\" or null"
+      }
+    ]
+  }
+}

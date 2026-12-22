@@ -1,0 +1,70 @@
+{
+  "description": "The task rules-machine-uma-three-boxes-back, \"Uma forgot which number she fed into her machine. Which number was it?\" Its options laid as the row of options, its key after its trap values: a trap chosen, then the key, which meets the goal; the key put on the place asked meets it too.",
+  "scene": {
+    "chain": {
+      "ops": ["-6", "double", "+14"],
+      "tiles": ["?", null, null, 50]
+    },
+    "box": [14, 78, 18, 42, 24],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 78
+        },
+        "state": {
+          "filled": {},
+          "chosen": 78
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 24
+        },
+        "state": {
+          "filled": {},
+          "chosen": 24
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 24
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "tiles": [24, 18, 36, 50],
+      "ops": [-6, "double", 14]
+    }
+  }
+}

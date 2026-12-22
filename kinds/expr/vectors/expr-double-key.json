@@ -1,0 +1,152 @@
+{
+  "description": "The key of spec's map of the lessons of grade 2, \"? → +6 → □ → double → 40\", on one scene: the middle tile filled going back, 20; the number that went in chosen, 14, which meets the goal; the machine turned round, \"−6\" under \"+6\" and \"double\" under \"double\" put right by \"halve\", the state the fourth step expects; 26 on the tile in meets nothing, 14 there meets the goal, and a number on a turned box is refused. The turned machine's own goal, two fills, is the variant expr-double-key-turned.",
+  "scene": {
+    "chain": {
+      "ops": ["+6", "double"],
+      "tiles": ["?", null, 40]
+    },
+    "turned": [null, null],
+    "box": [14, 20, 26, 34, "-6", "halve", "double"],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 20
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 20
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 14
+        },
+        "state": {
+          "filled": {
+            "tile-2": 20
+          },
+          "chosen": 14
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "-6"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 20,
+            "turn-op-1": "-6"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "double"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 20,
+            "turn-op-1": "-6",
+            "turn-op-2": "double"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "halve"
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 20,
+            "turn-op-1": "-6",
+            "turn-op-2": "halve"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 26
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 26
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": 14
+          }
+        },
+        "refused": "wrong-card"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "tiles": [14, 20, 40],
+      "ops": [6, "double"]
+    }
+  }
+}

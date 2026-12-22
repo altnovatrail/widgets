@@ -41,6 +41,29 @@ const looks = (scene: Scene, state: State) =>
   );
 
 describe("what a state shows", () => {
+  test("writes a box's word put on a place in the text language, at a word's size", () => {
+    const doubled = read({
+      chain: { ops: ["+6", "double"], tiles: ["?", null, 40] },
+      turned: [null, null],
+      box: [14, 20, "-6", "halve", "double"],
+      goal: { tile: "tile-1" },
+    });
+    const state = { filled: { "turn-op-2": "halve" }, chosen: null };
+    for (const [lang, word] of [
+      ["en", "halve"],
+      ["ru", "пополам"],
+    ] as const) {
+      const l = layout(doubled, 298, [], lang);
+      const drawn = written(doubled, heldOf(doubled, state), l).filter(
+        (d) => d.el === "text" && d.look === "filled",
+      );
+      expect(drawn.map((d) => d.el === "text" && [d.text, d.size])).toEqual([
+        [word, (l.chain?.font ?? 0) * (l.chain?.word ?? 0)],
+      ]);
+    }
+    expect(looks(doubled, state)).toEqual({ "turn-op-2": "holds halves" });
+  });
+
   test("writes the cards put on places, and the ? asked while nothing covers it", () => {
     expect(texts(k, { filled: {}, chosen: null })).toEqual(["asked ?"]);
     expect(texts(k, { filled: { "tile-2": 15 }, chosen: 10 })).toEqual(["asked ?", "filled 15"]);

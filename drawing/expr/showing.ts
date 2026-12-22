@@ -7,14 +7,23 @@
 // parts and its next tap, the tutor's highlights and the keys' cursor —, each round its part at a
 // distance of its own, so that all show at once. The layout reads no state, so a mark lies over the
 // panel and no part moves.
-import { ASKED, type Card, cardPart, opPart, type Run, tilePart } from "../../kinds/expr/chain.js";
+import {
+  ASKED,
+  type Card,
+  cardPart,
+  type Op,
+  opOf,
+  opPart,
+  type Run,
+  tilePart,
+} from "../../kinds/expr/chain.js";
 import { chosenOf, filledOf, type Move, type State, supposition } from "../../kinds/expr/kind.js";
 import type { Scene } from "../../kinds/expr/scene.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import { type Drawn, words } from "../line/shapes.js";
 import { allMarks, type Mark } from "../solver.js";
-import { type LaidPlace, type Layout, type PanelPart, panelParts } from "./layout.js";
+import { type LaidPlace, type Layout, type PanelPart, panelParts, writtenSize } from "./layout.js";
 import { holdsWords, type Language, opWritten, said } from "./text.js";
 
 /** What a state shows on the panel: the cards on places, the card chosen, and a supposition. */
@@ -85,9 +94,9 @@ export interface Laid {
   readonly look: "run" | "turned" | "answer";
 }
 
-/** A card as the panel writes it: a number's digits, an operation with a true minus. */
-const cardWritten = (card: Card): string =>
-  typeof card === "number" ? String(card) : opWritten(Number(card));
+/** A card as the panel writes it: a number's digits, an operation with a true minus, a box's word. */
+export const cardWritten = (card: Card, lang: Language): string =>
+  typeof card === "number" ? String(card) : opWritten(opOf(card) as Op, lang);
 
 /**
  * The words a state writes on the places, each centred on its place: a card put there in the ink;
@@ -105,36 +114,45 @@ export function written(
   const c = l.chain;
   if (scene.mode !== "chain" || c === null) return [];
   const supposed = supposedTiles(scene, held);
-  const on = (place: LaidPlace, look: string, text: string): Drawn =>
+  const on = (place: LaidPlace, look: string, card: Card): Drawn =>
     words(
       look,
       place.box.x + place.box.width / 2,
       place.box.y + place.box.height / 2,
-      c.font,
-      text,
+      typeof card === "number" ? c.font : writtenSize(c, opOf(card) as Op),
+      cardWritten(card, l.lang),
     );
   const out: Drawn[] = [];
   for (const place of [...l.tiles, ...l.ops, ...l.turned]) {
     const card = held.filled.get(place.id);
     const laid = shown.get(place.id);
     if (laid !== undefined && laid.card !== card) {
-      out.push(on(place, `shown ${laid.look}`, cardWritten(laid.card)));
+      out.push(on(place, `shown ${laid.look}`, laid.card));
       continue;
     }
     if (card !== undefined) {
-      out.push(on(place, "filled", cardWritten(card)));
+      out.push(on(place, "filled", card));
       continue;
     }
     const n = supposed.get(place.id);
     if (n !== undefined) {
-      out.push(on(place, "supposed", String(n)));
+      out.push(on(place, "supposed", n));
       continue;
     }
     const asked =
       place.id === tilePart(place.n)
         ? scene.tiles[place.n - 1] === ASKED
         : place.id === opPart(place.n) && scene.ops[place.n - 1] === null;
-    if (asked) out.push(on(place, "asked", "?"));
+    if (asked)
+      out.push(
+        words(
+          "asked",
+          place.box.x + place.box.width / 2,
+          place.box.y + place.box.height / 2,
+          c.font,
+          ASKED,
+        ),
+      );
   }
   return out;
 }

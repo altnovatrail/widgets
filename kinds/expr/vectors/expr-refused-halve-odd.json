@@ -1,0 +1,24 @@
+{
+  "description": "A scene the schema takes and the kind refuses: \"15 goes into a box that halves\" — a machine of whole numbers halves no odd number.",
+  "scene": {
+    "chain": {
+      "ops": ["halve"],
+      "tiles": [15, "?"]
+    },
+    "box": [7, 8],
+    "goal": {
+      "tile": "tile-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/chain/tiles",
+        "message": "boxes that keep every number whole and from 0 to 100"
+      }
+    ]
+  }
+}

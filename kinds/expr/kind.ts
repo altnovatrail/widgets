@@ -1,5 +1,5 @@
 // The kind expr: a number machine, a chain of tiles and boxes from the left, each box adding or
-// taking away a number. A learner puts a card among the options on a place the scene leaves to fill — a
+// taking away a number, doubling or halving. A learner puts a card among the options on a place the scene leaves to fill — a
 // number on a tile, an operation on a box asked or on a box of the machine turned round —, fill,
 // which lets the card chosen go and takes off a card put there again, and chooses a card with no
 // place chosen, choose; where the scene names the supposition, a fork's option lays a number in the
@@ -16,10 +16,13 @@ import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import {
   type Card,
+  cardPart,
   isNumber,
   maxNumber,
   minNumber,
+  type Op,
   opOf,
+  opposite,
   opText,
   type Run,
   runOf,
@@ -85,10 +88,25 @@ export function chosenOf(scene: Scene, state: State): Card | null {
   return (scene.choices as readonly Card[]).includes(chosen as Card) ? (chosen as Card) : null;
 }
 
+/**
+ * The greatest number a fork supposes in the tile in: the ten at or above the greatest number the
+ * chain tells, 20 at least. A fork's options are numbers of the machine's own range, and each number
+ * supposed is a state beside every way of filling the places, so a range of 0 to 100 on every fork
+ * would pass the limit of work beside two cards, where a machine of numbers to 20 keeps 0 to 20.
+ */
+export const supposedMax = (scene: ChainScene): number =>
+  Math.min(maxNumber, Math.max(20, Math.ceil(Math.max(...scene.told.tiles) / 10) * 10));
+
+/** Whether a number is one a fork supposes on the scene. */
+const supposable = (scene: ChainScene, n: number): boolean =>
+  isNumber(n) && n <= supposedMax(scene);
+
 /** The number a state holds supposed, on a scene that names the supposition; else null. */
 function supposedOf(scene: ChainScene, state: State): number | null {
   const supposed: unknown = isObject(state) ? (state as ChainState).supposed : null;
-  return scene.suppose && typeof supposed === "number" && isNumber(supposed) ? supposed : null;
+  return scene.suppose && typeof supposed === "number" && supposable(scene, supposed)
+    ? supposed
+    : null;
 }
 
 /** A state of a chain, its fills in the order of the places, the supposition where it lays one. */
@@ -176,7 +194,7 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
   }
   if (scene.mode !== "chain" || !scene.suppose) return refuse("op-not-in-scene");
   const number = value.number as number;
-  if (!isNumber(number)) return refuse("not-a-number");
+  if (!supposable(scene, number)) return refuse("not-a-number");
   const filled = filledOf(scene, state);
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state), number) };
 }
@@ -187,7 +205,10 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
  */
 function chainMoves(scene: ChainScene, state: State): { fills: Move[]; supposes: Move[] } {
   const supposed = supposedOf(scene, state);
-  const numbers = Array.from({ length: maxNumber - minNumber + 1 }, (_, i) => minNumber + i);
+  const numbers = Array.from(
+    { length: supposedMax(scene) - minNumber + 1 },
+    (_, i) => minNumber + i,
+  );
   return {
     fills: scene.places.flatMap((place) =>
       scene.box
@@ -207,7 +228,7 @@ function chainMeets(scene: ChainScene, state: State): boolean {
   if ("turned" in goal) {
     return (scene.turned ?? []).every(
       (box, i) =>
-        box !== null || filled.get(turnedPart(i + 1)) === opText(-(told.ops[i] as number)),
+        box !== null || filled.get(turnedPart(i + 1)) === opText(opposite(told.ops[i] as Op)),
     );
   }
   if ("run" in goal) {
@@ -230,9 +251,11 @@ function chainAsks(scene: ChainScene): Ask<State> {
     tiles: [...scene.told.tiles],
     ops: [...scene.told.ops],
   };
-  // An operation's key is its signed number, -3 for "-3", which a task's option writes.
-  const value = typeof answer === "number" ? answer : (opOf(answer) as number);
-  return { key: "value", value, witness };
+  // An operation's key is its signed number, -3 for "-3", which a task's option writes; a box that
+  // doubles or halves has no number, so its key is its card's part, which an option names.
+  const op = typeof answer === "number" ? answer : (opOf(answer) as Op);
+  if (typeof op === "string") return { key: "parts", parts: [cardPart(op)], witness };
+  return { key: "value", value: op, witness };
 }
 
 /**
@@ -241,8 +264,8 @@ function chainAsks(scene: ChainScene): Ask<State> {
  * op-not-in-scene. A fill refuses a part of no tile or box of the scene, no-place, and one the
  * scene gives, given; a card the box lacks, not-in-box; and a number on a box or an operation on a
  * tile, wrong-card; it lets the card chosen go. A choice refuses a card the box lacks, not-in-box,
- * and lets the card chosen go when chosen again. A supposition refuses a number past 0 to 20,
- * not-a-number; the same number again leaves the state, and any other move clears it. A put
+ * and lets the card chosen go when chosen again. A supposition refuses a number past 0 to the ten
+ * at or above the greatest number the chain tells, 20 at least, not-a-number; the same number again leaves the state, and any other move clears it. A put
  * refuses a thing the box lacks, not-in-box, and any thing once every row is written whole,
  * written; a hop past the most hops, too-far.
  */

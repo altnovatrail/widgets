@@ -10,7 +10,9 @@ import {
   ASKED,
   type Card,
   cardPart,
+  type Op,
   opPart,
+  opposite,
   opText,
   tilePart,
   turnedPart,
@@ -19,7 +21,7 @@ import { answerOf, type Scene } from "../../kinds/expr/scene.js";
 import type { SceneShowings } from "../handles.js";
 import { type Drawn, words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
-import { type Layout, turnedBox } from "./layout.js";
+import { type Layout, turnedBox, writtenSize } from "./layout.js";
 import type { Laid } from "./showing.js";
 import { opWritten } from "./text.js";
 
@@ -30,7 +32,7 @@ import { opWritten } from "./text.js";
  */
 export interface Showing {
   readonly run: ReadonlyMap<string, number>;
-  readonly turned: readonly number[] | null;
+  readonly turned: readonly Op[] | null;
   readonly answer: { readonly part: string; readonly card: Card } | null;
 }
 
@@ -63,7 +65,7 @@ export function turnedShown(scene: Scene): Showing | "no-chain" | "no-turned" {
   if (scene.mode !== "chain") return "no-chain";
   const given = scene.turned?.every((box) => box !== null) === true;
   if (scene.ops.includes(null) || given) return "no-turned";
-  return { ...NOTHING, turned: scene.told.ops.map((op) => -op) };
+  return { ...NOTHING, turned: scene.told.ops.map(opposite) };
 }
 
 /**
@@ -90,7 +92,7 @@ export function answerShown(scene: Scene): Showing | "no-chain" | "no-asked" {
   if (op < 0) return "no-asked";
   return {
     ...NOTHING,
-    answer: { part: opPart(op + 1), card: opText(scene.told.ops[op] as number) },
+    answer: { part: opPart(op + 1), card: opText(scene.told.ops[op] as Op) },
   };
 }
 
@@ -145,7 +147,13 @@ export function laidTurned(
     const { box } = place;
     return [
       ...turnedBox(l, box, "op laid", "arrow laid"),
-      words("shown turned", box.x + box.width / 2, box.y + box.height / 2, c.font, opWritten(op)),
+      words(
+        "shown turned",
+        box.x + box.width / 2,
+        box.y + box.height / 2,
+        writtenSize(c, op),
+        opWritten(op, l.lang),
+      ),
     ];
   });
 }

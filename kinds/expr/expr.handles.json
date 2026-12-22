@@ -90,18 +90,22 @@
             "pattern": "^(tile-[1-4]|op-[1-3]|turn-op-[1-3])$"
           },
           "card": {
-            "description": "A card of the row of options: a number, or an operation.",
+            "description": "A card of the row of options: a number, or an operation that adds, takes away, doubles or halves.",
             "oneOf": [
               {
                 "description": "A number card: its part is \"box-<number>\".",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 20
+                "maximum": 100
               },
               {
                 "description": "An operation card, by its text with its sign, \"+3\" or \"-3\": its part is \"box-add-3\" or \"box-take-3\".",
                 "type": "string",
-                "pattern": "^[+-]([1-9]|10)$"
+                "pattern": "^[+-]([1-9]|[1-4]\\d|50)$"
+              },
+              {
+                "description": "A card of a box that doubles or halves, by its word, \"double\" or \"halve\": its part is \"box-double\" or \"box-halve\".",
+                "enum": ["double", "halve"]
               }
             ]
           }
@@ -119,18 +123,22 @@
         "type": "object",
         "properties": {
           "card": {
-            "description": "A card of the row of options: a number, or an operation.",
+            "description": "A card of the row of options: a number, or an operation that adds, takes away, doubles or halves.",
             "oneOf": [
               {
                 "description": "A number card: its part is \"box-<number>\".",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 20
+                "maximum": 100
               },
               {
                 "description": "An operation card, by its text with its sign, \"+3\" or \"-3\": its part is \"box-add-3\" or \"box-take-3\".",
                 "type": "string",
-                "pattern": "^[+-]([1-9]|10)$"
+                "pattern": "^[+-]([1-9]|[1-4]\\d|50)$"
+              },
+              {
+                "description": "A card of a box that doubles or halves, by its word, \"double\" or \"halve\": its part is \"box-double\" or \"box-halve\".",
+                "enum": ["double", "halve"]
               }
             ]
           }
@@ -142,7 +150,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a number went into the machine, as a lesson's fork does by its option: the number is laid faded in the tile in and run forward through the boxes, each tile it reaches written faded, and the part the run breaks at is ringed — the first box that would leave 0 to 20, or the first tile the scene gives whose number the run's differs from; a number that fits rings nothing. It fills nothing; the next supposition takes its place, and any other move clears it. Only where the scene lets the learner suppose. The learner can undo it.",
+      "description": "Suppose a number went into the machine, as a lesson's fork does by its option: the number is laid faded in the tile in and run forward through the boxes, each tile it reaches written faded, and the part the run breaks at is ringed — the first box that would leave 0 to 100 or halve an odd number, or the first tile the scene gives whose number the run's differs from; a number that fits rings nothing. It fills nothing; the next supposition takes its place, and any other move clears it. Only where the scene lets the learner suppose, and only a number from 0 to the ten at or above the greatest number the machine tells, 20 at least: 0 to 60 on a machine that gives out 52. The learner can undo it.",
       "inputSchema": {
         "description": "The number supposed.",
         "type": "object",
@@ -151,7 +159,7 @@
             "description": "The number laid in the tile in.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 20
+            "maximum": 100
           }
         },
         "required": ["number"],
@@ -171,7 +179,7 @@
     },
     {
       "name": "show_turned",
-      "description": "Show the machine turned round, read off the chain: under each box its opposite, \"−3\" under \"+3\", with arrows pointing left, so that the machine reads back from the tile out to the tile in. Where the scene lays the turned row, the opposite is written in the solver's colour in each box it leaves empty, a box that holds it already left as it is; where it lays none, or the lesson's step hides a turned box, the turned box is laid whole in its room under the chain in the solver's colour, no part moving. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where a box of the chain is asked, where the scene gives every turned box, and on a scene of rule cards or of a walk.",
+      "description": "Show the machine turned round, read off the chain: under each box its opposite, \"−3\" under \"+3\" and halve under double, with arrows pointing left, so that the machine reads back from the tile out to the tile in. Where the scene lays the turned row, the opposite is written in the solver's colour in each box it leaves empty, a box that holds it already left as it is; where it lays none, or the lesson's step hides a turned box, the turned box is laid whole in its room under the chain in the solver's colour, no part moving. It fills nothing, and stays while the state is this one, until clear or your next reply. Refused where a box of the chain is asked, where the scene gives every turned box, and on a scene of rule cards or of a walk.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

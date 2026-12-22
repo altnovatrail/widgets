@@ -1,0 +1,79 @@
+{
+  "description": "A box asked that halves: the row of options holds \"halve\" and not the step \"-15\" that takes 30 to 15 too, so the box asked is the word's, its key the part of its card, \"box-halve\", read off the chain with no search; \"double\" chosen meets nothing.",
+  "scene": {
+    "chain": {
+      "ops": ["+8", "?"],
+      "tiles": [22, null, 15]
+    },
+    "box": ["double", "+15", "+30", "halve"],
+    "goal": {
+      "op": "op-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "double"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "double"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "halve"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "halve"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "halve"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "halve"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": 22
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-halve"],
+    "asks": "parts",
+    "witness": {
+      "tiles": [22, 30, 15],
+      "ops": [8, "halve"]
+    }
+  }
+}

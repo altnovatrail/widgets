@@ -1,43 +1,78 @@
 // The arithmetic of a number machine: a chain of tiles and boxes, each box adding or taking away a
-// number, every tile's number told by the numbers the scene gives and the boxes between them. It
-// computes in safe integers, the numbers of a chain being whole and small, and reads nothing but
-// the chain.
+// number, doubling or halving, every tile's number told by the numbers the scene gives and the
+// boxes between them. It computes in safe integers, the numbers of a chain being whole and small,
+// and reads nothing but the chain.
 
 /** The least and the greatest number a tile holds: every number in or out of a box. */
 export const minNumber = 0;
-export const maxNumber = 20;
+export const maxNumber = 100;
 
 /** The most a box adds or takes away; a box never does nothing. */
-export const maxStep = 10;
+export const maxStep = 50;
 
-/** An operation's text, "+5" or "-3", the sign always written. */
-export const opPattern = /^[+-]([1-9]|10)$/;
+/** An operation's text that adds or takes away, "+5" or "-3", the sign always written. */
+export const opPattern = /^[+-]([1-9]|[1-4]\d|50)$/;
+
+/** The boxes that double and halve, by the words a scene writes them in. */
+export const DOUBLE = "double";
+export const HALVE = "halve";
+export const opWords = [DOUBLE, HALVE] as const;
+export type OpWord = (typeof opWords)[number];
 
 /** The asked "?", on a tile or a box. */
 export const ASKED = "?";
 
+/** What a box does: adds a signed whole number, or doubles or halves. */
+export type Op = number | OpWord;
+
 /** What a scene gives a tile: a number, the asked "?", or null, empty. */
 export type Tile = number | typeof ASKED | null;
 
-/** What a scene gives a box: what it adds, a signed whole number, or null where it is asked. */
-export type Box = number | null;
+/** What a scene gives a box: what it does, or null where it is asked. */
+export type Box = Op | null;
 
-/** The signed number of an operation's text, "-3" to -3; undefined for no operation's text. */
-export function opOf(text: unknown): number | undefined {
+/** Whether a value is a box's word, "double" or "halve". */
+export const isWord = (value: unknown): value is OpWord =>
+  (opWords as readonly unknown[]).includes(value);
+
+/** What an operation's text does, "-3" to -3 and "double" to itself; undefined for no operation's. */
+export function opOf(text: unknown): Op | undefined {
+  if (isWord(text)) return text;
   return typeof text === "string" && opPattern.test(text) ? Number(text) : undefined;
 }
 
-/** An operation's text, the sign always written: 5 to "+5", -3 to "-3". */
-export const opText = (op: number): string => (op > 0 ? `+${op}` : String(op));
+/** An operation's text, the sign always written: 5 to "+5", -3 to "-3", "double" as it is. */
+export const opText = (op: Op): string => {
+  if (typeof op === "string") return op;
+  return op > 0 ? `+${op}` : String(op);
+};
+
+/** The box that undoes a box: a take for an add, halve for double. */
+export function opposite(op: Op): Op {
+  if (op === DOUBLE) return HALVE;
+  if (op === HALVE) return DOUBLE;
+  return -op;
+}
 
 /** Whether a number is one a tile holds. */
 export const isNumber = (n: number): boolean =>
   Number.isSafeInteger(n) && n >= minNumber && n <= maxNumber;
 
+/**
+ * A number through a box: added to, doubled or halved; undefined where it leaves 0 to 100 or, to
+ * halve, is odd, as a machine of whole numbers never halves one.
+ */
+export function apply(op: Op, n: number): number | undefined {
+  let out = n / 2;
+  if (op === DOUBLE) out = 2 * n;
+  else if (op !== HALVE) out = n + op;
+  return isNumber(out) ? out : undefined;
+}
+
 /** Every tile's number and every box's operation, as the chain tells them. */
 export interface Told {
   readonly tiles: readonly number[];
-  readonly ops: readonly number[];
+  readonly ops: readonly Op[];
 }
 
 /** Why a chain is refused, and where: the tiles or the boxes. */
@@ -48,25 +83,30 @@ export interface Untold {
 
 /**
  * The tiles of a run of known boxes from one given number: the given tile at index at, each tile
- * before it the one after less its box, each after it the one before with its box; undefined
- * where a number leaves 0 to 20.
+ * before it the one after through the box's opposite, each after it the one before through its
+ * box; undefined where a number leaves 0 to 100 or a box would halve an odd one — undone, a box
+ * that doubles halves the number after it, so an odd one never came out of it.
  */
-function runFrom(ops: readonly number[], at: number, n: number): number[] | undefined {
-  const tiles = new Array<number>(ops.length + 1);
+function runFrom(ops: readonly Op[], at: number, n: number): number[] | undefined {
+  const tiles = new Array<number | undefined>(ops.length + 1);
   tiles[at] = n;
-  for (let i = at - 1; i >= 0; i--) tiles[i] = (tiles[i + 1] as number) - (ops[i] as number);
-  for (let i = at + 1; i <= ops.length; i++) {
-    tiles[i] = (tiles[i - 1] as number) + (ops[i - 1] as number);
+  for (let i = at - 1; i >= 0; i--) {
+    const after = tiles[i + 1];
+    tiles[i] = after === undefined ? undefined : apply(opposite(ops[i] as Op), after);
   }
-  return tiles.every(isNumber) ? tiles : undefined;
+  for (let i = at + 1; i <= ops.length; i++) {
+    const before = tiles[i - 1];
+    tiles[i] = before === undefined ? undefined : apply(ops[i - 1] as Op, before);
+  }
+  return tiles.includes(undefined) ? undefined : (tiles as number[]);
 }
 
 /**
  * The tiles of a stretch of the chain between two boxes asked or its ends, told by the first
  * number given on it; a message where none is given, where another given number differs, or where
- * a number leaves 0 to 20.
+ * a number leaves 0 to 100 or a box would halve an odd one.
  */
-function stretch(ops: readonly number[], tiles: readonly Tile[]): number[] | Untold {
+function stretch(ops: readonly Op[], tiles: readonly Tile[]): number[] | Untold {
   const at = tiles.findIndex((tile) => typeof tile === "number");
   if (at < 0) {
     return { at: "tiles", message: "a number given on each side of a box asked, or on the chain" };
@@ -75,7 +115,7 @@ function stretch(ops: readonly number[], tiles: readonly Tile[]): number[] | Unt
   if (told === undefined) {
     return {
       at: "tiles",
-      message: `boxes that keep every number from ${minNumber} to ${maxNumber}`,
+      message: `boxes that keep every number whole and from ${minNumber} to ${maxNumber}`,
     };
   }
   if (tiles.some((tile, i) => typeof tile === "number" && tile !== told[i])) {
@@ -87,19 +127,19 @@ function stretch(ops: readonly number[], tiles: readonly Tile[]): number[] | Unt
 /**
  * Every tile's number and every box's operation, told by the numbers given and the known boxes:
  * with every box known, one number given tells the chain; with one box asked, a number given on
- * each side of it, the box what takes the one before to the one after. Refused where nothing tells
- * a tile, where the given numbers disagree, where a number leaves 0 to 20, or where an asked box
- * would do nothing or more than its step.
+ * each side of it, the box what adds or takes the one before to the one after. Refused where
+ * nothing tells a tile, where the given numbers disagree, where a number leaves 0 to 100 or a box
+ * would halve an odd one, or where an asked box would do nothing or more than its step.
  */
 export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold {
   const asked = ops.indexOf(null);
   if (asked < 0) {
-    const told = stretch(ops as readonly number[], tiles);
-    return Array.isArray(told) ? { tiles: told, ops: ops as readonly number[] } : told;
+    const told = stretch(ops as readonly Op[], tiles);
+    return Array.isArray(told) ? { tiles: told, ops: ops as readonly Op[] } : told;
   }
-  const before = stretch(ops.slice(0, asked) as readonly number[], tiles.slice(0, asked + 1));
+  const before = stretch(ops.slice(0, asked) as readonly Op[], tiles.slice(0, asked + 1));
   if (!Array.isArray(before)) return before;
-  const after = stretch(ops.slice(asked + 1) as readonly number[], tiles.slice(asked + 1));
+  const after = stretch(ops.slice(asked + 1) as readonly Op[], tiles.slice(asked + 1));
   if (!Array.isArray(after)) return after;
   const op = (after[0] as number) - (before[asked] as number);
   if (op === 0 || Math.abs(op) > maxStep) {
@@ -110,28 +150,25 @@ export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold
 
 /** A number laid in the tile in and run through the boxes, as a fork's option shows it. */
 export interface Run {
-  /** Each tile's number as the run makes it, null past a box that would leave 0 to 20. */
+  /** Each tile's number as the run makes it, null past a box that would leave 0 to 100. */
   readonly tiles: readonly (number | null)[];
   /**
-   * The part the run breaks at: the first box that would leave 0 to 20, or the first tile the scene
-   * gives a number that the run's differs from, whichever comes first along the chain; null where
-   * none does.
+   * The part the run breaks at: the first box that would leave 0 to 100 or halve an odd number, or
+   * the first tile the scene gives a number that the run's differs from, whichever comes first
+   * along the chain; null where none does.
    */
   readonly ring: string | null;
 }
 
 /** A number laid in the tile in and run forward through known boxes against the tiles given. */
-export function runOf(ops: readonly number[], given: readonly Tile[], n: number): Run {
+export function runOf(ops: readonly Op[], given: readonly Tile[], n: number): Run {
   const tiles: (number | null)[] = [n];
   let ring: string | null = null;
   for (let i = 0; i < ops.length; i++) {
     const before = tiles[i];
-    const next = before === null || before === undefined ? null : before + (ops[i] as number);
-    if (next !== null && !isNumber(next)) {
-      ring ??= opPart(i + 1);
-      tiles.push(null);
-      continue;
-    }
+    const next =
+      before === null || before === undefined ? null : (apply(ops[i] as Op, before) ?? null);
+    if (next === null && before !== null) ring ??= opPart(i + 1);
     const tile = given[i + 1];
     if (next !== null && typeof tile === "number" && tile !== next) ring ??= tilePart(i + 2);
     tiles.push(next);
@@ -151,9 +188,13 @@ export const turnedPart = (place: number): string => `turn-op-${place}`;
 /** A card of the row of options: a number, or an operation by its text. */
 export type Card = number | string;
 
-/** A card's part: "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3". */
+/**
+ * A card's part: "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3",
+ * "box-double" and "box-halve" for the boxes' words.
+ */
 export function cardPart(card: Card): string {
   if (typeof card === "number") return `box-${card}`;
-  const op = opOf(card) as number;
+  const op = opOf(card) as Op;
+  if (typeof op === "string") return `box-${op}`;
   return `box-${op > 0 ? "add" : "take"}-${Math.abs(op)}`;
 }

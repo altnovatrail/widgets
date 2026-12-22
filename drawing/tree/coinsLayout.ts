@@ -3,7 +3,8 @@
 // under it; the holders, side by side and in lines where they pass the width, each its frame — an
 // open hand, a purse, a piggy bank, or none — with its label above where the scene gives one, its
 // coins in balanced lines inside; the strip of coin kinds, one coin of each value; a hairline; the
-// tray, a row of dashed slots in its frame; and the options, pills as the mode of ways lays them,
+// tray, a row of dashed slots in its frame, and under it, where the tray answers change counted on
+// from the price, the room of each slot's count; and the options, pills as the mode of ways lays them,
 // without those a lesson's step hides, whose room stays empty above the rows of the ways to pay a
 // showing lays under them, and goes where those rows are none.
 // No state moves anything: the tray has its slots from the start and a coin taken leaves its ring
@@ -39,7 +40,7 @@ export interface CoinSizes {
   readonly between: number;
   readonly rule: number;
   /**
-   * A coin: the side of the largest disc, of 10 and 20, and the part's box; the pitch of coins
+   * A coin: the side of the largest disc, of 10, 20 and 50, and the part's box; the pitch of coins
    * side by side and of their lines.
    */
   readonly coin: number;
@@ -67,6 +68,8 @@ export interface CoinSizes {
   readonly strip: number;
   /** The tray: a slot's side, their pitch, and the room inside its frame round them. */
   readonly tray: { readonly slot: number; readonly pitch: number; readonly pad: number };
+  /** A slot's count, where the tray counts on from the price: its type and the room above it. */
+  readonly count: { readonly size: number; readonly gap: number };
 }
 
 /**
@@ -87,6 +90,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
     good: { side: 44, gap: 12, plank: 3, tag: { width: 36, height: 24, size: 15 }, tagGap: 4 },
     strip: 44,
     tray: { slot: 32, pitch: 36, pad: 3 },
+    count: { size: 12, gap: 3 },
   },
   ipad: {
     edge: 8,
@@ -99,6 +103,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
     good: { side: 64, gap: 16, plank: 4, tag: { width: 52, height: 34, size: 21 }, tagGap: 6 },
     strip: 64,
     tray: { slot: 48, pitch: 54, pad: 4 },
+    count: { size: 16, gap: 4 },
   },
 };
 
@@ -108,7 +113,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
  */
 export const LEAST_LINE = 3;
 
-/** A coin's disc is 96 of the 100 of its square at most, of 10 and 20: its square to its disc's side. */
+/** A coin's disc is 96 of the 100 of its square at most, of 10, 20 and 50: its square to its disc's side. */
 const STAMP = 100 / 96;
 
 /** A coin of a holder: its part, `purse.3`, its holder and place from 1, its value, its box. */
@@ -157,6 +162,11 @@ export interface CoinsLayout {
   /** The tray, the part `tray`, and its slots, `tray.1` …; none where the scene has no tray. */
   readonly tray: Box | null;
   readonly slots: readonly Box[];
+  /**
+   * Where the tray answers change, counted on from the price, the box of each slot's count under
+   * it; none else.
+   */
+  readonly counts: readonly Box[];
   readonly options: readonly LaidOption[];
   /**
    * The rows of the ways to pay a showing lays under the options, each its coins' boxes, and the
@@ -587,6 +597,15 @@ function layWays(
 const NONE: Coins = { holders: [], goods: [], strip: null, tray: null };
 
 /**
+ * The price the tray counts on from: a goal of change on a scene that plays take with a tray, whose
+ * coins, added to the price, answer it; null on any other scene.
+ */
+export const countsFrom = (scene: Scene): number | null =>
+  scene.goal?.coins === "change" && scene.take && scene.coins?.tray != null
+    ? scene.goal.price
+    : null;
+
+/**
  * The panel laid for a scene of the mode of coins at a width, with room under the options for the
  * rows of the ways to pay a showing lays, each of so many coins: the panel grows at its foot alone,
  * so no part moves. The options a lesson's step hides, by `hidden`, are not laid.
@@ -627,6 +646,8 @@ export function coinsLayout(
     tray = layTray(coins.tray, width, y, s);
     figures.push(...tray.figures);
     y = tray.bottom;
+    // The counts' row stands from the start, so the options keep their place as the tray fills.
+    if (countsFrom(scene) !== null) y += s.count.gap + s.count.size;
   } else if (y > s.top) {
     y -= s.between;
   }
@@ -642,6 +663,15 @@ export function coinsLayout(
     strip: strip.laid,
     tray: tray?.frame ?? null,
     slots: tray?.slots ?? [],
+    counts:
+      tray === null || countsFrom(scene) === null
+        ? []
+        : tray.slots.map((b) => ({
+            x: b.x,
+            y: tray.bottom + s.count.gap,
+            width: b.width,
+            height: s.count.size,
+          })),
     options: options.laid,
     ways: ways.ways,
     rows: ways.rows,

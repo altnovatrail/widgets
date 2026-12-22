@@ -335,7 +335,7 @@ describe("the goal", () => {
     const asks = "one of fewest, missing, total, most, least, difference, change";
     expect(goal({ coins: { ask: "best", good: "kite", price: 0 } })).toEqual([
       { path: "/goal/coins/ask", message: asks },
-      { path: "/goal/coins/price", message: "a whole number from 1 to 20" },
+      { path: "/goal/coins/price", message: "a whole number from 1 to 100" },
       { path: "/goal/coins/good", message: "a good of the scene" },
     ]);
     expect(goal({ coins: { ask: "fewest", good: "kite" } })).toEqual([
@@ -343,7 +343,7 @@ describe("the goal", () => {
     ]);
     expect(goal({ coins: { ask: "most", price: 0 } })).toEqual([
       { path: "/goal/coins/price", message: "price only where fewest asks" },
-      { path: "/goal/coins/price", message: "a whole number from 1 to 20" },
+      { path: "/goal/coins/price", message: "a whole number from 1 to 100" },
     ]);
     expect(goal({ ways: { ask: "count" } })).toEqual([
       { path: "/goal", message: "one goal, of coins" },
@@ -493,6 +493,88 @@ describe("the goals read off the holders", () => {
     ).toMatchObject({ key: 0, witness: { counting: [15] } });
   });
 
+  test("change is met by the tray where no option is chosen, its coins counted on from the price", () => {
+    const drum = {
+      coins: {
+        holders: [{ id: "ravi", look: "hand", coins: [50] }],
+        goods: [{ id: "drum", picture: "drum", price: 36 }],
+        strip: [20, 10, 5, 2, 1],
+        tray: 8,
+      },
+      moves: ["take"],
+      goal: { coins: { ask: "change", good: "drum", paid: "ravi" } },
+    };
+    const counting = Array.from({ length: 15 }, (_, i) => 36 + i);
+    expect(proofJson(prove(tree, drum, "0"))).toEqual({
+      key: 14,
+      asks: "value",
+      witness: { holders: { ravi: [50] }, counting },
+    });
+    const scene = read(drum);
+    const meets = (...moves: Move[]) => tree.meets(scene, play(scene, tree.start(scene), ...moves));
+    expect(meets()).toBe(false);
+    // Counted on from 36 to the next ten, 40, then on to the 50 paid.
+    expect(meets({ take: "strip-2" }, { take: "strip-2" })).toBe(false);
+    expect(meets({ take: "strip-2" }, { take: "strip-2" }, { take: "strip-10" })).toBe(true);
+    expect(meets({ take: "strip-10" }, { take: "strip-2" }, { take: "strip-2" })).toBe(true);
+    expect(
+      meets({ take: "strip-5" }, { take: "strip-5" }, { take: "strip-2" }, { take: "strip-2" }),
+    ).toBe(true);
+    // Past the change, or the coin paid itself in the tray, meets nothing.
+    expect(meets({ take: "strip-10" }, { take: "strip-5" })).toBe(false);
+    expect(meets({ take: "ravi.1" })).toBe(false);
+    // A buyer's own coin is the payment, not change, though it makes the change's money.
+    const many = {
+      ...drum,
+      coins: { ...drum.coins, holders: [{ id: "ravi", look: "hand", coins: [20, 10, 5] }] },
+      goal: { coins: { ask: "change", good: "drum", paid: "ravi" } },
+    };
+    const own = read({
+      ...many,
+      coins: { ...many.coins, goods: [{ id: "drum", picture: "drum", price: 30 }] },
+    });
+    const ownMeets = (...moves: Move[]) => tree.meets(own, play(own, tree.start(own), ...moves));
+    expect(ownMeets({ take: "ravi.3" })).toBe(false);
+    expect(ownMeets({ take: "strip-5" })).toBe(true);
+    expect(ownMeets({ take: "strip-5" }, { take: "ravi.3" })).toBe(false);
+    // A change of 0 the tray alone would give is refused, as an empty tray gives none; beside
+    // options it stands, its option the answer, and an empty tray meets nothing.
+    const exact = {
+      ...many,
+      coins: { ...many.coins, goods: [{ id: "drum", picture: "drum", price: 35 }] },
+    };
+    expect(errorsOf(exact)).toEqual([
+      {
+        path: "/goal/coins",
+        message: "coins paid that make more than the price, where the tray gives the change",
+      },
+    ]);
+    const zero = read({ ...exact, options: opts(0, 5), moves: ["take", "choose"] });
+    expect(tree.meets(zero, tree.start(zero))).toBe(false);
+    expect(tree.meets(zero, play(zero, tree.start(zero), { choose: "0" }))).toBe(true);
+    // Every payment of eight coins at most from five kinds, the coin paid in it or not.
+    const graph = stateGraph(tree, drum, "0");
+    const kinds = (n: number, k: number) => {
+      let c = 1;
+      for (let i = 1; i <= k; i++) c = (c * (n + i)) / i;
+      return c;
+    };
+    expect(graph.ok && graph.graph.nodes.length).toBe(kinds(8, 5) + kinds(7, 5));
+    expect(graph.ok && graph.graph.nodes.length).toBe(2079);
+    // A scene that lays options answers by the option chosen, the tray then read no more; with
+    // none chosen, the tray answers there too.
+    const chosen = read({ ...drum, options: opts(4, 14, 24), moves: ["take", "choose"] });
+    const at = (...moves: Move[]) => tree.meets(chosen, play(chosen, tree.start(chosen), ...moves));
+    expect(at({ take: "strip-10" }, { take: "strip-2" }, { take: "strip-2" })).toBe(true);
+    expect(
+      at({ take: "strip-10" }, { take: "strip-2" }, { take: "strip-2" }, { choose: "4" }),
+    ).toBe(false);
+    expect(at({ choose: "14" })).toBe(true);
+    // Without take, the option alone answers, as before.
+    const told = read({ ...drum, options: opts(4, 14, 24), moves: ["choose"] });
+    expect(tree.meets(told, tree.start(told))).toBe(false);
+  });
+
   test("are refused of no form, past the scene's holders, and beside a hidden coin", () => {
     const goal = (value: unknown, input: object = hands) =>
       errorsOf({ ...input, goal: { coins: value } });
@@ -638,6 +720,22 @@ describe("the limits", () => {
     expect(tray.ok && tray.graph.nodes.length).toBe(145);
     expect(proofJson(prove(tree, purse, "0"))).toMatchObject({ key: 4 });
   });
+
+  test("hold a strip of every kind, the coin of 50 with them, and a tray of eight: 3,003 payments", () => {
+    const every = {
+      coins: { strip: [50, 20, 10, 5, 2, 1], tray: 8 },
+      moves: ["take"],
+      goal: { coins: { ask: "fewest", price: 100 } },
+    };
+    const payments = stateGraph(tree, every, "0");
+    // Eight coins at most of six kinds: the multisets of eight of seven, the empty slot the seventh.
+    expect(payments.ok && payments.graph.nodes.length).toBe(3003);
+    expect(payments.ok && payments.graph.work).toBeLessThan(workLimit / 4);
+    expect(proofJson(prove(tree, every, "0"))).toMatchObject({
+      key: 2,
+      ends: [{ taken: { strip: [50, 50] } }],
+    });
+  });
 });
 
 describe("the schema", () => {
@@ -718,8 +816,14 @@ describe("the schema", () => {
     ],
     ["a tray of nine", { ...key, coins: { ...key.coins, tray: 9 } }, false, false],
     [
-      "a price of 21",
-      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 21 }] } },
+      "a price of 100",
+      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 100 }] } },
+      true,
+      true,
+    ],
+    [
+      "a price of 101",
+      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 101 }] } },
       false,
       false,
     ],
@@ -730,7 +834,13 @@ describe("the schema", () => {
     ["a strip only to look at", { coins: { strip: [5, 2] } }, true, true],
     ["a kind twice", { ...strip, coins: { strip: [5, 5], tray: 2 } }, false, false],
     ["a kind of 3", { ...strip, coins: { strip: [3], tray: 2 } }, false, false],
-    ["six kinds", { ...strip, coins: { strip: [20, 10, 5, 2, 1, 1], tray: 2 } }, false, false],
+    ["six kinds", { ...strip, coins: { strip: [50, 20, 10, 5, 2, 1], tray: 2 } }, true, true],
+    [
+      "seven kinds",
+      { ...strip, coins: { strip: [50, 20, 10, 5, 2, 1, 1], tray: 2 } },
+      false,
+      false,
+    ],
     ["the hidden coin's goal", kite, true, true],
     ["a total of its own", { ...kite, goal: { coins: { ask: "missing", total: 12 } } }, true, true],
     [
@@ -888,6 +998,8 @@ describe("the schema", () => {
       }
     }
     expect(moveValid({ take: "strip-20" })).toBe(true);
+    expect(moveValid({ take: "strip-50" })).toBe(true);
+    expect(moveValid({ take: "strip-100" })).toBe(false);
     expect(moveValid({ take: "strip-3" })).toBe(false);
     expect(moveValid({ take: "strip-05" })).toBe(false);
     expect(moveValid({ guess: 3 })).toBe(false);

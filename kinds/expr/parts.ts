@@ -10,8 +10,8 @@
 // A lesson's step may hide each turned box and each card among the options by its own name, so that the
 // turned machine and the operations come on one scene from a later step with every other part where
 // it stood: a hidden turned box keeps its room, and a card its cell. "box" hides the row of options whole,
-// with its cards, and so does a step that hides every card of it: the box then takes no room, as it
-// lies at the panel's bottom. Tiles and boxes of the chain never hide.
+// with its cards, and so does a step that hides every card of it: the box then keeps its room, so
+// the panel is as tall as on the step that shows it. Tiles and boxes of the chain never hide.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { type Card, cardPart, opPart, tilePart, turnedPart } from "./chain.js";
 import type { Scene } from "./scene.js";

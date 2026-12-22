@@ -42,7 +42,7 @@ export class ExprDrawing
 
   // A turned box or a card a lesson's step hides keeps its room.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, hidden);
+    return layout(scene, width, hidden, this.lang);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -66,8 +66,11 @@ export class ExprDrawing
     this.#hidden = hidden;
   }
 
-  // The labels are the interface's; the boxes stay where they were.
+  // The labels are the interface's, and so are the words of a box that doubles or halves, which
+  // the layout writes: the panel is laid anew, every box where it was, since a box is as wide as
+  // the longest word of either language.
   protected override spoken(): void {
+    this.relay();
     this.owed = true;
   }
 

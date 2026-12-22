@@ -19,7 +19,7 @@
     "errors": [
       {
         "path": "/coins/holders/0/coins/2",
-        "message": "a coin's value, one of 1, 2, 5, 10, 20, or ? where hidden"
+        "message": "a coin's value, one of 1, 2, 5, 10, 20, 50, or ? where hidden"
       },
       {
         "path": "/coins/strip/1",
@@ -27,7 +27,7 @@
       },
       {
         "path": "/coins/strip/2",
-        "message": "a coin's value, one of 1, 2, 5, 10, 20"
+        "message": "a coin's value, one of 1, 2, 5, 10, 20, 50"
       }
     ]
   }

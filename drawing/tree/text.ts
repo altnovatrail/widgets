@@ -38,6 +38,7 @@ const words = {
     tray: "tray",
     empty: "empty",
     counted: "counted",
+    countedTo: "counted on to",
   },
   ru: {
     panel: "Дерево вариантов.",
@@ -62,6 +63,7 @@ const words = {
     tray: "лоток",
     empty: "пусто",
     counted: "счёт",
+    countedTo: "досчитано до",
   },
 } as const;
 
@@ -149,6 +151,10 @@ export const coinLabel = (coin: Coin, lang: Language): string =>
 /** A good's tag, "price 8". */
 export const priceLabel = (price: number, lang: Language): string =>
   `${words[lang].price} ${price}`;
+
+/** A slot of a tray counted on from the price, the money counted on to it: "counted on to 38". */
+export const countLabel = (money: number, lang: Language): string =>
+  `${words[lang].countedTo} ${money}`;
 
 /** A kind of the strip, "kind 5". */
 export const kindLabel = (value: number, lang: Language): string => `${words[lang].kind} ${value}`;

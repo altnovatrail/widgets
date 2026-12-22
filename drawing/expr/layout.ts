@@ -1,7 +1,8 @@
 // Where the panel of expr lays each part, in CSS pixels, from the scene, the width and the
 // text language alone: the chain in one line from the left, centred — tiles as rounded
 // squares with their numbers, boxes as wider frames with their operations, an arrow between each
-// two —; under it the room of the machine turned round, a box under each box with arrows pointing
+// two, a chain that writes a box's word, "double" or "halve", with every box as wide as the
+// longest such word of either language takes, so a part lies where it does in both —; under it the room of the machine turned round, a box under each box with arrows pointing
 // left, laid where the scene turns it; under them, past a hairline, the row of options, its cards in cells
 // split by hairlines, laid as line's box is, its numbers on a line and its operations on a line of
 // their own under them. A turned box or a card that a lesson's step hides is not laid, its room
@@ -15,6 +16,8 @@ import {
   ASKED,
   type Card,
   cardPart,
+  type Op,
+  opOf,
   opPart,
   tilePart,
   turnedPart,
@@ -23,11 +26,14 @@ import { boxCards, hiddenBox } from "../../kinds/expr/parts.js";
 import type { ChainScene, Scene } from "../../kinds/expr/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
-import { type BoxLaid, boxHairs, boxLayout, shownBox } from "../line/box.js";
+import { type BoxLaid, boxHairs, boxLayout, type Wide } from "../line/box.js";
 import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
+import { wordsWidth } from "../line/words.js";
 import {
   boxLabel,
+  boxWords,
   cardWords,
+  isWordCard,
   type Language,
   opWritten,
   said,
@@ -41,6 +47,8 @@ export interface ChainSizes {
   readonly op: number;
   readonly arrow: number;
   readonly font: number;
+  /** A box's word's size, as a share of the numbers': 13 on a phone and 17 on an iPad, unshrunk. */
+  readonly word: number;
 }
 
 /**
@@ -52,12 +60,12 @@ export interface ChainSizes {
 export const CHAIN_SIZES: Readonly<Record<Device, Readonly<Record<"two" | "three", ChainSizes>>>> =
   {
     phone: {
-      two: { tile: 40, op: 52, arrow: 16, font: 18 },
-      three: { tile: 32, op: 38, arrow: 8, font: 15 },
+      two: { tile: 40, op: 52, arrow: 16, font: 18, word: 13 / 18 },
+      three: { tile: 32, op: 38, arrow: 8, font: 15, word: 13 / 15 },
     },
     ipad: {
-      two: { tile: 56, op: 72, arrow: 28, font: 24 },
-      three: { tile: 56, op: 72, arrow: 28, font: 24 },
+      two: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24 },
+      three: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24 },
     },
   };
 
@@ -78,6 +86,32 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
   ipad: { top: 12, side: 16, bottom: 14, turnGap: 16, shaft: 3, card: 18 },
 };
 
+/**
+ * A box's word, "double" or «пополам», is written smaller than a sign and its number: in its card
+ * at this size, with the pad on either side; in a box of the chain at the share of the chain's sizes.
+ */
+export const WORD: Readonly<Record<Device, { readonly card: number }>> = {
+  phone: { card: 13 },
+  ipad: { card: 15 },
+};
+
+/** The room a card's word keeps from its cell's sides. */
+const CARD_PAD = 8;
+
+/** The width the longest box's word of every language takes at a size. */
+const wordWidth = (size: number): number =>
+  Math.max(...boxWords().map((word) => wordsWidth(word, size)));
+
+/** Whether a scene writes a box's word: on a box of its chain or its turned row, or a card. */
+export const writesWords = (scene: ChainScene): boolean =>
+  [...scene.ops, ...(scene.turned ?? []), ...scene.box].some(
+    (item) => item !== null && isWordCard(item),
+  );
+
+/** The size a card or an operation is written at in a chain of these sizes: a word smaller. */
+export const writtenSize = (c: ChainSizes, card: Card | Op): number =>
+  isWordCard(card) ? c.font * c.word : c.font;
+
 /** A tile or a box of the chain, or a turned box, where it lies. */
 export interface LaidPlace {
   readonly id: string;
@@ -95,6 +129,8 @@ export interface LaidCard {
 
 export interface Layout {
   readonly device: Device;
+  /** The language its words are written in. */
+  readonly lang: Language;
   readonly width: number;
   readonly height: number;
   /** The chain's sizes as laid, shrunk below the brief's only where the width needs. */
@@ -180,10 +216,11 @@ export function turnedBox(
 }
 
 /** The figures of the panel with no chain: none, the panel its room alone. */
-function emptyLayout(on: Device, width: number): Layout {
+function emptyLayout(on: Device, width: number, lang: Language): Layout {
   const s = SIZES[on];
   return {
     device: on,
+    lang,
     width,
     height: s.top + s.bottom,
     chain: null,
@@ -200,23 +237,48 @@ function emptyLayout(on: Device, width: number): Layout {
 /**
  * The chain's sizes for its count of boxes on a device, shrunk to the room: every chain the brief
  * lays fits a phone's panel whole, so a tile shrinks below a target's 24 only on a panel narrower
- * than a phone's, where a chain cut at the panel's edge would hide a tile.
+ * than a phone's, where a chain cut at the panel's edge would hide a tile. A chain that writes a
+ * box's word widens every box to the longest word of either language and its room, and shrinks
+ * alike to fit: three such boxes on a phone's panel keep tiles of a target's 24, which the layout's
+ * test holds on Uma's machine.
  */
 function chainSizes(scene: ChainScene, on: Device, room: number): ChainSizes {
   const count = scene.ops.length;
   const c = CHAIN_SIZES[on][count === 3 ? "three" : "two"];
-  const natural = (count + 1) * c.tile + count * (c.op + 2 * c.arrow);
+  const op = writesWords(scene) ? Math.max(c.op, wordWidth(c.font * c.word) + c.tile / 2) : c.op;
+  const natural = (count + 1) * c.tile + count * (op + 2 * c.arrow);
   const k = Math.min(1, room / natural);
-  return { tile: c.tile * k, op: c.op * k, arrow: c.arrow * k, font: c.font * k };
+  return { tile: c.tile * k, op: op * k, arrow: c.arrow * k, font: c.font * k, word: c.word };
 }
+
+/**
+ * The cells of the box's cards that write a box's word, by their index among the cards as laid,
+ * each as wide as the longest word of either language and its pad.
+ */
+const wordCells = (all: readonly Card[], on: Device): Wide[] =>
+  all.flatMap((card, index) =>
+    isWordCard(card) ? [{ index, width: Math.ceil(wordWidth(WORD[on].card) + 2 * CARD_PAD) }] : [],
+  );
+
+/** A card as the row of options writes it: its number, sign or word, and the size it takes. */
+export const cardText = (card: Card, lang: Language, on: Device): [string, number] => {
+  if (typeof card === "number") return [String(card), SIZES[on].card];
+  const op = opOf(card) as Op;
+  return [opWritten(op, lang), isWordCard(op) ? WORD[on].card : SIZES[on].card];
+};
 
 /**
  * The panel laid for the scene at a width, with the parts a lesson's step hides left out. A scene
  * of rule cards or of a walk is not drawn yet: its panel is its room alone, with no part.
  */
-export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
+export function layout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+  lang: Language = "en",
+): Layout {
   const on = device(width);
-  if (scene.mode !== "chain") return emptyLayout(on, width);
+  if (scene.mode !== "chain") return emptyLayout(on, width, lang);
   const s = SIZES[on];
   const named = new Set(hidden);
   const c = chainSizes(scene, on, width - 2 * s.side);
@@ -231,8 +293,9 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   let x = (width - total) / 2;
   const frame = (look: string, box: Box) =>
     figures.push(rect(look, box.x, box.y, box.width, box.height, corner));
-  const given = (box: Box, text: string) =>
-    figures.push(words("given", box.x + box.width / 2, box.y + box.height / 2, c.font, text));
+  const given = (box: Box, text: string, size = c.font) =>
+    figures.push(words("given", box.x + box.width / 2, box.y + box.height / 2, size, text));
+  const givenOp = (box: Box, op: Op) => given(box, opWritten(op, lang), writtenSize(c, op));
   scene.tiles.forEach((tile, i) => {
     const box = { x, y: top, width: c.tile, height: c.tile };
     tiles.push({ id: tilePart(i + 1), n: i + 1, box });
@@ -242,11 +305,11 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     if (i === count) return;
     figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
     x += c.arrow;
-    const op = scene.ops[i] as number | null;
+    const op = scene.ops[i] as Op | null;
     const opBox = { x, y: top, width: c.op, height: c.tile };
     ops.push({ id: opPart(i + 1), n: i + 1, box: opBox });
     frame(op === null ? "op place" : "op", opBox);
-    if (op !== null) given(opBox, opWritten(op));
+    if (op !== null) givenOp(opBox, op);
     x += c.op;
     figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
     x += c.arrow;
@@ -264,34 +327,37 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     const { id, box } = room[i] as LaidPlace;
     if (named.has(id)) return;
     figures.push(...turnedBox({ device: on, chain: c }, box, op === null ? "op place" : "op"));
-    if (op !== null) given(box, opWritten(op));
+    if (op !== null) givenOp(box, op);
   });
   let bottom = turnTop + c.tile;
   const all = boxCards(scene.box);
   const gone = hiddenBox(scene.box, hidden);
-  const shown = (i: number) => !gone.members.has(cardPart(all[i] as Card));
+  const shown = (i: number) => !gone.whole && !gone.members.has(cardPart(all[i] as Card));
   const laid =
     all.length === 0
       ? null
-      : boxLayout(all.length, width, bottom, undefined, false, [
+      : boxLayout(all.length, width, bottom, wordCells(all, on), false, [
           all.filter((card) => typeof card === "number").length,
         ]);
-  const box = laid === null ? null : shownBox(laid, shown);
+  // A card a step hides keeps its room, and the row of options hidden whole keeps its own, so the
+  // panel never grows when a later step shows them.
+  const box = laid === null || !all.some((_, i) => shown(i)) ? null : laid;
   const cards: LaidCard[] = [];
-  if (box === null) bottom += s.bottom;
-  else {
+  if (laid === null) bottom += s.bottom;
+  else bottom = laid.bottom;
+  if (box !== null) {
     figures.push(...boxHairs(box, "hair", shown));
     all.forEach((card, i) => {
       const cell = box.cells[i];
       if (cell === undefined || !shown(i)) return;
       cards.push({ id: cardPart(card), card, box: cell });
-      const text = typeof card === "number" ? String(card) : opWritten(Number(card));
-      figures.push(words("card", cell.x + cell.width / 2, cell.y + cell.height / 2, s.card, text));
+      const [text, size] = cardText(card, lang, on);
+      figures.push(words("card", cell.x + cell.width / 2, cell.y + cell.height / 2, size, text));
     });
-    bottom = box.bottom;
   }
   return {
     device: on,
+    lang,
     width,
     height: bottom,
     chain: c,

@@ -62,7 +62,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.8";
+export const version = "1.9";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -577,7 +577,7 @@ export function treeSchema(): Schema {
             properties: {
               ask: {
                 description:
-                  "fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose. Read off the holders' coins, only where the scene has holders and no coin is hidden, each met where the option chosen answers, its ID the number in figures or the holder's: total, the money of the holder in, or of every holder; most and least, the holder of the most or the least money, over two holders at least, one alone; difference, how much more money a has than b; change, what all the coins of the holder paid get back for the good, they making its price at least.",
+                  "fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose. Read off the holders' coins, only where the scene has holders and no coin is hidden, each met where the option chosen answers, its ID the number in figures or the holder's: total, the money of the holder in, or of every holder; most and least, the holder of the most or the least money, over two holders at least, one alone; difference, how much more money a has than b; change, what all the coins of the holder paid get back for the good, they making its price at least, met too, where no option is chosen and the scene plays take, by the tray, whose coins added to the price make the money paid.",
                 enum: [...coinAskNames],
               },
               good: {

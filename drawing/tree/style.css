@@ -136,8 +136,8 @@ body {
   stroke-width: 3px;
 }
 /* The mode of coins: the shelf's plank, a good's tag white with a hairline edge and its price in
-   the ink; a holder's label; the tray, its frame and its slots' dashed rings. A holder's frame
-   takes the shared look of holders. */
+   the ink; a holder's label; the tray, its frame and its slots' dashed rings, and the money counted
+   on under a slot in the ink. A holder's frame takes the shared look of holders. */
 .shelf {
   fill: var(--hair);
 }
@@ -170,6 +170,11 @@ body {
   stroke: var(--track);
   stroke-width: 1px;
   stroke-dasharray: 3 2;
+}
+.tray-count {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 /* The solver's showings, in green: the tree laid whole, its branches not grown faded; a way's
    number in a white badge at its leaf; a stroke across a leaf that is no way; the answer ringed. */

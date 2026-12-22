@@ -1,0 +1,70 @@
+{
+  "description": "The task rules-machine-add-then-halve-back, \"Dev puts a number into the machine and gets the number shown at the end. Which number did Dev put in?\" Its options laid as the row of options, its key after its trap values: a trap chosen, then the key, which meets the goal; the key put on the place asked meets it too.",
+  "scene": {
+    "chain": {
+      "ops": ["+8", "halve"],
+      "tiles": ["?", null, 15]
+    },
+    "box": [14, 30, 38, 7, 22],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 14
+        },
+        "state": {
+          "filled": {},
+          "chosen": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 22
+        },
+        "state": {
+          "filled": {},
+          "chosen": 22
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 22
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 22
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "tiles": [22, 30, 15],
+      "ops": [8, "halve"]
+    }
+  }
+}
