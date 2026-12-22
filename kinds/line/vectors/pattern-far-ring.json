@@ -1,0 +1,38 @@
+{
+  "description": "A scene the kind refuses: the 5th blue bead's place asked round a ring, which has no place past it.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["red", "blue", "red", "blue", "red", "blue"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "nth": {
+          "blue": 5
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "nth only on an open row, never a ring"
+      }
+    ]
+  }
+}

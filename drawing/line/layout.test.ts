@@ -50,6 +50,7 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   clues: [],
   story: [],
   gears: null,
+  lines: null,
   shown: null,
   unit: null,
   post: null,

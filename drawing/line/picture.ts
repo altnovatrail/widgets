@@ -17,6 +17,7 @@ import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import type { Jumper } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, placesOf, type State } from "../../kinds/line/line.js";
+import { linePart } from "../../kinds/line/lines.js";
 import { countersOf } from "../../kinds/line/operation.js";
 import {
   boxPart,
@@ -52,6 +53,7 @@ import {
   type Box,
   boxAround,
   gapFrame,
+  isOmitted,
   JUMPER,
   type Layout,
   perch,
@@ -449,18 +451,26 @@ function partBox(l: Layout, i: number): Box {
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with a
  * gap between places of the same ID, its box round both; the row of a notebook's letters, where a
- * step does not hide it; the jumper; and the row of options with each of its things. Their IDs are those of
- * `parts` of `kinds/line/parts.ts`, but for the gaps between posts, which come with the state.
+ * step does not hide it; each line of a row laid in lines; the jumper; and the row of options with
+ * each of its things. A place a row laid in lines leaves out, and a gap beside one, is none. Their
+ * IDs are those of `parts` of `kinds/line/parts.ts`, but for the gaps between posts, which come
+ * with the state.
  */
 export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart[] {
   const said = text(lang);
   const line = shown.line;
-  const parts: StagePart[] = l.spots.map((spot, i) => ({
-    id: String(spot.number),
-    label: placeLabel(shown, spot.number, lang),
-    look: placeLook(shown, spot.number),
-    box: partBox(l, i),
-  }));
+  const parts: StagePart[] = l.spots.flatMap((spot, i) =>
+    isOmitted(l, i)
+      ? []
+      : [
+          {
+            id: String(spot.number),
+            label: placeLabel(shown, spot.number, lang),
+            look: placeLook(shown, spot.number),
+            box: partBox(l, i),
+          },
+        ],
+  );
   if (l.ways !== undefined) {
     parts.push({ id: WAYS, label: said.ways, look: "", box: l.ways.box });
     l.ways.ways.forEach((way, i) => {
@@ -476,6 +486,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   if (shown.gapped) {
     const pairs = line.closed ? l.spots.length : l.spots.length - 1;
     for (let i = 0; i < pairs; i++) {
+      if (isOmitted(l, i) || isOmitted(l, (i + 1) % l.spots.length)) continue;
       const a = (l.spots[i] as Spot).number;
       const b = (l.spots[(i + 1) % l.spots.length] as Spot).number;
       const id = gapId([a, b]);
@@ -510,6 +521,16 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   if (letters !== undefined) {
     parts.push({ id: LETTERS, label: said.letters, look: "", box: letters });
   }
+  for (const [first, last] of l.lines?.rows ?? []) {
+    const [a, b] = [l.spots[first] as Spot, l.spots[last] as Spot];
+    const [from, to] = [a.number, line.first + lineEnd(line, first)];
+    parts.push({
+      id: linePart(from, to),
+      label: said.linePlaces(from, to),
+      look: "",
+      box: boxAround([a.at, b.at], l.thing / 2),
+    });
+  }
   if (shown.jumper !== undefined) {
     const at = perch(l, indexOf(line, shown.jumper.at));
     const r = JUMPER.radius + 4;
@@ -534,6 +555,13 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   }
   return parts;
 }
+
+/**
+ * The index of the last place of the line a place starts, by its index, in the scene's whole row:
+ * a step that hides the row's end shows a line whose room is the whole row's places.
+ */
+const lineEnd = (line: Line, first: number): number =>
+  Math.min(line.room, first + (line.lines?.each ?? 1)) - 1;
 
 /**
  * The box of the row of a notebook's letters: under the places shown, a slot wide at each end, as

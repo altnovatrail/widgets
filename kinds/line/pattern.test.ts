@@ -57,7 +57,8 @@ const rule = (input: unknown) =>
 
 const riddle = ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", ASKED];
 const box = ["red", "blue", "yellow"];
-const asked = 'what the goal asks: "ask", "count" a thing, or "places" by a thing\'s count';
+const asked =
+  'what the goal asks: "ask", "count" a thing, "nth" of a thing, or "places" by a thing\'s count';
 
 describe("the rule of a row", () => {
   test("is the shortest part of 1 to 4 things shown whole twice, with where each copy starts", () => {

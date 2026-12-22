@@ -8,7 +8,8 @@
 // animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
 // positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
 // the log of a walk, the star and the envelope that mark a date, and the chestnut, the flower and
-// the saucer of the rows of the topic of comparing groups, and the daisy of the topic of ways —
+// the saucer of the rows of the topic of comparing groups, the daisy of the topic of ways, and the
+// medal, the magnet, the die and the scissors that the balances of grade 2 weigh —
 // each flat, the repository's own figures in a square of 100 by 100, painted by the paints of the
 // style: no font, no file and nothing fetched. Nothing here names the DOM.
 
@@ -1851,5 +1852,46 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
       return d("white", `M${x0} ${y0} Q${lx} ${ly} ${x1} ${y1} Q${rx} ${ry} ${x0} ${y0} Z`);
     }),
     c("yellow", 50, 34, 9),
+  ],
+  // A medal on a ribbon of two colours: a gold disc with a star, as the trophy is a gold cup.
+  medal: [
+    d("red", "M28 4 L44 4 L58 46 L46 52 Z"),
+    d("blue", "M72 4 L56 4 L42 46 L54 52 Z"),
+    c("orange", 50, 66, 29),
+    c("yellow", 50, 66, 23),
+    d("orange", polygon(50, 67, starCorners(5, 14, 6))),
+    e("shine", 40, 56, 4, 7),
+  ],
+  // A horseshoe magnet, its two poles grey at the top of a red bend.
+  magnet: [
+    d("red", "M12 22 L36 22 L36 54 A14 14 0 0 0 64 54 L64 22 L88 22 L88 54 A38 38 0 0 1 12 54 Z"),
+    r("grey", 12, 6, 24, 18, 2),
+    r("grey", 64, 6, 24, 18, 2),
+    e("shine", 20, 62, 3, 9),
+  ],
+  // A die seen from a corner: five pips on its face, one on its top and two on its side, so that
+  // it is no card of dots.
+  die: [
+    d("white", "M10 26 L26 10 L90 10 L74 26 Z"),
+    d("grey", "M74 26 L90 10 L90 74 L74 90 Z"),
+    r("white", 10, 26, 64, 64, 4),
+    e("dark", 50, 18, 6, 3),
+    e("dark", 79, 38, 2.5, 4.5),
+    e("dark", 85, 62, 2.5, 4.5),
+    ...[
+      [24, 40],
+      [60, 40],
+      [42, 58],
+      [24, 76],
+      [60, 76],
+    ].map(([x, y]) => c("dark", x as number, y as number, 6)),
+  ],
+  // A pair of scissors, open: two grey blades crossed at a pivot over two red rings to hold.
+  scissors: [
+    b("grey", 37, 60, 72, 8, 8),
+    b("grey", 63, 60, 28, 8, 8),
+    o("red", 30, 76, 15, 8),
+    o("red", 70, 76, 15, 8),
+    c("dark", 50, 40.6, 4),
   ],
 };

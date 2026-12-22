@@ -1,0 +1,45 @@
+{
+  "description": "The task alternation-string-31-beads: yellow and blue beads by turns, the first six drawn, of a string of 31, and the goal how many blue beads it has. The key is 15, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "yellow": {
+          "bead": "yellow"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["yellow", "blue", "yellow", "blue", "yellow", "blue"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "blue",
+        "length": 31,
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["yellow", "blue"],
+        "copies": [1, 3, 5]
+      },
+      "row": ["yellow", "blue", "yellow", "blue", "yellow", "blue"]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.21/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.22/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -147,20 +147,47 @@
           "unevaluatedProperties": false
         },
         "pattern": {
-          "description": "The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where \"turns\" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", its part of the row of options the key; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
+          "description": "The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where \"turns\" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, its part of the row of options the key; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
           "type": "object",
           "properties": {
             "ask": {
-              "description": "What the goal asks of the row: row, the row continued; thing, the thing on its \"?\"; number, the number on the card on its \"?\".",
+              "description": "What the goal asks of the row: row, the row continued; thing, the thing on its \"?\" or on the place \"at\"; number, the number on the card there.",
               "enum": [
                 "row",
                 "thing",
                 "number"
               ]
             },
+            "at": {
+              "description": "A place past the drawn row of an open line, by its number, at most 100, that the goal asks the thing or the number on, as the rule continues the row: the 39th bead of a long string. The row then holds no \"?\". Where left out, the goal asks about the \"?\".",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
             "count": {
-              "description": "The thing whose places the goal counts once the part that repeats continues the row to its last place.",
+              "description": "The thing whose places the goal counts once the part that repeats continues the row to its last place, or to its length.",
               "$ref": "#/$defs/thing-id"
+            },
+            "length": {
+              "description": "How many places the row has, from its first place, where it goes on past the places drawn, at most 100: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.",
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 100
+            },
+            "nth": {
+              "description": "One thing by its ID, with which of it, 1 to 100, counted from the row's first place: the key is the number of the place the part continued puts it on, as \"at which place is the 9th cloud?\". An open line's, of a thing of the part.",
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/thing-id"
+              },
+              "additionalProperties": {
+                "description": "Which of the thing, counted from the row's first place.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "minProperties": 1,
+              "maxProperties": 1
             },
             "places": {
               "description": "One thing by its ID, with how many of it the ring holds, as the statement tells: the key is the ring's count of places, which the kind refuses where the part continued round it puts another count of the thing there.",
@@ -215,8 +242,27 @@
               "required": [
                 "places"
               ]
+            },
+            {
+              "description": "What the goal asks, by nth.",
+              "properties": {
+                "nth": {
+                  "description": "The goal's nth."
+                }
+              },
+              "required": [
+                "nth"
+              ]
             }
           ],
+          "dependentRequired": {
+            "at": [
+              "ask"
+            ],
+            "length": [
+              "count"
+            ]
+          },
           "unevaluatedProperties": false
         },
         "order": {
@@ -693,6 +739,41 @@
           ],
           "unevaluatedProperties": false
         },
+        "lines": {
+          "description": "A long open row of things laid in lines, as a notebook lays it: each line 2 to 10 places — a copy of the part that repeats, or ten —, the last line those that are left, each line's last place numbered, each line a part \"line-<first>-<last>\" by its places' numbers. The row has more places than a line, and is neither upright nor a ring, nor plays posts, cuts, a jumper, a queue or gears; it writes no notebook's letters and keeps no room. It changes no rule. Laid in one line where left out.",
+          "type": "object",
+          "properties": {
+            "each": {
+              "description": "How many places a line holds.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10
+            },
+            "omit": {
+              "description": "The lines left out between the first line and the last, which the panel lays as one mark, by their places: from a line's first place to a line's last, each place holding a thing the scene gives. Their places and the gaps beside them are no parts. None left out where left out.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The first place left out, a line's first.",
+                  "$ref": "#/$defs/place"
+                },
+                "to": {
+                  "description": "The last place left out, a line's last.",
+                  "$ref": "#/$defs/place"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "each"
+          ],
+          "unevaluatedProperties": false
+        },
         "shown": {
           "description": "The counters the bar shows, by their names, each a counter of the scene: none where it is empty, as where a counter would say the answer a lesson's step or a task asks; every counter of the scene where left out.",
           "type": "array",
@@ -891,7 +972,11 @@
                 "chestnut",
                 "flower",
                 "saucer",
-                "daisy"
+                "daisy",
+                "medal",
+                "magnet",
+                "die",
+                "scissors"
               ]
             }
           },
@@ -911,6 +996,9 @@
       "dependentRequired": {
         "sides": [
           "closed"
+        ],
+        "lines": [
+          "holds"
         ]
       },
       "allOf": [
@@ -1031,6 +1119,105 @@
             "required": [
               "closed",
               "gears"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "A ring.",
+                "const": true
+              },
+              "lines": {
+                "description": "Lines given."
+              }
+            },
+            "required": [
+              "closed",
+              "lines"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "Upright.",
+                "const": true
+              },
+              "lines": {
+                "description": "Lines given."
+              }
+            },
+            "required": [
+              "vertical",
+              "lines"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Gears given."
+              },
+              "lines": {
+                "description": "Lines given."
+              }
+            },
+            "required": [
+              "gears",
+              "lines"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "clues": {
+                "description": "Clues given."
+              },
+              "lines": {
+                "description": "Lines given."
+              }
+            },
+            "required": [
+              "clues",
+              "lines"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "story": {
+                "description": "A story given."
+              },
+              "lines": {
+                "description": "Lines given."
+              }
+            },
+            "required": [
+              "story",
+              "lines"
+            ]
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "notebook": {
+                "description": "A notebook's letters.",
+                "const": true
+              },
+              "lines": {
+                "description": "Lines given."
+              }
+            },
+            "required": [
+              "notebook",
+              "lines"
             ]
           }
         },
@@ -1406,7 +1593,11 @@
                 "chestnut",
                 "flower",
                 "saucer",
-                "daisy"
+                "daisy",
+                "medal",
+                "magnet",
+                "die",
+                "scissors"
               ]
             },
             "name": {

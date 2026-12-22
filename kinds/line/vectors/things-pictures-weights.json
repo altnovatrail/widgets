@@ -1,0 +1,69 @@
+{
+  "description": "The drawing's gallery of pictures, the medal, the magnet, the die and the scissors that the balances of grade 2 weigh, each beside the picture of the set nearest it — the trophy, the paperclip, the ruler —, and the log, the biscuit, the socks and the lorry the same balances weigh as wood, a cookie, a sock and a truck. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "medal": {
+          "picture": "medal"
+        },
+        "trophy": {
+          "picture": "trophy"
+        },
+        "magnet": {
+          "picture": "magnet"
+        },
+        "paperclip": {
+          "picture": "paperclip"
+        },
+        "die": {
+          "picture": "die"
+        },
+        "scissors": {
+          "picture": "scissors"
+        },
+        "ruler": {
+          "picture": "ruler"
+        },
+        "log": {
+          "picture": "log"
+        },
+        "biscuit": {
+          "picture": "biscuit"
+        },
+        "socks": {
+          "picture": "socks"
+        },
+        "lorry": {
+          "picture": "lorry"
+        }
+      },
+      "holds": [
+        "medal",
+        "trophy",
+        "magnet",
+        "paperclip",
+        "die",
+        "scissors",
+        "ruler",
+        "log",
+        "biscuit",
+        "socks",
+        "lorry"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

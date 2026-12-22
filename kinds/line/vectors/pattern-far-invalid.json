@@ -1,0 +1,42 @@
+{
+  "description": "A scene the kind refuses: a place past the row asked on a row that holds a \"?\", and a length where the goal asks the thing.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["red", "blue", "red", "blue", "?", "blue"],
+      "box": ["red", "blue"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "thing",
+        "at": 25,
+        "length": 30
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/at",
+        "message": "a place past the row where the row holds no \"?\""
+      },
+      {
+        "path": "/goal/pattern/length",
+        "message": "a length only where the goal asks \"count\""
+      }
+    ]
+  }
+}

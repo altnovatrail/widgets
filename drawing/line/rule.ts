@@ -16,7 +16,7 @@ import {
 } from "../../kinds/line/pattern.js";
 import type { Thing } from "../../kinds/line/things.js";
 import { thingCentre } from "./box.js";
-import { beside, type Layout, loop, type Point, roundedBox } from "./layout.js";
+import { beside, isOmitted, type Layout, loop, type Point, roundedBox } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { pathOff, standsClear } from "./showing.js";
 
@@ -71,7 +71,7 @@ export interface Answer {
  * The answer of a goal of patterns at a state: the thing the rule puts on the "?" the goal asks
  * about, else on every place to fill, right where the place holds it or, on the "?", wherever what
  * answers it — the thing put there, else the thing chosen — meets the goal; the thing of the box it asks, or the cards of the box that
- * show the number; and the places of the thing a count counts.
+ * show the number; and the places of the thing a count counts, none where it counts past the row.
  */
 export function answerOf(line: Line, goal: PatternOptions, state: State): Answer {
   const { pattern } = goal;
@@ -98,8 +98,9 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
               return thing !== undefined && "card" in thing && thing.card === goal.value;
             })
           : [],
+    // A count past the drawn row is read off the rule: numbering the row drawn would tell another.
     counted:
-      goal.counted === null
+      goal.counted === null || goal.length !== null
         ? []
         : pattern.row.flatMap((id, i) => (id === goal.counted ? [line.first + i] : [])),
   };
@@ -157,7 +158,9 @@ export function ruleLaid(
   kept: readonly { readonly at: Point; readonly text: string }[] = [],
 ): RuleLaid {
   const line = shown.line;
-  const spot = (place: number) => l.spots[indexOf(line, place)];
+  // A place a row laid in lines leaves out shows no answer and no count's number.
+  const spot = (place: number) =>
+    isOmitted(l, indexOf(line, place)) ? undefined : l.spots[indexOf(line, place)];
   const across = l.thing / 2 + COPY_OUT;
   const beyond = Math.max(2, l.pitch / 2 - 1.5);
   const outlines = copies.flatMap(([from, to]) => {

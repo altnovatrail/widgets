@@ -1,0 +1,99 @@
+{
+  "description": "A row of 25 tiles, red and yellow by turns, red first, laid ten places a line, the last line five, and the goal how many are red, the statement telling the turns. The key is 13, read off the scene; the row only to look at, its gaps parts for a bar after every pair, the gap from place 10 to 11 at the first line's end.",
+  "scene": {
+    "line": {
+      "places": 25,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": [
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red"
+      ],
+      "lines": {
+        "each": 10
+      }
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "red",
+        "turns": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red", "yellow"],
+        "copies": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]
+      },
+      "row": [
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "red"
+      ]
+    }
+  }
+}

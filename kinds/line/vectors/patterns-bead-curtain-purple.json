@@ -1,0 +1,44 @@
+{
+  "description": "The task patterns-bead-curtain-purple: a purple bead and two yellow ones, twice, of a string of 21 beads, and the goal how many purple beads the string has. The key is 7, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "purple": {
+          "bead": "purple"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": ["purple", "yellow", "yellow", "purple", "yellow", "yellow"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "purple",
+        "length": 21
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["purple", "yellow", "yellow"],
+        "copies": [1, 4]
+      },
+      "row": ["purple", "yellow", "yellow", "purple", "yellow", "yellow"]
+    }
+  }
+}

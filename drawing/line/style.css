@@ -221,6 +221,10 @@ body {
   fill: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* The lines a long row leaves out, three dots between those shown. */
+.omitted {
+  fill: var(--muted);
+}
 .stretch {
   fill: none;
   stroke: var(--goal-band);

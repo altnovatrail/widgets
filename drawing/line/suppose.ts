@@ -7,7 +7,7 @@
 // breaks; the solver's showings of a queue lay names faded the same way. The ways supposed of a
 // line of gears ring the first gear that breaks the rule.
 import type { Thing } from "../../kinds/line/things.js";
-import { type Box, type Layout, nameOf, type Point } from "./layout.js";
+import { type Box, isOmitted, type Layout, nameOf, type Point } from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { NAME, NAME_GAP } from "./words.js";
 
@@ -44,7 +44,8 @@ export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
   const things = supposed.laid.flatMap(({ place, thing: id }) => {
     const spot = l.spots[indexOf(line, place)];
     const thing = line.things.get(id);
-    if (spot === undefined || thing === undefined) return [];
+    // A place a row laid in lines leaves out shows nothing supposed on it.
+    if (spot === undefined || thing === undefined || isOmitted(l, indexOf(line, place))) return [];
     const { normal } = spot;
     const at = {
       x: spot.at.x + (normal.x - normal.y) * corner,
@@ -52,7 +53,8 @@ export function supposedLaid(shown: Picture, l: Layout): SupposedLaid {
     };
     return [{ at, side, thing, disc: side / 2 + 2 }];
   });
-  const spot = supposed.breaks === null ? undefined : l.spots[indexOf(line, supposed.breaks)];
+  const index = supposed.breaks === null ? -1 : indexOf(line, supposed.breaks);
+  const spot = index < 0 || isOmitted(l, index) ? undefined : l.spots[index];
   return spot === undefined
     ? { things }
     : { things, breaks: { at: spot.at, r: l.thing / 2 + BREAK_OUT } };

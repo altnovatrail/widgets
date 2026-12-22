@@ -1,21 +1,28 @@
 // The goal of the topic of patterns: a row of things follows a rule read off the things the scene
 // gives — a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number
 // grows or falls by one step, shown at least twice — and the goal asks what the rule says: the row
-// continued to its last place, the thing at its "?", the number on the card there, how many of a
-// thing the row holds once continued, or how many places a ring holds where it continues to so
-// many of a thing. Where the statement tells that two things take turns, the part is those two,
+// continued to its last place, the thing at its "?" or at a place past the row, the number on the
+// card there, how many of a thing the row holds once continued — to its last place or to a length
+// past it —, the place of the nth of a thing, or how many places a ring holds where it continues to
+// so many of a thing. Where the statement tells that two things take turns, the part is those two,
 // each given on some place, whole twice or not. The rule and the answer are read off the scene with
 // no search; a state meets the goal where it holds that answer. A row that follows no rule, or two
 // that disagree on a place to fill, is refused: a child could not tell which is meant either.
 import { integer, map, object, pointer, string } from "../../cores/json.js";
 import type { Ask, Json, SceneError } from "../../cores/kind.js";
 import { chosenOf, thingAt, toFill } from "./box.js";
-import { type Line, maxPlaces, readBoolean, type State } from "./line.js";
+import { type Line, lastPlace, maxPlaces, readBoolean, type State } from "./line.js";
 import type { Goal } from "./operation.js";
 import { ASKED, maxCard, maxDots, type Thing } from "./things.js";
 
 /** The most things of a part that repeats. */
 export const maxPart = 4;
+
+/**
+ * The farthest place a goal asks about past the drawn row, the longest row it counts on to, and the
+ * most of a thing whose place it asks: the module's numbers go to 100.
+ */
+export const maxFar = 100;
 
 /**
  * The rule of a row: the part that repeats, as its first whole copy reads it, with the place each
@@ -36,16 +43,28 @@ export interface Pattern {
 export const asks = ["row", "thing", "number"] as const;
 
 export interface PatternOptions {
-  readonly ask: (typeof asks)[number] | "count" | "places";
+  readonly ask: (typeof asks)[number] | "count" | "places" | "nth";
   readonly pattern: Pattern;
-  /** The place of the "?", where the goal asks what is there. */
+  /** The place the goal asks what is on: the "?", or a place past the row. */
   readonly at: number | null;
   /** The thing's ID the goal asks for, its part in the box. */
   readonly thing: string | null;
-  /** The number the goal asks for: on the card at the "?", the count, or the ring's places. */
+  /** The number the goal asks for: on the card it asks about, the count, the ring's places or the place of the nth. */
   readonly value: number | null;
-  /** The thing whose places the goal counts, where it asks a count or the ring's places. */
+  /** The thing whose places the goal counts, where it asks a count, the ring's places or the nth's place. */
   readonly counted: string | null;
+  /** The length a count goes to past the drawn row, where the goal gives one; null where it counts the row. */
+  readonly length: number | null;
+}
+
+/**
+ * What the rule puts on a place of the row continued past its last, by its index from the row's
+ * first place: the part's thing, or the step's number.
+ */
+export function ruleAt(pattern: Pattern, index: number): string | number {
+  const rule = pattern.rule;
+  if ("part" in rule) return pattern.row[index % rule.part.length] as string;
+  return (pattern.row[0] as number) + rule.step * index;
 }
 
 /** What the scene gives each place, a thing's ID, or null where it gives a "?" or nothing. */
@@ -269,22 +288,145 @@ function witness(pattern: Pattern): { readonly [member: string]: Json } {
   };
 }
 
+/** A whole number past the drawn row, to `maxFar`, or undefined with its error added. */
+function readFar(
+  value: unknown,
+  least: number,
+  path: string,
+  errors: SceneError[],
+  what: string,
+): number | undefined {
+  if (least > maxFar) {
+    errors.push({ path, message: `${what} past the row, at most ${maxFar}: the row reaches it` });
+    return undefined;
+  }
+  return integer(value, path, errors, least, maxFar);
+}
+
+/** What the goal reads besides the rule: the members past the drawn row, each where it is given. */
+interface Far {
+  readonly at?: number;
+  readonly length?: number;
+  readonly nth?: readonly [string, number];
+}
+
+/**
+ * The members of a goal that reach past the drawn row, or undefined with their errors added: the
+ * place it asks about, the length it counts to, the nth of a thing; each on an open line alone, and
+ * each with the question it serves.
+ */
+function readFarMembers(
+  o: { readonly [member: string]: unknown },
+  line: Line,
+  path: string,
+  errors: SceneError[],
+): Far | undefined {
+  const before = errors.length;
+  const far: { at?: number; length?: number; nth?: readonly [string, number] } = {};
+  const given = (["at", "length", "nth"] as const).filter((member) => o[member] !== undefined);
+  if (given.length > 0 && line.closed) {
+    errors.push({ path, message: `${given.join(", ")} only on an open row, never a ring` });
+    return undefined;
+  }
+  if (o.at !== undefined) {
+    const at = pointer(path, "at");
+    if (o.ask !== "thing" && o.ask !== "number") {
+      errors.push({
+        path: at,
+        message: 'a place past the row only where the goal asks "thing" or "number"',
+      });
+    } else if ((line.holds ?? []).includes(ASKED)) {
+      errors.push({ path: at, message: 'a place past the row where the row holds no "?"' });
+    } else {
+      far.at = readFar(o.at, lastPlace(line) + 1, at, errors, "a place");
+    }
+  }
+  if (o.length !== undefined) {
+    const at = pointer(path, "length");
+    if (o.count === undefined) {
+      errors.push({ path: at, message: 'a length only where the goal asks "count"' });
+    } else {
+      far.length = readFar(o.length, line.places + 1, at, errors, "a length");
+    }
+  }
+  if (o.nth !== undefined) {
+    const at = pointer(path, "nth");
+    const members = map(o.nth, at, errors);
+    const entries = Object.entries(members ?? {});
+    const [entry] = entries;
+    if (members !== undefined && (entry === undefined || entries.length > 1)) {
+      errors.push({ path: at, message: "one thing, with which of it the goal asks the place of" });
+    } else if (entry !== undefined) {
+      const [thing, n] = entry;
+      if (!line.things.has(thing)) {
+        errors.push({
+          path: pointer(at, thing),
+          message: "the ID of a thing of the line's things",
+        });
+      }
+      const which = integer(n, pointer(at, thing), errors, 1, maxFar);
+      if (which !== undefined && line.things.has(thing)) far.nth = [thing, which];
+    }
+  }
+  return errors.length > before ? undefined : far;
+}
+
+/** How many places hold a thing once the part continues the row to a length, from its first place. */
+function countTo(pattern: Pattern, counted: string, length: number): number {
+  let count = 0;
+  for (let i = 0; i < length; i++) if (ruleAt(pattern, i) === counted) count++;
+  return count;
+}
+
+/** The index of the place of the nth of a thing as the part continues the row, from its first place. */
+function nthIndex(pattern: Pattern, thing: string, n: number): number {
+  let seen = 0;
+  for (let i = 0; ; i++) {
+    if (ruleAt(pattern, i) === thing) seen++;
+    if (seen === n) return i;
+  }
+}
+
 export const pattern: Goal<PatternOptions> = {
   name: "pattern",
   schema: {
-    description:
-      'The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where "turns" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", its part of the row of options the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.',
+    description: `The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where "turns" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, its part of the row of options the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.`,
     type: "object",
     properties: {
       ask: {
         description:
-          'What the goal asks of the row: row, the row continued; thing, the thing on its "?"; number, the number on the card on its "?".',
+          'What the goal asks of the row: row, the row continued; thing, the thing on its "?" or on the place "at"; number, the number on the card there.',
         enum: [...asks],
+      },
+      at: {
+        description: `A place past the drawn row of an open line, by its number, at most ${maxFar}, that the goal asks the thing or the number on, as the rule continues the row: the 39th bead of a long string. The row then holds no "?". Where left out, the goal asks about the "?".`,
+        type: "integer",
+        minimum: 0,
+        maximum: maxFar,
       },
       count: {
         description:
-          "The thing whose places the goal counts once the part that repeats continues the row to its last place.",
+          "The thing whose places the goal counts once the part that repeats continues the row to its last place, or to its length.",
         $ref: "#/$defs/thing-id",
+      },
+      length: {
+        description: `How many places the row has, from its first place, where it goes on past the places drawn, at most ${maxFar}: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.`,
+        type: "integer",
+        minimum: 3,
+        maximum: maxFar,
+      },
+      nth: {
+        description: `One thing by its ID, with which of it, 1 to ${maxFar}, counted from the row's first place: the key is the number of the place the part continued puts it on, as "at which place is the 9th cloud?". An open line's, of a thing of the part.`,
+        type: "object",
+        propertyNames: { $ref: "#/$defs/thing-id" },
+        additionalProperties: {
+          description: "Which of the thing, counted from the row's first place.",
+          type: "integer",
+          minimum: 1,
+          maximum: maxFar,
+        },
+        minProperties: 1,
+        maxProperties: 1,
       },
       places: {
         description:
@@ -306,30 +448,40 @@ export const pattern: Goal<PatternOptions> = {
         type: "boolean",
       },
     },
-    oneOf: (["ask", "count", "places"] as const).map((member) => ({
+    oneOf: (["ask", "count", "places", "nth"] as const).map((member) => ({
       description: `What the goal asks, by ${member}.`,
       properties: { [member]: { description: `The goal's ${member}.` } },
       required: [member],
     })),
+    dependentRequired: { at: ["ask"], length: ["count"] },
     unevaluatedProperties: false,
   },
 
   read(value: unknown, line: Line, path: string, errors: SceneError[]): PatternOptions | undefined {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["ask", "count", "places", "turns"]);
+    const o = object(
+      value,
+      path,
+      errors,
+      [],
+      ["ask", "count", "places", "nth", "turns", "at", "length"],
+    );
     if (o === undefined) return undefined;
-    if ([o.ask, o.count, o.places].filter((member) => member !== undefined).length !== 1) {
+    if ([o.ask, o.count, o.places, o.nth].filter((member) => member !== undefined).length !== 1) {
       errors.push({
         path,
-        message: 'what the goal asks: "ask", "count" a thing, or "places" by a thing\'s count',
+        message:
+          'what the goal asks: "ask", "count" a thing, "nth" of a thing, or "places" by a thing\'s count',
       });
       return undefined;
     }
     const ask =
       o.ask === undefined
-        ? o.count === undefined
-          ? "places"
-          : "count"
+        ? o.count !== undefined
+          ? "count"
+          : o.nth !== undefined
+            ? "nth"
+            : "places"
         : (string(o.ask, pointer(path, "ask"), errors, asks, "row, thing or number") as
             | (typeof asks)[number]
             | undefined);
@@ -342,7 +494,10 @@ export const pattern: Goal<PatternOptions> = {
     const told = o.places === undefined ? undefined : readTold(o.places, line, path, errors);
     const turns =
       o.turns === undefined ? false : readBoolean(o.turns, pointer(path, "turns"), errors);
-    if (ask === undefined || turns === undefined || errors.length > before) return undefined;
+    const far = readFarMembers(o, line, path, errors);
+    if (ask === undefined || turns === undefined || far === undefined || errors.length > before) {
+      return undefined;
+    }
 
     const pattern = patternOf(line, turns);
     if (typeof pattern === "string") {
@@ -356,6 +511,7 @@ export const pattern: Goal<PatternOptions> = {
       thing: null,
       value: null,
       counted: null,
+      length: null,
     };
     if (ask === "row") {
       if (!(line.holds ?? []).some((held) => held === null || held === ASKED)) {
@@ -364,14 +520,26 @@ export const pattern: Goal<PatternOptions> = {
       }
       return options;
     }
-    if (ask === "count" || told !== undefined) {
-      const counted = told?.[0] ?? (o.count as string);
+    if (ask === "count" || ask === "nth" || told !== undefined) {
+      const counted = told?.[0] ?? far.nth?.[0] ?? (o.count as string);
       if (!("part" in pattern.rule)) {
-        errors.push({ path, message: "a count of a thing, in a row whose part repeats" });
+        errors.push({
+          path,
+          message: `a ${ask === "nth" ? "place" : "count"} of a thing, in a row whose part repeats`,
+        });
         return undefined;
       }
-      const count = pattern.row.filter((id) => id === counted).length;
-      if (told === undefined) return { ...options, value: count, counted };
+      if (far.nth !== undefined) {
+        if (!pattern.rule.part.includes(counted)) {
+          errors.push({ path: pointer(path, "nth"), message: "a thing of the part that repeats" });
+          return undefined;
+        }
+        const place = line.first + nthIndex(pattern, counted, far.nth[1]);
+        return { ...options, value: place, counted };
+      }
+      const count = countTo(pattern, counted, far.length ?? line.places);
+      if (told === undefined)
+        return { ...options, value: count, counted, length: far.length ?? null };
       // A ring's places come round in whole parts, so the count of a thing tells how many they are.
       if (!line.closed || count !== told[1]) {
         errors.push({
@@ -385,18 +553,35 @@ export const pattern: Goal<PatternOptions> = {
       return { ...options, value: line.places, counted };
     }
 
-    const asked = (line.holds ?? []).flatMap((held, i) => (held === ASKED ? [i] : []));
-    const [i] = asked;
-    if (asked.length !== 1 || i === undefined) {
-      errors.push({ path, message: 'one "?" on the row, the place the goal asks about' });
-      return undefined;
+    let at: number;
+    let wanted: string | number;
+    if (far.at !== undefined) {
+      at = far.at;
+      wanted = ruleAt(pattern, at - line.first);
+      const rule = pattern.rule;
+      const most = "dots" in rule && rule.dots ? maxDots : maxCard;
+      if (typeof wanted === "number" && (wanted < 0 || wanted > most)) {
+        errors.push({
+          path: pointer(path, "at"),
+          message: `a place the step puts a card from 0 to ${most} on, not ${wanted}`,
+        });
+        return undefined;
+      }
+    } else {
+      const asked = (line.holds ?? []).flatMap((held, i) => (held === ASKED ? [i] : []));
+      const [i] = asked;
+      if (asked.length !== 1 || i === undefined) {
+        errors.push({ path, message: 'one "?" on the row, the place the goal asks about' });
+        return undefined;
+      }
+      at = line.first + i;
+      wanted = pattern.row[i] as string | number;
     }
-    const at = line.first + i;
-    const wanted = pattern.row[i] as string | number;
     if (ask === "number") {
       const number = typeof wanted === "number" ? wanted : cardOf(line.things.get(wanted))?.card;
       if (number === undefined) {
-        errors.push({ path, message: 'a card on the "?", whose number the goal asks' });
+        const on = far.at === undefined ? 'the "?"' : `place ${at}`;
+        errors.push({ path, message: `a card on ${on}, whose number the goal asks` });
         return undefined;
       }
       return { ...options, at, value: number };
@@ -406,7 +591,7 @@ export const pattern: Goal<PatternOptions> = {
     if (inBox.length !== 1 || thing === undefined) {
       errors.push({
         path,
-        message: 'the row of options, holding the one thing the rule puts on the "?"',
+        message: `the row of options, holding the one thing the rule puts on ${far.at === undefined ? 'the "?"' : `place ${at}`}`,
       });
       return undefined;
     }

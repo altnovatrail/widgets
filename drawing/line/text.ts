@@ -144,6 +144,7 @@ const words = {
     letters: "The notebook's letters",
     boxThing: (name: string, chosen: boolean) => `Options: ${name}${chosen ? ", chosen" : ""}`,
     between: (a: number, b: number) => `The gap between places ${a} and ${b}`,
+    linePlaces: (a: number, b: number) => `The line of places ${a} to ${b}`,
     picked: (place: string) => `${place}. Now tap a thing among the options.`,
     pickFirst: "Tap a place first, then a thing among the options.",
     boxKeys:
@@ -218,6 +219,7 @@ const words = {
     letters: "Буквы тетради",
     boxThing: (name: string, chosen: boolean) => `Варианты: ${name}${chosen ? ", выбрано" : ""}`,
     between: (a: number, b: number) => `Промежуток между местами ${a} и ${b}`,
+    linePlaces: (a: number, b: number) => `Строка мест с ${a} по ${b}`,
     picked: (place: string) => `${place}. Теперь нажмите вещь среди вариантов.`,
     pickFirst: "Сначала нажмите место, потом вещь среди вариантов.",
     boxKeys:
@@ -506,6 +508,10 @@ const pictureWords: Readonly<Record<Picture, readonly [en: string, ru: string]>>
   flower: ["flower", "цветок"],
   saucer: ["saucer", "блюдце"],
   daisy: ["daisy", "ромашка"],
+  medal: ["medal", "медаль"],
+  magnet: ["magnet", "магнит"],
+  die: ["die", "игральный кубик"],
+  scissors: ["scissors", "ножницы"],
 };
 
 // The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.

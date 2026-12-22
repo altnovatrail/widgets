@@ -50,14 +50,17 @@ import {
   HOP_MS,
   hopAt,
   hopCurve,
+  isOmitted,
   JUMPER,
   LABEL,
   type Layout,
   layout,
   nameOf,
+  OMITTED,
   onScreen,
   onStage,
   type Point,
+  pastOmitted,
   perch,
   roundedBox,
   track,
@@ -532,9 +535,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
     const places = l.spots.length;
     if (this.#focus < places) this.#back = this.#focus;
-    const to = bare
+    const step = bare
       ? itemStep(l.shape, places, pastPlaces(shown), this.#focus, event.key, this.#back)
       : undefined;
+    const to = step === undefined ? undefined : pastOmitted(l, this.#focus, step);
     if (to !== undefined) {
       event.preventDefault();
       this.#cursor?.keyed();
@@ -739,7 +743,16 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       if ("band" in mark) out.push(this.#el("path", `mark-band ${mark.kind}`, { d: mark.band }));
     }
     for (const d of rule.copies) out.push(this.#el("path", "copy", { d }));
+    // The lines a long row leaves out stand as three dots between those shown.
+    const left = l.lines?.omitted;
+    if (left != null) {
+      for (const k of [-1, 0, 1]) {
+        const at = { x: left.at.x, y: left.at.y + k * OMITTED.apart };
+        out.push(this.#circle("omitted", at, OMITTED.dot));
+      }
+    }
     l.spots.forEach((spot, i) => {
+      if (isOmitted(l, i)) return;
       // A thing marks its place itself, a tick only a bare place.
       if (shown.held === null) out.push(this.#line("tick", beside(spot, -4), beside(spot, 4)));
       if (spot.number === this.#picked) {

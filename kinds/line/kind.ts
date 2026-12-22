@@ -11,8 +11,9 @@ import {
   readPart,
   takeName,
 } from "../../cores/registry.js";
-import { type Line, readLine, type State } from "./line.js";
+import { type Line, lastPlace, readLine, type State } from "./line.js";
 import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
+import type { PatternOptions } from "./pattern.js";
 import { lineCounters } from "./posts.js";
 
 export interface Scene {
@@ -21,6 +22,9 @@ export interface Scene {
   readonly operations: readonly { readonly op: Operation; readonly options: unknown }[];
   readonly goal: { readonly goal: Goal; readonly options: unknown } | null;
 }
+
+/** The operations a row laid in lines plays: no post, cut, jumper, queue or gear stands on it. */
+const inLines = new Set(["fill", "choose", "suppose"]);
 
 /** A move: one member, named by its operation, holding what the operation's move holds. */
 export type Move = { readonly [operation: string]: Json };
@@ -140,6 +144,27 @@ export function lineKind(
           ? undefined
           : (found: Goal, v, p, e) => found.read(v, line, p, e, counters),
       );
+
+      if (line?.lines != null) {
+        for (const named of chosen.keys()) {
+          if (inLines.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a row laid in lines plays: fill, choose or suppose",
+          });
+        }
+      }
+
+      // Nothing stands on a place past the row but the thing the box chooses: a scene that plays
+      // other operations and not the box's choice could never meet the goal that asks it.
+      const far = goal?.goal.name === "pattern" ? (goal.options as PatternOptions).at : null;
+      const playsChoice = chosen.size === 0 || chosen.has("choose");
+      if (line !== undefined && far != null && far > lastPlace(line) && !playsChoice) {
+        errors.push({
+          path: "/goal/pattern/at",
+          message: "a place past the row only where the scene plays choose, or plays nothing",
+        });
+      }
 
       if (goal !== null) {
         for (const op of registry.operations) {

@@ -38,8 +38,10 @@ export type Shape = (typeof shapes)[number];
  * the landmarks of a map that the sheets of the topics of positions, paths and rows and columns
  * hold, with the cherry and the nut on the parts of a cake and a chocolate bar to share, the log
  * a frog hops by, the star and the envelope that mark a date of a month's page or a strip, and the
- * chestnut, the flower and the saucer of the rows of the topic of comparing groups, and the daisy
- * of the topic of ways: the one set of every kind that draws a picture, as one drawing draws each.
+ * chestnut, the flower and the saucer of the rows of the topic of comparing groups, the daisy
+ * of the topic of ways, and the medal, the magnet, the die and the scissors that the balances of
+ * grade 2 weigh beside its log, biscuit, socks and lorry: the one set of every kind that draws a
+ * picture, as one drawing draws each.
  */
 export const pictures = [
   ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
@@ -66,7 +68,7 @@ export const pictures = [
   ...["crown", "lantern", "lorry", "ladybird", "palm-tree", "puzzle-piece", "tree"],
   ...["snowman", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
   ...["cherry", "nut", "log", "star", "envelope", "chestnut", "flower", "saucer"],
-  ...["daisy"],
+  ...["daisy", "medal", "magnet", "die", "scissors"],
 ] as const;
 export type Picture = (typeof pictures)[number];
 

@@ -1,8 +1,10 @@
 // The parts of a scene of line that every state of it lays on the stage, each with its ID, which the
 // widget's parts carry and a handle, a mark and a lesson's step name: a place by its number, "3"; a
 // gap between two neighbouring places of a line of things, "3-4", round a ring "8-1"; the row of a
-// notebook's letters, "letters"; the jumper; the row of options, "box", and each of its things,
-// "box-<id>"; the panel of ways under a line of gears and each of its ways. They follow the scene
+// notebook's letters, "letters"; a line of a row laid in lines, "line-25-27"; the jumper; the row of
+// options, "box", and each of its things, "box-<id>"; the panel of ways under a line of gears and
+// each of its ways. A row laid in lines that leaves lines out has no part of a place left out, nor
+// of a gap beside one, nor of a line left out. They follow the scene
 // alone, never the layout. What comes and goes with the state — a gap between posts that stand
 // apart, the counters, the buttons of the jumps and of leaving a queue — is the drawing's alone.
 //
@@ -18,11 +20,13 @@ import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { type Way, wayPart, ways } from "./gears.js";
 import type { Scene } from "./kind.js";
 import type { Line } from "./line.js";
+import { linePart, linesOf, omitted } from "./lines.js";
 
 export type Part =
   | { readonly id: string; readonly of: "place"; readonly place: number }
   | { readonly id: string; readonly of: "gap"; readonly places: readonly [number, number] }
   | { readonly id: string; readonly of: "letters" }
+  | { readonly id: string; readonly of: "line"; readonly places: readonly [number, number] }
   | { readonly id: string; readonly of: "jumper" }
   | { readonly id: string; readonly of: "box" }
   | { readonly id: string; readonly of: "thing"; readonly thing: string }
@@ -161,8 +165,8 @@ export function shownLine(scene: Scene, hidden: readonly string[]): Line {
 /**
  * Every part of the scene a step shows, in the order the drawing reports them: the places; the
  * panel of ways and its ways, under a line of gears; the gaps between neighbouring places of a line
- * of things, round a ring the last to the first; the row of letters; the jumper; the row of options and its
- * things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`, `lettersHidden`,
+ * of things, round a ring the last to the first; the row of letters; the lines of a row laid in
+ * lines, each whose first place shows; the jumper; the row of options and its things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`, `lettersHidden`,
  * `boxShown` and `waysShown` read them; an ID of any other part, or of none, is left out of the
  * reckoning, and that part stays. With nothing hidden it is every part of the scene.
  */
@@ -170,9 +174,10 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const line = scene.line;
   const shown = shownLine(scene, hidden);
   const all: Part[] = [];
+  const lines = line.lines;
   for (let i = 0; i < shown.places; i++) {
     const place = line.first + i;
-    all.push({ id: String(place), of: "place", place });
+    if (!omitted(lines, place)) all.push({ id: String(place), of: "place", place });
   }
   const gears = line.gears !== null && !line.closed;
   const panel = waysShown(hidden);
@@ -185,10 +190,16 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     for (let i = 0; i < pairs; i++) {
       const a = line.first + i;
       const b = line.first + ((i + 1) % shown.places);
+      if (omitted(lines, a) || omitted(lines, b)) continue;
       all.push({ id: gapId([a, b]), of: "gap", places: [a, b] });
     }
   }
   if (hasLetters(scene) && !lettersHidden(scene, hidden)) all.push({ id: LETTERS, of: "letters" });
+  for (const [from, to] of lines === null ? [] : linesOf(line, lines)) {
+    if (from - line.first < shown.places && !omitted(lines, from)) {
+      all.push({ id: linePart(from, to), of: "line", places: [from, to] });
+    }
+  }
   if (scene.operations.some(({ op }) => op.name === "jump"))
     all.push({ id: "jumper", of: "jumper" });
   const box = boxShown(line, hidden);

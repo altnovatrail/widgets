@@ -7,12 +7,13 @@
 // the places hold and the row of options are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
-// look.ts.
+// look.ts, and a long row laid in lines, by lines.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
 import { type Gears, readGears } from "./gears.js";
+import { type Lines, readLines } from "./lines.js";
 import { type LineLook, lookMembers, readLineLook } from "./look.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Things } from "./things.js";
@@ -51,6 +52,8 @@ export interface Line extends Things, LineLook {
   readonly story: readonly Change[];
   /** The gears on the places, a gear on each, where the line has them; null where left out. */
   readonly gears: Gears | null;
+  /** How a long row of things is laid in lines; null where it is laid in one. */
+  readonly lines: Lines | null;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -169,7 +172,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ["places"],
     [
       ...["first", "spacing", "vertical", "closed", "sides", "posts", "things", "holds", "box"],
-      ...["room", "notebook", "clues", "story", "gears", ...lookMembers],
+      ...["room", "notebook", "clues", "story", "gears", "lines", ...lookMembers],
     ],
   );
   if (o === undefined) {
@@ -235,6 +238,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     clues: [],
     story: [],
     gears: null,
+    lines: null,
     ...things,
     ...look,
   };
@@ -242,13 +246,45 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     o.posts === undefined ? [] : readPlaces(line, o.posts, pointer(path, "posts"), errors);
   const gears =
     o.gears === undefined ? null : readGears(o.gears, line, pointer(path, "gears"), errors);
+  const lines =
+    o.lines === undefined ? null : readLines(o.lines, line, pointer(path, "lines"), errors);
+  if (lines != null) {
+    alone({ ...line, posts: posts ?? [], gears: gears ?? null }, o, pointer(path, "lines"), errors);
+  }
   return posts === undefined ||
     clues === undefined ||
     story === undefined ||
     gears === undefined ||
+    lines === undefined ||
     errors.length > before
     ? undefined
-    : { ...line, posts, clues, story, gears };
+    : { ...line, posts, clues, story, gears, lines };
+}
+
+/**
+ * Adds the error of a row laid in lines that has what the lines do not lay: posts, gears, clues or
+ * a story of names, a name under a thing, a notebook's letters, or room past its places.
+ */
+function alone(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const has = [
+    line.posts.length > 0,
+    line.gears !== null,
+    o.clues !== undefined || o.story !== undefined,
+    [...line.things.values()].some((thing) => "name" in thing || thing.letter !== undefined),
+    line.notebook || line.room > line.places,
+  ];
+  if (has.some(Boolean)) {
+    errors.push({
+      path,
+      message:
+        "lines only of a row of things with no posts, gears, clues, story, names, letters, notebook or room past its places",
+    });
+  }
 }
 
 /**

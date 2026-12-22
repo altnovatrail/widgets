@@ -1,0 +1,47 @@
+{
+  "description": "The task patterns-toy-queue-ducks: a duck, a frog, a duck and a snail, twice, of a queue of 27 toys, and the goal how many ducks the queue has. The key is 14, the task's key, read off the scene.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "snail": {
+          "picture": "snail"
+        }
+      },
+      "holds": ["duck", "frog", "duck", "snail", "duck", "frog", "duck", "snail"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "duck",
+        "length": 27
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["duck", "frog", "duck", "snail"],
+        "copies": [1, 5]
+      },
+      "row": ["duck", "frog", "duck", "snail", "duck", "frog", "duck", "snail"]
+    }
+  }
+}

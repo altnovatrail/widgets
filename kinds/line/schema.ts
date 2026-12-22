@@ -10,6 +10,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { cluesSchema } from "./clues.js";
 import { gearsSchema } from "./gears.js";
 import { maxNumber, maxPlaces, maxSpacing } from "./line.js";
+import { linesSchema } from "./lines.js";
 import { lookSchema } from "./look.js";
 import { allows, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
@@ -166,10 +167,11 @@ export function lineSchema(registry: Registry): Schema {
           clues: clues.member,
           story: story.member,
           gears: gears.member,
+          lines: linesSchema(),
           ...lookSchema(),
         },
         required: ["places"],
-        dependentRequired: { sides: ["closed"] },
+        dependentRequired: { sides: ["closed"], lines: ["holds"] },
         allOf: [
           {
             not: {
@@ -234,6 +236,38 @@ export function lineSchema(registry: Registry): Schema {
               required: ["closed", "gears"],
             },
           },
+          {
+            not: {
+              properties: {
+                closed: { description: "A ring.", const: true },
+                lines: { description: "Lines given." },
+              },
+              required: ["closed", "lines"],
+            },
+          },
+          {
+            not: {
+              properties: {
+                vertical: { description: "Upright.", const: true },
+                lines: { description: "Lines given." },
+              },
+              required: ["vertical", "lines"],
+            },
+          },
+          ...(
+            [
+              ["gears", { description: "Gears given." }],
+              ["clues", { description: "Clues given." }],
+              ["story", { description: "A story given." }],
+              ["notebook", { description: "A notebook's letters.", const: true }],
+            ] as const
+          ).map(([member, given]) => ({
+            not: {
+              properties: { [member]: given, lines: { description: "Lines given." } },
+              required: [member, "lines"],
+            },
+          })),
+
           {
             description: `The option "It cannot be told" in the row of options where the line's things name it.`,
             not: {

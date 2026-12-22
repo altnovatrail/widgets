@@ -24,6 +24,7 @@ import {
   between,
   DIGIT,
   gapFrame,
+  isOmitted,
   type Layout,
   letterRoom,
   loop,
@@ -301,7 +302,9 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
   const groups = shown.held === null && shown.gears === null ? [] : GROUPED;
   const apart = new Set((shown.gears?.gears.apart ?? []).map((place) => indexOf(line, place)));
   const placeOf = (id: string) =>
-    /^[0-9]+$/.test(id) && l.spots[indexOf(line, Number(id))] !== undefined
+    /^[0-9]+$/.test(id) &&
+    l.spots[indexOf(line, Number(id))] !== undefined &&
+    !isOmitted(l, indexOf(line, Number(id)))
       ? indexOf(line, Number(id))
       : undefined;
   // Each run of neighbouring places a kind groups, by the places in it, outlined once.
@@ -381,6 +384,13 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       laid.push({ kind: mark.kind, outline: gapFrame(l, first).outline });
       continue;
     }
+    const row = lineRow(shown, l, mark.id);
+    if (row !== undefined) {
+      const across = placeRing(l, mark.kind);
+      const outline = loop(l, row[0], row[1], across, across, across);
+      if (outline !== undefined) laid.push({ kind: mark.kind, outline });
+      continue;
+    }
     const letters = mark.id === LETTERS ? lettersBox(shown, l) : undefined;
     if (letters !== undefined) {
       laid.push({ kind: mark.kind, outline: roundedBox(grown(letters, BOX_OUT), 6) });
@@ -403,6 +413,14 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
   }
   return laid;
+}
+
+/** A line of a row laid in lines by its part's ID, the indices of its places shown; none for another part. */
+function lineRow(shown: Picture, l: Layout, id: string): readonly [number, number] | undefined {
+  const named = /^line-([0-9]+)-([0-9]+)$/.exec(id);
+  if (named === null || l.lines === undefined) return undefined;
+  const first = Number(named[1]) - shown.line.first;
+  return l.lines.rows.find(([from]) => from === first);
 }
 
 /**

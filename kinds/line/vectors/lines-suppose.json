@@ -1,0 +1,96 @@
+{
+  "description": "A row of 21 beads, red, blue, yellow again and again, laid a copy a line, the lines of places 4 to 15 left out, place 21 the \"?\", and the part supposed red, blue: it breaks at place 3, on a line shown, as a fork plays a supposition on a row laid in lines; no goal, as a supposition allows none.",
+  "scene": {
+    "line": {
+      "places": 21,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        }
+      },
+      "holds": [
+        "red",
+        "blue",
+        "yellow",
+        "red",
+        "blue",
+        "yellow",
+        "red",
+        "blue",
+        "yellow",
+        "red",
+        "blue",
+        "yellow",
+        "red",
+        "blue",
+        "yellow",
+        "red",
+        "blue",
+        "yellow",
+        "red",
+        "blue",
+        "?"
+      ],
+      "lines": {
+        "each": 3,
+        "omit": {
+          "from": 4,
+          "to": 15
+        }
+      }
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "part": ["red", "blue"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "part": ["red", "blue", "yellow"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "part": ["red", "blue", "yellow"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

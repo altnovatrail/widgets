@@ -10,8 +10,12 @@
 // a lesson's step hides is laid whole and shows its first places alone, so no place moves when the
 // next step shows the rest; a thing among the options or a way of the panel it hides leaves its cell
 // empty, and the box or the panel hidden whole, or a line of the box at its bottom, takes no room,
-// so the stage grows at its bottom alone. Nothing here names the DOM.
+// so the stage grows at its bottom alone. A long row laid in lines puts its lines one under
+// another, each as a row of things is laid, a half slot past each line's end for the gap to the
+// next line, its last place numbered, and the lines it leaves out one mark of three dots between
+// those shown. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
+import { linesOf, omitted } from "../../kinds/line/lines.js";
 import { boxHidden, boxPart, holdsThings, lettered, waysShown } from "../../kinds/line/parts.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -93,6 +97,18 @@ export interface Layout {
   readonly gear?: GearSize;
   /** The panel of ways under a line of gears, where a lesson's step shows a way of it. */
   readonly ways?: WaysLaid;
+  /** A long row of things laid in lines, where the scene lays it so. */
+  readonly lines?: LinesLaid;
+}
+
+/** A long row of things laid in lines. */
+export interface LinesLaid {
+  /** The width of a place's slot along a line. */
+  readonly slot: number;
+  /** The lines laid, each by the indices of its first place and its last, in order. */
+  readonly rows: readonly (readonly [number, number])[];
+  /** The places left out, by their indices, and the middle of the mark laid for them; null where none are. */
+  readonly omitted: { readonly from: number; readonly to: number; readonly at: Point } | null;
 }
 
 /** The room beside an open line, and round a ring, for the posts, the jumper's hops and the words. */
@@ -156,6 +172,29 @@ export const LABEL_OFF = 18;
  * places' numbers and the letters, and under the letters.
  */
 export const LETTER = { least: 16, most: 22, share: 0.6, gap: 3, after: 2 } as const;
+/**
+ * The mark of the lines a long row leaves out: the room it takes between two lines, its three dots'
+ * radius, and how far apart they lie.
+ */
+export const OMITTED = { room: 30, dot: 2.5, apart: 8 } as const;
+
+/**
+ * Where the keys' cursor lands from an item to another, by their indices: past the places a row
+ * laid in lines leaves out, the way it goes, as the eye steps over the mark; else where it goes.
+ */
+export const pastOmitted = (l: Layout, from: number, to: number): number => {
+  const off = l.lines?.omitted;
+  if (off == null || to < off.from || to > off.to) return to;
+  // A view the step cuts within the places left out ends at them: the cursor stays where it is.
+  const past = to > from ? off.to + 1 : off.from - 1;
+  return past < l.spots.length ? past : from;
+};
+
+/** Whether a place, by its index, is one a row laid in lines leaves out, which nothing draws. */
+export const isOmitted = (l: Layout, index: number): boolean => {
+  const off = l.lines?.omitted;
+  return off != null && index >= off.from && index <= off.to;
+};
 
 /** The size of a notebook's letters under a row of things of a side. */
 export const letterSize = (thing: number): number =>
@@ -309,6 +348,9 @@ export function layout(
   let under = 0;
   let letters: Layout["letters"];
   let names: Layout["names"];
+  if (shape === "row" && holds && line.lines !== null) {
+    return linesLayout(line, width, hidden);
+  }
   if (shape === "row" && holds) {
     // Each place in the middle of a slot, the slots side by side and centred.
     const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / slots);
@@ -450,6 +492,91 @@ export function layout(
 }
 
 /**
+ * A long row of things laid in lines on a stage of a width: a line's places in slots side by side,
+ * as many as a line holds and half a slot more past its end, for the gap to the next line; the lines
+ * one under another, each as high as a row of things with its numbers and a path's under them; the
+ * lines left out one mark between those shown; each line's last place numbered; the row of options
+ * under the last line.
+ */
+function linesLayout(line: Line, width: number, hidden: readonly string[]): Layout {
+  const lines = line.lines as NonNullable<Line["lines"]>;
+  const each = lines.each;
+  const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / (each + 0.5));
+  const thing = thingSize(s);
+  const x0 = (width - (each + 0.5) * s) / 2;
+  const under = thing / 2 + HAIR;
+  const high = ABOVE + thing / 2 + under + 4 + LABEL + 15 + LABEL / 2 + 2;
+  const index = (place: number) => place - line.first;
+  const rows: (readonly [number, number])[] = [];
+  const spots: Spot[] = [];
+  const labelled: boolean[] = [];
+  let top = 0;
+  let mark: Point | undefined;
+  for (const [from, to] of linesOf(line, lines)) {
+    if (omitted(lines, from)) {
+      if (mark === undefined) {
+        mark = { x: x0 + (each * s) / 2, y: top + OMITTED.room / 2 };
+        top += OMITTED.room;
+      }
+      for (let place = from; place <= to; place++) {
+        spots.push({ number: place, at: mark, normal: { x: 0, y: -1 } });
+        labelled.push(false);
+      }
+      continue;
+    }
+    const y = top + ABOVE + thing / 2;
+    for (let place = from; place <= to; place++) {
+      const at = { x: x0 + (place - from + 0.5) * s, y };
+      spots.push({ number: place, at, normal: { x: 0, y: -1 } });
+      labelled.push(place === to);
+    }
+    rows.push([index(from), index(to)]);
+    top += high;
+  }
+  const off = lines.omit;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, top), hidden) : undefined;
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? top,
+    spots,
+    centre: { x: width / 2, y: top / 2 },
+    radius: 0,
+    pitch: s,
+    thing,
+    numberOff: under + 4 + LABEL / 2,
+    labelled,
+    out: thing / 2,
+    picture: 0,
+    post: POST,
+    under,
+    lines: {
+      slot: s,
+      rows,
+      omitted:
+        off === null || mark === undefined
+          ? null
+          : { from: index(off.from), to: index(off.to), at: mark },
+    },
+    ...(box === undefined ? {} : { box }),
+  };
+}
+
+/**
+ * The lines of a row laid in lines that a run of places passes, each by the indices of its first
+ * and last place in the run; the whole run on a line that is no row laid in lines.
+ */
+export function rowsOf(l: Layout, from: number, to: number): (readonly [number, number])[] {
+  const [a, b] = from <= to ? [from, to] : [to, from];
+  if (l.lines === undefined) return [[a, b]];
+  return l.lines.rows.flatMap(([first, last]) =>
+    Math.max(a, first) <= Math.min(b, last)
+      ? [[Math.max(a, first), Math.min(b, last)] as const]
+      : [],
+  );
+}
+
+/**
  * A line of gears on a stage of a width: each place a gear, its post's side the one its arrow takes
  * — up from a row, right of a column —, its number on the other where no gear has a letter, and the
  * panel of ways under the gears. A gear is a thing as wide as its teeth reach.
@@ -563,9 +690,26 @@ export const adjoining = (a: Box | undefined, b: Box): boolean =>
  * of its row: every place shown, and the stage, stay where the whole line lays them.
  */
 export function firstPlaces(l: Layout, places: number): Layout {
-  return places >= l.spots.length
-    ? l
-    : { ...l, spots: l.spots.slice(0, places), labelled: l.labelled.slice(0, places) };
+  if (places >= l.spots.length) return l;
+  const lines = l.lines;
+  return {
+    ...l,
+    spots: l.spots.slice(0, places),
+    labelled: l.labelled.slice(0, places),
+    ...(lines === undefined
+      ? {}
+      : {
+          lines: {
+            ...lines,
+            rows: lines.rows.flatMap(([first, last]) =>
+              first < places ? [[first, Math.min(last, places - 1)] as const] : [],
+            ),
+            // Places left out past the view are no mark: the dots stand for lines still shown after.
+            omitted:
+              lines.omitted === null || lines.omitted.to + 1 >= places ? null : lines.omitted,
+          },
+        }),
+  };
 }
 
 /** A point beside a place: out along its post's side, or in, the other way, where negative. */
@@ -605,6 +749,14 @@ export function between(l: Layout, from: number, to: number): string {
     }
     const large = 2 * count > n ? 1 : 0;
     return `M ${pt(a.at)} A ${r} ${r} 0 ${large} 1 ${pt((spots[to] as Spot).at)}`;
+  }
+  if (l.lines !== undefined) {
+    return rowsOf(l, from, to)
+      .map(([a, b]) => {
+        const ends = [a, b].map((i) => pt(beside(spots[i] as Spot, -l.under)));
+        return `M ${ends.join(" L ")}`;
+      })
+      .join(" ");
   }
   const route = along(l, from, to).map((i) => beside(spots[i] as Spot, -l.under));
   return `M ${route.map(pt).join(" L ")}`;
@@ -696,7 +848,8 @@ export function placeBox(l: Layout, index: number): Box {
   const side = Math.min(l.pitch, REACH);
   const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row") {
-    const out = Math.min(OUT + l.out, at.y);
+    // A line of a row laid in lines takes a touch no higher than its own top.
+    const out = Math.min(OUT + l.out, l.lines === undefined ? at.y : ABOVE + l.out);
     return { x: at.x - side / 2, y: at.y - out, width: side, height: out + inward };
   }
   const out = OUT + l.out;
@@ -715,7 +868,7 @@ export function nearest(l: Layout, p: Point): number | undefined {
   let distance = Number.POSITIVE_INFINITY;
   l.spots.forEach((spot, i) => {
     const d = length(sub(p, spot.at));
-    if (d < distance && inBox(placeBox(l, i), p)) {
+    if (d < distance && !isOmitted(l, i) && inBox(placeBox(l, i), p)) {
       best = i;
       distance = d;
     }
@@ -775,6 +928,11 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
 export function gapFrame(l: Layout, index: number): Frame {
   const a = l.spots[index] as Spot;
   const b = l.spots[(index + 1) % l.spots.length] as Spot;
+  // The gap from a line's last place to the next line's first lies in the half slot past its end.
+  const end = l.lines?.rows.some(([, last]) => last === index) === true;
+  if (end && l.lines !== undefined) {
+    return frameBetween(a.at, { x: a.at.x + l.lines.slot, y: a.at.y }, l.thing);
+  }
   if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
   const d = sub(b.at, a.at);
   const normal = unit(add(a.normal, b.normal));
@@ -817,6 +975,12 @@ export function loop(
   beyond: number,
   corner: number,
 ): string | undefined {
+  if (l.lines !== undefined) {
+    const traced = rowsOf(l, from, to).map(([first, last]) =>
+      loop({ ...l, lines: undefined }, first, last, across, beyond, corner),
+    );
+    return traced.length === 0 ? undefined : traced.join(" ");
+  }
   const a = (l.spots[from] as Spot).at;
   const b = (l.spots[to] as Spot).at;
   if (l.shape === "row" || l.shape === "upright") {
