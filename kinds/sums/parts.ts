@@ -153,3 +153,12 @@ export function parts(
   }
   return all;
 }
+
+/**
+ * The row of number cards and the options of a target, that a task's own buttons say already, by
+ * their parts. The cards of a pool, each to use once, are given by the puzzle, so they stay.
+ */
+export const offered = (scene: Scene): readonly string[] => [
+  ...(scene.box === null || scene.once ? [] : [BOX]),
+  ...(scene.options ?? []).map(optionPart),
+];

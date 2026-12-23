@@ -100,7 +100,7 @@ describe.each(engines())("the lesson of level balances in %s", (engine) => {
       expect(await said()).toBe("On balance 1 the pan holds more than the pineapple.");
       await tapOn("b2-left-pineapple");
       expect(await said()).toBe("");
-      expect(await asked()).toBe('[{"thing":"watermelon","count":1},{"thing":"orange","count":9}]');
+      expect(await asked()).toBe('[{"thing":"orange","count":9},{"thing":"watermelon","count":1}]');
 
       // Step 3 opens on the pan step 2 left, a number of it no move; step 4 on the same pan.
       const left = (await states()).length;

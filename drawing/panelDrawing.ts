@@ -39,6 +39,7 @@ import {
   type Kept,
   keptAt,
   keptWith,
+  leftOut,
   lessonStep,
   partsOnScreen,
   type StagePart,
@@ -175,6 +176,8 @@ export abstract class PanelDrawing<
   #asked = -1;
   /** The line under the panel that says why the rules refused a tap, where the scene may refuse one. */
   #bar?: HTMLElement;
+  /** The words the line keeps room for, joined, as last laid beside it. */
+  #room = "";
   /** The learner's undo and reset over the panel, once a scene the kind lays them over came. */
   #undo?: {
     readonly element: HTMLElement;
@@ -201,9 +204,15 @@ export abstract class PanelDrawing<
   /**
    * The panel laid for a scene at a width, in the language now, without the parts a lesson's step
    * hides, by their IDs, where the kind hides them: each part shown lies where it would with
-   * nothing hidden.
+   * nothing hidden. `hosted`, on a child's task whose touches the host takes, a button that makes a
+   * move is not laid, nor its room.
    */
-  protected abstract laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout;
+  protected abstract laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout;
 
   /** Every part the panel reports, on the stage, with what it shows of the state. */
   protected abstract shown(view: View<Scene, State, Move>, l: Layout): readonly StagePart[];
@@ -226,6 +235,15 @@ export abstract class PanelDrawing<
     l: Layout,
     cursor: string | undefined,
   ): Laid;
+
+  /**
+   * The buttons of a scene that make a move, by their parts: while the host takes every touch the
+   * keys reach none of them, and they are unseen, by the kind's look under `data-host-moves`, or, on
+   * a child's task, not laid at all. None, for a kind that lays no such button.
+   */
+  protected buttons(_scene: Scene): readonly string[] {
+    return [];
+  }
 
   /** The box of every part the camera frames, on the stage: the parts reported, or a kind's own. */
   protected boxes(view: View<Scene, State, Move>, l: Layout): ReadonlyMap<string, Box> {
@@ -269,6 +287,16 @@ export abstract class PanelDrawing<
    */
   protected refuses(_scene: Scene): boolean {
     return false;
+  }
+
+  /**
+   * The words a tap on a scene may bring to the line under the panel, in the language now, where
+   * some of them wrap on a phone's panel: the line keeps the room of the tallest from the start, by
+   * the shared look `drawing/bar.css`, so that the widget grows under no finger. None, for a kind
+   * whose line of one row holds them all.
+   */
+  protected barWords(_scene: Scene): readonly string[] {
+    return [];
   }
 
   /**
@@ -371,8 +399,9 @@ export abstract class PanelDrawing<
       this.#framed = undefined;
       this.#cameraParts = [];
       this.relay();
-    } else if (hiddenOf(view).join(" ") !== this.#hidden) {
-      // A step that hides or shows a part lays the panel anew; the size it asks then follows.
+    } else if (leftOut(view) !== this.#hidden) {
+      // A step that hides or shows a part, and a task whose touches the host takes or gives back,
+      // lays the panel anew; the size it asks then follows.
       this.relay();
     }
     // Every new state — the tap's own move, an undo, the tutor's move — and a lesson's step, which
@@ -424,7 +453,10 @@ export abstract class PanelDrawing<
     const dy = scroller?.scrollTop ?? 0;
     const r = svg.getBoundingClientRect();
     const origin = { x: r.left + dx, y: r.top + dy };
-    return partsOnScreen(this.shown(view, l), this.#fit(l), origin);
+    // A kind whose layout keeps such a button's place reports it no more than it shows it.
+    const gone = view.hosted === true ? this.buttons(view.scene) : [];
+    const shown = this.shown(view, l).filter(({ id }) => !gone.includes(id));
+    return partsOnScreen(shown, this.#fit(l), origin);
   }
 
   size(): Wanted {
@@ -462,9 +494,8 @@ export abstract class PanelDrawing<
   protected relay(): void {
     const view = this.view;
     if (view === undefined) return;
-    const hidden = hiddenOf(view);
-    this.#hidden = hidden.join(" ");
-    this.layout = this.laidOut(view.scene, this.#width(), hidden);
+    this.#hidden = leftOut(view);
+    this.layout = this.laidOut(view.scene, this.#width(), hiddenOf(view), view.hosted === true);
     this.#framed = this.#frameOf(this.#cameraParts);
   }
 
@@ -519,10 +550,18 @@ export abstract class PanelDrawing<
     this.#chosen = chosen;
   }
 
+  /** The targets now: while the host takes every touch, no button that makes a move among them. */
+  #reached(view: View<Scene, State, Move>, l: Layout): readonly Target[] {
+    const reach = this.reach(view, l);
+    if (this.#learnerMoves) return reach;
+    const buttons = this.buttons(view.scene);
+    return reach.filter(({ id }) => !buttons.includes(id));
+  }
+
   /** The target the keys' cursor stands on, whether or not it is shown. */
   protected get aimed(): Target | undefined {
     const [view, l] = [this.view, this.layout];
-    return view === undefined || l === undefined ? undefined : this.reach(view, l)[this.#focus];
+    return view === undefined || l === undefined ? undefined : this.#reached(view, l)[this.#focus];
   }
 
   /**
@@ -533,7 +572,7 @@ export abstract class PanelDrawing<
     const view = this.view;
     const l = this.layout;
     if (view === undefined || l === undefined) return;
-    const at = this.reach(view, l).findIndex((target) => target.id === id);
+    const at = this.#reached(view, l).findIndex((target) => target.id === id);
     if (at >= 0) this.#focus = at;
   }
 
@@ -560,20 +599,26 @@ export abstract class PanelDrawing<
     const svg = this.#svg;
     if (view === undefined || l === undefined || svg === undefined) return;
     if (this.#left.signal.aborted) return;
-    const reach = this.reach(view, l);
+    const reach = this.#reached(view, l);
     const taps = reach.length > 0;
     // A move may take a target away, as a copy let go does: the cursor stays on the last one left.
     this.#focus = Math.max(0, Math.min(this.#focus, reach.length - 1));
     const cursor = this.#cursor?.shown === true && taps ? reach[this.#focus]?.id : undefined;
     const laid = this.draw(view, l, cursor);
-    const refuses = this.refuses(view.scene);
+    // Where the host takes every touch of a task no tap is refused, so the line keeps no room.
+    const refuses = view.hosted !== true && this.refuses(view.scene);
     if (refuses && this.#bar === undefined) {
+      const line = this.doc.createElement("div");
+      line.className = "bar-line";
       this.#bar = this.doc.createElement("p");
       this.#bar.className = "bar-said";
-      this.#root?.append(this.#bar);
+      line.append(this.#bar);
+      this.#root?.append(line);
     }
     if (this.#bar !== undefined) this.#bar.hidden = !refuses;
-    this.#layUndo(view.scene, svg);
+    this.#keepRoom(refuses ? this.barWords(view.scene) : []);
+    this.#layUndo(view.hosted !== true && this.undoes(view.scene), svg);
+    this.#root?.toggleAttribute("data-host-moves", !this.#learnerMoves);
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${laid.label} ${laid.keys}` : laid.label);
     svg.setAttribute("width", String(l.width));
@@ -588,14 +633,29 @@ export abstract class PanelDrawing<
     }
   }
 
+  /** Lays the words the line under the panel keeps room for beside it, hidden, where they change. */
+  #keepRoom(words: readonly string[]): void {
+    const joined = words.join("\n");
+    const bar = this.#bar;
+    if (bar === undefined || joined === this.#room) return;
+    this.#room = joined;
+    const kept = words.map((said) => {
+      const p = this.doc.createElement("p");
+      p.className = "bar-room";
+      p.setAttribute("aria-hidden", "true");
+      p.textContent = said;
+      return p;
+    });
+    bar.parentElement?.replaceChildren(bar, ...kept);
+  }
+
   /**
    * The learner's undo and reset over a scene the kind lays them over, line's buttons and words,
    * made the first time one comes and hidden over any other. Where the host takes every touch they
    * are hidden, their room kept, so that the panel stands where it stood when the moves become the
-   * learner's.
+   * learner's; on a child's task they take no room.
    */
-  #layUndo(scene: Scene, svg: SVGSVGElement): void {
-    const undoes = this.undoes(scene);
+  #layUndo(undoes: boolean, svg: SVGSVGElement): void {
     if (undoes && this.#undo === undefined) {
       const element = this.doc.createElement("div");
       element.className = "bar";
@@ -759,7 +819,7 @@ export abstract class PanelDrawing<
     if (press === undefined || press.id !== event.pointerId) return;
     this.#press = undefined;
     if (l === undefined || view === undefined) return;
-    const reach = this.reach(view, l);
+    const reach = this.#reached(view, l);
     const to = this.#point(event, l);
     const target =
       press.on === l ? tappedOn(reach, press.at, to, (t, p) => this.holds(t, p)) : undefined;
@@ -780,7 +840,7 @@ export abstract class PanelDrawing<
     const l = this.layout;
     if (view === undefined || l === undefined || event.target !== this.#svg) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const reach = this.reach(view, l);
+    const reach = this.#reached(view, l);
     const to = cursorStep(reach.length, this.#focus, event.key);
     if (to !== undefined) {
       event.preventDefault();

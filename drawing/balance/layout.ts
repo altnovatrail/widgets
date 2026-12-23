@@ -325,8 +325,8 @@ function layBalance(
     const box = { x: cx - width / 2, y: bottom + s.foot.gap, width, height: o.height };
     share = { id: sharePart(n), box };
     extra.push(
-      rect("pill", box.x, box.y, box.width, box.height, o.height / 2),
-      words("option-words", cx, box.y + box.height / 2, o.size, text),
+      rect("pill share", box.x, box.y, box.width, box.height, o.height / 2),
+      words("option-words share", cx, box.y + box.height / 2, o.size, text),
     );
   }
   return {
@@ -366,9 +366,9 @@ export const weighed = (scene: Scene): boolean =>
  * moves, one a supposition tips hanging as it would; then the "?" a goal of a count asks, level: the
  * things asked on its left pan, and on its right one what the swaps make of them, or a "?".
  */
-function hungOf(scene: Scene, state: unknown): readonly (Hung & Named)[] {
+function hungOf(scene: Scene, state: unknown, hosted: boolean): readonly (Hung & Named)[] {
   const held = pansOf(scene, state);
-  const shares = scene.moves.includes("share");
+  const shares = !hosted && scene.moves.includes("share");
   const given = scene.suppose && isWeighed(scene, state) ? state.supposed : null;
   const balances = held.balances.map((pans, i) => {
     const supposed = given?.balance === i + 1 ? given : undefined;
@@ -404,9 +404,10 @@ function layWeighed(
   state: unknown,
   lang: Language,
   hidden: readonly string[],
+  hosted: boolean,
 ) {
   const inner = width - 2 * sizes.side;
-  const hung = hungOf(scene, state);
+  const hung = hungOf(scene, state, hosted);
   const [balances, asked] = [hung.filter((b) => !b.asked), hung.find((b) => b.asked)];
   const holds = (b: Hung, side: Side) =>
     panCount(b, side) + laidOn(b.supposed, side).reduce((sum, item) => sum + item.count, 0);
@@ -480,9 +481,16 @@ function layWeighed(
 }
 
 /** The balances, side by side where they fit and no pan holds more than two lines of two. */
-function layBalances(scene: Scene, s: Sizes, width: number, state: unknown, lang: Language) {
+function layBalances(
+  scene: Scene,
+  s: Sizes,
+  width: number,
+  state: unknown,
+  lang: Language,
+  hosted: boolean,
+) {
   const inner = width - 2 * s.side;
-  const hung = hungOf(scene, state);
+  const hung = hungOf(scene, state, hosted);
   const count = hung.length;
   const most = hung.map((b) => Math.max(panCount(b, "left"), panCount(b, "right")));
   const beside =
@@ -666,7 +674,8 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
  * lesson's step's hidden parts, by their IDs, as `parts` of the kind reads them: every part shown
  * lies where it lies with nothing hidden. A row of the chain the step hides takes no room, nor do
  * options hidden with no row shown under them; under a row shown they keep theirs, the hairline
- * above them too, so the row lies where it does with every option shown.
+ * above them too, so the row lies where it does with every option shown — but outside a lesson,
+ * `closed`, where no later step shows them.
  */
 export function layout(
   scene: Scene,
@@ -674,6 +683,8 @@ export function layout(
   lang: Language,
   hidden: readonly string[] = [],
   state?: unknown,
+  closed = false,
+  hosted = false,
 ): Layout {
   const on = device(width);
   if (isRows(scene)) {
@@ -693,7 +704,7 @@ export function layout(
   }
   const s = SIZES[on];
   if (weighed(scene)) {
-    const laid = layWeighed(scene, s, on, width, state, lang, hidden);
+    const laid = layWeighed(scene, s, on, width, state, lang, hidden, hosted);
     return {
       device: on,
       width,
@@ -707,7 +718,7 @@ export function layout(
       figures: [...laid.balances.flatMap((b) => b.figures), ...laid.figures],
     };
   }
-  const { beside, balances } = layBalances(scene, s, width, state, lang);
+  const { beside, balances } = layBalances(scene, s, width, state, lang, hosted);
   const figures: Drawn[] = balances.flatMap((b) => b.figures);
   let bottom = Math.max(...balances.map(bottomOf));
   let options: LaidOption[] = [];
@@ -715,7 +726,8 @@ export function layout(
   if (scene.options.length > 0) {
     const hair = bottom + s.section;
     const gone = hiddenOptions(scene, hidden);
-    const laid = layOptions(scene, s, width, hair + 1 + s.section, lang, gone, rowShown);
+    const keeps = rowShown && !closed;
+    const laid = layOptions(scene, s, width, hair + 1 + s.section, lang, gone, keeps);
     if (laid.bottom !== null) {
       // Options hidden whole over the row shown keep their room with no hairline of their own.
       if (laid.options.length > 0) figures.push(rect("hair", s.side, hair, width - 2 * s.side, 1));

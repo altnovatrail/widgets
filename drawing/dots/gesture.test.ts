@@ -5,12 +5,14 @@
 // every vector that shades pieces or checks one band playable by taps at the test host's width.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { dots } from "../../kinds/dots/index.ts";
 import type { State } from "../../kinds/dots/kind.ts";
-import { hit, movedParts, type Target, tap, tapSaid, targets } from "./gesture.ts";
+import { hit, movedParts, refusalWords, type Target, tap, tapSaid, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { heldOf, shownParts, stateLaid } from "./showing.ts";
 import { refusal } from "./text.ts";
 import {
+  allVectors,
   bandsNamed,
   bandVectors,
   keyChoosing,
@@ -235,4 +237,30 @@ describe("what the panel says after a tap", () => {
     expect(refusal("no-piece", "en")).toBe("That tap is not allowed.");
     expect(refusal("no-piece", "ru")).toBe("Так коснуться нельзя.");
   });
+
+  test.each(["en", "ru"] as const)(
+    "has its room kept from the start, on every vector's state, in %s",
+    { timeout: 60_000 },
+    (lang) => {
+      const heard = new Set<string>();
+      for (const { file, scene, states } of allVectors) {
+        const l = layout(scene, PANEL);
+        const room = refusalWords(scene, l, lang);
+        for (const state of states) {
+          const held = heldOf(scene, state);
+          const { copies } = stateLaid(l, held);
+          for (const t of targets(scene, l, copies, [], undefined, held.walked)) {
+            const taken = t.move && dots.play(scene, state, t.move, { version: 0, seed: "0" });
+            const reason = t.refused ?? (taken?.ok === false ? taken.reason : undefined);
+            if (reason === undefined) continue;
+            heard.add(reason);
+            expect(room, `${file}: ${reason}`).toContain(refusal(reason, lang));
+          }
+        }
+      }
+      expect([...heard]).toEqual(
+        expect.arrayContaining(["none-picked", "no-side", "no-step", "not-next", "walk-first"]),
+      );
+    },
+  );
 });

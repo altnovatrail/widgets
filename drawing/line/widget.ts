@@ -5,6 +5,7 @@
 import { line } from "../../kinds/line/index.js";
 import type { Move, Scene } from "../../kinds/line/kind.js";
 import type { State } from "../../kinds/line/line.js";
+import { offered } from "../../kinds/line/parts.js";
 import { registry } from "../../kinds/line/registry.js";
 import type { Drawing, Surface, WidgetKind } from "../../shell/widget.js";
 import { lineHandles } from "./handles.js";
@@ -21,5 +22,6 @@ export function lineWidget<D extends Drawing<Scene, State, Move> & Showings>(
     drawing,
     camera: true,
     handles: lineHandles,
+    offered,
   };
 }

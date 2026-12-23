@@ -105,3 +105,7 @@ function truthParts(truth: Truth, table: boolean): Part[] {
   for (const row of cases) for (const id of ids) out.push({ id: cellId(row, id), of: "cell" });
   return out;
 }
+
+/** The row of options, names, things a word names and numbers, that a task's own buttons say already, by their parts. */
+export const offered = (scene: Pick<Scene, "box">): readonly string[] =>
+  scene.box.length > 0 ? [BOX_PART] : [];

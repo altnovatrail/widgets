@@ -115,3 +115,12 @@ export function parts(scene: Scene, hidden: readonly string[] = [], state: State
     }),
   ];
 }
+
+/**
+ * The options in words, that a task's own buttons say already, by their parts; where one shows its
+ * way by the things' pictures, which only the panel shows, all of them stay.
+ */
+export const offered = (scene: Pick<Scene, "options">): readonly string[] =>
+  scene.options?.every((option) => option.things === undefined) === true
+    ? scene.options.map((option) => optionPart(option.id))
+    : [];

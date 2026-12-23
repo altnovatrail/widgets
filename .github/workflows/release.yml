@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 env:
-  RELEASE_LINE: "0.6"
+  RELEASE_LINE: "0.7"
 
 jobs:
   release:
@@ -52,7 +52,7 @@ jobs:
       contents: write
       id-token: write
       actions: read
-    uses: altnovatrail/.github/.github/workflows/release.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
+    uses: altnovatrail/.github/.github/workflows/release.yml@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
     with:
       # What the files are built from — a pathspec's * takes any depth —: the layer, its schemas,
       # handles and vectors, which the package holds; the shell, the drawings and the protocol's

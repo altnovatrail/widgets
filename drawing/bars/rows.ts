@@ -772,6 +772,13 @@ function linesAt(
   return { tops, between, end: y };
 }
 
+/** How many years have passed; every row holds one more a year, so the first tells it. */
+function yearsPassed(scene: Scene, counts: Counts): number {
+  if (scene.year === null) return 0;
+  const first = scene.groups[0]?.id ?? "";
+  return totalOf(counts, first) - totalOf(countsOf(scene, {}), first);
+}
+
 /** What lies under the rows: the buttons by the group each stands under, the time, the options. */
 interface Under {
   readonly buttons: ReadonlyMap<string, readonly LaidButton[]>;
@@ -785,7 +792,8 @@ interface Under {
  * packs, whose options no tap chooses, in one line with the buttons where they fit, so that both
  * stand in sight of the things on a phone. A button or an option a step hides leaves its room to
  * the others in place, and a line with nothing shown takes none; the time the years reach stays
- * written where its buttons are hidden, as a fork's option passes the years.
+ * written where its buttons are hidden, as a fork's option passes the years. `hosted`, on a child's
+ * task whose touches the host takes, no button is laid, nor its room.
  */
 function buttonsUnder(
   scene: Scene,
@@ -794,10 +802,14 @@ function buttonsUnder(
   on: Device,
   counts: Counts,
   hidden: readonly string[],
+  hosted: boolean,
 ): Under {
   const sizes = SIZES[on];
   const buttons = new Map<string, LaidButton[]>();
-  if (!keepsButtons(scene)) {
+  const years = yearsPassed(scene, counts);
+  // On a child's task whose touches the host takes no button stands, and the time is written only
+  // where the tutor passed a year.
+  if (!keepsButtons(scene) || (hosted && years === 0)) {
     const options = optionsUnder(scene, width, top, sizes, hidden);
     return { buttons, time: null, figures: [], options };
   }
@@ -816,7 +828,7 @@ function buttonsUnder(
   const [first, last] = [pills[0], pills.at(-1)];
   const beside = first !== undefined && first.box.y === last?.box.y;
   const start = beside ? first.box.x - lead : (width - total) / 2;
-  const aged = hidesYears(scene, hidden);
+  const aged = hosted || hidesYears(scene, hidden);
   const gone = aged || hidesRounds(scene, hidden);
   const figures: Figure[] = [];
   if (!gone) {
@@ -838,12 +850,8 @@ function buttonsUnder(
   const line = aged && options.laid.length === 0 ? TIME[on].line : b.height;
   let time: Layout["time"] = null;
   if (scene.year !== null) {
-    // Every row holds one more a year, so the first tells how many have passed.
-    const [age, given] = [counts, countsOf(scene, {})].map((at) =>
-      totalOf(at, moves[0]?.group ?? ""),
-    );
     time = {
-      years: (age ?? 0) - (given ?? 0),
+      years,
       x: width / 2,
       y: y + line / 2,
       size: TIME[on].size,
@@ -869,6 +877,7 @@ export function rowsLayout(
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
   hidden: readonly string[] = [],
   boxed = 0,
+  hosted = false,
 ): Layout {
   const bands = scene.rows === "bands";
   const g = gridOf(scene, width);
@@ -1022,7 +1031,7 @@ export function rowsLayout(
   const packedAt = tops[scene.groups.findIndex((group) => group.id === scene.pack?.group)] ?? [];
   const frames = boxFrames(scene, boxed, g, packedAt);
   back.push(...frames.figures);
-  const under = buttonsUnder(scene, width, bottom, on, counts, hidden);
+  const under = buttonsUnder(scene, width, bottom, on, counts, hidden, hosted);
   const { buttons } = under;
   const groups = scene.groups.map((group, i): LaidGroup => {
     const laid = laidGroups.get(group.id);
@@ -1075,10 +1084,11 @@ export const panelLayout = (
   pairs: readonly (readonly [upper: string, lower: string])[] = [],
   hidden: readonly string[] = [],
   boxed = 0,
+  hosted = false,
 ): Layout =>
   inRows(scene)
-    ? rowsLayout(scene, width, counts, spares, pairs, hidden, boxed)
-    : layout(scene, width, counts, spares, hidden);
+    ? rowsLayout(scene, width, counts, spares, pairs, hidden, boxed, hosted)
+    : layout(scene, width, counts, spares, hidden, hosted);
 
 /**
  * A thing a tap has chosen to move, on a disc of the marks' violet under its picture, laid again

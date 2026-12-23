@@ -1,7 +1,7 @@
 // Where the panel of cycle lays a dial: the key of the lesson on a phone's panel, its clock
 // and its buttons in the sheet's sight, at the brief's sizes on an iPad's and the test host's width, stepping nowhere as the width grows; rows too long
 // for a phone in two lines; the buttons' room kept under the clock a goal counts from as under a
-// clock that turns; the three faces, a "?"
+// clock that turns; the three faces, the four numbers of a small clock, a "?"
 // and hands swapped; a clock to choose as one part; and, on every scene vector of a dial at every
 // width, every part within the panel, the frames of no two gaps overlapping, no clock's parts
 // overlapping another's, the buttons and the clocks to choose a finger's targets, and every
@@ -13,6 +13,7 @@ import { hourAfter } from "../../kinds/cycle/dial.ts";
 import { overlap as polygonsOverlap } from "../../template/outline.ts";
 import { reckon } from "../cards/picture.ts";
 import { type Box, boxAround } from "../frame.ts";
+import type { Drawn } from "../line/shapes.ts";
 import { jsonIn } from "../vectors.fixture.ts";
 import {
   BUTTON,
@@ -82,7 +83,8 @@ describe("the key of the lesson", () => {
     expect(a.size).toBe(185);
     expect(a.centre.x).toBe(149);
     expect(a.centre.y).toBeCloseTo(8 + 1.16 * 92.5);
-    // Its numbers 13 px on a ring of radius 72, each hour's box a finger's target of 24 on a side.
+    // Its numbers 13 px on a ring of radius 72, each hour's box a finger's target of 24 on a side; the
+    // clocks to choose write 12, 3, 6 and 9 alone, at 12 px.
     const nine = a.hours[8];
     expect(nine?.hour).toBe(9);
     expect(distance(nine?.at ?? a.centre, a.centre)).toBeCloseTo(0.39 * 185);
@@ -91,7 +93,7 @@ describe("the key of the lesson", () => {
       l.figures
         .filter((f) => f.look === "number")
         .map((f) => f.el === "text" && Math.round(f.size)),
-    ).toEqual(Array.from({ length: 12 }, () => 13).concat(Array.from({ length: 36 }, () => 8)));
+    ).toEqual(Array.from({ length: 12 }, () => 13).concat(Array.from({ length: 12 }, () => 12)));
     const small = ["x", "y", "z"].map((id) => clockIn(l, id));
     expect(small.map((c) => Math.round(c.size))).toEqual([91, 91, 91]);
     expect(new Set(small.map((c) => c.centre.y)).size).toBe(1);
@@ -340,8 +342,8 @@ describe("the faces", () => {
   test("lay every hour's mark clear of its number, a clock to choose on a phone's too", () => {
     for (const width of WIDTHS) {
       for (const c of layout(named("cycle-lesson-key"), width).clocks) {
-        const size = Math.max(8, SHARES.number * c.size);
-        for (const hour of [9, 10, 11, 12]) {
+        const size = Math.max(12, SHARES.number * c.size);
+        for (const hour of SHARES.number * c.size < 12 ? [9, 12] : [9, 10, 11, 12]) {
           const angle = (hour * Math.PI) / 6;
           // How far the number's digits, 0.72 of their size high, reach out toward the mark.
           const reach =
@@ -350,6 +352,51 @@ describe("the faces", () => {
           expect(SHARES.ring * c.size + reach, `${c.clock.id} ${hour} at ${width}`).toBeLessThan(
             SHARES.mark.from * c.size,
           );
+        }
+      }
+    }
+  });
+
+  test("write only 12, 3, 6 and 9 on a clock too small for twelve numbers of 12 px, nothing else moved", () => {
+    const row = dialOf({
+      dial: {
+        face: "numbers",
+        clocks: [
+          { id: "A", time: "3:00" },
+          { id: "B", time: "4:00" },
+        ],
+        rows: [["A", "B"]],
+      },
+    });
+    const at = (width: number) => {
+      const l = layout(row, width);
+      return { l, a: clockIn(l, "A"), numbers: looks(l, "number") as (Drawn & { text: string })[] };
+    };
+    // Two in a line grow from 140 to 200 across: twelve numbers stand from the first width that
+    // gives each its 12 px.
+    const step = Array.from({ length: 333 }, (_, i) => 298 + i).find(
+      (width) => SHARES.number * at(width).a.size >= 12,
+    ) as number;
+    const [under, over] = [at(step - 1), at(step)];
+    expect(under.numbers.map((n) => n.text)).toEqual(["3", "6", "9", "12", "3", "6", "9", "12"]);
+    expect(over.numbers).toHaveLength(24);
+    for (const { l } of [under, over]) expect(looks(l, "tick")).toHaveLength(24);
+    for (const [i, hour] of over.a.hours.entries()) {
+      const was = under.a.hours[i] as (typeof under.a.hours)[number];
+      expect(distance(hour.at, was.at), `hour ${hour.hour}`).toBeLessThan(0.5);
+      expect(Math.abs(hour.box.width - was.box.width)).toBeLessThan(0.1);
+    }
+    for (const [i, gap] of over.a.gaps.entries()) {
+      expect(distance(gap.box, under.a.gaps[i]?.box ?? gap.box)).toBeLessThan(0.5);
+    }
+    expect(partsOf(over.a).map((p) => p.label)).toEqual(partsOf(under.a).map((p) => p.label));
+  });
+
+  test("write no number under 12 px on any scene at any width", { timeout: 60_000 }, () => {
+    for (const { file, scene } of vectors) {
+      for (const width of WIDTHS) {
+        for (const n of looks(layout(scene, width), "number") as (Drawn & { size: number })[]) {
+          expect(n.size, `${file} at ${width}`).toBeGreaterThanOrEqual(12);
         }
       }
     }

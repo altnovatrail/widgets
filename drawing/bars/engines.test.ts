@@ -30,6 +30,7 @@ import {
   click,
   frameWidth,
   laysSettings,
+  leavesButtons,
   type Message,
   openPaused,
   POLL,
@@ -39,6 +40,7 @@ import {
   stood,
   type Tab,
   undoKeys,
+  wordsMoveNothing,
 } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { CELL_MS } from "./motion.ts";
@@ -98,6 +100,21 @@ bundleInEngines("bars", (on) => {
   };
 
   pressing(on, { panel: "bars", scene: key(), part: "option-5", mark: null });
+
+  leavesButtons(
+    on,
+    named("legs-and-ears-ducks-and-hidden-cows.json").scene,
+    /^add-/,
+    ".button-icon",
+  );
+  leavesButtons(on, named("ages-tortoise-tup-six-years.json").scene, /^year/, ".button");
+  wordsMoveNothing(on, ".bar-said", [
+    {
+      name: "a line across another",
+      scene: named("bars-compare-box.json").scene,
+      taps: ["cups-1", "saucers-2", "cups-2", "saucers-1"],
+    },
+  ]);
 
   test(
     "gives every target 24 by 24, on every scene vector the engine plays",

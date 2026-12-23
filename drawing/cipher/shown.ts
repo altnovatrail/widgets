@@ -15,7 +15,7 @@ import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import { type Aimed, chosenRing, type StagePart } from "../panel.js";
-import { codeIn, type LaidCode, type Layout, middleOf } from "./layout.js";
+import { codeIn, type LaidCode, type LaidThing, type Layout, middleOf } from "./layout.js";
 import { boxLabel, codedName, codeName, type Language, said, thingLabel } from "./text.js";
 
 /** How far the ring a supposition lays round a code lies out from it. */
@@ -122,11 +122,15 @@ export const underName =
 const stripName = (scene: Scene, strip: readonly (readonly string[])[], lang: Language): string =>
   strip.map((code) => codeName(code, scene.signs, lang)).join("; ");
 
-/** What a thing among the options is called: its word, or its strip by its place and its codes. */
-function thingName(scene: Scene, thing: Thing, lang: Language): string {
+/**
+ * What a thing among the options is called: its word, or its strip by the letter the panel writes
+ * before it, else by its place, and its codes.
+ */
+function thingName(scene: Scene, thing: Thing, letter: string | null, lang: Language): string {
   if ("text" in thing) return thing.text;
   const strips = (scene.box ?? []).filter((other) => "strip" in other);
-  return said(lang).strip(strips.indexOf(thing) + 1, stripName(scene, thing.strip, lang));
+  const called = letter ?? strips.indexOf(thing) + 1;
+  return said(lang).strip(called, stripName(scene, thing.strip, lang));
 }
 
 /**
@@ -150,7 +154,7 @@ export function partsOf(
   const chosen = chosenOf(scene, state);
   const codes = new Map<string, LaidCode>(l.codes.map((code) => [code.id, code]));
   const signs = new Map(l.codes.flatMap((code) => code.signs.map((sign) => [sign.id, sign.box])));
-  const things = new Map(l.things.map((thing) => [thing.id, thing.box]));
+  const things = new Map(l.things.map((thing) => [thing.id, thing]));
   const lineOf = (index: number) => scene.key[index] as { value: string; code: readonly string[] };
   const note = scene.note ?? [];
   const word = scene.word ?? [];
@@ -227,11 +231,12 @@ export function partsOf(
         return { id: part.id, label: boxLabel(lang), look: "", box: l.box as Box };
       default: {
         const thing = (scene.box ?? []).find((t) => t.id === part.thing) as Thing;
+        const at = things.get(part.id) as LaidThing;
         return {
           id: part.id,
-          label: thingLabel(thingName(scene, thing, lang), lang),
+          label: thingLabel(thingName(scene, thing, at.letter, lang), lang),
           look: chosen === part.thing ? w.chosen : "",
-          box: things.get(part.id) as Box,
+          box: at.box,
         };
       }
     }

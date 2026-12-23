@@ -6,9 +6,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
 import type { Move, Scene, State } from "../../kinds/balance/kind.ts";
+import { PANEL, vectorsOf } from "../vectors.fixture.ts";
 import { type Layout, layout, panelParts } from "./layout.ts";
 import { heldMarks, heldParts, shownParts } from "./showing.ts";
-import { askedLabel, askedPanLabel, refusedSaid, shareLabel, weighSaid } from "./text.ts";
+import {
+  askedLabel,
+  askedPanLabel,
+  refusedSaid,
+  shareLabel,
+  weighSaid,
+  weighWords,
+} from "./text.ts";
 import { type Held, type WeighTarget, weighs, weighTapOn, weighTargets } from "./weighGesture.ts";
 
 const folder = new URL("../../kinds/balance/vectors/", import.meta.url);
@@ -22,6 +30,7 @@ const carrots = read("balance-carrots-rabbit");
 const lemons = read("balance-lemons-strawberries");
 const potato = read("balance-potato-onions");
 
+const AT = { version: 0, seed: "0" };
 const played = (scene: Scene, moves: readonly Move[]): State =>
   moves.reduce((state, move, version) => {
     const r = balance.play(scene, state, move, { version, seed: "0" });
@@ -315,4 +324,39 @@ describe("what the panel says", () => {
       expect(refusedSaid(reason, "ru"), reason).not.toBe(refusedSaid(reason, "en"));
     }
   });
+
+  test.each(["en", "ru"] as const)(
+    "has room kept from the start, whatever a tap brings under the panel, on every vector's state, in %s",
+    { timeout: 60_000 },
+    (lang) => {
+      let heard = 0;
+      for (const { file, scene, states } of vectorsOf(folder, balance)) {
+        if (!weighs(scene, layout(scene, PANEL, lang))) continue;
+        const room = weighWords(scene, lang);
+        const most = Math.max(...room.map((words) => words.length));
+        for (const state of states) {
+          const reach = weighTargets(layout(scene, PANEL, lang, [], state));
+          const chosen = [null, ...reach.flatMap((t) => ("held" in t ? [t.held] : []))];
+          for (const tapped of reach) {
+            for (const held of chosen) {
+              const tap = weighTapOn(scene, state, tapped, held);
+              const taken = tap.move && balance.play(scene, state, tap.move, AT);
+              const words =
+                taken?.ok === false
+                  ? refusedSaid(taken.reason, lang)
+                  : tap.said === "held"
+                    ? ""
+                    : weighSaid(scene, tap.said, lang);
+              if (words === "") continue;
+              heard++;
+              if (typeof tap.said === "object")
+                expect(words.length, file).toBeLessThanOrEqual(most);
+              else expect(room, file).toContain(words);
+            }
+          }
+        }
+      }
+      expect(heard).toBeGreaterThan(500);
+    },
+  );
 });

@@ -14,6 +14,7 @@ import {
   mayRefuse,
   movedParts,
   refusalOf,
+  refusalWords,
   type Target,
   tapOn,
   tapSaid,
@@ -23,6 +24,7 @@ import { layout, panelLayout } from "./layout.ts";
 import { markShape, panelMarks, widened } from "./marks.ts";
 import { partsOf } from "./shown.ts";
 import { targetParts } from "./targetShown.ts";
+import { said } from "./text.ts";
 import { named, PANEL, WIDTHS } from "./vectors.fixture.ts";
 
 const key = named("sums-key");
@@ -257,6 +259,21 @@ describe("a refusal", () => {
     expect(refusalOf({ ok: false, reason: "used" })).toBe("used");
     expect(refusalOf({ ok: true })).toBeUndefined();
     expect(refusalOf(undefined)).toBeUndefined();
+  });
+
+  test("has the words of each one the scene may bring, room for which is kept from the start", () => {
+    const refused = "That tap is not allowed.";
+    expect(refusalWords(named("sums-riddle"), "en")).toEqual([]);
+    expect(refusalWords(nadia, "en")).toEqual([
+      "Every dart is thrown: undo a throw to throw it again.",
+      refused,
+    ]);
+    expect(refusalWords(key, "ru")).toEqual([said("ru").placeFirst, said("ru").refused]);
+    expect(refusalWords(named("sums-column-carry"), "ru")).toEqual([
+      said("ru").placeFirstDigit,
+      said("ru").refused,
+    ]);
+    expect(refusalWords(named("sums-pool-cases"), "en")).toContain(said("en").used);
   });
 
   test("keeps the place chosen where the shell refuses its fill, and lets it go where the fill plays", () => {

@@ -60,7 +60,7 @@
     }
   ],
   "must": [
-    "Shows none of its own buttons of the learner's moves, its undo and reset among them, while the moves are not the learner's, and shows them once settings says they are, moving no part.",
+    "Shows none of its own buttons of the learner's moves, its undo and reset among them, while the moves are not the learner's, and shows them once settings says they are.",
     "Answers no notification, changes no state for either, and sends its parts again after the settings it takes."
   ]
 }

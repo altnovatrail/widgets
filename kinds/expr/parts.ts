@@ -62,3 +62,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
         ];
   return [...chain, ...turned, ...box];
 }
+
+/** The row of options under a chain, numbers and operations, that a task's own buttons say already, by their parts. */
+export const offered = (scene: Scene): readonly string[] =>
+  scene.mode === "chain" && scene.box.length > 0 ? [BOX] : [];

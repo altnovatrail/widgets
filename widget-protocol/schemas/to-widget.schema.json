@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.5/to-widget.schema.json",
+  "$id": "https://altnovatrail.github.io/spec/widget-protocol/1.6/to-widget.schema.json",
   "title": "A message the widget receives",
   "description": "A message of the widget protocol from the host to the widget: connect on the widget's window, then over the port the requests init and call and the notifications mode, settings and view. A kind's scene, moves and state inside are JSON by the kind's own schema, which this one does not read.",
   "type": "object",
@@ -114,7 +114,7 @@
           "type": "boolean"
         },
         "learner_moves": {
-          "description": "Whether the learner makes moves on the widget: false where the host takes every touch over the widget itself — a lesson's step that waits on the learner's marks or on a pick beside the widget, a task whose sheet takes the touch —, and the widget then shows none of its own buttons of the learner's moves, its undo and reset among them, and takes no undo or reset of the learner's; true where missing. A host sends it to a bundle of 1.4 or later alone.",
+          "description": "Whether the learner makes moves on the widget: false where the host takes every touch over the widget itself — a lesson's step that waits on the learner's marks or on a pick beside the widget, a task whose sheet takes the touch —, and the widget then shows none of its own buttons of the learner's moves, its undo and reset among them, and takes no undo or reset of the learner's; on a scene outside a lesson, in the mode child, it may leave out their room too, and the options it says in words or numbers; true where missing. A host sends it to a bundle of 1.4 or later alone.",
           "type": "boolean"
         },
         "resume": {

@@ -117,7 +117,7 @@ describe("the hops of a new state", () => {
 });
 
 describe("the bar", () => {
-  test("lies under a ring only looked at, chosen from or with its jumps drawn, and over any other", () => {
+  test("lies under a line only looked at or chosen from and a ring with its jumps drawn, and over any other", () => {
     const under = (name: string) => {
       const scene = vector(name);
       return barUnder(picture(scene, line.start(scene)));
@@ -125,7 +125,11 @@ describe("the bar", () => {
     for (const name of ["2-riddle", "2-key", "2-fork", "big-wheel-cabins-seven-and-25"]) {
       expect(under(`round-${name}`), name).toBe(true);
     }
-    for (const name of ["ring-jump", "round-kite-game-fifth-to-go", "ordering-2-key"]) {
+    // A row whose only move is the choice, one that plays nothing and a queue looked at.
+    for (const name of ["ordering-2-riddle", "alternation-2-key", "ordering-fork-answer"]) {
+      expect(under(name), name).toBe(true);
+    }
+    for (const name of ["ring-jump", "round-kite-game-fifth-to-go", "line-lesson-posts-key"]) {
       expect(under(name), name).toBe(false);
     }
   });

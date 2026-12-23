@@ -62,6 +62,7 @@ import {
   slitFigures,
 } from "./flatCuts.js";
 import {
+  type Gliding,
   optionWalk,
   stopFigures,
   walkerParts,
@@ -647,7 +648,7 @@ export interface FlatShown {
 /**
  * What a state of a scene lays over its panel, with what the panel holds of the pieces — the piece
  * chosen and how each lies in its slot —, what the tutor's showings of a square lay in its cells,
- * and the share of an option's walk its motion has run, 0 to 1.
+ * the share of an option's walk its motion has run, 0 to 1, and the walker that glides.
  */
 export function flatShown(
   scene: Scene,
@@ -656,6 +657,7 @@ export function flatShown(
   held: Held = HELD_NONE,
   told: SquareTold = {},
   walked = 1,
+  gliding?: Gliding,
 ): FlatShown {
   const { sheet } = scene;
   const strip = stripOn(scene, state, l);
@@ -675,12 +677,12 @@ export function flatShown(
         : { figures: [], stamps: [] };
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
-    way: wayFigures(scene, state, l.cells, walked),
+    way: wayFigures(scene, state, l.cells, walked, gliding),
     laid,
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,
-      ...walkerStamps(sheet, walkersOf(scene, state, walked), l.cells, l.thing),
+      ...walkerStamps(sheet, walkersOf(scene, state, walked), l.cells, l.thing, gliding),
       ...paper.stamps,
     ],
     figures: [

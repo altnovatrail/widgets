@@ -63,11 +63,11 @@
         {
           "left": [
             {
-              "thing": "heart",
+              "thing": "circle",
               "count": 1
             },
             {
-              "thing": "circle",
+              "thing": "heart",
               "count": 1
             }
           ],
@@ -256,11 +256,11 @@
             {
               "left": [
                 {
-                  "thing": "heart",
+                  "thing": "circle",
                   "count": 1
                 },
                 {
-                  "thing": "circle",
+                  "thing": "heart",
                   "count": 1
                 }
               ],

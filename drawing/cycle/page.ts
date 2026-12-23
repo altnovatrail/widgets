@@ -202,9 +202,10 @@ function dateStamps(d: LaidDate): Stamp[] {
 /**
  * The panel laid for a page's or a strip's scene at a width: the brief's sizes where the panel
  * holds them, and all of it smaller by one share where it does not; a strip on an iPad in one row
- * of cells as wide as the panel holds, at most a page's columns.
+ * of cells as wide as the panel holds, at most a page's columns. `hosted`, on a child's task whose
+ * touches the host takes, neither the buttons nor their room is laid.
  */
-export function pageLayout(scene: PageScene, width: number): PageLayout {
+export function pageLayout(scene: PageScene, width: number, hosted = false): PageLayout {
   const on = device(width);
   const sizes = PAGE_SIZES[on];
   const { page } = scene;
@@ -251,8 +252,8 @@ export function pageLayout(scene: PageScene, width: number): PageLayout {
       }));
   let bottom = top + lines * cell.height;
   const buttonsY = bottom + sizes.under;
-  if (pageKeepsRoom(scene)) bottom = buttonsY + BUTTON.height;
-  const buttons = buttonsAt(scene, width, buttonsY);
+  if (!hosted && pageKeepsRoom(scene)) bottom = buttonsY + BUTTON.height;
+  const buttons = hosted ? [] : buttonsAt(scene, width, buttonsY);
   const figures: Drawn[] = [
     ...dates.flatMap(dateFigures),
     ...heads.map((h) =>

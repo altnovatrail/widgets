@@ -100,12 +100,12 @@
           ],
           "right": [
             {
-              "thing": "tractor",
-              "count": 1
-            },
-            {
               "thing": "car",
               "count": 2
+            },
+            {
+              "thing": "tractor",
+              "count": 1
             }
           ]
         },
@@ -174,12 +174,12 @@
               ],
               "right": [
                 {
-                  "thing": "tractor",
-                  "count": 1
-                },
-                {
                   "thing": "car",
                   "count": 2
+                },
+                {
+                  "thing": "tractor",
+                  "count": 1
                 }
               ]
             },
@@ -238,12 +238,12 @@
               ],
               "right": [
                 {
-                  "thing": "tractor",
-                  "count": 1
-                },
-                {
                   "thing": "car",
                   "count": 2
+                },
+                {
+                  "thing": "tractor",
+                  "count": 1
                 }
               ]
             },
@@ -265,15 +265,15 @@
           "asked": [
             {
               "thing": "bus",
-              "count": 1
-            },
-            {
-              "thing": "tractor",
               "count": 1
             },
             {
               "thing": "car",
               "count": 2
+            },
+            {
+              "thing": "tractor",
+              "count": 1
             }
           ]
         },
@@ -310,12 +310,12 @@
               ],
               "right": [
                 {
-                  "thing": "tractor",
-                  "count": 1
-                },
-                {
                   "thing": "car",
                   "count": 2
+                },
+                {
+                  "thing": "tractor",
+                  "count": 1
                 }
               ]
             },
@@ -335,13 +335,13 @@
             }
           ],
           "asked": [
-            {
-              "thing": "tractor",
-              "count": 2
-            },
             {
               "thing": "car",
               "count": 4
+            },
+            {
+              "thing": "tractor",
+              "count": 2
             }
           ]
         },
@@ -378,12 +378,12 @@
               ],
               "right": [
                 {
-                  "thing": "tractor",
-                  "count": 1
-                },
-                {
                   "thing": "car",
                   "count": 2
+                },
+                {
+                  "thing": "tractor",
+                  "count": 1
                 }
               ]
             },
@@ -404,12 +404,12 @@
           ],
           "asked": [
             {
-              "thing": "tractor",
-              "count": 1
-            },
-            {
               "thing": "car",
               "count": 7
+            },
+            {
+              "thing": "tractor",
+              "count": 1
             }
           ]
         },
@@ -446,12 +446,12 @@
               ],
               "right": [
                 {
-                  "thing": "tractor",
-                  "count": 1
-                },
-                {
                   "thing": "car",
                   "count": 2
+                },
+                {
+                  "thing": "tractor",
+                  "count": 1
                 }
               ]
             },
@@ -539,12 +539,12 @@
             ],
             "right": [
               {
-                "thing": "tractor",
-                "count": 1
-              },
-              {
                 "thing": "car",
                 "count": 2
+              },
+              {
+                "thing": "tractor",
+                "count": 1
               }
             ]
           },

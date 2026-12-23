@@ -26,6 +26,7 @@ import {
   choosing,
   click,
   laysSettings,
+  leavesOptions,
   playedIn,
   type Tab,
 } from "../play.engines.ts";
@@ -52,6 +53,8 @@ bundleInEngines("expr", (on) => {
   });
 
   const { open, parts, stateAt, status, call } = on;
+
+  leavesOptions(on, named("rules-machine-hidden-box.json").scene, /^box/);
 
   choosing(on, {
     panel: "expr",

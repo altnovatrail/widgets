@@ -33,6 +33,7 @@ import { hiddenOf, partsOnScreen } from "../panel.js";
 import { KeysCursor, squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
+import { barRoom, refusedSaid, tapSaid } from "./barWords.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { chainAnswer, chainLaid } from "./chain.js";
 import { canChange, changeMove, chosenName, LEAVES, plays } from "./change.js";
@@ -78,7 +79,6 @@ import {
   barUnder,
   counterText,
   eachText,
-  gearName,
   goesOn,
   indexOf,
   itemId,
@@ -87,7 +87,6 @@ import {
   type Picture,
   pastPlaces,
   picture,
-  placeLabel,
   raised,
   stageParts,
   stillPosts,
@@ -107,7 +106,7 @@ import {
   type Told,
 } from "./showing.js";
 import { type Faded, placedLaid, runLaid, supposedLaid, triedLaid, waysBreak } from "./suppose.js";
-import { type Language, language, refusal, stepLine, text } from "./text.js";
+import { type Language, language, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
 import { boxFrames, boxOf, toldLaid } from "./told.js";
 import { arc, hopNow, hopsOf, startMark, trailLaid } from "./trail.js";
@@ -234,8 +233,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#leave = leave;
     svg.addEventListener("pointerdown", (event) => this.#down(event));
     svg.addEventListener("pointerup", (event) => this.#up(event));
-    svg.addEventListener("pointercancel", () => {
-      this.#press = undefined;
+    // A press ends at its own pointer's cancel alone: a palm the browser takes back leaves the
+    // finger's tap.
+    svg.addEventListener("pointercancel", (event) => {
+      if (this.#press?.id === event.pointerId) this.#press = undefined;
     });
     svg.addEventListener("keydown", (event) => this.#key(event));
     svg.addEventListener("focus", () => this.#lay());
@@ -357,7 +358,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         box: element(chip),
       });
     }
-    // Under a ring's stage the buttons go where the host takes every touch, so they are no parts.
+    // Under a ring's stage and on a child's task the buttons go where the host takes every touch, so
+    // they are no parts.
     const gone = this.#root?.matches("[data-bar-under][data-host-moves]") === true;
     for (const button of gone ? [] : (this.#jumps?.children ?? [])) {
       const way = (button as HTMLElement).dataset.jump as string;
@@ -369,7 +371,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       });
     }
     const leaving = chosenName(shown, this.#picked);
-    if (leaving !== undefined && this.#leave !== undefined && plays(shown, "leaves")) {
+    if (!gone && leaving !== undefined && this.#leave !== undefined && plays(shown, "leaves")) {
       parts.push({
         id: LEAVES,
         label: text(this.#lang).leaves(nameOf(shown.line.things.get(leaving)) ?? leaving),
@@ -499,13 +501,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
-      this.#bar?.say(
-        refusal(
-          taken.reason,
-          this.#lang,
-          (this.#shown?.gears ?? null) !== null ? "gears" : (this.#shown?.line.body ?? null),
-        ),
-      );
+      this.#bar?.say(refusedSaid(this.#shown, taken.reason, this.#lang));
     }
   }
 
@@ -515,7 +511,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   #down(event: PointerEvent): void {
-    if (!event.isPrimary || this.#layout === undefined) return;
+    if (!event.isPrimary || event.button !== 0 || this.#layout === undefined) return;
     event.preventDefault();
     this.#svg?.setPointerCapture?.(event.pointerId);
     this.#press = { id: event.pointerId, at: this.#point(event) };
@@ -525,8 +521,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const press = this.#press;
     const l = this.#layout;
     const shown = this.#shown;
+    if (press === undefined || press.id !== event.pointerId) return;
     this.#press = undefined;
-    if (press === undefined || press.id !== event.pointerId || l === undefined) return;
+    if (l === undefined) return;
     if (shown === undefined) return;
     const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale, this.#picked);
     if (meant.focus !== undefined) this.#focus = meant.focus;
@@ -539,27 +536,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   // or the name it chooses to change.
   #tapped(meant: Tapped): void {
     const shown = this.#shown as Picture;
-    const said = text(this.#lang);
-    if (meant.picked !== undefined) {
-      this.#picked = meant.picked ?? undefined;
-      const name = chosenName(shown, this.#picked);
-      if (shown.gears !== null && meant.picked !== null) {
-        const gear = gearName(shown.gears, shown.line.first, meant.picked, this.#lang);
-        this.#bar?.say(said.gearChosen(gear));
-      } else if (name !== undefined) {
-        this.#bar?.say(
-          said.nameChosen(nameOf(shown.line.things.get(name)) ?? name, canChange(shown)),
-        );
-      } else if (meant.picked !== null) {
-        this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
-      } else {
-        this.#bar?.say("");
-      }
-      this.#lay();
-    }
+    const said = tapSaid(shown, meant, this.#lang);
+    if (meant.picked !== undefined) this.#picked = meant.picked ?? undefined;
+    if (said !== undefined) this.#bar?.say(said);
+    if (meant.picked !== undefined) this.#lay();
     if (meant.move !== undefined) this.#play(meant.move);
-    else if (meant.pickFirst)
-      this.#bar?.say(shown.gears === null ? said.pickFirst : said.gearFirst);
   }
 
   #key(event: KeyboardEvent): void {
@@ -608,15 +589,19 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#fly();
     const said = text(this.#lang);
     const line = shown.line;
-    this.#root?.toggleAttribute("data-bar-under", barUnder(shown));
-    this.#root?.toggleAttribute("data-no-moves", barUnder(shown) && shown.jumper === undefined);
     const view = this.#view as View<Scene, State, Move>;
+    // On a child's task whose touches the host takes, no button of the learner's moves is laid.
+    const hosted = view.hosted === true;
+    const under = hosted || barUnder(shown);
+    this.#root?.toggleAttribute("data-bar-under", under);
+    this.#root?.toggleAttribute("data-no-moves", under && (hosted || shown.jumper === undefined));
     const cursor = this.#cursor?.shown === true ? itemId(shown, this.#focus) : undefined;
     const marks = lineMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     const classes = (base: string, id: string) => {
       const more = partClasses(id, marks);
       return more === "" ? base : `${base} ${more}`;
     };
+    this.#bar?.keep(under ? [] : barRoom(view.scene, this.#lang));
     const step = this.#told?.told.step;
     this.#bar?.solver([
       ...barLines(said, view.lesson?.solver, this.#tutor, (layers) =>

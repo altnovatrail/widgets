@@ -2,7 +2,7 @@
 # container of a stage of .devcontainer/Dockerfile, as the runner's user, with HOME=/tmp and with CI
 # from the step's environment: the five .github's typescript.yml runs — ci-test and ci-engines in
 # toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — and
-# the nine of .github/workflows/ci.yml's own job, ci-lessons, ci-vectors, ci-vectors-even,
+# the nine .github/workflows/ci.yml names in its input checks, ci-lessons, ci-vectors, ci-vectors-even,
 # ci-cells-vectors, ci-webkit-lessons, ci-webkit-vectors, ci-firefox, ci-firefox-lessons and
 # ci-firefox-vectors, in toolchain. The tests in the browsers — the test host's, the lessons' and
 # the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the one

@@ -145,8 +145,11 @@ export const SHARES = {
   hop: 0.06,
 } as const;
 
-/** The least sizes a number of the face and a hop's number are written at, and a hand drawn at. */
-const LEAST = { number: 8, hop: 10, long: 1.5, short: 3, mark: 1 } as const;
+/**
+ * The least sizes a number of the face and a hop's number are written at, and a hand drawn at. The
+ * face's is the least of a word on a sheet: a clock too small for twelve numbers of it writes four.
+ */
+const LEAST = { number: 12, hop: 10, long: 1.5, short: 3, mark: 1 } as const;
 
 /** The least room past a rim: a hop's number at its least size, and a pixel either side of it. */
 const LEAST_PAST = LEAST.hop + 2;
@@ -163,7 +166,7 @@ export interface LaidHour {
   readonly hour: number;
   readonly at: Point;
   readonly box: Box;
-  /** Whether the face writes its number; a mark alone where it does not. */
+  /** Whether its number is written, as the face and the clock's size have it; a mark alone if not. */
   readonly written: boolean;
 }
 
@@ -241,9 +244,16 @@ export const clearOf = (radius: number, under: number): number =>
 /** The angle of an hour of the face, and of a share of the way round it, from 12, clockwise. */
 const hourAngle = (hour: number): number => (hour * Math.PI) / 6;
 
-/** Whether a face writes an hour's number: every one, only 12, 3, 6 and 9, or none. */
-const writes = (face: Face, hour: number): boolean =>
+/** Whether a scene's face has an hour's number: every one, only 12, 3, 6 and 9, or none. */
+const numbers = (face: Face, hour: number): boolean =>
   face === "numbers" || (face === "quarters" && hour % 3 === 0);
+
+/**
+ * Whether an hour's number is written: as the face has it, but on a clock whose share for a number
+ * is under the least only 12, 3, 6 and 9, at that least, among the marks of every hour.
+ */
+const writes = (size: number, face: Face, hour: number): boolean =>
+  numbers(face, hour) && (hour % 3 === 0 || SHARES.number * size >= LEAST.number);
 
 /** A face's numbers' size and the radius of their inner edge, which the gaps' frames start at. */
 const numberSize = (size: number): number => Math.max(LEAST.number, SHARES.number * size);
@@ -278,12 +288,19 @@ function keepsButtons(scene: DialScene, id: string): boolean {
   return counts && scene.among?.includes(id) !== true;
 }
 
-/** An hour of a clock: its number on the ring, or, with none, the place inside its mark. */
+/**
+ * An hour of a clock: its number on the ring, or, where the face has none, the place inside its
+ * mark. A number left out for the clock's size keeps its place, so no hour moves as a clock grows.
+ */
 function hourOf(centre: Point, size: number, face: Face, hour: number): LaidHour {
-  const written = writes(face, hour);
-  const distance = (written ? SHARES.ring : SHARES.unwritten) * size;
+  const distance = (numbers(face, hour) ? SHARES.ring : SHARES.unwritten) * size;
   const at = atAngle(centre, hourAngle(hour), distance);
-  return { hour, at, box: boxAround([at], (SHARES.hour * size) / 2), written };
+  return {
+    hour,
+    at,
+    box: boxAround([at], (SHARES.hour * size) / 2),
+    written: writes(size, face, hour),
+  };
 }
 
 /**
@@ -325,7 +342,7 @@ function faceFigures(c: LaidClock): Drawn[] {
     figures.push(bar("tick", from.x, from.y, to.x, to.y, markWidth));
   }
   for (let hour = 1; hour <= 12; hour++) {
-    if (!writes(c.face, hour)) continue;
+    if (!writes(size, c.face, hour)) continue;
     const at = atAngle(centre, hourAngle(hour), SHARES.ring * size);
     figures.push(words("number", at.x, at.y, numberSize(size), String(hour)));
   }
@@ -372,7 +389,12 @@ export function unlaid(width: number): Layout {
  * The panel laid for a dial's scene at a width, with the clocks to choose a lesson's step hides
  * left out: every clock is sized and placed as with nothing hidden.
  */
-export function layout(scene: DialScene, width: number, hidden: readonly string[] = []): Layout {
+export function layout(
+  scene: DialScene,
+  width: number,
+  hidden: readonly string[] = [],
+  hosted = false,
+): Layout {
   const on = device(width);
   const s = sizesAt(width);
   const gone = hiddenClocks(scene, hidden).members;
@@ -401,7 +423,7 @@ export function layout(scene: DialScene, width: number, hidden: readonly string[
     for (const line of lines) {
       const out = line.some(parted) ? pastRim(size) : 0;
       const labelled = line.some((id) => (clockOf(scene.dial, id) as Clock).label !== null);
-      const kept = line.some((id) => keepsButtons(scene, id));
+      const kept = !hosted && line.some((id) => keepsButtons(scene, id));
       const turning = (id: string) => scene.turning?.includes(id) === true;
       // Beside another clock no side is wide enough for the tag, so the line keeps a room over it.
       const tagged = scene.suppose && line.length > 1 && line.some(turning);
@@ -472,22 +494,23 @@ export function layout(scene: DialScene, width: number, hidden: readonly string[
             tagged && turning(id)
               ? { x: EDGE, y: tagY, width: width - 2 * EDGE, height: TAG.height }
               : null,
-          buttons: keepsButtons(scene, id)
-            ? {
-                back: {
-                  x: centre.x - apart - button,
-                  y: buttonsY,
-                  width: button,
-                  height: BUTTON.height,
-                },
-                on: {
-                  x: centre.x + apart,
-                  y: buttonsY,
-                  width: button,
-                  height: BUTTON.height,
-                },
-              }
-            : null,
+          buttons:
+            !hosted && keepsButtons(scene, id)
+              ? {
+                  back: {
+                    x: centre.x - apart - button,
+                    y: buttonsY,
+                    width: button,
+                    height: BUTTON.height,
+                  },
+                  on: {
+                    x: centre.x + apart,
+                    y: buttonsY,
+                    width: button,
+                    height: BUTTON.height,
+                  },
+                }
+              : null,
         });
       }
       top = Math.max(written, kept ? buttonsY + BUTTON.height : 0);

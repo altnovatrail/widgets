@@ -60,3 +60,7 @@ export function parts(
   }
   return all;
 }
+
+/** The options in words, that a task's own buttons say already, by their parts. */
+export const offered = (scene: Pick<Scene, "options">): readonly string[] =>
+  (scene.options ?? []).map((option) => optionPart(option.id));

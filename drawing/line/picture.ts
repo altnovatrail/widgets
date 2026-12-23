@@ -362,15 +362,14 @@ export const raised = (shown: Picture): boolean =>
   shown.post || shown.cut || shown.jumper !== undefined || shown.line.posts.length > 0;
 
 /**
- * Whether the bar lies under the stage and takes no room it has no use for, so that the ring and the
- * options under it stand as high on a phone's sheet as they can: round a ring where the learner
- * makes no move but a choice, which another tap changes, or where the jumps made are drawn, as an
- * option of a lesson's fork makes them.
+ * Whether the bar lies under the stage and takes no room it has no use for, so that the line and the
+ * options under it stand as high on a phone's sheet as they can: where the learner makes no move but
+ * a choice, which another tap changes, so undo and reset would have nothing to do; and round a ring
+ * where the jumps made are drawn, as an option of a lesson's fork makes them.
  */
 export const barUnder = (shown: Picture): boolean =>
-  shown.line.closed &&
   !(shown.post || shown.cut || shown.cross || shown.fill || shown.turn || shown.queue !== null) &&
-  (shown.jumper === undefined || shown.jumper.trail);
+  (shown.jumper === undefined || (shown.line.closed && shown.jumper.trail));
 
 /**
  * How many items of the keys' sequence lie past the places: the ways of the panel under a line of

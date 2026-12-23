@@ -11,12 +11,11 @@ const root = new URL("../", import.meta.url);
 const justfile = readFileSync(new URL("justfile", root), "utf8");
 const workflow = parse(readFileSync(new URL(".github/workflows/ci.yml", root), "utf8")) as {
   jobs: {
-    typescript: { with: { engines: boolean } };
-    browsers: { strategy: { matrix: { check: string[] } } };
+    typescript: { with: { engines: boolean; checks: string } };
   };
 };
 
-/** The checks `.github`'s shared typescript.yml runs with its input engines, each by `ci-<check>`. */
+/** The checks `.github`'s shared typescript.yml runs with its input engines, each by `ci-<check>`: its input checks names the rest. */
 const SHARED = ["lint", "test", "engines", "vuln", "licenses"];
 
 const inOrder = (names: Iterable<string>) =>
@@ -130,9 +129,9 @@ describe("the checks of CI and the justfile's recipes", () => {
     ]);
   });
 
-  test("each recipe of a check is one CI runs: the shared checks', or one of the job browsers", () => {
+  test("each recipe of a check is one CI runs: the shared checks', or one of its input checks", () => {
     expect(workflow.jobs.typescript.with.engines).toBe(true);
-    const own = workflow.jobs.browsers.strategy.matrix.check;
+    const own = JSON.parse(workflow.jobs.typescript.with.checks) as string[];
     expect(own.filter((check) => SHARED.includes(check))).toEqual([]);
     expect(checks).toEqual(inOrder([...SHARED, ...own].map((check) => `ci-${check}`)));
   });

@@ -165,3 +165,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   }
   return all;
 }
+
+/** The options in words, that a task's own buttons say already, by their parts; never a card or a tile to choose, which only the panel shows. */
+export const offered = (scene: Pick<Scene, "options">): readonly string[] =>
+  scene.options.map((option) => option.id);

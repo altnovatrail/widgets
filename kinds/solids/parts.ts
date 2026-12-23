@@ -178,3 +178,12 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   }
   return out;
 }
+
+/**
+ * The row of options where its things are numbers or sides in words, that a task's own buttons say already, by their parts;
+ * a picture or a building is one that only the panel shows, and the row stays whole for it.
+ */
+export const offered = (scene: Pick<Scene, "box">): readonly string[] =>
+  scene.box.length > 0 && scene.box.every((thing) => "number" in thing || "side" in thing)
+    ? ["box"]
+    : [];

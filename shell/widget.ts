@@ -52,6 +52,18 @@ export interface View<Scene, State extends Json, Move extends Json = Json> {
   readonly scene: Scene;
   readonly state: State;
   readonly version: number;
+  /**
+   * On a scene outside a lesson, the parts not laid, by their IDs, while the host takes every touch
+   * in a child's mode: the options the kind says a task's own buttons say already. Missing where there are none; in a
+   * lesson the step's view names what it hides.
+   */
+  readonly hidden?: readonly string[];
+  /**
+   * True on a scene outside a lesson in a child's mode while the host takes every touch: the
+   * learner makes no move there, so the drawing lays no button that makes one and keeps no room for
+   * it. In a lesson and in grown-up mode such buttons are only unseen, their room kept.
+   */
+  readonly hosted?: true;
   /** In a lesson's segment, the step's view shown and what depends on where the learner is. */
   readonly lesson?: Lesson<State, Move>;
 }
@@ -309,6 +321,13 @@ export interface WidgetKind<
   drawing(surface: Surface<Move>): D;
   /** Whether its drawing has a camera: the shell then gives it the handle camera. */
   readonly camera?: boolean;
+  /**
+   * The parts of a scene that offer its options in words or numbers: on a task whose touches the
+   * host takes, its own buttons say them, so the drawing lays none of them, as a step's hidden
+   * parts. An option that is a picture is none of these. Missing for a kind whose options are all
+   * pictures.
+   */
+  offered?(scene: Scene): readonly string[];
   /** The kind's own handles, beside the shell's; a show handle comes from a module show.ts. */
   readonly handles?: readonly Handle<Scene, State, Move, D>[];
 }

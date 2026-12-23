@@ -98,7 +98,7 @@ const counter: Kind<Counter, Count, Add> = {
 type Looked = Pick<DrawnPart, "id" | "look" | "outline">;
 
 // A drawing that lays nothing, and records what the shell asks of it. It hides the parts a
-// lesson's step hides, and wants another size while it hides any.
+// lesson's step hides, or the options a task's host offers, and wants another size while it hides any.
 class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Scene, State, Move> {
   readonly shown: { view: View<Scene, State>; animate: boolean }[] = [];
   readonly settingsLaid: Settings[] = [];
@@ -122,14 +122,14 @@ class Sheet<Scene, State extends Json, Move extends Json> implements Drawing<Sce
     if (this.#hidden() !== hid) this.surface.resized();
   }
   #hidden(): string {
-    return (this.view?.lesson?.hidden ?? []).join(" ");
+    return (this.view?.lesson?.hidden ?? this.view?.hidden ?? []).join(" ");
   }
   settings(settings: Settings): void {
     this.settingsLaid.push(settings);
   }
   parts(): readonly DrawnPart[] | undefined {
     if (this.moving || this.view === undefined) return undefined;
-    const hidden = new Set(this.view.lesson?.hidden);
+    const hidden = new Set(this.view.lesson?.hidden ?? this.view.hidden);
     const shown = this.look(this.view.state).filter(({ id }) => !hidden.has(id));
     return shown.map(({ id, look, outline }, i) => ({
       id,
@@ -282,7 +282,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.0", "1.4", "1.6", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.5", "1.7", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -393,12 +393,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.5");
-    expect(takes("1.5", "1.5")).toBe(true);
-    expect(takes("1.5", "1.4")).toBe(false);
-    expect(takes("1.4", "1.5")).toBe(false);
-    expect(takes("1.5", "2.1")).toBe(false);
-    expect(takes("1.5", "0.3")).toBe(false);
+    expect(protocolVersion).toBe("1.6");
+    expect(takes("1.6", "1.6")).toBe(true);
+    expect(takes("1.6", "1.5")).toBe(false);
+    expect(takes("1.5", "1.6")).toBe(false);
+    expect(takes("1.6", "2.1")).toBe(false);
+    expect(takes("1.6", "0.3")).toBe(false);
   });
 });
 
@@ -864,6 +864,65 @@ describe("the notifications", () => {
     ]);
     h.drawing().surface.play({ add: 1 });
     expect(h.drawing().shown.at(-1)?.animate).toBe(false);
+  });
+
+  test("a task's scene whose touches the host takes lays none of the options the kind offers in words, and lays them once the moves are the learner's", async () => {
+    const offering = { ...counterKind, offered: () => ["most"] };
+    const ids = (message: ToHost | undefined) =>
+      ((message as { params: { parts: { id: string }[] } }).params.parts ?? []).map((p) => p.id);
+    const h = harness(offering, counterParts);
+    expect(await h.send(init({ learner_moves: false }))).toMatchObject([
+      { result: { version: 0, parts: [{ id: "count" }], size: { ratio: 3 } } },
+    ]);
+    // The learner's move keeps it out, and a call that names the part is refused.
+    h.drawing().surface.play({ add: 1 });
+    expect(h.drawing().shown.at(-1)?.view).toMatchObject({ hidden: ["most"], hosted: true });
+    expect(outcome(await call(h, "highlight", { parts: ["most"] }))).toMatchObject({
+      reason: "bad-arguments",
+    });
+    const laid = h.drawing().shown.length;
+    await h.send({ jsonrpc: "2.0", method: "settings", params: { theme: "dark" } });
+    expect(h.drawing().shown).toHaveLength(laid);
+    const back = await h.send({
+      jsonrpc: "2.0",
+      method: "settings",
+      params: { learner_moves: true },
+    });
+    expect(ids(back.filter((m) => "method" in m && m.method === "parts").at(-1))).toEqual([
+      "count",
+      "most",
+    ]);
+    expect(h.drawing().shown.at(-1)).toMatchObject({ view: { version: 1 }, animate: false });
+    expect(h.drawing().shown.at(-1)?.view).not.toHaveProperty("hidden");
+    expect(h.drawing().shown.at(-1)?.view).not.toHaveProperty("hosted");
+    expect(statesOf(back)).toEqual([]);
+    // The moves the learner's from the start, as a task answered on the widget, every part is laid.
+    const own = harness(offering, counterParts);
+    expect(await own.send(init())).toMatchObject([
+      { result: { parts: [{ id: "count" }, { id: "most" }] } },
+    ]);
+  });
+
+  test("in grown-up mode the options stay under the host's touches, where the tutor chooses on them, and go and come with the mode", async () => {
+    const h = harness({ ...counterKind, offered: () => ["most"] }, counterParts);
+    const laid = [{ id: "count" }, { id: "most" }];
+    expect(await h.send(init({ learner_moves: false, mode: "grown_up" }))).toMatchObject([
+      { result: { parts: laid } },
+    ]);
+    const mode = (to: string) =>
+      h.send({ jsonrpc: "2.0", method: "mode", params: { mode: to } } as never);
+    const child = await mode("child");
+    expect(child).toMatchObject([
+      { method: "size" },
+      { method: "parts", params: { version: 0, parts: [{ id: "count" }] } },
+    ]);
+    expect(h.drawing().shown.at(-1)).toMatchObject({ view: { hidden: ["most"] }, animate: false });
+    expect(h.drawing().shown.at(-1)?.view.hosted).toBe(true);
+    expect(await mode("child")).toEqual([]);
+    expect(await mode("grown_up")).toMatchObject([
+      { method: "size" },
+      { method: "parts", params: { parts: laid } },
+    ]);
   });
 
   test("learner_moves of init and of settings is laid, and while false no undo or reset of the learner's is taken", async () => {
@@ -1461,6 +1520,18 @@ describe("a lesson's segment", () => {
     ]);
     expect(h.drawing().shown.at(-1)).toMatchObject({ view: { version: 0 }, animate: false });
     expect(shown(h)?.step).toBe(3);
+  });
+
+  test("names what it hides itself: the options the kind offers in words stay on a step whose touches the host takes", async () => {
+    const h = harness({ ...lessonKind, offered: () => ["most"] }, counterParts);
+    const message = init({
+      segment: { scenes: { four: { most: 4 } }, steps: [{ scene: "four", moves: [] }] },
+      learner_moves: false,
+    } as Partial<InitParams>);
+    const { scene: _, ...params } = message.params;
+    expect(await h.send({ ...message, params })).toMatchObject([
+      { result: { parts: [{ id: "count" }, { id: "most" }] } },
+    ]);
   });
 
   test("whose view hides a part changes no version: the part is none of the widget's, and the parts and size go again", async () => {

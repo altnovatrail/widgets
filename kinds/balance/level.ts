@@ -88,12 +88,20 @@ const isHeld = (item: Held | Sum): item is Held => "thing" in item;
 const numberOn = (pan: Pan): number =>
   pan.reduce((sum, item) => (isHeld(item) ? sum : sum + item.number), 0);
 
+const byCodeUnits = (a: string, b: string): number => Number(a > b) - Number(a < b);
+
 /**
- * A pan as a state writes it, whatever made it: each thing once, in the scene's order, its counts
+ * The scene's things as a pan lists them: by ID in UTF-16 order, since JSON gives the order of the
+ * names of an object no meaning, so two equal scenes post equal states.
+ */
+const listed = (scene: Scene): string[] => [...scene.things.keys()].sort(byCodeUnits);
+
+/**
+ * A pan as a state writes it, whatever made it: each thing once, by ID, its counts
  * added, one of 0 left out; then the numbers as one, their sum, where it is above 0.
  */
 function orderOf(scene: Scene): (pan: Pan) => Pan {
-  const ids = [...scene.things.keys()];
+  const ids = listed(scene);
   return (pan) => {
     const counts = new Map<string, number>();
     for (const item of pan) {
@@ -130,13 +138,13 @@ export function startOf(scene: Scene): Weighed {
 /**
  * Whether a state is the scene's balances as moves may leave them: a pan of each balance, and of
  * the "?" where the goal asks a count or a number, 0 to maxItems things of the scene, each once, in
- * the scene's order, with a count from 1 to the scene's most, then at most one number, from 1 to maxNumber,
+ * the order of their IDs, with a count from 1 to the scene's most, then at most one number, from 1 to maxNumber,
  * and never empty; and where the scene supposes, what those pans allow supposed, or null. A state
  * reported from outside the kind may be none, and then no move is played
  * from it and no goal is met.
  */
 export function isWeighed(scene: Scene, state: unknown): state is Weighed {
-  const ids = [...scene.things.keys()];
+  const ids = listed(scene);
   const most = countMostOf(scene);
   const pan = (value: unknown): boolean => {
     if (!Array.isArray(value) || value.length === 0) return false;
@@ -156,7 +164,7 @@ export function isWeighed(scene: Scene, state: unknown): state is Weighed {
           Object.keys(item).length === 2 &&
           typeof item.thing === "string" &&
           scene.things.has(item.thing) &&
-          // Each thing after the one before it in the scene's order, so each once.
+          // Each thing after the one before it by ID, so each once.
           (i === 0 || ids.indexOf(item.thing) > ids.indexOf((things[i - 1] as Held).thing)) &&
           Number.isInteger(item.count) &&
           (item.count as number) >= 1 &&

@@ -346,20 +346,37 @@ export async function laysSettings(
 
 /**
  * Opens a scene whose moves are the host's, then makes them the learner's by the settings: the
- * bar's undo and reset are out of sight and out of the keys' reach, kept in the bar, then back, and
- * no part lies elsewhere than where it lies with the moves the learner's from the start.
+ * bar's undo and reset are out of sight and out of the keys' reach, then back. In grown-up mode they
+ * keep their room, and no part lies elsewhere than where it lies with the moves the learner's from the
+ * start; on a child's task the room is given back, and of the parts only the options are gone, which
+ * the host's own buttons say, those named by `gone`, until the moves are the learner's.
  */
-export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
+export async function laysHostMoves(
+  on: OnHost,
+  scene: unknown,
+  gone: readonly string[] = [],
+): Promise<void> {
   await on.open(scene);
   const learner = await on.parts();
-  await on.open(scene, { learner_moves: false });
+  await on.open(scene, { learner_moves: false, mode: "grown_up" });
+  const unseen = async () => {
+    const frame = await widgetFrame(on.tab);
+    expect(await frame.getByRole("button", { name: "Undo" }).count()).toBe(0);
+    expect(await frame.getByRole("button", { name: "Start again" }).count()).toBe(0);
+  };
+  await unseen();
+  const grown = await widgetFrame(on.tab);
+  expect(await grown.locator(".bar .undo, .bar .reset").count()).toBe(2);
+  expect(await on.parts()).toEqual(learner);
+  await on.open(scene, { learner_moves: false, mode: "child" });
+  await unseen();
   const frame = await widgetFrame(on.tab);
   const undo = frame.getByRole("button", { name: "Undo" });
   const reset = frame.getByRole("button", { name: "Start again" });
-  expect(await undo.count()).toBe(0);
-  expect(await reset.count()).toBe(0);
-  expect(await frame.locator(".bar .undo, .bar .reset").count()).toBe(2);
-  expect(await on.parts()).toEqual(learner);
+  for (const id of gone) expect(learner.has(id), id).toBe(true);
+  expect([...(await on.parts()).keys()]).toEqual(
+    [...learner.keys()].filter((id) => !gone.includes(id)),
+  );
   const partsSent = () =>
     on.tab.evaluate(
       () =>
@@ -379,6 +396,125 @@ export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
   );
   await settled(on.tab);
   expect(await on.parts()).toEqual(learner);
+}
+
+/**
+ * The test of a scene whose options the host's own buttons say, in each engine of
+ * `bundleInEngines`: while the host takes every touch the panel lays none of the parts `gone`
+ * names, every other one, and is the lower for it; the settings that make the moves the learner's
+ * bring them back where they lie.
+ */
+export function leavesOptions(on: OnHost, scene: unknown, gone: RegExp): void {
+  test("lays no option the host's buttons say while the host takes every touch, and lays them again with the learner's moves", {
+    timeout: 60_000,
+  }, async () => {
+    const height = async () => (await on.tab.locator("#widget iframe").boundingBox())?.height ?? 0;
+    await on.open(scene);
+    const [learner, high] = [await on.parts(), await height()];
+    const ids = [...learner.keys()];
+    expect(ids.some((id) => gone.test(id))).toBe(true);
+    await on.open(scene, { learner_moves: false, mode: "child" });
+    expect([...(await on.parts()).keys()]).toEqual(ids.filter((id) => !gone.test(id)));
+    expect(await height()).toBeLessThan(high);
+    await on.tab.evaluate(() =>
+      (globalThis as unknown as Page).host.notify("settings", { learner_moves: true }),
+    );
+    await expect.poll(async () => (await on.parts()).size).toBe(learner.size);
+    expect(await on.parts()).toEqual(learner);
+    await expect.poll(height).toBe(high);
+  });
+}
+
+/**
+ * The test of a scene the learner moves by buttons of the panel, in each engine of
+ * `bundleInEngines`: while the host takes every touch a child's task lays none of them, the parts
+ * `gone` names, and is the lower for it; in grown-up mode they are unseen by the look `button` matches,
+ * every part where it lies with the learner's moves, so that the tutor's handles act on them, and the
+ * keys play none; the settings that make the moves the learner's bring them back.
+ */
+export function leavesButtons(on: OnHost, scene: unknown, gone: RegExp, button: string): void {
+  test(`lays none of the buttons ${gone.source} while the host takes every touch, and lays them again with the learner's moves`, {
+    timeout: 60_000,
+  }, async () => {
+    const height = async () => (await on.tab.locator("#widget iframe").boundingBox())?.height ?? 0;
+    const seen = async () => {
+      const looks = await (await widgetFrame(on.tab)).locator(button).evaluateAll((all) =>
+        all.map((element) => {
+          const page = globalThis as unknown as {
+            getComputedStyle(element: unknown): { visibility: string };
+          };
+          return page.getComputedStyle(element).visibility;
+        }),
+      );
+      return { laid: looks.length, seen: looks.filter((look) => look === "visible").length };
+    };
+    await on.open(scene);
+    const [learner, high, all] = [await on.parts(), await height(), await seen()];
+    const ids = [...learner.keys()];
+    expect(ids.some((id) => gone.test(id))).toBe(true);
+    expect(all.seen).toBeGreaterThan(0);
+    await on.open(scene, { learner_moves: false, mode: "grown_up" });
+    expect(await seen()).toEqual({ laid: all.laid, seen: 0 });
+    expect(await on.parts()).toEqual(learner);
+    expect(await height()).toBe(high);
+    await on.open(scene, { learner_moves: false, mode: "child" });
+    expect((await seen()).seen).toBe(0);
+    const left = [...(await on.parts()).keys()];
+    expect(left.filter((id) => gone.test(id))).toEqual([]);
+    expect(await height()).toBeLessThan(high);
+    await on.tab.evaluate(() =>
+      (globalThis as unknown as Page).host.notify("settings", { learner_moves: true }),
+    );
+    await expect.poll(async () => (await on.parts()).size).toBe(learner.size);
+    expect(await on.parts()).toEqual(learner);
+    await expect.poll(height).toBe(high);
+    expect(await seen()).toEqual(all);
+  });
+}
+
+/** A scene and the taps on it that change nothing but the words the panel says for the eye. */
+export interface Speaks {
+  readonly name: string;
+  readonly scene: unknown;
+  /** The parts tapped, one after another, the last bringing words. */
+  readonly taps: readonly string[];
+}
+
+/**
+ * The tests that words move nothing under a finger, in each engine of `bundleInEngines`: on a
+ * phone's panel, in either language, the panel lies where it lay and the widget is as high as it
+ * was from its first frame, whatever a tap has the look `said` say.
+ */
+export function wordsMoveNothing(on: OnHost, said: string, cases: readonly Speaks[]): void {
+  test.each(cases.flatMap((c) => ["en", "ru"].map((language) => ({ ...c, language }))))(
+    "keeps the panel and its height where they stand on a phone while it speaks: $name, $language",
+    { timeout: 60_000 },
+    async ({ scene, taps, language }) => {
+      await on.open(scene, { mode: "child", language });
+      const wide = await frameWidth(on.tab, "298px");
+      try {
+        await quiet(on.tab);
+        const frame = await widgetFrame(on.tab);
+        const stands = async () => {
+          const panel = await frame.locator("main svg").first().boundingBox();
+          const host = await on.tab.locator("#widget iframe").boundingBox();
+          return [panel?.y, panel?.height, host?.height].map((n) => Math.round((n ?? 0) * 10) / 10);
+        };
+        const before = await stands();
+        for (const id of taps) {
+          await click(on.tab, (await on.parts()).get(id));
+          await quiet(on.tab);
+          expect(await stands(), `${id}: ${await frame.locator(said).textContent()}`).toEqual(
+            before,
+          );
+        }
+        expect(await frame.locator(said).textContent()).not.toBe("");
+      } finally {
+        await frameWidth(on.tab, wide);
+        await settled(on.tab);
+      }
+    },
+  );
 }
 
 /**
@@ -507,12 +643,28 @@ export function pressing(on: OnHost, c: Presses): void {
     await expect.poll(() => cursor.count()).toBe(1);
   });
 
-  test("takes a press of the main button alone, ends it at its own pointer's cancel and as it leaves the panel, and keeps it at another finger's cancel", {
+  mainPress(on, { ...c, panel: `main.${c.panel} > svg`, ends: ["pointercancel", "pointerleave"] });
+}
+
+/** An element that takes presses and a part a tap acts on, as `mainPress` plays it. */
+export interface MainPress extends Omit<Presses, "panel"> {
+  /** A selector of the element that takes the presses. */
+  readonly panel: string;
+  /** What ends a press under way: its pointer's cancel, and its leaving a panel that ends it so. */
+  readonly ends: readonly ("pointercancel" | "pointerleave")[];
+}
+
+/**
+ * The test of the presses of a panel, in each engine of `bundleInEngines`: only the main button's
+ * taps the part, what ends a press takes its tap, and another finger's cancel leaves it.
+ */
+export function mainPress(on: OnHost, c: MainPress): void {
+  test(`takes a press of the main button alone, ends it at its ${c.ends.join(" and its ")}, and keeps it at another finger's cancel`, {
     timeout: 60_000,
   }, async () => {
     await on.open(c.scene);
     const frame = await widgetFrame(on.tab);
-    const panel = frame.locator(`main.${c.panel} > svg`);
+    const panel = frame.locator(c.panel);
     const mark = c.mark;
     const tapped = async () =>
       mark === null
@@ -527,7 +679,7 @@ export function pressing(on: OnHost, c: Presses): void {
       await press("pointerdown", 1, button);
       await press("pointerup", 1, button);
     }
-    for (const end of ["pointercancel", "pointerleave"]) {
+    for (const end of c.ends) {
       await press("pointerdown", 1);
       await press(end, 1);
       await press("pointerup", 1);

@@ -68,12 +68,12 @@
           ],
           "right": [
             {
-              "thing": "melon",
-              "count": 1
-            },
-            {
               "thing": "apple",
               "count": 2
+            },
+            {
+              "thing": "melon",
+              "count": 1
             }
           ]
         },

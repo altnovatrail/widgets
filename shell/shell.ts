@@ -231,13 +231,16 @@ export class Shell<
     if (this.#phase !== "ready") return;
     if (data.method === "mode" && this.#valid("mode_notification", data)) {
       const before = this.#mode;
+      const hosted = this.#hosted();
       this.#mode = (data.params as ModeParams).mode;
       // What grown-up mode let the tutor show of the solver on a task's scene, a child may not see.
       if (before !== "child" && this.#mode === "child" && this.#place === "task") {
         this.#guard(() => this.#clearShowings());
       }
+      if (this.#relaid(hosted)) this.#sendParts();
     } else if (data.method === "settings" && this.#valid("settings_notification", data)) {
       const changed = data.params as SettingsParams;
+      const hosted = this.#hosted();
       this.#interfaceLanguage = changed.language ?? this.#interfaceLanguage;
       this.#textLanguage = changed.text_language ?? this.#textLanguage;
       this.#settings = {
@@ -248,6 +251,8 @@ export class Shell<
       };
       // The labels of the parts are in the words' language, and the layout may change with it.
       this.#drawing?.settings(this.#settings);
+      this.#relaid(hosted);
+      if (this.#failed()) return;
       this.#sendParts();
     } else if (data.method === "view" && this.#valid("view_notification", data)) {
       this.#lay(data.params as ViewParams);
@@ -701,8 +706,29 @@ export class Shell<
   #view(): View<Scene, State, Move> {
     const view = { scene: this.#scene, state: this.#state, version: this.#version };
     const walkthrough = this.#walkthrough;
-    if (walkthrough === undefined) return view;
+    if (walkthrough === undefined) {
+      if (!this.#hosted()) return view;
+      const hidden = this.#kind.offered?.(this.#scene as Scene) ?? [];
+      return { ...view, hosted: true, ...(hidden.length === 0 ? {} : { hidden }) };
+    }
     return { ...view, lesson: walkthrough.lesson(this.#laid as Laid<Scene, State>, this.#state) };
+  }
+
+  // Whether the host takes every touch of a child's task outside a lesson: the drawing then leaves
+  // out the options the kind says in words or numbers, which the host offers by buttons of its own,
+  // and every button that makes a move, which no tap reaches. In grown-up mode they stay laid: the
+  // tutor chooses, moves and shows the answer on them there, by handles of class solve, which a
+  // child's task never allows. In a lesson each step names what it hides.
+  #hosted(): boolean {
+    const { learnerMoves } = this.#settings;
+    return this.#walkthrough === undefined && !learnerMoves && this.#mode !== "grown_up";
+  }
+
+  // Lays the view anew where a mode or a setting changed what it leaves out; whether it did.
+  #relaid(before: boolean): boolean {
+    if (before === this.#hosted()) return false;
+    this.#guard(() => (this.#drawing as D).show(this.#view(), { animate: false }));
+    return !this.#failed();
   }
 
   #surface(): Surface<Move> {

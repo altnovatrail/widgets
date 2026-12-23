@@ -25,7 +25,7 @@ import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { copiesLaid } from "./copies.js";
-import { holds, type Target, tapSaid, targets } from "./gesture.js";
+import { holds, refusalWords, type Target, tapSaid, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { markFigures, panelMarks } from "./marks.js";
 import { heldOf, shownParts, sized, stateLaid } from "./showing.js";
@@ -68,6 +68,10 @@ export class DotsDrawing extends ShowingPanelDrawing<
       (this.layout?.lays ?? false) ||
       (this.layout?.plane?.taps.size ?? 0) > 0
     );
+  }
+
+  protected override barWords(scene: Scene): readonly string[] {
+    return refusalWords(scene, this.layout, this.lang);
   }
 
   // The panel laid for the view's state and the tutor's showing where the scene is the view's: its

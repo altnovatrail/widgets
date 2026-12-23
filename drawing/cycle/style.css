@@ -326,7 +326,7 @@ body {
 }
 /* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
 .bar-said {
-  min-height: 1.6em;
+  min-height: calc(1.3em + 6px);
   margin: 0;
   padding: 0 12px 6px;
   color: var(--red);

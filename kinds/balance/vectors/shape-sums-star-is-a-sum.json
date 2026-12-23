@@ -74,11 +74,11 @@
         {
           "left": [
             {
-              "thing": "star",
+              "thing": "heart",
               "count": 1
             },
             {
-              "thing": "heart",
+              "thing": "star",
               "count": 1
             }
           ],

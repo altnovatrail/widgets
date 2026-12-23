@@ -71,6 +71,21 @@ describe("an option a step hides", () => {
     }
   });
 
+  test("takes no room outside a lesson, every one of it hidden, the row of the chain under the balances", () => {
+    const every = parts(key)
+      .map((p) => p.id)
+      .filter((id) => id.startsWith("option-"));
+    expect(every).toHaveLength(key.options.length);
+    for (const width of widths) {
+      const kept = layout(key, width, "en", every);
+      const l = layout(key, width, "en", every, undefined, true);
+      expect(l.options).toEqual([]);
+      expect(l.figures.some((f) => f.look === "hair")).toBe(false);
+      expect(l.row?.box.y).toBeLessThan(kept.row?.box.y ?? 0);
+      expect(l.height).toBeLessThan(kept.height);
+    }
+  });
+
   test("keeps its room where the row of the chain is shown under it, so the row does not move", () => {
     const all = parts(key)
       .filter((p) => p.of === "option")

@@ -12,6 +12,7 @@
 // keys, camera, frames and the showings kept by their version are the panel's every kind shares,
 // panelDrawing.ts; this module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/boxes/kind.js";
+import { DRAW } from "../../kinds/boxes/scene.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Drawn } from "../line/shapes.js";
 import { markBox, type StagePart } from "../panel.js";
@@ -43,8 +44,17 @@ export class BoxesDrawing extends ShowingPanelDrawing<
   }
 
   // The options a lesson's step hides are not laid.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, hidden);
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout {
+    return layout(scene, width, hidden, hosted);
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return scene.draw === null ? [] : [DRAW];
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {

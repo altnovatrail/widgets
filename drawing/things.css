@@ -209,3 +209,19 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* The buttons that make a move, while the host takes every touch: no tap reaches one, so they are
+   unseen, their room kept, and no part moves under the host's marks. A child's task lays none. */
+[data-host-moves]
+  :is(
+    .button,
+    .button-face,
+    .button-icon,
+    .button-undo,
+    .share,
+    .strip-play,
+    .flat-turn,
+    .flat-turn-arrow,
+    .flat-turn-head
+  ) {
+  visibility: hidden;
+}

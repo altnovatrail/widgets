@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Scene } from "../../kinds/cipher/scene.ts";
+import { reckon } from "../cards/picture.ts";
 import type { Box } from "../frame.ts";
 import { around, COLUMN, layout, SIZES, spread, stripSign, TARGET } from "./layout.ts";
 import { partsOf, targetsOf } from "./shown.ts";
@@ -242,6 +243,81 @@ describe("Options", () => {
   });
 });
 
+describe("the strips' letters on a task", () => {
+  const bus = named("ciphers-label-bus");
+  const letters = (scene: Scene, width = PANEL, hidden: readonly string[] = []) => {
+    const l = layout(scene, width, hidden, true);
+    const written = l.figures.flatMap((f) => (f.look === "strip-letter" ? [f] : []));
+    return { l, written };
+  };
+
+  test("each strip has the letter of its ID, 14 on a phone and 20 on an iPad, before its cell and clear of it", () => {
+    for (const [width, size] of [
+      [PANEL, 14],
+      [640, 20],
+    ] as const) {
+      const { l, written } = letters(bus, width);
+      expect(l.things.map((t) => t.letter)).toEqual(["A", "B", "C", "D", "E"]);
+      expect(written.map((f) => (f.el === "text" ? [f.text, f.size] : []))).toEqual(
+        ["A", "B", "C", "D", "E"].map((letter) => [letter, size]),
+      );
+      const grounds = l.figures.flatMap((f) => (f.el === "rect" && f.look === "strip" ? [f] : []));
+      for (const [i, { box }] of l.things.entries()) {
+        const face = written[i];
+        const ground = grounds[i] as Box;
+        if (face?.el !== "text") throw new Error("a letter is a text");
+        expect(face.x - size / 2).toBeGreaterThanOrEqual(box.x - 2);
+        expect(face.x + (reckon(face.text) * size) / 2).toBeLessThan(ground.x);
+        expect(face.y).toBe(box.y + box.height / 2);
+        expect(right(ground)).toBe(right(box));
+        for (const stamp of l.stamps.filter((s) => within(s.box, box))) {
+          expect(within(stamp.box, ground)).toBe(true);
+        }
+      }
+    }
+  });
+
+  test("a letter is the strip's own, whatever place it stands in", () => {
+    const turned = { ...bus, box: [...(bus.box ?? [])].reverse() };
+    const { l } = letters(turned);
+    expect(l.things.map((t) => [t.id, t.letter])).toEqual([
+      ["box-e", "E"],
+      ["box-d", "D"],
+      ["box-c", "C"],
+      ["box-b", "B"],
+      ["box-a", "A"],
+    ]);
+    // A strip a view hides takes its letter with it, and no other changes its own.
+    const some = letters(bus, PANEL, ["box-b"]);
+    expect(some.l.things.map((t) => t.letter)).toEqual(["A", "C", "D", "E"]);
+    expect(some.written).toHaveLength(4);
+  });
+
+  test("the cells stay where a lesson lays them, and a lesson's strips, words and longer IDs have no letter", () => {
+    const lesson = layout(bus, PANEL);
+    const { l } = letters(bus);
+    expect(l.things.map((t) => t.box)).toEqual(lesson.things.map((t) => t.box));
+    expect(l.height).toBe(lesson.height);
+    expect(lesson.things.every((t) => t.letter === null)).toBe(true);
+    expect(lesson.figures.some((f) => f.look === "strip-letter")).toBe(false);
+    expect(letters(named("ciphers-note-hen")).written).toEqual([]);
+    const long = {
+      ...bus,
+      box: (bus.box ?? []).map((t, i) => (i === 1 ? { ...t, id: "second" } : t)),
+    };
+    expect(letters(long).written).toEqual([]);
+    expect(letters(long).l.figures).toEqual(layout(long, PANEL).figures);
+  });
+
+  test("the part names the strip by its letter on a task, by its place in a lesson", () => {
+    const label = (l: ReturnType<typeof layout>, lang: "en" | "ru") =>
+      partsOf(l, bus, {}, lang).find((p) => p.id === "box-d")?.label;
+    expect(label(letters(bus).l, "en")).toMatch(/strip D: orange diamond/);
+    expect(label(letters(bus).l, "ru")).toMatch(/полоса D: /);
+    expect(label(layout(bus, PANEL), "en")).toMatch(/strip 4: orange diamond/);
+  });
+});
+
 describe("the row of options on a step that hides it", () => {
   const hen = named("ciphers-note-hen");
   const bus = named("ciphers-label-bus");
@@ -316,8 +392,12 @@ describe("every vector at every width", () => {
     "at %d every part lies within the panel, nothing overlaps, every target at least 24 and apart",
     { timeout: 60_000 },
     (width) => {
-      for (const { file, scene, states } of vectors) {
-        const l = layout(scene, width);
+      const all = vectors.flatMap((v) => [
+        { ...v, lettered: false },
+        { ...v, lettered: true },
+      ]);
+      for (const { file, scene, states, lettered } of all) {
+        const l = layout(scene, width, [], lettered);
         const panel = { x: 0, y: 0, width, height: l.height };
         for (const part of partsOf(l, scene, states[0] ?? {}, "en")) {
           expect(within(part.box, panel), `${file} ${part.id}`).toBe(true);

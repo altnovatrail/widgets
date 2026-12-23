@@ -779,7 +779,7 @@ export function balanceSchema(): Schema {
       },
       "held-pan": {
         description:
-          "A pan of a state, its things in the order of the scene's, then its numbers as one, their sum.",
+          "A pan of a state, its things by ID in UTF-16 order, then its numbers as one, their sum.",
         type: "array",
         items: {
           description: "A thing on the pan, or the pan's numbers.",

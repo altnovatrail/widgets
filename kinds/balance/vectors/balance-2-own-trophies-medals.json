@@ -92,12 +92,12 @@
           ],
           "asked": [
             {
-              "thing": "trophy",
-              "count": 2
-            },
-            {
               "thing": "medal",
               "count": 4
+            },
+            {
+              "thing": "trophy",
+              "count": 2
             }
           ]
         },
@@ -128,12 +128,12 @@
           ],
           "asked": [
             {
-              "thing": "trophy",
-              "count": 1
-            },
-            {
               "thing": "medal",
               "count": 8
+            },
+            {
+              "thing": "trophy",
+              "count": 1
             }
           ]
         },

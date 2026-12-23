@@ -1,0 +1,78 @@
+{
+  "side": "widget",
+  "title": "A widget whose touches the host takes on a scene outside a lesson lays in the mode grown_up every part it lays with the learner's moves, whatever it leaves out in the mode child.",
+  "steps": [
+    {
+      "over": "window",
+      "from": "parent",
+      "ports": 1,
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "connect"
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "scene": true,
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "init",
+        "params": {
+          "protocol": "1.6",
+          "mode": "child",
+          "seed": "42",
+          "language": "en",
+          "theme": "light",
+          "reduced_motion": false,
+          "learner_moves": false
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "mode",
+        "params": {
+          "mode": "grown_up"
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "mode",
+        "params": {
+          "mode": "child"
+        }
+      }
+    },
+    {
+      "over": "port",
+      "from": "parent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "settings",
+        "params": {
+          "learner_moves": true
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": 1,
+      "outcome": "ready"
+    }
+  ],
+  "must": [
+    "Leaves out in the mode child, while the moves are not the learner's, no part but its own buttons that make a move and the options it says in words or numbers, and reports none of what it leaves out.",
+    "Reports in the mode grown_up, and in the mode child once settings says the moves are the learner's, every part of the scene, and sends its size and its parts again where that changes them.",
+    "Answers no notification, and changes no state for any."
+  ]
+}

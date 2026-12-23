@@ -4,8 +4,8 @@
 // size; steps 2 and 4 of the lesson's key filled by taps, a slot and then a line; a line tapped
 // with no slot chosen, a slot let go by a second tap, a thing chosen with a slot chosen, another
 // and let go; the line under the panel, its room kept, saying what comes first at a line or at a
-// strip of a box that takes no tap; the fork's supposition laid faded with its ring on a widget
-// resumed at it; the presses the panel takes, the keys, the tutor's camera and highlights, the
+// strip of a box that takes no tap; a strip's letter before it on a task; the fork's supposition
+// laid faded with its ring on a widget resumed at it; the presses the panel takes, the keys, the tutor's camera and highlights, the
 // brief's sizes on a phone's panel and the settings. The scene vectors themselves are played by the
 // files of their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every
 // message the widget sends is held to the protocol by the test host. The engines are those the
@@ -26,6 +26,7 @@ import {
   click,
   frameWidth,
   laysSettings,
+  openSegment,
   playedIn,
   type Tab,
   undoKeys,
@@ -217,6 +218,50 @@ bundleInEngines("cipher", (on) => {
       await quiet(tab);
       expect(await bar.textContent()).toBe("");
       expect((await bar.boundingBox())?.height).toBe(kept);
+    },
+  );
+
+  test(
+    "writes each strip's letter before it on a task, 12 px or more on a phone's panel, and none in a lesson",
+    slow,
+    async () => {
+      const bus = named("ciphers-label-bus.json").scene as { box: readonly unknown[] };
+      // The host's buttons may stand in any order: so may the strips, and each keeps its letter.
+      const scene = { ...bus, box: [...bus.box].reverse() };
+      await open(scene, { mode: "child", learner_moves: false });
+      const wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const f = await frame();
+        const at = await parts();
+        const host = (await tab.locator("#widget iframe").boundingBox()) as Box;
+        const written = f.locator("text.strip-letter");
+        expect(await written.allTextContents()).toEqual(["E", "D", "C", "B", "A"]);
+        for (const face of await written.all()) {
+          const id = `box-${(await face.textContent())?.toLowerCase()}`;
+          const strip = at.get(id) as Box;
+          const box = (await face.boundingBox()) as Box;
+          const size = await face.evaluate((el) =>
+            Number.parseFloat(
+              (
+                globalThis as unknown as {
+                  getComputedStyle(element: unknown): { fontSize: string };
+                }
+              ).getComputedStyle(el).fontSize,
+            ),
+          );
+          expect(size, id).toBeGreaterThanOrEqual(12);
+          expect(box.x, id).toBeGreaterThanOrEqual(strip.x - 1);
+          expect(box.x + box.width, id).toBeLessThanOrEqual(strip.x + 14 + 1);
+          expect(box.x, id).toBeGreaterThanOrEqual(host.x);
+        }
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
+      await openSegment(tab, { scenes: { bus: scene }, steps: [{ scene: "bus", moves: [] }] });
+      expect(await (await frame()).locator("rect.strip").count()).toBe(5);
+      expect(await (await frame()).locator("text.strip-letter").count()).toBe(0);
     },
   );
 

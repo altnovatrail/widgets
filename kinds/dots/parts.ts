@@ -131,3 +131,7 @@ export function parts(
   }
   return out;
 }
+
+/** The row of options, numbers or sums, that a task's own buttons say already, by their parts. */
+export const offered = (scene: Pick<Scene, "box" | "sums">): readonly string[] =>
+  boxThings(scene).length > 0 ? [BOX_PART] : [];

@@ -17,12 +17,12 @@
 // marks, which its turn or its mirror lays where they lie now, turning it as a whole in a piece's
 // time first.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { leafPart } from "../../kinds/cells/parts.js";
+import { leafPart, parts } from "../../kinds/cells/parts.js";
 import { PILE } from "../../kinds/cells/pile.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
-import { cursorSaid, type StagePart } from "../panel.js";
+import { cursorSaid, eased, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.js";
 import {
@@ -35,7 +35,7 @@ import {
   lieIn,
 } from "./flatCard.js";
 import { bounced, type SideTapped } from "./flatCuts.js";
-import { belowFloor, walkedOut, walkMs } from "./flatFigure.js";
+import { belowFloor, type Glide, glideOf, WALK_MS, walkedOut, walkMs } from "./flatFigure.js";
 import {
   fills,
   flatMarks,
@@ -85,6 +85,8 @@ export class FlatDrawing
   #turning: CardMotion;
   /** Whether the motion under way is the walk of an option's strip. */
   #walking = false;
+  /** The walker the motion under way takes to its next cell. */
+  #glide: Glide | undefined;
 
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "flat", joined);
@@ -135,7 +137,7 @@ export class FlatDrawing
   }
 
   // The card turns, or turns over, from how it lay before, in a piece's time; the figure of an
-  // option's strip walks it cell by cell.
+  // option's strip walks it cell by cell, and a walker of the scene glides to its next cell.
   protected override motion(before: Seen, view: Seen, _change: Change<Move>): number {
     this.#turning =
       cardOf(view.scene) === undefined
@@ -143,7 +145,15 @@ export class FlatDrawing
         : cardMotion(lieIn(before.state), lieIn(view.state));
     const walks = walkMs(view.scene, before.state, view.state);
     this.#walking = walks > 0;
-    return this.#turning === undefined ? walks : CARD_MS;
+    this.#glide = glideOf(view.scene, before.state, view.state);
+    if (this.#turning !== undefined) return CARD_MS;
+    return this.#glide === undefined ? walks : WALK_MS.cell;
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return parts(scene).flatMap((part) =>
+      part.of === "play" || part.of === "turn" ? [part.id] : [],
+    );
   }
 
   // A lesson's step may hide the row of options or its things, an option and a piece.
@@ -250,7 +260,12 @@ export class FlatDrawing
     const held = this.#held();
     const showing = this.showing(view);
     const walked = this.#walking ? (this.moving ?? 1) : 1;
-    const over = flatShown(scene, state, l, held, showing, walked);
+    const share = this.moving;
+    const gliding =
+      this.#glide === undefined || share === undefined
+        ? undefined
+        : { ...this.#glide, share: eased(share) };
+    const over = flatShown(scene, state, l, held, showing, walked, gliding);
     const picked = held.piece === null ? undefined : l.pieces?.slots[held.piece];
     const asked = {
       lesson: view.lesson,

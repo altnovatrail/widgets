@@ -3,7 +3,8 @@
    that stands out on the stage by at least 3 to 1 in either theme —; a line's "=" of two
    hairlines and its value in a white cell; the hairlines between the key, the note and the word,
    and the row of options; a slot a dashed outline, the value a fill writes there in violet; the word's
-   letters in the ink; the words to choose as pills and its strips in white cells, the thing chosen ringed;
+   letters in the ink; the words to choose as pills and its strips in white cells, on a task a strip's
+   letter in the ink before its cell, the thing chosen ringed;
    a fork's supposition faded with its ring in red; the solver's showings in green, its pairs'
    badges and rings, its answer faded and its thing framed; the marks over them — the slot chosen
    in violet on a tint, a lesson's parts and its next tap, the tutor's highlights and the keys'
@@ -118,7 +119,8 @@ body {
   stroke: var(--hair);
   stroke-width: 1.5px;
 }
-.option-face {
+.option-face,
+.strip-letter {
   fill: var(--ink);
   font-weight: 700;
 }

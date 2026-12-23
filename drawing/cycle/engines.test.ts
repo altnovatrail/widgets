@@ -30,6 +30,7 @@ import {
   click,
   frameWidth,
   laysSettings,
+  leavesButtons,
   type Message,
   openPaused,
   POLL,
@@ -96,6 +97,10 @@ bundleInEngines("cycle", (on) => {
     part: "p",
     mark: null,
   });
+
+  leavesButtons(on, named("cycle-lesson-key.json").scene, /^A-(back|on)$/, ".button");
+  leavesButtons(on, named("cycle-wheel-key.json").scene, /^(back|on|week)$/, ".button-face");
+  leavesButtons(on, named("calendar-fish-feed-one-row.json").scene, /^(back|on|week)$/, ".button");
 
   test(
     "gives every clock or day to choose and every button 24 by 24, every gap its outline, on every scene vector the engine plays",

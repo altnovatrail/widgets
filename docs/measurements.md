@@ -10,29 +10,33 @@
 
 **The measurement.** `just -f spec/justfile tokens-report --since <first day of the epic> --row` reads this machine's Claude Code transcripts of the folder `-workspaces-widgets` and prints one row of the table below: from the epic's first day to the start of the session that archived it, so that the archive is not in it. What it counts and how is spec's recipe, measurements 1.1 spec; the table's columns and when a new analysis is due are spec's, measurements 1.9 spec. The figures are only sums, with no text of transcripts.
 
-| Project | Window, UTC | Sessions | Calls, main / subagents | Context of a call, k, main / subagents | Compactions | Cost at API prices | Context of a main call among its session's first 80, k |
-|---|---|---|---|---|---|---|---|
-| `-workspaces-widgets` — epic E1, at its archive | 2026-12-01T00:00 … 2026-12-02T00:44 | 8 | 342 / 261 | 132.9 / 79.4 | 0 | $37.89 | 132.5 |
-| `-workspaces-widgets` — epic E2, at its archive | 2026-12-02T00:44 … 2026-12-02T03:06 | 7 | 478 / 124 | 158.4 / 67.0 | 0 | $43.36 | 157.0 |
-| `-workspaces-widgets` — epic E3, at its archive | 2026-12-02T03:06 … 2026-12-02T09:50 | 5 | 311 / 1,509 | 137.3 / 185.6 | 1 | $125.08 | 132.9 |
-| `-workspaces-widgets` — epic E4, at its archive | 2026-12-02T09:50 … 2026-12-03T16:58 | 3 | 519 / 3,722 | 193.1 / 182.9 | 3 | $315.76 | 114.0 |
-| `-workspaces-widgets` — epic E5, at its archive | 2026-12-03T16:58 … 2026-12-04T02:43 | 2 | 300 / 1,879 | 164.2 / 144.4 | 1 | $119.37 | 90.1 |
-| `-workspaces-widgets` — epic E8, at its archive | 2026-12-04T02:43 … 2026-12-04T16:40 | 3 | 332 / 1,784 | 163.7 / 159.9 | 2 | $125.63 | 115.7 |
-| `-workspaces-widgets` — epic E9, at its archive | 2026-12-04T19:00 … 2026-12-05T00:23 | 2 | 214 / 1,376 | 213.1 / 168.2 | 0 | $92.80 | 165.2 |
-| `-workspaces-widgets` — epic E7, at its archive | 2026-12-05T00:51 … 2026-12-05T04:08 | 2 | 128 / 638 | 182.8 / 154.7 | 0 | $42.86 | 148.0 |
-| `-workspaces-widgets` — epic E6, at its archive | 2026-12-05T04:08 … 2026-12-07T17:45 | 8 | 2,410 / 31,904 | 204.3 / 184.8 | 42 | $1,781.31 | 118.7 |
+| Project | Window, UTC | Sessions | Calls, main / subagents | Context of a call, k, main / subagents | Compactions | Cost at API prices | Context of a main call among its session's first 80, k | Sessions that lead / tasks' sessions: calls · context, k · among the first 80, k |
+|---|---|---|---|---|---|---|---|---|
+| `-workspaces-widgets` — epic E1, at its archive | 2026-12-01T00:00 … 2026-12-02T00:44 | 8 | 342 / 261 | 132.9 / 79.4 | 0 | $37.89 | 132.5 | — / 342 · 132.9 · 132.5 |
+| `-workspaces-widgets` — epic E2, at its archive | 2026-12-02T00:44 … 2026-12-02T03:06 | 7 | 478 / 124 | 158.4 / 67.0 | 0 | $43.36 | 157.0 | — / 478 · 158.4 · 157.0 |
+| `-workspaces-widgets` — epic E3, at its archive | 2026-12-02T03:06 … 2026-12-02T09:50 | 5 | 311 / 1,509 | 137.3 / 185.6 | 1 | $125.08 | 132.9 | 53 · 78.3 · 78.3 / 1,406 · 202.4 · 183.9 |
+| `-workspaces-widgets` — epic E4, at its archive | 2026-12-02T09:50 … 2026-12-03T16:58 | 3 | 519 / 3,722 | 193.1 / 182.9 | 3 | $315.76 | 114.0 | 471 · 197.7 · 113.0 / 2,995 · 203.1 · 155.6 |
+| `-workspaces-widgets` — epic E5, at its archive | 2026-12-03T16:58 … 2026-12-04T02:43 | 2 | 300 / 1,879 | 164.2 / 144.4 | 1 | $119.37 | 90.1 | 195 · 143.4 · 90.1 / 1,421 · 164.0 · 130.6 |
+| `-workspaces-widgets` — epic E8, at its archive | 2026-12-04T02:43 … 2026-12-04T16:40 | 3 | 332 / 1,784 | 163.7 / 159.9 | 2 | $125.63 | 115.7 | 224 · 161.3 · 95.3 / 1,266 · 188.2 · 141.9 |
+| `-workspaces-widgets` — epic E9, at its archive | 2026-12-04T19:00 … 2026-12-05T00:23 | 2 | 214 / 1,376 | 213.1 / 168.2 | 0 | $92.80 | 165.2 | 163 · 210.4 · 165.2 / 1,185 · 182.5 · 134.9 |
+| `-workspaces-widgets` — epic E7, at its archive | 2026-12-05T00:51 … 2026-12-05T04:08 | 2 | 128 / 638 | 182.8 / 154.7 | 0 | $42.86 | 148.0 | 116 · 166.7 · 148.0 / 499 · 175.3 · 127.2 |
+| `-workspaces-widgets` — epic E6, at its archive | 2026-12-05T04:08 … 2026-12-07T17:45 | 8 | 2,410 / 31,904 | 204.3 / 184.8 | 42 | $2,641.01 | 118.7 | 2,297 · 205.5 · 114.4 / 25,270 · 206.1 · 167.6 |
 
-- The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it is the repository's reference: a later row is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
+- The row of epic E1 is its window from its first day, 2026-12-01, to the start of the session that archived it, 2026-12-02T00:44. The epic was seven tasks of documents, with no code. With 342 main calls, at least the 300 a reference needs, it was the repository's reference until E6's analysis: a row before it is compared with its 132.9 thousand for a main call and its 132.5 among the first 80. No threshold of a new analysis is met.
 - The row of epic E2 starts where E1's ends, 2026-12-02T00:44, not at the start of its first day, which would count E1's last tasks again; so it holds the session that archived E1 and planned E2, and the sessions of its first six tasks, to the start of the session of its last task, which archived it, 2026-12-02T03:06. The epic was the repository's first code. Its 158.4 thousand for a main call are 19% above the reference, 132.9, and its 157.0 among the first 80 are 18% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E3 starts where E2's ends, 2026-12-02T03:06, though its first day is the same 2026-12-02, so as not to count E2 again; so it holds four sessions of their own — the one that archived E2, the planning of E3, the putting off of the deletion of the drafts and the epic's first task — and then one session, from 2026-12-02T04:16, that ran the other eleven tasks, each in a subagent of its own, to the start of the subagent that archived the epic, 2026-12-02T09:50. That session's 53 main calls only led the tasks, and its subagents' 1,461 calls did them: the tasks' work is in the subagents' 185.6 thousand a call, which the threshold does not count. The 137.3 thousand for a main call are 3% above the reference, 132.9, and the 132.9 among the first 80 are 0.3% above 132.5: under the threshold's 25%. `docs-budgets.json` raises no budget, and the repository is not a quarter old. No threshold is met, so no analysis is set.
 - The row of epic E4 starts where E3's ends, 2026-12-02T09:50, and ends at the start of its archive in the same session, 2026-12-03T16:58. It holds three sessions, each leading its tasks in subagents of their own: the end of E3's orchestrator session, which went on past E3's archive to lead the tasks outside an epic between the two epics, its one compaction of the main calls, two more in its subagents; the planning of E4, a short one; and E4's orchestrator session, which led all fourteen tasks, two at a time, merged them into the epic's branch and ran its checks, with no compaction. Both conditions of the threshold are met. The 193.1 thousand for a main call are 45% above the reference, 132.9, over 519 main calls; by the analysis's first step, the 114.0 among a session's first 80 are 14% below 132.5, so the excess is the length of the two orchestrator sessions, not what the sessions read. `docs-budgets.json` has had four raises since the repository's first — the questions' table once, a section of the architecture three times, which the epic's last summary split into three and took back. Its analysis is measurements 1.2.
-- The row of epic E5 starts where E4's ends, 2026-12-03T16:58, and ends at the start of its archive in the same session, 2026-12-04T02:43. It holds two sessions: the planning of E5 and E5's orchestrator session, which led all fourteen tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's and CodeQL's findings on the pull request and archived the epic, with one compaction of its main calls. Its 164.2 thousand for a main call are 24% above the reference, 132.9, over 300 main calls: under the threshold's 25%; the 90.1 among a session's first 80 are 32% below 132.5. The tasks' work is in the subagents' 1,879 calls at 144.4 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis: its one change dropped the repository's own limit of `run/QUESTIONS.md` for spec's. No threshold is met, so no analysis is set.
-- The row of epic E8 starts where E5's ends, 2026-12-04T02:43, and ends at the start of its archive in the same session, 2026-12-04T16:40; E6 and E7 are epics for later, with no rows yet. It holds three sessions: the end of E5's closing session, the planning of E8 and E8's orchestrator session, which led all twelve tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's findings on the pull request and archived the epic, with two compactions of its main calls. Its 163.7 thousand for a main call are 23% above the reference, 132.9, over 332 main calls: under the threshold's 25%; the 115.7 among a session's first 80 are 13% below 132.5. The tasks' work is in the subagents' 1,784 calls at 159.9 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
-- The row of epic E9 starts at the author's start of the epic, 2026-12-04T19:00, after the tasks outside an epic that followed E8, and ends at the start of its archive in the same session, 2026-12-05T00:23. It holds two sessions, the last E9's orchestrator session, which planned the epic with the author, led all seven tasks and one fix of SonarCloud's findings in subagents, one at a time, merged them into the epic's branch, ran its checks and archived the epic, with no compaction. Its 214 main calls are short of the 300 the first condition needs; their 213.1 thousand a call are 60% above the reference, 132.9, as an orchestrator's calls are when its whole epic stays in one context; the 165.2 among a session's first 80 are 25% above 132.5, 24.7% unrounded: under the threshold. The tasks' work is in the subagents' 1,376 calls at 168.2 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
-- The row of epic E7 starts at the author's start of the epic, 2026-12-05T00:51, the commit of its plan, and ends at the start of its archive in the same session, 2026-12-05T04:08. It holds two sessions: the last eleven calls of the session that planned E7 after E9's archive, and E7's orchestrator session, which asked the author the epic's open questions, led its four tasks in subagents, one at a time, merged them into the epic's branch, closed one finding of SonarCloud's, ran the checks and archived the epic, with no compaction; one of its subagents stopped at the API's limit and went on where it stopped. Its 128 main calls are short of the 300 the first condition needs; their 182.8 thousand a call are 38% above the reference, 132.9, as an orchestrator's calls are when its whole epic stays in one context; the 148.0 among a session's first 80 are 12% above 132.5: under the threshold. The tasks' work is in the subagents' 638 calls at 154.7 thousand a call, which the threshold does not count (В18). `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
-- The row of epic E6 starts where E7's ends, 2026-12-05T04:08, and ends at the start of its archive in the same session, 2026-12-07T17:45. It holds eight sessions: the planning of E6 and its orchestrator's sessions, each started where the last one stopped, which led the epic's tasks in subagents, two or three at a time, split its large tasks, merged them into the epic's branch, ran its checks and archived the epic. Its 2,410 main calls at 204.3 thousand a call are 54% above the reference, 132.9: the first condition is met. The 118.7 among a session's first 80 are 10% below 132.5. `docs-budgets.json` has raised one budget three times since the last analysis, `run/QUESTIONS.md` to 64, 72 and 96 KB, for the rows «В реестр spec» that E6 decided in widgets while spec has still to record them: the second condition is met too. So an analysis is set, a task of `run/TASKS.md`. The tasks' work is in the subagents' 31,904 calls at 184.8 thousand a call, which the threshold does not count (В18).
+- The row of epic E5 starts where E4's ends, 2026-12-03T16:58, and ends at the start of its archive in the same session, 2026-12-04T02:43. It holds two sessions: the planning of E5 and E5's orchestrator session, which led all fourteen tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's and CodeQL's findings on the pull request and archived the epic, with one compaction of its main calls. Its 164.2 thousand for a main call are 24% above the reference, 132.9, over 300 main calls: under the threshold's 25%; the 90.1 among a session's first 80 are 32% below 132.5. The tasks' work is in the subagents' 1,879 calls at 144.4 thousand a call, which the threshold did not count then. `docs-budgets.json` has raised no budget since the last analysis: its one change dropped the repository's own limit of `run/QUESTIONS.md` for spec's. No threshold is met, so no analysis is set.
+- The row of epic E8 starts where E5's ends, 2026-12-04T02:43, and ends at the start of its archive in the same session, 2026-12-04T16:40; E6 and E7 are epics for later, with no rows yet. It holds three sessions: the end of E5's closing session, the planning of E8 and E8's orchestrator session, which led all twelve tasks in subagents, two at a time, merged them into the epic's branch, ran its checks, closed SonarCloud's findings on the pull request and archived the epic, with two compactions of its main calls. Its 163.7 thousand for a main call are 23% above the reference, 132.9, over 332 main calls: under the threshold's 25%; the 115.7 among a session's first 80 are 13% below 132.5. The tasks' work is in the subagents' 1,784 calls at 159.9 thousand a call, which the threshold did not count then. `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
+- The row of epic E9 starts at the author's start of the epic, 2026-12-04T19:00, after the tasks outside an epic that followed E8, and ends at the start of its archive in the same session, 2026-12-05T00:23. It holds two sessions, the last E9's orchestrator session, which planned the epic with the author, led all seven tasks and one fix of SonarCloud's findings in subagents, one at a time, merged them into the epic's branch, ran its checks and archived the epic, with no compaction. Its 214 main calls are short of the 300 the first condition needs; their 213.1 thousand a call are 60% above the reference, 132.9, as an orchestrator's calls are when its whole epic stays in one context; the 165.2 among a session's first 80 are 25% above 132.5, 24.7% unrounded: under the threshold. The tasks' work is in the subagents' 1,376 calls at 168.2 thousand a call, which the threshold did not count then. `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
+- The row of epic E7 starts at the author's start of the epic, 2026-12-05T00:51, the commit of its plan, and ends at the start of its archive in the same session, 2026-12-05T04:08. It holds two sessions: the last eleven calls of the session that planned E7 after E9's archive, and E7's orchestrator session, which asked the author the epic's open questions, led its four tasks in subagents, one at a time, merged them into the epic's branch, closed one finding of SonarCloud's, ran the checks and archived the epic, with no compaction; one of its subagents stopped at the API's limit and went on where it stopped. Its 128 main calls are short of the 300 the first condition needs; their 182.8 thousand a call are 38% above the reference, 132.9, as an orchestrator's calls are when its whole epic stays in one context; the 148.0 among a session's first 80 are 12% above 132.5: under the threshold. The tasks' work is in the subagents' 638 calls at 154.7 thousand a call, which the threshold did not count then. `docs-budgets.json` has raised no budget since the last analysis. No threshold is met, so no analysis is set.
+- The row of epic E6 starts where E7's ends, 2026-12-05T04:08, and ends at the start of its archive in the same session, 2026-12-07T17:45. It holds eight sessions: the planning of E6 and its orchestrator's sessions, each started where the last one stopped, which led the epic's tasks in subagents, two or three at a time, split its large tasks, merged them into the epic's branch, ran its checks and archived the epic. Its 2,410 main calls at 204.3 thousand a call are 54% above the reference, 132.9: the first condition is met. The 118.7 among a session's first 80 are 10% below 132.5. `docs-budgets.json` has raised one budget three times since the last analysis, `run/QUESTIONS.md` to 64, 72 and 96 KB, for the rows «For spec's registers» that E6 decided in widgets while spec has still to record them: the second condition is met too. So an analysis is set, a task of `run/TASKS.md`. The tasks' work is in the subagents' 31,904 calls at 184.8 thousand a call, which the threshold did not count then.
 
-Last analysis: measurements 1.2, 2026-12-03.
+The last column is measured by the recipe of 2026-12-22 for every row at once, from the same transcripts: a subagent of 80 calls or more is a task's session, the session it ran in leads, and any other main session is a task's too. E6's cost holds its 6,691 calls of Fable 5.2, which had no price at its archive.
+
+**The reference** of a task's session is E5's row, 164.0 thousand a call and 130.6 among the first 80: the first epic of code run by the measures of E4's analysis. E1's 132.9 is of seven tasks of documents, and every epic of code since is above it. The reference of a session that leads is spec's, measurements 1.9 spec.
+
+Last analysis: measurements 1.3, 2026-12-22.
 
 ### 1.2. The threshold met at epic E4: the budgets and the orchestrator's session
 
@@ -70,16 +74,57 @@ Last analysis: measurements 1.2, 2026-12-03.
 
 | Raise | Limit | Grew by | Since |
 |---|---|---|---|
-| `run/QUESTIONS.md`, 24 → 32 KB | the file | the rows «В реестр spec» waiting for spec's answer, 1–3 KB each, to 25.9 KB | the move to spec's tag that answered them took it to 17.0 KB, under the default limit, and the raise is taken back |
+| `run/QUESTIONS.md`, 24 → 32 KB | the file | the rows «For spec's registers» waiting for spec's answer, 1–3 KB each, to 25.9 KB | the move to spec's tag that answered them took it to 17.0 KB, under the default limit, and the raise is taken back |
 | `architecture 3.9`, 24 → 32, 36 and 38 KB | the section | the kind `cells`, one section for its sheet, its operations and goals, its drawing and its handles, 24.5 KB at E4's planning — within 0.1 KB of its limit —, which ten tasks of E4 each grew by an operation and its goals or by its drawing, 0.3–2.9 KB a task, two of them at a time, to 38.5 KB | split by E4's summary into the kind, its operations and goals, and its drawing and handles, 13.9, 16.2 and 12.9 KB now, with no cut and no limit of its own |
 
 - No text was too long: each raise held new content once — a question for spec, an operation and its drawing —, with no history and no repeat. A limit was raised where a section had to be split: under two tasks at a time, raising a number is the change least likely to clash with the other task's edit of the same section, and the split waited for the summary.
 - The section of the operations of `cells` holds a paragraph an operation, 1–2.5 KB each, and its drawing's section a paragraph each too: they grow with every operation and will reach their limits in a few more.
 
 **What changes.**
-- The budgets: a raise is kept for a text that cannot be split along its parts — one table, one entry, one row —; the planning of an epic splits first a file or a section its tasks will grow that stands within a fifth of its limit, and a task that would still pass a limit splits the text along its parts instead of raising it. `docs-budgets.json` drops the questions' limit. That the documents' check could list what stands near its limit is a question for spec, В19.
+- The budgets: a raise is kept for a text that cannot be split along its parts — one table, one entry, one row —; the planning of an epic splits first a file or a section its tasks will grow that stands within a fifth of its limit, and a task that would still pass a limit splits the text along its parts instead of raising it. `docs-budgets.json` drops the questions' limit. That the documents' check lists what stands near its limit, spec has decided; until it does, the planning measures by hand.
 - The orchestrator: each executor rebases its commit onto the epic's branch, resolves the conflicts and takes the next free numbers itself before it reports, so the orchestrator merges fast-forward and resolves nothing; a report is at most 15 lines, a check's log a file; the orchestrator keeps the epic's state in a file of its scratchpad, so a compaction or a new session loses nothing. By the shares above, that moves the merges and part of the reports and commands out — an estimate of a seventh to a fifth of what it gathers, to be measured at the archive of the first epic run this way.
-- The session's length is not capped: its excess costs about $6 of an epic's $315, and a new session every few tasks would need the author, who is away while an epic runs. Whether the threshold should hold an orchestrator's main calls to a task session's reference at all, and count the tasks run in subagents, is a question for spec, В18. The drawing's largest modules are split by what each operation lays and plays, so that a task reads its own.
+- The session's length is not capped: its excess costs about $6 of an epic's $315, and a new session every few tasks would need the author, who is away while an epic runs. The threshold now holds the tasks' sessions, subagents of 80 calls or more among them, and gives a leading session a reference of its own. The drawing's largest modules are split by what each operation lays and plays, so that a task reads its own.
+
+### 1.3. The threshold met at epic E6: its tasks, its orchestrator and the questions' table
+
+**The measurement.** The window of E6's row, 2026-12-05T04:08 to 2026-12-07T17:45, read again on 2026-12-22 from the same transcripts: 2,407 main calls at 204.3 thousand, against the row's 2,410 at 204.3. A script of the analysis, not kept, counted only numbers, as in measurements 1.2: the context of each call; what entered between calls, by kind and by file, and what it carried to the next compaction. What a file carried is shared by characters, 2.44 a token, so it is an estimate. A session that leads has a subagent of 80 calls or more, and such a subagent is a task's session.
+
+**Where E6's $2,641 went.**
+
+| Who | Sessions | Calls | Context of a call, k | Among the first 80, k | Cost |
+|---|---|---|---|---|---|
+| the tasks' subagents | 175 | 25,160 | 206.2 | 167.7 | $2,040 |
+| the sessions that lead | 6 | 2,297 | 205.5 | 114.4 | $154 |
+| searches and reviews in subagents of fewer calls, and two sessions that lead none | 221 | 6,854 | 106.0 | — | $447 |
+
+- The threshold of E6 was met by the main calls, 6% of the cost. The tasks' subagents are 77%, and by the new reference they meet it too: 206.1 thousand a call against E5's 164.0, 26% above.
+- An orchestrator's session starts near 115 thousand over its first 80 calls, passes 300 thousand after about 240, and compacts at 365–367 thousand, down to 48–71: five compactions in six sessions, after 246 to 330 calls. Compacting it at 250 thousand instead would take its context from 205 to 141 thousand and save about $25, 1% of the epic, for seven compactions more.
+- What the orchestrators carried: their own output 24.5%, the start 14.8%, files read by the shell 12.9%, reminders 12.1%, what a compaction left 8.5%, notifications 6.3%. The merges are 0.7%, against 6.1% in E4: the executors' own rebase took them out, as E4's analysis estimated.
+
+**What the tasks' subagents carried.** By forty calls each, a call's context goes 114.8, 220.6, 258.3, 264.7 thousand: a subagent takes most of its context before its 80th call and carries it to its end.
+
+| | E5 | E6 |
+|---|---|---|
+| Subagents of 80 calls or more | 11 | 175 |
+| Calls of one: median, upper quartile, largest | 118, 142, 160 | 143, 167, 269 |
+| Compacted, at about 370 thousand | 0 | 37 |
+| Documents read by one, k tokens | 49 | 53 |
+| Code and tests read by one, k tokens | 36 | 79 |
+
+- The documents did not grow: each subagent read about 53 thousand tokens of them, 15.3 of `docs/architecture.md`, 11.6 of `docs/decisions.md` and 10.1 of RUN.md, whose 66 KB held the whole epic's bodies of tasks. They carried about 18% of the subagents' context, RUN.md alone 4%.
+- The code did: 79 thousand tokens against 36. E6's tasks built whole kinds — a scene, a solver, a drawing, a lesson —, so one subagent read the shell, a neighbouring kind and the drawing's largest modules, each a part at a time.
+- 59 of the 175 read whole an output Claude Code had saved to a file because it was too long for the context: 82 reads, about 14 thousand tokens each, 3% of the context carried.
+
+**The raises.** `run/QUESTIONS.md` went from 24 KB to 64, 72 and 96: 14 rows and 23.6 KB before the first raise, 47 rows and 64.8 KB at the second, 54 rows and 71.8 KB at the third, about 1.4 KB a row, every one marked «For spec's registers». The rows said nothing twice. They stayed because spec takes them only when its session reads the inbox, after the epic, and they were still there once it had recorded them. The limit goes back to spec's own when the rows spec has recorded leave.
+
+**What changes** for an epic led by one session:
+- a task is planned for about 120 calls of its executor: one part of a kind — its scene and solver, its drawing, its lesson —, not the kind whole. A subagent of 80 to 120 calls works at E5's context; past that each call costs the whole of what was read;
+- the brief carries the body of the task and names the sections and the modules to read, so the executor reads no RUN.md, and its documents by section;
+- an output saved to a file is read by its end or by `grep`, never whole;
+- a row «For spec's registers» leaves at the task after spec records it, not at the next move to a tag;
+- the orchestrator's session stays as it is: what it could still save is 1%.
+
+By the shares above, without RUN.md and the saved outputs a subagent's context falls by about 7%; the split of tasks gives the rest, up to E5's 164 thousand. The next epic's row shows it.
 
 ## 2. State graphs of the kind `cells`
 
@@ -966,68 +1011,94 @@ The first run gave every bag within the limits the same end, states and work, at
 
 ### 14.1. The number figure's graphs and the solver's showings, at the limits of `line`
 
-**The measurement.** `just graphs 5 sums`, `scripts/graphs.ts` with the kind `sums`, on 2026-12-07, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, the only run on the machine, under the lock that holds one heavy run at a time, the load average 0.9 as it began and as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, and of each of the solver's showings the scene has, by the kind's build, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. A graph's time holds the reading of the scene, its goal's key answered on the core of constraints among it. The limits are those `kinds/sums/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000; the core of constraints' one limit of work, 15 000 000. The scenes are the lesson's riddle, key and fork; six tasks of the topic `number-puzzles` ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), a wall, a cross with a pool, a triangle with a sum at each side, a board's score, three darts thrown and four boards compared; then the largest of each figure a scene holds: a wall of three rows whose "?" the derivation finds by ten tries, beside a box of ten; a wall of three rows with the top alone given, which settles no brick; a triangle of six circles and a cross of five, the "?" and every other circle empty beside a pool of ten; four boards of four darts compared; four darts thrown into three rings beside six options. A showing's row: `show_steps` and `show_answer` lay the places counted, `show_totals` the totals, `suppose` each number of the box supposed on the "?" from the start, the move timed with what it lays. The key's row of the graphs was measured again on 2026-12-14, the same way, once its scene took no choice of a card, beside other runs on the machine, the load average 5.4 as it began and 5.8 as it ended; its showings read nothing that changed.
+**The measurement.** `just graphs 5 sums`, `scripts/graphs.ts` with the kind `sums`, on 2026-12-23, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, beside light work of other sessions on its twenty threads, the load average 3.6 as it began and 3.3 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, and of each of the solver's showings the scene has, by the kind's build, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. A graph's time holds the reading of the scene, its goal's key answered on the core of constraints among it. The limits are those `kinds/sums/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000; the core of constraints' one limit of work, 15 000 000. The scenes are the lesson's riddle, key and fork; six tasks of the topic `number-puzzles` ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), a wall, a cross with a pool, a triangle with a sum at each side, a board's score, three darts thrown and four boards compared; then the largest of each figure a scene holds: a wall of three rows whose "?" the derivation finds by ten tries, beside a box of ten; a wall of three rows with the top alone given, which settles no brick; a triangle of six circles and a cross of five, the "?" and every other circle empty beside a pool of ten; four boards of four darts compared; four darts thrown into three rings beside six options. A showing's row: `show_steps` and `show_answer` lay the places counted, `show_totals` the totals, `suppose` each number of the box supposed on the "?" from the start, the move timed with what it lays. The key's row of the graphs was measured again on 2026-12-14, the same way, once its scene took no choice of a card, beside other runs on the machine, the load average 5.4 as it began and 5.8 as it ended; its showings read nothing that changed.
 
 The graphs:
 
 | Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
 |---|---|---|---|---|---|---|---|
-| the riddle — `sums-riddle` | 19 | 11,725 | 1.9 | 1.4 | 2.0 | 2.0 | 6.5 |
-| the key — `sums-key` | 19 | 29,372 | 1.7 | 0.9 | 1.0 | 1.0 | 4.7 |
-| the fork — `sums-fork` | 16 | 9,063 | 1.4 | 0.5 | 1.0 | 1.0 | 2.0 |
-| the task `number-puzzles-priya-wall` | 55 | 68,986 | 2.4 | 1.8 | 1.0 | 1.0 | 5.8 |
-| the task `number-puzzles-cross-cards` | 16 | 9,063 | 0.4 | 0.3 | 0.0 | 0.0 | 1.2 |
-| the task `number-puzzles-triangle-own-sums` | 41 | 41,513 | 1.4 | 1.1 | 1.0 | 1.0 | 2.7 |
-| the task `number-puzzles-mei-four-darts` | 6 | 2,295 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
-| the task `number-puzzles-tariq-three-darts` | 120 | 78,468 | 2.6 | 1.4 | 1.0 | 1.0 | 4.9 |
-| the task `number-puzzles-most-points` | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| a wall of three rows, the "?" by ten tries, a box of ten | 131 | 270,718 | 9.6 | 8.0 | 7.0 | 6.0 | 24.0 |
-| a wall of three rows, the top alone given | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| a triangle of six circles, the "?" beside a pool of ten | 121 | 234,680 | 7.9 | 5.3 | 5.0 | 4.0 | 17.7 |
-| a cross of five circles, the "?" beside a pool of ten | 121 | 234,680 | 7.7 | 4.4 | 5.0 | 4.0 | 16.1 |
+| the riddle — `sums-riddle` | 19 | 11,725 | 2.0 | 2.8 | 5.0 | 3.0 | 13.7 |
+| the key — `sums-key` | 19 | 29,372 | 1.3 | 2.3 | 3.0 | 2.0 | 9.4 |
+| the fork — `sums-fork` | 16 | 9,063 | 1.0 | 0.8 | 0.0 | 1.0 | 2.3 |
+| the task `number-puzzles-priya-wall` | 55 | 68,986 | 1.6 | 2.5 | 2.0 | 2.0 | 9.9 |
+| the task `number-puzzles-cross-cards` | 16 | 9,063 | 0.2 | 0.4 | 0.0 | 1.0 | 1.8 |
+| the task `number-puzzles-triangle-own-sums` | 41 | 41,513 | 0.7 | 1.1 | 2.0 | 2.0 | 5.4 |
+| the task `number-puzzles-mei-four-darts` | 6 | 2,295 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| the task `number-puzzles-tariq-three-darts` | 120 | 78,468 | 1.2 | 1.5 | 2.0 | 1.0 | 9.2 |
+| the task `number-puzzles-most-points` | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| a wall of three rows, the "?" by ten tries, a box of ten | 131 | 270,718 | 5.7 | 9.5 | 8.0 | 7.0 | 41.6 |
+| a wall of three rows, the top alone given | 1 | 0 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a triangle of six circles, the "?" beside a pool of ten | 121 | 234,680 | 3.8 | 5.1 | 5.0 | 4.0 | 29.5 |
+| a cross of five circles, the "?" beside a pool of ten | 121 | 234,680 | 3.5 | 5.8 | 5.0 | 4.0 | 25.0 |
+| a wall of four rows, the "?" by ten tries, a box of ten | 131 | 270,718 | 8.6 | 10.3 | 17.0 | 11.0 | 64.6 |
+| a wall of four rows, the top alone given | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | 121 | 234,680 | 3.6 | 5.8 | 6.0 | 4.0 | 25.9 |
+| a cross of arms of two, the "?" beside a pool of ten | 121 | 234,680 | 3.6 | 5.8 | 5.0 | 5.0 | 28.1 |
+| a magic square, the "?" beside a pool of ten | 121 | 234,680 | 3.9 | 5.8 | 6.0 | 6.0 | 27.8 |
+| a column filled to its hundreds — `sums-column-hundreds` | 11 | 9,710 | 0.3 | 0.4 | 1.0 | 0.0 | 1.7 |
+| a column of three operands, the "?" beside a box of ten | 131 | 267,890 | 5.3 | 6.7 | 6.0 | 6.0 | 30.7 |
 | four boards of four darts compared | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| four darts thrown into three rings, six options | 245 | 185,355 | 5.5 | 3.1 | 3.0 | 2.0 | 12.6 |
+| four darts thrown into three rings, six options | 245 | 185,355 | 2.7 | 3.4 | 3.0 | 3.0 | 16.3 |
 
 The showings:
 
 | Scene | Showing | Laid | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
 |---|---|---|---|---|---|---|---|
-| the riddle — `sums-riddle` | show_steps | 3 | 0.8 | 0.5 | 1.0 | 1.0 | 3.8 |
-| the riddle — `sums-riddle` | show_answer | 3 | 0.6 | 0.3 | 1.0 | 1.0 | 1.5 |
-| the riddle — `sums-riddle` | suppose | 3 | 0.0 | 0.1 | 0.0 | 0.0 | 1.0 |
-| the key — `sums-key` | show_steps | 3 | 0.2 | 0.2 | 0.0 | 0.0 | 1.0 |
-| the key — `sums-key` | show_answer | 3 | 0.1 | 0.2 | 1.0 | 0.0 | 1.2 |
-| the key — `sums-key` | suppose | 9 | 0.1 | 0.1 | 1.0 | 0.0 | 1.1 |
-| the fork — `sums-fork` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
-| the fork — `sums-fork` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
-| the fork — `sums-fork` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.5 |
-| the task `number-puzzles-priya-wall` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
-| the task `number-puzzles-priya-wall` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
-| the task `number-puzzles-priya-wall` | suppose | 6 | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
-| the task `number-puzzles-cross-cards` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
+| the riddle — `sums-riddle` | show_steps | 3 | 1.6 | 1.3 | 3.0 | 2.0 | 3.3 |
+| the riddle — `sums-riddle` | show_answer | 3 | 0.9 | 0.7 | 1.0 | 1.0 | 2.7 |
+| the riddle — `sums-riddle` | suppose | 3 | 0.1 | 0.1 | 0.0 | 0.0 | 0.8 |
+| the key — `sums-key` | show_steps | 3 | 0.6 | 0.6 | 2.0 | 1.0 | 1.8 |
+| the key — `sums-key` | show_answer | 3 | 0.5 | 0.5 | 1.0 | 0.0 | 1.5 |
+| the key — `sums-key` | suppose | 9 | 0.2 | 0.2 | 0.0 | 0.0 | 0.9 |
+| the fork — `sums-fork` | show_steps | 3 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the fork — `sums-fork` | show_answer | 3 | 0.0 | 0.1 | 0.0 | 0.0 | 0.0 |
+| the fork — `sums-fork` | suppose | 3 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the task `number-puzzles-priya-wall` | show_steps | 3 | 0.1 | 0.1 | 0.0 | 0.0 | 0.3 |
+| the task `number-puzzles-priya-wall` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `number-puzzles-priya-wall` | suppose | 6 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
+| the task `number-puzzles-cross-cards` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | the task `number-puzzles-cross-cards` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| the task `number-puzzles-cross-cards` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
+| the task `number-puzzles-cross-cards` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
 | the task `number-puzzles-triangle-own-sums` | show_steps | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | the task `number-puzzles-triangle-own-sums` | show_answer | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| the task `number-puzzles-triangle-own-sums` | suppose | 5 | 0.0 | 0.1 | 0.0 | 0.0 | 0.0 |
-| the task `number-puzzles-tariq-three-darts` | show_totals | 7 | 0.2 | 0.2 | 1.0 | 0.0 | 1.4 |
-| a wall of three rows, the "?" by ten tries, a box of ten | show_steps | 3 | 0.4 | 0.8 | 3.0 | 1.0 | 4.0 |
-| a wall of three rows, the "?" by ten tries, a box of ten | show_answer | 3 | 0.4 | 0.6 | 2.0 | 1.0 | 4.0 |
-| a wall of three rows, the "?" by ten tries, a box of ten | suppose | 10 | 0.1 | 0.2 | 0.0 | 0.0 | 0.9 |
-| a wall of three rows, the top alone given | show_steps | 0 | 9.2 | 8.5 | 28.0 | 27.0 | 81.5 |
-| a wall of three rows, the top alone given | show_answer | 0 | 8.9 | 8.4 | 27.0 | 22.0 | 80.5 |
-| a triangle of six circles, the "?" beside a pool of ten | show_steps | 0 | 2.6 | 2.4 | 4.0 | 4.0 | 18.2 |
-| a triangle of six circles, the "?" beside a pool of ten | show_answer | 0 | 2.4 | 1.8 | 4.0 | 3.0 | 14.5 |
-| a triangle of six circles, the "?" beside a pool of ten | suppose | 10 | 0.1 | 0.1 | 0.0 | 0.0 | 0.6 |
-| a cross of five circles, the "?" beside a pool of ten | show_steps | 0 | 0.9 | 0.7 | 2.0 | 1.0 | 7.6 |
-| a cross of five circles, the "?" beside a pool of ten | show_answer | 0 | 0.7 | 0.6 | 3.0 | 1.0 | 6.3 |
-| a cross of five circles, the "?" beside a pool of ten | suppose | 10 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
-| four darts thrown into three rings, six options | show_totals | 9 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
+| the task `number-puzzles-triangle-own-sums` | suppose | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `number-puzzles-tariq-three-darts` | show_totals | 7 | 0.2 | 0.2 | 0.0 | 0.0 | 1.1 |
+| a wall of three rows, the "?" by ten tries, a box of ten | show_steps | 3 | 0.9 | 1.0 | 3.0 | 2.0 | 4.1 |
+| a wall of three rows, the "?" by ten tries, a box of ten | show_answer | 3 | 0.8 | 0.7 | 1.0 | 1.0 | 2.5 |
+| a wall of three rows, the "?" by ten tries, a box of ten | suppose | 10 | 0.2 | 0.1 | 0.0 | 0.0 | 0.9 |
+| a wall of three rows, the top alone given | show_steps | 0 | 15.4 | 13.3 | 31.0 | 27.0 | 55.8 |
+| a wall of three rows, the top alone given | show_answer | 0 | 15.3 | 13.9 | 32.0 | 24.0 | 57.4 |
+| a triangle of six circles, the "?" beside a pool of ten | show_steps | 0 | 4.5 | 3.5 | 4.0 | 4.0 | 12.6 |
+| a triangle of six circles, the "?" beside a pool of ten | show_answer | 0 | 3.1 | 2.6 | 4.0 | 3.0 | 10.1 |
+| a triangle of six circles, the "?" beside a pool of ten | suppose | 10 | 0.2 | 0.1 | 0.0 | 0.0 | 1.0 |
+| a cross of five circles, the "?" beside a pool of ten | show_steps | 0 | 1.1 | 1.0 | 2.0 | 1.0 | 5.4 |
+| a cross of five circles, the "?" beside a pool of ten | show_answer | 0 | 1.1 | 1.0 | 2.0 | 1.0 | 4.8 |
+| a cross of five circles, the "?" beside a pool of ten | suppose | 10 | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a wall of four rows, the "?" by ten tries, a box of ten | show_steps | 6 | 5.3 | 5.4 | 10.0 | 6.0 | 16.8 |
+| a wall of four rows, the "?" by ten tries, a box of ten | show_answer | 6 | 5.1 | 4.2 | 10.0 | 6.0 | 16.1 |
+| a wall of four rows, the "?" by ten tries, a box of ten | suppose | 10 | 0.3 | 0.3 | 0.0 | 0.0 | 1.2 |
+| a wall of four rows, the top alone given | show_steps | 0 | 79.2 | 66.1 | 142.0 | 135.0 | 263.3 |
+| a wall of four rows, the top alone given | show_answer | 0 | 71.3 | 67.1 | 142.0 | 137.0 | 266.4 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | show_steps | 0 | 61.7 | 52.1 | 94.0 | 71.0 | 213.8 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | show_answer | 0 | 63.1 | 51.9 | 93.0 | 68.0 | 218.5 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | suppose | 10 | 0.2 | 0.2 | 0.0 | 0.0 | 0.7 |
+| a cross of arms of two, the "?" beside a pool of ten | show_steps | 0 | 168.6 | 168.2 | 283.0 | 234.0 | 650.6 |
+| a cross of arms of two, the "?" beside a pool of ten | show_answer | 0 | 195.0 | 164.2 | 262.0 | 245.0 | 634.3 |
+| a cross of arms of two, the "?" beside a pool of ten | suppose | 10 | 0.3 | 0.2 | 0.0 | 0.0 | 1.0 |
+| a magic square, the "?" beside a pool of ten | show_steps | 1 | 21.1 | 18.6 | 19.0 | 20.0 | 66.6 |
+| a magic square, the "?" beside a pool of ten | show_answer | 1 | 21.0 | 18.9 | 19.0 | 19.0 | 71.3 |
+| a magic square, the "?" beside a pool of ten | suppose | 10 | 0.2 | 0.2 | 0.0 | 0.0 | 1.0 |
+| a column filled to its hundreds — `sums-column-hundreds` | show_steps | 5 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a column filled to its hundreds — `sums-column-hundreds` | show_answer | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a column of three operands, the "?" beside a box of ten | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a column of three operands, the "?" beside a box of ten | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a column of three operands, the "?" beside a box of ten | suppose | 10 | 0.1 | 0.2 | 0.0 | 0.0 | 0.8 |
+| four darts thrown into three rings, six options | show_totals | 9 | 0.1 | 0.1 | 0.0 | 0.0 | 0.6 |
 
-- The course's scenes take at most 120 states and 78,468 units of work, Tariq's three darts, and at most 6.5 ms on the stand-in for a phone, the riddle, its reading and key among it; the largest graph a scene holds, the wall whose "?" ten tries find beside a box of ten, 131 states and 270,718 units, under 3% of the limit of work, 24.0 ms there. No scene the schema takes passes the kind's limits: four darts thrown beside six options, the most states, 245.
-- The course's showings take at most 3.8 ms on the stand-in, the riddle's `show_steps`, whose derivation tries the "?" from 0 before 5 holds; `show_totals` of four darts thrown, 0.2 ms.
-- The most a showing derives is a wall of three rows with the top alone given: its derivation, 2,106,094 units as the core counts them, settles no brick, so it lays none, in 81.5 ms on the stand-in; a triangle of six circles beside a pool of ten, 18.2 ms. Each is a small part of the second a hint has and of the core's limit of work.
-- Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 3.
+- The course's scenes take at most 120 states and 78,468 units of work, Tariq's three darts, and at most 13.7 ms on the stand-in for a phone, the riddle, its reading and key among it; the largest graph a scene holds, a wall whose "?" ten tries find beside a box of ten, 131 states and 270,718 units, under 3% of the limit of work, 64.6 ms there with four rows and 41.6 with three. Grade 2's other figures — a triangle of four on a side, a cross of arms of two, a magic square, a column of three operands — take 25.9 to 30.7 ms. No scene the schema takes passes the kind's limits: four darts thrown beside six options, the most states, 245.
+- The course's showings take at most 3.3 ms on the stand-in, the riddle's `show_steps`, whose derivation tries the "?" from 0 before 5 holds; `show_totals` of four darts thrown, 0.6 ms.
+- A showing takes longest on a figure with so little given that its derivation settles nothing and lays nothing: on the stand-in, a cross of arms of two beside a pool of ten 651 ms, a wall of four rows with the top alone given 266, a triangle of four on a side 219, a wall of three rows with the top alone given 57. Where something is settled it is short: the wall of four rows by ten tries 17 ms, the magic square 71. Each is within the second a hint has, the cross at two thirds of it.
+- Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 5.
 
 ## 15. State graphs and showings of the kind `cipher`
 
