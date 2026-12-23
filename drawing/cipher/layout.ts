@@ -3,9 +3,10 @@
 // code's signs, an "=" of two hairlines and its value in a cell; past a hairline, the note, its
 // codes from the left with gaps between them, and under each code the row of its slot; the word's
 // letters and the row of a slot under each; past a hairline, the row of options of words in pills or of
-// strips in cells. The row under the note and the row under the word are kept whether the scene
-// lays slots there or not, and nothing above a section depends on what lies under it, so the steps
-// of a lesson that add slots, the word or the box move no line, code or slot a mark stands on. A
+// strips in cells, each with its letter before it on a task, whose answers name it so. The row under
+// the note and the row under the word are kept whether the scene lays slots there or not, and nothing
+// above a section depends on what lies under it, so the steps of a lesson that add slots, the word or
+// the box move no line, code or slot a mark stands on. A
 // thing of the box a lesson's step hides is not laid and leaves its room empty, and its lines at
 // the bottom with no thing shown take none; the box hidden whole, or every thing of it, is not
 // laid, nor its hairline, and the panel ends above it. What a state lays — a slot filled, a
@@ -14,12 +15,12 @@
 import { codePart, letterPart, linePart, thingPart } from "../../kinds/cipher/goals.js";
 import { boxHidden, readPart, writePart } from "../../kinds/cipher/parts.js";
 import type { Scene } from "../../kinds/cipher/scene.js";
-import { type Device, device } from "../cards/picture.js";
+import { type Device, device, reckon } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
 import { BOX_EDGE } from "../line/box.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
-import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
+import { type LaidPill, optionLetter, type PillSizes, pillsUnder } from "../panel.js";
 import { codedFigures } from "./signs.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -49,7 +50,11 @@ export interface Sizes {
   readonly section: number;
   /** A word of the row of options as a pill. */
   readonly pill: PillSizes;
-  /** A strip of the row of options: its cell, the room between two, its signs' least and most, its pad, the room between its codes. */
+  /**
+   * A strip of the row of options: its cell, the room between two, its signs' least and most, its pad,
+   * the room between its codes; its letter's type, and the room at the cell's left the letter takes
+   * of the cell's width.
+   */
   readonly strip: {
     readonly width: number;
     readonly height: number;
@@ -58,6 +63,7 @@ export interface Sizes {
     readonly most: number;
     readonly pad: number;
     readonly codeGap: number;
+    readonly letter: { readonly size: number; readonly room: number };
   };
 }
 
@@ -66,7 +72,8 @@ export interface Sizes {
  * lines in two columns of 140 by 36, its signs 26 and its values 22; a note of four codes of one
  * sign 32 each with gaps of 16, of two 26 each, of three 22 each, the gaps narrowing to 8 so that
  * four codes of three take 288; a slot at least 36 by 36; the row of options of words in pills of 80 by 36,
- * of strips in cells of 92 by 40, three to a line. On an iPad lines of 200 by 52 and signs of 40.
+ * of strips in cells of 92 by 40, three to a line, a strip's letter 14 in the first 14 of its cell.
+ * On an iPad lines of 200 by 52 and signs of 40.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -86,7 +93,16 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     letter: 32,
     section: 10,
     pill: { above: 0, height: 36, least: 80, pad: 10, size: 20, gap: 6 },
-    strip: { width: 92, height: 40, gap: 6, least: 12, most: 20, pad: 4, codeGap: 6 },
+    strip: {
+      width: 92,
+      height: 40,
+      gap: 6,
+      least: 12,
+      most: 20,
+      pad: 4,
+      codeGap: 6,
+      letter: { size: 14, room: 14 },
+    },
   },
   ipad: {
     top: 12,
@@ -105,7 +121,16 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     letter: 44,
     section: 14,
     pill: { above: 0, height: 48, least: 112, pad: 14, size: 28, gap: 12 },
-    strip: { width: 136, height: 56, gap: 12, least: 18, most: 30, pad: 6, codeGap: 8 },
+    strip: {
+      width: 136,
+      height: 56,
+      gap: 12,
+      least: 18,
+      most: 30,
+      pad: 6,
+      codeGap: 8,
+      letter: { size: 20, room: 20 },
+    },
   },
 };
 
@@ -139,12 +164,16 @@ export interface LaidLetter {
   readonly slot: { readonly id: string; readonly box: Box };
 }
 
-/** A thing of the row of options as laid: its part, its ID, its pill or cell, which a tap acts on, and its form. */
+/**
+ * A thing of the row of options as laid: its part, its ID, its pill or cell, which a tap acts on, its
+ * form, and the letter written before a strip, which the cell takes in, null where it has none.
+ */
 export interface LaidThing {
   readonly id: string;
   readonly thing: string;
   readonly box: Box;
   readonly form: "word" | "strip";
+  readonly letter: string | null;
 }
 
 export interface Layout {
@@ -383,23 +412,26 @@ function wordLetters(
 
 /**
  * The side of a sign of the strips of a box: as large as the brief's cell lets the longest strip's
- * signs be, between the least and the most; a strip wider at the least widens every cell.
+ * signs be, between the least and the most; a strip wider at the least widens every cell. A room
+ * kept at the cell's left, for the strips' letters, is of the cell's width.
  */
 export function stripSign(
   strips: readonly (readonly (readonly string[])[])[],
   s: Sizes["strip"],
+  before = 0,
 ): { side: number; cell: number } {
   const signs = (strip: readonly (readonly string[])[]) => sum(strip.map((code) => code.length));
   const fit = Math.min(
     ...strips.map(
-      (strip) => (s.width - 2 * s.pad - (strip.length - 1) * s.codeGap) / Math.max(1, signs(strip)),
+      (strip) =>
+        (s.width - before - 2 * s.pad - (strip.length - 1) * s.codeGap) / Math.max(1, signs(strip)),
     ),
   );
   const side = Math.max(s.least, Math.min(s.most, Math.floor(fit)));
   const widest = Math.max(
     ...strips.map((strip) => signs(strip) * side + (strip.length - 1) * s.codeGap),
   );
-  return { side, cell: Math.max(s.width, widest + 2 * s.pad) };
+  return { side, cell: Math.max(s.width, before + widest + 2 * s.pad) };
 }
 
 /** Cells of one width in centred lines from a top, as many to a line as the room holds. */
@@ -438,8 +470,9 @@ function boxThings(
   top: number,
   s: Sizes,
   shown: (part: string) => boolean,
+  lettered: boolean,
 ): { things: LaidThing[]; box: Box; figures: Drawn[]; stamps: Stamp[]; bottom: number } {
-  const all = allThings(scene, width, top, s);
+  const all = allThings(scene, width, top, s, lettered);
   const kept = all.filter(({ laid }) => shown(laid.id));
   const bottom = Math.max(...kept.map(({ laid }) => laid.box.y + laid.box.height));
   return {
@@ -462,8 +495,19 @@ interface ThingDrawn {
 const within = (p: Point, b: Box): boolean =>
   p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
 
-/** Every thing of the row of options from a top: words as pills, or strips in cells, each strip's codes centred with gaps between them. */
-function allThings(scene: Scene, width: number, top: number, s: Sizes): ThingDrawn[] {
+/**
+ * Every thing of the row of options from a top: words as pills, or strips in cells, each strip's codes
+ * centred with gaps between them. Lettered, where every strip has a letter, each stands at its
+ * cell's left on the stage, the strip's own ground after it, so that the letter reads as the strip's
+ * name and never as a letter written on it.
+ */
+function allThings(
+  scene: Scene,
+  width: number,
+  top: number,
+  s: Sizes,
+  lettered: boolean,
+): ThingDrawn[] {
   const box = scene.box ?? [];
   const strips = box.flatMap((thing) => ("strip" in thing ? [thing.strip] : []));
   if (strips.length === 0) {
@@ -474,27 +518,50 @@ function allThings(scene: Scene, width: number, top: number, s: Sizes): ThingDra
     const { laid, figures } = pillsUnder(options, width, BOX_EDGE, top, s.pill);
     // A pill's frame starts at its corner and its words stand at its middle, both within it.
     return laid.map(({ option, box: pill }: LaidPill<(typeof options)[number]>) => ({
-      laid: { id: thingPart(option.thing), thing: option.thing, box: pill, form: "word" },
+      laid: {
+        id: thingPart(option.thing),
+        thing: option.thing,
+        box: pill,
+        form: "word",
+        letter: null,
+      },
       figures: figures.filter((drawn) => "x" in drawn && within(drawn, pill)),
       stamps: [],
     }));
   }
   const st = s.strip;
-  const { side, cell } = stripSign(strips, st);
+  const letters = lettered ? box.map((thing) => optionLetter(thing.id)) : [];
+  const before = letters.length > 0 && letters.every((name) => name !== null) ? st.letter.room : 0;
+  const { side, cell } = stripSign(strips, st, before);
   const cells = cellLines(box.length, cell, st.height, st.gap, width, top);
   return strips.map((strip, i): ThingDrawn => {
     const at = cells[i] as Box;
     const stamps: Stamp[] = [];
     const widths = strip.map((code) => code.length * side);
-    let x = at.x + (at.width - sum(widths) - (strip.length - 1) * st.codeGap) / 2;
+    const ground = { ...at, x: at.x + before, width: at.width - before };
+    let x = ground.x + (ground.width - sum(widths) - (strip.length - 1) * st.codeGap) / 2;
     for (const [k, code] of strip.entries()) {
       stamps.push(...codeStamps(code, scene, x, at.y + at.height / 2, side));
       x += (widths[k] as number) + st.codeGap;
     }
     const id = (box[i] as { id: string }).id;
+    const letter = before > 0 ? (letters[i] as string) : null;
     return {
-      laid: { id: thingPart(id), thing: id, box: at, form: "strip" },
-      figures: [rect("strip", at.x, at.y, at.width, at.height, 4)],
+      laid: { id: thingPart(id), thing: id, box: at, form: "strip", letter },
+      figures: [
+        rect("strip", ground.x, ground.y, ground.width, ground.height, 4),
+        ...(letter === null
+          ? []
+          : [
+              words(
+                "strip-letter",
+                at.x + (reckon(letter) * st.letter.size) / 2,
+                at.y + at.height / 2,
+                st.letter.size,
+                letter,
+              ),
+            ]),
+      ],
       stamps,
     };
   });
@@ -502,9 +569,15 @@ function allThings(scene: Scene, width: number, top: number, s: Sizes): ThingDra
 
 /**
  * The panel laid for a scene at a width, with the row of options or its things that a lesson's step hides,
- * by their parts, left out.
+ * by their parts, left out. On a task the strips have their letters, `lettered`: the answers beside
+ * the panel name them so, where a lesson's step has the strip itself tapped.
  */
-export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
+export function layout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+  lettered = false,
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const key = keyLines(scene, width, s.top, s);
@@ -540,7 +613,8 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   const off = boxHidden(scene, hidden);
   if (scene.box !== null && scene.box.length > 0 && !off.whole) {
     figures.push(hairline(width, y + s.rule));
-    const laid = boxThings(scene, width, y + 2 * s.rule, s, (part) => !off.members.has(part));
+    const shown = (part: string) => !off.members.has(part);
+    const laid = boxThings(scene, width, y + 2 * s.rule, s, shown, lettered);
     figures.push(...laid.figures);
     stamps.push(...laid.stamps);
     things = laid.things;

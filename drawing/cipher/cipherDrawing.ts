@@ -1,7 +1,7 @@
 // The panel of cipher as SVG in the widget's document: the key's lines, each its code's signs, an
 // "=" and its value in a cell; the note's codes, a smudged sign a grey blot, and the row of slots
 // under them; the word's letters and the row of slots under them; the row of options of words in pills or
-// strips in cells. What the state lays over them — a slot's value or code, a fork's supposition
+// strips in cells, lettered on a task. What the state lays over them — a slot's value or code, a fork's supposition
 // faded with its ring, the thing chosen ringed —; the solver's showings the tutor calls — the
 // lookup's pairs ringed with their badges, the answer laid under the codes and letters and its
 // thing framed —; the marks over all — the slot chosen, a lesson's parts and its next tap, the
@@ -42,8 +42,9 @@ export class CipherDrawing extends ShowingPanelDrawing<
     super(doc, surface, "cipher", joined);
   }
 
+  // A task's answers name a strip by its letter; a lesson's step has the strip itself tapped.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, hidden);
+    return layout(scene, width, hidden, this.view?.lesson === undefined);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {

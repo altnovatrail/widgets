@@ -3,8 +3,8 @@
 // itself, an arrow by the way it points, a dot, a dash, and a sign rain smudged —; each part's
 // label — the key, a line by its code and its value, the note, a code and a sign by their places,
 // a slot by what it stands under, the word and a letter, a thing among the options as the line names
-// one, a strip by its codes —; and what a part shows of a state: a slot's value or code or empty, a
-// thing chosen, a code a supposition lays under the note and the one it rings — and of a solver's
+// one, a strip by its letter or its place and its codes —; and what a part shows of a state: a slot's
+// value or code or empty, a thing chosen, a code a supposition lays under the note and the one it rings — and of a solver's
 // showing — a pair of the lookup and the lines it is, what the answer lays under a code or a
 // letter, the thing framed, the count of signs —; the panel's name, what the keys do, and what the
 // panel says of a slot chosen and of a line tapped with none, to a screen reader and, in a child's
@@ -47,7 +47,7 @@ const words = {
     word: (word: string) => `Word: ${word}`,
     letter: (n: number, letter: string) => `Letter ${n}: ${letter}`,
     write: (n: number) => `Slot under letter ${n}`,
-    strip: (n: number, codes: string) => `strip ${n}: ${codes}`,
+    strip: (called: string | number, codes: string) => `strip ${called}: ${codes}`,
     empty: "empty",
     chosen: "chosen",
     supposed: (code: string) => `${code}, supposed`,
@@ -84,7 +84,7 @@ const words = {
     word: (word: string) => `Слово: ${word}`,
     letter: (n: number, letter: string) => `Буква ${n}: ${letter}`,
     write: (n: number) => `Место под буквой ${n}`,
-    strip: (n: number, codes: string) => `полоса ${n}: ${codes}`,
+    strip: (called: string | number, codes: string) => `полоса ${called}: ${codes}`,
     empty: "пусто",
     chosen: "выбрано",
     supposed: (code: string) => `${code}, предположение`,

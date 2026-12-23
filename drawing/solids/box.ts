@@ -16,6 +16,7 @@ import { boxPart } from "../../kinds/solids/scene.js";
 import { LEADING, reckon, wrap } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
+import { optionLetter } from "../panel.js";
 import { layBuilding } from "./building.js";
 import { layGrid, type Squares, sideSquares, topSquares } from "./grid.js";
 import type { Cell, Sizes } from "./sizes.js";
@@ -68,7 +69,7 @@ const sideWords = (scene: Scene, thing: Thing & { side: string; label: string | 
 /** The letter of a thing: its ID upper-cased, for a picture or a building whose ID is one letter. */
 export function letterOf(thing: Thing): string | null {
   if ("number" in thing || "side" in thing) return null;
-  return /^[a-z]$/.test(thing.id) ? thing.id.toUpperCase() : null;
+  return optionLetter(thing.id);
 }
 
 /** The box round a letter in its cell's top left corner, as wide as its type is reckoned. */

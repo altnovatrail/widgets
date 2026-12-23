@@ -302,6 +302,14 @@ export function pillsUnder<O extends { readonly label: string }>(
   return { laid: kept, figures, bottom: Math.max(top, ...kept.map((p) => p.box.y + p.box.height)) };
 }
 
+/**
+ * The letter an option of a panel is called by, as the answers beside the panel name it: its ID
+ * upper-cased, where the ID is one letter; null for any other, which has no letter to show. Never
+ * the letter of its place in the row, since the answers may stand in another order.
+ */
+export const optionLetter = (id: string): string | null =>
+  /^[a-z]$/.test(id) ? id.toUpperCase() : null;
+
 /** How far the ring round a part chosen lies out from its box. */
 const CHOSEN_OUT = 3;
 

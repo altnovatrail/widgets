@@ -17,11 +17,17 @@ import {
   keptWith,
   lessonStep,
   markBox,
+  optionLetter,
   pillsUnder,
   pointInPanel,
   tapIn,
   tappedOn,
 } from "./panel.ts";
+
+test("an option is called by the letter its one-letter ID is, and by none for any other ID", () => {
+  expect(["a", "e", "z"].map(optionLetter)).toEqual(["A", "E", "Z"]);
+  expect(["A", "box-a", "ab", "1", ""].map(optionLetter)).toEqual([null, null, null, null, null]);
+});
 
 describe("a touch", () => {
   const box = { x: 10, y: 10, width: 20, height: 20 };
