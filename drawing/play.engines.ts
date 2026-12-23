@@ -348,7 +348,7 @@ export async function laysSettings(
  * Opens a scene whose moves are the host's, then makes them the learner's by the settings: the
  * bar's undo and reset are out of sight and out of the keys' reach, kept in the bar, then back, and
  * no part lies elsewhere than where it lies with the moves the learner's from the start. Of the parts
- * only the options are gone, which the host's own buttons say, those named by `gone`, and they come
+ * only a child's options are gone, which the host's own buttons say, those named by `gone`, and they come
  * back with the learner's moves.
  */
 export async function laysHostMoves(
@@ -358,7 +358,7 @@ export async function laysHostMoves(
 ): Promise<void> {
   await on.open(scene);
   const learner = await on.parts();
-  await on.open(scene, { learner_moves: false });
+  await on.open(scene, { learner_moves: false, mode: "child" });
   const frame = await widgetFrame(on.tab);
   const undo = frame.getByRole("button", { name: "Undo" });
   const reset = frame.getByRole("button", { name: "Start again" });
@@ -403,7 +403,7 @@ export function leavesOptions(on: OnHost, scene: unknown, gone: RegExp): void {
     const [learner, high] = [await on.parts(), await height()];
     const ids = [...learner.keys()];
     expect(ids.some((id) => gone.test(id))).toBe(true);
-    await on.open(scene, { learner_moves: false });
+    await on.open(scene, { learner_moves: false, mode: "child" });
     expect([...(await on.parts()).keys()]).toEqual(ids.filter((id) => !gone.test(id)));
     expect(await height()).toBeLessThan(high);
     await on.tab.evaluate(() =>

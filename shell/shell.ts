@@ -231,14 +231,16 @@ export class Shell<
     if (this.#phase !== "ready") return;
     if (data.method === "mode" && this.#valid("mode_notification", data)) {
       const before = this.#mode;
+      const left = this.#offered();
       this.#mode = (data.params as ModeParams).mode;
       // What grown-up mode let the tutor show of the solver on a task's scene, a child may not see.
       if (before !== "child" && this.#mode === "child" && this.#place === "task") {
         this.#guard(() => this.#clearShowings());
       }
+      if (this.#relaid(left)) this.#sendParts();
     } else if (data.method === "settings" && this.#valid("settings_notification", data)) {
       const changed = data.params as SettingsParams;
-      const moves = this.#settings.learnerMoves;
+      const left = this.#offered();
       this.#interfaceLanguage = changed.language ?? this.#interfaceLanguage;
       this.#textLanguage = changed.text_language ?? this.#textLanguage;
       this.#settings = {
@@ -249,10 +251,8 @@ export class Shell<
       };
       // The labels of the parts are in the words' language, and the layout may change with it.
       this.#drawing?.settings(this.#settings);
-      if (moves !== this.#settings.learnerMoves && this.#kind.offered !== undefined) {
-        this.#guard(() => (this.#drawing as D).show(this.#view(), { animate: false }));
-        if (this.#failed()) return;
-      }
+      this.#relaid(left);
+      if (this.#failed()) return;
       this.#sendParts();
     } else if (data.method === "view" && this.#valid("view_notification", data)) {
       this.#lay(data.params as ViewParams);
@@ -714,11 +714,20 @@ export class Shell<
   }
 
   // The options of a scene outside a lesson that the drawing leaves out: those the kind says in
-  // words or numbers, while the host takes every touch and offers them by buttons of its own. In a
-  // lesson each step names what it hides.
+  // words or numbers, while the host takes every touch and offers them by buttons of its own. In
+  // grown-up mode they stay: the tutor chooses and shows the answer on them there, by handles of
+  // class solve, which a child's task never allows. In a lesson each step names what it hides.
   #offered(): readonly string[] {
-    if (this.#walkthrough !== undefined || this.#settings.learnerMoves) return [];
+    const { learnerMoves } = this.#settings;
+    if (this.#walkthrough !== undefined || learnerMoves || this.#mode === "grown_up") return [];
     return this.#kind.offered?.(this.#scene as Scene) ?? [];
+  }
+
+  // Lays the view anew where a mode or a setting changed the options it leaves out; whether it did.
+  #relaid(left: readonly string[]): boolean {
+    if (left.length > 0 === this.#offered().length > 0) return false;
+    this.#guard(() => (this.#drawing as D).show(this.#view(), { animate: false }));
+    return !this.#failed();
   }
 
   #surface(): Surface<Move> {

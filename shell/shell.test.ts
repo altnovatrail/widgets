@@ -902,6 +902,27 @@ describe("the notifications", () => {
     ]);
   });
 
+  test("in grown-up mode the options stay under the host's touches, where the tutor chooses on them, and go and come with the mode", async () => {
+    const h = harness({ ...counterKind, offered: () => ["most"] }, counterParts);
+    const laid = [{ id: "count" }, { id: "most" }];
+    expect(await h.send(init({ learner_moves: false, mode: "grown_up" }))).toMatchObject([
+      { result: { parts: laid } },
+    ]);
+    const mode = (to: string) =>
+      h.send({ jsonrpc: "2.0", method: "mode", params: { mode: to } } as never);
+    const child = await mode("child");
+    expect(child).toMatchObject([
+      { method: "size" },
+      { method: "parts", params: { version: 0, parts: [{ id: "count" }] } },
+    ]);
+    expect(h.drawing().shown.at(-1)).toMatchObject({ view: { hidden: ["most"] }, animate: false });
+    expect(await mode("child")).toEqual([]);
+    expect(await mode("grown_up")).toMatchObject([
+      { method: "size" },
+      { method: "parts", params: { parts: laid } },
+    ]);
+  });
+
   test("learner_moves of init and of settings is laid, and while false no undo or reset of the learner's is taken", async () => {
     const h = await started({ learner_moves: false });
     expect(h.drawing().settingsLaid).toEqual([

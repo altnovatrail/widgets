@@ -77,6 +77,17 @@ describe("offered", () => {
   holds("sums", sums, sumsParts);
   holds("tree", tree, treeParts);
 
+  test("a way told by its things' pictures and a pool of cards stay", { timeout: 60_000 }, () => {
+    const trees = vectorsOf(folder("tree"), tree);
+    const ways = trees.filter(({ scene }) => scene.options?.some((o) => o.things !== undefined));
+    expect(ways.length).toBeGreaterThan(0);
+    for (const { file, scene } of ways) expect(treeParts.offered(scene), file).toEqual([]);
+
+    const figures = vectorsOf(folder("sums"), sums);
+    expect(sumsParts.offered(namedIn(figures, "number-puzzles-cross-cards"))).toEqual([]);
+    expect(sumsParts.offered(namedIn(figures, "number-puzzles-cross-of-ten"))).toEqual(["box"]);
+  });
+
   test("a strip of signs and a picture of a building stay, words and numbers go", {
     timeout: 60_000,
   }, () => {

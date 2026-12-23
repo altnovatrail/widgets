@@ -53,8 +53,8 @@ export interface View<Scene, State extends Json, Move extends Json = Json> {
   readonly state: State;
   readonly version: number;
   /**
-   * On a scene outside a lesson, the parts not laid, by their IDs, while the host takes every touch:
-   * the options the kind says a task's own buttons say already. Missing where there are none; in a
+   * On a scene outside a lesson, the parts not laid, by their IDs, while the host takes every touch
+   * in a child's mode: the options the kind says a task's own buttons say already. Missing where there are none; in a
    * lesson the step's view names what it hides.
    */
   readonly hidden?: readonly string[];
