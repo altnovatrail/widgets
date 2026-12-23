@@ -53,7 +53,7 @@ const play = (scene: Scene, moves: readonly Move[], from?: State): State =>
   }, from ?? balance.start(scene));
 const swap = (thing: string, by: number): Move => ({ swap: thing, balance: "?", by });
 
-/** The "?" of every state a scene's moves reach, each as "watermelon 1, orange 9". */
+/** The "?" of every state a scene's moves reach, each as "orange 9, watermelon 1". */
 const reached = (scene: Given): ReadonlySet<string> => {
   const graph = stateGraph(balance, scene, "0");
   if (!graph.ok) throw new Error("no graph");
@@ -180,21 +180,21 @@ describe("balances that stay as laid", () => {
     const states = reached(key);
     for (const pan of [
       "watermelon 2",
-      "watermelon 1, pineapple 1, orange 3",
-      "watermelon 1, orange 9",
-      "pineapple 2, orange 6",
-      "pineapple 1, orange 12",
+      "orange 3, pineapple 1, watermelon 1",
+      "orange 9, watermelon 1",
+      "orange 6, pineapple 2",
+      "orange 12, pineapple 1",
       "orange 18",
     ]) {
       expect(states.has(pan), pan).toBe(true);
     }
     expect(states.size).toBe(6);
-    expect(reached(box)).toEqual(new Set(["melon 1", "pear 1, apple 3", "apple 7"]));
+    expect(reached(box)).toEqual(new Set(["melon 1", "apple 3, pear 1", "apple 7"]));
     const scene = read(key);
     const one = play(scene, [swap("watermelon", 1), swap("pineapple", 2)]);
     expect((one as Weighed).asked).toEqual([
-      { thing: "watermelon", count: 1 },
       { thing: "orange", count: 9 },
+      { thing: "watermelon", count: 1 },
     ]);
     expect(balance.meets(scene, one)).toBe(false);
     const both = play(scene, [swap("watermelon", 1), swap("pineapple", 2)], one);
@@ -213,14 +213,14 @@ describe("a step on the way, some of the things asked still there", () => {
   test('is met where the "?" holds what stays and only the thing counted beside it', () => {
     const scene = read(oneLeft);
     expect(balance.start(scene)).toEqual(balance.start(read(key)));
-    const met = on(["watermelon", 1], ["orange", 9]);
+    const met = on(["orange", 9], ["watermelon", 1]);
     expect(play(scene, [swap("watermelon", 1), swap("pineapple", 2)])).toEqual(met);
     expect(balance.meets(scene, met)).toBe(true);
     for (const state of [
       on(["watermelon", 2]),
-      on(["watermelon", 1], ["pineapple", 1], ["orange", 3]),
+      on(["orange", 3], ["pineapple", 1], ["watermelon", 1]),
       on(["watermelon", 1]),
-      on(["pineapple", 1], ["orange", 12]),
+      on(["orange", 12], ["pineapple", 1]),
       on(["orange", 18]),
     ]) {
       expect(balance.meets(scene, state), JSON.stringify(state.asked)).toBe(false);

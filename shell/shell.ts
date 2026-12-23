@@ -238,6 +238,7 @@ export class Shell<
       }
     } else if (data.method === "settings" && this.#valid("settings_notification", data)) {
       const changed = data.params as SettingsParams;
+      const moves = this.#settings.learnerMoves;
       this.#interfaceLanguage = changed.language ?? this.#interfaceLanguage;
       this.#textLanguage = changed.text_language ?? this.#textLanguage;
       this.#settings = {
@@ -248,6 +249,10 @@ export class Shell<
       };
       // The labels of the parts are in the words' language, and the layout may change with it.
       this.#drawing?.settings(this.#settings);
+      if (moves !== this.#settings.learnerMoves && this.#kind.offered !== undefined) {
+        this.#guard(() => (this.#drawing as D).show(this.#view(), { animate: false }));
+        if (this.#failed()) return;
+      }
       this.#sendParts();
     } else if (data.method === "view" && this.#valid("view_notification", data)) {
       this.#lay(data.params as ViewParams);
@@ -701,8 +706,19 @@ export class Shell<
   #view(): View<Scene, State, Move> {
     const view = { scene: this.#scene, state: this.#state, version: this.#version };
     const walkthrough = this.#walkthrough;
-    if (walkthrough === undefined) return view;
+    if (walkthrough === undefined) {
+      const hidden = this.#offered();
+      return hidden.length === 0 ? view : { ...view, hidden };
+    }
     return { ...view, lesson: walkthrough.lesson(this.#laid as Laid<Scene, State>, this.#state) };
+  }
+
+  // The options of a scene outside a lesson that the drawing leaves out: those the kind says in
+  // words or numbers, while the host takes every touch and offers them by buttons of its own. In a
+  // lesson each step names what it hides.
+  #offered(): readonly string[] {
+    if (this.#walkthrough !== undefined || this.#settings.learnerMoves) return [];
+    return this.#kind.offered?.(this.#scene as Scene) ?? [];
   }
 
   #surface(): Surface<Move> {

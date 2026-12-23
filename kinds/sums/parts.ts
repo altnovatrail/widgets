@@ -153,3 +153,9 @@ export function parts(
   }
   return all;
 }
+
+/** The row of number cards and the options of a target, that a task's own buttons say already, by their parts. */
+export const offered = (scene: Pick<Scene, "box" | "options">): readonly string[] => [
+  ...(scene.box === null ? [] : [BOX]),
+  ...(scene.options ?? []).map(optionPart),
+];

@@ -234,8 +234,10 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#leave = leave;
     svg.addEventListener("pointerdown", (event) => this.#down(event));
     svg.addEventListener("pointerup", (event) => this.#up(event));
-    svg.addEventListener("pointercancel", () => {
-      this.#press = undefined;
+    // A press ends at its own pointer's cancel alone: a palm the browser takes back leaves the
+    // finger's tap.
+    svg.addEventListener("pointercancel", (event) => {
+      if (this.#press?.id === event.pointerId) this.#press = undefined;
     });
     svg.addEventListener("keydown", (event) => this.#key(event));
     svg.addEventListener("focus", () => this.#lay());
@@ -515,7 +517,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   }
 
   #down(event: PointerEvent): void {
-    if (!event.isPrimary || this.#layout === undefined) return;
+    if (!event.isPrimary || event.button !== 0 || this.#layout === undefined) return;
     event.preventDefault();
     this.#svg?.setPointerCapture?.(event.pointerId);
     this.#press = { id: event.pointerId, at: this.#point(event) };
@@ -525,8 +527,9 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     const press = this.#press;
     const l = this.#layout;
     const shown = this.#shown;
+    if (press === undefined || press.id !== event.pointerId) return;
     this.#press = undefined;
-    if (press === undefined || press.id !== event.pointerId || l === undefined) return;
+    if (l === undefined) return;
     if (shown === undefined) return;
     const meant = release(shown, l, press.at, this.#point(event), this.#fit().scale, this.#picked);
     if (meant.focus !== undefined) this.#focus = meant.focus;

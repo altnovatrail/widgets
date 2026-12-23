@@ -85,6 +85,7 @@ describe("the manifest", () => {
       ]),
     ).toEqual([
       'exports["./kinds/dial"] is undefined, not {"types":"./lib/kinds/dial/index.d.ts","default":"./lib/kinds/dial/index.js"}',
+      'exports["./kinds/dial/parts"] is undefined, not {"types":"./lib/kinds/dial/parts.d.ts","default":"./lib/kinds/dial/parts.js"}',
       'exports["./kinds/dial/dial.schema.json"] is undefined, not "./kinds/dial/dial.schema.json"',
       'exports["./kinds/dial/dial.handles.json"] is undefined, not "./kinds/dial/dial.handles.json"',
       'exports["./kinds/dial/vectors/*"] is undefined, not "./kinds/dial/vectors/*"',
@@ -162,7 +163,7 @@ describe("the archive", () => {
 const tree: Installed = {
   import: (entry) =>
     import(
-      new URL(entry.startsWith("kinds/") ? `${entry}/index.ts` : `${entry}.ts`, root).href
+      new URL(/^kinds\/[^/]+$/.test(entry) ? `${entry}/index.ts` : `${entry}.ts`, root).href
     ) as Promise<Record<string, unknown>>,
   json: (entry) => JSON.parse(readFileSync(new URL(entry, root), "utf8")),
   vectors: vectorsOf,
@@ -412,10 +413,11 @@ describe("the consumer", () => {
     expect(await consumerProblems(["tree"], two)).toEqual([]);
   });
 
-  test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no handle or no vector are problems", async () => {
+  test("an entry point that does not load, a kind without its limits, a schema without $id and a kind with no parts, no handle or no vector are problems", async () => {
     const broken: Installed = {
       import: async (entry) => {
         if (entry === "cores/key") throw new Error("not exported");
+        if (entry === "kinds/cells/parts") return { hiddenParts: () => [] };
         if (entry === "kinds/dial") return { dial: { limit: 5 } };
         if (entry === "kinds/knob")
           return { knob: { limit: 5, workLimit: 9 }, limit: 5, workLimit: 8 };
@@ -437,6 +439,7 @@ describe("the consumer", () => {
       "@altnovatrail/widgets/cores/key does not load: not exported",
       "@altnovatrail/widgets/cores/key gives no canonicalKey",
       "@altnovatrail/widgets/cores/vector.schema.json has no $id",
+      "@altnovatrail/widgets/kinds/cells/parts gives no parts",
       "@altnovatrail/widgets/kinds/cells/cells.handles.json lists no handle",
       "the package has no vector of cells",
       "@altnovatrail/widgets/kinds/dial does not give the kind dial and its limits",
@@ -610,6 +613,8 @@ test("the typed consumer imports every entry point with declarations, each kind 
       'import { place, placeAt, type Stream, streamFrom } from "@altnovatrail/widgets/cores/random";',
       'import * as kind0 from "@altnovatrail/widgets/kinds/cells";',
       'import * as kind1 from "@altnovatrail/widgets/kinds/number-line";',
+      'import { parts as parts0 } from "@altnovatrail/widgets/kinds/cells/parts";',
+      'import { parts as parts1 } from "@altnovatrail/widgets/kinds/number-line/parts";',
       'export const asks: Ask<Json> = { key: "max", measure: () => 0 };',
       'export const most: number | undefined = extreme([{ index: 0, goal: true, state: 2 }], "max", (state: number) => state)?.value;',
       "export const enumerate: readonly unknown[] = [counted, ways];",
@@ -620,10 +625,12 @@ test("the typed consumer imports every entry point with declarations, each kind 
       'export const proof0: ProofJson = proofJson(prove(kind0["cells"], {}, "0"));',
       "export const limit0: number = kind0.limit;",
       "export const workLimit0: number = kind0.workLimit;",
+      "export const ids0: (...scene: Parameters<typeof parts0>) => readonly string[] = (...scene) => parts0(...scene).map(({ id }) => id);",
       'export const graph0: boolean = stateGraph(kind0["cells"], {}, "0").ok;',
       'export const proof1: ProofJson = proofJson(prove(kind1["number-line"], {}, "0"));',
       "export const limit1: number = kind1.limit;",
       "export const workLimit1: number = kind1.workLimit;",
+      "export const ids1: (...scene: Parameters<typeof parts1>) => readonly string[] = (...scene) => parts1(...scene).map(({ id }) => id);",
       'export const graph1: boolean = stateGraph(kind1["number-line"], {}, "0").ok;',
       "",
     ].join("\n"),

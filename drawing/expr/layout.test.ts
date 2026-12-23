@@ -303,7 +303,7 @@ describe("what a lesson's step hides", () => {
     expect(layout(scene, PANEL, ["tile-1", "op-2", "box-12"])).toEqual(all);
   });
 
-  test("hides the row of options whole by its name or by every card of it, its room kept", () => {
+  test("hides the row of options whole by its name or by every card of it, its room kept in a lesson alone", () => {
     const all = layout(scene, PANEL);
     const none = layout({ ...(scene as ChainScene), box: [] }, PANEL);
     const cards = panelParts(scene, all, "en")
@@ -318,6 +318,8 @@ describe("what a lesson's step hides", () => {
       expect(l.figures).toEqual(none.figures);
       expect(l.height).toBe(all.height);
       expect(l.height).toBeGreaterThan(none.height);
+      // Outside a lesson no later step shows it, so it takes no room.
+      expect(layout(scene, PANEL, hidden, "en", true).height).toBe(none.height);
       expect(panelParts(scene, l, "en").map((p) => p.id)).toEqual(
         panelParts(scene, all, "en")
           .map((p) => p.id)

@@ -666,7 +666,8 @@ function layRow(places: number, s: Sizes, width: number, top: number) {
  * lesson's step's hidden parts, by their IDs, as `parts` of the kind reads them: every part shown
  * lies where it lies with nothing hidden. A row of the chain the step hides takes no room, nor do
  * options hidden with no row shown under them; under a row shown they keep theirs, the hairline
- * above them too, so the row lies where it does with every option shown.
+ * above them too, so the row lies where it does with every option shown — but outside a lesson,
+ * `closed`, where no later step shows them.
  */
 export function layout(
   scene: Scene,
@@ -674,6 +675,7 @@ export function layout(
   lang: Language,
   hidden: readonly string[] = [],
   state?: unknown,
+  closed = false,
 ): Layout {
   const on = device(width);
   if (isRows(scene)) {
@@ -715,7 +717,8 @@ export function layout(
   if (scene.options.length > 0) {
     const hair = bottom + s.section;
     const gone = hiddenOptions(scene, hidden);
-    const laid = layOptions(scene, s, width, hair + 1 + s.section, lang, gone, rowShown);
+    const keeps = rowShown && !closed;
+    const laid = layOptions(scene, s, width, hair + 1 + s.section, lang, gone, keeps);
     if (laid.bottom !== null) {
       // Options hidden whole over the row shown keep their room with no hairline of their own.
       if (laid.options.length > 0) figures.push(rect("hair", s.side, hair, width - 2 * s.side, 1));

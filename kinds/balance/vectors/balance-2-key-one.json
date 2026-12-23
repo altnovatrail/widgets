@@ -76,12 +76,12 @@
           ],
           "right": [
             {
-              "thing": "pineapple",
-              "count": 1
-            },
-            {
               "thing": "orange",
               "count": 3
+            },
+            {
+              "thing": "pineapple",
+              "count": 1
             }
           ]
         },
@@ -136,12 +136,12 @@
               ],
               "right": [
                 {
-                  "thing": "pineapple",
-                  "count": 1
-                },
-                {
                   "thing": "orange",
                   "count": 3
+                },
+                {
+                  "thing": "pineapple",
+                  "count": 1
                 }
               ]
             },
@@ -162,16 +162,16 @@
           ],
           "asked": [
             {
-              "thing": "watermelon",
-              "count": 1
+              "thing": "orange",
+              "count": 3
             },
             {
               "thing": "pineapple",
               "count": 1
             },
             {
-              "thing": "orange",
-              "count": 3
+              "thing": "watermelon",
+              "count": 1
             }
           ]
         },
@@ -194,12 +194,12 @@
               ],
               "right": [
                 {
-                  "thing": "pineapple",
-                  "count": 1
-                },
-                {
                   "thing": "orange",
                   "count": 3
+                },
+                {
+                  "thing": "pineapple",
+                  "count": 1
                 }
               ]
             },
@@ -220,12 +220,12 @@
           ],
           "asked": [
             {
-              "thing": "watermelon",
-              "count": 1
-            },
-            {
               "thing": "orange",
               "count": 9
+            },
+            {
+              "thing": "watermelon",
+              "count": 1
             }
           ]
         },
@@ -250,12 +250,12 @@
               ],
               "right": [
                 {
-                  "thing": "pineapple",
-                  "count": 1
-                },
-                {
                   "thing": "orange",
                   "count": 3
+                },
+                {
+                  "thing": "pineapple",
+                  "count": 1
                 }
               ]
             },
@@ -276,16 +276,16 @@
           ],
           "asked": [
             {
-              "thing": "watermelon",
-              "count": 1
+              "thing": "orange",
+              "count": 3
             },
             {
               "thing": "pineapple",
               "count": 1
             },
             {
-              "thing": "orange",
-              "count": 3
+              "thing": "watermelon",
+              "count": 1
             }
           ]
         },
@@ -308,12 +308,12 @@
               ],
               "right": [
                 {
-                  "thing": "pineapple",
-                  "count": 1
-                },
-                {
                   "thing": "orange",
                   "count": 3
+                },
+                {
+                  "thing": "pineapple",
+                  "count": 1
                 }
               ]
             },
@@ -333,13 +333,13 @@
             }
           ],
           "asked": [
-            {
-              "thing": "pineapple",
-              "count": 2
-            },
             {
               "thing": "orange",
               "count": 6
+            },
+            {
+              "thing": "pineapple",
+              "count": 2
             }
           ]
         },
@@ -362,12 +362,12 @@
               ],
               "right": [
                 {
-                  "thing": "pineapple",
-                  "count": 1
-                },
-                {
                   "thing": "orange",
                   "count": 3
+                },
+                {
+                  "thing": "pineapple",
+                  "count": 1
                 }
               ]
             },
@@ -388,12 +388,12 @@
           ],
           "asked": [
             {
-              "thing": "pineapple",
-              "count": 1
-            },
-            {
               "thing": "orange",
               "count": 12
+            },
+            {
+              "thing": "pineapple",
+              "count": 1
             }
           ]
         },
@@ -416,12 +416,12 @@
               ],
               "right": [
                 {
-                  "thing": "pineapple",
-                  "count": 1
-                },
-                {
                   "thing": "orange",
                   "count": 3
+                },
+                {
+                  "thing": "pineapple",
+                  "count": 1
                 }
               ]
             },

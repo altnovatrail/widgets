@@ -70,12 +70,12 @@
           ],
           "right": [
             {
-              "thing": "pear",
-              "count": 1
-            },
-            {
               "thing": "apple",
               "count": 3
+            },
+            {
+              "thing": "pear",
+              "count": 1
             }
           ]
         },
@@ -130,12 +130,12 @@
               ],
               "right": [
                 {
-                  "thing": "pear",
-                  "count": 1
-                },
-                {
                   "thing": "apple",
                   "count": 3
+                },
+                {
+                  "thing": "pear",
+                  "count": 1
                 }
               ]
             },
@@ -156,12 +156,12 @@
           ],
           "asked": [
             {
-              "thing": "pear",
-              "count": 1
-            },
-            {
               "thing": "apple",
               "count": 3
+            },
+            {
+              "thing": "pear",
+              "count": 1
             }
           ]
         },
@@ -184,12 +184,12 @@
               ],
               "right": [
                 {
-                  "thing": "pear",
-                  "count": 1
-                },
-                {
                   "thing": "apple",
                   "count": 3
+                },
+                {
+                  "thing": "pear",
+                  "count": 1
                 }
               ]
             },

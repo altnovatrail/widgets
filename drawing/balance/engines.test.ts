@@ -25,6 +25,7 @@ import {
   choosing,
   click,
   laysSettings,
+  leavesOptions,
   playedIn,
   type Tab,
 } from "../play.engines.ts";
@@ -53,6 +54,8 @@ bundleInEngines("balance", (on) => {
   });
 
   const { open, parts, stateAt, status, call } = on;
+
+  leavesOptions(on, named("balance-lesson-key.json").scene, /^option-/);
 
   choosing(on, {
     panel: "balance",

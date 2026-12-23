@@ -83,11 +83,11 @@
           ],
           "right": [
             {
-              "thing": "triangle",
+              "thing": "square",
               "count": 1
             },
             {
-              "thing": "square",
+              "thing": "triangle",
               "count": 1
             }
           ]
@@ -147,11 +147,11 @@
               ],
               "right": [
                 {
-                  "thing": "triangle",
+                  "thing": "square",
                   "count": 1
                 },
                 {
-                  "thing": "square",
+                  "thing": "triangle",
                   "count": 1
                 }
               ]

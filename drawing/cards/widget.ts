@@ -4,6 +4,7 @@
 // nothing of the DOM.
 import { cards } from "../../kinds/cards/index.js";
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
+import { offered } from "../../kinds/cards/parts.js";
 import { version } from "../../kinds/cards/schema.js";
 import type { Drawing, Surface, WidgetKind } from "../../shell/widget.js";
 import { cardsHandles } from "./handles.js";
@@ -13,5 +14,13 @@ import type { Showings } from "./showing.js";
 export function cardsWidget<D extends Drawing<Scene, State, Move> & Showings>(
   drawing: (surface: Surface<Move>) => D,
 ): WidgetKind<Scene, State, Move, D> {
-  return { name: "cards", version, rules: cards, drawing, camera: true, handles: cardsHandles };
+  return {
+    name: "cards",
+    version,
+    rules: cards,
+    drawing,
+    camera: true,
+    handles: cardsHandles,
+    offered,
+  };
 }

@@ -4,6 +4,7 @@
 // nothing of the DOM.
 import { logic } from "../../kinds/logic/index.js";
 import type { Move, Scene, State } from "../../kinds/logic/kind.js";
+import { offered } from "../../kinds/logic/parts.js";
 import { version } from "../../kinds/logic/schema.js";
 import type { Drawing, Surface, WidgetKind } from "../../shell/widget.js";
 import { logicHandles } from "./handles.js";
@@ -13,5 +14,13 @@ import type { Showings } from "./told.js";
 export function logicWidget<D extends Drawing<Scene, State, Move> & Showings>(
   drawing: (surface: Surface<Move>) => D,
 ): WidgetKind<Scene, State, Move, D> {
-  return { name: "logic", version, rules: logic, drawing, camera: true, handles: logicHandles };
+  return {
+    name: "logic",
+    version,
+    rules: logic,
+    drawing,
+    camera: true,
+    handles: logicHandles,
+    offered,
+  };
 }

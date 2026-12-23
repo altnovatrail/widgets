@@ -85,6 +85,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
   #names = false;
   #focus = 0;
   #cursor?: KeysCursor;
+  /** The pointer whose press the panel plays, the main button's; none between presses. */
+  #press?: number;
   /** Shift was held with the key that last pressed a tab's button. */
   #shift = false;
   readonly #layer = layerKeeper();
@@ -145,7 +147,11 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
     canvas.addEventListener("pointerdown", (event) => this.#down(event));
     canvas.addEventListener("pointermove", (event) => this.#move(event));
     canvas.addEventListener("pointerup", (event) => this.#up(event));
-    canvas.addEventListener("pointercancel", () => {
+    // A press ends at its own pointer's cancel alone: a palm the browser takes back leaves the
+    // finger's tap or drag.
+    canvas.addEventListener("pointercancel", (event) => {
+      if (this.#press !== event.pointerId) return;
+      this.#press = undefined;
       this.#play?.cancel();
       this.#draw();
     });
@@ -567,8 +573,9 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
 
   #down(event: PointerEvent): void {
     const play = this.#play;
-    if (play === undefined || !event.isPrimary) return;
+    if (play === undefined || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
+    this.#press = event.pointerId;
     this.#canvas?.setPointerCapture?.(event.pointerId);
     this.#touch(play.down(this.#point(event), performance.now()));
     this.#draw();
@@ -583,7 +590,8 @@ export class TableDrawing implements Drawing<Scene, State, Move>, Omit<Showings,
 
   #up(event: PointerEvent): void {
     const play = this.#play;
-    if (play === undefined || !event.isPrimary) return;
+    if (play === undefined || this.#press !== event.pointerId) return;
+    this.#press = undefined;
     this.#touch(play.up(performance.now()));
     this.#draw();
   }

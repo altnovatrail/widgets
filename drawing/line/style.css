@@ -105,7 +105,7 @@ body {
 .line[data-host-moves] :is(.jumps, .changes) button {
   visibility: hidden;
 }
-/* A ring that needs no bar over it: the bar lies under the stage, where what it says moves no part,
+/* A line that needs no bar over it: the bar lies under the stage, where what it says moves no part,
    and its buttons go, their room with them, where the learner has no move to undo. */
 .line[data-bar-under] {
   display: flex;

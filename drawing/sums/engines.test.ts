@@ -29,6 +29,7 @@ import {
   click,
   frameWidth,
   laysSettings,
+  leavesOptions,
   playedIn,
   type Tab,
   undoKeys,
@@ -63,6 +64,8 @@ bundleInEngines("sums", (on) => {
   beforeAll(() => {
     tab = on.tab;
   });
+
+  leavesOptions(on, key(), /^box/);
 
   const { open, parts, stateAt, status, call } = on;
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));

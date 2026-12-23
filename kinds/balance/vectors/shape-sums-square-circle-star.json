@@ -92,11 +92,11 @@
         {
           "left": [
             {
-              "thing": "square",
+              "thing": "circle",
               "count": 1
             },
             {
-              "thing": "circle",
+              "thing": "square",
               "count": 1
             }
           ],
@@ -158,11 +158,11 @@
             {
               "left": [
                 {
-                  "thing": "square",
+                  "thing": "circle",
                   "count": 1
                 },
                 {
-                  "thing": "circle",
+                  "thing": "square",
                   "count": 1
                 }
               ],

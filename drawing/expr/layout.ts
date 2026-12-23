@@ -290,7 +290,9 @@ export const cardText = (card: Card, lang: Language, on: Device): [string, numbe
 };
 
 /**
- * The panel laid for the scene at a width, with the parts a lesson's step hides left out. A scene
+ * The panel laid for the scene at a width, with the hidden parts left out. In a lesson a card and
+ * the row of options hidden keep their room, since a later step may show them; outside one, `closed`,
+ * the row hidden whole takes none. A scene
  * of rule cards or of a walk is not drawn yet: its panel is its room alone, with no part.
  */
 export function layout(
@@ -298,6 +300,7 @@ export function layout(
   width: number,
   hidden: readonly string[] = [],
   lang: Language = "en",
+  closed = false,
 ): Layout {
   const on = device(width);
   if (scene.mode !== "chain") return emptyLayout(on, width, lang);
@@ -365,7 +368,7 @@ export function layout(
   // panel never grows when a later step shows them.
   const box = laid === null || !all.some((_, i) => shown(i)) ? null : laid;
   const cards: LaidCard[] = [];
-  if (laid === null) bottom += s.bottom;
+  if (laid === null || (closed && box === null)) bottom += s.bottom;
   else bottom = laid.bottom;
   if (box !== null) {
     figures.push(...boxHairs(box, "hair", shown));

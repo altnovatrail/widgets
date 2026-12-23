@@ -29,6 +29,7 @@ import {
   laysHostMoves,
   laysSettings,
   type Message,
+  mainPress,
   POLL,
   stateAt as stateAtOn,
   stood as stoodOn,
@@ -758,6 +759,14 @@ bundleInEngines("cells", (on) => {
     });
     await quiet();
     expect((await messages()).filter((m) => m.method === "state")).toHaveLength(2);
+  });
+
+  mainPress(on, {
+    panel: "canvas",
+    scene: { sheet: { rows: 2, cols: 3 }, operations: { paint: { color: "red" } } },
+    part: "A2",
+    mark: null,
+    ends: ["pointercancel"],
   });
 
   test(

@@ -80,7 +80,8 @@ export class BalanceDrawing
   // the language; what a lesson's step hides moves no part shown. A scene of moves is laid at the
   // pans its state holds.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, this.lang, hidden, this.view?.state);
+    const { state, lesson } = this.view ?? {};
+    return layout(scene, width, this.lang, hidden, state, lesson === undefined);
   }
 
   // A move on the balances the rules refuse is said under the panel, and its undo and reset lie

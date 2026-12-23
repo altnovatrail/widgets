@@ -92,3 +92,10 @@ export function parts(
   }
   return all;
 }
+
+/**
+ * The row of options where its things are words, that a task's own buttons say already, by their parts; strips of
+ * signs are pictures, which only the panel shows.
+ */
+export const offered = (scene: Pick<Scene, "box">): readonly string[] =>
+  scene.box?.every((thing) => "text" in thing) === true ? [BOX] : [];

@@ -23,7 +23,9 @@ import {
   focusOutline,
   laysHostMoves,
   laysSettings,
+  leavesOptions,
   type Message,
+  mainPress,
   POLL,
   playedIn,
   stateAt as stateAtOn,
@@ -121,6 +123,16 @@ bundleInEngines("line", (on) => {
       expect(await stateAt(3)).toEqual({ posts: [2, 5], cuts: [3], at: 3 });
     },
   );
+
+  leavesOptions(on, named("patterns-key-notebook.json").scene, /^box/);
+
+  mainPress(on, {
+    panel: ".stage svg",
+    scene: named("patterns-key-notebook.json").scene,
+    part: "9",
+    mark: "svg circle.picked",
+    ends: ["pointercancel"],
+  });
 
   test("lays the keys' cursor once a key moves it, and takes it away at a tap", slow, async () => {
     await open(named("patterns-key-notebook.json").scene);

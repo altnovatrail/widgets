@@ -5,6 +5,7 @@
 // nothing of the DOM.
 import { cipher } from "../../kinds/cipher/index.js";
 import type { Move, Scene, State } from "../../kinds/cipher/kind.js";
+import { offered } from "../../kinds/cipher/parts.js";
 import { version } from "../../kinds/cipher/schema.js";
 import type { Drawing, Surface, WidgetKind } from "../../shell/widget.js";
 import type { SceneShowings } from "../handles.js";
@@ -15,5 +16,13 @@ import type { Showing } from "./showings.js";
 export function cipherWidget<D extends Drawing<Scene, State, Move> & SceneShowings<Showing>>(
   drawing: (surface: Surface<Move>) => D,
 ): WidgetKind<Scene, State, Move, D> {
-  return { name: "cipher", version, rules: cipher, drawing, camera: true, handles: cipherHandles };
+  return {
+    name: "cipher",
+    version,
+    rules: cipher,
+    drawing,
+    camera: true,
+    handles: cipherHandles,
+    offered,
+  };
 }

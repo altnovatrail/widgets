@@ -139,8 +139,8 @@ bundleInEngines("boxes", (on) => {
       expect(await stateAt(8)).toEqual({ out: { red: 4, yellow: 2 } });
       await reset.click();
       expect(await stateAt(9)).toEqual({ out: {} });
-      // The key's steps of marks, the host's touches: the buttons hidden, their room kept.
-      await laysHostMoves(on, lucky);
+      // The host's touches: the buttons hidden, their room kept, and the options left to the host.
+      await laysHostMoves(on, lucky, ["option-1", "option-6", "option-7", "option-9"]);
       // The tutor's draw of four on the fork's jar is one move, and undo takes it back whole.
       await open(fork());
       expect(await call("draw", { count: 4 }, 0, 1)).toMatchObject({

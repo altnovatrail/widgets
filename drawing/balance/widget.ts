@@ -4,6 +4,7 @@
 // nothing of the DOM.
 import { balance } from "../../kinds/balance/index.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
+import { offered } from "../../kinds/balance/parts.js";
 import { version } from "../../kinds/balance/schema.js";
 import type { Drawing, Surface, WidgetKind } from "../../shell/widget.js";
 import type { Showings } from "./answer.js";
@@ -20,5 +21,6 @@ export function balanceWidget<D extends Drawing<Scene, State, Move> & Showings>(
     drawing,
     camera: true,
     handles: balanceHandles,
+    offered,
   };
 }

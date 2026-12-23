@@ -67,12 +67,12 @@
         {
           "left": [
             {
-              "thing": "star",
-              "count": 2
-            },
-            {
               "thing": "heart",
               "count": 1
+            },
+            {
+              "thing": "star",
+              "count": 2
             }
           ],
           "right": [
@@ -101,12 +101,12 @@
       ],
       "asked": [
         {
-          "thing": "star",
-          "count": 1
-        },
-        {
           "thing": "heart",
           "count": 2
+        },
+        {
+          "thing": "star",
+          "count": 1
         }
       ]
     },
@@ -124,11 +124,11 @@
             {
               "left": [
                 {
-                  "thing": "star",
+                  "thing": "heart",
                   "count": 1
                 },
                 {
-                  "thing": "heart",
+                  "thing": "star",
                   "count": 1
                 }
               ],
@@ -154,12 +154,12 @@
           ],
           "asked": [
             {
-              "thing": "star",
-              "count": 1
-            },
-            {
               "thing": "heart",
               "count": 2
+            },
+            {
+              "thing": "star",
+              "count": 1
             }
           ]
         },
@@ -175,11 +175,11 @@
             {
               "left": [
                 {
-                  "thing": "star",
+                  "thing": "heart",
                   "count": 1
                 },
                 {
-                  "thing": "heart",
+                  "thing": "star",
                   "count": 1
                 }
               ],
@@ -205,12 +205,12 @@
           ],
           "asked": [
             {
-              "thing": "star",
-              "count": 1
-            },
-            {
               "thing": "heart",
               "count": 2
+            },
+            {
+              "thing": "star",
+              "count": 1
             }
           ]
         },
@@ -256,12 +256,12 @@
           ],
           "asked": [
             {
-              "thing": "star",
-              "count": 1
-            },
-            {
               "thing": "heart",
               "count": 2
+            },
+            {
+              "thing": "star",
+              "count": 1
             }
           ]
         },
@@ -303,12 +303,12 @@
           ],
           "asked": [
             {
-              "thing": "star",
-              "count": 1
-            },
-            {
               "thing": "heart",
               "count": 2
+            },
+            {
+              "thing": "star",
+              "count": 1
             }
           ]
         },

@@ -309,3 +309,9 @@ export function parts(scene: Scene, hidden: readonly string[] = [], state?: unkn
       }).flat();
   return [...balances, ...options, ...row];
 }
+
+/** The options and the numbers of the row of options, that a task's own buttons say already, by their parts. */
+export const offered = (scene: Pick<Scene, "options" | "box">): readonly string[] => [
+  ...scene.options.map(optionPart),
+  ...scene.box.map(numberPart),
+];

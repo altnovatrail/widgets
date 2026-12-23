@@ -2,9 +2,10 @@
 // plays, on the cell the state's walk gives; the piece that steps, on the cell the state puts it
 // on; and the figure of the strips of a task's options, on the cell they start from, which no
 // state moves but the walk of an option's strip, which lays it at the strip's end or before what
-// stops it, or as far as the walk's motion has come. A walker is drawn as the look the scene gives
-// it — a thing's, in the middle of a cell that holds none and in the corner of one that holds a
-// thing, so that the thing still shows —, and with none as the finger, the strip's, or as a disc
+// stops it, or as far as the walk's motion has come. The strip's figure and the piece that steps
+// glide to the next cell, their parts there from the start. A walker is drawn as the look the scene
+// gives it — a thing's, in the middle of a cell that holds none and in the corner of one that holds
+// a thing, so that the thing still shows —, and with none as the finger, the strip's, or as a disc
 // with the table's glyph, the piece's.
 // Its part is "figure"; where a scene has more than one walker, each has a part of its own. The finger's
 // way, the operation path, is the finger on its last cell over a band from the middle of each cell
@@ -15,7 +16,14 @@ import type { Scene } from "../../kinds/cells/kind.js";
 import { FIGURE_PART, optionFigurePart, STEP_PART } from "../../kinds/cells/parts.js";
 import { type PathOptions, pathOf } from "../../kinds/cells/path.js";
 import type { Start } from "../../kinds/cells/piece.js";
-import { cellAt, cellName, isStone, type Sheet, type State } from "../../kinds/cells/sheet.js";
+import {
+  cellAt,
+  cellName,
+  isStone,
+  type Sheet,
+  type State,
+  sideBySide,
+} from "../../kinds/cells/sheet.js";
 import type { StripOptions } from "../../kinds/cells/strip.js";
 import type { CellThing } from "../../kinds/cells/things.js";
 import { optionWalked, stopsBefore, WALK_OPTION, type WalkOption } from "../../kinds/cells/walk.js";
@@ -111,6 +119,57 @@ export function walkMs(scene: Scene, before: State, state: State): number {
     ? 0
     : Math.min(WALK_MS.most, walk.way.length * WALK_MS.cell);
 }
+
+/** A walker that goes over to the next cell. */
+export interface Glide {
+  readonly part: string;
+  /** The cell it leaves and the one it goes to, by index. */
+  readonly from: number;
+  readonly to: number;
+  /** Whether the way laid on the cells is the trail it leaves, which grows or shortens with it. */
+  readonly trail: boolean;
+}
+
+/** A glide under way: the share of it run, 0 to 1. */
+export interface Gliding extends Glide {
+  readonly share: number;
+}
+
+/**
+ * The glide from the state before to a state of the same scene: the strip's figure one arrow on or
+ * back along the same arrows, or the piece one step on or back. Undefined where no walker goes just
+ * one cell: a reset after several, a fill that sends the figure to its start and a state laid whole
+ * put the walker in its place at once.
+ */
+export function glideOf(scene: Scene, before: State, state: State): Glide | undefined {
+  const { sheet } = scene;
+  const strip = stripOf(scene);
+  if (strip !== undefined && before.strip_at !== state.strip_at) {
+    const [was, is] = [stripAt(sheet, strip, before), stripAt(sheet, strip, state)];
+    const same = [...was.put].join() === [...is.put].join();
+    return same && Math.abs(Number(state.strip_at) - Number(before.strip_at)) === 1
+      ? { part: FIGURE_PART, from: was.cell, to: is.cell, trail: false }
+      : undefined;
+  }
+  const from = typeof before.step_at === "string" ? cellAt(sheet, before.step_at) : undefined;
+  const piece = walkersOf(scene, state).find(({ bare }) => bare === "piece");
+  if (from === undefined || piece === undefined || !sideBySide(sheet, from, piece.cell)) {
+    return undefined;
+  }
+  const [was, is] = [trailOn(scene, before), trailOn(scene, state)];
+  const trail = was !== undefined && is !== undefined;
+  return trail && Math.abs(is.length - was.length) !== 1
+    ? undefined
+    : { part: piece.part, from, to: piece.cell, trail };
+}
+
+/** The box a share of the way from one to another. */
+const between = (from: Box, to: Box, share: number): Box => ({
+  x: from.x + (to.x - from.x) * share,
+  y: from.y + (to.y - from.y) * share,
+  width: from.width + (to.width - from.width) * share,
+  height: from.height + (to.height - from.height) * share,
+});
 
 /** The ring inside the cell the figure of an option's walk could not enter; none while it walks. */
 export function stopFigures(walk: OptionWalk | undefined, cells: readonly Box[]): readonly Drawn[] {
@@ -215,19 +274,29 @@ export const WAY = { band: 0.16, dot: 0.12 } as const;
 
 /**
  * What a state lays of the finger's way, under the things: the band from the middle of each cell to the
- * next, where the way has a step, and a dot on its first cell.
+ * next, where the way has a step, and a dot on its first cell. While the piece that leaves it
+ * glides, the band ends where the piece has come.
  */
 export function wayFigures(
   scene: Scene,
   state: State,
   cells: readonly Box[],
   walked = 1,
+  gliding?: Gliding,
 ): readonly Drawn[] {
-  const way = wayOf(scene, state, walked);
-  const boxes = (way ?? []).flatMap((cell) => {
-    const box = cells[cell];
-    return box === undefined ? [] : [box];
-  });
+  const way = wayOf(scene, state, walked) ?? [];
+  const laid = (indices: readonly number[]) =>
+    indices.flatMap((cell) => {
+      const box = cells[cell];
+      return box === undefined ? [] : [box];
+    });
+  // A step on ends the way on the cell it goes to; a step back has taken off the cell it leaves.
+  const on = way[way.length - 2] === gliding?.from;
+  const [from, to] = gliding?.trail ? laid([gliding.from, gliding.to]) : [];
+  const boxes =
+    gliding === undefined || from === undefined || to === undefined
+      ? laid(way)
+      : [...laid(on ? way.slice(0, -1) : way), between(from, to, gliding.share)];
   const [first] = boxes;
   if (first === undefined) return [];
   const mid = (box: Box) => [box.x + box.width / 2, box.y + box.height / 2] as const;
@@ -361,20 +430,33 @@ export function walkerBox(sheet: Sheet, walker: Walker, cell: Box, thing: number
 
 const bare = (walker: Walker): readonly Drawn[] => (walker.bare === "finger" ? FINGER : PIECE);
 
-/** The stamp of each walker in its cell, at a thing's side, in the order given. */
+/**
+ * The stamp of each walker in its cell, at a thing's side, in the order given; the one that glides
+ * on its way between the squares it takes in the two cells.
+ */
 export function walkerStamps(
   sheet: Sheet,
   walkers: readonly Walker[],
   cells: readonly Box[],
   thing: number,
+  gliding?: Gliding,
 ): readonly Stamp[] {
   return walkers.flatMap((walker) => {
     const cell = cells[walker.cell];
     if (cell === undefined) return [];
+    const box = walkerBox(sheet, walker, cell, thing);
+    const left = gliding?.part === walker.part ? cells[gliding.from] : undefined;
     return [
       {
         look: walker.look === undefined ? "flat-figure" : "thing flat-figure",
-        box: walkerBox(sheet, walker, cell, thing),
+        box:
+          gliding === undefined || left === undefined
+            ? box
+            : between(
+                walkerBox(sheet, { ...walker, cell: gliding.from }, left, thing),
+                box,
+                gliding.share,
+              ),
         figures: walker.look === undefined ? bare(walker) : cellThingFigures(walker.look),
       },
     ];

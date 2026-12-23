@@ -45,11 +45,11 @@
         {
           "left": [
             {
-              "thing": "rabbit",
+              "thing": "carrot",
               "count": 1
             },
             {
-              "thing": "carrot",
+              "thing": "rabbit",
               "count": 1
             }
           ],

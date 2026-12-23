@@ -77,11 +77,11 @@
         {
           "left": [
             {
-              "thing": "triangle",
+              "thing": "star",
               "count": 1
             },
             {
-              "thing": "star",
+              "thing": "triangle",
               "count": 1
             }
           ],
@@ -126,11 +126,11 @@
             {
               "left": [
                 {
-                  "thing": "triangle",
+                  "thing": "star",
                   "count": 1
                 },
                 {
-                  "thing": "star",
+                  "thing": "triangle",
                   "count": 1
                 }
               ],

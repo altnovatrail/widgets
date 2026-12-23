@@ -325,8 +325,8 @@ bundleInEngines("tree", (on) => {
       expect(await stateAt(5)).toEqual({ taken: { purse: [5, 2, 1] } });
       await reset.click();
       expect(await stateAt(6)).toEqual({ taken: {} });
-      // The key's steps of marks, the host's touches: the buttons hidden, their room kept.
-      await laysHostMoves(on, coins);
+      // The host's touches: the buttons hidden, their room kept, and the options left to the host.
+      await laysHostMoves(on, coins, ["option-2", "option-3", "option-4", "option-6"]);
       // Шкатулка's hand plays nothing, and a tree of ways lays no bar.
       for (const scene of [named("tree-coins-box.json").scene, key()]) {
         await open(scene);

@@ -108,11 +108,15 @@ export function lessonStep(
   return lesson === undefined ? "" : `${lesson.step}:${lesson.option ?? ""}`;
 }
 
-/** The parts the lesson's step of a view hides, by their IDs; none outside a lesson. */
+/**
+ * The parts a view hides, by their IDs: those the lesson's step names, or outside a lesson the options
+ * the host's own buttons say.
+ */
 export function hiddenOf(view: {
+  readonly hidden?: readonly string[] | undefined;
   readonly lesson?: { readonly hidden?: readonly string[] } | undefined;
 }): readonly string[] {
-  return view.lesson?.hidden ?? [];
+  return view.lesson?.hidden ?? view.hidden ?? [];
 }
 
 /** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */

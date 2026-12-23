@@ -347,9 +347,15 @@ export async function laysSettings(
 /**
  * Opens a scene whose moves are the host's, then makes them the learner's by the settings: the
  * bar's undo and reset are out of sight and out of the keys' reach, kept in the bar, then back, and
- * no part lies elsewhere than where it lies with the moves the learner's from the start.
+ * no part lies elsewhere than where it lies with the moves the learner's from the start. Of the parts
+ * only the options are gone, which the host's own buttons say, those named by `gone`, and they come
+ * back with the learner's moves.
  */
-export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
+export async function laysHostMoves(
+  on: OnHost,
+  scene: unknown,
+  gone: readonly string[] = [],
+): Promise<void> {
   await on.open(scene);
   const learner = await on.parts();
   await on.open(scene, { learner_moves: false });
@@ -359,7 +365,8 @@ export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
   expect(await undo.count()).toBe(0);
   expect(await reset.count()).toBe(0);
   expect(await frame.locator(".bar .undo, .bar .reset").count()).toBe(2);
-  expect(await on.parts()).toEqual(learner);
+  for (const id of gone) expect(learner.has(id), id).toBe(true);
+  expect(await on.parts()).toEqual(new Map([...learner].filter(([id]) => !gone.includes(id))));
   const partsSent = () =>
     on.tab.evaluate(
       () =>
@@ -379,6 +386,33 @@ export async function laysHostMoves(on: OnHost, scene: unknown): Promise<void> {
   );
   await settled(on.tab);
   expect(await on.parts()).toEqual(learner);
+}
+
+/**
+ * The test of a scene whose options the host's own buttons say, in each engine of
+ * `bundleInEngines`: while the host takes every touch the panel lays none of the parts `gone`
+ * names, every other one, and is the lower for it; the settings that make the moves the learner's
+ * bring them back where they lie.
+ */
+export function leavesOptions(on: OnHost, scene: unknown, gone: RegExp): void {
+  test("lays no option the host's buttons say while the host takes every touch, and lays them again with the learner's moves", {
+    timeout: 60_000,
+  }, async () => {
+    const height = async () => (await on.tab.locator("#widget iframe").boundingBox())?.height ?? 0;
+    await on.open(scene);
+    const [learner, high] = [await on.parts(), await height()];
+    const ids = [...learner.keys()];
+    expect(ids.some((id) => gone.test(id))).toBe(true);
+    await on.open(scene, { learner_moves: false });
+    expect([...(await on.parts()).keys()]).toEqual(ids.filter((id) => !gone.test(id)));
+    expect(await height()).toBeLessThan(high);
+    await on.tab.evaluate(() =>
+      (globalThis as unknown as Page).host.notify("settings", { learner_moves: true }),
+    );
+    await expect.poll(async () => (await on.parts()).size).toBe(learner.size);
+    expect(await on.parts()).toEqual(learner);
+    await expect.poll(height).toBe(high);
+  });
 }
 
 /**
@@ -507,12 +541,28 @@ export function pressing(on: OnHost, c: Presses): void {
     await expect.poll(() => cursor.count()).toBe(1);
   });
 
-  test("takes a press of the main button alone, ends it at its own pointer's cancel and as it leaves the panel, and keeps it at another finger's cancel", {
+  mainPress(on, { ...c, panel: `main.${c.panel} > svg`, ends: ["pointercancel", "pointerleave"] });
+}
+
+/** An element that takes presses and a part a tap acts on, as `mainPress` plays it. */
+export interface MainPress extends Omit<Presses, "panel"> {
+  /** A selector of the element that takes the presses. */
+  readonly panel: string;
+  /** What ends a press under way: its pointer's cancel, and its leaving a panel that ends it so. */
+  readonly ends: readonly ("pointercancel" | "pointerleave")[];
+}
+
+/**
+ * The test of the presses of a panel, in each engine of `bundleInEngines`: only the main button's
+ * taps the part, what ends a press takes its tap, and another finger's cancel leaves it.
+ */
+export function mainPress(on: OnHost, c: MainPress): void {
+  test(`takes a press of the main button alone, ends it at its ${c.ends.join(" and its ")}, and keeps it at another finger's cancel`, {
     timeout: 60_000,
   }, async () => {
     await on.open(c.scene);
     const frame = await widgetFrame(on.tab);
-    const panel = frame.locator(`main.${c.panel} > svg`);
+    const panel = frame.locator(c.panel);
     const mark = c.mark;
     const tapped = async () =>
       mark === null
@@ -527,7 +577,7 @@ export function pressing(on: OnHost, c: Presses): void {
       await press("pointerdown", 1, button);
       await press("pointerup", 1, button);
     }
-    for (const end of ["pointercancel", "pointerleave"]) {
+    for (const end of c.ends) {
       await press("pointerdown", 1);
       await press(end, 1);
       await press("pointerup", 1);

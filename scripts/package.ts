@@ -52,8 +52,8 @@ type Target = string | { readonly types: string; readonly default: string };
 /**
  * The entry points of the package and their targets: its manifest, for the version a consumer
  * took; the interface of a kind, the canonical key, the search core, the core of enumeration and
- * the generator, and the schema of vectors; and for each kind its module, its schema, its handles
- * and its vectors. The schema of a handles file is the widget protocol's, which spec's package
+ * the generator, and the schema of vectors; and for each kind its module, its parts, its schema, its
+ * handles and its vectors. The schema of a handles file is the widget protocol's, which spec's package
  * carries.
  */
 export function expectedExports(kinds: readonly string[]): Record<string, Target> {
@@ -72,6 +72,7 @@ export function expectedExports(kinds: readonly string[]): Record<string, Target
   };
   for (const kind of kinds) {
     entries[`./kinds/${kind}`] = module(`kinds/${kind}/index`);
+    entries[`./kinds/${kind}/parts`] = module(`kinds/${kind}/parts`);
     entries[`./kinds/${kind}/${kind}.schema.json`] = `./kinds/${kind}/${kind}.schema.json`;
     entries[`./kinds/${kind}/${kind}.handles.json`] = `./kinds/${kind}/${kind}.handles.json`;
     entries[`./kinds/${kind}/vectors/*`] = `./kinds/${kind}/vectors/*`;
@@ -258,8 +259,9 @@ function keyProblem(
 
 /**
  * Every problem a consumer meets: an entry point that does not load or lacks what it gives, a
- * schema without its $id or without the form of a key, a kind with no handle or no vector, and a
- * vector whose proof the package's solver does not give, or whose key is not of its kind's form.
+ * schema without its $id or without the form of a key, a kind with no parts, no handle or no vector,
+ * and a vector whose proof the package's solver does not give, or whose key is not of its kind's
+ * form.
  */
 export async function consumerProblems(
   kinds: readonly string[],
@@ -361,6 +363,8 @@ export async function consumerProblems(
       problems.push(`${NAME}/kinds/${kind} does not give the kind ${kind} and its limits`);
       continue;
     }
+    const { parts } = await load(`kinds/${kind}/parts`);
+    if (typeof parts !== "function") problems.push(`${NAME}/kinds/${kind}/parts gives no parts`);
     const kindSchema = schema(`kinds/${kind}/${kind}.schema.json`);
     const keyForm = (kindSchema?.$defs as Readonly<Record<string, unknown>> | undefined)?.key;
     if (kindSchema !== undefined && keyForm === undefined) {
@@ -410,6 +414,7 @@ export function typedConsumer(kinds: readonly string[]): string {
     `import { counted, extreme, ways } from "${NAME}/cores/enumerate";`,
     `import { place, placeAt, type Stream, streamFrom } from "${NAME}/cores/random";`,
     ...kinds.map((kind, i) => `import * as kind${i} from "${NAME}/kinds/${kind}";`),
+    ...kinds.map((kind, i) => `import { parts as parts${i} } from "${NAME}/kinds/${kind}/parts";`),
     `export const asks: Ask<Json> = { key: "max", measure: () => 0 };`,
     `export const most: number | undefined = extreme([{ index: 0, goal: true, state: 2 }], "max", (state: number) => state)?.value;`,
     `export const enumerate: readonly unknown[] = [counted, ways];`,
@@ -424,6 +429,9 @@ export function typedConsumer(kinds: readonly string[]): string {
     );
     lines.push(`export const limit${i}: number = kind${i}.limit;`);
     lines.push(`export const workLimit${i}: number = kind${i}.workLimit;`);
+    lines.push(
+      `export const ids${i}: (...scene: Parameters<typeof parts${i}>) => readonly string[] = (...scene) => parts${i}(...scene).map(({ id }) => id);`,
+    );
     lines.push(`export const graph${i}: boolean = stateGraph(kind${i}["${kind}"], {}, "0").ok;`);
   });
   return `${lines.join("\n")}\n`;

@@ -42,7 +42,7 @@ export class ExprDrawing
 
   // A turned box or a card a lesson's step hides keeps its room.
   protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, hidden, this.lang);
+    return layout(scene, width, hidden, this.lang, this.view?.lesson === undefined);
   }
 
   // A card a place does not take is told on the line under the panel, whose room a scene of such

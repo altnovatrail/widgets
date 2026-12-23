@@ -28,22 +28,24 @@ describe("the moves on balances", () => {
   const scene = read(teapot);
   const start = startOf(scene);
 
-  test('lay the balances as given, each pan in the scene\'s order of things, and the "?"', () => {
+  test('lay the balances as given, each pan by the IDs of its things, however the scene names them, and the "?"', () => {
     expect(scene.moves).toEqual(["off", "swap", "share"]);
-    const mixed = read({
-      ...teapot,
-      balances: [
-        {
-          left: [{ thing: "spoon", count: 2 }, { thing: "cup" }],
-          right: [{ thing: "teapot" }],
-          tilt: "level",
-        },
-      ],
-    });
+    const balances = [
+      {
+        left: [{ thing: "spoon", count: 2 }, { thing: "cup" }],
+        right: [{ thing: "teapot" }],
+        tilt: "level",
+      },
+    ];
+    const mixed = read({ ...teapot, balances });
     expect(startOf(mixed)).toEqual({
       balances: [{ left: [one("cup"), one("spoon", 2)], right: [one("teapot")] }],
       asked: [one("cup")],
     });
+    // The same scene with its things named in another order posts the same state.
+    const { cup, spoon, teapot: pot } = teapot.things;
+    const things = { spoon, teapot: pot, cup };
+    expect(startOf(read({ ...teapot, things, balances }))).toEqual(startOf(mixed));
     const { goal: _, ...look } = teapot;
     expect(startOf(read(look))).toEqual({ balances: start.balances });
   });

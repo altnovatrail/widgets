@@ -233,3 +233,10 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   }
   return all;
 }
+
+/**
+ * The row of options and the panel of ways, that a task's own buttons say already, by their parts: a thing of
+ * the row is one that a word names.
+ */
+export const offered = (scene: Scene): readonly string[] =>
+  parts(scene).flatMap((part) => (part.of === "box" || part.of === "ways" ? [part.id] : []));
