@@ -88,11 +88,13 @@ const isHeld = (item: Held | Sum): item is Held => "thing" in item;
 const numberOn = (pan: Pan): number =>
   pan.reduce((sum, item) => (isHeld(item) ? sum : sum + item.number), 0);
 
+const byCodeUnits = (a: string, b: string): number => Number(a > b) - Number(a < b);
+
 /**
  * The scene's things as a pan lists them: by ID in UTF-16 order, since JSON gives the order of the
  * names of an object no meaning, so two equal scenes post equal states.
  */
-const listed = (scene: Scene): string[] => [...scene.things.keys()].sort();
+const listed = (scene: Scene): string[] => [...scene.things.keys()].sort(byCodeUnits);
 
 /**
  * A pan as a state writes it, whatever made it: each thing once, by ID, its counts
