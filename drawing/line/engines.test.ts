@@ -23,6 +23,7 @@ import {
   focusOutline,
   laysHostMoves,
   laysSettings,
+  leavesButtons,
   leavesOptions,
   type Message,
   mainPress,
@@ -125,6 +126,12 @@ bundleInEngines("line", (on) => {
   );
 
   leavesOptions(on, named("patterns-key-notebook.json").scene, /^box/);
+  leavesButtons(
+    on,
+    named("alternation-2-hopscotch.json").scene,
+    /^(forward|back)$/,
+    ".jumps button",
+  );
 
   mainPress(on, {
     panel: ".stage svg",

@@ -346,10 +346,10 @@ export async function laysSettings(
 
 /**
  * Opens a scene whose moves are the host's, then makes them the learner's by the settings: the
- * bar's undo and reset are out of sight and out of the keys' reach, kept in the bar, then back, and
- * no part lies elsewhere than where it lies with the moves the learner's from the start. Of the parts
- * only a child's options are gone, which the host's own buttons say, those named by `gone`, and they come
- * back with the learner's moves.
+ * bar's undo and reset are out of sight and out of the keys' reach, then back. In grown-up mode they
+ * keep their room, and no part lies elsewhere than where it lies with the moves the learner's from the
+ * start; on a child's task the room is given back, and of the parts only the options are gone, which
+ * the host's own buttons say, those named by `gone`, until the moves are the learner's.
  */
 export async function laysHostMoves(
   on: OnHost,
@@ -358,15 +358,25 @@ export async function laysHostMoves(
 ): Promise<void> {
   await on.open(scene);
   const learner = await on.parts();
+  await on.open(scene, { learner_moves: false, mode: "grown_up" });
+  const unseen = async () => {
+    const frame = await widgetFrame(on.tab);
+    expect(await frame.getByRole("button", { name: "Undo" }).count()).toBe(0);
+    expect(await frame.getByRole("button", { name: "Start again" }).count()).toBe(0);
+  };
+  await unseen();
+  const grown = await widgetFrame(on.tab);
+  expect(await grown.locator(".bar .undo, .bar .reset").count()).toBe(2);
+  expect(await on.parts()).toEqual(learner);
   await on.open(scene, { learner_moves: false, mode: "child" });
+  await unseen();
   const frame = await widgetFrame(on.tab);
   const undo = frame.getByRole("button", { name: "Undo" });
   const reset = frame.getByRole("button", { name: "Start again" });
-  expect(await undo.count()).toBe(0);
-  expect(await reset.count()).toBe(0);
-  expect(await frame.locator(".bar .undo, .bar .reset").count()).toBe(2);
   for (const id of gone) expect(learner.has(id), id).toBe(true);
-  expect(await on.parts()).toEqual(new Map([...learner].filter(([id]) => !gone.includes(id))));
+  expect([...(await on.parts()).keys()]).toEqual(
+    [...learner.keys()].filter((id) => !gone.includes(id)),
+  );
   const partsSent = () =>
     on.tab.evaluate(
       () =>
@@ -412,6 +422,53 @@ export function leavesOptions(on: OnHost, scene: unknown, gone: RegExp): void {
     await expect.poll(async () => (await on.parts()).size).toBe(learner.size);
     expect(await on.parts()).toEqual(learner);
     await expect.poll(height).toBe(high);
+  });
+}
+
+/**
+ * The test of a scene the learner moves by buttons of the panel, in each engine of
+ * `bundleInEngines`: while the host takes every touch a child's task lays none of them, the parts
+ * `gone` names, and is the lower for it; in grown-up mode they are unseen by the look `button` matches,
+ * every part where it lies with the learner's moves, so that the tutor's handles act on them, and the
+ * keys play none; the settings that make the moves the learner's bring them back.
+ */
+export function leavesButtons(on: OnHost, scene: unknown, gone: RegExp, button: string): void {
+  test(`lays none of the buttons ${gone.source} while the host takes every touch, and lays them again with the learner's moves`, {
+    timeout: 60_000,
+  }, async () => {
+    const height = async () => (await on.tab.locator("#widget iframe").boundingBox())?.height ?? 0;
+    const seen = async () => {
+      const looks = await (await widgetFrame(on.tab)).locator(button).evaluateAll((all) =>
+        all.map((element) => {
+          const page = globalThis as unknown as {
+            getComputedStyle(element: unknown): { visibility: string };
+          };
+          return page.getComputedStyle(element).visibility;
+        }),
+      );
+      return { laid: looks.length, seen: looks.filter((look) => look === "visible").length };
+    };
+    await on.open(scene);
+    const [learner, high, all] = [await on.parts(), await height(), await seen()];
+    const ids = [...learner.keys()];
+    expect(ids.some((id) => gone.test(id))).toBe(true);
+    expect(all.seen).toBeGreaterThan(0);
+    await on.open(scene, { learner_moves: false, mode: "grown_up" });
+    expect(await seen()).toEqual({ laid: all.laid, seen: 0 });
+    expect(await on.parts()).toEqual(learner);
+    expect(await height()).toBe(high);
+    await on.open(scene, { learner_moves: false, mode: "child" });
+    expect((await seen()).seen).toBe(0);
+    const left = [...(await on.parts()).keys()];
+    expect(left.filter((id) => gone.test(id))).toEqual([]);
+    expect(await height()).toBeLessThan(high);
+    await on.tab.evaluate(() =>
+      (globalThis as unknown as Page).host.notify("settings", { learner_moves: true }),
+    );
+    await expect.poll(async () => (await on.parts()).size).toBe(learner.size);
+    expect(await on.parts()).toEqual(learner);
+    await expect.poll(height).toBe(high);
+    expect(await seen()).toEqual(all);
   });
 }
 

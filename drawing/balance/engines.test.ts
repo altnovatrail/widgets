@@ -25,6 +25,7 @@ import {
   choosing,
   click,
   laysSettings,
+  leavesButtons,
   leavesOptions,
   playedIn,
   type Tab,
@@ -56,6 +57,7 @@ bundleInEngines("balance", (on) => {
   const { open, parts, stateAt, status, call } = on;
 
   leavesOptions(on, named("balance-lesson-key.json").scene, /^option-/);
+  leavesButtons(on, named("balance-basket-apples.json").scene, /-share$/, "rect.share");
 
   choosing(on, {
     panel: "balance",

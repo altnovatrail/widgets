@@ -389,7 +389,12 @@ export function unlaid(width: number): Layout {
  * The panel laid for a dial's scene at a width, with the clocks to choose a lesson's step hides
  * left out: every clock is sized and placed as with nothing hidden.
  */
-export function layout(scene: DialScene, width: number, hidden: readonly string[] = []): Layout {
+export function layout(
+  scene: DialScene,
+  width: number,
+  hidden: readonly string[] = [],
+  hosted = false,
+): Layout {
   const on = device(width);
   const s = sizesAt(width);
   const gone = hiddenClocks(scene, hidden).members;
@@ -418,7 +423,7 @@ export function layout(scene: DialScene, width: number, hidden: readonly string[
     for (const line of lines) {
       const out = line.some(parted) ? pastRim(size) : 0;
       const labelled = line.some((id) => (clockOf(scene.dial, id) as Clock).label !== null);
-      const kept = line.some((id) => keepsButtons(scene, id));
+      const kept = !hosted && line.some((id) => keepsButtons(scene, id));
       const turning = (id: string) => scene.turning?.includes(id) === true;
       // Beside another clock no side is wide enough for the tag, so the line keeps a room over it.
       const tagged = scene.suppose && line.length > 1 && line.some(turning);
@@ -489,22 +494,23 @@ export function layout(scene: DialScene, width: number, hidden: readonly string[
             tagged && turning(id)
               ? { x: EDGE, y: tagY, width: width - 2 * EDGE, height: TAG.height }
               : null,
-          buttons: keepsButtons(scene, id)
-            ? {
-                back: {
-                  x: centre.x - apart - button,
-                  y: buttonsY,
-                  width: button,
-                  height: BUTTON.height,
-                },
-                on: {
-                  x: centre.x + apart,
-                  y: buttonsY,
-                  width: button,
-                  height: BUTTON.height,
-                },
-              }
-            : null,
+          buttons:
+            !hosted && keepsButtons(scene, id)
+              ? {
+                  back: {
+                    x: centre.x - apart - button,
+                    y: buttonsY,
+                    width: button,
+                    height: BUTTON.height,
+                  },
+                  on: {
+                    x: centre.x + apart,
+                    y: buttonsY,
+                    width: button,
+                    height: BUTTON.height,
+                  },
+                }
+              : null,
         });
       }
       top = Math.max(written, kept ? buttonsY + BUTTON.height : 0);

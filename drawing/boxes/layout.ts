@@ -238,8 +238,16 @@ function optionsUnder(
   );
 }
 
-/** The panel laid for a scene at a width, without the options a lesson's step hides, by `hidden`. */
-export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
+/**
+ * The panel laid for a scene at a width, without the options a lesson's step hides, by `hidden`, and,
+ * `hosted`, on a child's task whose touches the host takes, without the button and its room.
+ */
+export function layout(
+  scene: Scene,
+  width: number,
+  hidden: readonly string[] = [],
+  hosted = false,
+): Layout {
   const on = device(width);
   const s = SIZES[on];
   const { bag, rows } = layBag(scene, width, s.top, on, s);
@@ -254,7 +262,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   }
   let bottom = table.bottom;
   let button: LaidButton | null = null;
-  if (scene.draw !== null) {
+  if (scene.draw !== null && !hosted) {
     const room = width - 2 * s.edge;
     const across = buttonWidth(scene.draw.label, s.button, room);
     button = layButton(

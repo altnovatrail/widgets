@@ -545,7 +545,7 @@ export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   return [
     rect("button", x, y, w, h, 8),
     words("button-face", x + w * 0.3, y + h / 2, 16, sign),
-    ...figures,
+    ...figures.map((figure) => ({ ...figure, look: `${figure.look ?? "thing"} button-icon` })),
   ];
 }
 
@@ -690,6 +690,7 @@ export function layout(
   counts: Counts,
   spares: readonly Spare[] = [],
   hidden: readonly string[] = [],
+  hosted = false,
 ): Layout {
   const on = device(width);
   const s = SIZES[on];
@@ -713,7 +714,7 @@ export function layout(
       group.heads === null
         ? Math.min(slots, perLine)
         : Math.ceil(slots / Math.ceil(slots / perLine));
-    const buttons = buttonsOf(scene, group, hidden);
+    const buttons = hosted ? [] : buttonsOf(scene, group, hidden);
     const buttonsWidth =
       buttons.length * s.button.width + Math.max(0, buttons.length - 1) * s.button.gap;
     return {

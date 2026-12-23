@@ -282,7 +282,7 @@ describe("init", () => {
   });
 
   test("of another version is answered by an error that names the widget's own", async () => {
-    for (const protocol of ["2.0", "1.0", "1.4", "1.6", "0.3", "0.0"]) {
+    for (const protocol of ["2.0", "1.0", "1.5", "1.7", "0.3", "0.0"]) {
       const h = harness(counterKind, counterParts);
       // A host of another version may send what this widget's schema refuses: its version decides.
       expect(await h.send(init({ protocol, seed: "x" } as Partial<InitParams>))).toEqual([
@@ -393,12 +393,12 @@ describe("init", () => {
 
 describe("a protocol version", () => {
   test("is taken where it is the widget's own alone", () => {
-    expect(protocolVersion).toBe("1.5");
-    expect(takes("1.5", "1.5")).toBe(true);
-    expect(takes("1.5", "1.4")).toBe(false);
-    expect(takes("1.4", "1.5")).toBe(false);
-    expect(takes("1.5", "2.1")).toBe(false);
-    expect(takes("1.5", "0.3")).toBe(false);
+    expect(protocolVersion).toBe("1.6");
+    expect(takes("1.6", "1.6")).toBe(true);
+    expect(takes("1.6", "1.5")).toBe(false);
+    expect(takes("1.5", "1.6")).toBe(false);
+    expect(takes("1.6", "2.1")).toBe(false);
+    expect(takes("1.6", "0.3")).toBe(false);
   });
 });
 
@@ -876,7 +876,7 @@ describe("the notifications", () => {
     ]);
     // The learner's move keeps it out, and a call that names the part is refused.
     h.drawing().surface.play({ add: 1 });
-    expect(h.drawing().shown.at(-1)?.view.hidden).toEqual(["most"]);
+    expect(h.drawing().shown.at(-1)?.view).toMatchObject({ hidden: ["most"], hosted: true });
     expect(outcome(await call(h, "highlight", { parts: ["most"] }))).toMatchObject({
       reason: "bad-arguments",
     });
@@ -894,6 +894,7 @@ describe("the notifications", () => {
     ]);
     expect(h.drawing().shown.at(-1)).toMatchObject({ view: { version: 1 }, animate: false });
     expect(h.drawing().shown.at(-1)?.view).not.toHaveProperty("hidden");
+    expect(h.drawing().shown.at(-1)?.view).not.toHaveProperty("hosted");
     expect(statesOf(back)).toEqual([]);
     // The moves the learner's from the start, as a task answered on the widget, every part is laid.
     const own = harness(offering, counterParts);
@@ -916,6 +917,7 @@ describe("the notifications", () => {
       { method: "parts", params: { version: 0, parts: [{ id: "count" }] } },
     ]);
     expect(h.drawing().shown.at(-1)).toMatchObject({ view: { hidden: ["most"] }, animate: false });
+    expect(h.drawing().shown.at(-1)?.view.hosted).toBe(true);
     expect(await mode("child")).toEqual([]);
     expect(await mode("grown_up")).toMatchObject([
       { method: "size" },

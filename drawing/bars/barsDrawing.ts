@@ -17,7 +17,7 @@
 import { countsOf, packedOf } from "../../kinds/bars/counts.js";
 import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.js";
 import { pairsJson, pairsOf } from "../../kinds/bars/pairing.js";
-import { hidesYears } from "../../kinds/bars/parts.js";
+import { hidesYears, parts } from "../../kinds/bars/parts.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import { hiddenOf, inAimed, markBox, type StagePart } from "../panel.js";
@@ -59,7 +59,12 @@ export class BarsDrawing extends ShowingPanelDrawing<
   // room, or things past the bar's kept room, move what lies under them; and with the slots a group
   // keeps for the answer's faded things while they stand; the options a lesson's step hides are
   // not laid.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout {
     const view = this.view;
     const state = view?.state ?? {};
     const spares = view === undefined ? [] : spareOf(this.showing(view));
@@ -74,7 +79,12 @@ export class BarsDrawing extends ShowingPanelDrawing<
       pairs,
       hidden,
       packedOf(scene, state),
+      hosted,
     );
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return parts(scene).flatMap((part) => (part.of === "button" ? [part.id] : []));
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -117,7 +127,14 @@ export class BarsDrawing extends ShowingPanelDrawing<
     const { scene } = view;
     const was = this.layout;
     if (!inParts(scene) || was === undefined) return 0;
-    const next = layout(scene, was.width, countsOf(scene, view.state), [], hiddenOf(view));
+    const next = layout(
+      scene,
+      was.width,
+      countsOf(scene, view.state),
+      [],
+      hiddenOf(view),
+      view.hosted === true,
+    );
     this.#fill = fillOf(was, next, scene);
     return fillMs(this.#fill);
   }

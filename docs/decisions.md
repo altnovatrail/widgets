@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R266.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R267.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6086,3 +6086,17 @@
 - the row kept, faded — two rows still, the child's first tap on the dead one.
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `drawing/panel.ts`; `offered` of `kinds/<kind>/parts.ts` and `drawing/<kind>/widget.ts` of balance, bars, boxes, cards, cipher, dots, expr, line, logic, solids, sums and tree; `drawing/expr/layout.ts`; `drawing/balance/layout.ts`; `drawing/play.engines.ts`; their tests; `kinds/offered.test.ts`; `docs/architecture.md`.
+
+## The buttons that make a move, where no tap reaches them
+
+**R266. While the host takes every touch, a widget shows no button that makes a move: a clock's, a wheel's and a page's «−1» and «+1» of `cycle`, those of `bars`, the draw of `boxes`, a balance's share, ▶ and ⟳ of `cells`, the jumps' and the queue's of `line`, beside undo and reset. On a child's scene outside a lesson, `hosted` of the view, the panel is laid without them and without their room, the strip of the days counted and the line for a refusal's words going with them; on a lesson's step and in grown-up mode they are unseen, their room kept and their parts reported.**
+
+— *Why:* the protocol asked it of every such button from its version 1.4, and only undo, reset and `line`'s buttons followed. In Сам a sheet that takes the pen left 24 tasks of clocks, calendars, ages and heads with buttons a child presses and nothing answers. In a task no step follows whose marks a part would move under, so an empty row would only read as something missing, and on a phone the picture stands higher without it; the protocol lets the room go there from its version 1.6. A lesson's steps lie on one scene, and its marks must stay on their parts, so the room stays. In grown-up mode the tutor's handles play the buttons' moves, and refuse one whose button is no part of the panel, so the parts stay.
+
+— *Rejected:*
+- the buttons named beside the options by `offered`, hidden part by part — each layout would guess from its IDs whether a step or a task hides them, and a step keeps their room;
+- the operation taken out of the scenes of Сам — the tutor in grown-up mode solves by it, and the module's check proves the key by it;
+- the buttons faded — a child presses a faded button too;
+- the touches of such a task given to the widget — the answer is a button beside the sheet, and the sheet would take no pen.
+
+— *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `drawing/panel.ts`; `drawing/panelDrawing.ts`; `drawing/things.css`; the layouts and drawings of balance, bars, boxes and cycle; `drawing/cells/flatDrawing.ts`; `drawing/line/lineDrawing.ts` and its look; `widget-protocol/` and `shell/messages.ts`, at 1.6; `.github/workflows/release.yml`, the line 0.7; `drawing/play.engines.ts`; `drawing/hosted.test.ts`, new; their tests; `docs/architecture.md`.

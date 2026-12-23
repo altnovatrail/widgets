@@ -180,7 +180,7 @@ export function layButton(label: string, at: Point, s: ButtonSizes, room: number
       words("button-face", textLeft + (box.x + width - s.pad - textLeft) / 2, middle, size, label),
     ],
     icon: {
-      look: "thing",
+      look: "thing button-icon",
       box: { x: at.x + s.pad, y: middle - s.icon / 2, width: s.icon, height: s.icon },
       figures: HIDDEN_BALL,
     },

@@ -690,42 +690,11 @@ test("the handles file opens with the shell's handles, as they are", () => {
 });
 
 // spec's example of a handles file is the one of cards, which the copy of the protocol carries,
-// so a change of either the kind's handles or spec's example fails here until both agree. The
-// handles named here are those the example has yet to take, each with the words the example has of
-// it now, none for a new handle it lacks; a row «В реестр spec» asks spec for each. Any change of
-// the example's text of one fails here, until it leaves this list, so the two never drift apart
-// unseen.
-const ahead: Readonly<Record<string, string | undefined>> = {
-  choose:
-    "Choose a card or an option by its ID, as the learner would by a tap: where a tap chooses one, the choice moves to it; where taps choose many, it is added to them; one chosen already is let go. Refused where the scene has no such card or option, or where no tap of the scene chooses it. The learner can undo it.",
-  fill: undefined,
-  suppose: undefined,
-  show_answer:
-    "Show the answer the solver reads off the scene: ring the cards that meet the goal; on a goal of counts, write in green on each card it counts its number, in order, afresh in each group or kind the goal compares, and ring the option that names the answer in place of the cards; on a goal of tiles, lay in green the tile that fills the gap the right way round, or write in green the dots of a hidden half or under each cloud, and ring the answer's tiles or the option of its number; and put a tick in each cell of the table of signs whose card meets its column's condition and a cross in the others. It chooses and lays nothing, and stays until clear or your next reply. Refused where the scene has no goal.",
-};
-
-test("the handles file is spec's example of the handles of cards, name for name and word for word, but for those the example has yet to take", () => {
+// so a change of either the kind's handles or spec's example fails here until both agree.
+test("the handles file is spec's example of the handles of cards, name for name and word for word", () => {
   const example = new URL(
     "../../widget-protocol/examples/handles/valid/cards.yaml",
     import.meta.url,
   );
-  type Spec = { readonly name: string; readonly description: string };
-  type File = { readonly handles: readonly Spec[] };
-  const theirs = parse(readFileSync(example, "utf8")) as File;
-  const ours = handles as File;
-  const outside = (file: File) => ({
-    ...file,
-    handles: file.handles.filter((h) => !Object.hasOwn(ahead, h.name)),
-  });
-  expect(outside(ours)).toEqual(outside(theirs));
-  for (const [name, words] of Object.entries(ahead)) {
-    const own = ours.handles.find((h) => h.name === name);
-    const their = theirs.handles.find((h) => h.name === name);
-    expect(own, name).toBeDefined();
-    expect(their?.description, name).toBe(words);
-    expect(own?.description, name).not.toBe(words);
-    // Beside the words, the example's handle is the kind's: its name, class and schema.
-    if (their !== undefined)
-      expect({ ...their, description: "" }, name).toEqual({ ...own, description: "" });
-  }
+  expect(handles).toEqual(parse(readFileSync(example, "utf8")));
 });

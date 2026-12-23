@@ -17,7 +17,7 @@
 // marks, which its turn or its mirror lays where they lie now, turning it as a whole in a piece's
 // time first.
 import type { Move, Scene } from "../../kinds/cells/kind.js";
-import { leafPart } from "../../kinds/cells/parts.js";
+import { leafPart, parts } from "../../kinds/cells/parts.js";
 import { PILE } from "../../kinds/cells/pile.js";
 import type { State } from "../../kinds/cells/sheet.js";
 import type { Answers, Change, Surface, View } from "../../shell/widget.js";
@@ -148,6 +148,12 @@ export class FlatDrawing
     this.#glide = glideOf(view.scene, before.state, view.state);
     if (this.#turning !== undefined) return CARD_MS;
     return this.#glide === undefined ? walks : WALK_MS.cell;
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return parts(scene).flatMap((part) =>
+      part.of === "play" || part.of === "turn" ? [part.id] : [],
+    );
   }
 
   // A lesson's step may hide the row of options or its things, an option and a piece.

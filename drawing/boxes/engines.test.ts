@@ -22,6 +22,7 @@ import {
   frameWidth,
   laysHostMoves,
   laysSettings,
+  leavesButtons,
   playedIn,
   pressing,
   type Tab,
@@ -65,6 +66,8 @@ bundleInEngines("boxes", (on) => {
   const frame = () => widgetFrame(tab);
 
   pressing(on, { panel: "boxes", scene: key(), part: "in-red", mark: null });
+
+  leavesButtons(on, bag(), /^draw$/, ".button-icon");
 
   test(
     "gives every target 24 by 24 — a row, the bag, the button, an option —, on every scene vector the engine plays",

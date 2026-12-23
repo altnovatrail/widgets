@@ -30,6 +30,7 @@ import {
   click,
   frameWidth,
   laysSettings,
+  leavesButtons,
   type Message,
   openPaused,
   POLL,
@@ -98,6 +99,14 @@ bundleInEngines("bars", (on) => {
   };
 
   pressing(on, { panel: "bars", scene: key(), part: "option-5", mark: null });
+
+  leavesButtons(
+    on,
+    named("legs-and-ears-ducks-and-hidden-cows.json").scene,
+    /^add-/,
+    ".button-icon",
+  );
+  leavesButtons(on, named("ages-tortoise-tup-six-years.json").scene, /^year/, ".button");
 
   test(
     "gives every target 24 by 24, on every scene vector the engine plays",

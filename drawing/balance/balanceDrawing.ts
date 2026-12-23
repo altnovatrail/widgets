@@ -13,7 +13,7 @@
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import { isRows } from "../../kinds/balance/parts.js";
+import { isRows, parts } from "../../kinds/balance/parts.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
@@ -79,9 +79,18 @@ export class BalanceDrawing
   // The options' words where the scene gives none are the interface's, so the panel is laid in
   // the language; what a lesson's step hides moves no part shown. A scene of moves is laid at the
   // pans its state holds.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout {
     const { state, lesson } = this.view ?? {};
-    return layout(scene, width, this.lang, hidden, state, lesson === undefined);
+    return layout(scene, width, this.lang, hidden, state, lesson === undefined, hosted);
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return parts(scene).flatMap((part) => (part.of === "share" ? [part.id] : []));
   }
 
   // A move on the balances the rules refuse is said under the panel, and its undo and reset lie

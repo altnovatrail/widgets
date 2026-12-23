@@ -119,6 +119,13 @@ export function hiddenOf(view: {
   return view.lesson?.hidden ?? view.hidden ?? [];
 }
 
+/** What a view leaves out of the panel, as a panel tells one from another by it. */
+export const leftOut = (view: {
+  readonly hidden?: readonly string[] | undefined;
+  readonly hosted?: true | undefined;
+  readonly lesson?: { readonly hidden?: readonly string[] } | undefined;
+}): string => [...(view.hosted === true ? [" "] : []), ...hiddenOf(view)].join(" ");
+
 /** What a screen reader is told of the part the keys' cursor reaches: its label, and its look. */
 export function cursorSaid(part: Pick<StagePart, "label" | "look"> | undefined): string {
   return part === undefined ? "" : [part.label, part.look].filter((w) => w !== "").join(", ");

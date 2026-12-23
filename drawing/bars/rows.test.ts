@@ -792,7 +792,7 @@ describe("packs of ten, boxes and copies", () => {
       const lowest = Math.max(...l.groups.map((g) => g.box.y + g.box.height));
       expect(button?.box.y).toBeGreaterThan(lowest);
     }
-    expect(looks(laid(eggs, PANEL).figures)).toContain("pack-icon");
+    expect(looks(laid(eggs, PANEL).figures)).toContain("pack-icon button-icon");
     expect(partsOf(laid(pears, PANEL), pears, null, "en").find((p) => p.id === "deal")?.label).toBe(
       "deal out, one each: pear",
     );

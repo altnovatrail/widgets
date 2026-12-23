@@ -18,6 +18,7 @@
 import { handPart } from "../../kinds/cycle/dial.js";
 import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
+import { parts } from "../../kinds/cycle/parts.js";
 import { pegPart } from "../../kinds/cycle/wheel.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
@@ -91,10 +92,19 @@ export class CycleDrawing extends ShowingPanelDrawing<
   }
 
   // A clock to choose a lesson's step hides keeps its room.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): PanelLayout {
-    if (onWheel(scene)) return wheelLayout(scene, width);
-    if (onPage(scene)) return pageLayout(scene, width);
-    return onDial(scene) ? layout(scene, width, hidden) : unlaid(width);
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): PanelLayout {
+    if (onWheel(scene)) return wheelLayout(scene, width, hosted);
+    if (onPage(scene)) return pageLayout(scene, width, hosted);
+    return onDial(scene) ? layout(scene, width, hidden, hosted) : unlaid(width);
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return parts(scene).flatMap((part) => (part.of === "button" ? [part.id] : []));
   }
 
   protected shown(view: Seen, l: PanelLayout): readonly StagePart[] {

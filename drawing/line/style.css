@@ -120,7 +120,7 @@ body {
   padding-bottom: 8px;
 }
 .line[data-no-moves] :is(.undo, .reset),
-.line[data-bar-under][data-host-moves] :is(.undo, .reset, .jumps) {
+.line[data-bar-under][data-host-moves] :is(.undo, .reset, .jumps, .changes) {
   display: none;
 }
 .status {

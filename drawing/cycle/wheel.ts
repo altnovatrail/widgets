@@ -505,9 +505,10 @@ export const buttonFigures = (buttons: WheelLayout["buttons"]): Drawn[] =>
  * The panel laid for a wheel's scene at a width: the wheel at the brief's size where the panel
  * holds it with its sheets and the room of its rings, smaller where it does not. What it lays is
  * centred as a whole, so a sheet at one side takes the room the other side leaves, and the ring's
- * middle stands off the panel's by half the difference.
+ * middle stands off the panel's by half the difference. `hosted`, on a child's task whose touches
+ * the host takes, neither the buttons nor the strip of the days they count is laid, nor their room.
  */
-export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
+export function wheelLayout(scene: WheelScene, width: number, hosted = false): WheelLayout {
   const on = device(width);
   const sizes = WHEEL_SIZES[on];
   const origin = { x: 0, y: 0 };
@@ -528,7 +529,7 @@ export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
     }
     scale = low;
   }
-  const kept = keepsRoom(scene);
+  const kept = !hosted && keepsRoom(scene);
   const alone = around(scale);
   const corners =
     kept && on === "phone"
@@ -548,8 +549,9 @@ export function wheelLayout(scene: WheelScene, width: number): WheelLayout {
   const laid = wheelAt(scene, centre, scale);
   let bottom = centre.y + whole.y + whole.height;
   const buttonsY = bottom + sizes.under;
-  const buttons =
-    corners === null
+  const buttons = hosted
+    ? []
+    : corners === null
       ? buttonsAt(scene, width, buttonsY)
       : buttonsOf(scene).map((button) => {
           const box = corners[button] as Box;

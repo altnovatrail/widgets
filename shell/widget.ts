@@ -58,6 +58,12 @@ export interface View<Scene, State extends Json, Move extends Json = Json> {
    * lesson the step's view names what it hides.
    */
   readonly hidden?: readonly string[];
+  /**
+   * True on a scene outside a lesson in a child's mode while the host takes every touch: the
+   * learner makes no move there, so the drawing lays no button that makes one and keeps no room for
+   * it. In a lesson and in grown-up mode such buttons are only unseen, their room kept.
+   */
+  readonly hosted?: true;
   /** In a lesson's segment, the step's view shown and what depends on where the learner is. */
   readonly lesson?: Lesson<State, Move>;
 }

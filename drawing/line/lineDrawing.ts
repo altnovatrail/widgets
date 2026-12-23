@@ -359,7 +359,8 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
         box: element(chip),
       });
     }
-    // Under a ring's stage the buttons go where the host takes every touch, so they are no parts.
+    // Under a ring's stage and on a child's task the buttons go where the host takes every touch, so
+    // they are no parts.
     const gone = this.#root?.matches("[data-bar-under][data-host-moves]") === true;
     for (const button of gone ? [] : (this.#jumps?.children ?? [])) {
       const way = (button as HTMLElement).dataset.jump as string;
@@ -371,7 +372,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       });
     }
     const leaving = chosenName(shown, this.#picked);
-    if (leaving !== undefined && this.#leave !== undefined && plays(shown, "leaves")) {
+    if (!gone && leaving !== undefined && this.#leave !== undefined && plays(shown, "leaves")) {
       parts.push({
         id: LEAVES,
         label: text(this.#lang).leaves(nameOf(shown.line.things.get(leaving)) ?? leaving),
@@ -611,9 +612,12 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#fly();
     const said = text(this.#lang);
     const line = shown.line;
-    this.#root?.toggleAttribute("data-bar-under", barUnder(shown));
-    this.#root?.toggleAttribute("data-no-moves", barUnder(shown) && shown.jumper === undefined);
     const view = this.#view as View<Scene, State, Move>;
+    // On a child's task whose touches the host takes, no button of the learner's moves is laid.
+    const hosted = view.hosted === true;
+    const under = hosted || barUnder(shown);
+    this.#root?.toggleAttribute("data-bar-under", under);
+    this.#root?.toggleAttribute("data-no-moves", under && (hosted || shown.jumper === undefined));
     const cursor = this.#cursor?.shown === true ? itemId(shown, this.#focus) : undefined;
     const marks = lineMarks(shown, view.lesson, this.#tutor, this.#highlights, cursor);
     const classes = (base: string, id: string) => {
