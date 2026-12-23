@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R267.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R268.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6103,3 +6103,18 @@
 - the touches of such a task given to the widget — the answer is a button beside the sheet, and the sheet would take no pen.
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `drawing/panel.ts`; `drawing/panelDrawing.ts`; `drawing/things.css`; the layouts and drawings of balance, bars, boxes and cycle; `drawing/cells/flatDrawing.ts`; `drawing/line/lineDrawing.ts` and its look; `widget-protocol/` and `shell/messages.ts`, at 1.6; `.github/workflows/release.yml`, the line 0.7; `drawing/play.engines.ts`; `drawing/hosted.test.ts`, new; their tests; `docs/architecture.md`.
+
+## The room of what a panel says of a tap
+
+**R267. On a phone's panel what a widget says of a tap moves nothing: the bar over the stage of `line`, and the line under the panel of `balance`, `bars`, `dots` and `sums`, whose words may wrap there, keep from the start the room of the tallest of the words a tap on the scene may bring, laid hidden in the same place of a grid, as the bar of `cells` does. The words are the scene's alone, never the state's nor a step's `hidden`, and in `dots` what a finger can tap at the width too: `barRoom` of `drawing/line/barWords.ts`, and `barWords` of `PanelDrawing`, which a kind gives and the shared look `drawing/bar.css` lays. The bar of `line` keeps none where nothing said there moves the stage or no tap brings words: under the stage, over a log a finger saws, on a scene the learner only looks at, and on a task whose touches the host takes. A kind whose line holds each of its words on one row gives no words and keeps the row's height.**
+
+— *Why:* at 298 CSS px, a phone's panel, the words of `line` stand in a row of their own under the buttons, so the first tap on a gear laid the stage 25 lower, or 44 in two rows, under the finger that was about to tap again, on 67 of the kind's scene vectors in either language, and on ten in Russian at an iPad's 630; under the panels of `balance`, `bars`, `dots` and `sums` such words made the widget up to 37 higher at its foot, and what stands under it on the host's page moved. Hidden words size the room in the engine's own layout, at the width and the face there are. What it costs is height on a phone from the first frame, 25 or 44 on a scene of `line` a tap brings words on, which the scene took before from the first tap; where 12rem are left beside the buttons, as on an iPad, most scenes cost nothing. A room read off the state would shrink and grow with the moves, and one read off a step's `hidden` would move the stage between two steps under the marks.
+
+— *Rejected:*
+- the bar of `line` always under the stage — undo would leave its place at the finger's start, and the words would lie past the fold of a phone's sheet, under the options;
+- the words laid over the stage — they would hide places, or a row of gears, where the next tap goes;
+- one row always kept, the words cut to it — the longest say what may be tapped next, and a child would not read the end;
+- a room of two rows for every scene — most scenes of `line` need one, and one a learner only looks at none;
+- the words to a screen reader alone — a child who tapped a gear and sees nothing happen does not know that a way comes next.
+
+— *Consequence:* `drawing/line/barWords.ts` and its test, new; `drawing/line/bar.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/style.css`; `drawing/panelDrawing.ts`; `drawing/bar.css`, new; `drawing/balance/text.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/sums/gesture.ts`; `drawing/sums/sumsDrawing.ts`; `gesture.ts` and the drawing of bars and dots; the looks of balance, bars, sums, cycle and dots; `wordsMoveNothing` of `drawing/play.engines.ts`; their tests; `.claude/rules/drawing.md`; `docs/architecture.md`.

@@ -472,6 +472,51 @@ export function leavesButtons(on: OnHost, scene: unknown, gone: RegExp, button: 
   });
 }
 
+/** A scene and the taps on it that change nothing but the words the panel says for the eye. */
+export interface Speaks {
+  readonly name: string;
+  readonly scene: unknown;
+  /** The parts tapped, one after another, the last bringing words. */
+  readonly taps: readonly string[];
+}
+
+/**
+ * The tests that words move nothing under a finger, in each engine of `bundleInEngines`: on a
+ * phone's panel, in either language, the panel lies where it lay and the widget is as high as it
+ * was from its first frame, whatever a tap has the look `said` say.
+ */
+export function wordsMoveNothing(on: OnHost, said: string, cases: readonly Speaks[]): void {
+  test.each(cases.flatMap((c) => ["en", "ru"].map((language) => ({ ...c, language }))))(
+    "keeps the panel and its height where they stand on a phone while it speaks: $name, $language",
+    { timeout: 60_000 },
+    async ({ scene, taps, language }) => {
+      await on.open(scene, { mode: "child", language });
+      const wide = await frameWidth(on.tab, "298px");
+      try {
+        await quiet(on.tab);
+        const frame = await widgetFrame(on.tab);
+        const stands = async () => {
+          const panel = await frame.locator("main svg").first().boundingBox();
+          const host = await on.tab.locator("#widget iframe").boundingBox();
+          return [panel?.y, panel?.height, host?.height].map((n) => Math.round((n ?? 0) * 10) / 10);
+        };
+        const before = await stands();
+        for (const id of taps) {
+          await click(on.tab, (await on.parts()).get(id));
+          await quiet(on.tab);
+          expect(await stands(), `${id}: ${await frame.locator(said).textContent()}`).toEqual(
+            before,
+          );
+        }
+        expect(await frame.locator(said).textContent()).not.toBe("");
+      } finally {
+        await frameWidth(on.tab, wide);
+        await settled(on.tab);
+      }
+    },
+  );
+}
+
 /**
  * The style of the outline the engine draws round the panel that holds the keys' focus, an SVG, in
  * the widget's frame: "none" where the look takes it off, since the cursor is the panel's own mark;

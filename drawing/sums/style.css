@@ -9,6 +9,7 @@
    before its first frame. The light theme and the dark one are chosen by data-theme on the root,
    which init and settings set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
+@import "../bar.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -306,8 +307,9 @@ body {
   stroke-width: 2;
 }
 /* Why the rules refused a tap, under the panel: its room kept while nothing is said. */
-.bar-said {
-  min-height: 1.6em;
+.bar-said,
+.bar-room {
+  min-height: calc(1.3em + 6px);
   margin: 0;
   padding: 0 12px 6px;
   color: var(--red);

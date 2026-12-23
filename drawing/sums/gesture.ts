@@ -137,6 +137,20 @@ export function tapOn(
 export const mayRefuse = (scene: Scene): boolean =>
   scene.once || scene.throws > 0 || (scene.box !== null && !scene.chooses);
 
+/** The words a tap on a scene may bring to the line under the panel, by what may be refused there. */
+export function refusalWords(scene: Scene, lang: Language): readonly string[] {
+  if (!mayRefuse(scene)) return [];
+  const w = said(lang);
+  return [
+    ...(scene.once ? [w.used] : []),
+    ...(scene.throws > 0 ? [w.noDart] : []),
+    ...(scene.box !== null && !scene.chooses
+      ? [scene.column === null ? w.placeFirst : w.placeFirstDigit]
+      : []),
+    w.refused,
+  ];
+}
+
 /** Why the rules refused a tap's move, or undefined where it played or played no move. */
 export const refusalOf = (
   taken: { readonly ok: true } | { readonly ok: false; readonly reason: string } | undefined,

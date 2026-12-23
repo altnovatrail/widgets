@@ -13,6 +13,7 @@
    init and settings choose by data-theme on the root; the look of a thing reads the surface, the
    track and the violet here beside the ink. No font is fetched: the system's own faces serve. */
 @import "../things.css";
+@import "../bar.css";
 @import "../undo.css";
 :root {
   --stage: #f8f7f1;
@@ -388,8 +389,9 @@ path.mark.shared {
   stroke-width: 2;
 }
 /* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
-.bar-said {
-  min-height: 1.6em;
+.bar-said,
+.bar-room {
+  min-height: calc(1.3em + 6px);
   margin: 0;
   padding: 0 12px 6px;
   color: var(--red);

@@ -33,6 +33,7 @@ import { hiddenOf, partsOnScreen } from "../panel.js";
 import { KeysCursor, squeeze } from "../panelDrawing.js";
 import { barLines, layerKeeper, type Mark, type Shown, type Tutor } from "../solver.js";
 import { type Bar, bar } from "./bar.js";
+import { barRoom, refusedSaid, tapSaid } from "./barWords.js";
 import { cellCentre, nameCentre, nameRoom, thingCentre, untoldLines } from "./box.js";
 import { chainAnswer, chainLaid } from "./chain.js";
 import { canChange, changeMove, chosenName, LEAVES, plays } from "./change.js";
@@ -78,7 +79,6 @@ import {
   barUnder,
   counterText,
   eachText,
-  gearName,
   goesOn,
   indexOf,
   itemId,
@@ -87,7 +87,6 @@ import {
   type Picture,
   pastPlaces,
   picture,
-  placeLabel,
   raised,
   stageParts,
   stillPosts,
@@ -107,7 +106,7 @@ import {
   type Told,
 } from "./showing.js";
 import { type Faded, placedLaid, runLaid, supposedLaid, triedLaid, waysBreak } from "./suppose.js";
-import { type Language, language, refusal, stepLine, text } from "./text.js";
+import { type Language, language, stepLine, text } from "./text.js";
 import { heldFigures, placed, thingFigures } from "./thing.js";
 import { boxFrames, boxOf, toldLaid } from "./told.js";
 import { arc, hopNow, hopsOf, startMark, trailLaid } from "./trail.js";
@@ -502,13 +501,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     this.#bar?.say("");
     const taken = this.#surface.play(move);
     if (!taken.ok) {
-      this.#bar?.say(
-        refusal(
-          taken.reason,
-          this.#lang,
-          (this.#shown?.gears ?? null) !== null ? "gears" : (this.#shown?.line.body ?? null),
-        ),
-      );
+      this.#bar?.say(refusedSaid(this.#shown, taken.reason, this.#lang));
     }
   }
 
@@ -543,27 +536,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
   // or the name it chooses to change.
   #tapped(meant: Tapped): void {
     const shown = this.#shown as Picture;
-    const said = text(this.#lang);
-    if (meant.picked !== undefined) {
-      this.#picked = meant.picked ?? undefined;
-      const name = chosenName(shown, this.#picked);
-      if (shown.gears !== null && meant.picked !== null) {
-        const gear = gearName(shown.gears, shown.line.first, meant.picked, this.#lang);
-        this.#bar?.say(said.gearChosen(gear));
-      } else if (name !== undefined) {
-        this.#bar?.say(
-          said.nameChosen(nameOf(shown.line.things.get(name)) ?? name, canChange(shown)),
-        );
-      } else if (meant.picked !== null) {
-        this.#bar?.say(said.picked(placeLabel(shown, meant.picked, this.#lang)));
-      } else {
-        this.#bar?.say("");
-      }
-      this.#lay();
-    }
+    const said = tapSaid(shown, meant, this.#lang);
+    if (meant.picked !== undefined) this.#picked = meant.picked ?? undefined;
+    if (said !== undefined) this.#bar?.say(said);
+    if (meant.picked !== undefined) this.#lay();
     if (meant.move !== undefined) this.#play(meant.move);
-    else if (meant.pickFirst)
-      this.#bar?.say(shown.gears === null ? said.pickFirst : said.gearFirst);
   }
 
   #key(event: KeyboardEvent): void {
@@ -624,6 +601,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
       const more = partClasses(id, marks);
       return more === "" ? base : `${base} ${more}`;
     };
+    this.#bar?.keep(under ? [] : barRoom(view.scene, this.#lang));
     const step = this.#told?.told.step;
     this.#bar?.solver([
       ...barLines(said, view.lesson?.solver, this.#tutor, (layers) =>

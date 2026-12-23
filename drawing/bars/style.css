@@ -15,6 +15,7 @@
    serve. */
 @import "../things.css";
 @import "../holders.css";
+@import "../bar.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -307,7 +308,8 @@ body {
   stroke-width: 2;
 }
 /* Why the rules refused a tap, under the panel, in a line whose room stays while nothing is said. */
-.bar-said {
+.bar-said,
+.bar-room {
   min-height: calc(1.3em + 6px);
   margin: 0;
   padding: 0 12px 6px;

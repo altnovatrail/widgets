@@ -209,6 +209,9 @@ export function tapSaid(tap: Pick<Tap, "place" | "said">, taken: boolean, lang: 
   return tap.said === "word" ? w.word : "";
 }
 
+/** The most of a thing a pan holds, whose digits are as wide as any count's. */
+const MOST_OF_A_THING = 20;
+
 /** What the panel says after a tap on a scene of moves that played nothing, by the moves it has. */
 export function weighSaid(scene: Scene, tap: WeighTap["said"], lang: Language): string {
   const w = words[lang];
@@ -220,6 +223,33 @@ export function weighSaid(scene: Scene, tap: WeighTap["said"], lang: Language): 
   if (typeof tap === "string") return w[tap];
   if (tap.count > 1) return w.several(tap.balance, tap.count);
   return w.notAlone(tap.balance, thingWord(scene.things.get(tap.thing) as Look<Picture>, lang));
+}
+
+/**
+ * The words a tap on a scene of moves may bring to the line under the panel, by the moves it has:
+ * what a tap that played nothing says, and why the rules refuse a move a tap makes.
+ */
+export function weighWords(scene: Scene, lang: Language): readonly string[] {
+  const w = words[lang];
+  const has = (move: "off" | "swap" | "share") => scene.moves.includes(move);
+  const things = [...scene.things.values()].map((look) => thingWord(look, lang));
+  const longest = things.reduce((best, now) => (now.length > best.length ? now : best), "");
+  return [
+    ...(has("share") ? [w.shareFirst, w.shareTwo] : []),
+    ...(scene.fixed ? [w.startAsked, w.sameThing] : []),
+    ...(has("swap")
+      ? [
+          w.several(scene.balances.length, MOST_OF_A_THING),
+          w.notAlone(scene.balances.length, longest),
+          w.why["on-both-pans"],
+          w.why["too-many"],
+          w.why["same-balance"],
+        ]
+      : []),
+    ...(has("off") || has("share") ? [w.why["empty-pan"]] : []),
+    w.why["not-level"],
+    w.refused,
+  ];
 }
 
 /** Why the rules refused a move on the balances, in words where the panel has them. */

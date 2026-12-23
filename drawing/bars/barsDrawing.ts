@@ -22,7 +22,7 @@ import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import { hiddenOf, inAimed, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
-import { noWay, type Target, tapSaid, targets } from "./gesture.js";
+import { noWay, refusalWords, type Target, tapSaid, targets } from "./gesture.js";
 import { addPart, type Figure, growPart, inParts, type Layout, layout } from "./layout.js";
 import { panelMarks } from "./marks.js";
 import { type Fill, fillMs, fillOf, unfilledAt } from "./motion.js";
@@ -119,6 +119,10 @@ export class BarsDrawing extends ShowingPanelDrawing<
       (scene.year !== null &&
         !hidesYears(scene, this.view === undefined ? [] : hiddenOf(this.view)))
     );
+  }
+
+  protected override barWords(scene: Scene): readonly string[] {
+    return refusalWords(scene, this.lang);
   }
 
   // The cells a new state fills with a look they did not have, one after another; the layout is

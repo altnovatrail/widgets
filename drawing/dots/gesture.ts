@@ -244,3 +244,27 @@ function saidOf(target: Target): string[] {
   const [to, from] = [symbolOf(move.move.to), symbolOf(move.move.from)];
   return from === to ? [to] : [to, from];
 }
+
+/**
+ * The words a tap on a scene may bring to the line under the panel, by what the scene plays and what
+ * the layout lets a finger tap at its width, whatever the state.
+ */
+export function refusalWords(
+  scene: Scene,
+  l: Pick<Layout, "lays" | "plane"> | undefined,
+  lang: Language,
+): readonly string[] {
+  const taps = l?.plane?.taps;
+  const [walk, write] = [taps?.has("walk") === true, taps?.has("write") === true];
+  const reasons = [
+    ...(scene.plays.has("keep") ? ["none-picked", "kept"] : []),
+    ...(l?.lays === true ? ["taken"] : []),
+    ...(walk ? ["not-next", write ? "walk-first" : "walked-round"] : []),
+    ...(write ? ["no-side"] : []),
+    ...(walk && write ? ["given"] : []),
+    ...(taps?.has("push") === true ? ["no-step"] : []),
+  ];
+  return reasons.length === 0
+    ? []
+    : [...reasons, "not-a-move"].map((reason) => refusal(reason, lang));
+}

@@ -176,6 +176,8 @@ export abstract class PanelDrawing<
   #asked = -1;
   /** The line under the panel that says why the rules refused a tap, where the scene may refuse one. */
   #bar?: HTMLElement;
+  /** The words the line keeps room for, joined, as last laid beside it. */
+  #room = "";
   /** The learner's undo and reset over the panel, once a scene the kind lays them over came. */
   #undo?: {
     readonly element: HTMLElement;
@@ -285,6 +287,16 @@ export abstract class PanelDrawing<
    */
   protected refuses(_scene: Scene): boolean {
     return false;
+  }
+
+  /**
+   * The words a tap on a scene may bring to the line under the panel, in the language now, where
+   * some of them wrap on a phone's panel: the line keeps the room of the tallest from the start, by
+   * the shared look `drawing/bar.css`, so that the widget grows under no finger. None, for a kind
+   * whose line of one row holds them all.
+   */
+  protected barWords(_scene: Scene): readonly string[] {
+    return [];
   }
 
   /**
@@ -596,11 +608,15 @@ export abstract class PanelDrawing<
     // Where the host takes every touch of a task no tap is refused, so the line keeps no room.
     const refuses = view.hosted !== true && this.refuses(view.scene);
     if (refuses && this.#bar === undefined) {
+      const line = this.doc.createElement("div");
+      line.className = "bar-line";
       this.#bar = this.doc.createElement("p");
       this.#bar.className = "bar-said";
-      this.#root?.append(this.#bar);
+      line.append(this.#bar);
+      this.#root?.append(line);
     }
     if (this.#bar !== undefined) this.#bar.hidden = !refuses;
+    this.#keepRoom(refuses ? this.barWords(view.scene) : []);
     this.#layUndo(view.hosted !== true && this.undoes(view.scene), svg);
     this.#root?.toggleAttribute("data-host-moves", !this.#learnerMoves);
     svg.setAttribute("role", taps ? "application" : "img");
@@ -615,6 +631,22 @@ export abstract class PanelDrawing<
       this.owed = false;
       this.surface.settled();
     }
+  }
+
+  /** Lays the words the line under the panel keeps room for beside it, hidden, where they change. */
+  #keepRoom(words: readonly string[]): void {
+    const joined = words.join("\n");
+    const bar = this.#bar;
+    if (bar === undefined || joined === this.#room) return;
+    this.#room = joined;
+    const kept = words.map((said) => {
+      const p = this.doc.createElement("p");
+      p.className = "bar-room";
+      p.setAttribute("aria-hidden", "true");
+      p.textContent = said;
+      return p;
+    });
+    bar.parentElement?.replaceChildren(bar, ...kept);
   }
 
   /**

@@ -36,6 +36,7 @@ import {
   playedIn,
   pressing,
   type Tab,
+  wordsMoveNothing,
 } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -78,6 +79,14 @@ bundleInEngines("dots", (on) => {
     await tapOn("copy-new");
     return stateAt(version + pieces.length);
   };
+
+  const scene = (name: string) => named(`${name}.json`).scene;
+  wordsMoveNothing(on, ".bar-said", [
+    { name: "a copy of no piece", scene: scene("dots-rectangles-six"), taps: ["copy-new"] },
+    { name: "a length first", scene: scene("dots-plane-key"), taps: ["box-7"] },
+    { name: "a walk", scene: scene("lengths-2-key"), taps: ["side-2"] },
+    { name: "a step", scene: scene("dots-plane-staircase"), taps: ["side-8"] },
+  ]);
 
   pressing(on, {
     panel: "dots",

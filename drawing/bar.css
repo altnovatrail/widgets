@@ -1,0 +1,14 @@
+/* The room of the line under a panel, shared by every kind whose words there may wrap on a phone's
+   panel, `barWords` of `drawing/panelDrawing.ts`: the words said and, hidden, every one of the words
+   kept room for lie in one place of a grid, so the line is as tall as the tallest from the start and
+   nothing said there changes the widget's height. A kind's look imports it from `../bar.css` on a
+   line of its own and gives `.bar-room` the type and the padding of its `.bar-said`. */
+.bar-line {
+  display: grid;
+}
+.bar-line > * {
+  grid-area: 1 / 1;
+}
+.bar-room {
+  visibility: hidden;
+}

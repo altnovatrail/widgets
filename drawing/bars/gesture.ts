@@ -296,3 +296,30 @@ export function tapSaid(
       : null;
   return groups.map((g) => heldIn(l, g, "grow" in move, lang, bar)).join(" ");
 }
+
+/**
+ * The words a refused tap on a scene may bring to the line under the panel, by what the scene plays,
+ * whatever the state: a number in them the largest it may be.
+ */
+export function refusalWords(scene: Scene, lang: Language): readonly string[] {
+  const { adds, pack, year } = scene;
+  const most = Math.max(0, ...adds.map((add) => add.most ?? 0));
+  const reasons = [
+    ...(adds.length > 0 ? ["too-many", "none-added"] : []),
+    ...(scene.grow ? ["no-heads", "none-grown"] : []),
+    ...(scene.pair ? ["same-row", "crossing", "place"] : []),
+    ...(scene.ways.length > 0 ? ["no-way", "too-many", "none-left"] : []),
+    ...(scene.deal !== null ? ["none-left"] : []),
+    ...(pack !== null ? ["none-left", "empty", "no-undo"] : []),
+    ...(year !== null ? ["too-many", "not-born"] : []),
+  ];
+  if (reasons.length === 0) return [];
+  return [
+    ...[...new Set(reasons), "not-a-move"].map((reason) => refusal(reason, lang)),
+    ...(most > 0 ? [mostSaid(most, lang)] : []),
+    ...(pack !== null ? [shortSaid(pack.size - 1, pack.size, lang)] : []),
+    ...(year !== null
+      ? [mostYearsSaid(year.most ?? maxYears, lang), mostYearsSaid(-maxYears, lang)]
+      : []),
+  ];
+}

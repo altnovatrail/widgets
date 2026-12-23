@@ -123,10 +123,35 @@ body {
 .line[data-bar-under][data-host-moves] :is(.undo, .reset, .jumps, .changes) {
   display: none;
 }
-.status {
+.status,
+.bar .room p {
   margin: 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+/* The place of the words a tap may bring: beside the buttons where 12rem are left of the bar's
+   width, else a row of its own, and as tall as the tallest of them, laid hidden in the same place of
+   a grid, so that what is said never moves the stage under the finger. A bar that keeps room for
+   none lays its words as they come. */
+.bar .said {
+  display: contents;
+}
+.bar .said.kept {
+  display: grid;
+  flex: 1 1 12rem;
+  align-items: center;
+  min-width: 0;
+}
+.bar .said.kept > *,
+.bar .room p {
+  grid-area: 1 / 1;
+}
+.bar .room {
+  display: grid;
+  visibility: hidden;
+}
+.bar .room:empty {
+  display: none;
 }
 /* Under a log a finger saws the words of a refusal keep the room of two lines, as a phone writes them,
    so that they move nothing. */

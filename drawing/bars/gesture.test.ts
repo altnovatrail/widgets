@@ -5,8 +5,9 @@
 // option as it stands, or why the rules refused it —, in English and in Russian.
 import { describe, expect, test } from "vitest";
 import { countsOf, packedOf } from "../../kinds/bars/counts.ts";
+import { bars } from "../../kinds/bars/index.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
-import { movedParts, noWay, type Target, tapSaid, targets } from "./gesture.ts";
+import { movedParts, noWay, refusalWords, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";
 import { panelLayout } from "./rows.ts";
 import { partsOf } from "./shown.ts";
@@ -17,6 +18,7 @@ import {
   PANEL,
   rowVectors,
   sceneOf,
+  vectors,
   WIDTHS,
   within,
 } from "./vectors.fixture.ts";
@@ -508,4 +510,33 @@ describe("packs, deal and pack", () => {
     const riddle = namedRows("equal-groups-2-riddle");
     expect(targets(laid(riddle), riddle)).toHaveLength(4);
   });
+});
+
+describe("the room of the line under the panel", () => {
+  test.each(["en", "ru"] as const)(
+    "holds why the rules refuse any tap, on every vector's state, in %s",
+    { timeout: 60_000 },
+    (lang) => {
+      const heard = new Set<string>();
+      for (const { file, scene, states } of [...vectors, ...rowVectors]) {
+        const room = refusalWords(scene, lang);
+        const longest = Math.max(0, ...room.map((words) => words.length));
+        for (const state of states) {
+          const l = laid(scene, state);
+          const picks = targets(l, scene).flatMap((t) => (t.pick === undefined ? [] : [t.pick]));
+          for (const picked of [null, ...picks]) {
+            for (const target of targets(l, scene, picked)) {
+              if (target.move === undefined) continue;
+              const taken = bars.play(scene, state, target.move, { version: 0, seed: "0" });
+              if (taken.ok) continue;
+              heard.add(taken.reason);
+              const words = tapSaid(target, scene, l, [], taken.reason, lang);
+              expect(words.length, `${file}: ${words}`).toBeLessThanOrEqual(longest);
+            }
+          }
+        }
+      }
+      expect([...heard]).toEqual(expect.arrayContaining(["crossing", "too-many"]));
+    },
+  );
 });

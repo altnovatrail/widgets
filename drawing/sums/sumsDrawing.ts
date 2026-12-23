@@ -23,6 +23,7 @@ import {
   holds,
   mayRefuse,
   refusalOf,
+  refusalWords,
   type Target,
   tapOn,
   tapSaid,
@@ -97,6 +98,10 @@ export class SumsDrawing extends ShowingPanelDrawing<
   // before a place.
   protected override refuses(scene: Scene): boolean {
     return mayRefuse(scene);
+  }
+
+  protected override barWords(scene: Scene): readonly string[] {
+    return refusalWords(scene, this.lang);
   }
 
   // A new state moves nothing the panel lays out but the rows of the totals, which go with the

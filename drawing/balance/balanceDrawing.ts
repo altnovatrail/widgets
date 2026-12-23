@@ -50,7 +50,7 @@ import {
   rowThings,
   shownParts,
 } from "./showing.js";
-import { refusedSaid, said, tapSaid, weighSaid } from "./text.js";
+import { refusedSaid, said, tapSaid, weighSaid, weighWords } from "./text.js";
 import { type Held, weighTapOn } from "./weighGesture.js";
 
 type Seen = View<Scene, State, Move>;
@@ -97,6 +97,10 @@ export class BalanceDrawing
   // over it, as a learner tries several moves.
   protected override refuses(scene: Scene): boolean {
     return weighing(scene);
+  }
+
+  protected override barWords(scene: Scene): readonly string[] {
+    return weighWords(scene, this.lang);
   }
 
   protected override undoes(scene: Scene): boolean {

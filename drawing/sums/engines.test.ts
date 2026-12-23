@@ -33,6 +33,7 @@ import {
   playedIn,
   type Tab,
   undoKeys,
+  wordsMoveNothing,
 } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { panelLayout } from "./layout.ts";
@@ -66,6 +67,14 @@ bundleInEngines("sums", (on) => {
   });
 
   leavesOptions(on, key(), /^box/);
+  wordsMoveNothing(on, ".bar-said", [
+    { name: "a card first", scene: key(), taps: ["box-2"] },
+    {
+      name: "a throw",
+      scene: named("sums-throw-refusals.json").scene,
+      taps: ["board-b-ring-2", "board-b-ring-1"],
+    },
+  ]);
 
   const { open, parts, stateAt, status, call } = on;
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));

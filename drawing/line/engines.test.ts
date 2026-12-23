@@ -32,6 +32,7 @@ import {
   stateAt as stateAtOn,
   stood,
   type Tab,
+  wordsMoveNothing,
 } from "../play.engines.ts";
 
 import { HOP_MS, TARGET } from "./layout.ts";
@@ -58,6 +59,21 @@ bundleInEngines("line", (on) => {
   });
 
   const { open, parts, stateAt, status, call } = on;
+
+  const scene = (name: string) => named(`${name}.json`).scene;
+  wordsMoveNothing(on, ".status", [
+    { name: "gears", scene: scene("line-lesson-alternation-riddle"), taps: ["1", "3"] },
+    { name: "a pattern", scene: scene("alternation-lemons-pears-row"), taps: ["5", "6"] },
+    { name: "a card first", scene: scene("ordering-trophy-line-first"), taps: ["box-ned"] },
+    { name: "a queue", scene: scene("ordering-box"), taps: ["2", "3"] },
+    { name: "a cut", scene: scene("gaps-34-d1-2"), taps: ["0"] },
+    { name: "a post", scene: scene("line-lesson-posts-key"), taps: ["1"] },
+    {
+      name: "a jump",
+      scene: scene("alternation-frog-lands-from-one"),
+      taps: Array.from({ length: 6 }, () => "forward"),
+    },
+  ]);
 
   test.each(Array.from({ length: SWEEPS }, (_, i) => i + 1))(
     `gives every target a finger's size, on every scene vector the engine plays, part %i of ${SWEEPS}`,

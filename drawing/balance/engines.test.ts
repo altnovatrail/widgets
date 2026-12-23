@@ -29,6 +29,7 @@ import {
   leavesOptions,
   playedIn,
   type Tab,
+  wordsMoveNothing,
 } from "../play.engines.ts";
 import { targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -58,6 +59,12 @@ bundleInEngines("balance", (on) => {
 
   leavesOptions(on, named("balance-lesson-key.json").scene, /^option-/);
   leavesButtons(on, named("balance-basket-apples.json").scene, /-share$/, "rect.share");
+
+  const scene = (name: string) => named(`${name}.json`).scene;
+  wordsMoveNothing(on, ".bar-said", [
+    { name: "share", scene: scene("balance-potato-onions"), taps: ["b1-share", "b2-share"] },
+    { name: "the asked scales", scene: scene("balance-2-key"), taps: ["b1-right-orange-1"] },
+  ]);
 
   choosing(on, {
     panel: "balance",
