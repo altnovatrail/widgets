@@ -539,12 +539,12 @@
             ],
             "right": [
               {
-                "thing": "tractor",
-                "count": 1
-              },
-              {
                 "thing": "car",
                 "count": 2
+              },
+              {
+                "thing": "tractor",
+                "count": 1
               }
             ]
           },

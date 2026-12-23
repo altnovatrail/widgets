@@ -619,12 +619,12 @@
             ],
             "right": [
               {
-                "thing": "pineapple",
-                "count": 1
-              },
-              {
                 "thing": "orange",
                 "count": 3
+              },
+              {
+                "thing": "pineapple",
+                "count": 1
               }
             ]
           },

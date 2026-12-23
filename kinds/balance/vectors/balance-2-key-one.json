@@ -480,12 +480,12 @@
             ],
             "right": [
               {
-                "thing": "pineapple",
-                "count": 1
-              },
-              {
                 "thing": "orange",
                 "count": 3
+              },
+              {
+                "thing": "pineapple",
+                "count": 1
               }
             ]
           },
@@ -506,12 +506,12 @@
         ],
         "asked": [
           {
-            "thing": "watermelon",
-            "count": 1
-          },
-          {
             "thing": "orange",
             "count": 9
+          },
+          {
+            "thing": "watermelon",
+            "count": 1
           }
         ]
       }

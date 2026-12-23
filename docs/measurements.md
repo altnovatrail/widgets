@@ -1011,68 +1011,94 @@ The first run gave every bag within the limits the same end, states and work, at
 
 ### 14.1. The number figure's graphs and the solver's showings, at the limits of `line`
 
-**The measurement.** `just graphs 5 sums`, `scripts/graphs.ts` with the kind `sums`, on 2026-12-07, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, the only run on the machine, under the lock that holds one heavy run at a time, the load average 0.9 as it began and as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, and of each of the solver's showings the scene has, by the kind's build, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. A graph's time holds the reading of the scene, its goal's key answered on the core of constraints among it. The limits are those `kinds/sums/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000; the core of constraints' one limit of work, 15 000 000. The scenes are the lesson's riddle, key and fork; six tasks of the topic `number-puzzles` ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), a wall, a cross with a pool, a triangle with a sum at each side, a board's score, three darts thrown and four boards compared; then the largest of each figure a scene holds: a wall of three rows whose "?" the derivation finds by ten tries, beside a box of ten; a wall of three rows with the top alone given, which settles no brick; a triangle of six circles and a cross of five, the "?" and every other circle empty beside a pool of ten; four boards of four darts compared; four darts thrown into three rings beside six options. A showing's row: `show_steps` and `show_answer` lay the places counted, `show_totals` the totals, `suppose` each number of the box supposed on the "?" from the start, the move timed with what it lays. The key's row of the graphs was measured again on 2026-12-14, the same way, once its scene took no choice of a card, beside other runs on the machine, the load average 5.4 as it began and 5.8 as it ended; its showings read nothing that changed.
+**The measurement.** `just graphs 5 sums`, `scripts/graphs.ts` with the kind `sums`, on 2026-12-23, on the AMD Ryzen AI 9 365 laptop of 6.1 in the devcontainer, beside light work of other sessions on its twenty threads, the load average 3.6 as it began and 3.3 as it ended: the median of five runs in a row of each scene's whole state graph, by the built package, and of each of the solver's showings the scene has, by the kind's build, in Node 24.21.0 and, by Playwright 1.65.0, in Chromium 158.0.8127.18, Firefox 159.0, WebKit 27.2 and Chromium with its processor slowed six times, the stand-in for a phone. A graph's time holds the reading of the scene, its goal's key answered on the core of constraints among it. The limits are those `kinds/sums/index.ts` sets, the values of `line`'s: 5 000 states and work of 10 000 000; the core of constraints' one limit of work, 15 000 000. The scenes are the lesson's riddle, key and fork; six tasks of the topic `number-puzzles` ([tasks at 0e6a341](https://github.com/altnovatrail/modules/tree/0e6a3416be369ae903d34961d933bdef166c190a/modules/olympiad-tasks-1/tasks)), a wall, a cross with a pool, a triangle with a sum at each side, a board's score, three darts thrown and four boards compared; then the largest of each figure a scene holds: a wall of three rows whose "?" the derivation finds by ten tries, beside a box of ten; a wall of three rows with the top alone given, which settles no brick; a triangle of six circles and a cross of five, the "?" and every other circle empty beside a pool of ten; four boards of four darts compared; four darts thrown into three rings beside six options. A showing's row: `show_steps` and `show_answer` lay the places counted, `show_totals` the totals, `suppose` each number of the box supposed on the "?" from the start, the move timed with what it lays. The key's row of the graphs was measured again on 2026-12-14, the same way, once its scene took no choice of a card, beside other runs on the machine, the load average 5.4 as it began and 5.8 as it ended; its showings read nothing that changed.
 
 The graphs:
 
 | Scene | States | Work | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
 |---|---|---|---|---|---|---|---|
-| the riddle — `sums-riddle` | 19 | 11,725 | 1.9 | 1.4 | 2.0 | 2.0 | 6.5 |
-| the key — `sums-key` | 19 | 29,372 | 1.7 | 0.9 | 1.0 | 1.0 | 4.7 |
-| the fork — `sums-fork` | 16 | 9,063 | 1.4 | 0.5 | 1.0 | 1.0 | 2.0 |
-| the task `number-puzzles-priya-wall` | 55 | 68,986 | 2.4 | 1.8 | 1.0 | 1.0 | 5.8 |
-| the task `number-puzzles-cross-cards` | 16 | 9,063 | 0.4 | 0.3 | 0.0 | 0.0 | 1.2 |
-| the task `number-puzzles-triangle-own-sums` | 41 | 41,513 | 1.4 | 1.1 | 1.0 | 1.0 | 2.7 |
-| the task `number-puzzles-mei-four-darts` | 6 | 2,295 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
-| the task `number-puzzles-tariq-three-darts` | 120 | 78,468 | 2.6 | 1.4 | 1.0 | 1.0 | 4.9 |
-| the task `number-puzzles-most-points` | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| a wall of three rows, the "?" by ten tries, a box of ten | 131 | 270,718 | 9.6 | 8.0 | 7.0 | 6.0 | 24.0 |
-| a wall of three rows, the top alone given | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| a triangle of six circles, the "?" beside a pool of ten | 121 | 234,680 | 7.9 | 5.3 | 5.0 | 4.0 | 17.7 |
-| a cross of five circles, the "?" beside a pool of ten | 121 | 234,680 | 7.7 | 4.4 | 5.0 | 4.0 | 16.1 |
+| the riddle — `sums-riddle` | 19 | 11,725 | 2.0 | 2.8 | 5.0 | 3.0 | 13.7 |
+| the key — `sums-key` | 19 | 29,372 | 1.3 | 2.3 | 3.0 | 2.0 | 9.4 |
+| the fork — `sums-fork` | 16 | 9,063 | 1.0 | 0.8 | 0.0 | 1.0 | 2.3 |
+| the task `number-puzzles-priya-wall` | 55 | 68,986 | 1.6 | 2.5 | 2.0 | 2.0 | 9.9 |
+| the task `number-puzzles-cross-cards` | 16 | 9,063 | 0.2 | 0.4 | 0.0 | 1.0 | 1.8 |
+| the task `number-puzzles-triangle-own-sums` | 41 | 41,513 | 0.7 | 1.1 | 2.0 | 2.0 | 5.4 |
+| the task `number-puzzles-mei-four-darts` | 6 | 2,295 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| the task `number-puzzles-tariq-three-darts` | 120 | 78,468 | 1.2 | 1.5 | 2.0 | 1.0 | 9.2 |
+| the task `number-puzzles-most-points` | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
+| a wall of three rows, the "?" by ten tries, a box of ten | 131 | 270,718 | 5.7 | 9.5 | 8.0 | 7.0 | 41.6 |
+| a wall of three rows, the top alone given | 1 | 0 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a triangle of six circles, the "?" beside a pool of ten | 121 | 234,680 | 3.8 | 5.1 | 5.0 | 4.0 | 29.5 |
+| a cross of five circles, the "?" beside a pool of ten | 121 | 234,680 | 3.5 | 5.8 | 5.0 | 4.0 | 25.0 |
+| a wall of four rows, the "?" by ten tries, a box of ten | 131 | 270,718 | 8.6 | 10.3 | 17.0 | 11.0 | 64.6 |
+| a wall of four rows, the top alone given | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | 121 | 234,680 | 3.6 | 5.8 | 6.0 | 4.0 | 25.9 |
+| a cross of arms of two, the "?" beside a pool of ten | 121 | 234,680 | 3.6 | 5.8 | 5.0 | 5.0 | 28.1 |
+| a magic square, the "?" beside a pool of ten | 121 | 234,680 | 3.9 | 5.8 | 6.0 | 6.0 | 27.8 |
+| a column filled to its hundreds — `sums-column-hundreds` | 11 | 9,710 | 0.3 | 0.4 | 1.0 | 0.0 | 1.7 |
+| a column of three operands, the "?" beside a box of ten | 131 | 267,890 | 5.3 | 6.7 | 6.0 | 6.0 | 30.7 |
 | four boards of four darts compared | 1 | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| four darts thrown into three rings, six options | 245 | 185,355 | 5.5 | 3.1 | 3.0 | 2.0 | 12.6 |
+| four darts thrown into three rings, six options | 245 | 185,355 | 2.7 | 3.4 | 3.0 | 3.0 | 16.3 |
 
 The showings:
 
 | Scene | Showing | Laid | Node, ms | Chromium, ms | Firefox, ms | WebKit, ms | Chromium 6× slower, ms |
 |---|---|---|---|---|---|---|---|
-| the riddle — `sums-riddle` | show_steps | 3 | 0.8 | 0.5 | 1.0 | 1.0 | 3.8 |
-| the riddle — `sums-riddle` | show_answer | 3 | 0.6 | 0.3 | 1.0 | 1.0 | 1.5 |
-| the riddle — `sums-riddle` | suppose | 3 | 0.0 | 0.1 | 0.0 | 0.0 | 1.0 |
-| the key — `sums-key` | show_steps | 3 | 0.2 | 0.2 | 0.0 | 0.0 | 1.0 |
-| the key — `sums-key` | show_answer | 3 | 0.1 | 0.2 | 1.0 | 0.0 | 1.2 |
-| the key — `sums-key` | suppose | 9 | 0.1 | 0.1 | 1.0 | 0.0 | 1.1 |
-| the fork — `sums-fork` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
-| the fork — `sums-fork` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
-| the fork — `sums-fork` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.5 |
-| the task `number-puzzles-priya-wall` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
-| the task `number-puzzles-priya-wall` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
-| the task `number-puzzles-priya-wall` | suppose | 6 | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
-| the task `number-puzzles-cross-cards` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
+| the riddle — `sums-riddle` | show_steps | 3 | 1.6 | 1.3 | 3.0 | 2.0 | 3.3 |
+| the riddle — `sums-riddle` | show_answer | 3 | 0.9 | 0.7 | 1.0 | 1.0 | 2.7 |
+| the riddle — `sums-riddle` | suppose | 3 | 0.1 | 0.1 | 0.0 | 0.0 | 0.8 |
+| the key — `sums-key` | show_steps | 3 | 0.6 | 0.6 | 2.0 | 1.0 | 1.8 |
+| the key — `sums-key` | show_answer | 3 | 0.5 | 0.5 | 1.0 | 0.0 | 1.5 |
+| the key — `sums-key` | suppose | 9 | 0.2 | 0.2 | 0.0 | 0.0 | 0.9 |
+| the fork — `sums-fork` | show_steps | 3 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the fork — `sums-fork` | show_answer | 3 | 0.0 | 0.1 | 0.0 | 0.0 | 0.0 |
+| the fork — `sums-fork` | suppose | 3 | 0.1 | 0.0 | 0.0 | 0.0 | 0.1 |
+| the task `number-puzzles-priya-wall` | show_steps | 3 | 0.1 | 0.1 | 0.0 | 0.0 | 0.3 |
+| the task `number-puzzles-priya-wall` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `number-puzzles-priya-wall` | suppose | 6 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
+| the task `number-puzzles-cross-cards` | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | the task `number-puzzles-cross-cards` | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| the task `number-puzzles-cross-cards` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.2 |
+| the task `number-puzzles-cross-cards` | suppose | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 |
 | the task `number-puzzles-triangle-own-sums` | show_steps | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | the task `number-puzzles-triangle-own-sums` | show_answer | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| the task `number-puzzles-triangle-own-sums` | suppose | 5 | 0.0 | 0.1 | 0.0 | 0.0 | 0.0 |
-| the task `number-puzzles-tariq-three-darts` | show_totals | 7 | 0.2 | 0.2 | 1.0 | 0.0 | 1.4 |
-| a wall of three rows, the "?" by ten tries, a box of ten | show_steps | 3 | 0.4 | 0.8 | 3.0 | 1.0 | 4.0 |
-| a wall of three rows, the "?" by ten tries, a box of ten | show_answer | 3 | 0.4 | 0.6 | 2.0 | 1.0 | 4.0 |
-| a wall of three rows, the "?" by ten tries, a box of ten | suppose | 10 | 0.1 | 0.2 | 0.0 | 0.0 | 0.9 |
-| a wall of three rows, the top alone given | show_steps | 0 | 9.2 | 8.5 | 28.0 | 27.0 | 81.5 |
-| a wall of three rows, the top alone given | show_answer | 0 | 8.9 | 8.4 | 27.0 | 22.0 | 80.5 |
-| a triangle of six circles, the "?" beside a pool of ten | show_steps | 0 | 2.6 | 2.4 | 4.0 | 4.0 | 18.2 |
-| a triangle of six circles, the "?" beside a pool of ten | show_answer | 0 | 2.4 | 1.8 | 4.0 | 3.0 | 14.5 |
-| a triangle of six circles, the "?" beside a pool of ten | suppose | 10 | 0.1 | 0.1 | 0.0 | 0.0 | 0.6 |
-| a cross of five circles, the "?" beside a pool of ten | show_steps | 0 | 0.9 | 0.7 | 2.0 | 1.0 | 7.6 |
-| a cross of five circles, the "?" beside a pool of ten | show_answer | 0 | 0.7 | 0.6 | 3.0 | 1.0 | 6.3 |
-| a cross of five circles, the "?" beside a pool of ten | suppose | 10 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
-| four darts thrown into three rings, six options | show_totals | 9 | 0.1 | 0.1 | 0.0 | 0.0 | 0.2 |
+| the task `number-puzzles-triangle-own-sums` | suppose | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| the task `number-puzzles-tariq-three-darts` | show_totals | 7 | 0.2 | 0.2 | 0.0 | 0.0 | 1.1 |
+| a wall of three rows, the "?" by ten tries, a box of ten | show_steps | 3 | 0.9 | 1.0 | 3.0 | 2.0 | 4.1 |
+| a wall of three rows, the "?" by ten tries, a box of ten | show_answer | 3 | 0.8 | 0.7 | 1.0 | 1.0 | 2.5 |
+| a wall of three rows, the "?" by ten tries, a box of ten | suppose | 10 | 0.2 | 0.1 | 0.0 | 0.0 | 0.9 |
+| a wall of three rows, the top alone given | show_steps | 0 | 15.4 | 13.3 | 31.0 | 27.0 | 55.8 |
+| a wall of three rows, the top alone given | show_answer | 0 | 15.3 | 13.9 | 32.0 | 24.0 | 57.4 |
+| a triangle of six circles, the "?" beside a pool of ten | show_steps | 0 | 4.5 | 3.5 | 4.0 | 4.0 | 12.6 |
+| a triangle of six circles, the "?" beside a pool of ten | show_answer | 0 | 3.1 | 2.6 | 4.0 | 3.0 | 10.1 |
+| a triangle of six circles, the "?" beside a pool of ten | suppose | 10 | 0.2 | 0.1 | 0.0 | 0.0 | 1.0 |
+| a cross of five circles, the "?" beside a pool of ten | show_steps | 0 | 1.1 | 1.0 | 2.0 | 1.0 | 5.4 |
+| a cross of five circles, the "?" beside a pool of ten | show_answer | 0 | 1.1 | 1.0 | 2.0 | 1.0 | 4.8 |
+| a cross of five circles, the "?" beside a pool of ten | suppose | 10 | 0.1 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a wall of four rows, the "?" by ten tries, a box of ten | show_steps | 6 | 5.3 | 5.4 | 10.0 | 6.0 | 16.8 |
+| a wall of four rows, the "?" by ten tries, a box of ten | show_answer | 6 | 5.1 | 4.2 | 10.0 | 6.0 | 16.1 |
+| a wall of four rows, the "?" by ten tries, a box of ten | suppose | 10 | 0.3 | 0.3 | 0.0 | 0.0 | 1.2 |
+| a wall of four rows, the top alone given | show_steps | 0 | 79.2 | 66.1 | 142.0 | 135.0 | 263.3 |
+| a wall of four rows, the top alone given | show_answer | 0 | 71.3 | 67.1 | 142.0 | 137.0 | 266.4 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | show_steps | 0 | 61.7 | 52.1 | 94.0 | 71.0 | 213.8 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | show_answer | 0 | 63.1 | 51.9 | 93.0 | 68.0 | 218.5 |
+| a triangle of four circles on a side, the "?" beside a pool of ten | suppose | 10 | 0.2 | 0.2 | 0.0 | 0.0 | 0.7 |
+| a cross of arms of two, the "?" beside a pool of ten | show_steps | 0 | 168.6 | 168.2 | 283.0 | 234.0 | 650.6 |
+| a cross of arms of two, the "?" beside a pool of ten | show_answer | 0 | 195.0 | 164.2 | 262.0 | 245.0 | 634.3 |
+| a cross of arms of two, the "?" beside a pool of ten | suppose | 10 | 0.3 | 0.2 | 0.0 | 0.0 | 1.0 |
+| a magic square, the "?" beside a pool of ten | show_steps | 1 | 21.1 | 18.6 | 19.0 | 20.0 | 66.6 |
+| a magic square, the "?" beside a pool of ten | show_answer | 1 | 21.0 | 18.9 | 19.0 | 19.0 | 71.3 |
+| a magic square, the "?" beside a pool of ten | suppose | 10 | 0.2 | 0.2 | 0.0 | 0.0 | 1.0 |
+| a column filled to its hundreds — `sums-column-hundreds` | show_steps | 5 | 0.0 | 0.1 | 0.0 | 0.0 | 0.1 |
+| a column filled to its hundreds — `sums-column-hundreds` | show_answer | 5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a column of three operands, the "?" beside a box of ten | show_steps | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a column of three operands, the "?" beside a box of ten | show_answer | 3 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| a column of three operands, the "?" beside a box of ten | suppose | 10 | 0.1 | 0.2 | 0.0 | 0.0 | 0.8 |
+| four darts thrown into three rings, six options | show_totals | 9 | 0.1 | 0.1 | 0.0 | 0.0 | 0.6 |
 
-- The course's scenes take at most 120 states and 78,468 units of work, Tariq's three darts, and at most 6.5 ms on the stand-in for a phone, the riddle, its reading and key among it; the largest graph a scene holds, the wall whose "?" ten tries find beside a box of ten, 131 states and 270,718 units, under 3% of the limit of work, 24.0 ms there. No scene the schema takes passes the kind's limits: four darts thrown beside six options, the most states, 245.
-- The course's showings take at most 3.8 ms on the stand-in, the riddle's `show_steps`, whose derivation tries the "?" from 0 before 5 holds; `show_totals` of four darts thrown, 0.2 ms.
-- The most a showing derives is a wall of three rows with the top alone given: its derivation, 2,106,094 units as the core counts them, settles no brick, so it lays none, in 81.5 ms on the stand-in; a triangle of six circles beside a pool of ten, 18.2 ms. Each is a small part of the second a hint has and of the core's limit of work.
-- Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 3.
+- The course's scenes take at most 120 states and 78,468 units of work, Tariq's three darts, and at most 13.7 ms on the stand-in for a phone, the riddle, its reading and key among it; the largest graph a scene holds, a wall whose "?" ten tries find beside a box of ten, 131 states and 270,718 units, under 3% of the limit of work, 64.6 ms there with four rows and 41.6 with three. Grade 2's other figures — a triangle of four on a side, a cross of arms of two, a magic square, a column of three operands — take 25.9 to 30.7 ms. No scene the schema takes passes the kind's limits: four darts thrown beside six options, the most states, 245.
+- The course's showings take at most 3.3 ms on the stand-in, the riddle's `show_steps`, whose derivation tries the "?" from 0 before 5 holds; `show_totals` of four darts thrown, 0.6 ms.
+- A showing takes longest on a figure with so little given that its derivation settles nothing and lays nothing: on the stand-in, a cross of arms of two beside a pool of ten 651 ms, a wall of four rows with the top alone given 266, a triangle of four on a side 219, a wall of three rows with the top alone given 57. Where something is settled it is short: the wall of four rows by ten tries 17 ms, the magic square 71. Each is within the second a hint has, the cross at two thirds of it.
+- Firefox and WebKit time by the whole millisecond, so their small calls read 0 to 5.
 
 ## 15. State graphs and showings of the kind `cipher`
 
