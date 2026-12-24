@@ -59,6 +59,14 @@ interface Vector {
   readonly proof: Json;
 }
 
+/** A value as a module's package writes it: the members of each object by the order of their names. */
+function packaged(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(packaged);
+  if (typeof value !== "object" || value === null) return value;
+  const members = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
+  return Object.fromEntries(members.map(([name, member]) => [name, packaged(member)]));
+}
+
 const json = (path: URL): unknown => JSON.parse(readFileSync(path, "utf8"));
 const vectorSchema = json(new URL("../cores/vector.schema.json", import.meta.url)) as {
   readonly [keyword: string]: Json;
@@ -118,6 +126,8 @@ describe.each(folders)("the vectors of %s", (name) => {
     }
 
     const read = kind.read(vector.scene);
+    // A package orders the things of a scene by name, and no order of them may cost a kind the scene.
+    expect(kind.read(packaged(vector.scene)).ok).toBe(read.ok);
     if (!read.ok) {
       expect(vector.start).toBeUndefined();
       expect(vector.sequences).toEqual([]);

@@ -6448,6 +6448,7 @@
 - **One tap, two senses.** Before the half a tap adds a row, after it the tap takes the row off: the solution adds, halves, then takes off, and never takes a row off the whole sum. So the state of the lesson's key has 72 positions, not one for each order of the moves.
 - **Halves given back together.** A tap on the button that can halve no more gives every half back, so a slip is undone where it was made, with no button more.
 - **The share of a sum** in the telling is any whole number, though the button takes halves: two of one shape and one of another beside one and two make three of each, which only a third tells, and a key must stand whatever moves the panel offers.
+- **Weights to 1000 at the cost of 99.** A shape may weigh a thousand, and the core's search tries every weight of a shape before the row that fixes it is read, so three shapes in an unlucky order would cost a thousand times what they did, and a package orders them by name. So the kind gives the core only the weights a shape's rows leave it, and looks up to 99 first. A scene read at 99 is read with the same key, and `kinds/vectors.test.ts` reads every kind's scenes in a package's order too.
 - **Why a tap is refused** is said to a screen reader alone, and the button is muted while it can do nothing: a line of words under the panel would push the options under the fold of a phone.
 
 — *Why:* spec's brief of grade 3's lesson of shape sums, `draft/lesson-3-shape-sums/`, asks a place for the sum from the first state, its shapes gathered by kind, a goal of what it holds, the button hidden by a step, and five lines and the options in 250 CSS px on a phone; with three shapes that may each hold a number of five beside the new row the graph would pass the kind's limit five times over.
@@ -6457,6 +6458,8 @@
 - a move for each step of a solution, `add {rows}`, `off {row}` — a choice of rows before a button, where a tap on a row already says it;
 - a second tap on "Half" that always gives one half back — a sum of four of each could then be halved twice by no tap;
 - a third or any other part as the learner's move — no task of the topic's lesson asks it, and the button would need a number;
+- the core's limit of work raised for weights to 1000 — a learner's device would wait longer in every kind, and four shapes would pass any limit;
+- the weights cut in the core's search itself — every kind's work would be counted anew for what one kind's range asks;
 - the state as the shapes and the total — two ways to one row would be one state, but a row off could no longer be put back;
 - the goal `values` for the lesson's first steps — nothing is written there, so it says nothing of the new row.
 
