@@ -1,11 +1,11 @@
 // Where the row of options lies on the stage of line, under the row or the ring, in CSS pixels: a
 // hairline across the stage above it, and its things in lines of cells split by hairlines, each
 // cell a thing's target — the option "It cannot be told" in a cell as wide as its words, and a name
-// under its picture in a taller cell. Nothing here names the DOM.
+// under its picture in a taller cell, wider where the name asks it. Nothing here names the DOM.
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect } from "./shapes.js";
 import { BOX_THING } from "./thing.js";
-import { NAME, NAME_AFTER, NAME_GAP, UNTOLD, untoldCell } from "./words.js";
+import { NAME, NAME_AFTER, NAME_GAP, UNTOLD, untoldCell, wordsWidth } from "./words.js";
 
 /** A cell of the box, and the least it narrows to before the cells take another line. */
 export const CELL = 46;
@@ -137,9 +137,16 @@ export function nameCentre(laid: BoxLaid, index: number): Point {
   return { x: at.x, y: at.y + laid.size / 2 + NAME_GAP + NAME / 2 };
 }
 
-/** The width a name under a thing of the box may take, by the thing's index: its cell less 4 px. */
+/** How much wider than a name the cell it is written in is, half of it each side. */
+const NAME_PAD = 4;
+
+/** The width a name under a thing of the box may take, by the thing's index: its cell less `NAME_PAD`. */
 export const nameRoom = (laid: BoxLaid, index: number): number =>
-  Math.max(0, (laid.cells[index]?.width ?? 0) - 4);
+  Math.max(0, (laid.cells[index]?.width ?? 0) - NAME_PAD);
+
+/** The width of a cell of the box that writes a name at its full size, `CELL` at least. */
+export const nameCell = (name: string): number =>
+  Math.max(CELL, Math.ceil(wordsWidth(name, NAME)) + NAME_PAD);
 
 /**
  * The lines of the option "It cannot be told" in its cell: each line's middle, one under another

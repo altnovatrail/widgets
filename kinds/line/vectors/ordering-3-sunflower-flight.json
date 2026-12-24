@@ -1,0 +1,165 @@
+{
+  "description": "The task ordering-sunflower-flight-first of olympiad-tasks-3 on the line: the sunflower at the front, the butterfly third and the bee fifth given, the ladybird right in front of the bee, the parrot not first. The first is the owl, whom no clue names; the parrot, the ladybird, the bee and \"It cannot be told\" are the options that are wrong.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "sunflower": {
+          "picture": "sunflower"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "name": "Ladybird"
+        },
+        "owl": {
+          "picture": "owl",
+          "name": "Owl"
+        },
+        "parrot": {
+          "picture": "parrot",
+          "name": "Parrot"
+        },
+        "butterfly": {
+          "picture": "butterfly",
+          "name": "Butterfly"
+        },
+        "bee": {
+          "picture": "bee",
+          "name": "Bee"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["sunflower", "?", "?", "butterfly", "?", "bee"],
+      "box": ["bee", "ladybird", "owl", "parrot", "untold"],
+      "clues": [
+        {
+          "id": "ladybird-bee",
+          "just-before": ["ladybird", "bee"]
+        },
+        {
+          "id": "parrot-not-first",
+          "name": "parrot",
+          "not": [1]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "owl"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "owl"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "parrot"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "parrot"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ladybird"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ladybird"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bee"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "bee"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-owl"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "butterfly",
+          "lost": [1, 2, 4, 5],
+          "left": [3],
+          "by": ["given"]
+        },
+        {
+          "name": "bee",
+          "lost": [1, 2, 3, 4],
+          "left": [5],
+          "by": ["given"]
+        },
+        {
+          "name": "ladybird",
+          "lost": [1, 2],
+          "left": [4],
+          "by": ["ladybird-bee"]
+        },
+        {
+          "name": "owl",
+          "lost": [4],
+          "left": [1, 2],
+          "by": ["one-each"]
+        },
+        {
+          "name": "parrot",
+          "lost": [1, 4],
+          "left": [2],
+          "by": ["parrot-not-first", "one-each"]
+        },
+        {
+          "name": "owl",
+          "lost": [2],
+          "left": [1],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

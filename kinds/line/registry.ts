@@ -7,6 +7,7 @@ import { cut } from "./cut.js";
 import { between, counted, ends } from "./ends.js";
 import { counters, every } from "./goals.js";
 import { jump } from "./jump.js";
+import { laid } from "./laid.js";
 import type { Registry } from "./operation.js";
 import { order } from "./order.js";
 import { pattern } from "./pattern.js";
@@ -20,5 +21,18 @@ import { worth } from "./worth.js";
 export const registry: Registry = {
   version: "1.29",
   operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut],
-  goals: [counters, every, pattern, order, ends, counted, between, sorted, gears, worth, ...round],
+  goals: [
+    counters,
+    every,
+    pattern,
+    order,
+    laid,
+    ends,
+    counted,
+    between,
+    sorted,
+    gears,
+    worth,
+    ...round,
+  ],
 };

@@ -1,0 +1,324 @@
+{
+  "description": "The second step of the key of grade 3's lesson of ordering, the key's own line with the step's own goal: Leo, Sam and Eva laid each on the place the clues leave it, 2, 3 and 4, and nothing on place 1, three moves. The states the step names wrong meet nothing: the chain on 1 to 3, which \"Leo is not first\" refuses, the chain back to front on 2 to 4 or on 1 to 3, and the whole line with Nia, which fits every clue and is a later step's.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "nia": {
+          "picture": "girl",
+          "name": "Nia"
+        },
+        "leo": {
+          "picture": "boy",
+          "name": "Leo"
+        },
+        "sam": {
+          "picture": "boy",
+          "name": "Sam"
+        },
+        "eva": {
+          "picture": "girl",
+          "name": "Eva"
+        },
+        "kit": {
+          "picture": "boy",
+          "name": "Kit"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["kite", "?", "?", "?", "?", "kit"],
+      "box": ["eva", "leo", "nia", "sam", "untold"],
+      "clues": [
+        {
+          "id": "leo-sam",
+          "just-before": ["leo", "sam"]
+        },
+        {
+          "id": "sam-eva",
+          "just-before": ["sam", "eva"]
+        },
+        {
+          "id": "leo-not-first",
+          "name": "leo",
+          "not": [1]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "laid": {
+        "names": ["leo", "sam", "eva"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "nia",
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo",
+            "2": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo",
+            "2": "sam",
+            "3": "eva"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "eva",
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "eva",
+            "3": "sam",
+            "4": "leo"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "eva",
+            "2": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "eva",
+            "2": "sam",
+            "3": "leo"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "filled": {
+          "2": "leo",
+          "3": "sam",
+          "4": "eva"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "description": "The task ordering-farm-ages-second-oldest of olympiad-tasks-3 on the line: five animals, the oldest first, told in a mixed turn — the goat younger than the cow, the sheep older than the horse, the goat older than the hen, the cow younger than the horse. One chain, sheep, horse, cow, goat, hen: the second oldest is the horse. The sheep is the oldest, the cow the third.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "cow": {
+          "picture": "cow",
+          "name": "Cow"
+        },
+        "goat": {
+          "picture": "goat",
+          "name": "Goat"
+        },
+        "hen": {
+          "picture": "hen",
+          "name": "Hen"
+        },
+        "horse": {
+          "picture": "horse",
+          "name": "Horse"
+        },
+        "sheep": {
+          "picture": "sheep",
+          "name": "Sheep"
+        }
+      },
+      "holds": ["?", "?", "?", "?", "?"],
+      "box": ["cow", "goat", "hen", "horse", "sheep"],
+      "clues": [
+        {
+          "id": "cow-goat",
+          "before": ["cow", "goat"]
+        },
+        {
+          "id": "sheep-horse",
+          "before": ["sheep", "horse"]
+        },
+        {
+          "id": "goat-hen",
+          "before": ["goat", "hen"]
+        },
+        {
+          "id": "horse-cow",
+          "before": ["horse", "cow"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "sheep"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "sheep"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "horse"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "horse"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "cow"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "cow"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "goat"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "goat"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "hen"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "hen"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-horse"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "cow",
+          "lost": [1, 5],
+          "left": [2, 3, 4],
+          "by": ["cow-goat", "horse-cow"]
+        },
+        {
+          "name": "goat",
+          "lost": [1, 2, 5],
+          "left": [3, 4],
+          "by": ["cow-goat", "goat-hen"]
+        },
+        {
+          "name": "cow",
+          "lost": [4],
+          "left": [2, 3],
+          "by": ["cow-goat"]
+        },
+        {
+          "name": "hen",
+          "lost": [1, 2, 3],
+          "left": [4, 5],
+          "by": ["goat-hen"]
+        },
+        {
+          "name": "horse",
+          "lost": [1, 3, 4, 5],
+          "left": [2],
+          "by": ["sheep-horse", "horse-cow"]
+        },
+        {
+          "name": "cow",
+          "lost": [2],
+          "left": [3],
+          "by": ["horse-cow"]
+        },
+        {
+          "name": "goat",
+          "lost": [3],
+          "left": [4],
+          "by": ["cow-goat"]
+        },
+        {
+          "name": "hen",
+          "lost": [4],
+          "left": [5],
+          "by": ["goat-hen"]
+        },
+        {
+          "name": "sheep",
+          "lost": [2, 3, 4, 5],
+          "left": [1],
+          "by": ["sheep-horse"]
+        }
+      ]
+    }
+  }
+}

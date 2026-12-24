@@ -326,6 +326,26 @@
           "maxProperties": 1,
           "unevaluatedProperties": false
         },
+        "laid": {
+          "description": "Some of the names hidden on the \"?\", each put on the one place the line's clues leave it, and nothing on any other place: a chain that two clues join, laid before the name asked. The key is the fewest moves to lay them; whatever thing of the box is chosen changes nothing.",
+          "type": "object",
+          "properties": {
+            "names": {
+              "description": "The names to lay, hidden on the \"?\", each once.",
+              "type": "array",
+              "items": {
+                "description": "A name.",
+                "$ref": "#/$defs/thing-id"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "names"
+          ],
+          "unevaluatedProperties": false
+        },
         "ends": {
           "description": "How many places an open row has, where a thing stands on the place counted from its first place and from its last as the statement counts them: the key is the two counts less the one counted twice, read off the scene with no search, and the kind refuses a row of another count of places, or without the thing on that place. A state meets it where the thing among the options chosen is a card of the number.",
           "type": "object",

@@ -1,0 +1,145 @@
+{
+  "description": "The task ordering-flower-pots-open of olympiad-tasks-3 on the line: five plants, the tallest first; the sunflower taller than the cactus, the rose and the tulip shorter than the cactus, the daisy shorter than the tulip. No clue compares the rose with the tulip, so the third is the rose in one line and the tulip in another: \"It cannot be told\", which alone meets the goal.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "sunflower": {
+          "picture": "sunflower",
+          "name": "Sunflower"
+        },
+        "cactus": {
+          "picture": "cactus",
+          "name": "Cactus"
+        },
+        "rose": {
+          "picture": "rose",
+          "name": "Rose"
+        },
+        "tulip": {
+          "picture": "tulip",
+          "name": "Tulip"
+        },
+        "daisy": {
+          "picture": "daisy",
+          "name": "Daisy"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["?", "?", "?", "?", "?"],
+      "box": ["cactus", "daisy", "rose", "sunflower", "tulip", "untold"],
+      "clues": [
+        {
+          "id": "sunflower-cactus",
+          "before": ["sunflower", "cactus"]
+        },
+        {
+          "id": "cactus-rose",
+          "before": ["cactus", "rose"]
+        },
+        {
+          "id": "cactus-tulip",
+          "before": ["cactus", "tulip"]
+        },
+        {
+          "id": "tulip-daisy",
+          "before": ["tulip", "daisy"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rose"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "rose"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tulip"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "tulip"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "cactus"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "cactus"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "daisy"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "daisy"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "sunflower"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "sunflower"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "rows": [
+        ["sunflower", "cactus", "tulip", "daisy", "rose"],
+        ["sunflower", "cactus", "rose", "tulip", "daisy"]
+      ]
+    }
+  }
+}

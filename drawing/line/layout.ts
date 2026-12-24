@@ -32,13 +32,13 @@ import { unseenAt } from "../../kinds/line/ring.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { eased } from "../panel.js";
-import { type BoxLaid, boxLayout, shownBox } from "./box.js";
+import { type BoxLaid, boxLayout, nameCell, nameRoom, shownBox, type Wide } from "./box.js";
 import { type BraceLaid, ringBraces, rowBraces, rowRoom } from "./braces.js";
 import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
 import { type LogSize, logSize, logStrip } from "./log.js";
 import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
 import { FIGURE, figureSize, labelOff, thingSize } from "./thing.js";
-import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
+import { LEAST_NAME, NAME, NAME_AFTER, NAME_GAP, untoldCell, wordsWidth } from "./words.js";
 
 export { drawnAsPosts, holdsThings, lettered } from "../../kinds/line/parts.js";
 export {
@@ -902,15 +902,25 @@ export function postPicture(pitch: number, radius = 0): number {
 /**
  * The row of options of a line under a height: the option "It cannot be told" in a cell as wide as
  * its words, taller cells where a thing of the box has a name to write under its picture, and
- * larger ones where one is a figure of squares.
+ * larger ones where one is a figure of squares. Where a name would pass its cell at the least size
+ * a name shrinks to, every name has a cell as wide as it takes at its full size, and the box as
+ * many lines as those cells need.
  */
 function boxOf(line: Line, width: number, top: number): BoxLaid {
   const untold = line.box.indexOf(UNTOLD);
-  const wide =
-    untold < 0 ? undefined : { index: untold, width: untoldCell(line.untold ?? "").width };
-  const names = line.box.some((id) => nameOf(line.things.get(id)) !== undefined);
+  const wide = untold < 0 ? [] : [{ index: untold, width: untoldCell(line.untold ?? "").width }];
+  const names = line.box.flatMap((id, index) => {
+    const name = nameOf(line.things.get(id));
+    return name === undefined ? [] : [{ index, name }];
+  });
   const figures = line.box.some((id) => "figure" in (line.things.get(id) ?? {}));
-  return boxLayout(line.box.length, width, top, wide, names, [], figures);
+  const lay = (own: readonly Wide[]) =>
+    boxLayout(line.box.length, width, top, own, names.length > 0, [], figures);
+  const laid = lay(wide);
+  const squeezed = ({ index, name }: { readonly index: number; readonly name: string }) =>
+    wordsWidth(name, LEAST_NAME) > nameRoom(laid, index);
+  if (figures || !names.some(squeezed)) return laid;
+  return lay([...wide, ...names.map(({ index, name }) => ({ index, width: nameCell(name) }))]);
 }
 
 /**

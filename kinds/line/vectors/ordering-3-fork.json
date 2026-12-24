@@ -1,0 +1,142 @@
+{
+  "description": "The fork of grade 3's lesson of ordering: the castle at the front and five friends hidden; Una behind Ivo, Dan ahead of Una, Raj right behind Una, Pia behind Raj. Its three options are queues supposed: Ivo, Dan, Una, Raj, Pia keeps every clue, and so does the same line with Dan first; Ivo, Una, Raj, Pia, Dan breaks \"Dan ahead of Una\", the two ringed. \"It cannot be told\", a name left out and one twice make no such queue. With no goal, since a supposition is no move the search tries; the question is ordering-3-fork-answer's, on the same line.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "castle": {
+          "picture": "castle"
+        },
+        "una": {
+          "picture": "girl",
+          "name": "Una"
+        },
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "dan": {
+          "picture": "boy",
+          "name": "Dan"
+        },
+        "raj": {
+          "picture": "boy",
+          "name": "Raj"
+        },
+        "pia": {
+          "picture": "girl",
+          "name": "Pia"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["castle", "?", "?", "?", "?", "?"],
+      "box": ["dan", "ivo", "pia", "raj", "una", "untold"],
+      "clues": [
+        {
+          "id": "ivo-una",
+          "before": ["ivo", "una"]
+        },
+        {
+          "id": "dan-una",
+          "before": ["dan", "una"]
+        },
+        {
+          "id": "una-raj",
+          "just-before": ["una", "raj"]
+        },
+        {
+          "id": "raj-pia",
+          "before": ["raj", "pia"]
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ivo", "dan", "una", "raj", "pia"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["ivo", "dan", "una", "raj", "pia"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ivo", "una", "raj", "pia", "dan"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["ivo", "una", "raj", "pia", "dan"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["dan", "ivo", "una", "raj", "pia"]
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "queue": ["dan", "ivo", "una", "raj", "pia"]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ivo", "dan", "una", "raj"]
+          }
+        },
+        "refused": "no-queue"
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["ivo", "dan", "una", "raj", "raj"]
+          }
+        },
+        "refused": "no-queue"
+      },
+      {
+        "move": {
+          "suppose": {
+            "queue": ["untold", "dan", "una", "raj", "pia"]
+          }
+        },
+        "refused": "not-hidden"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

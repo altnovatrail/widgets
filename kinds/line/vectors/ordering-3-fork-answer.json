@@ -1,0 +1,268 @@
+{
+  "description": "The question of the fork of grade 3's lesson of ordering, on the fork's own line: who is third. The clues leave two lines, Ivo and Dan changing places, and Una is third in both, so the key is Una and \"It cannot be told\" is wrong: a line that is not settled may settle the place asked. Ivo and Dan are first or second, Raj stands right behind the third, and Pia is last.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "castle": {
+          "picture": "castle"
+        },
+        "una": {
+          "picture": "girl",
+          "name": "Una"
+        },
+        "ivo": {
+          "picture": "boy",
+          "name": "Ivo"
+        },
+        "dan": {
+          "picture": "boy",
+          "name": "Dan"
+        },
+        "raj": {
+          "picture": "boy",
+          "name": "Raj"
+        },
+        "pia": {
+          "picture": "girl",
+          "name": "Pia"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["castle", "?", "?", "?", "?", "?"],
+      "box": ["dan", "ivo", "pia", "raj", "una", "untold"],
+      "clues": [
+        {
+          "id": "ivo-una",
+          "before": ["ivo", "una"]
+        },
+        {
+          "id": "dan-una",
+          "before": ["dan", "una"]
+        },
+        {
+          "id": "una-raj",
+          "just-before": ["una", "raj"]
+        },
+        {
+          "id": "raj-pia",
+          "before": ["raj", "pia"]
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "una"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "una"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "ivo"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ivo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dan"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "dan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "raj"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "raj"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "pia"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "pia"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-una"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "dan",
+          "lost": [5],
+          "left": [1, 2, 3, 4],
+          "by": ["dan-una"]
+        },
+        {
+          "name": "ivo",
+          "lost": [5],
+          "left": [1, 2, 3, 4],
+          "by": ["ivo-una"]
+        },
+        {
+          "name": "pia",
+          "lost": [1],
+          "left": [2, 3, 4, 5],
+          "by": ["raj-pia"]
+        },
+        {
+          "name": "raj",
+          "lost": [1, 5],
+          "left": [2, 3, 4],
+          "by": ["una-raj", "raj-pia"]
+        },
+        {
+          "name": "pia",
+          "lost": [2],
+          "left": [3, 4, 5],
+          "by": ["raj-pia"]
+        },
+        {
+          "name": "una",
+          "lost": [1, 4, 5],
+          "left": [2, 3],
+          "by": ["ivo-una", "una-raj"]
+        },
+        {
+          "name": "dan",
+          "lost": [3, 4],
+          "left": [1, 2],
+          "by": ["dan-una"]
+        },
+        {
+          "name": "ivo",
+          "lost": [3, 4],
+          "left": [1, 2],
+          "by": ["ivo-una"]
+        },
+        {
+          "name": "raj",
+          "lost": [2],
+          "left": [3, 4],
+          "by": ["una-raj"]
+        },
+        {
+          "name": "pia",
+          "lost": [3],
+          "left": [4, 5],
+          "by": ["raj-pia"]
+        },
+        {
+          "name": "pia",
+          "lost": [4],
+          "left": [5],
+          "tried": [
+            {
+              "name": "raj",
+              "lost": [4],
+              "left": [3],
+              "by": ["raj-pia"]
+            },
+            {
+              "name": "una",
+              "lost": [3],
+              "left": [2],
+              "by": ["una-raj"]
+            },
+            {
+              "name": "dan",
+              "lost": [2],
+              "left": [1],
+              "by": ["dan-una"]
+            },
+            {
+              "name": "ivo",
+              "lost": [1, 2],
+              "left": [],
+              "by": ["ivo-una", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "raj",
+          "lost": [3],
+          "left": [4],
+          "tried": [
+            {
+              "name": "una",
+              "lost": [3],
+              "left": [2],
+              "by": ["una-raj"]
+            },
+            {
+              "name": "dan",
+              "lost": [2],
+              "left": [1],
+              "by": ["dan-una"]
+            },
+            {
+              "name": "ivo",
+              "lost": [1, 2],
+              "left": [],
+              "by": ["ivo-una", "one-each"]
+            }
+          ]
+        },
+        {
+          "name": "una",
+          "lost": [2],
+          "left": [3],
+          "by": ["una-raj"]
+        }
+      ]
+    }
+  }
+}

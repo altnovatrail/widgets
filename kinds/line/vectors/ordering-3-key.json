@@ -1,0 +1,496 @@
+{
+  "description": "The key of grade 3's lesson of ordering: the kite at the front, four \"?\" and Kit given last; Leo right in front of Sam, Sam right in front of Eva, Leo not first, and Nia, whom no clue names. The goal asks where Nia is, and the key is 1: the chain stands on 2 to 4, and one place is left. The chain alone meets nothing, and Nia laid on place 1 beside it meets the goal, the state the lesson's fourth step expects. Nia in place of Leo, Sam or Eva, the states its wrong marks name, meet nothing, nor does the chain begun at place 1 with Nia behind it; \"It cannot be told\" goes on no place, and nobody takes the place of Kit or of the kite.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "nia": {
+          "picture": "girl",
+          "name": "Nia"
+        },
+        "leo": {
+          "picture": "boy",
+          "name": "Leo"
+        },
+        "sam": {
+          "picture": "boy",
+          "name": "Sam"
+        },
+        "eva": {
+          "picture": "girl",
+          "name": "Eva"
+        },
+        "kit": {
+          "picture": "boy",
+          "name": "Kit"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        }
+      },
+      "holds": ["kite", "?", "?", "?", "?", "kit"],
+      "box": ["eva", "leo", "nia", "sam", "untold"],
+      "clues": [
+        {
+          "id": "leo-sam",
+          "just-before": ["leo", "sam"]
+        },
+        {
+          "id": "sam-eva",
+          "just-before": ["sam", "eva"]
+        },
+        {
+          "id": "leo-not-first",
+          "name": "leo",
+          "not": [1]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "order": {
+        "where": "nia"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "nia",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "nia",
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "nia",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "nia",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam",
+            "4": "nia"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo",
+            "2": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo",
+            "2": "sam",
+            "3": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "nia"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "1": "leo",
+            "2": "sam",
+            "3": "eva",
+            "4": "nia"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "untold"
+          }
+        },
+        "refused": "untold"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "nia"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 0,
+            "thing": "nia"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 1,
+            "thing": "kit"
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "kit",
+          "lost": [1, 2, 3, 4],
+          "left": [5],
+          "by": ["given"]
+        },
+        {
+          "name": "eva",
+          "lost": [1],
+          "left": [2, 3, 4],
+          "by": ["sam-eva"]
+        },
+        {
+          "name": "leo",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["leo-sam", "leo-not-first"]
+        },
+        {
+          "name": "sam",
+          "lost": [1, 2, 4],
+          "left": [3],
+          "by": ["leo-sam", "sam-eva"]
+        },
+        {
+          "name": "eva",
+          "lost": [2, 3],
+          "left": [4],
+          "by": ["sam-eva"]
+        },
+        {
+          "name": "leo",
+          "lost": [3],
+          "left": [2],
+          "by": ["leo-sam"]
+        },
+        {
+          "name": "nia",
+          "lost": [2, 3, 4],
+          "left": [1],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

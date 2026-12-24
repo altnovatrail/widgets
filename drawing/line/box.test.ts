@@ -312,6 +312,38 @@ describe("a queue", () => {
     expect(boxLayout(4, PHONE_SHEET, 0, [])).toEqual(boxLayout(4, PHONE_SHEET, 0));
   });
 
+  test("widens the cells of a box whose names would be squeezed, and lays them in more lines", () => {
+    // The flowers of a task in Russian, "Подсолнух" past its cell at the least size of a name.
+    const ru: Record<string, string> = {
+      cactus: "Кактус",
+      daisy: "Ромашка",
+      rose: "Роза",
+      sunflower: "Подсолнух",
+      tulip: "Тюльпан",
+    };
+    const pots = vectors.find((v) => v.file === "ordering-3-flower-pots.json")?.vector.scene;
+    const things = Object.fromEntries(
+      Object.entries(pots.line.things as Record<string, object>).map(([id, thing]) => [
+        id,
+        ru[id] === undefined ? { words: "Нельзя сказать" } : { ...thing, name: ru[id] },
+      ]),
+    );
+    const flowers = sceneOf({ ...pots, line: { ...pots.line, things } }).line;
+    const box = layout(flowers, PHONE_SHEET).box as BoxLaid;
+    for (const [i, id] of flowers.box.slice(0, -1).entries()) {
+      const width = wordsWidth(ru[id] as string, NAME);
+      expect(nameRoom(box, i), id).toBeGreaterThanOrEqual(width);
+      expect(box.cells[i]?.width, id).toBe(Math.max(CELL, Math.ceil(width) + 4));
+    }
+    // The option goes on to a line of its own on a phone, and stands beside the names on an iPad.
+    expect(box.cells[5]?.y).toBe((box.cells[0]?.y as number) + NAMED_ROW);
+    const wide = layout(flowers, PAGE_WIDTH).box as BoxLaid;
+    expect(new Set(wide.cells.map((c) => c.y)).size).toBe(1);
+    // A box whose names keep their least size in plain cells is laid as before.
+    const farm = layout(named("ordering-3-farm-ages").line, PHONE_SHEET).box as BoxLaid;
+    expect(farm.cells.map((c) => c.width)).toEqual(farm.cells.map(() => CELL));
+  });
+
   test("gives a name in the box its cell less 4 px, and the option's lines their cell less 8 px each side", () => {
     const box = layout(named("ordering-key").line, PHONE_SHEET).box as BoxLaid;
     expect(nameRoom(box, 0)).toBe((box.cells[0]?.width as number) - 4);
