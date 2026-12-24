@@ -1,0 +1,637 @@
+{
+  "description": "The key of grade 3's lesson of rows and columns: the numbers 1 to 4 once in each row and each column, a dashed frame round B1 and B2 that adds up to 6, the \"?\" on C4. At the start row B and column 4 leave B4 one number alone, 3, and only by the frame, which takes 2 and 4; the 3 then leaves the \"?\" the 2, the key. The first sequence is the fourth step's: the 3 and the 2 its view lays, then each empty place in the order one opens the next, to the state the step expects, which meets the goal. In the second the frame is turned round, 2 on B1 and 4 on B2: it makes 6, but column 1 has 2 twice, and the state meets nothing. The third lays on the \"?\" each number the third step names wrong; a number the square gives takes no fill.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "one": {
+          "card": 1
+        },
+        "two": {
+          "card": 2
+        },
+        "three": {
+          "card": 3
+        },
+        "four": {
+          "card": 4
+        }
+      },
+      "holds": {
+        "A3": "two",
+        "A4": "one",
+        "B3": "one",
+        "C1": "one",
+        "C3": "four",
+        "D2": "one",
+        "D3": "three"
+      },
+      "asked": "C4",
+      "frames": [
+        {
+          "id": "f1",
+          "cells": ["B1", "B2"],
+          "sum": 6
+        }
+      ]
+    },
+    "view": "flat",
+    "operations": {
+      "fill": {
+        "box": ["one", "two", "three", "four"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B4",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C4",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "two"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D4",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C2",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D1",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B1",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B1": "four",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B1": "four",
+            "B2": "two",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "three",
+            "B1": "four",
+            "B2": "two",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A2",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "three",
+            "A2": "four",
+            "B1": "four",
+            "B2": "two",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B4",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C4",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "two"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D4",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C2",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D1",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B1",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B1": "two",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "B2",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B1": "two",
+            "B2": "four",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A1",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "three",
+            "B1": "two",
+            "B2": "four",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A2",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A1": "three",
+            "A2": "four",
+            "B1": "two",
+            "B2": "four",
+            "B4": "three",
+            "C2": "three",
+            "C4": "two",
+            "D1": "two",
+            "D4": "four"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "B4",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C4",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C4",
+            "thing": "one"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "one"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C4",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "four"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "two"
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C4",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "B4": "three",
+            "C4": "two"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "at": "C4",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": [1, 2],
+          "left": [3, 4],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A2",
+          "lost": [1, 2],
+          "left": [3, 4],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": [1],
+          "left": [2, 3, 4],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B2",
+          "lost": [1],
+          "left": [2, 3, 4],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B4",
+          "lost": [1],
+          "left": [2, 3, 4],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "C4",
+          "lost": [1, 4],
+          "left": [2, 3],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "D1",
+          "lost": [1, 3],
+          "left": [2, 4],
+          "by": ["row-D"]
+        },
+        {
+          "cell": "D4",
+          "lost": [1, 3],
+          "left": [2, 4],
+          "by": ["row-D"]
+        },
+        {
+          "cell": "A1",
+          "lost": [4],
+          "left": [3],
+          "tried": [
+            {
+              "cell": "A2",
+              "lost": [4],
+              "left": [3],
+              "by": ["row-A"]
+            },
+            {
+              "cell": "B1",
+              "lost": [2, 4],
+              "left": [3],
+              "by": ["column-1"]
+            },
+            {
+              "cell": "B2",
+              "lost": [2, 3, 4],
+              "left": [],
+              "by": ["row-B", "column-2", "frame-f1"]
+            }
+          ]
+        },
+        {
+          "cell": "A2",
+          "lost": [3],
+          "left": [4],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": [3],
+          "left": [2, 4],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "B2",
+          "lost": [3, 4],
+          "left": [2],
+          "by": ["column-2", "frame-f1"]
+        },
+        {
+          "cell": "B1",
+          "lost": [2],
+          "left": [4],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B4",
+          "lost": [2, 4],
+          "left": [3],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": [2],
+          "left": [3],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "C4",
+          "lost": [3],
+          "left": [2],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "D1",
+          "lost": [4],
+          "left": [2],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "D4",
+          "lost": [2],
+          "left": [4],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

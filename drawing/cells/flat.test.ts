@@ -44,11 +44,13 @@ describe("a cell's side", () => {
     }
   });
 
-  test("is as large as the panel gives on a square to fill: 72 and 64 on a phone, 96 at 640", () => {
+  test("is as large as the panel gives on a square to fill: 72 and 64 on a phone, 96 at 640, and 48 and 80 on one of four rows that lays no candidates", () => {
     expect(cellSide(flat("rows-and-columns-key"), PANEL)).toBe(72);
     expect(cellSide(flat("rows-and-columns-fork"), PANEL)).toBe(64);
     expect(cellSide(flat("rows-and-columns-key"), PAGE_WIDTH)).toBe(96);
     expect(cellSide(flat("rows-and-columns-fork"), PAGE_WIDTH)).toBe(96);
+    expect(cellSide(flat("rows-and-columns-pond-four"), PANEL)).toBe(48);
+    expect(cellSide(flat("rows-and-columns-pond-four"), PAGE_WIDTH)).toBe(80);
     expect(flatLayout(flat("rows-and-columns-key"), PANEL).thing).toBe(48);
   });
 

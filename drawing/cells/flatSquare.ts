@@ -1,6 +1,6 @@
 // A square to fill on the flat panel of cells, worked out with no DOM: the row of options of things under the
 // sheet, laid as the box of arrows is; each frame of a sum dashed round its run of cells, its sum on
-// a pill in its top left corner; and what a state lays — the things put on cells, the "?" in its
+// a pill in its top left corner over the things; and what a state lays — the things put on cells, the "?" in its
 // cell, large while nothing lies there and small in its top right corner once a thing or the
 // candidates do, and the candidates of one cell, ringed: the one thing left faded at a thing's side,
 // or the things left small, up to three in a line, more in a square of rows. A thing put on a cell
@@ -55,6 +55,8 @@ export const CANDIDATE_SIZES: Readonly<
  */
 export const CANDIDATE_GAP = 2;
 export const CANDIDATE_INSET = 7;
+/** How far rows of them under a mark in the cell's corner keep from its foot, in CSS px. */
+const CANDIDATE_FOOT = 4;
 
 /** How far the ring of a cell's candidates stands in from its sides, and its corners' radius. */
 export const CANDIDATES_RING = { inset: 5, r: 6 } as const;
@@ -66,10 +68,44 @@ const FRAME_R = 6;
 /** The "?" small in a cell's top right corner, as a share of the cell's side. */
 const ASKED_SMALL = 1 / 3;
 
-/** The row of options of things laid from a height down, a cell for each thing; none where the scene fills none. */
-export function fillBoxLayout(scene: Scene, width: number, top: number): BoxLaid | null {
+/** The side of the small "?" in a cell's corner; a frame's sum in the other reaches no lower. */
+const cornerSide = (cell: Box): number => Math.round(cell.width * ASKED_SMALL);
+
+/** The cells with a mark in a corner while things lie in them: the "?" and each frame's first cell. */
+const corneredIn = (sheet: Sheet): ReadonlySet<number> =>
+  new Set([
+    ...(sheet.asked === undefined ? [] : [sheet.asked]),
+    ...(sheet.frames ?? []).flatMap((frame) => frame.cells.slice(0, 1)),
+  ]);
+
+/**
+ * How much nearer the sheet, in CSS px, a row of options asked near lies: its hairline, its cells
+ * and its room's end, so that on a phone's sheet the square and the row stand whole in sight.
+ */
+const NEAR = { rule: 3, cells: 6, bottom: 8 } as const;
+
+/**
+ * The row of options of things laid from a height down, a cell for each thing, nearer the sheet where
+ * asked; none where the scene fills none.
+ */
+export function fillBoxLayout(
+  scene: Scene,
+  width: number,
+  top: number,
+  near = false,
+): BoxLaid | null {
   const options = fillOf(scene);
-  return options === undefined ? null : boxLayout(options.box.length, width, top);
+  if (options === undefined) return null;
+  const laid = boxLayout(options.box.length, width, top);
+  if (!near) return laid;
+  const raised = (box: Box): Box => ({ ...box, y: box.y - NEAR.cells });
+  return {
+    ...laid,
+    rule: { ...laid.rule, y: laid.rule.y - NEAR.rule },
+    cells: laid.cells.map(raised),
+    box: raised(laid.box),
+    bottom: laid.bottom - NEAR.bottom,
+  };
 }
 
 /** The box round a run of cells in one row or one column: a frame's, a row's or a column's. */
@@ -86,22 +122,18 @@ function runBox(run: readonly number[], cells: readonly Box[]): Box | undefined 
 }
 
 /**
- * What a square draws that no state changes, back to front: each frame dashed round its cells, the
- * sum on a pill in its first cell's top left corner, of a type's size; the hairlines of the row of options,
- * none beside a thing a lesson's step hides, by `shown` of its place.
+ * What a square draws that no state changes, back to front: each frame dashed round its cells; the
+ * hairlines of the row of options, none beside a thing a lesson's step hides, by `shown` of its place.
  */
 export function squareFigures(
   sheet: Sheet,
   cells: readonly Box[],
   box: BoxLaid | null,
-  size: number,
   shown: (index: number) => boolean = () => true,
 ): readonly Drawn[] {
   const frames = (sheet.frames ?? []).flatMap((frame) => {
     const round = runBox(frame.cells, cells);
-    const first = cells[frame.cells[0] ?? -1];
-    if (round === undefined || first === undefined) return [];
-    const sum = String(frame.sum);
+    if (round === undefined) return [];
     return [
       rect(
         "flat-frame",
@@ -111,10 +143,22 @@ export function squareFigures(
         round.height - 2 * FRAME_INSET,
         FRAME_R,
       ),
-      ...pillFigures("sum", cornerPill(first, sum, size, "left"), sum, size),
     ];
   });
   return [...frames, ...(box === null ? [] : boxHairs(box, "flat-hair", shown))];
+}
+
+/**
+ * The sum of each frame on a pill in its first cell's top left corner, of a type's size: laid over
+ * the things, since a card in a small cell reaches the corner and would cover the clue.
+ */
+export function sumFigures(sheet: Sheet, cells: readonly Box[], size: number): readonly Drawn[] {
+  return (sheet.frames ?? []).flatMap((frame) => {
+    const first = cells[frame.cells[0] ?? -1];
+    if (first === undefined) return [];
+    const sum = String(frame.sum);
+    return pillFigures("sum", cornerPill(first, sum, size, "left"), sum, size);
+  });
 }
 
 const thingStamp = (thing: CellThing, box: Box, look = "thing"): Stamp => ({
@@ -146,6 +190,9 @@ export function boxStamps(
 /**
  * Where a cell's candidates lie in it: a box for each thing left, in the box's order. The one thing
  * left lies at a thing's side, unless it is asked small, as the tutor's showing lays every cell's.
+ * Three lie in rows, as four do, in a cell too narrow for a line of them at the side of many. Rows
+ * that would reach a mark in the cell's corner, the small "?" or a frame's sum, where `cornered`,
+ * lie under it.
  */
 export function candidateBoxes(
   cell: Box,
@@ -153,25 +200,30 @@ export function candidateBoxes(
   thing: number,
   on: Device,
   small = false,
+  cornered = false,
 ): readonly Box[] {
   if (count === 0) return [];
   if (count === 1 && !small) return [inMiddle(cell, thing)];
-  const columns = count <= 3 ? count : Math.ceil(Math.sqrt(count));
-  const rows = Math.ceil(count / columns);
-  const asked = count <= 3 ? CANDIDATE_SIZES[on].few : CANDIDATE_SIZES[on].many;
+  const { few, many } = CANDIDATE_SIZES[on];
   const fits = (room: number, n: number) => Math.floor((room - (n - 1) * CANDIDATE_GAP) / n);
-  const side = Math.max(
-    1,
-    Math.min(
-      asked,
-      fits(cell.width - 2 * CANDIDATE_INSET, columns),
-      fits(cell.height - 2 * CANDIDATE_INSET, rows),
-    ),
-  );
+  const inLine =
+    count < 3 || (count === 3 && fits(cell.width - 2 * CANDIDATE_INSET, count) >= many);
+  const columns = inLine ? count : Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / columns);
+  const asked = inLine ? few : many;
+  const wideMost = Math.min(asked, fits(cell.width - 2 * CANDIDATE_INSET, columns));
+  const sideIn = (room: number) => Math.max(1, Math.min(wideMost, fits(room, rows)));
+  const spans = (n: number, each: number) => n * (each + CANDIDATE_GAP) - CANDIDATE_GAP;
+  const middle = sideIn(cell.height - 2 * CANDIDATE_INSET);
+  const corner = cornered && rows > 1 ? cornerSide(cell) : 0;
+  const reaches = (cell.height - spans(rows, middle)) / 2 < corner;
+  // The room the rows are centred in: the whole cell, or what lies under the mark in its corner.
+  const top = reaches ? corner + 1 : 0;
+  const room = cell.height - top - (reaches ? CANDIDATE_FOOT : 0);
+  const side = reaches ? sideIn(room) : middle;
   const step = side + CANDIDATE_GAP;
-  const [wide, high] = [columns * step - CANDIDATE_GAP, rows * step - CANDIDATE_GAP];
-  const x0 = cell.x + (cell.width - wide) / 2;
-  const y0 = cell.y + (cell.height - high) / 2;
+  const x0 = cell.x + (cell.width - spans(columns, side)) / 2;
+  const y0 = cell.y + top + (room - spans(rows, side)) / 2;
   return Array.from({ length: count }, (_, i) => ({
     x: x0 + (i % columns) * step,
     y: y0 + Math.floor(i / columns) * step,
@@ -243,7 +295,14 @@ export function squareShown(
   const candidates =
     laid === undefined || shownAt === undefined
       ? []
-      : candidateBoxes(shownAt, laid.left.length, thing, on).flatMap((box, i) => {
+      : candidateBoxes(
+          shownAt,
+          laid.left.length,
+          thing,
+          on,
+          false,
+          corneredIn(sheet).has(laid.cell),
+        ).flatMap((box, i) => {
           const look = sheet.things?.get(laid.left[i] ?? "");
           const faded = laid.left.length === 1 ? " one" : "";
           return look === undefined ? [] : [thingStamp(look, box, `thing flat-candidate${faded}`)];
@@ -254,7 +313,7 @@ export function squareShown(
     !at.filled.has(sheet.asked) &&
     laid?.cell !== sheet.asked &&
     !covered.has(sheet.asked);
-  const small = asked === undefined ? 0 : Math.round(asked.width * ASKED_SMALL);
+  const small = asked === undefined ? 0 : cornerSide(asked);
   const mark =
     asked === undefined
       ? []
@@ -296,13 +355,16 @@ function toldStamps(
   on: Device,
   laidIn: ToldIn,
 ): readonly Stamp[] {
+  const cornered = corneredIn(sheet);
   const left = [...laidIn.left].flatMap(([cell, ids]) => {
     const box = cells[cell];
     if (box === undefined) return [];
-    return candidateBoxes(box, ids.length, thing, on, true).flatMap((small, i) => {
-      const look = sheet.things?.get(ids[i] ?? "");
-      return look === undefined ? [] : [thingStamp(look, small, "thing flat-candidate")];
-    });
+    return candidateBoxes(box, ids.length, thing, on, true, cornered.has(cell)).flatMap(
+      (small, i) => {
+        const look = sheet.things?.get(ids[i] ?? "");
+        return look === undefined ? [] : [thingStamp(look, small, "thing flat-candidate")];
+      },
+    );
   });
   const filling = [...laidIn.filling].flatMap(([cell, id]) => {
     const [box, look] = [cells[cell], sheet.things?.get(id)];
