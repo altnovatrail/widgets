@@ -22,10 +22,7 @@
         }
       ]
     },
-    "draw": {
-      "label": "Take one without looking"
-    },
-    "moves": ["draw"],
+    "moves": ["out"],
     "goal": {
       "sure": {
         "k": 3
@@ -43,7 +40,93 @@
     [
       {
         "move": {
-          "draw": 8
+          "out": "orange"
+        },
+        "state": {
+          "out": {
+            "orange": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "orange"
+        },
+        "state": {
+          "out": {
+            "orange": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "orange": 2,
+            "purple": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "orange": 2,
+            "purple": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "white"
+        },
+        "state": {
+          "out": {
+            "orange": 2,
+            "purple": 2,
+            "white": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "white"
+        },
+        "state": {
+          "out": {
+            "orange": 2,
+            "purple": 2,
+            "white": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "orange": 2,
+            "purple": 2,
+            "white": 2,
+            "green": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
         },
         "state": {
           "out": {
@@ -57,13 +140,13 @@
       },
       {
         "move": {
-          "draw": 1
+          "out": "white"
         },
         "state": {
           "out": {
-            "orange": 3,
+            "orange": 2,
             "purple": 2,
-            "white": 2,
+            "white": 3,
             "green": 2
           }
         },

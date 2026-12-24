@@ -1,5 +1,5 @@
 {
-  "description": "The lesson's Шкатулка of grade 3, the riddle's jar taken out of: 7 green and 2 pink, 9, the most without 1 green and 3 pink; every pink ball, 8, is the smaller handful; 1 green and 3 pink meet it no more.",
+  "description": "The lesson's Шкатулка of grade 3, the riddle's jar taken out of: 7 green and 2 pink, 9, the most without 1 green and 3 pink, by way of the green balls alone and with one pink, and a third pink ball past it; every pink ball, 8, is the smaller handful; 1 green and 3 pink meet it no more.",
   "scene": {
     "bag": {
       "look": "jar",
@@ -139,6 +139,18 @@
           }
         },
         "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "green": 7,
+            "pink": 3
+          }
+        },
+        "goal": false
       }
     ],
     [
