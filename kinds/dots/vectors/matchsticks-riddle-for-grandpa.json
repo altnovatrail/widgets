@@ -1,0 +1,50 @@
+{
+  "description": "A task of grade 3's topic: 8 + 23 = 23 is made true by one stick that goes from the 8 to the last 3, 6 + 23 = 29.",
+  "scene": {
+    "text": "8+23=23",
+    "box": [
+      {
+        "id": "a",
+        "sum": "8+23=31"
+      },
+      {
+        "id": "b",
+        "sum": "9+23=29"
+      },
+      {
+        "id": "c",
+        "sum": "0+23=23"
+      },
+      {
+        "id": "d",
+        "sum": "6+23=29"
+      },
+      {
+        "id": "e",
+        "sum": "8+25=23"
+      }
+    ],
+    "goal": {
+      "move-one": {
+        "across": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-d"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s1:upper-right",
+        "to": "s7:upper-left"
+      },
+      "text": "6+23=29"
+    }
+  }
+}

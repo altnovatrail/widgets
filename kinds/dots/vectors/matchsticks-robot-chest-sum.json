@@ -1,0 +1,48 @@
+{
+  "description": "A task of grade 3's topic: 16 + 4 = 23 is made true by one stick moved within a digit, over a ten, 19 + 4 = 23; beside it two sums one move away that are false and two true ones further away.",
+  "scene": {
+    "text": "16+4=23",
+    "box": [
+      {
+        "id": "a",
+        "sum": "16+7=23"
+      },
+      {
+        "id": "b",
+        "sum": "10+4=23"
+      },
+      {
+        "id": "c",
+        "sum": "19+4=23"
+      },
+      {
+        "id": "d",
+        "sum": "16+4=20"
+      },
+      {
+        "id": "e",
+        "sum": "16+4=22"
+      }
+    ],
+    "goal": {
+      "move-one": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-c"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s2:lower-left",
+        "to": "s2:upper-right"
+      },
+      "text": "19+4=23"
+    }
+  }
+}
