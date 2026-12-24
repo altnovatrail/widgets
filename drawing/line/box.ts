@@ -10,6 +10,8 @@ import { NAME, NAME_AFTER, NAME_GAP, UNTOLD, untoldCell } from "./words.js";
 /** A cell of the box, and the least it narrows to before the cells take another line. */
 export const CELL = 46;
 export const LEAST_CELL = 36;
+/** A box that holds a figure of squares: its cell, its least, its line's height, the figure's side. */
+export const FIGURES = { cell: 86, least: 58, row: 80, thing: 72 } as const;
 /** The height of the line of cells, and the room above the hairline, below it and under the box. */
 export const BOX_ROW = 40;
 export const BOX_GAP = 8;
@@ -50,7 +52,8 @@ export interface Wide {
  * the two options in words of a box of logic; a box with names has lines of `NAMED_ROW`; the
  * things `BOX_THING` on their side, smaller only in a cell too narrow for it. A cell whose index
  * `breaks` names starts a line of its own, as the operations of `expr` under its numbers, and the
- * cells are then as wide as keeps the fullest of the lines so cut to that rule.
+ * cells are then as wide as keeps the fullest of the lines so cut to that rule. A box of `figures`
+ * has the larger cells of `FIGURES`, so that their squares are counted.
  */
 export function boxLayout(
   count: number,
@@ -59,7 +62,11 @@ export function boxLayout(
   wide?: Wide | readonly Wide[],
   named = false,
   breaks: readonly number[] = [],
+  figures = false,
 ): BoxLaid {
+  const [most, least, side] = figures
+    ? [FIGURES.cell, FIGURES.least, FIGURES.thing]
+    : [CELL, LEAST_CELL, BOX_THING];
   const room = Math.max(0, width - 2 * BOX_EDGE);
   const wides = wide === undefined ? [] : "index" in wide ? [wide] : wide;
   const own = new Map(wides.map((w) => [w.index, Math.min(w.width, room)]));
@@ -73,13 +80,10 @@ export function boxLayout(
   // The width of each plain cell where every stretch shares a room among its own; where a stretch
   // has none, a cell's most.
   const share = (stretch: number) =>
-    Math.min(...stretches.map((s) => (s.plain === 0 ? CELL : (stretch - s.fixed) / s.plain)));
-  const oneLine = share(room) >= LEAST_CELL;
-  const cell = Math.min(
-    CELL,
-    oneLine ? share(room) : room / Math.max(1, Math.floor(room / LEAST_CELL)),
-  );
-  const row = named ? NAMED_ROW : BOX_ROW;
+    Math.min(...stretches.map((s) => (s.plain === 0 ? most : (stretch - s.fixed) / s.plain)));
+  const oneLine = share(room) >= least;
+  const cell = Math.min(most, oneLine ? share(room) : room / Math.max(1, Math.floor(room / least)));
+  const row = figures ? FIGURES.row : named ? NAMED_ROW : BOX_ROW;
   const widths = Array.from({ length: count }, (_, i) => own.get(i) ?? cell);
   // Each cell's line and its place along it, a line going on where its next cell would pass or
   // where a break starts one.
@@ -108,8 +112,8 @@ export function boxLayout(
   return {
     rule: { y: ruleY, from: BOX_EDGE + 7, to: width - BOX_EDGE - 7 },
     cells,
-    size: Math.max(0, Math.min(BOX_THING, Math.floor(cell - 4))),
-    lift: named ? row / 2 - NAMED_TOP - BOX_THING / 2 : 0,
+    size: Math.max(0, Math.min(side, Math.floor(cell - 4))),
+    lift: named && !figures ? row / 2 - NAMED_TOP - BOX_THING / 2 : 0,
     box: { x: left, y: rowTop, width: widest, height: lines * row },
     bottom: rowTop + lines * row + BOX_BOTTOM,
   };

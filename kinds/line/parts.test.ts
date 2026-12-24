@@ -187,6 +187,42 @@ describe("the row of options and the panel of ways a lesson's step hides", () =>
   });
 });
 
+describe("the squares of figures and the braces", () => {
+  const stages = vector("patterns-3-key-squares");
+  const road = vector("posts-and-gaps-3-key");
+
+  test("are parts after the places and after the gaps", () => {
+    expect(ids(stages).slice(0, 6)).toEqual([
+      "1",
+      "2",
+      "square-1-1-1",
+      "square-1-2-1",
+      "square-1-3-1",
+      "square-1-4-1",
+    ]);
+    expect(parts(stages).filter((part) => part.of === "square")).toHaveLength(11);
+    expect(parts(stages).find((part) => part.id === "square-2-4-2")).toEqual({
+      id: "square-2-4-2",
+      of: "square",
+      place: 2,
+    });
+    const of = parts(road).map((part) => part.of);
+    expect(of.indexOf("brace")).toBe(of.lastIndexOf("gap") + 1);
+    expect(ids(road).filter((id) => id.startsWith("brace"))).toEqual(["brace-1-5", "brace-1-12"]);
+    // A figure on a row that makes no parts of its squares has none.
+    expect(ids(vector("patterns-3-key")).filter((id) => id.startsWith("square"))).toEqual([]);
+  });
+
+  test("hide by the brace's own name, or with a place its run goes to", () => {
+    const braces = (hidden: string[]) => shownLine(road, hidden).braces?.runs.map((run) => run.to);
+    expect(braces(["brace-1-12"])).toEqual([5]);
+    expect(braces(["9"])).toEqual([5]);
+    expect(braces(["3"])).toEqual([]);
+    expect(braces(["box"])).toEqual([5, 12]);
+    expect(ids(road, ["brace-1-12"])).not.toContain("brace-1-12");
+  });
+});
+
 describe("the line a step shows", () => {
   test("is the row up to the first place hidden, laid for the room of the whole", () => {
     const shown = shownLine(key, ["10", "letters"]);

@@ -1,0 +1,45 @@
+{
+  "description": "A round fence of eight posts, 15 metres from the first post to the fourth. The goal asks the whole way round, from the first post to itself: eight gaps of 5, 40.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "closed": true,
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8],
+      "shown": [],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 1,
+            "to": 4,
+            "worth": 15
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 40,
+    "asks": "value",
+    "witness": {
+      "each": 5,
+      "gaps": 8
+    }
+  }
+}

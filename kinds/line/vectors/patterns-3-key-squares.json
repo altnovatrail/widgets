@@ -1,0 +1,31 @@
+{
+  "description": "The key of grade 3's lesson of patterns, its first step: stages 1 and 2 of a figure of squares, 4 and 7, each square a part of its own; the child rings as one the three squares stage 2 added, drawn in another colour with a mark. No operation and no goal: the lesson's step judges the ring.",
+  "scene": {
+    "line": {
+      "places": 2,
+      "first": 1,
+      "squares": true,
+      "things": {
+        "s1": {
+          "figure": ["#", "#", "#", "#"]
+        },
+        "s2": {
+          "figure": ["#.", "#+", "#+", "#+"]
+        }
+      },
+      "holds": ["s1", "s2"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

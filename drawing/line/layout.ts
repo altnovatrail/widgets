@@ -6,7 +6,8 @@
 // and how far from it, a queue's none; the target each place takes a touch in, and the frame of the
 // gap between two neighbouring places; the row of options under the line; a line of gears, a gear
 // on each place and the panel of ways under them, as gears.ts lays them; the path along the line
-// from one place to another, and the outline round a run of places; a jumper's hop; and the
+// from one place to another, and the outline round a run of places; the room of the braces over a
+// row, as braces.ts lays them; a jumper's hop; and the
 // camera's framing of parts, with its scale between the stage and the screen. A row whose end a
 // lesson's step hides is laid whole and shows its first places alone, so no place moves when the
 // next step shows the rest; a thing among the options or a way of the panel it hides leaves its
@@ -32,10 +33,11 @@ import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout, shownBox } from "./box.js";
+import { type BraceLaid, ringBraces, rowBraces, rowRoom } from "./braces.js";
 import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
 import { type LogSize, logSize, logStrip } from "./log.js";
 import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
-import { labelOff, thingSize } from "./thing.js";
+import { FIGURE, figureSize, labelOff, thingSize } from "./thing.js";
 import { NAME, NAME_AFTER, NAME_GAP, untoldCell } from "./words.js";
 
 export { drawnAsPosts, holdsThings, lettered } from "../../kinds/line/parts.js";
@@ -108,6 +110,8 @@ export interface Layout {
    * nothing hidden, its lines down to the last that holds one.
    */
   readonly box?: BoxLaid;
+  /** Every brace of the line, over its row or inside its ring; none where it has none. */
+  readonly braces?: readonly BraceLaid[];
   /** A line of gears: their size, every gear's the same. */
   readonly gear?: GearSize;
   /** The panel of ways under a line of gears, where a lesson's step shows a way of it. */
@@ -163,6 +167,12 @@ export const TARGET = 24;
  * posts' tops from the stage's edges.
  */
 export const POSTS_RING = { narrow: 298, least: 54, wide: 630, most: 92, edge: 6 } as const;
+/**
+ * How far under a row's braces the tops of its things keep, for the marks' rings, and of its posts,
+ * for the numbers they are counted by; and how far in from a ring's numbers, or from its things or
+ * line where it writes none, the braces inside it keep.
+ */
+export const UNDER_BRACE = { rings: 12, counts: 18, numbers: 9, bare: 8 } as const;
 /** How far the spacing and its unit lie out past the posts' tops. */
 export const UNIT_OFF = 10;
 /**
@@ -386,6 +396,10 @@ export function labels(line: Line, pitch: number, room: number): boolean[] {
 export const nameOf = (thing: Thing | undefined): string | undefined =>
   thing !== undefined && "picture" in thing ? thing.name : undefined;
 
+/** Whether a line names a figure of squares, for which its row's slots are wider. */
+const holdsFigures = (line: Line): boolean =>
+  [...line.things.values()].some((thing) => "figure" in thing);
+
 /** Whether a row writes words under its things: its things' names, or those of its ends. */
 const wordsUnder = (line: Line): boolean => line.endWords || named(line);
 
@@ -396,7 +410,7 @@ const wordsUnder = (line: Line): boolean => line.endWords || named(line);
  */
 export function turns(line: Line, width: number): boolean {
   const numbered = line.numbers !== "none" && (line.numbers !== null || !named(line));
-  if (numbered || line.notebook || lettered(line)) return false;
+  if (numbered || line.notebook || lettered(line) || line.braces !== null) return false;
   // The room counts as places do, so a row that grows into it keeps each place where it was.
   const slots = Math.max(line.places, line.room);
   return Math.max(0, width - 2 * SLOT_EDGE) / slots < TARGET && slots > TURNED + before(line);
@@ -456,8 +470,9 @@ export function layout(
   if (shape === "row" && holds) {
     // Each place in the middle of a slot, the slots side by side and centred.
     const all = slots + (goesOn ? ONWARD.room : 0);
-    const s = Math.min(SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
-    thing = thingSize(s);
+    const drawn = holdsFigures(line);
+    const s = Math.min(drawn ? FIGURE.slot : SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
+    thing = drawn ? figureSize(s) : thingSize(s);
     const y = thing / 2 + (raised ? RAISED : ABOVE);
     const x0 = (width - all * s) / 2;
     if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
@@ -500,7 +515,7 @@ export function layout(
     }));
     height = (slots - 1) * s + 2 * MARGIN;
     centre = { x, y: height / 2 };
-  } else if (shape === "round" && posts && still) {
+  } else if (shape === "round" && posts && still && line.braces === null) {
     // Above the ring its posts' reach and the unit over them, under it the reach: no hop or cut.
     radius = postsRadius(width, n);
     const reach = postReach(line, ringPitch(radius, n), radius);
@@ -563,6 +578,20 @@ export function layout(
     const b = spots[(i + 1) % n] as Spot;
     pitch = Math.min(pitch, length(sub(b.at, a.at)));
   }
+  // The braces of a row take room over it, past what its own top leaves free.
+  let braces: Layout["braces"];
+  if (line.braces !== null && shape === "row") {
+    const y = (spots[0] as Spot).at.y;
+    const post = postReach(line, pitch, 0) + UNDER_BRACE.counts;
+    const reach = (thing ?? 0) / 2 + (holds && !raised ? UNDER_BRACE.rings : post);
+    const xOf = (place: number) => (spots[place - line.first] as Spot).at.x;
+    const down = { x: 0, y: Math.max(0, rowRoom(line, xOf, width) + reach - y) };
+    braces = rowBraces(line, xOf, width, y + down.y - reach);
+    spots = spots.map((spot) => ({ ...spot, at: add(spot.at, down) }));
+    centre = add(centre, down);
+    height += down.y;
+    if (onward !== undefined) onward = add(onward, down);
+  }
   // The places an unseen ring draws lie as far apart as they are, not as its places would.
   const unseen =
     line.unseen === null ? undefined : spots.map((spot) => unseenAt(line, spot.number));
@@ -572,6 +601,11 @@ export function layout(
   const written = names === undefined || shape === "row" ? 0 : NAME_GAP + NAME + NAME_AFTER;
   const numberOff =
     under > 0 ? under + 4 + LABEL / 2 : holds ? labelOff(side, LABEL_OFF) + written : LABEL_OFF;
+  if (line.braces !== null && shape === "round") {
+    const bare = line.numbers === "none";
+    const inner = bare ? side / 2 + UNDER_BRACE.bare : numberOff + UNDER_BRACE.numbers;
+    braces = ringBraces(line, { centre, radius, inner });
+  }
   // The numbers of a ring lie inside it, where the room between them is less.
   const inner = shape === "round" && radius > 0 ? (pitch * (radius - numberOff)) / radius : pitch;
   const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
@@ -602,6 +636,7 @@ export function layout(
     ...(names === undefined ? {} : { names }),
     ...(box === undefined ? {} : { box }),
     ...(onward === undefined ? {} : { onward }),
+    ...(braces === undefined ? {} : { braces }),
     ...(unseen === undefined ? {} : { unseen }),
     ...(after === undefined ? {} : { after }),
   };
@@ -840,14 +875,16 @@ export function postPicture(pitch: number, radius = 0): number {
 
 /**
  * The row of options of a line under a height: the option "It cannot be told" in a cell as wide as
- * its words, and taller cells where a thing of the box has a name to write under its picture.
+ * its words, taller cells where a thing of the box has a name to write under its picture, and
+ * larger ones where one is a figure of squares.
  */
 function boxOf(line: Line, width: number, top: number): BoxLaid {
   const untold = line.box.indexOf(UNTOLD);
   const wide =
     untold < 0 ? undefined : { index: untold, width: untoldCell(line.untold ?? "").width };
   const names = line.box.some((id) => nameOf(line.things.get(id)) !== undefined);
-  return boxLayout(line.box.length, width, top, wide, names);
+  const figures = line.box.some((id) => "figure" in (line.things.get(id) ?? {}));
+  return boxLayout(line.box.length, width, top, wide, names, [], figures);
 }
 
 /**
@@ -1020,7 +1057,7 @@ export function midway(l: Layout, from: number, to: number): Pick<Spot, "at" | "
 
 /**
  * The target a place takes a touch in: along the line as far as halfway to its neighbours, no
- * farther than the reach, and across it out over its post and in over its number, wherever a thing
+ * farther than the reach or its thing, and across it out over its post and in over its number, wherever a thing
  * moves the number, a row's no higher than its stage's top; on a ring a square on the place.
  */
 export function placeBox(l: Layout, index: number): Box {
@@ -1031,7 +1068,8 @@ export function placeBox(l: Layout, index: number): Box {
     const half = l.gear.pitch / 2;
     return { x: at.x - half, y: at.y - half, width: l.gear.pitch, height: l.gear.pitch };
   }
-  const side = Math.min(l.pitch, REACH);
+  // A figure of squares is larger than the reach, and takes a touch wherever it is drawn.
+  const side = Math.min(l.pitch, Math.max(REACH, l.thing));
   const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row") {
     // A line of a row laid in lines takes a touch no higher than its own top.

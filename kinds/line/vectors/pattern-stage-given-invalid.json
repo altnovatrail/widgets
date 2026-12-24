@@ -1,0 +1,38 @@
+{
+  "description": "A scene the kind refuses: the number whose stage the goal asks stands on the row.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c7": {
+          "card": 7
+        },
+        "c10": {
+          "card": 10
+        }
+      },
+      "holds": ["c4", "c7", "c10"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "stage": 7
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/stage",
+        "message": "a number the row does not give"
+      }
+    ]
+  }
+}

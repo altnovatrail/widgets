@@ -1,0 +1,102 @@
+{
+  "description": "The answer of the fork of grade 3's lesson of remainders: which fruit is at place 140? 28 parts end there, so the last of the part, the kiwi, and not the first.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "lemon": {
+          "picture": "lemon"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        }
+      },
+      "holds": [
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi",
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi"
+      ],
+      "box": ["apple", "pear", "lemon", "banana", "kiwi"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "thing",
+        "at": 140
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "apple"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "apple"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "kiwi"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "kiwi"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-kiwi"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["apple", "pear", "lemon", "banana", "kiwi"],
+        "copies": [1, 6]
+      },
+      "row": [
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi",
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi"
+      ]
+    }
+  }
+}

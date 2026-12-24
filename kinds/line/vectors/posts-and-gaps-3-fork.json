@@ -1,0 +1,57 @@
+{
+  "description": "The fork of grade 3's lesson of posts and gaps, its log of six pieces: 3 pieces take 12 minutes, so 6 pieces take 24? The option is played as the cuts of a log, five for six pieces, each 6 minutes by the first log's two; a supposition of six falls on its end.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "body": "log",
+      "shown": []
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "cuts": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 5
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "A scene the kind refuses: 2, 3, 5, 8 step by 1, 2, 3 and are each the two before it together, so the next is 12 or 13.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "c2": {
+          "card": 2
+        },
+        "c3": {
+          "card": 3
+        },
+        "c5": {
+          "card": 5
+        },
+        "c8": {
+          "card": 8
+        }
+      },
+      "holds": ["c2", "c3", "c5", "c8", "?"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "steps that grow by one number, not each number the two before it together"
+      }
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "description": "The key of grade 3's lesson of posts and gaps: twelve trees in a row, 36 metres from the first to the fifth by the brace over them; how far is the first from the twelfth, under the brace with the \"?\"? Four gaps are 36, one is 9, and eleven gaps 99. The card 108, twelve nines, counts the trees.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "tree": {
+          "picture": "tree"
+        },
+        "c90": {
+          "card": 90
+        },
+        "c96": {
+          "card": 96
+        },
+        "c99": {
+          "card": 99
+        },
+        "c108": {
+          "card": 108
+        }
+      },
+      "holds": [
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree"
+      ],
+      "box": ["c90", "c96", "c99", "c108"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 1,
+            "to": 5,
+            "worth": 36
+          },
+          {
+            "from": 1,
+            "to": 12,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c108"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c108"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c99"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c99"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 99,
+    "asks": "value",
+    "witness": {
+      "each": 9,
+      "gaps": 11
+    }
+  }
+}

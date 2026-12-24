@@ -1,0 +1,35 @@
+{
+  "description": "A scene the kind refuses: a stage asked of a row whose part repeats.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c7": {
+          "card": 7
+        }
+      },
+      "holds": ["c4", "c7", "c4", "c7"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "stage": 10
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/stage",
+        "message": "a number of a row that keeps a step"
+      }
+    ]
+  }
+}

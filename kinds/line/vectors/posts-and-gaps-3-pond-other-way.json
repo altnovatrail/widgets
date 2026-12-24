@@ -1,0 +1,111 @@
+{
+  "description": "Fourteen stakes round a pond, the duck on the first and the frog on the fifth, 80 metres one way: how long is the other way round? Four gaps are 80, one 20, and the ten left 200.",
+  "scene": {
+    "line": {
+      "places": 14,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "duck": {
+          "picture": "duck"
+        },
+        "frog": {
+          "picture": "frog"
+        },
+        "rock": {
+          "picture": "rock"
+        },
+        "c120": {
+          "card": 120
+        },
+        "c180": {
+          "card": 180
+        },
+        "c200": {
+          "card": 200
+        }
+      },
+      "holds": [
+        "duck",
+        "rock",
+        "rock",
+        "rock",
+        "frog",
+        "rock",
+        "rock",
+        "rock",
+        "rock",
+        "rock",
+        "rock",
+        "rock",
+        "rock",
+        "rock"
+      ],
+      "box": ["c120", "c180", "c200"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 1,
+            "to": 5,
+            "worth": 80
+          },
+          {
+            "from": 5,
+            "to": 1,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "worth": {
+        "from": 5,
+        "to": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c180"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c180"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c200"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c200"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 200,
+    "asks": "value",
+    "witness": {
+      "each": 20,
+      "gaps": 10
+    }
+  }
+}

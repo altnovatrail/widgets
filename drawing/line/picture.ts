@@ -11,9 +11,11 @@
 // that no tap, key or part reaches what it hides. Nothing here names the DOM.
 
 import { chosenOf, filledOf, thingAt } from "../../kinds/line/box.js";
+import { type Brace, bracePart } from "../../kinds/line/braces.js";
 import { type ChangeOptions, queueIn } from "../../kinds/line/change.js";
 import { crossedOf } from "../../kinds/line/cross.js";
 import type { Each } from "../../kinds/line/each.js";
+import { type Square, squarePart, squaresOf } from "../../kinds/line/figure.js";
 import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
 import { type Jumper, jumpsMade } from "../../kinds/line/jump.js";
@@ -34,7 +36,7 @@ import {
   shownLine,
   waysShown,
 } from "../../kinds/line/parts.js";
-import type { PatternOptions } from "../../kinds/line/pattern.js";
+import { type PatternOptions, pastRow } from "../../kinds/line/pattern.js";
 import { lineCounters } from "../../kinds/line/posts.js";
 import { afterPart } from "../../kinds/line/ring.js";
 import { type RunSupposition, runSupposition } from "../../kinds/line/run.js";
@@ -60,7 +62,9 @@ import { supposedWaysOf, type WaysSupposition, waysSupposition } from "../../kin
 import { boxRound } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { thingCentre } from "./box.js";
+import type { BraceLaid } from "./braces.js";
 import { endSaid } from "./ends.js";
+import { squareBox } from "./figure.js";
 import { WAYS } from "./gears.js";
 import { hopFrames } from "./hops.js";
 import {
@@ -221,16 +225,9 @@ function changedRow(line: Line, run: Run, names: readonly string[], state: State
   return rowOf(line, run, names).map((held, i) => held ?? filled.get(line.first + i) ?? null);
 }
 
-/**
- * Whether the statement's row goes on past the places drawn: the scene's goal asks a place past the
- * last, a count to a length past it, or the place of a thing's nth that lies past it.
- */
-export function goesOn(scene: Scene): boolean {
-  if (scene.goal?.goal.name !== "pattern") return false;
-  const { ask, at, length, value } = scene.goal.options as PatternOptions;
-  const last = lastPlace(scene.line);
-  return (at ?? last) > last || length !== null || (ask === "nth" && (value ?? last) > last);
-}
+/** Whether the statement's row goes on past the places drawn, by what the scene's goal asks. */
+export const goesOn = (scene: Scene): boolean =>
+  scene.goal?.goal.name === "pattern" && pastRow(scene.line, scene.goal.options as PatternOptions);
 
 /**
  * What the widget shows of a state of a scene, without the parts a lesson's step hides, by their
@@ -573,7 +570,8 @@ function squareOf(l: Layout, { at }: Spot): Box {
  * The parts the stage lays, by their stage boxes: each place; on a line of things each gap between
  * neighbouring places, round a ring the last's to the first; each gap between posts, one part with
  * a gap between places of the same ID, its box round both; a ring's gap between two neighbours, of
- * either sort, by the frame of its hop, its outline; each place of the ring after its turn;
+ * either sort, by the frame of its hop, its outline; each brace the step shows; each square of a
+ * figure the scene makes a part; each place of the ring after its turn;
  * the row of a notebook's letters, where a step does not hide it; each line of a row laid in lines;
  * the jumper; and the row of options with each of its things. A place a row laid in lines leaves
  * out, and a gap beside one, is none. Their IDs are those of `parts` of `kinds/line/parts.ts`, but
@@ -594,6 +592,10 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
           },
         ],
   );
+  for (const { id, place, square, box } of squaresLaid(shown, l)) {
+    const label = said.square(square.row, square.column, shownNumber(line, place), square.added);
+    parts.push({ id, label, look: square.added ? "added" : "", box });
+  }
   if (l.ways !== undefined) {
     parts.push({ id: WAYS, label: said.ways, look: "", box: l.ways.box });
     l.ways.ways.forEach((way, i) => {
@@ -655,6 +657,9 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       between.set(part.id, { ...part, label: `${part.label}: ${word}`, look: "break" });
   }
   parts.push(...between.values());
+  for (const brace of bracesOf(shown, l)) {
+    parts.push({ id: brace.id, label: braceLabel(shown, brace, lang), look: "", box: brace.box });
+  }
   l.after?.spots.forEach((spot, i) => {
     const held = heldName(line.after?.[i] ?? null, line.things, lang);
     const label =
@@ -704,6 +709,43 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     });
   }
   return parts;
+}
+
+/** The braces the step shows, in the scene's order, as the layout lays every one of the scene's. */
+export function bracesOf(shown: Picture, l: Layout): readonly BraceLaid[] {
+  const laid = new Map((l.braces ?? []).map((brace) => [brace.id, brace]));
+  return (shown.line.braces?.runs ?? []).flatMap((run) => laid.get(bracePart(run)) ?? []);
+}
+
+/** A brace's run by its places and what it comes to, in words. */
+export function braceLabel(shown: Picture, brace: BraceLaid, lang: Language): string {
+  const run = shown.line.braces?.runs.find((one) => bracePart(one) === brace.id) as Brace;
+  const [from, to] = [run.from, run.to].map((place) => shownNumber(shown.line, place));
+  return text(lang).brace(from as number, to as number, brace.text.text);
+}
+
+/** A square of a figure on a place, as a part: its ID, where it is and the box of its cell. */
+interface SquareLaid {
+  readonly id: string;
+  readonly place: number;
+  readonly square: Square;
+  readonly box: Box;
+}
+
+/** The squares of the figures the scene gives on its places, where they are parts. */
+export function squaresLaid(shown: Picture, l: Layout): readonly SquareLaid[] {
+  const line = shown.line;
+  if (!line.squares) return [];
+  return l.spots.flatMap((spot, i) => {
+    const thing = line.things.get(line.holds?.[i] ?? "");
+    if (thing === undefined || !("figure" in thing)) return [];
+    return squaresOf(thing).map((square) => ({
+      id: squarePart(spot.number, square),
+      place: spot.number,
+      square,
+      box: squareBox(thing, square, spot.at, l.thing),
+    }));
+  });
 }
 
 /**

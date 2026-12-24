@@ -7,10 +7,12 @@
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
+import { bracesRules, bracesSchema } from "./braces.js";
 import { cluesSchema } from "./clues.js";
 import { eachSchema } from "./each.js";
+import { squaresSchema } from "./figure.js";
 import { gearsSchema } from "./gears.js";
-import { besideBody, maxNumber, maxPlaces, maxSpacing } from "./line.js";
+import { besideBody, besideSquares, maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
 import { lookSchema, maxBodyPlaces } from "./look.js";
 import { allows, holding, type Registry, type Schema } from "./operation.js";
@@ -101,6 +103,24 @@ export function lineSchema(registry: Registry): Schema {
               propertyNames: {
                 description: "An operation a log plays.",
                 enum: ["cut", "choose", "suppose"],
+              },
+            },
+          },
+        },
+        required: ["line", "operations"],
+      },
+    },
+    {
+      description: "Post, fill, choose and suppose alone beside braces.",
+      not: {
+        properties: {
+          line: holding("With braces.", "braces", { description: "Given." }),
+          operations: {
+            description: "Allowing another operation.",
+            not: {
+              propertyNames: {
+                description: "An operation played beside braces.",
+                enum: ["post", "fill", "choose", "suppose"],
               },
             },
           },
@@ -256,6 +276,8 @@ export function lineSchema(registry: Registry): Schema {
           gears: gears.member,
           lines: linesSchema(),
           each: eachSchema(),
+          braces: bracesSchema(),
+          squares: squaresSchema,
           ...lookSchema(),
           ...ringSchema(maxPlaces),
         },
@@ -265,9 +287,25 @@ export function lineSchema(registry: Registry): Schema {
           lines: ["holds"],
           after: ["holds"],
           end_words: ["holds"],
+          squares: ["things"],
         },
         allOf: [
           ...ringRules(),
+          ...bracesRules(),
+          ...(
+            [
+              ["closed", { description: "A ring.", const: true }],
+              ["vertical", { description: "Upright.", const: true }],
+              ["places", { description: "Too many.", minimum: 6 }],
+              ...besideSquares.map((member) => [member, { description: "Given." }] as const),
+            ] as const
+          ).map(([member, given]) => ({
+            description: "Squares as parts of a short open row of figures lying flat.",
+            not: {
+              properties: { [member]: given, squares: { description: "Parts.", const: true } },
+              required: [member, "squares"],
+            },
+          })),
           {
             not: {
               properties: {

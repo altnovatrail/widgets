@@ -1,0 +1,32 @@
+{
+  "description": "A scene the kind refuses: braces beside a spacing, which tells one gap, and a cut, which moves them.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "spacing": 9,
+      "braces": {
+        "runs": [
+          {
+            "from": 0,
+            "to": 4,
+            "worth": 36
+          }
+        ]
+      }
+    },
+    "operations": {
+      "cut": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/braces",
+        "message": "braces only of a row lying flat or a round ring, with none of spacing, unit, each, sides, lines, gears, body, clues, story, unseen, after"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "A scene the kind refuses: the squares of a figure 4 cells a side parts on a row of 3 places, where a phone's sheet draws them smaller than a finger takes.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "squares": true,
+      "things": {
+        "s1": {
+          "figure": ["#", "#", "#", "#"]
+        }
+      },
+      "holds": ["s1", null, null]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/squares",
+        "message": "squares as parts only of figures on an open row lying flat, of at most 5 cells along a side on 2 places, 3 on 3, 2 on 4 or 5, with no names or letters and none of posts, clues, story, gears, lines, notebook, room"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "description": "A scene the kind refuses: no stage of 4, 7, 10 has 45.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c7": {
+          "card": 7
+        },
+        "c10": {
+          "card": 10
+        }
+      },
+      "holds": ["c4", "c7", "c10"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "stage": 45
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern/stage",
+        "message": "a number the step puts on a place, at most place 1000"
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@ import type { ChangeOptions } from "./change.js";
 import type { Jumper } from "./jump.js";
 import { type Line, lastPlace, readLine, type State } from "./line.js";
 import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
-import type { PatternOptions } from "./pattern.js";
+import { type PatternOptions, pastRow } from "./pattern.js";
 import { lineCounters, ownCounters } from "./posts.js";
 import type { RoundOptions } from "./round.js";
 
@@ -28,6 +28,9 @@ export interface Scene {
 
 /** The operations a row laid in lines plays: no post, cut, jumper, queue or gear stands on it. */
 const inLines = new Set(["fill", "choose", "suppose"]);
+
+/** The operations a line with braces plays: a jumper's arc would lie where they do, a cut move them. */
+const besideBrace = new Set(["post", "fill", "choose", "suppose"]);
 
 /** The operations a log or a pole plays: it has no room for a post, a jumper or a thing on it. */
 const onBody = new Set(["cut", "choose", "suppose"]);
@@ -169,6 +172,16 @@ export function lineKind(
         }
       }
 
+      if (line != null && line.braces !== null) {
+        for (const named of chosen.keys()) {
+          if (besideBrace.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a line with braces plays: post, fill, choose or suppose",
+          });
+        }
+      }
+
       if (line != null && line.body !== null) {
         for (const named of chosen.keys()) {
           if (onBody.has(named)) continue;
@@ -206,6 +219,16 @@ export function lineKind(
       // Nothing stands on a place past the row but the thing the box chooses: a scene that plays
       // other operations and not the box's choice could never meet the goal that asks it.
       const far = goal?.goal.name === "pattern" ? (goal.options as PatternOptions).at : null;
+      // The row that goes on past its last place keeps room for the sign of it, and its figures are
+      // smaller: a square of one would be no part for a finger.
+      if (line?.squares && goal?.goal.name === "pattern") {
+        if (pastRow(line, goal.options as PatternOptions)) {
+          errors.push({
+            path: "/line/squares",
+            message: "squares as parts only where the goal asks nothing past the row",
+          });
+        }
+      }
       const playsChoice = chosen.size === 0 || chosen.has("choose");
       if (line !== undefined && far != null && far > lastPlace(line) && !playsChoice) {
         errors.push({

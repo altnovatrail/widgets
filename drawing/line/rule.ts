@@ -10,9 +10,11 @@ import {
   answerAt,
   answers,
   holdsWhat,
+  numberOf,
   type Pattern,
   type PatternOptions,
   patternOf,
+  thingOn,
 } from "../../kinds/line/pattern.js";
 import type { Thing } from "../../kinds/line/things.js";
 import { thingCentre } from "./box.js";
@@ -70,22 +72,28 @@ export interface Answer {
 /**
  * The answer of a goal of patterns at a state: the thing the rule puts on the "?" the goal asks
  * about, else on every place to fill, right where the place holds it or, on the "?", wherever what
- * answers it — the thing put there, else the thing chosen — meets the goal; the thing of the box it asks, or the cards of the box that
- * show the number; and the places of the thing a count counts, none where it counts past the row.
+ * answers it — the thing put there, else the thing chosen — meets the goal; the thing of the box it asks, or the things of the box that
+ * show the number, or the place of a stage; and the places of the thing a count counts, none where it counts past the row.
  */
 export function answerOf(line: Line, goal: PatternOptions, state: State): Answer {
   const { pattern } = goal;
-  const dots = "dots" in pattern.rule && pattern.rule.dots;
-  const thingOf = (wanted: string | number): Thing | undefined =>
-    typeof wanted === "number" ? { card: wanted, dots } : line.things.get(wanted);
+  const dots = "form" in pattern.rule && pattern.rule.form === "dots";
+  // A figure the scene does not draw answers by its number, on a card.
+  const figures = "form" in pattern.rule && pattern.rule.form === "figure";
+  const thingOf = (wanted: string | number, i: number): Thing | undefined => {
+    if (typeof wanted === "string") return line.things.get(wanted);
+    const drawn = figures ? thingOn(line, pattern, i) : null;
+    return drawn === null ? { card: wanted, dots } : line.things.get(drawn);
+  };
   const places = Array.from({ length: line.places }, (_, i) => line.first + i).filter((place) =>
     goal.at === null ? toFill(line, place) : place === goal.at,
   );
   const chose = goal.at !== null && answers(line, goal, answerAt(line, goal.at, state));
   return {
     places: places.flatMap((place) => {
-      const wanted = pattern.row[indexOf(line, place)] as string | number;
-      const thing = thingOf(wanted);
+      const index = indexOf(line, place);
+      const wanted = pattern.row[index] as string | number;
+      const thing = thingOf(wanted, index);
       const right = chose || holdsWhat(line, pattern, thingAt(line, state, place), wanted);
       return thing === undefined ? [] : [{ place, thing, right }];
     }),
@@ -93,17 +101,29 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
       goal.thing !== null
         ? [goal.thing]
         : goal.at !== null && goal.value !== null
-          ? line.box.filter((id) => {
-              const thing = line.things.get(id);
-              return thing !== undefined && "card" in thing && thing.card === goal.value;
-            })
-          : [],
+          ? line.box.filter((id) => numberOf(line.things.get(id))?.number === goal.value)
+          : // The box of a row left to fill holds the row's own numbers, not places.
+            goal.stage !== null && places.length === 0
+            ? line.box.filter((id) => {
+                const thing = line.things.get(id);
+                return thing !== undefined && "card" in thing && thing.card === goal.value;
+              })
+            : [],
     // A count past the drawn row is read off the rule: numbering the row drawn would tell another.
     counted:
       goal.counted === null || goal.length !== null
         ? []
         : pattern.row.flatMap((id, i) => (id === goal.counted ? [line.first + i] : [])),
   };
+}
+
+/**
+ * Whether the panel shows the answer of a goal of patterns: a number past the drawn row of a scene
+ * with no box to frame it in leaves nothing to lay.
+ */
+export function laysAnswer(line: Line, goal: PatternOptions): boolean {
+  const { places, box, counted } = answerOf(line, goal, { posts: [] });
+  return places.length + box.length + counted.length > 0;
 }
 
 /** How far a copy's outline lies out from a thing on either side, and an answer's frame. */

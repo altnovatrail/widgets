@@ -1,0 +1,48 @@
+{
+  "description": "A string of beads, red, red, blue, blue, green, that goes on: at which place is the 150th green bead? Each part of five ends in one, so place 750.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "green": {
+          "bead": "green"
+        }
+      },
+      "holds": ["red", "red", "blue", "blue", "green", "red", "red", "blue", "blue", "green"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "nth": {
+          "green": 150
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 750,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red", "red", "blue", "blue", "green"],
+        "copies": [1, 6]
+      },
+      "row": ["red", "red", "blue", "blue", "green", "red", "red", "blue", "blue", "green"]
+    }
+  }
+}

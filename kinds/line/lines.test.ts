@@ -145,7 +145,9 @@ describe("a row laid in lines", () => {
 describe("the goal of patterns past the drawn row", () => {
   test("reads the rule on any place past the row: the part's thing, the step's number", () => {
     expect(line.asks?.(sceneOf(vector("pattern-far-step")))).toMatchObject({ value: 78 });
-    expect(ruleAt({ rule: { step: 9, dots: false }, row: [15, 24, 33, 42] }, 7)).toBe(78);
+    expect(ruleAt({ rule: { step: 9, grows: 0, form: "card" }, row: [15, 24, 33, 42] }, 7)).toBe(
+      78,
+    );
     expect(
       ruleAt({ rule: { part: ["a", "b", "c"], copies: [1, 4] }, row: ["a", "b", "c", "a"] }, 24),
     ).toBe("a");
@@ -197,10 +199,14 @@ describe("the goal of patterns past the drawn row", () => {
     ]);
     const beads = row(6, {}, { ask: "number", at: 9 });
     expect(errorsOf(beads)).toEqual([
-      { path: "/goal/pattern", message: "a card on place 9, whose number the goal asks" },
+      {
+        path: "/goal/pattern",
+        message: "a card or a figure on place 9, whose number the goal asks",
+      },
     ]);
     // A row that reaches the farthest place leaves none past it.
-    expect(paths(row(maxFar + 1, {}, { ask: "number", at: maxFar }))).toEqual(["/goal/pattern/at"]);
+    const last = row(100, { first: maxFar - 99 }, { ask: "number", at: maxFar });
+    expect(paths(last)).toEqual(["/goal/pattern/at"]);
   });
 
   test("is met by the thing chosen, as nothing stands on a place past the row", () => {

@@ -1,0 +1,41 @@
+{
+  "description": "A scene the kind refuses: 10, 7, 5, 4 step down by 3, 2, 1, so the next step is nothing.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "c10": {
+          "card": 10
+        },
+        "c7": {
+          "card": 7
+        },
+        "c5": {
+          "card": 5
+        },
+        "c4": {
+          "card": 4
+        }
+      },
+      "holds": ["c10", "c7", "c5", "c4", "?"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "steps that grow by one number and never come to nothing or turn back on the row"
+      }
+    ]
+  }
+}

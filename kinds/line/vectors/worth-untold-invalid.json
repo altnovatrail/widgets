@@ -1,0 +1,26 @@
+{
+  "description": "A scene the kind refuses: no brace gives what a run of gaps comes to.",
+  "scene": {
+    "line": {
+      "places": 6
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/worth",
+        "message": "a line of which a brace gives what a run of gaps comes to"
+      }
+    ]
+  }
+}

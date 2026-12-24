@@ -1,11 +1,12 @@
 // How a place of line or the row of options shows what it holds, worked out from the thing's data alone: a
 // bead of a colour, a shape of a colour, a card with a number in figures or in dots, a picture of
-// the set, the asked "?" and an empty place, each as figures in a square of 100 by 100 whose looks
-// are classes of the style; and the size a thing is drawn at. A bead and a shape carry the mark of
-// their colour, so that two colours differ by more than their hue; a ball of boxes is a bead, its
-// marks among these. Nothing here names the DOM.
+// the set, a figure of squares, as figure.ts lays it, the asked "?" and an empty place, each as
+// figures in a square of 100 by 100 whose looks are classes of the style; and the size a thing is
+// drawn at. A bead and a shape carry the mark of their colour, so that two colours differ by more
+// than their hue; a ball of boxes is a bead, its marks among these. Nothing here names the DOM.
 
 import { type Color, colors, type Held, type Shape, type Thing } from "../../kinds/line/things.js";
+import { figureFigures } from "./figure.js";
 import { PICTURES } from "./pictures.js";
 import { bar, circle, type Drawn, ellipse, path, rect, ring, star, VIEW, words } from "./shapes.js";
 
@@ -228,6 +229,7 @@ export function thingFigures(thing: Thing): Drawn[] {
   if ("bead" in thing) return bead(thing.bead);
   if ("shape" in thing) return shape(thing.shape, thing.color);
   if ("card" in thing) return card(thing.card, thing.dots);
+  if ("figure" in thing) return figureFigures(thing);
   return [...PICTURES[thing.picture]];
 }
 
@@ -236,6 +238,16 @@ export const BOX_THING = 32;
 
 /** The largest a thing is drawn on a place, in CSS px. */
 export const MOST_THING = 48;
+
+/**
+ * A row of figures of squares: its widest slot, and the room between two figures. A figure takes
+ * the room a thing leaves empty, so that a child counts its squares, and at the widest a square of
+ * five to a side takes a finger where it is a part.
+ */
+export const FIGURE = { slot: 140, apart: 6 } as const;
+
+/** The side of a figure of squares in a slot of a row. */
+export const figureSize = (slot: number): number => Math.max(0, Math.floor(slot - FIGURE.apart));
 
 /**
  * The side of a thing on a place whose neighbours lie a pitch apart, in CSS px: 2 px less than the

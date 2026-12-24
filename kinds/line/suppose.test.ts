@@ -76,9 +76,9 @@ describe("a supposition", () => {
     expect(again).toEqual({ ok: true, state });
   });
 
-  test("refuses what names no part of 1 to 4 things, and a thing the line lacks", () => {
+  test("refuses what names no part of 1 to 6 things, and a thing the line lacks", () => {
     expect(refusal({ suppose: { part: [] } })).toBe("no-part");
-    expect(refusal({ suppose: { part: ["red", "red", "red", "red", "red"] } })).toBe("no-part");
+    expect(refusal({ suppose: { part: Array(7).fill("red") } })).toBe("no-part");
     expect(refusal({ suppose: { part: "red" } })).toBe("no-part");
     expect(refusal({ suppose: { part: [1] } })).toBe("no-part");
     expect(refusal({ suppose: { part: ["red"], at: 1 } })).toBe("no-part");
@@ -240,7 +240,7 @@ describe("the schema of a supposition", () => {
     expect(stateValid(line.start(necklace))).toBe(true);
     for (const move of [
       { suppose: { part: [] } },
-      { suppose: { part: ["a", "b", "c", "d", "e"] } },
+      { suppose: { part: ["a", "b", "c", "d", "e", "f", "g"] } },
       { suppose: { part: ["Red"] } },
       { suppose: { part: ["red"], at: 1 } },
     ]) {
@@ -494,6 +494,25 @@ describe("a place supposed", () => {
       operations: { suppose: {} },
     });
     expect(refused(once, place(4))).toBe("no-repeat");
+  });
+
+  test("lays the numbers a row's step comes to, where the line has a thing for each", () => {
+    const things = Object.fromEntries([4, 7, 10, 13, 16].map((card) => [`c${card}`, { card }]));
+    const steps = (holds: readonly (string | null)[]) =>
+      read({ line: { places: 6, first: 1, things, holds }, operations: { suppose: {} } });
+    const row = steps(["c4", "c7", "c10", null, ASKED, null]);
+    expect(placeSupposition(row.line, line.start(row), 5)).toEqual({
+      place: 5,
+      laid: [{ place: 4, thing: "c13" }],
+    });
+    expect(play(row, [place(6)]).supposed).toEqual({ at: 6 });
+    // Place 6 would hold 19, of which the line has no card: it is none to lay, nor is it needed.
+    const longer = read({
+      line: { places: 7, first: 1, things, holds: ["c4", "c7", "c10", null, null, null, ASKED] },
+      operations: { suppose: {} },
+    });
+    expect(refused(longer, place(6))).toBe("taken");
+    expect(refused(longer, place(7))).toBe("no-repeat");
   });
 
   test("refuses a part that breaks in the lines left out, where nothing would show it", () => {

@@ -15,9 +15,10 @@ import { round } from "./round.js";
 import { sorted } from "./sorted.js";
 import { suppose } from "./suppose.js";
 import { gears, turn } from "./turn.js";
+import { worth } from "./worth.js";
 
 export const registry: Registry = {
-  version: "1.28",
+  version: "1.29",
   operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut],
-  goals: [counters, every, pattern, order, ends, counted, between, sorted, gears, ...round],
+  goals: [counters, every, pattern, order, ends, counted, between, sorted, gears, worth, ...round],
 };

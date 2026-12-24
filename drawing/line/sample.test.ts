@@ -90,6 +90,17 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("names braces by the shape they lie on, and figures of squares", () => {
+    const braces = { runs: [{ from: 0, to: 2, worth: 6 }] };
+    const drawn = (line: unknown) => [...things(vector({ line, operations: {} }))];
+    expect(drawn({ places: 4, braces })).toContain("braces on a row");
+    expect(drawn({ places: 4, closed: true, braces })).toContain("braces on a round");
+    const figures = { a: { figure: ["#+"] } };
+    expect(drawn({ places: 2, things: figures, holds: ["a", null] })).toContain(
+      "figures of squares",
+    );
+  });
+
   test("takes every operation and member of the line as drawn", () => {
     const queue = {
       places: 3,

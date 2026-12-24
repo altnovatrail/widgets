@@ -26,7 +26,10 @@ const cutsOf = (line: Line, state: State): number =>
     (place) => line.closed || (place !== line.first && place !== lastPlace(line)),
   ).length;
 
-/** The line's own counters: every scene has them, but total, which a line with each has. */
+/**
+ * The line's own counters: every scene has them, but total, which a line with each has, and length,
+ * which a line with braces lacks: its spacing is not told, and a length by it would deny them.
+ */
 export const lineCounters: Readonly<Record<string, Counter>> = {
   posts: {
     description: "The posts on the line.",
@@ -39,7 +42,7 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
   },
   length: {
     description:
-      "The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none.",
+      "The gaps' lengths together, each its count of places times the spacing: on an open line from the first post to the last, 0 where there are fewer than two posts; on a ring the whole way round where there is a post, 0 where there is none. None on a line with braces, whose spacing is what they tell.",
     value(line, _options, state) {
       const on = posts(line, state);
       if (line.closed) {
@@ -47,6 +50,7 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
       }
       return on.length < 2 ? 0 : ((on.at(-1) as number) - (on[0] as number)) * line.spacing;
     },
+    has: (line) => line.braces === null,
   },
   total: {
     description:

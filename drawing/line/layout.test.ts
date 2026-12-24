@@ -52,6 +52,8 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   gears: null,
   lines: null,
   each: null,
+  braces: null,
+  squares: false,
   shown: null,
   unit: null,
   post: null,

@@ -7,13 +7,15 @@
 // the places hold and the row of options are the line's too, read by things.ts, and so are the clues that
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
-// look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, and what each
-// cut or gap takes, by each.ts.
+// look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, what each cut
+// or gap takes, by each.ts, and what several gaps come to at once, by braces.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { type Braces, readBraces } from "./braces.js";
 import { type Clue, type Frame, readClues } from "./clues.js";
 import { type Each, readEach } from "./each.js";
+import { mostSquares, sideOf } from "./figure.js";
 import { type Gears, readGears } from "./gears.js";
 import { type Lines, readLines } from "./lines.js";
 import { type LineLook, lookMembers, maxBodyPlaces, readLineLook } from "./look.js";
@@ -59,6 +61,10 @@ export interface Line extends Things, LineLook, Ring {
   readonly lines: Lines | null;
   /** What each cut or each gap takes, which the counter total counts; null where left out. */
   readonly each: Each | null;
+  /** What runs of several gaps come to at once, each under a brace; null where left out. */
+  readonly braces: Braces | null;
+  /** Whether each square of a figure on a place is a part of its own. */
+  readonly squares: boolean;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -185,6 +191,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
         "gears",
         "lines",
         "each",
+        "braces",
+        "squares",
         ...lookMembers,
         ...ringMembers,
       ],
@@ -256,6 +264,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     gears: null,
     lines: null,
     each,
+    braces: null,
+    squares: false,
     ...things,
     ...look,
     ...noRing,
@@ -267,6 +277,12 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     o.gears === undefined ? null : readGears(o.gears, line, pointer(path, "gears"), errors);
   const lines =
     o.lines === undefined ? null : readLines(o.lines, line, pointer(path, "lines"), errors);
+  const braces = o.braces === undefined ? null : readBraces(o, line, path, errors);
+  const squares =
+    o.squares === undefined ? false : readBoolean(o.squares, pointer(path, "squares"), errors);
+  if (squares === true) {
+    squaresTaken({ ...line, posts: posts ?? [] }, o, pointer(path, "squares"), errors);
+  }
   if (look.numbers === "back" && (closed || gears != null)) {
     errors.push({
       path: pointer(path, "numbers"),
@@ -288,9 +304,43 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     gears === undefined ||
     lines === undefined ||
     ring === undefined ||
+    braces === undefined ||
+    squares === undefined ||
     errors.length > before
     ? undefined
-    : { ...line, posts, clues, story, gears, lines, ...ring };
+    : { ...line, posts, clues, story, gears, lines, braces, squares, ...ring };
+}
+
+/** The members of a line beside which no square of a figure is a part. */
+export const besideSquares = [
+  ...["posts", "clues", "story", "gears", "lines", "notebook", "room"],
+] as const;
+
+/**
+ * Adds the error of squares made parts where a row lays none a finger takes: it is no open row of
+ * things lying flat, holds no figure, has more places or a figure of more cells than a phone's
+ * sheet has room for, or lays names, letters or posts with them.
+ */
+function squaresTaken(
+  line: Line,
+  o: { readonly [member: string]: unknown },
+  path: string,
+  errors: SceneError[],
+): void {
+  const things = [...line.things.values()];
+  const held = (line.holds ?? []).flatMap((id) => {
+    const thing = line.things.get(id ?? "");
+    return thing !== undefined && "figure" in thing ? [thing] : [];
+  });
+  const row = !line.closed && !line.vertical && besideSquares.every((m) => o[m] === undefined);
+  const bare = !things.some((thing) => "name" in thing || thing.letter !== undefined);
+  const most = mostSquares(line.places);
+  const small = things.every((thing) => !("figure" in thing) || sideOf(thing) <= most);
+  if (row && bare && held.length > 0 && small) return;
+  errors.push({
+    path,
+    message: `squares as parts only of figures on an open row lying flat, of at most ${mostSquares(2)} cells along a side on 2 places, ${mostSquares(3)} on 3, ${mostSquares(4)} on 4 or 5, with no names or letters and none of ${besideSquares.join(", ")}`,
+  });
 }
 
 /**

@@ -1,0 +1,87 @@
+{
+  "description": "The answer of the fork of grade 3's lesson of patterns: stage 10 by the step of 3 has 4 and nine steps, 31, and not 32, stage 5 twice.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c7": {
+          "card": 7
+        },
+        "c10": {
+          "card": 10
+        },
+        "c13": {
+          "card": 13
+        },
+        "c16": {
+          "card": 16
+        },
+        "c31": {
+          "card": 31
+        },
+        "c32": {
+          "card": 32
+        },
+        "c40": {
+          "card": 40
+        }
+      },
+      "holds": ["c4", "c7", "c10", "c13", "c16", null, null, null, null, "?"],
+      "box": ["c31", "c32", "c40"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c32"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c31"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c31"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 31,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [4, 7, 10, 13, 16, 19, 22, 25, 28, 31]
+    }
+  }
+}

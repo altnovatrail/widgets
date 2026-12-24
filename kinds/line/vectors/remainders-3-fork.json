@@ -1,0 +1,85 @@
+{
+  "description": "The fork of grade 3's lesson of remainders: place 140 ends the 28th part, so nothing is left over; is the fruit the first of the part or the last? The option is played as a place supposed, 5, the last of a part, and the kiwi stands there.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "lemon": {
+          "picture": "lemon"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        }
+      },
+      "holds": [
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi",
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi"
+      ],
+      "box": ["apple", "pear", "lemon", "banana", "kiwi"]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 5
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

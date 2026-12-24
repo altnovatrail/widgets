@@ -77,6 +77,8 @@ import { lettersLaid } from "./letters.js";
 import { logLaid } from "./log.js";
 import {
   barUnder,
+  braceLabel,
+  bracesOf,
   counterText,
   eachText,
   goesOn,
@@ -681,6 +683,7 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
                 ? [said.line(line.places, line.first, line.first + line.places - 1, l.shape)]
                 : []),
               ...(shown.goesOn ? [said.goesOn] : []),
+              ...bracesOf(shown, l).map((brace) => `${braceLabel(shown, brace, this.#lang)}.`),
               ...roundSaid(shown, l, roundGoal(this.#view?.scene as Scene), this.#lang),
               said.keys,
             ]
@@ -922,6 +925,11 @@ export class LineDrawing implements Drawing<Scene, State, Move>, Showings {
     }
     for (const ring of posts.rings) out.push(this.#circle("break", ring.at, ring.r));
     if (posts.unit !== undefined) out.push(this.#text("unit", posts.unit.at, posts.unit.text));
+    for (const brace of bracesOf(shown, l)) {
+      for (const [from, to] of brace.leaders) out.push(this.#line("brace-leader", from, to));
+      out.push(this.#el("path", "brace", { d: brace.path }));
+      out.push(this.#text(brace.asked ? "worth asked" : "worth", brace.text.at, brace.text.text));
+    }
     out.push(...this.#box(shown, l));
     for (const shows of rule.things) {
       out.push(this.#el("path", "answer-ground", { d: shows.ground }));

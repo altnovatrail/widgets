@@ -114,14 +114,17 @@ describe("the things of a line", () => {
       },
     ]);
     expect(errors({ places: 2, things: { a: "red", b: { bead: "red", shape: "star" } } })).toEqual([
-      { path: "/line/things/a", message: "a thing: a bead, a shape, a card or a picture" },
+      {
+        path: "/line/things/a",
+        message: "a thing: a bead, a shape, a card, a picture or a figure",
+      },
       { path: "/line/things/b/shape", message: "no member of this name is allowed here" },
     ]);
     expect(
-      errors({ places: 2, things: { a: { card: 1, dots: "yes" }, b: { card: 101 } } }),
+      errors({ places: 2, things: { a: { card: 1, dots: "yes" }, b: { card: 1001 } } }),
     ).toEqual([
       { path: "/line/things/a/dots", message: "true or false" },
-      { path: "/line/things/b/card", message: "a whole number from 0 to 100" },
+      { path: "/line/things/b/card", message: "a whole number from 0 to 1000" },
     ]);
     expect(errors({ places: 2, things: beads, holds: "red", box: "red" })).toEqual([
       { path: "/line/holds", message: "an array of at least 0 items" },
@@ -160,7 +163,10 @@ describe("the things of a line", () => {
       { path: "/line/things/b/letter", message: letter },
       { path: "/line/things/c/letter", message: letter },
       { path: "/line/things/d/dots", message: "no member of this name is allowed here" },
-      { path: "/line/things/e", message: "a thing: a bead, a shape, a card or a picture" },
+      {
+        path: "/line/things/e",
+        message: "a thing: a bead, a shape, a card, a picture or a figure",
+      },
     ]);
   });
 

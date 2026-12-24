@@ -9,7 +9,15 @@ import type { PatternOptions } from "../../kinds/line/pattern.ts";
 import { cellCentre } from "./box.ts";
 import { beside, layout, loop, roundedBox } from "./layout.ts";
 import { picture } from "./picture.ts";
-import { ANSWER_OUT, answerOf, COPY_OUT, copiesOf, ruleGoal, ruleLaid } from "./rule.ts";
+import {
+  ANSWER_OUT,
+  answerOf,
+  COPY_OUT,
+  copiesOf,
+  laysAnswer,
+  ruleGoal,
+  ruleLaid,
+} from "./rule.ts";
 import { pathOff } from "./showing.ts";
 
 const scene = (input: unknown): Scene => {
@@ -174,6 +182,43 @@ describe("the answer", () => {
     const answer = answerOf(cards.line, goalOf(cards), { posts: [], filled: { "3": "c5" } });
     expect(answer.places).toEqual([{ place: 3, thing: { card: 5, dots: false }, right: true }]);
     expect(answer.box).toEqual(["c5", "d5"]);
+  });
+
+  test("frames the place of a number among the options, and lays nothing where there are none", () => {
+    const stage = (box: string[]) =>
+      scene({
+        line: {
+          places: 3,
+          first: 1,
+          things: Object.fromEntries([4, 7, 8, 10].map((card) => [`c${card}`, { card }])),
+          holds: ["c4", "c7", "c10"],
+          ...(box.length > 0 ? { box } : {}),
+        },
+        operations: box.length > 0 ? { choose: {} } : {},
+        goal: { pattern: { stage: 25 } },
+      });
+    const options = stage(["c7", "c8"]);
+    expect(answerOf(options.line, goalOf(options), start)).toEqual({
+      places: [],
+      box: ["c8"],
+      counted: [],
+    });
+    expect(laysAnswer(options.line, goalOf(options))).toBe(true);
+    const bare = vector("patterns-3-staircase-stage");
+    expect(laysAnswer(bare.line, goalOf(bare))).toBe(false);
+    const row = vector("patterns-key");
+    expect(laysAnswer(row.line, goalOf(row))).toBe(true);
+  });
+
+  test("lays the next figure where the scene draws it, else a card of its number", () => {
+    const drawn = vector("patterns-3-staircase-figure");
+    const [figure] = answerOf(drawn.line, goalOf(drawn), start).places;
+    expect(figure).toMatchObject({ place: 5, thing: { figure: expect.any(Array) }, right: false });
+    const numbered = vector("patterns-3-staircase-thing");
+    expect(answerOf(numbered.line, goalOf(numbered), start)).toMatchObject({
+      places: [{ place: 5, thing: { card: 15, dots: false } }],
+      box: ["c15"],
+    });
   });
 });
 

@@ -1,0 +1,102 @@
+{
+  "description": "A staircase of 1, 3, 6 and 10 squares, stage 5 asked, drawn among the options: 15 squares, the step growing by 1, beside a figure of 14 whose last step did not grow. The options' figures are drawn at the row's scale.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "t1": {
+          "figure": ["#"]
+        },
+        "t2": {
+          "figure": ["#.", "++"]
+        },
+        "t3": {
+          "figure": ["#..", "##.", "+++"]
+        },
+        "t4": {
+          "figure": ["#...", "##..", "###.", "++++"]
+        },
+        "t5": {
+          "figure": ["#....", "##...", "###..", "####.", "+++++"]
+        },
+        "wrong": {
+          "figure": ["#....", "##...", "###..", "####.", "++++."]
+        }
+      },
+      "holds": ["t1", "t2", "t3", "t4", "?"],
+      "box": ["wrong", "t5"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "row"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "wrong"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "wrong"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "t5"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "t5"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": 5,
+            "thing": "t5"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "filled": {
+          "5": "t5"
+        }
+      }
+    ]
+  }
+}

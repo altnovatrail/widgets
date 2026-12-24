@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д108.
+Numbers are not reused: next — Д109.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -48,3 +48,4 @@ Numbers are not reused: next — Д108.
 | Д105 | `sums` has no wheel of numbers, no ring whose box holds the sum of its neighbours' circles and no wall of times (`kinds/sums/scene.ts`, `kinds/sums/wall.ts`) | T1048 of spec's E59 | the tasks of grade 3 on them stay a text or a picture, with no figure to act on | when a lesson or a task of Сам asks one on the panel: a figure on the places and rules of `kinds/sums/figure.ts`; the wall of times needs a constraint of products in the core of constraints |
 | Д106 | A wall or a magic figure of `sums` past about 200 in which two open places must be found together, as a "?" that counts twice in the top, is refused as past the core's limit of work (`largestOf` of `kinds/sums/goals.ts`, the search of `cores/constraints.ts`) | T1048 of spec's E59 | an author of a task with such a figure gets a refusal of its cost, not of its answer, and lays smaller numbers or a pool | when a task needs one: bounds narrowed by two rules at once in the core, before it tries numbers |
 | Д107 | On a block of cubes and on a net of `solids` the tutor's showings are the answer alone: `show_count` and `show_hidden` are refused `no-building` there (`hiddenShown` and `countShown` of `drawing/solids/counting.ts`), so no number is laid on a block's cubes or beside its layers, and the cube two tunnels share is not shown on its own; and a net asked which cube it makes, or a shape of the options, is not folded before the learner | T1052 | in Сам of the lessons `views` and `nets` of grade 3 the tutor explains a count, a shared cube or a mirror image in words, with a highlight of a cut, a layer or a square | when a lesson or the tutor's hints ask one: a count by layers laid over the block, the shared cube brought out as a hidden one is, and the option's shape or the net folded beside the sheet by a handle |
+| Д108 | The answer of the goal `worth` of `line`, what a run of gaps comes to by its braces, is not shown by `show_answer` (`drawing/line/rule.ts`), which refuses it `no-rule`: neither the card of the options that answers is framed nor what one gap comes to said | T1049 of spec's E59 | a tutor asked for the answer of such a task says it in words and marks the brace, with nothing laid on the panel | when a lesson or a tutor's help shows this answer: the card framed, and each gap of the run numbered as a count of gaps is |
