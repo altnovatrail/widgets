@@ -4,8 +4,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { cells } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
-import type { State } from "../../kinds/cells/sheet.ts";
+import { readCell, type State } from "../../kinds/cells/sheet.ts";
 import type { Box } from "../frame.ts";
+import { flatLayout } from "./flat.ts";
+import { HELD_NONE, layTaps, pieceTapped, placeTapped } from "./flatPieces.ts";
 
 /** The panel of the briefs' phone of 390 CSS px: the sheet of 306 less its sides. */
 export const PANEL = 298;
@@ -42,6 +44,35 @@ export function stateAfter(scene: Scene, ...moves: readonly Move[]): State {
     const played = cells.play(scene, state, move, { version: 0, seed: "0" });
     if (!played.ok) throw new Error(`${JSON.stringify(move)}: ${played.reason}`);
     state = played.state;
+  }
+  return state;
+}
+
+/**
+ * The state of a scene of pieces once figures are laid by the learner's taps from its start, each
+ * by its cells: the piece chosen, turned until it lies so, and the cell its first square goes on.
+ */
+export function laidByTaps(
+  scene: Scene,
+  width: number,
+  figures: readonly (readonly string[])[],
+): State {
+  const laid = flatLayout(scene, width).pieces;
+  if (laid === null) throw new Error("the scene lays no pieces");
+  let state = cells.start(scene);
+  let held = HELD_NONE;
+  for (const figure of figures) {
+    const taps = layTaps(scene, figure);
+    if (taps === undefined) throw new Error(`no piece lies on ${figure}`);
+    for (let tap = 0; tap <= taps.way; tap += 1) {
+      held = pieceTapped({ scene, state, laid, held }, taps.piece).held;
+    }
+    const on = readCell(scene.sheet, taps.cell, "", []) as number;
+    const placed = placeTapped({ scene, state, laid, held }, on);
+    const next = cells.play(scene, state, placed.move as Move, { version: 0, seed: "0" });
+    if (!next.ok) throw new Error(`${figure}: ${next.reason}`);
+    state = next.state;
+    held = { ...held, piece: null };
   }
   return state;
 }

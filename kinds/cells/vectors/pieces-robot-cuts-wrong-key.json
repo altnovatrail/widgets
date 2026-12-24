@@ -1,0 +1,126 @@
+{
+  "description": "The task pieces-robot-cuts-wrong-key, seen flat: five keys, each four squares in a line with one more at its side, the tooth; A, C, D and E are one shape turned, and B its mirror image, the task's key. Each option lays its key as the operation polyomino's one shape, turned but not turned over, on a sheet of 4 by 4 that each fits. The sequence chooses E, which the task's trap takes for turned over, then B.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "A4", "B2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "B2", "C1", "C2", "D2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "B1", "B2", "C2", "D2"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "C1", "C2", "D1"]],
+            "flip": false
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A3", "B1", "B2", "B3", "B4"]],
+            "flip": false
+          }
+        }
+      }
+    ],
+    "goal": {
+      "odd_shape": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "e"
+        },
+        "state": {
+          "marks": {},
+          "option": "e"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "alike": 0
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "alike": 3
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "alike": 3
+        }
+      ]
+    }
+  }
+}

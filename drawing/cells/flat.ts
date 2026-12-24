@@ -272,27 +272,39 @@ function plainCell(scene: Scene, on: Device): number {
   return Math.min(cell, Math.max(TARGET, Math.floor(tall / scene.sheet.rows / STEP) * STEP));
 }
 
+/** How much smaller a cell's side is taken, in CSS px, for a set that then lies in a line less. */
+const LINE_LESS = 4;
+
 /**
  * A cell's side for a board and its set: the side given, or, where the two would stand taller than
  * the device's `tall`, the largest smaller one that keeps them within it, else the one they stand
- * lowest at; even, so that a piece in its slot's middle falls on whole pixels.
+ * lowest at; then a side a little smaller yet, `LINE_LESS` at most, where the set lies in a line
+ * less at it: a line of slots costs far more of the panel than those pixels. Even, so that a piece
+ * in its slot's middle falls on whole pixels.
  */
 function setSide(scene: Scene, pieces: Pieces, side: number, width: number, on: Device): number {
   const { tall } = PIECE_SIZES[on];
   const least = leastSide(scene, pieces);
   const s = FLAT_SIZES[on];
   const rows = boardLaid(scene, pieces) ? scene.sheet.rows : 0;
-  const height = (at: number): number => {
-    const top = s.top + (rows === 0 ? 0 : rows * at + s.gap);
-    return piecesLayout(pieces, width, top, at, on).bottom + s.bottom;
-  };
+  const laid = (at: number): PiecesLaid =>
+    piecesLayout(pieces, width, s.top + (rows === 0 ? 0 : rows * at + s.gap), at, on);
+  const height = (at: number): number => laid(at).bottom + s.bottom;
   let lowest = { side, height: height(side) };
   for (let at = side - 2; at >= least && lowest.height > tall; at -= 2) {
     const stands = height(at);
     if (stands < lowest.height) lowest = { side: at, height: stands };
   }
+  const lines = slotLines(laid(lowest.side));
+  for (let at = lowest.side - 2; at >= Math.max(least, lowest.side - LINE_LESS); at -= 2) {
+    if (slotLines(laid(at)) < lines) return at;
+  }
   return lowest.side;
 }
+
+/** The lines a set's slots lie in: those of one line stand on one level. */
+const slotLines = ({ slots }: PiecesLaid): number =>
+  new Set(slots.map(({ slot }) => slot.y + slot.height)).size;
 
 /** The square of each cell the scene paints, a tile of its colour. */
 function tileFigures(scene: Scene, cells: readonly Box[]): readonly Drawn[] {

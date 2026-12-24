@@ -11,7 +11,16 @@ import type { LayOn } from "../../kinds/cells/lay.ts";
 import type { Square } from "../../kinds/cells/polyomino.ts";
 import { cellName, type State } from "../../kinds/cells/sheet.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
-import { flatVectors, named, PANEL, read, stateAfter, within, written } from "./flat.fixture.ts";
+import {
+  flatVectors,
+  laidByTaps,
+  named,
+  PANEL,
+  read,
+  stateAfter,
+  within,
+  written,
+} from "./flat.fixture.ts";
 import { type FlatLayout, flatLayout, flatParts, flatShown } from "./flat.ts";
 import {
   boardLaid,
@@ -305,6 +314,18 @@ describe("the slots of the pieces", () => {
     expect(leastSide(walked, piecesOf(walked) as Pieces)).toBe(24);
     // What stands low enough keeps the device's cell.
     expect(laidOf(key, PANEL).l.side).toBe(PIECE_SIZES.phone.cell);
+  });
+
+  test("take a cell up to 4 smaller where the set then lies in a line less, and no smaller", () => {
+    // Three pieces of three cells: 32 puts one of them on a second line, 28 none.
+    const three = laidOf(named("pieces-3-fork"), PANEL);
+    expect([three.l.side, linesOf(three.laid)]).toEqual([28, 1]);
+    // Five keys of four cells, only tapped: two lines at 20, three at 22.
+    const keys = laidOf(named("pieces-robot-cuts-wrong-key"), PANEL);
+    expect([keys.l.side, linesOf(keys.laid)]).toEqual([20, 2]);
+    // Grade 1's riddle would lie in one line at 26, 6 smaller; its key, on a wider phone, does at 28.
+    expect(laidOf(riddle, PANEL).l.side).toBe(32);
+    expect([laidOf(key, 390).l.side, linesOf(laidOf(key, 390).laid)]).toEqual([28, 1]);
   });
 
   test("take smaller cells on an iPad where a set of five or six would lie in two rows, so it lies in one", () => {
@@ -917,25 +938,8 @@ describe("the lesson of pieces of grade 2", () => {
   ] as const;
   const six = ["a", "b", "c", "d", "e", "f"].map((id) => `figure-${id}`);
 
-  /** Lays figures by the learner's taps from the start: the piece, its turns, the cell. */
-  function tapped(width: number, ...figures: readonly (readonly string[])[]): State {
-    const { laid } = laidOf(boat, width);
-    let state = kind.start(boat);
-    let held = HELD_NONE;
-    for (const cells of figures) {
-      const taps = layTaps(boat, cells);
-      if (taps === undefined) throw new Error(`no piece lies on ${cells}`);
-      for (let tap = 0; tap <= taps.way; tap += 1) {
-        held = pieceTapped(at(boat, state, laid, held), taps.piece).held;
-      }
-      const placed = placeTapped(at(boat, state, laid, held), cell(boat, taps.cell));
-      const next = kind.play(boat, state, placed.move as Move, { version: 0, seed: "0" });
-      if (!next.ok) throw new Error(next.reason);
-      state = next.state;
-      held = { ...held, piece: null };
-    }
-    return state;
-  }
+  const tapped = (width: number, ...figures: readonly (readonly string[])[]): State =>
+    laidByTaps(boat, width, figures);
 
   test("counts the boat with its pieces hidden, each cell where the later steps have it", () => {
     for (const width of [PANEL, PAGE_WIDTH]) {

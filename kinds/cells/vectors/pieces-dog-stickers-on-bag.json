@@ -1,0 +1,124 @@
+{
+  "description": "The task pieces-dog-stickers-on-bag, seen flat: a dog of ten squares on 4 by 4, its tail A1, and five stickers of five squares, A the mirror image of B, each laid once, turned but never turned over, two at a time. The key is B and D, the task's key: D holds the tail and B the squares left. The second sequence lays C at the tail, and the five squares it leaves are no sticker's shape.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["A2", "A3", "A4", "C1", "D1", "D3"]
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "A3", "B2", "B3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "B1", "B2", "C1", "C2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "B1", "B2", "B3", "B4"]
+          },
+          {
+            "id": "d",
+            "cells": ["A3", "A4", "B1", "B2", "B3"]
+          },
+          {
+            "id": "e",
+            "cells": ["A2", "B1", "B2", "C1", "D1"]
+          }
+        ],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "B2", "C2", "D2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "B2", "C2", "D2"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "B4", "C3", "C4", "D4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "B2", "C2", "D2"], ["B3", "B4", "C3", "C4", "D4"]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "B2", "B3", "B4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "B2", "B3", "B4"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["C2", "C3", "C4", "D2", "D4"]
+            }
+          }
+        },
+        "refused": "not-a-shape"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-b", "figure-d"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "d",
+          "cells": ["A1", "B1", "B2", "C2", "D2"]
+        },
+        {
+          "figure": "b",
+          "cells": ["B3", "B4", "C3", "C4", "D4"]
+        }
+      ]
+    }
+  }
+}

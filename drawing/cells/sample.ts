@@ -59,6 +59,7 @@ export const SAMPLE: readonly string[] = [
   "paths-horse-walls-program.json",
   "perimeter-grid-56-d2-1.json",
   "pile-flat-choose.json",
+  "pieces-3-key-mast.json",
   "pieces-corner-tiles-rug.json",
   "pieces-fork.json",
   "pieces-hole.json",
