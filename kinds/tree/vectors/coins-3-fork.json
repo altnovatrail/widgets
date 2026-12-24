@@ -1,0 +1,190 @@
+{
+  "description": "Развилка of grade 3's lesson of coins: a rocket of 67 and a strip of 50, 20, 2 and 1. Each option lays the first coin of its way: 50, whose way takes ten coins; 2, thirty-four; 20, seven, the fewest, laid whole here too. The numbers the second step asks: 7, and the slips 3, 10 and 16.",
+  "scene": {
+    "coins": {
+      "goods": [
+        {
+          "id": "rocket",
+          "picture": "rocket",
+          "price": 67
+        }
+      ],
+      "strip": [50, 20, 2, 1],
+      "tray": 8
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "rocket"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-50"
+        },
+        "state": {
+          "taken": {
+            "strip": [50]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [2]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-1"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2, 2, 2, 1]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "take": "strip-20"
+        },
+        {
+          "take": "strip-20"
+        },
+        {
+          "take": "strip-20"
+        },
+        {
+          "take": "strip-2"
+        },
+        {
+          "take": "strip-2"
+        },
+        {
+          "take": "strip-2"
+        },
+        {
+          "take": "strip-1"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "strip": [20, 20, 20, 2, 2, 2, 1]
+        }
+      }
+    ]
+  }
+}

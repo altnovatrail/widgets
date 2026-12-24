@@ -1,0 +1,316 @@
+{
+  "description": "Шкатулка of grade 3's lesson of coins: the riddle's kite with a tray of eight, so that six coins are the only way to pay 66: the way with the 50 takes nine, and the tray is full at 64. The trays the step has words for — 50, 70, 60, 80 — meet nothing.",
+  "scene": {
+    "coins": {
+      "goods": [
+        {
+          "id": "kite",
+          "picture": "kite",
+          "price": 66
+        }
+      ],
+      "strip": [50, 20, 2],
+      "tray": 8
+    },
+    "options": [
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      }
+    ],
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "kite"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 2, 2, 2]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-50"
+        },
+        "state": {
+          "taken": {
+            "strip": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2, 2, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 2, 2, 2, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-2"
+        },
+        "refused": "full"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-50"
+        },
+        "state": {
+          "taken": {
+            "strip": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [50, 20]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "state": {
+          "taken": {
+            "strip": [20, 20, 20, 20]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "take": "strip-20"
+        },
+        {
+          "take": "strip-20"
+        },
+        {
+          "take": "strip-20"
+        },
+        {
+          "take": "strip-2"
+        },
+        {
+          "take": "strip-2"
+        },
+        {
+          "take": "strip-2"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "strip": [20, 20, 20, 2, 2, 2]
+        }
+      }
+    ]
+  }
+}
