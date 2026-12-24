@@ -1,6 +1,7 @@
 // Paper that opens fold by fold: its folds, punches and openings in their order and what each is
 // refused for, the holes copied across each fold as it is opened, the states a report from outside
-// may hold, the goals read on it, a corner snipped off, and the size of its graphs against the
+// may hold, the goals read on it, one of the sheet half open met beside pictures whichever is
+// chosen among them, several folds opened in one move, paper only shown, a corner snipped off, and the size of its graphs against the
 // kind's limit. Its holes once open are held to those of paper that opens whole.
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -9,6 +10,7 @@ import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { punchedOf } from "./holes.ts";
 import { cells, limit } from "./index.ts";
 import type { Move, Scene } from "./kind.ts";
+import { parts } from "./parts.ts";
 import { cellName, type State, signShown } from "./sheet.ts";
 import { holesNow, isOpen, keptOf } from "./unfold.ts";
 
@@ -16,6 +18,7 @@ const at = { version: 0, seed: "0" };
 const fold = (line: string, lay: string) => ({ paper: { fold: { line, lay } } });
 const punch = (cell: string) => ({ paper: { punch: { cell } } });
 const unfold = { paper: { unfold: {} } };
+const unfolds = (folds: unknown) => ({ paper: { unfold: { folds } } });
 
 const sheet = { rows: 4, cols: 6 };
 const twice = {
@@ -168,6 +171,119 @@ describe("paper that opens fold by fold", () => {
   });
 });
 
+describe("folds opened several in one move", () => {
+  const s = read(scene(drawn));
+  const done = [...packet, punch("C5")];
+
+  test("leave the paper as one opened at a time do, the last fold first", () => {
+    expect(stood(s, ...done, unfolds(2))).toEqual(stood(s, ...done, unfold, unfold));
+    expect(stood(s, ...done, unfolds(1))).toEqual(stood(s, ...done, unfold));
+  });
+
+  test("are refused past the folds left, before the punch and as no count", () => {
+    expect(played(s, ...done, unfolds(3))).toBe("too-many-folds");
+    expect(played(s, ...done, unfold, unfolds(2))).toBe("too-many-folds");
+    expect(played(s, ...done, unfolds(2), unfolds(1))).toBe("unfolded");
+    expect(played(s, ...packet, unfolds(2))).toBe("not-punched");
+    for (const folds of [0, 51, 1.5, "2"]) {
+      expect(played(s, ...done, unfolds(folds)), String(folds)).toBe("not-a-move");
+    }
+  });
+
+  test("are no move of the search, which opens one at a time as the learner taps", () => {
+    expect(cells.moves(s, stood(s, ...done))).toEqual([unfold]);
+  });
+});
+
+const pictures = ["C5", "C2", "B2"].map((cell, i) => ({
+  id: "abc"[i],
+  sheet: { ...sheet, punches: Object.fromEntries(["C5", cell].map((at) => [at, {}])) },
+}));
+
+describe("a goal of the sheet half open", () => {
+  const goal = (opened: unknown, more = {}) => ({ paper_as: { ...twice, opened, ...more } });
+  const beside = (given: unknown) => ({ ...scene(drawn, given), options: pictures });
+
+  test("is met by the folds, the punch and the folds opened of the statement alone, whichever picture is chosen", () => {
+    const s = read(beside(goal(1)));
+    const punched = [...packet, punch("C5")];
+    const at = (...moves: readonly unknown[]) => cells.meets(s, stood(s, ...moves));
+    expect(at(...punched, unfold)).toBe(true);
+    expect(at(...punched, unfold, { option: "a" })).toBe(true);
+    expect(at(...punched)).toBe(false);
+    expect(at(...punched, unfold, unfold)).toBe(false);
+    expect(at(...packet, punch("C6"), unfold)).toBe(false);
+    expect(at(fold("v3", "left"), fold("h2", "top"), punch("C5"), unfold)).toBe(false);
+    expect(at(fold("h2", "bottom"), fold("v3", "left"), punch("B5"), unfold)).toBe(false);
+    expect(at({ option: "a" })).toBe(false);
+    const open = read(beside(goal(2)));
+    expect(cells.meets(open, stood(open, ...punched, unfold, unfold))).toBe(true);
+    expect(cells.meets(open, cells.start(open))).toBe(false);
+    const closed = read(scene(drawn, goal(0)));
+    expect(cells.meets(closed, stood(closed, ...punched))).toBe(true);
+    // As many punches as the statement's, and no fewer.
+    const pair = { paper_as: { ...twice, punches: [{ cell: "C5" }, { cell: "D6" }], opened: 0 } };
+    const two = read(scene({ ...drawn, punches: 2 }, pair));
+    expect(cells.meets(two, stood(two, ...packet, punch("C5")))).toBe(false);
+    expect(cells.meets(two, stood(two, ...packet, punch("D6"), punch("C5")))).toBe(true);
+  });
+
+  test("has for its key the fewest moves, beside pictures too", () => {
+    for (const s of [scene(drawn, goal(1)), beside(goal(1))]) {
+      expect(proofJson(prove(cells, s, "0"))).toMatchObject({ key: 4 });
+      expect(cells.asks?.(read(s))).toMatchObject({ key: "fewest" });
+    }
+  });
+
+  test.each([
+    ["more folds than the statement's", drawn, goal(3), "/goal/paper_as/opened"],
+    ["no count", drawn, goal("1"), "/goal/paper_as/opened"],
+    ["the count of the holes", drawn, goal(2, { count: true }), "/goal/paper_as/opened"],
+    ["paper that opens whole", {}, goal(1), "/goal/paper_as/opened"],
+    ["paper only shown", { ...drawn, shown: true }, goal(1), "/goal/paper_as"],
+  ])("is refused with %s", (_what, paper, given, path) => {
+    expect(errors(scene(paper, given)).map((e) => e.path)).toEqual([path]);
+  });
+});
+
+describe("paper only shown", () => {
+  const shown = { ...drawn, shown: true };
+  const holes = { ...sheet, punches: { B2: {}, B5: {}, C2: {}, C5: {} } };
+  const options = [
+    { id: "a", sheet: holes },
+    { id: "b", sheet: { ...sheet, punches: { C5: {} } } },
+  ];
+  const beside = { ...scene(shown, { paper_as: twice }), options };
+
+  test("takes its moves where a step or a fork's option plays them, and gives the search none", () => {
+    const s = read(beside);
+    const state = stood(s, ...packet, punch("C5"), unfolds(2));
+    expect(showing(s, state)).toEqual(["B2", "B5", "C2", "C5"]);
+    for (const at of [cells.start(s), stood(s, ...packet), state]) {
+      expect(cells.moves(s, at)).toEqual([{ option: "a" }, { option: "b" }]);
+    }
+    expect(proofJson(prove(cells, beside, "0"))).toMatchObject({ key: ["option-a"] });
+    expect(parts(s).filter(({ of }) => of === "unfold")).toEqual([]);
+    expect(parts(read(scene(drawn))).filter(({ of }) => of === "unfold")).toEqual([
+      { id: "unfold", of: "unfold" },
+      { id: "undo", of: "unfold" },
+    ]);
+  });
+
+  test("bears no goal the learner would fold, punch or open it for", () => {
+    expect(errors(scene(shown, { paper_as: twice }))).toEqual([
+      {
+        path: "/goal/paper_as",
+        message:
+          "paper only shown, which the learner never folds or opens: no state meets the goal",
+      },
+    ]);
+    expect(errors(scene(shown, { paper_holes: {} }))).toEqual([
+      { path: "/goal/paper_holes", message: "paper only shown, which the learner never punches" },
+    ]);
+  });
+});
+
 describe("the scene of such paper", () => {
   const schema = JSON.parse(readFileSync(new URL("cells.schema.json", import.meta.url), "utf8"));
   const valid = new Ajv2020({ strict: true, strictTypes: false }).compile(schema);
@@ -176,6 +292,8 @@ describe("the scene of such paper", () => {
     ["unfold that is not true", { unfold: false }, "/operations/paper/unfold"],
     ["punches with no unfold", { punches: 2 }, "/operations/paper/punches"],
     ["punches past the most", { unfold: true, punches: 5 }, "/operations/paper/punches"],
+    ["shown that is not true", { unfold: true, shown: false }, "/operations/paper/shown"],
+    ["shown with no unfold", { shown: true }, "/operations/paper/shown"],
   ])("is refused with %s, by the schema too", (_what, paper, path) => {
     expect(errors(scene(paper)).map((e) => e.path)).toEqual([path]);
     expect(valid(scene(paper))).toBe(false);

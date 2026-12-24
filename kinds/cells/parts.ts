@@ -8,7 +8,7 @@
 // card's dots, bands, signs and letters, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; the
 // leaves of a pile, "leaf-<id>", the places of its row from the bottom, "place-1", and "It cannot
 // be told", "pile-untold"; the clear cards laid on the sheet, "card-2" the first; the button that
-// opens a fold of paper which opens fold by fold, "unfold"; a task's
+// opens a fold of paper which opens fold by fold, "unfold", and the arrow back beside it, "undo"; a task's
 // options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
 // strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
@@ -113,13 +113,16 @@ export const UNTOLD_PART = "pile-untold";
 /** The part of the button that opens the last fold of paper which opens fold by fold. */
 export const UNFOLD_PART = "unfold";
 
+/** The part of the arrow beside it, which takes the learner's last move back. */
+export const UNDO_PART = "undo";
+
 /** The part of a clear card laid on the sheet, by its number: 2 the first, the sheet card 1. */
 export const cardPart = (n: number): string => `card-${n}`;
 
 /**
  * The parts of a pile, its leaves in the scene's order, the places of its row and "It cannot be
- * told", of the clear cards laid on the sheet, each card, and the button that opens a fold of paper
- * which opens fold by fold.
+ * told", of the clear cards laid on the sheet, each card, and, of paper which opens fold by fold,
+ * the button that opens a fold and the arrow back, but where the paper is only shown.
  */
 function layerParts(scene: Scene): Part[] {
   const pile = optionsOf(scene, PILE) as PileOptions | undefined;
@@ -132,7 +135,9 @@ function layerParts(scene: Scene): Part[] {
       : []),
     ...(pile?.untold === true ? [{ id: UNTOLD_PART, of: "untold" } as const] : []),
     ...(cards?.cards ?? []).map((_, i): Part => ({ id: cardPart(i + 2), of: "card" })),
-    ...(paper?.unfold === undefined ? [] : [{ id: UNFOLD_PART, of: "unfold" } as const]),
+    ...(paper?.unfold === undefined || paper.shown === true
+      ? []
+      : [UNFOLD_PART, UNDO_PART].map((id): Part => ({ id, of: "unfold" }))),
   ];
 }
 

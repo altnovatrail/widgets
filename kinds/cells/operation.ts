@@ -206,6 +206,12 @@ export interface Goal<Options = unknown> {
    * has. Undefined where the goal, as read, names none and tells the options apart otherwise.
    */
   names?(options: Options): string | undefined;
+  /**
+   * Whether the goal, as read, is one of the state alone beside a task's options too, as a sheet
+   * half open, which no picture of it open shows: no option is then the key, whichever is chosen,
+   * and the goal asks what it asks of a scene with none.
+   */
+  stands?(options: Options): boolean;
 }
 
 /** An option a goal is read with, where the option shows a picture: its ID and its sheet. */

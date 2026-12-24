@@ -88,6 +88,8 @@ const reasons: Record<Language, Record<string, string>> = {
     "fold-first": "Fold along every line first.",
     "punched-there": "There is a hole there already.",
     unfolded: "Every fold is opened already.",
+    "too-many-folds": "There are not so many folds left to open.",
+    "no-undo": "There is nothing to take back here.",
     "on-trail": "The trail has been on that cell already: step back along it.",
     "trail-start": "That step was made before: go on from here.",
     "trail-end": "The trail goes no farther: step back along it.",
@@ -148,7 +150,9 @@ const reasons: Record<Language, Record<string, string>> = {
     "no-more-punches": "Больше прокалывать нельзя.",
     "fold-first": "Сначала согни по каждой линии.",
     "punched-there": "Там уже есть дырка.",
-    unfolded: "Все сгибы уже раскрыты.",
+    unfolded: "Все сгибы уже развёрнуты.",
+    "too-many-folds": "Столько сгибов здесь уже не развернуть.",
+    "no-undo": "Здесь нечего возвращать.",
     "on-trail": "След уже был на этой клетке: шагни назад по нему.",
     "trail-start": "Этот шаг сделан раньше: иди дальше отсюда.",
     "trail-end": "Дальше след не идёт: шагни назад по нему.",
@@ -481,8 +485,9 @@ const flat = {
     // A hole's shape is said as it lies, which is all that tells some pictures apart.
     hole: (shape: string | undefined, lies: readonly string[], cell: string) =>
       `${shape === undefined ? "" : `${shape} `}hole${lies.map((l) => `, ${l}`).join("")}${lies.length === 0 ? "" : ","} at ${cell}`,
-    snipped: (quarters: number, cell: string) =>
-      `${["top left", "top right", "bottom right", "bottom left"][quarters] ?? ""} corner snipped off at ${cell}`,
+    // The corners snipped off, each once with every cell that lost it: a sheet may lose many.
+    snipped: (corners: readonly (readonly [number, readonly string[]])[]) =>
+      `snipped off: ${corners.map(([quarters, cells]) => `${["top left", "top right", "bottom right", "bottom left"][quarters] ?? ""} corner at ${cells.join(" and ")}`).join(", ")}`,
     where: {
       top: "top",
       bottom: "bottom",
@@ -565,6 +570,8 @@ const flat = {
     facing: (way: string) => `facing ${way}`,
     unfold: "Open a fold",
     noUnfold: "no fold to open",
+    undo: "One step back",
+    noUndo: "nothing to take back",
     arrow: (n: number) => `arrow ${n}`,
     framed: (n: number, frame: number) => `arrow ${n} of frame ${frame}`,
     run: (k: number, repeat: number, frame: number) => `run ${k} of ${repeat} of frame ${frame}`,
@@ -629,8 +636,8 @@ const flat = {
       `${letter}${["", " повёрнута на четверть", " вверх ногами", " повёрнута на три четверти"][turn] ?? ""}`,
     hole: (shape: string | undefined, lies: readonly string[], cell: string) =>
       `дырка${shape === undefined ? "" : ` «${shape}»`}${lies.map((l) => `, ${l}`).join("")}${lies.length === 0 ? "" : ","} в ${cell}`,
-    snipped: (quarters: number, cell: string) =>
-      `срезан ${["левый верхний", "правый верхний", "правый нижний", "левый нижний"][quarters] ?? ""} уголок в ${cell}`,
+    snipped: (corners: readonly (readonly [number, readonly string[]])[]) =>
+      `срезано: ${corners.map(([quarters, cells]) => `${["левый верхний", "правый верхний", "правый нижний", "левый нижний"][quarters] ?? ""} уголок в ${cells.join(" и ")}`).join(", ")}`,
     where: {
       top: "вверху",
       bottom: "внизу",
@@ -669,7 +676,7 @@ const flat = {
     untold: "Нельзя сказать",
     card: (n: number) => `карточка ${n}`,
     cardLaid: "положена",
-    quarters: (color: string, sides: readonly string[]) => `${color} четверть ${sides.join(" и ")}`,
+    quarters: (color: string, sides: readonly string[]) => `${color} ${sides.join(" и ")}`,
     quarterSides: { top: "сверху", right: "справа", bottom: "снизу", left: "слева" },
     cellSign: ({ sign, color, turned, mirrored }: CellSignSaid) => {
       const [name, gender] = (
@@ -718,8 +725,10 @@ const flat = {
       },
     },
     facing: (way: string) => `смотрит ${way}`,
-    unfold: "Раскрыть сгиб",
-    noUnfold: "нечего раскрывать",
+    unfold: "Развернуть сгиб",
+    noUnfold: "нечего разворачивать",
+    undo: "На шаг назад",
+    noUndo: "нечего возвращать",
     arrow: (n: number) => `стрелка ${n}`,
     framed: (n: number, frame: number) => `стрелка ${n} рамки ${frame}`,
     run: (k: number, repeat: number, frame: number) => `круг ${k} из ${repeat} рамки ${frame}`,

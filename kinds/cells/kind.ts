@@ -56,6 +56,10 @@ export interface Scene {
 const namedOption = (goal: NonNullable<Scene["goal"]>): string | undefined =>
   goal.goal.names?.(goal.options);
 
+/** Whether a goal as read is met by the state alone, beside a task's options too. */
+const standsAlone = ({ goal, options }: NonNullable<Scene["goal"]>): boolean =>
+  goal.stands?.(options) === true;
+
 /** Why a goal that reads pictures cannot compare an option's sheet, where it cannot. */
 function refusedSheet(
   sheet: Sheet,
@@ -532,6 +536,11 @@ export function cellsKind(
         }
       }
     }
+    // A goal the state alone meets tells no option from another: the options have no answer.
+    const own = each[0]?.goal ?? null;
+    if (own !== null && standsAlone(own)) {
+      return { goal: own, options: { ids, sets, ...shown } };
+    }
     // A goal that tells the options together is asked once, where every option reads.
     const readings = each.map((option) => option.goal);
     const among =
@@ -804,9 +813,11 @@ export function cellsKind(
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     // Beside options, a state meets the goal where the option that leads to it is chosen; a goal
-    // that names an option is met by the state itself, as the option's operations leave the sheet.
+    // that names an option is met by the state itself, as the option's operations leave the sheet,
+    // and one of the state alone by it too.
     meets: (scene: Scene, state: State) =>
-      scene.options === undefined || (scene.goal != null && namedOption(scene.goal) !== undefined)
+      scene.options === undefined ||
+      (scene.goal != null && (namedOption(scene.goal) !== undefined || standsAlone(scene.goal)))
         ? (scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false)
         : scene.options.answer !== undefined &&
           chosenOption(scene.options, state) === scene.options.answer.id,

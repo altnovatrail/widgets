@@ -4,7 +4,7 @@
 // hole of the open sheet shows the shape as its layer lay, mirrored by every fold that laid it
 // over. Beside a task's options, each a picture of the open sheet, the one that shows those holes
 // is the key.
-import { array, object, pointer } from "../../cores/json.js";
+import { array, integer, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { laidMark } from "./card.js";
 import { punchedOf } from "./holes.js";
@@ -21,7 +21,7 @@ import {
   type State,
   signShown,
 } from "./sheet.js";
-import { type Fold, maxPunches } from "./unfold.js";
+import { type Fold, keptOf, maxFolds, maxPunches } from "./unfold.js";
 
 export interface PaperAs {
   /** The holes of the open sheet, by the cell's index, each of its shape as the open sheet shows it. */
@@ -36,6 +36,10 @@ export interface PaperAs {
   readonly opens: boolean;
   /** Whether the goal asks how many holes the open sheet has. */
   readonly count: boolean;
+  /** The statement's folds, in its order. */
+  readonly folds: readonly Fold[];
+  /** How many folds the sheet has opened, where the goal asks it at one point of its opening. */
+  readonly opened?: number;
 }
 
 /**
@@ -222,9 +226,16 @@ export const paperAs: Goal<PaperAs> = {
   name: "paper_as",
   schema: {
     description:
-      "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper lies open, punched through those cells: one punch reaches them where it opens at its first, and every punch of the statement where it opens fold by fold. The scene allows the operation paper.",
+      "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper lies open, punched through those cells: one punch reaches them where it opens at its first, and every punch of the statement where it opens fold by fold. With opened, on paper that opens fold by fold, a state meets it, whichever option is chosen, where the paper is folded and punched as the statement does it and so many folds are opened. The scene allows the operation paper.",
     type: "object",
     properties: {
+      opened: {
+        description:
+          "How many of the statement's folds are opened, the last first, on paper that opens fold by fold, as a step of a lesson leaves the sheet half open: a goal of the state alone, beside a task's options too, its key the fewest moves; never with count.",
+        type: "integer",
+        minimum: 0,
+        maximum: maxFolds,
+      },
       count: {
         description:
           "Only true: the key is how many holes the open sheet has, in place of the fewest moves; never beside a task's options.",
@@ -274,12 +285,20 @@ export const paperAs: Goal<PaperAs> = {
       },
     },
     required: ["folds", "punches"],
+    not: {
+      description: "The count of holes asked of a sheet at one point of its opening.",
+      properties: {
+        count: { description: "The count asked." },
+        opened: { description: "The folds opened." },
+      },
+      required: ["count", "opened"],
+    },
     unevaluatedProperties: false,
   },
 
   read(value, sheet, path, errors, operations, shown) {
     const before = errors.length;
-    const o = object(value, path, errors, ["folds", "punches"], ["count"]);
+    const o = object(value, path, errors, ["folds", "punches"], ["count", "opened"]);
     const scene = operations.get("paper") as PaperOptions | undefined;
     const counts = o !== undefined && Object.hasOwn(o, "count");
     if (counts && (o.count !== true || shown !== undefined)) {
@@ -289,6 +308,26 @@ export const paperAs: Goal<PaperAs> = {
           o.count === true
             ? "a count of holes beside options, one of which is the key"
             : "true, or left out",
+      });
+    }
+    const halfway = o !== undefined && Object.hasOwn(o, "opened");
+    const most = Array.isArray(o?.folds) ? Math.min(o.folds.length, maxFolds) : maxFolds;
+    const opened = halfway
+      ? integer(o.opened, pointer(path, "opened"), errors, 0, most)
+      : undefined;
+    if (halfway && (counts || scene?.unfold === undefined)) {
+      errors.push({
+        path: pointer(path, "opened"),
+        message: counts
+          ? "folds opened beside a count of holes, which the sheet has once it is open"
+          : "folds opened on paper that opens whole at its punch, not fold by fold",
+      });
+    }
+    if (scene?.shown === true && (halfway || shown === undefined)) {
+      errors.push({
+        path,
+        message:
+          "paper only shown, which the learner never folds or opens: no state meets the goal",
       });
     }
     // The statement is read as on paper that opens at its punch, whichever the scene's is.
@@ -314,10 +353,26 @@ export const paperAs: Goal<PaperAs> = {
       lays: new Map(folds.map(({ line, lay }) => [line, lay])),
       opens,
       count: counts,
+      folds,
+      ...(opened === undefined ? {} : { opened }),
     };
   },
 
   meets(sheet, goal, state) {
+    if (goal.opened !== undefined) {
+      const kept = keptOf(sheet, state);
+      return (
+        kept !== undefined &&
+        kept.opened === goal.opened &&
+        kept.folds.length === goal.folds.length &&
+        kept.folds.every((fold, i) => {
+          const asked = goal.folds[i];
+          return fold.line === asked?.line && fold.lay === asked.lay;
+        }) &&
+        kept.punches.length === goal.cuts.size &&
+        kept.punches.every((place) => goal.cuts.has(place))
+      );
+    }
     const punched = punchedOf(sheet, state);
     return (
       punched !== undefined &&
@@ -335,6 +390,8 @@ export const paperAs: Goal<PaperAs> = {
     goal.count
       ? { key: "max", measure: (state: State) => punchedOf(sheet, state)?.size ?? 0 }
       : { key: "fewest" },
+
+  stands: (goal) => goal.opened !== undefined,
 
   fitsSheet(sheet, goal, shown) {
     const besides = besidesPunches(sheet, shown);

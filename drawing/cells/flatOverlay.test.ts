@@ -40,9 +40,7 @@ describe("a square's colours", () => {
       "blue at the top",
       "green at the left",
     ]);
-    expect(quartersSaid(["blue", undefined, undefined, undefined], "ru")).toEqual([
-      "синяя четверть сверху",
-    ]);
+    expect(quartersSaid(["blue", undefined, undefined, undefined], "ru")).toEqual(["синяя сверху"]);
   });
 });
 
@@ -80,11 +78,8 @@ describe("a sheet with quarters and shapes", () => {
   });
 
   test("says each quarter and each shape, where it is", () => {
-    expect(sheetSaid(sheet, "en")).toEqual(["blue at the top and right A1", "green heart A2"]);
-    expect(sheetSaid(sheet, "ru")).toEqual([
-      "синяя четверть сверху и справа A1",
-      "зелёное сердце A2",
-    ]);
+    expect(sheetSaid(sheet, "en")).toEqual(["A1: blue at the top and right", "green heart A2"]);
+    expect(sheetSaid(sheet, "ru")).toEqual(["A1: синяя сверху и справа", "зелёное сердце A2"]);
   });
 
   test("says how a shape is turned", () => {

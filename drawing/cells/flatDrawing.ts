@@ -57,14 +57,14 @@ import {
   targets,
   writes,
 } from "./flatGesture.js";
-import { unfoldFigures } from "./flatPaper.js";
+import { toUndo, unfoldFigures } from "./flatPaper.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
 import { pileWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
 import { arrowPart, stripOf, undoesCommands } from "./flatStrip.js";
 import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
-import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
+import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords, refusal } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -176,7 +176,15 @@ export class FlatDrawing
   }
 
   protected shown(view: Seen, l: FlatLayout): readonly StagePart[] {
-    return flatParts(view.scene, view.state, l, this.lang, this.#held(), this.showing(view));
+    return flatParts(
+      view.scene,
+      view.state,
+      l,
+      this.lang,
+      this.#held(),
+      this.showing(view),
+      this.#laidBy(view),
+    );
   }
 
   protected reach(view: Seen, l: FlatLayout): readonly Target[] {
@@ -200,6 +208,26 @@ export class FlatDrawing
     this.owed = true;
   }
 
+  /** The state a lesson's step laid, its fork's option chosen; undefined outside a lesson. */
+  #laidBy({ lesson }: Seen): State | undefined {
+    return lesson?.option === undefined
+      ? lesson?.position
+      : (lesson.fork.find((f) => f.option === lesson.option)?.state ?? lesson.position);
+  }
+
+  // The arrow back beside the button of paper: the shell takes the last move back, no further than
+  // the step laid the paper, and the keys' cursor stays on the arrow, whatever targets come back. A
+  // widget resumed has no moves to take back one by one: the paper goes back to where the step, or
+  // the scene, laid it.
+  #back(view: Seen, target: Target): void {
+    const undone =
+      toUndo(view.scene, view.state, this.#laidBy(view)) &&
+      (this.surface.undo() || this.surface.reset());
+    if (undone) this.refocus(target.id);
+    this.tell(undone ? "" : refusal("no-undo", this.lang), !undone);
+    this.lay();
+  }
+
   // What the panel holds of the pieces: the piece chosen and how each lies in its slot.
   #held(): Held {
     return { piece: this.chosen?.piece ?? null, ways: this.#ways };
@@ -209,6 +237,10 @@ export class FlatDrawing
   // in its slot — the shell is owed the piece's part, its look and its box —, and what the panel
   // says of it.
   protected entered(view: Seen, l: FlatLayout, target: Target): void {
+    if ("back" in target) {
+      this.#back(view, target);
+      return;
+    }
     const now = performance.now();
     if ("side" in target && bounced(this.#sideTapped, target.side, now)) return;
     this.#sideTapped = undefined;
@@ -228,11 +260,7 @@ export class FlatDrawing
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
     // A step back past the way the lesson's step laid is refused here: the tutor's handle is not.
-    const lesson = view.lesson;
-    const laid =
-      lesson?.option === undefined
-        ? lesson?.position
-        : (lesson.fork.find((f) => f.option === lesson.option)?.state ?? lesson.position);
+    const laid = this.#laidBy(view);
     const floored = next.move !== undefined && belowFloor(view.scene, view.state, laid, next.move);
     const taken =
       next.move === undefined
@@ -324,7 +352,9 @@ export class FlatDrawing
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
         ...pileWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
-        ...unfoldFigures(scene, state, l.unfold, this.lang).map((drawn) => this.figure(drawn)),
+        ...unfoldFigures(scene, state, l.unfold, this.lang, this.#laidBy(view)).map((drawn) =>
+          this.figure(drawn),
+        ),
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
         // A pile's leaves, and what clear cards show, lie on the cells under the marks.

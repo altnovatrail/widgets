@@ -24,6 +24,7 @@ import {
   keptMoves,
   keptOf,
   keptStart,
+  maxFolds,
   maxPunches,
   playKept,
 } from "./unfold.js";
@@ -38,6 +39,11 @@ export interface PaperOptions {
    * punch opens it whole.
    */
   readonly unfold?: number;
+  /**
+   * Whether such paper is only shown: a step's view and a fork's option play its moves, and the
+   * learner and the search none.
+   */
+  readonly shown?: true;
 }
 
 function refuse(reason: string): Played<State> {
@@ -151,6 +157,11 @@ export const paper: Operation<PaperOptions> = {
             "Only true: the punch leaves the paper folded, and a move opens the last fold not opened yet, its holes copied across the line, until the sheet lies open. No fold is made after a punch, no punch once a fold is opened, and where the scene draws lines each is folded before the first punch. The state keeps the folds in their order.",
           const: true,
         },
+        shown: {
+          description:
+            "Only true, on paper that opens fold by fold: the paper is only shown, as a lesson's step lays it or a fork's option opens it, with no button under it and no tap on it, and the search plays none of its moves; a goal then stands beside a task's options alone.",
+          const: true,
+        },
         punches: {
           description:
             "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
@@ -172,18 +183,29 @@ export const paper: Operation<PaperOptions> = {
           uniqueItems: true,
         },
       },
-      dependentRequired: { punches: ["unfold"] },
+      dependentRequired: { punches: ["unfold"], shown: ["unfold"] },
       unevaluatedProperties: false,
     },
     move: {
-      description: "A fold of the paper, the punch, or a fold opened.",
+      description: "A fold of the paper, the punch, or folds opened.",
       type: "object",
       properties: {
         fold: closed("A fold along a line of the grid within the paper.", foldMembers),
-        unfold: closed(
-          "The last fold not opened yet opened, on paper that opens fold by fold, once it is punched.",
-          {},
-        ),
+        unfold: {
+          description:
+            "The last fold not opened yet opened, on paper that opens fold by fold, once it is punched.",
+          type: "object",
+          properties: {
+            folds: {
+              description:
+                "So many folds opened in the one move, the last first, as a fork's option opens the sheet; 1 where left out.",
+              type: "integer",
+              minimum: 1,
+              maximum: maxFolds,
+            },
+          },
+          unevaluatedProperties: false,
+        },
         punch: closed("A punch through every layer at a place of the paper, which opens it.", {
           cell: {
             description: "The place, by the name of the cell of the sheet it is.",
@@ -257,7 +279,7 @@ export const paper: Operation<PaperOptions> = {
 
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["lines", "unfold", "punches"]);
+    const o = object(value, path, errors, [], ["lines", "unfold", "punches", "shown"]);
     const lines = gridLines(sheet).map(({ name }) => ({
       name,
       vertical: name.startsWith("v"),
@@ -275,7 +297,18 @@ export const paper: Operation<PaperOptions> = {
         message: "a count of punches on paper that opens at its first, not fold by fold",
       });
     }
-    const unfold = opens && punches !== undefined ? { unfold: punches } : {};
+    const shown = o !== undefined && Object.hasOwn(o, "shown");
+    if (shown && (o.shown !== true || !opens)) {
+      errors.push({
+        path: pointer(path, "shown"),
+        message:
+          o.shown === true ? "paper only shown that opens fold by fold" : "true, or left out",
+      });
+    }
+    const unfold = {
+      ...(opens && punches !== undefined ? { unfold: punches } : {}),
+      ...(shown ? { shown } : {}),
+    };
     if (o?.lines === undefined) {
       return errors.length > before ? undefined : { lines, ...unfold };
     }
@@ -299,6 +332,9 @@ export const paper: Operation<PaperOptions> = {
       : { lines, drawn: lines.filter((line) => given.includes(line.name)), ...unfold };
   },
 
+  // Paper only shown brings no goal closer: the kind gives the search none of its moves.
+  shows: (options) => options.shown === true,
+
   start: (_sheet, options): Json => (options.unfold === undefined ? { folded: {} } : keptStart),
 
   play(sheet: Sheet, options: PaperOptions, state: State, move: Json): Played<State> {
@@ -308,7 +344,10 @@ export const paper: Operation<PaperOptions> = {
     const fold =
       o?.fold === undefined ? undefined : object(o.fold, "/fold", errors, ["line", "lay"]);
     const punch = o?.punch === undefined ? undefined : object(o.punch, "/punch", errors, ["cell"]);
-    if (o?.unfold !== undefined) object(o.unfold, "/unfold", errors, []);
+    const opened =
+      o?.unfold === undefined ? undefined : object(o.unfold, "/unfold", errors, [], ["folds"]);
+    const opens =
+      opened?.folds === undefined ? 1 : integer(opened.folds, "/unfold/folds", errors, 1, maxFolds);
     const { unfold } = options;
     if (errors.length > 0 || named.length !== 1 || (unfold === undefined && o?.unfold)) {
       return refuse("not-a-move");
@@ -319,7 +358,7 @@ export const paper: Operation<PaperOptions> = {
           ? { fold: { line: String(fold.line), lay: String(fold.lay) } }
           : punch !== undefined
             ? { punch: readCell(sheet, punch.cell, "/punch/cell", errors) }
-            : { unfold: true };
+            : { unfold: opens ?? 1 };
       return playKept(sheet, { ...options, punches: unfold }, state, kept);
     }
     const places = placesOf(sheet, state);

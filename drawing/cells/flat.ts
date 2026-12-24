@@ -215,6 +215,9 @@ export const RUNS_SIZES: Readonly<
   Record<Device, { readonly cell: number; readonly tall: number }>
 > = { phone: { cell: 32, tall: 224 }, ipad: { cell: 56, tall: 280 } };
 
+/** The most a cell's side is of paper that opens fold by fold beside the pictures of the options. */
+const PAPER_CELL: Readonly<Record<Device, number>> = { phone: 40, ipad: 48 };
+
 /** The least side a pointer's target has, in CSS px. */
 const TARGET = 24;
 
@@ -267,6 +270,7 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
 
 /** The most a cell's side is on a sheet with no card, no pieces and nothing to fill. */
 function plainCell(scene: Scene, on: Device): number {
+  if (unfolds(scene) && optionPictures(scene) !== undefined) return PAPER_CELL[on];
   if (stripOf(scene)?.runs !== true) return FLAT_SIZES[on].cell;
   const { cell, tall } = RUNS_SIZES[on];
   return Math.min(cell, Math.max(TARGET, Math.floor(tall / scene.sheet.rows / STEP) * STEP));
@@ -517,7 +521,15 @@ export function flatLayout(
   const pictures =
     shown === undefined
       ? null
-      : picturesLayout(shown, scene.sheet, width, above + s.gap, width - 2 * s.edge, on);
+      : picturesLayout(
+          shown,
+          scene.sheet,
+          width,
+          above + s.gap,
+          width - 2 * s.edge,
+          on,
+          unfolds(scene),
+        );
   // What the nodes and sides carry, where no card lays them as it lies.
   const marked: SheetDrawn =
     card === undefined ? marksFigures(scene.sheet, cells) : { figures: [], stamps: [] };
@@ -767,7 +779,8 @@ export function flatShown(
  * cuts, by its name, its look that it is cut; a square's frames, its rows and its columns, a row's
  * and a column's label what it holds as the state fills it, and the row of options of things; then the strip's parts, the
  * options' rows or copies — a copy's look that the tutor shows it the answer —, the card the tutor
- * shows faded as the goal lays it, the walkers and the pieces, as the panel holds them.
+ * shows faded as the goal lays it, the walkers and the pieces, as the panel holds them. `from` is
+ * the state a lesson's step laid, past which no move of paper is taken back.
  */
 export function flatParts(
   scene: Scene,
@@ -776,6 +789,7 @@ export function flatParts(
   lang: Language,
   held: Held = HELD_NONE,
   told?: PiecesTold & CutsTold & SquareTold & { readonly key?: string; readonly result?: Lie },
+  from?: State,
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -868,7 +882,7 @@ export function flatParts(
     ...sidesParts(scene, state, l.cells, lang),
     ...unveiled(squareParts(scene, l.cells, l.fillBox, lang, told?.boxed, square)),
     ...(strip === undefined ? [] : unveiled(stripParts(strip.options, strip.at, strip.laid, lang))),
-    ...layerParts(scene, state, l, lang, told?.key),
+    ...layerParts(scene, state, l, lang, told?.key, from),
     ...(offered === undefined || l.options === null
       ? []
       : optionsParts(
@@ -889,7 +903,7 @@ export function flatParts(
 /**
  * The parts of a pile, its leaves, the places of its row and "It cannot be told", or of the clear
  * cards, each card to lay, with the part the tutor shows the answer; or the button of paper that
- * opens fold by fold.
+ * opens fold by fold and its arrow back.
  */
 function layerParts(
   scene: Scene,
@@ -897,6 +911,7 @@ function layerParts(
   l: FlatLayout,
   lang: Language,
   answer: string | undefined,
+  from: State | undefined,
 ): readonly StagePart[] {
   const heaped = pileOf(scene);
   const cleared = overlayOf(scene);
@@ -907,7 +922,7 @@ function layerParts(
     ...(cleared === undefined || l.cards === null
       ? []
       : overlayParts(cleared, l.cards, state, lang)),
-    ...unfoldParts(scene, state, l.unfold, lang),
+    ...unfoldParts(scene, state, l.unfold, lang, from),
   ];
 }
 

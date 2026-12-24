@@ -43,7 +43,7 @@ import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
 import { coverFigures, slotBox } from "./flatCover.js";
 import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
-import { unfolds } from "./flatPaper.js";
+import { onlyShown, unfolds } from "./flatPaper.js";
 import { optionPictures, type SheetDrawn } from "./flatPictures.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
 import { LEAF_CHOSEN, leafEdges, leafRings } from "./flatPile.js";
@@ -273,7 +273,7 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
   }
   // Paper that opens fold by fold is played on parts of its own: a line, a cell and the button.
   if (name === "paper" && unfolds(scene)) {
-    if (inner.unfold !== undefined) return [UNFOLD_PART];
+    if (inner.unfold !== undefined) return onlyShown(scene) ? [] : [UNFOLD_PART];
     const { line, cell } = { ...members(inner.fold), ...members(inner.punch) };
     return [line, cell].filter((part) => typeof part === "string");
   }

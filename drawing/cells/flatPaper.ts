@@ -11,15 +11,17 @@
 // Paper that opens fold by fold stays folded once it is punched: a button under the sheet opens
 // its last fold, the holes copied across the line, until the sheet lies open, and each hole shows
 // its shape at every step as its layer lies, wherever the learner punched. How many layers lie on a
-// cell it does not say, since such a scene asks the learner to count them.
+// cell it does not say, since such a scene asks the learner to count them. An arrow beside the button
+// takes the learner's last move back, as far as the scene's start or a lesson's step laid the paper.
+// Paper only shown lays neither, keeps no room for them and takes no tap.
 
 import { punchedOf } from "../../kinds/cells/holes.js";
 import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { PaperOptions } from "../../kinds/cells/paper.js";
-import { UNFOLD_PART } from "../../kinds/cells/parts.js";
+import { UNDO_PART, UNFOLD_PART } from "../../kinds/cells/parts.js";
 import { type PaperAs, shapeAt } from "../../kinds/cells/punch.js";
 import type { SignMark, State } from "../../kinds/cells/sheet.js";
-import { holesNow, isOpen, type Kept, keptOf } from "../../kinds/cells/unfold.js";
+import { holesNow, isOpen, type Kept, keptOf, keptSteps } from "../../kinds/cells/unfold.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
@@ -35,13 +37,17 @@ import { flatWords, type Language, lineLabel, text } from "./text.js";
 export const papers = (scene: Scene): boolean =>
   scene.operations.some(({ op }) => op.name === "paper");
 
+const paperOf = (scene: Scene): PaperOptions | undefined =>
+  scene.operations.find(({ op }) => op.name === "paper")?.options as PaperOptions | undefined;
+
 /** The most punches of the scene's paper where it opens fold by fold; undefined on any other. */
-const mostPunches = (scene: Scene): number | undefined =>
-  (scene.operations.find(({ op }) => op.name === "paper")?.options as PaperOptions | undefined)
-    ?.unfold;
+const mostPunches = (scene: Scene): number | undefined => paperOf(scene)?.unfold;
 
 /** Whether the scene's paper opens fold by fold. */
 export const unfolds = (scene: Scene): boolean => mostPunches(scene) !== undefined;
+
+/** Whether the scene's paper is only shown: no tap folds, punches or opens it. */
+export const onlyShown = (scene: Scene): boolean => paperOf(scene)?.shown === true;
 
 /** The picture of the paper at a state, where the scene allows paper; none else. */
 export const paperAt = (scene: Scene, state: State): Picture | undefined =>
@@ -249,16 +255,21 @@ export const UNFOLD_SIZES: Readonly<
   Record<Device, { readonly wide: number; readonly tall: number; readonly type: number }>
 > = { phone: { wide: 200, tall: 40, type: 15 }, ipad: { wide: 240, tall: 48, type: 17 } };
 
-/** The button that opens a fold where the panel lays it. */
+/** The gap between the button and the arrow back beside it, a square as tall as the button. */
+const BACK_GAP = 8;
+
+/** The button that opens a fold, and the arrow back beside it, where the panel lays them. */
 export interface UnfoldLaid {
   readonly box: Box;
+  readonly back: Box;
   readonly type: number;
   readonly bottom: number;
 }
 
 /**
- * The button laid in the middle of a panel of a width from a height down, where the scene's paper
- * opens fold by fold: its room is kept whatever the state, so that no fold and no punch moves it.
+ * The button and the arrow back laid in the middle of a panel of a width from a height down, where
+ * the scene's paper opens fold by fold and is not only shown: their room is kept whatever the state,
+ * so that no fold and no punch moves them.
  */
 export function unfoldLayout(
   scene: Scene,
@@ -266,10 +277,12 @@ export function unfoldLayout(
   top: number,
   on: Device,
 ): UnfoldLaid | null {
-  if (!unfolds(scene)) return null;
+  if (!unfolds(scene) || onlyShown(scene)) return null;
   const { wide, tall, type } = UNFOLD_SIZES[on];
-  const box = { x: Math.floor((width - wide) / 2), y: top, width: wide, height: tall };
-  return { box, type, bottom: top + tall };
+  const x = Math.floor((width - wide - BACK_GAP - tall) / 2);
+  const box = { x, y: top, width: wide, height: tall };
+  const back = { x: x + wide + BACK_GAP, y: top, width: tall, height: tall };
+  return { box, back, type, bottom: top + tall };
 }
 
 /** The move the button makes. */
@@ -281,16 +294,40 @@ const toUnfold = (scene: Scene, state: State): boolean => {
   return kept !== undefined && kept.punches.length > 0 && !isOpen(kept);
 };
 
-/** The button with its words in a language, faded while there is no fold to open. */
+/**
+ * Whether the paper has a move the arrow takes back: it is folded, punched or opened further than
+ * the state given, which a lesson's step laid, or than the open sheet the scene starts with.
+ */
+export const toUndo = (scene: Scene, state: State, laid?: State): boolean => {
+  const steps = (at: State | undefined): number => {
+    const kept = at === undefined ? undefined : keptOf(scene.sheet, at);
+    return kept === undefined ? 0 : keptSteps(kept);
+  };
+  return steps(state) > steps(laid);
+};
+
+/** An arrow that turns back to the left, its middle given: its head, then its bend. */
+const backArrow = (off: string, x: number, y: number): Drawn =>
+  path(
+    `flat-undo-arrow${off}`,
+    `M${x - 3} ${y - 8}L${x - 8} ${y - 3}L${x - 3} ${y + 2}M${x - 8} ${y - 3}L${x + 3} ${y - 3}A5 5 0 0 1 ${x + 3} ${y + 7}L${x - 3} ${y + 7}`,
+  );
+
+/**
+ * The button with its words in a language, faded while there is no fold to open, and the arrow back,
+ * faded while the paper lies as the state given, or the scene, laid it.
+ */
 export function unfoldFigures(
   scene: Scene,
   state: State,
   laid: UnfoldLaid | null,
   lang: Language,
+  from?: State,
 ): readonly Drawn[] {
   if (laid === null) return [];
-  const { box, type } = laid;
+  const { box, back, type } = laid;
   const off = toUnfold(scene, state) ? "" : " off";
+  const start = toUndo(scene, state, from) ? "" : " off";
   return [
     rect(`flat-unfold${off}`, box.x, box.y, box.width, box.height, box.height / 2),
     words(
@@ -300,15 +337,18 @@ export function unfoldFigures(
       type,
       flatWords(lang).unfold,
     ),
+    rect(`flat-undo${start}`, back.x, back.y, back.width, back.height, back.height / 2),
+    backArrow(start, back.x + back.width / 2, back.y + back.height / 2),
   ];
 }
 
-/** The button's part, its look that there is no fold to open. */
+/** The parts of the button and the arrow, each its look that there is no fold to open, or no move back. */
 export const unfoldParts = (
   scene: Scene,
   state: State,
   laid: UnfoldLaid | null,
   lang: Language,
+  from?: State,
 ): readonly StagePart[] => {
   const w = flatWords(lang);
   return laid === null
@@ -319,6 +359,12 @@ export const unfoldParts = (
           label: w.unfold,
           look: toUnfold(scene, state) ? "" : w.noUnfold,
           box: laid.box,
+        },
+        {
+          id: UNDO_PART,
+          label: w.undo,
+          look: toUndo(scene, state, from) ? "" : w.noUndo,
+          box: laid.back,
         },
       ];
 };

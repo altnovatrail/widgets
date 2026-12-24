@@ -61,8 +61,15 @@ export const paperHoles: Goal<HolesOptions> = {
     if (cell !== undefined && sheet.holes.has(cell)) {
       errors.push({ path: at, message: "a hole: no punch goes through it" });
     }
-    if (!operations.has("paper")) {
-      errors.push({ path, message: "the scene allows no operation paper, so nothing is punched" });
+    const paper = operations.get("paper") as { readonly shown?: true } | undefined;
+    if (!operations.has("paper") || paper?.shown === true) {
+      errors.push({
+        path,
+        message:
+          paper === undefined
+            ? "the scene allows no operation paper, so nothing is punched"
+            : "paper only shown, which the learner never punches",
+      });
     }
     return errors.length > before ? undefined : cell === undefined ? {} : { cell };
   },

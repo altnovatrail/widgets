@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of mirrors and turns of grade 3: the sheet of 4 by 6 folded top onto bottom and left onto right, and a heart punched on D6 — is a hole in one layer of the four, in two or in all? The folds opened one at a time play it: one hole on the packet, two on the half sheet, four on the whole. Four pictures: A one hole, B the last fold's two, C the four, each mirrored across the folds that laid it, the key, D the four with every heart upright.",
+  "description": "The fork of the lesson of mirrors and turns of grade 3: the sheet of 4 by 6 folded top onto bottom and left onto right, and a heart punched on D6, the corner with no fold, the paper only shown. An option opens one fold, two hearts, or both in one move, a heart in every layer. Four pictures: A the two of the bottom half alone, B every heart upright, C the hearts slid, D the four corners with the top two upside down, the key. Each sequence is an option from the packet; after the second a tap on D meets the goal.",
   "scene": {
     "sheet": {
       "rows": 4,
@@ -9,7 +9,8 @@
     "operations": {
       "paper": {
         "lines": ["h2", "v3"],
-        "unfold": true
+        "unfold": true,
+        "shown": true
       }
     },
     "options": [
@@ -19,6 +20,9 @@
           "rows": 4,
           "cols": 6,
           "punches": {
+            "D1": {
+              "sign": "heart"
+            },
             "D6": {
               "sign": "heart"
             }
@@ -31,10 +35,16 @@
           "rows": 4,
           "cols": 6,
           "punches": {
-            "D6": {
+            "A1": {
+              "sign": "heart"
+            },
+            "A6": {
               "sign": "heart"
             },
             "D1": {
+              "sign": "heart"
+            },
+            "D6": {
               "sign": "heart"
             }
           }
@@ -46,19 +56,17 @@
           "rows": 4,
           "cols": 6,
           "punches": {
+            "B3": {
+              "sign": "heart"
+            },
+            "B6": {
+              "sign": "heart"
+            },
+            "D3": {
+              "sign": "heart"
+            },
             "D6": {
               "sign": "heart"
-            },
-            "D1": {
-              "sign": "heart"
-            },
-            "A1": {
-              "sign": "heart",
-              "turned": 2
-            },
-            "A6": {
-              "sign": "heart",
-              "turned": 2
             }
           }
         }
@@ -69,16 +77,18 @@
           "rows": 4,
           "cols": 6,
           "punches": {
-            "D6": {
-              "sign": "heart"
+            "A1": {
+              "sign": "heart",
+              "turned": 2
+            },
+            "A6": {
+              "sign": "heart",
+              "turned": 2
             },
             "D1": {
               "sign": "heart"
             },
-            "A1": {
-              "sign": "heart"
-            },
-            "A6": {
+            "D6": {
               "sign": "heart"
             }
           }
@@ -228,11 +238,97 @@
           "option": null
         },
         "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
       },
       {
         "move": {
           "paper": {
-            "unfold": {}
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "D6"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["D6"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {
+              "folds": 2
+            }
           }
         },
         "state": {
@@ -257,7 +353,7 @@
       },
       {
         "move": {
-          "option": "c"
+          "option": "a"
         },
         "state": {
           "marks": {},
@@ -275,21 +371,45 @@
             "punches": ["D6"],
             "opened": 2
           },
-          "option": "c"
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["D6"],
+            "opened": 2
+          },
+          "option": "d"
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": ["option-c"],
+    "key": ["option-d"],
     "asks": "parts",
     "witness": {
       "options": [
         {
           "option": "a",
           "fits": false,
-          "differs": ["A1", "A6", "D1"]
+          "differs": ["A1", "A6"]
         },
         {
           "option": "b",
@@ -298,13 +418,13 @@
         },
         {
           "option": "c",
-          "fits": true,
-          "differs": []
+          "fits": false,
+          "differs": ["A1", "A6", "B3", "B6", "D1", "D3"]
         },
         {
           "option": "d",
-          "fits": false,
-          "differs": ["A1", "A6"]
+          "fits": true,
+          "differs": []
         }
       ]
     }

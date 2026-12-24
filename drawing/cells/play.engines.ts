@@ -187,7 +187,7 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * it in the row, "It cannot be told" tapped, and a clear card tapped to lay it. A count from an end, a piece laid over another and a cell's candidates no
  * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
  * is its handle's call; so is a leaf chosen where a tap lifts it or rows it, and a move on a leaf
- * none of which is in sight.
+ * none of which is in sight, every move of paper only shown and folds opened several at once.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
@@ -294,6 +294,12 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return click(page, at.get(`${letters[Math.floor(index / cols)]}${(index % cols) + 1}`));
   }
   if (op === "paper") {
+    // Paper only shown takes no tap, and no tap opens two folds: a fork's option, or the tutor.
+    const { shown } = scene.operations.paper as { shown?: true };
+    if (shown === true || (inner.unfold as { folds?: number } | undefined)?.folds !== undefined) {
+      const [part] = Object.keys(inner) as [string];
+      return byHandle(page, `paper_${part}`, inner[part]);
+    }
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
     if (inner.unfold !== undefined) return click(page, at.get(UNFOLD_PART));

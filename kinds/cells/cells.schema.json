@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.40/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.41/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1020,9 +1020,15 @@
           "unevaluatedProperties": false
         },
         "paper_as": {
-          "description": "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper lies open, punched through those cells: one punch reaches them where it opens at its first, and every punch of the statement where it opens fold by fold. The scene allows the operation paper.",
+          "description": "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper lies open, punched through those cells: one punch reaches them where it opens at its first, and every punch of the statement where it opens fold by fold. With opened, on paper that opens fold by fold, a state meets it, whichever option is chosen, where the paper is folded and punched as the statement does it and so many folds are opened. The scene allows the operation paper.",
           "type": "object",
           "properties": {
+            "opened": {
+              "description": "How many of the statement's folds are opened, the last first, on paper that opens fold by fold, as a step of a lesson leaves the sheet half open: a goal of the state alone, beside a task's options too, its key the fewest moves; never with count.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50
+            },
             "count": {
               "description": "Only true: the key is how many holes the open sheet has, in place of the fewest moves; never beside a task's options.",
               "const": true
@@ -1110,6 +1116,21 @@
             "folds",
             "punches"
           ],
+          "not": {
+            "description": "The count of holes asked of a sheet at one point of its opening.",
+            "properties": {
+              "count": {
+                "description": "The count asked."
+              },
+              "opened": {
+                "description": "The folds opened."
+              }
+            },
+            "required": [
+              "count",
+              "opened"
+            ]
+          },
           "unevaluatedProperties": false
         },
         "latin": {
@@ -1842,6 +1863,10 @@
               "description": "Only true: the punch leaves the paper folded, and a move opens the last fold not opened yet, its holes copied across the line, until the sheet lies open. No fold is made after a punch, no punch once a fold is opened, and where the scene draws lines each is folded before the first punch. The state keeps the folds in their order.",
               "const": true
             },
+            "shown": {
+              "description": "Only true, on paper that opens fold by fold: the paper is only shown, as a lesson's step lays it or a fork's option opens it, with no button under it and no tap on it, and the search plays none of its moves; a goal then stands beside a task's options alone.",
+              "const": true
+            },
             "punches": {
               "description": "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
               "type": "integer",
@@ -1862,6 +1887,9 @@
           },
           "dependentRequired": {
             "punches": [
+              "unfold"
+            ],
+            "shown": [
               "unfold"
             ]
           },
@@ -4278,7 +4306,7 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "A fold of the paper, the punch, or a fold opened.",
+          "description": "A fold of the paper, the punch, or folds opened.",
           "type": "object",
           "properties": {
             "fold": {
@@ -4309,8 +4337,14 @@
             "unfold": {
               "description": "The last fold not opened yet opened, on paper that opens fold by fold, once it is punched.",
               "type": "object",
-              "properties": {},
-              "required": [],
+              "properties": {
+                "folds": {
+                  "description": "So many folds opened in the one move, the last first, as a fork's option opens the sheet; 1 where left out.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              },
               "unevaluatedProperties": false
             },
             "punch": {

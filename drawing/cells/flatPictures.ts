@@ -319,6 +319,16 @@ export const PICTURE_SIZES: Readonly<
   ipad: { cell: 40, least: 26, letter: 28, pad: 0, gap: 16, line: 14 },
 };
 
+/** The cells of the pictures beside paper that opens fold by fold, on an iPad: four sheets of six
+ * columns lie in one line there, in sight with the paper and its button. */
+const SHEET_CELLS = { cell: 24, least: 22 } as const;
+
+/** The sizes of the pictures on a device, `sheets` those beside paper that opens fold by fold. */
+const sizesOf = (on: Device, sheets: boolean) => ({
+  ...PICTURE_SIZES[on],
+  ...(sheets && on === "ipad" ? SHEET_CELLS : {}),
+});
+
 export type PicturesLaid = Copies<OptionPicture>;
 
 /** The least side of a target in CSS px, which a picture is no narrower than. */
@@ -331,8 +341,14 @@ const TARGET = 24;
  * sheet they are told from stand in sight together: five tall sheets of 6 by 4 on a phone lie in
  * two lines, not three.
  */
-export function pictureCell(n: number, cols: number, room: number, on: Device): number {
-  const sizes = PICTURE_SIZES[on];
+export function pictureCell(
+  n: number,
+  cols: number,
+  room: number,
+  on: Device,
+  sheets = false,
+): number {
+  const sizes = sizesOf(on, sheets);
   return fewestLines(n, cols, room, sizes, Math.max(sizes.least, Math.ceil(TARGET / cols)));
 }
 
@@ -344,10 +360,11 @@ export const picturesLayout = (
   top: number,
   room: number,
   on: Device,
+  sheets = false,
 ): PicturesLaid =>
   copiesOf(pictures, sheet, width, top, room, {
-    ...PICTURE_SIZES[on],
-    cell: pictureCell(pictures.length, sheet.cols, room, on),
+    ...sizesOf(on, sheets),
+    cell: pictureCell(pictures.length, sheet.cols, room, on, sheets),
   });
 
 /** What the pictures draw that no state changes: each sheet as given, and its letter under it. */
@@ -422,8 +439,9 @@ export function quartersSaid(quarters: readonly (string | undefined)[], lang: La
 
 /**
  * What a sheet shows, in words, mark by mark in the order it gives them: each square's colour and
- * where it is, or each coloured quarter of it, each shape in a square with its colour, where it
- * is, each dot's or band's colour and each sign, where it is, and each hole of a shape.
+ * where it is, or where it is and its coloured quarters, each shape in a square with its colour, where it
+ * is, each dot's or band's colour and each sign, where it is, each hole of a shape, and the corners
+ * snipped off, each once with every cell that lost it.
  */
 export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
   const w = flatWords(lang);
@@ -435,12 +453,10 @@ export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
     ...new Set([...(sheet.quarterColors?.keys() ?? [])].map((q) => Math.floor(q / 4))),
   ]
     .sort((a, b) => a - b)
-    .flatMap((cell) =>
-      quartersSaid(
-        [0, 1, 2, 3].map((side) => quarterColor(sheet, cell * 4 + side)),
-        lang,
-      ).map((said) => `${said} ${cellWhere(sheet, cell, lang)}`),
-    );
+    .map((cell) => {
+      const quarters = [0, 1, 2, 3].map((side) => quarterColor(sheet, cell * 4 + side));
+      return `${cellWhere(sheet, cell, lang)}: ${quartersSaid(quarters, lang).join(", ")}`;
+    });
   const shapes = [...(sheet.signs ?? [])].map(
     ([cell, sign]) => `${w.cellSign(sign)} ${cellWhere(sheet, cell, lang)}`,
   );
@@ -453,15 +469,22 @@ export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
       ...(mark.sign === undefined ? [] : [`${w.signs[mark.sign]} ${where}`]),
     ];
   });
-  const holes = [...(sheet.punches ?? [])].map(([cell, mark]) => {
+  const corners = new Map<number, string[]>();
+  const holes = [...(sheet.punches ?? [])].flatMap(([cell, mark]) => {
     const name = cellName(sheet, cell);
-    if (mark.sign === undefined) return w.hole(undefined, [], name);
+    if (mark.sign === undefined) return [w.hole(undefined, [], name)];
     const { turned, mirrored } = signLies(mark);
-    return mark.sign === "corner"
-      ? w.snipped(turned, name)
-      : w.hole(w.signs[mark.sign], signLiesSaid(turned, mirrored, lang), name);
+    if (mark.sign !== "corner") {
+      return [w.hole(w.signs[mark.sign], signLiesSaid(turned, mirrored, lang), name)];
+    }
+    corners.set(turned, [...(corners.get(turned) ?? []), name]);
+    return [];
   });
-  return [...squares, ...quartered, ...shapes, ...marks, ...wordSaid(sheet, lang), ...holes];
+  const snipped = corners.size === 0 ? [] : [w.snipped([...corners])];
+  return [
+    ...[...squares, ...quartered, ...shapes, ...marks, ...wordSaid(sheet, lang)],
+    ...[...holes, ...snipped],
+  ];
 }
 
 /**

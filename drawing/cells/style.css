@@ -911,7 +911,8 @@ body {
   pointer-events: none;
 }
 .flat-untold,
-.flat-unfold {
+.flat-unfold,
+.flat-undo {
   fill: var(--surface);
   stroke: var(--track);
   stroke-width: 1.5px;
@@ -922,12 +923,20 @@ body {
   font-weight: 700;
   pointer-events: none;
 }
-/* The button that opens a fold, faded while there is none to open, and unseen where the host takes
-   every touch, as every button that makes a move is. */
-:is(.flat-unfold, .flat-unfold-words).off {
+.flat-undo-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* The button that opens a fold and the arrow back beside it, each faded while it has nothing to do,
+   and unseen where the host takes every touch, as every button that makes a move is. */
+:is(.flat-unfold, .flat-unfold-words, .flat-undo, .flat-undo-arrow).off {
   opacity: 0.35;
 }
-[data-host-moves] :is(.flat-unfold, .flat-unfold-words) {
+[data-host-moves] :is(.flat-unfold, .flat-unfold-words, .flat-undo, .flat-undo-arrow) {
   visibility: hidden;
 }
 /* Clear cards: a quarter of a square in its colour, a triangle from its side to its middle; a

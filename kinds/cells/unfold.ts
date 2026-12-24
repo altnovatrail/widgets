@@ -15,6 +15,9 @@ import { cellAt, cellName, type Sheet, type State } from "./sheet.js";
 /** The most punches a scene's paper takes, as a statement punches. */
 export const maxPunches = 4;
 
+/** The most folds of any sheet: each takes a row or a column at least off the paper's 26 by 26. */
+export const maxFolds = 50;
+
 /** A fold as a state and a goal write it: its line and the part laid over. */
 export interface Fold {
   readonly line: string;
@@ -136,6 +139,10 @@ const keptJson = (sheet: Sheet, folds: readonly Fold[], punches: readonly number
     opened,
   }) satisfies Json;
 
+/** How many moves laid such paper: its folds, its punches and the folds opened. */
+export const keptSteps = ({ folds, punches, opened }: Kept): number =>
+  folds.length + punches.length + opened;
+
 /** The paper such a scene starts with: open, neither folded nor punched. */
 export const keptStart: Json = { folds: [], punches: [], opened: 0 };
 
@@ -148,9 +155,9 @@ function noPunch(sheet: Sheet, options: UnfoldOptions, kept: Kept): string | und
   return left > 0 ? "fold-first" : undefined;
 }
 
-/** A move of such paper: a fold, a punch at a place, or the last fold opened. */
+/** A move of such paper: a fold, a punch at a place, or so many folds opened, the last first. */
 export type KeptMove =
-  { readonly fold: Fold } | { readonly punch: number | undefined } | { readonly unfold: true };
+  { readonly fold: Fold } | { readonly punch: number | undefined } | { readonly unfold: number };
 
 /** A move of paper that opens fold by fold, or the rules' short reason to refuse it. */
 export function playKept(
@@ -165,7 +172,11 @@ export function playKept(
   const taken = (paper: Json): Played<State> => ({ ok: true, state: { ...state, paper } });
   if ("unfold" in move) {
     if (punches.length === 0) return refuse("not-punched");
-    return isOpen(kept) ? refuse("unfolded") : taken(keptJson(sheet, folds, punches, opened + 1));
+    if (isOpen(kept)) return refuse("unfolded");
+    const after = opened + move.unfold;
+    return after > folds.length
+      ? refuse("too-many-folds")
+      : taken(keptJson(sheet, folds, punches, after));
   }
   if ("fold" in move) {
     if (punches.length > 0) return refuse(isOpen(kept) ? "opened" : "no-more-folds");
@@ -193,7 +204,10 @@ export function playKept(
   );
 }
 
-/** Every move such paper takes from a state, in a fixed order, as a move of paper writes it. */
+/**
+ * Every move such paper takes from a state, in a fixed order, as a move of paper writes it. Folds
+ * opened several at once are a fork's option: the search opens one at a time, as the learner taps.
+ */
 export function keptMoves(sheet: Sheet, options: UnfoldOptions, state: State): readonly Json[] {
   const kept = keptOf(sheet, state);
   if (kept === undefined) return [];

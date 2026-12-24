@@ -541,10 +541,18 @@
     },
     {
       "name": "paper_unfold",
-      "description": "Open the last fold of the punched paper that is not opened yet, the holes copied across its line, as the learner's tap on the part unfold does. Only where the scene's paper opens fold by fold; refused before its punch and once the sheet lies open. The learner can undo it.",
+      "description": "Open the last fold of the punched paper that is not opened yet, the holes copied across its line, as the learner's tap on the part unfold does, or so many at once, as a fork's option does. Only where the scene's paper opens fold by fold; refused before its punch, once the sheet lies open and for more folds than are left. The learner can undo it.",
       "inputSchema": {
-        "description": "No arguments.",
+        "description": "The folds to open; nothing else.",
         "type": "object",
+        "properties": {
+          "folds": {
+            "description": "How many folds to open in the one move, the last first; 1 where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
         "unevaluatedProperties": false
       },
       "class": "solve"
