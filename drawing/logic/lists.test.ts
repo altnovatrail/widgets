@@ -164,13 +164,19 @@ describe("the fork's supposition", () => {
     }
   });
 
-  test("fills both tables where every clue holds, with no ring and no line", () => {
+  test("ticks the moon a clue gives Arjun in the cell it rings, below the one supposed Sara's", () => {
+    const { marks, figures } = laid({ sara: "moon" });
+    expect(marks).toEqual([{ id: "cell:arjun:moon", kind: "break" }]);
+    expect(figures.map((f) => f.look)).toEqual(["tick supposed", "tick supposed derived"]);
+  });
+
+  test("lays all that follows where every clue holds, with no ring and no line", () => {
     const { marks, figures, written } = laid({ sara: "sun" });
     expect(marks).toEqual([]);
     expect(written).toEqual([]);
     expect(figures.map((f) => f.look)).toEqual([
       "tick supposed",
-      ...Array.from({ length: 5 }, () => "tick supposed derived"),
+      ...Array.from({ length: 3 }, () => "tick supposed derived"),
     ]);
   });
 });

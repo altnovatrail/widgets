@@ -296,6 +296,33 @@ describe("the lesson's marks", () => {
       expect(cells).toContain(`cell:${pair.replace(" ", ":")}`);
     }
   });
+
+  test("of Шкатулка tell the football's column and the red cap's whole, and no other cell", () => {
+    const { witness } = proofOf(given("who-has-what-3-riddle"));
+    const left = new Map<string, readonly string[]>();
+    const list = (thing: string) => (thing.includes("ball") ? "balls" : "caps");
+    for (const { name, left: kept } of witness.steps) {
+      if (name !== undefined) left.set(`${name} ${list(kept[0] as string)}`, kept);
+    }
+    const marks = ["malik", "priya", "bruno"].flatMap((name) =>
+      ["football", "red"].map((thing) => {
+        const kept = left.get(`${name} ${list(thing)}`) as readonly string[];
+        return [name, thing, kept.length === 1 && kept[0] === thing, kept.includes(thing)];
+      }),
+    );
+    expect(marks).toEqual([
+      ["malik", "football", true, true],
+      ["malik", "red", true, true],
+      ["priya", "football", false, false],
+      ["priya", "red", false, false],
+      ["bruno", "football", false, false],
+      ["bruno", "red", false, false],
+    ]);
+    for (const name of ["priya", "bruno"]) {
+      expect(left.get(`${name} balls`)).toHaveLength(2);
+      expect(left.get(`${name} caps`)).toHaveLength(2);
+    }
+  });
 });
 
 describe("the fork's supposition", () => {
@@ -317,26 +344,33 @@ describe("the fork's supposition", () => {
     }
   });
 
-  test("of the moon Sara's rings Arjun's moon, which she holds, with no tick", () => {
+  test("of the moon Sara's rings Arjun's moon, which she holds, under the tick his clue gives there", () => {
     expect(supposed(fork, { sara: "moon" })).toEqual({
       laid: [["sara", "moon"]],
-      derived: [],
+      derived: [["arjun", "moon"]],
       breaks: { clue: "arjun-moon", rings: [["arjun", "moon"]], stranded: "arjun" },
     });
   });
 
-  test("of the sun Sara's holds every clue and fills both tables", () => {
+  test("of the sun Sara's holds every clue, fills the stickers and leaves two notebooks open", () => {
     expect(supposed(fork, { sara: "sun" })).toEqual({
       laid: [["sara", "sun"]],
       derived: [
         ["arjun", "moon"],
         ["tess", "star"],
         ["sara", "green"],
-        ["arjun", "orange"],
-        ["tess", "purple"],
       ],
       breaks: null,
     });
+  });
+
+  test("waits for the clue about Arjun's notebook, which would show the next scene's answer", () => {
+    const { clues, goal: _, ...asked } = given("who-has-what-3-fork-answer");
+    const { clues: fewer, operations: __, ...rest } = jsonFork;
+    expect(rest).toEqual(asked);
+    expect(fewer).toEqual((clues as { id: string }[]).filter((c) => c.id !== "arjun-no-purple"));
+    const all = readOf({ ...jsonFork, clues: clues as Json });
+    expect(supposed(all, { sara: "sun" }).derived).toContainEqual(["tess", "purple"]);
   });
 
   test("breaks a clue on a name by the pair of its own list alone, and takes a thing of either", () => {

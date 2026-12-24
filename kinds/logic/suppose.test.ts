@@ -107,7 +107,7 @@ describe("what a supposition gives", () => {
     });
     expect(supposition(key, { remy: "kite" })).toEqual({
       laid: [["remy", "kite"]],
-      derived: [],
+      derived: [["zuri", "kite"]],
       breaks: {
         clue: "zuri-kite",
         // The kite the clue gives Zuri, which Remy holds.

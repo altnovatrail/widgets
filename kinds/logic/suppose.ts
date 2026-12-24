@@ -75,7 +75,7 @@ export interface Supposition {
    * The pairs the core of constraints derives from the supposition and the pairs the scene gives,
    * in the order of who, on two lists the first's before the second's: each name neither given nor
    * supposed that has one thing or place left. Where the supposition breaks a clue, none but the one
-   * thing or place a clue gives the name left with nothing, unless another name holds it: what the
+   * thing or place a clue gives the name left with nothing, though another name hold it: what the
    * ring lies on.
    */
   readonly derived: readonly Pair[];
@@ -142,9 +142,11 @@ const parted = (clue: Joined, value: number, others: readonly number[]): boolean
  * refuses against what the other names keep, as Mae in house 2 leaves Teo, not next to Mae, no house
  * and rings houses 1 and 3, and as the star supposed Sara's rings the green notebook, hers, on which
  * no star is; or, where another name holds every member a clue gives it, those, as the moon
- * supposed Sara's rings Arjun's moon; or the one member a clue gives it, where another refuses it. Where no clue of the statement took one, ONE_EACH rings every
- * member it had. Else each name left with one member is derived. A derivation past the limit of
- * work derives nothing and breaks nothing.
+ * supposed Sara's rings Arjun's moon; or the one member a clue gives it, where another refuses it.
+ * The one member a clue gives is derived either way, so that the ring lies on what the statement
+ * tells. Where no clue of the statement took one, ONE_EACH rings every member it had. Else each name
+ * left with one member is derived. A derivation past the limit of work derives nothing and breaks
+ * nothing.
  */
 export function supposition(
   scene: Supposing,
@@ -217,7 +219,11 @@ export function supposition(
     const gives = taking.flatMap((c) => (c.form === "at" && c.name === stranded.name ? [c] : []));
     // Other names hold every member a clue gives the name: those are ringed, whoever has them.
     const lost = gives.find((c) => !c.places.some((value) => had.includes(value)));
-    if (lost !== undefined) return { laid, derived: [], breaks: breaks(lost.id, lost.places) };
+    if (lost !== undefined) {
+      const { id, places } = lost;
+      const told = places.length === 1 ? places.map((value) => pair([stranded.name, value])) : [];
+      return { laid, derived: told, breaks: breaks(id, places) };
+    }
     // The one member a clue gives the name, refused by another: that one, not what the first rules
     // out, whichever of the two the statement says first.
     for (const { id, places } of gives) {
