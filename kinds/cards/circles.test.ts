@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
@@ -516,5 +517,62 @@ describe("the schema of two circles", () => {
     expect(stateValid({ chosen: [], filled: { "in-1": 101 } })).toBe(false);
     expect(keyValid("untold")).toBe(true);
     expect(keyValid("told")).toBe(false);
+  });
+});
+
+describe("the steps of grade 3's lesson on signs that wait on a state", () => {
+  const scene = (name: string) =>
+    (
+      JSON.parse(readFileSync(new URL(`./vectors/${name}.json`, import.meta.url), "utf8")) as {
+        scene: object;
+      }
+    ).scene;
+  const state = (filled: Record<string, number>): State => ({ chosen: [], filled });
+
+  // Each step's own goal, which a lesson may give beside the scene's, names every part the step fills.
+  const steps: readonly {
+    readonly step: string;
+    readonly name: string;
+    readonly goal: readonly string[];
+    readonly value: number;
+    readonly right: Record<string, number>;
+    readonly wrong: readonly Record<string, number>[];
+  }[] = [
+    {
+      step: "the ski circle's own part, beside the 16 written before it",
+      name: "attributes-3-key",
+      goal: ["in-1", "in-1-2", "in-2"],
+      value: 40,
+      right: { "in-1": 14, "in-2": 16 },
+      wrong: [
+        { "in-2": 16 },
+        ...[24, 34, 22, 16].map((n) => ({ "in-1": n, "in-2": 16 })),
+        { "in-1": 16, "in-2": 14 },
+      ],
+    },
+    {
+      step: "the middle and the boats' own part",
+      name: "attributes-3-box",
+      goal: ["in-1", "in-1-2"],
+      value: 22,
+      right: { "in-1": 15, "in-1-2": 7 },
+      wrong: [
+        { "in-1-2": 7 },
+        { "in-1-2": 2 },
+        { "in-1": 20, "in-1-2": 2 },
+        { "in-1": 22, "in-1-2": 7 },
+        { "in-1": 9, "in-1-2": 7 },
+        { "in-1": 15 },
+        { "in-1": 7, "in-1-2": 15 },
+      ],
+    },
+  ];
+
+  test.each(steps)("take $step, and none of the wrong ones, by the step's own goal", (step) => {
+    const own = read({ ...scene(step.name), goal: { regions: step.goal } });
+    expect(own.answer?.value).toBe(step.value);
+    expect(cards.meets(own, state(step.right))).toBe(true);
+    for (const wrong of [{}, ...step.wrong])
+      expect(cards.meets(own, state(wrong)), JSON.stringify(wrong)).toBe(false);
   });
 });

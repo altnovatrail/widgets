@@ -1,0 +1,49 @@
+{
+  "description": "A task of grade 3's topic attributes, 31 children, 14 fed a lamb, 9 fed a duck: the most who could have fed neither, 17, the smaller circle wholly in the larger. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "fed a lamb",
+          "total": 14
+        },
+        {
+          "label": "fed a duck",
+          "total": 9
+        }
+      ],
+      "outside": {
+        "label": "31 children",
+        "total": 31
+      },
+      "regions": {
+        "out": "?"
+      }
+    },
+    "goal": {
+      "regions": ["out"],
+      "bound": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 5,
+        "in-1-2": 9,
+        "in-2": 0,
+        "out": 17
+      },
+      "bound": "most"
+    }
+  }
+}
