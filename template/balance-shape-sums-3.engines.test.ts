@@ -55,8 +55,9 @@ describe.each(engines())("grade 3's lesson of shape sums on balance in %s", (eng
               moves: all,
               hidden: [...numbers(fork), "halve"],
               fork: [
-                { option: 0, move: { join: 3 } },
-                { option: 1, move: half },
+                { option: 0, move: { choose: 80 } },
+                { option: 1, move: { join: 3 } },
+                { option: 2, move: half },
               ],
             },
             { scene: "box", moves: [], hidden: numbers(box) },
@@ -91,11 +92,16 @@ describe.each(engines())("grade 3's lesson of shape sums on balance in %s", (eng
       await tapOn("number-8");
       expect((await hint(["row-1"], (await states()).length, 1))?.outcome).toBeDefined();
 
-      // Развилка: each option played on the three rows added.
+      // Развилка: each option played on the three rows added; the whole sum chooses its number, which
+      // the step hides, so that a row taken out by the option before it is back.
       await view({ step: 4 });
-      await view({ step: 4, option: 0 });
-      expect(await drawn("circle.row-badge")).toBe(2);
       await view({ step: 4, option: 1 });
+      expect(await drawn("circle.row-badge")).toBe(2);
+      await view({ step: 4, option: 0 });
+      expect(await drawn("circle.row-badge")).toBe(3);
+      expect((await parts(tab())).has("sum-left-6")).toBe(true);
+      expect(await drawn("rect.mark.chosen")).toBe(0);
+      await view({ step: 4, option: 2 });
       expect((await parts(tab())).has("sum-left-4")).toBe(false);
 
       // Шкатулка: the lone star left by row 2 taken off the half.
@@ -122,6 +128,7 @@ describe.each(engines())("grade 3's lesson of shape sums on balance in %s", (eng
         played(balance, laid, halved, { choose: 8 }, at(0)),
         pairs,
         played(balance, tried, pairs, { join: 3 }, at(0)),
+        played(balance, tried, pairs, { choose: 80 }, at(0)),
         played(balance, tried, pairs, half, at(0)),
         balance.start(again),
         ...statesOf(balance, again, [...all, half, { join: 2 }]),

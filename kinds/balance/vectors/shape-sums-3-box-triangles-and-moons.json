@@ -1,5 +1,5 @@
 {
-  "description": "The task shape-sums-triangles-and-moons of Сам with the row of options: three purple triangles + a yellow moon = 100, the triangle + three moons = 60, the \"?\" the triangle; the box 40, 10, 30, 60 and 25. The two rows joined hold four of each, 160: half is two of each, 80, half of that one of each, 40, and a tap more gives both halves back. A row holds three of a shape, so none comes off the half. The witness shares the sum in four and takes that off row 1: two triangles, 60, the key 30, the module's.",
+  "description": "The task shape-sums-triangles-and-moons of Сам with the row of options: three purple triangles + a yellow moon = 100, the triangle + three moons = 60, the \"?\" the triangle; the box 10, 25, 30, 40 and 60. The two rows joined hold four of each, 160: half is two of each, 80, half of that one of each, 40, and a tap more gives both halves back. A row holds three of a shape, so none comes off the half. The witness shares the sum in four and takes that off row 1: two triangles, 60, the key 30, the module's.",
   "scene": {
     "things": {
       "triangle": {
@@ -47,7 +47,7 @@
         "tilt": "level"
       }
     ],
-    "box": [40, 10, 30, 60, 25],
+    "box": [10, 25, 30, 40, 60],
     "join": true,
     "goal": {
       "weight": [
@@ -210,6 +210,78 @@
           "joined": {
             "rows": [1, 2],
             "halves": 2,
+            "off": []
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 25
+        },
+        "state": {
+          "chosen": 25,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "chosen": 40,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "chosen": 60,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30,
+          "joined": {
+            "rows": [],
+            "halves": 0,
             "off": []
           }
         },
