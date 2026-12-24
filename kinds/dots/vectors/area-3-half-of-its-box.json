@@ -1,0 +1,22 @@
+{
+  "description": "A step of the learner's own of the lesson area of grade 3: a triangle whose slanting side is no cell's corner to corner takes half of the box round it, 6 squares, beside 12 of the box and 3 of the squares whole in it.",
+  "scene": {
+    "squares": { "across": 6, "down": 5, "figures": [{ "corners": [[1, 1], [5, 4], [1, 4]] }] },
+    "box": [6, 12, 3],
+    "operations": { "choose": {} },
+    "goal": { "area": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": 12 }, "state": { "chosen": 12 }, "goal": false },
+      { "move": { "choose": 6 }, "state": { "chosen": 6 }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": { "figures": [{ "figure": 1, "twice": 12, "wholes": 3, "halves": 0, "rest": 6 }] }
+  }
+}

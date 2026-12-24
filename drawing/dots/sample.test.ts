@@ -176,6 +176,7 @@ describe("what a vector draws", () => {
     ];
     expect(drawn(jsonOf("area-3-key-pairs"), joins)).toEqual([
       "a figure on squared paper",
+      "Options",
       "goal pairs",
       "join",
     ]);

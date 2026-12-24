@@ -1,5 +1,5 @@
 {
-  "description": "The step of the lesson's Key that joins the halves of the boat two by two: any two make a square, three in all, whichever are joined.",
+  "description": "The step of the lesson's Key that joins the halves of the boat two by two, the goal its own: any two make a square, three in all, whichever are joined, and two or four halves joined leave some without a partner.",
   "scene": {
     "squares": {
       "across": 8,
@@ -10,25 +10,45 @@
         }
       ]
     },
-    "operations": { "join": {} },
-    "goal": { "pairs": {} }
+    "box": [3, 6, 9, 12, 15],
+    "operations": {
+      "join": {}
+    },
+    "goal": {
+      "pairs": {}
+    }
   },
   "seed": "0",
-  "start": { "state": { "joined": [] }, "goal": false },
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
   "sequences": [
     [
       {
-        "move": { "join": ["cell-1.4", "cell-6.4"] },
-        "state": { "joined": ["cell-1.4", "cell-6.4"] },
+        "move": {
+          "join": ["cell-1.4", "cell-6.4"]
+        },
+        "state": {
+          "joined": ["cell-1.4", "cell-6.4"]
+        },
         "goal": false
       },
       {
-        "move": { "join": ["cell-3.1", "cell-4.2"] },
-        "state": { "joined": ["cell-3.1", "cell-4.2", "cell-1.4", "cell-6.4"] },
+        "move": {
+          "join": ["cell-3.1", "cell-4.2"]
+        },
+        "state": {
+          "joined": ["cell-3.1", "cell-4.2", "cell-1.4", "cell-6.4"]
+        },
         "goal": false
       },
       {
-        "move": { "join": ["cell-2.5", "cell-5.5"] },
+        "move": {
+          "join": ["cell-2.5", "cell-5.5"]
+        },
         "state": {
           "joined": ["cell-3.1", "cell-4.2", "cell-1.4", "cell-6.4", "cell-2.5", "cell-5.5"]
         },
@@ -37,17 +57,27 @@
     ],
     [
       {
-        "move": { "join": ["cell-5.5", "cell-3.1"] },
-        "state": { "joined": ["cell-3.1", "cell-5.5"] },
+        "move": {
+          "join": ["cell-5.5", "cell-3.1"]
+        },
+        "state": {
+          "joined": ["cell-3.1", "cell-5.5"]
+        },
         "goal": false
       },
       {
-        "move": { "join": ["cell-1.4", "cell-2.5"] },
-        "state": { "joined": ["cell-3.1", "cell-1.4", "cell-2.5", "cell-5.5"] },
+        "move": {
+          "join": ["cell-1.4", "cell-2.5"]
+        },
+        "state": {
+          "joined": ["cell-3.1", "cell-1.4", "cell-2.5", "cell-5.5"]
+        },
         "goal": false
       },
       {
-        "move": { "join": ["cell-6.4", "cell-4.2"] },
+        "move": {
+          "join": ["cell-6.4", "cell-4.2"]
+        },
         "state": {
           "joined": ["cell-3.1", "cell-4.2", "cell-1.4", "cell-6.4", "cell-2.5", "cell-5.5"]
         },
@@ -59,11 +89,21 @@
     "key": 3,
     "witness": {
       "path": [
-        { "join": ["cell-3.1", "cell-4.2"] },
-        { "join": ["cell-1.4", "cell-6.4"] },
-        { "join": ["cell-2.5", "cell-5.5"] }
+        {
+          "join": ["cell-3.1", "cell-4.2"]
+        },
+        {
+          "join": ["cell-1.4", "cell-6.4"]
+        },
+        {
+          "join": ["cell-2.5", "cell-5.5"]
+        }
       ]
     },
-    "ends": [{ "joined": ["cell-3.1", "cell-4.2", "cell-1.4", "cell-6.4", "cell-2.5", "cell-5.5"] }]
+    "ends": [
+      {
+        "joined": ["cell-3.1", "cell-4.2", "cell-1.4", "cell-6.4", "cell-2.5", "cell-5.5"]
+      }
+    ]
   }
 }

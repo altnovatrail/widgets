@@ -274,7 +274,7 @@ describe("the answer on squared paper", () => {
   });
 
   test("lays the box a slanting side of another slope halves, and the pairs of halves alone", () => {
-    expect(looksOf(shownOn("area-3-box").figures, "halved")).toHaveLength(1);
+    expect(looksOf(shownOn("area-3-half-of-its-box").figures, "halved")).toHaveLength(1);
     const pairs = shownOn("area-3-key-pairs");
     expect(pairs.showing).toMatchObject({ squared: true, framed: null });
     expect(textsOf(pairs.figures, "counted shown")).toEqual(["1", "1", "2", "2", "3", "3"]);

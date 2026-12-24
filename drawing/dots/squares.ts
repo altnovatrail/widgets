@@ -219,20 +219,29 @@ export function laySquares(
   };
 }
 
-/** The middle of a cell, or of the half of it in the figure. */
-function middleOf(square: LaidSquare): Point {
-  const { box, half } = square;
-  if (half === undefined) return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+/** How much further from the cell's middle than its half's own a number of two digits stands. */
+const TWO_DIGITS_OUT = 1.32;
+
+/**
+ * Where a cell's number stands: at its middle, or at the middle of the half of it in the figure,
+ * and one of two digits nearer that half's square corner, clear of the slanting line.
+ */
+function numberAt({ box, half }: LaidSquare, text: string): Point {
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  if (half === undefined) return middle;
+  const out = text.length > 1 ? TWO_DIGITS_OUT : 1;
+  const mean = (of: (p: Point) => number) => half.reduce((sum, p) => sum + of(p), 0) / half.length;
   return {
-    x: half.reduce((sum, p) => sum + p.x, 0) / half.length,
-    y: half.reduce((sum, p) => sum + p.y, 0) / half.length,
+    x: middle.x + (mean((p) => p.x) - middle.x) * out,
+    y: middle.y + (mean((p) => p.y) - middle.y) * out,
   };
 }
 
 /**
  * The count of a figure's squares, each tinted with its number: its whole squares first, where
  * they are counted, then its halves as an option takes them — each a whole cell with a number of
- * its own, none, struck through, or two and two with one number, a last one alone marked ½.
+ * its own, none, struck through, or two and two with one number, a last one alone marked ½. A
+ * half's number stands on its own side of the slanting line, which would cross it out otherwise.
  */
 export function countFigures(
   laid: LaidSquares,
@@ -245,34 +254,33 @@ export function countFigures(
   const figures: Drawn[] = [];
   const cells = laid.cells.filter((one) => one.figure === figure);
   let count = 0;
-  const number = (square: LaidSquare, n: number) => {
-    const at = middleOf(square);
+  const number = (square: LaidSquare, text: string) => {
+    const at = numberAt(square, text);
     const small = square.half === undefined ? size : Math.max(9, Math.round(size * 0.85));
-    figures.push(words(`counted${look}`, at.x, at.y, small, String(n)));
+    figures.push(words(`counted${look}`, at.x, at.y, small, text));
   };
   const cellOf = ({ box }: LaidSquare) =>
     rect(`count${look}`, box.x + 1, box.y + 1, box.width - 2, box.height - 2, 3);
   for (const square of wholes ? cells.filter((one) => one.of === "whole") : []) {
     figures.push(cellOf(square));
-    number(square, ++count);
+    number(square, String(++count));
   }
   const halves = cells.filter((one) => one.of === "half");
   for (const [i, square] of halves.entries()) {
     const half = square.half as readonly Point[];
     if (as === "as-wholes") {
       figures.push(cellOf(square));
-      number({ ...square, half: undefined }, ++count);
+      number(square, String(++count));
     } else if (as === "left-out") {
       figures.push(path(`count-out${look}`, closed(half)));
     } else if (i % 2 === 0 && i === halves.length - 1) {
       // A half with no other to join it is half a square, as in one of two figures compared.
       figures.push(path(`count${look}`, closed(half)));
-      const at = middleOf(square);
-      figures.push(words(`counted${look}`, at.x, at.y, Math.max(9, Math.round(size * 0.85)), "½"));
+      number(square, "½");
     } else {
       if (i % 2 === 0) count++;
       figures.push(path(`count${look}`, closed(half)));
-      number(square, count);
+      number(square, String(count));
     }
   }
   return figures;

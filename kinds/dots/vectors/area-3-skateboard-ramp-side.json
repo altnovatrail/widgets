@@ -1,0 +1,38 @@
+{
+  "description": "The task area-skateboard-ramp-side as the third year's lesson of area gives it to a child alone, with no row of options and no move: a ramp of 4 squares between two slopes, one half of a box of 4 by 2, one of a box of 3 by 2, takes 11.",
+  "scene": {
+    "squares": {
+      "across": 10,
+      "down": 2,
+      "figures": [
+        {
+          "corners": [[0, 2], [4, 0], [6, 0], [9, 2]]
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "figure": 1,
+          "twice": 22,
+          "wholes": 7,
+          "halves": 0,
+          "rest": 8
+        }
+      ]
+    }
+  }
+}

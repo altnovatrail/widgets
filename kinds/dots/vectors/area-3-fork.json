@@ -1,50 +1,126 @@
 {
-  "description": "The Fork of the lesson area of grade 3: a slanted figure of 7 whole squares and 4 halves takes 9; each option is laid as it takes the halves, two by two, each as a whole one, 11, or none, 7.",
+  "description": "The Fork of the lesson area of grade 3: \"Ravi cuts a rock out of squared paper. How much paper is in the rock, measured in squares?\" 7 whole squares and 4 halves take 9. Each option is laid as it counts the halves, one by one to 11, two by two to 9, or not at all, 7, and answers nothing; the row holds the numbers the lesson's own marks ring, with 8 of a half left without a partner.",
   "scene": {
     "squares": {
       "across": 8,
       "down": 4,
-      "figures": [{ "corners": [[3, 1], [6, 1], [7, 2], [6, 3], [1, 3]] }]
+      "figures": [
+        {
+          "corners": [[3, 1], [6, 1], [7, 2], [6, 3], [1, 3]]
+        }
+      ]
     },
-    "box": [9, 11, 7],
-    "operations": { "suppose": {}, "choose": {} },
-    "goal": { "area": {} }
+    "box": [7, 8, 9, 11],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "area": {}
+    }
   },
   "seed": "0",
-  "start": { "state": { "supposed": null, "chosen": null }, "goal": false },
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
   "sequences": [
     [
       {
-        "move": { "suppose": { "halves": "as-wholes" } },
-        "state": { "supposed": { "halves": "as-wholes" }, "chosen": null },
+        "move": {
+          "suppose": {
+            "halves": "as-wholes"
+          }
+        },
+        "state": {
+          "supposed": {
+            "halves": "as-wholes"
+          }
+        },
         "goal": false
       },
       {
-        "move": { "suppose": { "halves": "left-out" } },
-        "state": { "supposed": { "halves": "left-out" }, "chosen": null },
+        "move": {
+          "suppose": {
+            "halves": "left-out"
+          }
+        },
+        "state": {
+          "supposed": {
+            "halves": "left-out"
+          }
+        },
         "goal": false
       },
       {
-        "move": { "suppose": { "halves": "in-twos" } },
-        "state": { "supposed": { "halves": "in-twos" }, "chosen": null },
+        "move": {
+          "suppose": {
+            "halves": "in-twos"
+          }
+        },
+        "state": {
+          "supposed": {
+            "halves": "in-twos"
+          }
+        },
         "goal": false
       },
       {
-        "move": { "suppose": { "halves": "in-twos" } },
-        "state": { "supposed": null, "chosen": null },
+        "move": {
+          "suppose": {
+            "halves": "in-twos"
+          }
+        },
+        "state": {
+          "supposed": null
+        },
         "goal": false
-      },
-      { "move": { "choose": 9 }, "state": { "supposed": null, "chosen": 9 }, "goal": true }
+      }
     ],
     [
-      { "move": { "suppose": { "halves": "halves" } }, "refused": "not-a-move" },
-      { "move": { "suppose": { "sides": ["side-1"] } }, "refused": "not-a-move" },
-      { "move": { "suppose": {} }, "refused": "not-a-move" }
+      {
+        "move": {
+          "suppose": {
+            "halves": "halves"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1"]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {}
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "refused": "op-not-in-scene"
+      }
     ]
   ],
   "proof": {
     "key": 9,
     "asks": "value",
-    "witness": { "figures": [{ "figure": 1, "twice": 18, "wholes": 7, "halves": 4 }] }
+    "witness": {
+      "figures": [
+        {
+          "figure": 1,
+          "twice": 18,
+          "wholes": 7,
+          "halves": 4
+        }
+      ]
+    }
   }
 }
