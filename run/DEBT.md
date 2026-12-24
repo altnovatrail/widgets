@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д123.
+Numbers are not reused: next — Д124.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -62,3 +62,4 @@ Numbers are not reused: next — Д123.
 | Д120 | `dots` has no operation by which the learner takes a stick away from a lattice: a step of the lesson of matchsticks of grade 3 that takes sticks away shows the scene before and after, the sticks left as `sticks` and those gone as `empty` (`kinds/dots/sticks.ts`) | T1050 | the learner counts the squares left on a picture where the sticks are already gone, and takes none away by hand | when a lesson asks which sticks to take away, an answer only a tap gives: an operation `take`, whose states are the sets of sticks taken, bounded by how many the scene asks |
 | Д121 | A clock of `cycle` turns by whole hours and by five minutes, by no single minute (`five` of `kinds/cycle/dial.ts`), and a goal counts in fives alone | T1055 of spec's E59 | a task of grade 3 whose times count in minutes, as 8:37 less 19, stays words or a picture with no clock to turn | when a lesson or a task of Сам asks one on the panel: a hop of one minute beside the two; a clock by an hour and a minute up to an hour of them either way is 11 × 121 = 1,331 states at five hours, before a clock to choose |
 | Д122 | `cycle` lays a page of one month (`kinds/cycle/pageScene.ts`), so a count from a date of a month to one of the next is made on the wheel or in words | T1055 of spec's E59 | a task that asks a date of the next month shows no page a finger can cross; no task of the lesson of grade 3 needs one | when a brief asks two months on one panel: a second page under the first, its first day found by the kind, the dates' parts told apart by month |
+| Д123 | `dots` has no goal for the way round one of the equal figures a plane figure is made of, told by the way round them all: `side-length` proves a side of it (`kinds/dots/plane.ts`) | T986 | a task that asks for one square's perimeter from the row's (`lengths-letter-u-one-tile` of `olympiad-tasks-3`) has no twin on the widget in the lesson of lengths of grade 3, which takes the sandpit instead; the lesson's Fork asks for it by a mark on a number, which needs no goal | when a task on the widget asks for it: `perimeter` of the sides a scene names, the inner ones among them, with the perimeter given |

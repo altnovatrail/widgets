@@ -1,0 +1,91 @@
+{
+  "description": "The second task of the learner's own of the third year's lesson of lengths: three equal boards of 40 by 10 cm, their long sides touching, two sides gone inside; the short sides of the raft bear a tick each, so the way round is 40 and 40 and six of 10, 140.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 2], [8, 4], [8, 6], [0, 6], [0, 4], [0, 2]],
+      "inner": [[[0, 2], [8, 2]], [[0, 4], [8, 4]]],
+      "sides": [
+        {
+          "length": 40
+        },
+        {
+          "length": 10,
+          "ticks": 1
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "ticks": 1
+        },
+        {},
+        {
+          "ticks": 1
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "ticks": 1
+        }
+      ],
+      "unit": "cm"
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 140,
+    "asks": "value",
+    "witness": {
+      "sides": [40, 10, 10, 10, 40, 10, 10, 10],
+      "steps": [
+        {
+          "side": 3,
+          "length": 10,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 4,
+          "length": 10,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 6,
+          "length": 10,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 7,
+          "length": 10,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 8,
+          "length": 10,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 5,
+          "length": 40,
+          "by": "across",
+          "from": [1]
+        }
+      ],
+      "across": 80,
+      "down": 60
+    }
+  }
+}

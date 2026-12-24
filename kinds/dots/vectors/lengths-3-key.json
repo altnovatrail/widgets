@@ -1,71 +1,139 @@
 {
-  "description": "The Key of the lesson lengths of grade 3: three equal squares joined in an L, a side of 5 m, two sides gone inside; the way round the edge, 8 sides, is 40 m, beside 60 of the sides of three squares apart.",
+  "description": "The Key of the third year's lesson of lengths: three equal squares joined in an L, a side of 5 m, two sides gone inside; the way round the edge, 8 sides, is 40 m. The row of options holds the count of sides, 8, beside 12 of three squares apart and 6 of the L's corners, and the length, 40, beside 60 and 30 of those; the lesson's steps put their marks on it, and no tap plays a choice. The ladybird goes round the edge and never along a side inside, which is no side of the walk; the walk alone meets nothing.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [4, 0], [4, 4], [8, 4], [8, 8], [4, 8], [0, 8], [0, 4]],
       "inner": [[[4, 4], [4, 8]], [[0, 4], [4, 4]]],
-      "sides": [{ "length": 5 }, {}, {}, {}, {}, {}, {}, {}],
+      "sides": [
+        {
+          "length": 5
+        },
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
       "equal": true,
       "unit": "m"
     },
-    "box": [40, 60, 30],
-    "operations": { "walk": {}, "choose": {} },
-    "goal": { "perimeter": {} }
+    "box": [6, 8, 12, 30, 40, 60],
+    "operations": {
+      "walk": {}
+    },
+    "goal": {
+      "perimeter": {}
+    }
   },
   "seed": "0",
-  "start": { "state": { "walked": [], "chosen": null }, "goal": false },
+  "start": {
+    "state": {
+      "walked": []
+    },
+    "goal": false
+  },
   "sequences": [
     [
-      { "move": { "walk": 1 }, "state": { "walked": [1], "chosen": null }, "goal": false },
-      { "move": { "walk": 2 }, "state": { "walked": [1, 2], "chosen": null }, "goal": false },
       {
-        "move": { "walk": 3 },
-        "state": { "walked": [1, 2, 3], "chosen": null },
+        "move": {
+          "walk": 1
+        },
+        "state": {
+          "walked": [1]
+        },
         "goal": false
       },
       {
-        "move": { "walk": 4 },
-        "state": { "walked": [1, 2, 3, 4], "chosen": null },
+        "move": {
+          "walk": 2
+        },
+        "state": {
+          "walked": [1, 2]
+        },
         "goal": false
       },
       {
-        "move": { "walk": 5 },
-        "state": { "walked": [1, 2, 3, 4, 5], "chosen": null },
+        "move": {
+          "walk": 3
+        },
+        "state": {
+          "walked": [1, 2, 3]
+        },
         "goal": false
       },
       {
-        "move": { "walk": 6 },
-        "state": { "walked": [1, 2, 3, 4, 5, 6], "chosen": null },
+        "move": {
+          "walk": 4
+        },
+        "state": {
+          "walked": [1, 2, 3, 4]
+        },
         "goal": false
       },
       {
-        "move": { "walk": 7 },
-        "state": { "walked": [1, 2, 3, 4, 5, 6, 7], "chosen": null },
+        "move": {
+          "walk": 5
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5]
+        },
         "goal": false
       },
       {
-        "move": { "walk": 8 },
-        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8], "chosen": null },
-        "goal": false
-      },
-      { "move": { "walk": 1 }, "refused": "walked-round" },
-      {
-        "move": { "choose": 60 },
-        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8], "chosen": 60 },
+        "move": {
+          "walk": 6
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5, 6]
+        },
         "goal": false
       },
       {
-        "move": { "choose": 40 },
-        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8], "chosen": 40 },
-        "goal": true
+        "move": {
+          "walk": 7
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 8
+        },
+        "state": {
+          "walked": [1, 2, 3, 4, 5, 6, 7, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk": 1
+        },
+        "refused": "walked-round"
       }
     ],
     [
-      { "move": { "walk": 2 }, "refused": "not-next" },
-      { "move": { "walk": 9 }, "refused": "no-side" },
-      { "move": { "choose": 30 }, "state": { "walked": [], "chosen": 30 }, "goal": false },
-      { "move": { "choose": 30 }, "state": { "walked": [], "chosen": null }, "goal": false },
-      { "move": { "choose": 40 }, "state": { "walked": [], "chosen": 40 }, "goal": true }
+      {
+        "move": {
+          "walk": 2
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "walk": 9
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "refused": "op-not-in-scene"
+      }
     ]
   ],
   "proof": {
@@ -74,13 +142,48 @@
     "witness": {
       "sides": [5, 5, 5, 5, 5, 5, 5, 5],
       "steps": [
-        { "side": 2, "length": 5, "by": "equal", "from": [1] },
-        { "side": 3, "length": 5, "by": "equal", "from": [1] },
-        { "side": 4, "length": 5, "by": "equal", "from": [1] },
-        { "side": 5, "length": 5, "by": "equal", "from": [1] },
-        { "side": 6, "length": 5, "by": "equal", "from": [1] },
-        { "side": 7, "length": 5, "by": "equal", "from": [1] },
-        { "side": 8, "length": 5, "by": "equal", "from": [1] }
+        {
+          "side": 2,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 3,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 5,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 6,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 7,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 8,
+          "length": 5,
+          "by": "equal",
+          "from": [1]
+        }
       ],
       "across": 20,
       "down": 20

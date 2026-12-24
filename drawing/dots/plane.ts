@@ -26,6 +26,7 @@ import {
   pushes,
   stepsOf,
   type Way,
+  type Written,
   ways,
 } from "../../kinds/dots/plane.js";
 import type { Device } from "../cards/picture.js";
@@ -41,6 +42,8 @@ const FIGURE: Readonly<Record<Device, { readonly width: number; readonly height:
   phone: { width: 240, height: 180 },
   ipad: { width: 400, height: 260 },
 };
+/** That height on a phone over the row of options, so that the figure and the row stand in sight at once. */
+const OVER_OPTIONS = 130;
 /** Half the ladybird's length from her middle to the tip of her head, by the device. */
 const LADYBIRD: Readonly<Record<Device, number>> = { phone: 14, ipad: 17 };
 /**
@@ -131,6 +134,8 @@ export interface LaidPlane {
   readonly pushed: Readonly<Record<Way, readonly PushedStep[]>>;
   /** The foot of the room the figure and its words take. */
   readonly bottom: number;
+  /** Whether a length found no place clear of the sides and of the others, and lies over one. */
+  readonly crowded: boolean;
 }
 
 /** A step of a staircase: its path where it stands, and where a push lays it. */
@@ -203,9 +208,10 @@ const scaleWithin = (spans: readonly Span[], room: number): number =>
   );
 
 /**
- * The plane figure of a scene from a height down; null on any other scene. Its scale is the
- * greatest at which the figure takes no more than the device's room for it and the figure, its
- * bands, its lengths and the ladybird on any corner stand within the panel's width.
+ * The plane figure of a scene from a height down; null on any other scene. On a phone it is lower
+ * over the row of options, and there equal sides the picture gives no length keep no room for one
+ * outside the figure, but only where every side's band still holds a finger and no length lies over
+ * a side or over another.
  */
 export function layPlane(
   scene: Scene,
@@ -214,8 +220,39 @@ export function layPlane(
   width: number,
   top: number,
 ): LaidPlane | null {
-  const { plane } = scene;
-  if (plane === null) return null;
+  if (scene.plane === null) return null;
+  if (device === "phone" && scene.box.length > 0) {
+    const low = planeWithin(scene, scene.plane, device, s, width, top, true);
+    if (isEasy(low, s.target) && !low.crowded) return low;
+  }
+  return planeWithin(scene, scene.plane, device, s, width, top, false);
+}
+
+/**
+ * Whether a side's length may go unwritten: equal sides say one length, so of those the picture
+ * gives none the tutor shows what fits.
+ */
+export const isSpare = (scene: Scene, side: { readonly length: Written }): boolean =>
+  scene.plane?.equal === true && side.length === null && !scene.plays.has("write");
+
+/** Whether the band of every side, the inner ones too, is a finger's length. */
+const isEasy = (laid: Pick<LaidPlane, "edges" | "inner">, target: number): boolean =>
+  [...laid.edges, ...laid.inner].every((side) => side.reach >= target);
+
+/**
+ * The plane figure at the greatest scale at which it takes no more than the room given and the
+ * figure, its bands, the lengths that keep a room and the ladybird on any corner stand within the
+ * panel's width.
+ */
+function planeWithin(
+  scene: Scene,
+  plane: Plane,
+  device: Device,
+  s: PlaneSizes,
+  width: number,
+  top: number,
+  low: boolean,
+): LaidPlane {
   const size = LENGTH_SIZE[device];
   const half = s.target / 2;
   const ladybird = scene.plays.has("walk") ? LADYBIRD[device] : null;
@@ -263,7 +300,7 @@ export function layPlane(
     ...plane.sides.flatMap((side, i): Span[] => {
       const taken = room[i] ?? null;
       const off = (offs[i] as Point)[way];
-      if (taken === null) return [];
+      if (taken === null || (low && isSpare(scene, side))) return [];
       const reach = (way === "x" ? taken.width : taken.height) / 2;
       return [{ at: (side.from[way] + side.to[way]) / 2, before: reach - off, after: reach + off }];
     }),
@@ -289,7 +326,7 @@ export function layPlane(
     1 / round.width,
     Math.min(
       FIGURE[device].width / round.width,
-      FIGURE[device].height / round.height,
+      (low ? OVER_OPTIONS : FIGURE[device].height) / round.height,
       scaleWithin(across, width - 2 * s.edge),
     ),
   );
@@ -348,14 +385,13 @@ export function layPlane(
       box: boxAround(corners, RUN.end / 2),
     };
   });
-  const labels = labelled(
+  const { labels, crowded } = labelled(
     plane.sides.map((side, i) => ({
       from: at(side.from),
       to: at(side.to),
       off: offs[i] as Point,
       room: room[i] ?? null,
-      // Equal sides say one length, so of those the picture gives none the tutor shows what fits.
-      spare: plane.equal && side.length === null && !scene.plays.has("write"),
+      spare: isSpare(scene, side),
     })),
     plane.inner.map((side) => ({ from: at(side.from), to: at(side.to) })),
     laidRuns.map((run) => run.box),
@@ -407,7 +443,7 @@ export function layPlane(
         const was = line(edge.from, edge.to);
         return { was, now, moved: was !== now };
       });
-  const holds = [...edges, ...inner].every((side) => side.reach >= s.target);
+  const holds = isEasy({ edges, inner }, s.target);
   const plays = (["walk", "write"] as const).filter((name) => scene.plays.has(name));
   const taps: readonly Tapped[] = plays.length === 0 && scene.plays.has("push") ? ["push"] : plays;
   return {
@@ -424,6 +460,7 @@ export function layPlane(
     figures,
     pushed: { across: pushedOf("across"), down: pushedOf("down") },
     bottom: under + last(down),
+    crowded,
   };
 }
 
@@ -470,15 +507,16 @@ const ALONG = [0, 1 / 8, -1 / 8, 1 / 4, -1 / 4, 3 / 8, -3 / 8] as const;
  * The room of each side's length: outward from its middle; where a ring along another side or a
  * length laid before it would cross it there, as in the notch of an inner corner, along the side as
  * far as it asks, then inside the figure; and at its middle where the figure is too small for any,
- * or, for a length that may go unwritten, no room.
+ * or, for a length that may go unwritten, no room; and whether one lies there over a side or a length.
  */
 function labelled(
   sides: readonly Sided[],
   inner: readonly { readonly from: Point; readonly to: Point }[],
   taken: readonly Box[],
   within: Box,
-): Box[] {
+): { readonly labels: readonly Box[]; readonly crowded: boolean } {
   const laid: Box[] = [];
+  let crowded = false;
   for (const { from, to, off, room, spare } of sides) {
     const { width, height } = room ?? { width: 0, height: 0 };
     const tried = ([1, -1] as const).flatMap((way) =>
@@ -494,9 +532,11 @@ function labelled(
       [...taken, ...laid].every((other) => other.width === 0 || !overlap(spaced(box), other));
     const [first] = tried as [Box];
     const none = spare ? { ...first, width: 0, height: 0 } : first;
-    laid.push((room === null ? undefined : tried.find(clear)) ?? none);
+    const place = room === null ? undefined : tried.find(clear);
+    crowded ||= room !== null && !spare && place === undefined;
+    laid.push(place ?? none);
   }
-  return laid;
+  return { labels: laid, crowded };
 }
 
 /** A box with a word's space on every side, so that two lengths side by side read as two. */

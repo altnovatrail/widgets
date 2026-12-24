@@ -38,7 +38,7 @@ import type { Box, Point } from "../frame.js";
 import { cursorSaid, inBox, type StagePart, tappedOn } from "../panel.js";
 import type { CopiesLaid } from "./copies.js";
 import type { Layout } from "./layout.js";
-import type { LaidEdge, LaidPlane } from "./plane.js";
+import { isSpare, type LaidEdge, type LaidPlane } from "./plane.js";
 import type { LaidSquares } from "./squares.js";
 import { textTargets } from "./symbols.js";
 import { type Language, refusal } from "./text.js";
@@ -170,7 +170,8 @@ function sideTargets(scene: Scene, plane: LaidPlane, walked: readonly number[]):
     id: edgePart(edge.number),
     box: edge.box,
     shape: edge.band,
-    ...(edge.label.width > 0 ? { also: edge.label } : {}),
+    // Nothing stands in the room of a length that may go unwritten, which may lie inside the figure.
+    ...(edge.label.width > 0 && !isSpare(scene, edge) ? { also: edge.label } : {}),
     ...does,
   });
   const inner = plane.inner.map(
