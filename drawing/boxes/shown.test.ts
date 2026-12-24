@@ -3,10 +3,11 @@
 // what they show in both languages; and what a tap acts on as the bag empties.
 import { describe, expect, test } from "vitest";
 import type { State } from "../../kinds/boxes/kind.ts";
+import { type Color, colors } from "../../kinds/boxes/scene.ts";
 import { layout } from "./layout.ts";
 import { ballFigures, EMPTY_BALL } from "./pictures.ts";
 import { partsOf, shownFigures, targetsOf } from "./shown.ts";
-import { ballLabel, boxLabel, rowLabel, slotLabel } from "./text.ts";
+import { ballLabel, boxLabel, rowLabel, slotLabel, wantSaid } from "./text.ts";
 import { named, PANEL, sceneOf, vectors } from "./vectors.fixture.ts";
 
 const key = named("boxes-unlucky-key");
@@ -65,7 +66,11 @@ describe("the parts", () => {
     const l = layout(bag, PANEL);
     const parts = partsOf(l, bag, { out: { red: 4, yellow: 2 } }, "en");
     const by = (id: string) => parts.find((p) => p.id === id);
-    expect(by("bag")).toMatchObject({ label: "box of balls", look: "3 balls", box: l.bag });
+    expect(by("bag")).toMatchObject({
+      label: "box of balls",
+      look: "3 balls, wanted: 1 blue",
+      box: l.bag,
+    });
     expect(by("in-red")).toMatchObject({ label: "red row", look: "0 balls" });
     expect(by("in-blue")).toMatchObject({ label: "blue row", look: "3 balls" });
     expect(by("in-red.4")).toMatchObject({ label: "red ball", look: "taken" });
@@ -81,7 +86,10 @@ describe("the parts", () => {
     const l = layout(fork, PANEL);
     const parts = partsOf(l, fork, { out: { white: 1 }, chosen: "3" }, "ru");
     const by = (id: string) => parts.find((p) => p.id === id);
-    expect(by("bag")).toMatchObject({ label: "банка с шарами", look: "шаров: 6" });
+    expect(by("bag")).toMatchObject({
+      label: "банка с шарами",
+      look: "шаров: 6, нужно: одного цвета 2",
+    });
     expect(by("in-white")).toMatchObject({ label: "белый ряд", look: "шаров: 0" });
     expect(by("in-white.1")).toMatchObject({ label: "белый шар", look: "вынут" });
     expect(by("box-white")).toMatchObject({ label: "белая коробка", look: "шаров: 1" });
@@ -107,7 +115,30 @@ describe("the parts", () => {
     const l = layout(bag, PANEL);
     const out: State = { out: { red: 4, blue: 3, yellow: 2 } };
     expect(partsOf(l, bag, out, "en").find((p) => p.id === "draw")?.look).toBe("no balls left");
-    expect(partsOf(l, bag, out, "ru").find((p) => p.id === "bag")?.look).toBe("шаров: 0");
+    expect(partsOf(l, bag, out, "ru").find((p) => p.id === "bag")?.look).toBe(
+      "шаров: 0, нужно: синих 1",
+    );
+  });
+
+  test("say what the goal wants on the bag, every part of it, in both languages", () => {
+    const said = (file: string, lang: "en" | "ru") => {
+      const scene = named(file);
+      return partsOf(layout(scene, PANEL), scene, {}, lang).find((p) => p.id === "bag")?.look;
+    };
+    expect(said("sure-to-get-3-riddle", "en")).toBe("15 balls, wanted: 1 green and 3 pink");
+    expect(said("sure-to-get-3-riddle", "ru")).toBe("шаров: 15, нужно: зелёных 1 и розовых 3");
+    expect(said("sure-to-get-flat-pyramid-six-balls", "en")).toBe(
+      "18 balls, wanted: 3 blue, 2 white and 1 orange",
+    );
+    expect(said("sure-to-get-flat-pyramid-six-balls", "ru")).toBe(
+      "шаров: 18, нужно: синих 3, белых 2 и оранжевых 1",
+    );
+    expect(said("boxes-unlucky-each-named", "en")).toBe("12 balls, wanted: 1 red and 1 yellow");
+    expect(said("boxes-look", "en")).not.toContain("wanted");
+    expect(wantSaid({ k: 3, of: null }, "en")).toBe("wanted: 3 of one colour");
+    const ru = colors.map((of: Color) => wantSaid({ k: 2, of }, "ru"));
+    expect(new Set(ru).size).toBe(colors.length);
+    for (const words of ru) expect(words).toMatch(/^нужно: [а-яё]+ых 2$|^нужно: синих 2$/);
   });
 });
 

@@ -29,7 +29,7 @@ export const taken = (out: ReadonlyMap<Color, number>): number =>
 
 /** Whether the table holds what the child wants. */
 export function holds(want: Want, out: ReadonlyMap<Color, number>): boolean {
-  if ("each" in want) return want.each.every((color) => (out.get(color) ?? 0) >= 1);
+  if ("all" in want) return want.all.every(({ k, of }) => (out.get(of) ?? 0) >= k);
   if (want.of !== null) return (out.get(want.of) ?? 0) >= want.k;
   return [...out.values()].some((count) => count >= want.k);
 }

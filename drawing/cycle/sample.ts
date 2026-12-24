@@ -5,12 +5,12 @@
 // draws is read from its scene and the taps it plays, so a new member of the scene counts here
 // with no change.
 import { isObject } from "../../cores/json.js";
-import { faceOf, five } from "../../kinds/cycle/dial.js";
+import { faceOf, five, hourMinutes } from "../../kinds/cycle/dial.js";
 import { cycle } from "../../kinds/cycle/index.js";
 import { type DialScene, onPage, onWheel } from "../../kinds/cycle/kind.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
-import { folds } from "./wheel.js";
+import { far, folds } from "./wheel.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -29,6 +29,8 @@ export const SAMPLE: readonly string[] = [
   "clocks-fish-half-past-two.json",
   "clocks-lamb-feeds-row.json",
   "clocks-ship-at-sea-ticks.json",
+  "cycle-both-box.json",
+  "cycle-far-key.json",
   "cycle-lesson-key.json",
   "cycle-minutes-fork.json",
   "cycle-page-asked.json",
@@ -78,6 +80,7 @@ function played(
   if (isObject(move.hop)) {
     const by = typeof move.hop.by === "number" ? move.hop.by : 0;
     if (mode !== "dial") return hopped(by, week, mode);
+    if (move.hop.minutes === hourMinutes) return "a hop of an hour beside five minutes";
     return Math.abs(by) > 1 ? "a hop of several hours" : `a hop ${by > 0 ? "on" : "back"}`;
   }
   const choice = mode === "dial" ? "choose" : "a day chosen";
@@ -95,7 +98,8 @@ function dialThings(scene: DialScene, found: Set<string>): void {
   }
   if (scene.among !== null) found.add("a clock to choose");
   if (scene.turning !== null) {
-    found.add(scene.hop === five ? "a clock that turns by five minutes" : "a clock that turns");
+    const one = scene.hop === five ? "a clock that turns by five minutes" : "a clock that turns";
+    found.add(scene.hours === null ? one : "a clock that turns by both hops");
   }
 }
 
@@ -109,7 +113,9 @@ function wheelThings(scene: WheelScene, found: Set<string>): void {
   if (scene.wheel.sheets.some((sheet) => sheet.at === null)) found.add("a sheet asked");
   if (scene.wheel.dates) found.add("dates on the wheel");
   if (scene.wheel.unit === "month") found.add("the months");
-  if (folds(scene)) found.add("the weeks of a long count folded");
+  if (far(scene)) found.add("all the weeks of a count past a month in one cell");
+  else if (folds(scene)) found.add("the weeks of a long count folded");
+  if (scene.wheel.marks.length > 0) found.add("a mark of a date reached");
   if (scene.hop !== null) found.add(scene.hop.week ? "the buttons with «+7»" : "the buttons");
   if (scene.choose) found.add("a day to choose");
 }
@@ -145,9 +151,9 @@ function sceneThings(scene: DialScene | WheelScene | PageScene, found: Set<strin
 
 /**
  * What a vector draws and plays, each thing a few words: on a dial each face, a "?", hands
- * swapped, a label, a clock to choose and one that turns, by the hour or by five minutes; on a
- * wheel the wheel, a sheet with no
- * date, a sheet asked, dates, its buttons and a day to choose; on a page or a strip what its
+ * swapped, a label, a clock to choose and one that turns, by the hour, by five minutes or by both;
+ * on a wheel the wheel, a sheet with no date, a sheet asked, dates, the weeks folded, a mark of a
+ * date reached, its buttons and a day to choose; on a page or a strip what its
  * dates show and its buttons; the goal by what it asks; and each tap it plays to a state — a clock
  * supposed to keep its hour, a hop on, back or of several hours, days or dates, a week on or down the dates, a choice, a choice in
  * place of another and one let go. A vector the kind does not take, or with no start, draws

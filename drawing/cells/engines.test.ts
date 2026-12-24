@@ -593,43 +593,44 @@ bundleInEngines("cells", (on) => {
     },
   );
 
-  test(
-    "on a sheet of 26 by 26, from both places, folds by a drawn tab, and along a line whose tab is left out by its button and by a drag",
+  test.each([
+    ["the first place", false],
+    ["the other place", true],
+  ])(
+    "on a sheet of 26 by 26, from %s, folds by a drawn tab, and along a line whose tab is left out by its button and by a drag",
     slow,
-    async () => {
+    async (_, turned) => {
       const scene = {
         sheet: { rows: 26, cols: 26, marks: { A1: { color: "red" } } },
         operations: { fold: { color: "red" } },
       };
-      for (const turned of [false, true]) {
-        await open(scene);
-        if (turned) await other();
-        const at = await parts();
-        const drawn = drawnTabs(at);
-        expect(drawn.has("v13"), `${turned}`).toBe(true);
-        expect(drawn.has("v12"), `${turned}`).toBe(false);
-        await click(tab, at.get("v13"));
-        expect(await stateAt(1)).toEqual({
-          marks: { A1: { color: "red" }, A26: { color: "red" } },
-        });
-        await quiet();
-        const button = (await widgetFrame(tab)).getByRole("button", {
-          name: "Fold line between columns 12 and 13",
-        });
-        await button.focus();
-        await tab.keyboard.press("Enter");
-        expect(await stateAt(2)).toEqual({
-          marks: { A1: { color: "red" }, A24: { color: "red" }, A26: { color: "red" } },
-        });
-        await open(scene);
-        if (turned) await other();
-        const fresh = await parts();
-        await drag(tab, fresh.get("M12"), fresh.get("M13"));
-        expect(await stateAt(1)).toEqual({
-          marks: { A1: { color: "red" }, A24: { color: "red" } },
-        });
-        await quiet();
-      }
+      await open(scene);
+      if (turned) await other();
+      const at = await parts();
+      const drawn = drawnTabs(at);
+      expect(drawn.has("v13")).toBe(true);
+      expect(drawn.has("v12")).toBe(false);
+      await click(tab, at.get("v13"));
+      expect(await stateAt(1)).toEqual({
+        marks: { A1: { color: "red" }, A26: { color: "red" } },
+      });
+      await quiet();
+      const button = (await widgetFrame(tab)).getByRole("button", {
+        name: "Fold line between columns 12 and 13",
+      });
+      await button.focus();
+      await tab.keyboard.press("Enter");
+      expect(await stateAt(2)).toEqual({
+        marks: { A1: { color: "red" }, A24: { color: "red" }, A26: { color: "red" } },
+      });
+      await open(scene);
+      if (turned) await other();
+      const fresh = await parts();
+      await drag(tab, fresh.get("M12"), fresh.get("M13"));
+      expect(await stateAt(1)).toEqual({
+        marks: { A1: { color: "red" }, A24: { color: "red" } },
+      });
+      await quiet();
     },
   );
 
@@ -859,7 +860,7 @@ bundleInEngines("cells", (on) => {
         await click(tab, at.get(first));
         await quiet();
         const status = await (await widgetFrame(tab)).locator(".status").textContent();
-        expect(status, name).toMatch(/^Коснись/);
+        expect(status, name).toMatch(/^Нажми/);
         expect(await laid(next[0]), name).toEqual(before);
         // The taps after the first go where the first found the sheet.
         for (const cell of next) await click(tab, at.get(cell));

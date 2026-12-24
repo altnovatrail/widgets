@@ -5,7 +5,7 @@
 // option as it stands, or why the rules refused it —, in English and in Russian.
 import { describe, expect, test } from "vitest";
 import { countsOf, packedOf } from "../../kinds/bars/counts.ts";
-import { bars } from "../../kinds/bars/index.ts";
+import { things as bars } from "../../kinds/bars/index.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
 import { movedParts, noWay, refusalWords, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";
@@ -303,6 +303,21 @@ describe("what the panel says after a tap", () => {
     expect(said(fork, {}, growHead, "not-in-scene")).toBe("That tap is not allowed.");
   });
 
+  test("is why the rules refused it in the words of cards, where the heads are cards", () => {
+    const seats = named("legs-and-ears-stools-and-chairs-hall");
+    const grow = targets(laid(seats), seats)[0] as Target;
+    expect(grow.id).toBe("grow-seats");
+    expect(said(seats, {}, grow, "no-heads")).toBe("Every card has grown already.");
+    expect(said(seats, {}, grow, "no-heads", "ru")).toBe("Все карточки уже выросли.");
+    expect(said(seats, {}, grow, "none-grown")).toBe("Not so many cards have grown.");
+    expect(said(seats, {}, grow, "none-grown", "ru")).toBe("Столько карточек не выросло.");
+    expect(said(seats, { counts: { seats: { chair: 1 } } }, grow, undefined)).toBe(
+      "Cards, grown: 1. Filled: 28 of 32.",
+    );
+    expect(refusalWords(seats, "en")).toContain("Every card has grown already.");
+    expect(refusalWords(seats, "en")).not.toContain("Every head has grown already.");
+  });
+
   test("is the thing as it stands after a tap chooses it or lets it go, in either language", () => {
     const rowsFork = namedRows("bars-compare-fork");
     const l = laid(rowsFork);
@@ -347,7 +362,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(pair, key, parted, [], "place", "en")).toBe(
       "Join two things in the same place.",
     );
-    expect(tapSaid(pair, key, parted, [], "place", "ru")).toBe("Соедините вещи на одном месте.");
+    expect(tapSaid(pair, key, parted, [], "place", "ru")).toBe("Соедини вещи на одном месте.");
     const stray: Target = { ...pair, move: { pair: { things: ["cupcakes-9", "guests-1"] } } };
     expect(tapSaid(stray, key, parted, [], undefined, "en")).toBe("");
   });

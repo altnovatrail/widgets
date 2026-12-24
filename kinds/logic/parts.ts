@@ -1,11 +1,13 @@
 // The parts of a scene of logic, each with its ID, which the widget's parts carry and a handle, a
 // mark and a lesson's step name: on a row each place by its number, "3"; in a table each name and
 // each thing at the head of its row or column, "head:kit" and "head:drum", each row, "row:kit",
-// each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's; each slot
+// each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's, on two lists a
+// row through both tables and the second's columns after the first's; each slot
 // of the group the scene fills, by the member it stands for, "slot:drum", that of a member the
 // scene gives among them, where the scene plays fill; the row of options, "box", and each item,
-// "box-remy", "box-untold". On tellers: the rule's words, "rule"; each teller, "teller:a", and its
-// sentence, "says:a"; and in the table of the cases each case at the head of its row, "head:in-a",
+// "box-remy", "box-untold". On tellers: the rule's words, "rule"; each teller, "teller:a", its
+// sentence, "says:a", and, where the scene asks squares for the learner's marks, its square,
+// "mark:a"; and in the table of the cases each case at the head of its row, "head:in-a",
 // each row, "row:in-a", each column under its teller, "col:a", and each cell, "cell:in-a:b". They follow the scene alone, never the layout, so a part keeps its ID
 // on an iPad and on a phone. No state changes them.
 //
@@ -14,7 +16,7 @@
 // item is hidden goes whole. No other part of logic hides.
 import { cellId, columnId, rowId } from "../cards/parts.js";
 import { hiddenSection } from "../hidden.js";
-import { boxPart, type Scene } from "./scene.js";
+import { boxPart, type Scene, thingsOf } from "./scene.js";
 import { casesOf, type Truth } from "./truth.js";
 
 export type Part = {
@@ -30,7 +32,8 @@ export type Part = {
     | "item"
     | "rule"
     | "teller"
-    | "says";
+    | "says"
+    | "mark";
 };
 
 /** The part of a name or a thing at the head of its row or column: "head:<id>". */
@@ -48,30 +51,34 @@ export const tellerPart = (teller: string): string => `teller:${teller}`;
 /** The part of a teller's sentence: "says:<id>". */
 export const saysPart = (teller: string): string => `says:${teller}`;
 
+/** The part of a teller's square for the learner's tick or cross: "mark:<id>". */
+export const markPart = (teller: string): string => `mark:${teller}`;
+
 /** The part of the row of options, round its cells. */
 export const BOX_PART = "box";
 
 /**
- * Every part of the scene, in the order the panel reports them: the rule, then each teller and its
- * sentence, then the table of their cases; or the places of the row; the
+ * Every part of the scene, in the order the panel reports them: the rule, then each teller, its
+ * sentence and its square, then the table of their cases; or the places of the row; the
  * table's heads — the names, then the things —, its rows, its columns and its cells, row by row;
  * the slots, where the scene plays fill, in the order of the group it fills; the row of options and its
  * items in the box's order. The box or an item of it that the step's hidden parts name is left
  * out; any other name hides nothing.
  */
 export function parts(
-  scene: Pick<Scene, "who" | "what" | "row" | "table" | "fill" | "box" | "truth">,
+  scene: Pick<Scene, "who" | "what" | "second" | "row" | "table" | "fill" | "box" | "truth">,
   hidden: readonly string[] = [],
 ): Part[] {
   const out: Part[] = [];
   if (scene.row !== null) out.push(...scene.what.map((p): Part => ({ id: p.id, of: "place" })));
   if (scene.truth !== null) out.push(...truthParts(scene.truth, scene.table));
   else if (scene.table) {
-    for (const m of [...scene.who, ...scene.what]) out.push({ id: headPart(m.id), of: "head" });
+    const things = thingsOf(scene);
+    for (const m of [...scene.who, ...things]) out.push({ id: headPart(m.id), of: "head" });
     for (const name of scene.who) out.push({ id: rowId(name.id), of: "row" });
-    for (const thing of scene.what) out.push({ id: columnId(thing.id), of: "column" });
+    for (const thing of things) out.push({ id: columnId(thing.id), of: "column" });
     for (const name of scene.who) {
-      for (const thing of scene.what) out.push({ id: cellId(name.id, thing.id), of: "cell" });
+      for (const thing of things) out.push({ id: cellId(name.id, thing.id), of: "cell" });
     }
   }
   if (scene.fill !== null) {
@@ -96,6 +103,7 @@ function truthParts(truth: Truth, table: boolean): Part[] {
   const ids = truth.tellers.map((t) => t.id);
   for (const id of ids) {
     out.push({ id: tellerPart(id), of: "teller" }, { id: saysPart(id), of: "says" });
+    if (truth.marks) out.push({ id: markPart(id), of: "mark" });
   }
   if (!table) return out;
   const cases = casesOf(truth).map((c) => c.id);

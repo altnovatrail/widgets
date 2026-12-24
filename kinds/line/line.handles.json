@@ -194,13 +194,13 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does. On gears, each gear's way, the driver's too, faded; the first out from the driver that breaks the rule ringed. On a queue, the names hidden on its \"?\", faded there, the first clue they break ringed. On things the row gives, the part it repeats, small at each thing's corner, the first that differs ringed, the place to fill left empty; or the place asked, ringed, the part faded on each place to fill before it; or, on an open row, the run of places the question counts: one dashed ring, each named thing in it ringed red. On posts and no things, how many rails join them, faded from the first post on, the first bare gap ringed; or, where too many, a ring's first gap, laid twice, or an open line's last post. On a log or a pole, how many cuts, faded from its first end on, the first line left whole ringed, or the end a cut too many falls on. It changes nothing else; the next supposition takes its place. Only where the scene allows it. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does. On gears, each gear's way, the driver's too, faded; the first out from the driver that breaks the rule ringed. On a queue, the names hidden on its \"?\", faded there, the first clue they break ringed. On things the row gives, the part it repeats, small at each thing's corner, the first that differs ringed, the place to fill left empty; or the place asked, ringed, the row's things faded on each place to fill before it; or, on an open row, the run of places the question counts: one dashed ring, each named thing in it ringed red. On posts and no things, how many rails join them, faded from the first post on, the first bare gap ringed; or, where too many, a ring's first gap, laid twice, or an open line's last post. On a log or a pole, how many cuts, faded from its first end on, the first line left whole ringed, or the end a cut too many falls on. It changes nothing else; the next one takes its place. Only where the scene allows it. The learner can undo it.",
       "inputSchema": {
         "description": "The part supposed, the place asked, the run of places counted, the queue, the gears' ways, the rails, or the cuts.",
         "type": "object",
         "properties": {
           "part": {
-            "description": "The part, 1 to 4 things of the line in the order it repeats from the line's first place, each by the ID the line's things give it.",
+            "description": "The part, 1 to 6 things of the line in the order it repeats from the line's first place, each by the ID the line's things give it.",
             "type": "array",
             "items": {
               "description": "A thing of the line, by its ID.",
@@ -209,7 +209,7 @@
               "maxLength": 12
             },
             "minItems": 1,
-            "maxItems": 4
+            "maxItems": 6
           },
           "at": {
             "description": "The place supposed to be the one asked, by its number, none the row's lines leave out.",
@@ -518,7 +518,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing on the \"?\", or on every place to fill, its place framed, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded, each place ringed where another differs. Of gears: each gear's way faded on it, the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed. Of a ring: the place that answers ringed, a line to it from the opposite one, the places a jumper lands on or a count takes numbered in order, or the thing a turn puts on the \"?\" faded, and the option that answers framed. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused with no goal, or one of another kind.",
+      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing on the \"?\", or on every place to fill, its place framed, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded, each place ringed where another differs. Of gears: each gear's way faded on it, the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed. Of a ring: the place that answers ringed, a line to it from the opposite one, the places a jumper lands on or a count takes numbered in order, or the thing a turn puts on the \"?\" faded, and the option that answers framed. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused with no goal, or one it cannot show.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

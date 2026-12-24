@@ -11,7 +11,7 @@ import { idPattern, maxIdLength } from "../line/things.js";
 import type { Operation, Schema } from "./operation.js";
 import { stepTo } from "./path.js";
 import type { Sheet, State } from "./sheet.js";
-import type { StripOptions } from "./strip.js";
+import { nextToward, type StripOptions } from "./strip.js";
 
 /** The names of the operation and of the member of the state it keeps. */
 export const WALK_OPTION = "walk_option";
@@ -37,10 +37,10 @@ export function optionWalked(options: WalkOption, state: State): string | undefi
  * leads off the sheet, to no cell.
  */
 export function stopsBefore(sheet: Sheet, strip: StripOptions): number | undefined {
-  const arrow = strip.arrows[strip.way.length - 1];
-  return strip.blocked === undefined || arrow === undefined
+  const toward = nextToward(strip);
+  return strip.blocked === undefined || toward === undefined
     ? undefined
-    : stepTo(sheet, strip.way[strip.way.length - 1] as number, arrow);
+    : stepTo(sheet, strip.way[strip.way.length - 1] as number, toward);
 }
 
 const id = (description: string): Schema => ({

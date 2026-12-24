@@ -1,0 +1,148 @@
+{
+  "description": "The riddle of grade 3's lesson of cutting, by spec's brief draft/lesson-3-cutting/, and its last stage: the hedgehogs' lawn of 12 squares, a sheet of 5 by 4 seen flat with eight squares cut out, mushrooms on A3, C4 and E2, and three ways to share it among three as a task's options. The goal asks three parts of one shape, turned but not turned over, a mushroom in each: A's three parts are one shape lying three ways, each with its mushroom, the key; B's are one shape too, with two mushrooms on the first and none on the second; C's, cut by two straight lines, have four squares and a mushroom each and three shapes. The taps on C and B meet nothing, the tap on A the goal, and A tapped again is let go. An option the scene lacks and a cut, which the scene does not allow, are refused.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 4,
+      "holes": ["A1", "A2", "A4", "B4", "D3", "D4", "E3", "E4"],
+      "things": {
+        "mushroom": {
+          "picture": "mushroom"
+        }
+      },
+      "holds": {
+        "A3": "mushroom",
+        "C4": "mushroom",
+        "E2": "mushroom"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "v1:D", "h2:1", "h2:2", "h2:3", "h4:2"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "v1:D", "v2:B", "v2:C", "h2:1", "h4:2"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["h2:1", "h2:2", "h2:3", "h3:1", "h3:2"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "parts_alike": {
+        "parts": 3,
+        "flip": false,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "not-an-option"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:1"
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "parts": [["A3", "B1", "B2", "B3"], ["C1", "D1", "E1", "E2"], ["C2", "C3", "C4", "D2"]]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A3", "B3", "C3", "C4"], ["B1", "B2", "C2", "D2"], ["C1", "D1", "E1", "E2"]],
+          "unlike": "things"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A3", "B1", "B2", "B3"], ["C1", "C2", "C3", "C4"], ["D1", "D2", "E1", "E2"]],
+          "unlike": "shape"
+        }
+      ]
+    }
+  }
+}

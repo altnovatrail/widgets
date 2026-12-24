@@ -1,0 +1,92 @@
+{
+  "description": "The riddle of grade 3's lesson of patterns: the letter H in squares, 7, 11 and 15 of them at stages 1 to 3, two legs that grow at both ends and the bar between them; how many has stage 41? 7 and 40 steps of 4, 167. The cards 164, 4 for every stage, and 171, a step too many, are no answer; the learner's guess is a tap on a card.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "h1": {
+          "figure": ["#.#", "###", "#.#"]
+        },
+        "h2": {
+          "figure": ["+.+", "#.#", "###", "#.#", "+.+"]
+        },
+        "h3": {
+          "figure": ["+.+", "#.#", "#.#", "###", "#.#", "#.#", "+.+"]
+        },
+        "c164": {
+          "card": 164
+        },
+        "c167": {
+          "card": 167
+        },
+        "c171": {
+          "card": 171
+        }
+      },
+      "holds": ["h1", "h2", "h3"],
+      "box": ["c164", "c167", "c171"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 41
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c164"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c164"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c171"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c171"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c167"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c167"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 167,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [7, 11, 15]
+    }
+  }
+}

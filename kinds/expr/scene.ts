@@ -1,7 +1,7 @@
 // A scene of the kind expr, a number machine: the chain from the left, tiles and boxes in turn, a
-// tile a number, the asked "?" or empty, a box an operation that adds or takes away, doubles or
-// halves, or "?" where it is asked; beside it the machine turned round, a box under each box, empty or given; the row of options of
-// number cards and operation cards; whether a fork's option lays a number in the tile in; and the
+// tile a number, the asked "?" or empty, a box an operation that adds or takes away, multiplies or
+// divides, doubles or halves, or "?" where it is asked; beside it the machine turned round, a box under each box, empty or given; the row of options of
+// number cards and operation cards; the numbers a fork's option lays in the tile in; and the
 // goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned
 // machine filled, or every empty tile filled. The reading tells every tile's number and every
 // box's operation from what the scene gives, so that a goal's answer is read off the scene with no
@@ -15,8 +15,11 @@ import {
   type Box,
   type Card,
   isNumber,
+  isWord,
+  maxFactor,
   maxNumber,
   maxStep,
+  minFactor,
   minNumber,
   type Op,
   opOf,
@@ -24,6 +27,7 @@ import {
   opposite,
   opText,
   opWords,
+  runOf,
   type Tile,
   type Told,
   tell,
@@ -40,6 +44,9 @@ export const maxOps = 3;
 
 /** The most places a chain leaves to fill: tiles, a box asked and turned boxes, together. */
 export const maxToFill = 4;
+
+/** The greatest number a chain tells whose fork may leave its numbers unnamed, `true`. */
+export const maxUnnamed = 100;
 
 /** The goals, by their one member. */
 export const goalNames = ["tile", "op", "turned", "run"] as const;
@@ -72,8 +79,8 @@ export interface ChainScene {
   readonly box: readonly Card[];
   /** What choose takes: the cards of the box. */
   readonly choices: readonly Card[];
-  /** Whether a fork's option lays a number in the tile in, the move suppose. */
-  readonly suppose: boolean;
+  /** The numbers a fork's option lays in the tile in, the move suppose; null on no fork. */
+  readonly suppose: readonly number[] | null;
   readonly goal: Goal | null;
   /** Every tile's number and every box's operation, as the chain tells them. */
   readonly told: Told;
@@ -97,8 +104,8 @@ function placesOf(ops: readonly Box[], tiles: readonly Tile[], turned: readonly 
   return places;
 }
 
-/** What an operation's text may be, in a message: a step, or a box's word. */
-const opMessage = `an operation, "+1" to "+${maxStep}" or "-1" to "-${maxStep}", or ${opWords.map((w) => `"${w}"`).join(" or ")}`;
+/** What an operation's text may be, in a message: a step, a box that multiplies or divides, or a word. */
+const opMessage = `an operation, "+1" to "+${maxStep}" or "-1" to "-${maxStep}", "×${minFactor}" to "×${maxFactor}" or "÷${minFactor}" to "÷${maxFactor}", or ${opWords.map((w) => `"${w}"`).join(" or ")}`;
 
 /** An operation's text, or "?" where asked is allowed. */
 function readOp(
@@ -227,26 +234,107 @@ function readGoal(
 }
 
 /**
- * The box asked as the row of options tells it: a box's word where the box holds the card of one
- * that takes the number before to the number after and not the card of that step, the step else.
- * Refused where the box holds both, since either card would be the answer.
+ * The box asked as the row of options tells it: the operation of its card that takes the number
+ * before to the number after, "×7" or "+18" or "halve", or, under it in a machine turned round, the
+ * opposite of its card that takes it back; the step where none does either. Refused where two cards
+ * do it, or one does and another undoes something else, since a right card would be judged wrong.
  */
 function askedOf(
   ops: readonly Box[],
   told: Told,
   box: readonly Card[],
+  turned: boolean,
   errors: SceneError[],
 ): Told | undefined {
   const asked = ops.indexOf(null);
   if (asked < 0) return told;
   const [before, after] = [told.tiles[asked] as number, told.tiles[asked + 1] as number];
-  const word = opWords.find((w) => box.includes(w) && apply(w, before) === after);
-  if (word === undefined) return told;
-  if (box.includes(opText(told.ops[asked] as Op))) {
-    errors.push({ path: "/box", message: "one card at most that does what the box asked does" });
+  // The operations of the cards that take one number to another.
+  const taking = (from: number, to: number) =>
+    box.flatMap((card) => {
+      const op = opOf(card);
+      return op !== undefined && apply(op, from) === to ? [op] : [];
+    });
+  const undone = turned ? taking(after, before).map(opposite) : [];
+  const [does, ...more] = new Set([...taking(before, after), ...undone]);
+  if (more.length > 0) {
+    const message = "one card at most that does what the box asked does";
+    errors.push({ path: "/box", message: turned ? `${message}, and one that undoes it` : message });
     return undefined;
   }
-  return { ...told, ops: told.ops.map((op, i) => (i === asked ? word : op)) };
+  return { ...told, ops: told.ops.map((op, i) => (i === asked ? (does ?? op) : op)) };
+}
+
+/**
+ * Whether a scene writes one deed two ways, a box or a card by its word, "double" or "halve", and
+ * another as "×2" or "÷2": of two cards that do the same, or a card that undoes a box by the other
+ * way, one would be judged wrong.
+ */
+const twoWays = (items: readonly (Box | Card)[]): boolean =>
+  items.some(isWord) && ["×2", "÷2"].some((text) => items.includes(text as Card));
+
+/**
+ * The numbers a fork supposes where the scene leaves them unnamed: 0 to the ten at or above the
+ * greatest number the chain tells, 20 at least. Each number supposed is a state beside every way of
+ * filling the places, so a range of 0 to 100 on every fork would pass the limit of work beside two
+ * cards, where a machine of numbers to 20 keeps 0 to 20.
+ */
+const unnamed = (told: Told): readonly number[] => {
+  const most = Math.max(20, Math.ceil(Math.max(...told.tiles) / 10) * 10);
+  return Array.from({ length: most - minNumber + 1 }, (_, i) => minNumber + i);
+};
+
+/**
+ * The numbers a fork supposes: those the scene names, each one that runs through every box, since a
+ * fork's option that stops at a box shows no number that came out; or, by `true`, the range of a
+ * chain of numbers to 100. Null on no fork, undefined where they are refused.
+ */
+function readSuppose(
+  value: unknown,
+  chain: { readonly ops: readonly Box[]; readonly tiles: readonly Tile[] },
+  told: Told,
+  errors: SceneError[],
+): readonly number[] | null | undefined {
+  if (value === undefined || value === false) return null;
+  const path = "/suppose";
+  if (typeof chain.tiles[0] === "number" || chain.ops.includes(null)) {
+    const message = "a chain whose tile in is asked or empty and whose boxes are known";
+    errors.push({ path, message });
+    return undefined;
+  }
+  if (value === true) {
+    if (Math.max(...told.tiles) <= maxUnnamed) return unnamed(told);
+    const message = `the numbers supposed, each named, where the chain tells one past ${maxUnnamed}`;
+    errors.push({ path, message });
+    return undefined;
+  }
+  const numbers = value as readonly number[];
+  numbers.forEach((n, i) => {
+    if (runOf(told.ops, [], n).ring !== null) {
+      const message = `a number the boxes keep whole and from ${minNumber} to ${maxNumber}`;
+      errors.push({ path: pointer(path, i), message });
+    }
+  });
+  return numbers;
+}
+
+/** Whether the member suppose is what the schema takes, its errors told: true, false or the numbers named. */
+function checkSuppose(value: unknown, errors: SceneError[]): void {
+  if (value === undefined || typeof value === "boolean") return;
+  const path = "/suppose";
+  if (!Array.isArray(value)) {
+    errors.push({ path, message: "true, false or the numbers supposed" });
+    return;
+  }
+  const numbers = array(value, path, errors, 1, maxBox) ?? [];
+  numbers.forEach((n, i) => {
+    if (typeof n !== "number" || !isNumber(n)) {
+      const message = `a number from ${minNumber} to ${maxNumber}`;
+      errors.push({ path: pointer(path, i), message });
+    } else if (numbers.indexOf(n) < i) {
+      errors.push({ path: pointer(path, i), message: "a number the fork supposes once" });
+    }
+  });
 }
 
 /** The answer of a goal of a tile or a box, a number or an operation's text; null for another. */
@@ -265,11 +353,12 @@ const modes = ["chain", "rules", "walk"] as const;
 
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: of a chain, given
- * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 100 or
- * a box that would halve an odd one, an asked box that would do nothing or more than its step, a
- * box of options that holds both the step and a box's word that do what the box asked does, a turned box given that is not the
- * opposite of its box, more places to fill than a chain fills, a card given twice, a fork whose
- * tile in is given or whose box is asked, a goal of a given tile or of a box not asked, and a goal
+ * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 1000 or
+ * a division that leaves something over, an asked box that would do nothing, a box of options that
+ * holds two cards that do what the box asked does, a scene that writes a double or a half both by
+ * its word and as "×2" or "÷2", a turned box given that is not the opposite of its box, more places
+ * to fill than a chain fills, a card given twice, a fork whose tile in is given or whose box is
+ * asked, one of a number that stops at a box or, past numbers to 100, of numbers not named, a goal of a given tile or of a box not asked, and a goal
  * of a tile or a box whose answer the box lacks; of rule cards and of a walk, what their readings refuse.
  */
 export function readScene(input: unknown): Read<Scene> {
@@ -313,14 +402,13 @@ function readChainScene(
   }
   const chain = readChain(root.chain, errors);
   const box = root.box === undefined ? [] : readBox(root.box, errors);
-  const suppose = root.suppose === undefined ? false : root.suppose;
-  if (typeof suppose !== "boolean") errors.push({ path: "/suppose", message: "true or false" });
+  checkSuppose(root.suppose, errors);
   if (chain === undefined || box === undefined || errors.length > 0) return { ok: false, errors };
   const tellsAll = tell(chain.ops, chain.tiles);
   if ("message" in tellsAll) {
     return { ok: false, errors: [{ path: `/chain/${tellsAll.at}`, message: tellsAll.message }] };
   }
-  const told = askedOf(chain.ops, tellsAll, box, errors);
+  const told = askedOf(chain.ops, tellsAll, box, Array.isArray(root.turned), errors);
   if (told === undefined) return { ok: false, errors };
   const turned =
     root.turned === undefined ? null : readTurned(root.turned, chain.ops, told, errors);
@@ -331,19 +419,18 @@ function readChainScene(
   if (places.length > maxToFill) {
     errors.push({ path: "", message: `a chain of at most ${maxToFill} places to fill` });
   }
-  if (suppose === true && (typeof chain.tiles[0] === "number" || chain.ops.includes(null))) {
-    errors.push({
-      path: "/suppose",
-      message: "a chain whose tile in is asked or empty and whose boxes are known",
-    });
+  if (twoWays([...chain.ops, ...(turned ?? []), ...box])) {
+    const message = 'a double or a half written one way, by its word or as "×2" and "÷2"';
+    errors.push({ path: "", message });
   }
+  const suppose = readSuppose(root.suppose, chain, told, errors) ?? null;
   const scene: ChainScene = {
     mode: "chain",
     ...chain,
     turned,
     box,
     choices: box,
-    suppose: suppose === true,
+    suppose,
     goal,
     told,
     places,

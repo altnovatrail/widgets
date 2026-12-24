@@ -1,0 +1,94 @@
+{
+  "description": "A box asked that multiplies: the row of options holds \"×7\" and not the step \"+18\" that takes 3 to 21 too, so the box asked is the card's, its key the part of its card, read off the chain with no search; \"÷7\" chosen meets nothing.",
+  "scene": {
+    "chain": {
+      "ops": ["?", "-9"],
+      "tiles": [3, 21, null]
+    },
+    "box": ["+7", "÷7", "×7", "×10"],
+    "goal": {
+      "op": "op-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "÷7"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "÷7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "×7"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "×7"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-1",
+            "card": "×10"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-1": "×10"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-1",
+            "card": "×7"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-1": "×7"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-1",
+            "card": 7
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-times-7"],
+    "asks": "parts",
+    "witness": {
+      "tiles": [3, 21, 12],
+      "ops": ["×7", -9]
+    }
+  }
+}

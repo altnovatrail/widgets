@@ -1,7 +1,7 @@
 // The panel's words in the text language: the parts' labels for a screen reader and the log
 // of calls — a balance by its number, a pan by its side and whether it is lower, higher or level, a
 // thing by its word, a place of the row and the gap between two, a row of shapes, its sides, its
-// "=" and its "?" —, the words of the options that
+// "=" and its "?", the new row with its button —, the words of the options that
 // are no thing where the scene gives none, what a part shows of the state, and what the panel says
 // to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language it
 // lacks falls back to English.
@@ -55,6 +55,16 @@ const words = {
     tips: { left: "tips, its left side lower", right: "tips, its right side lower" },
     shape: "Shape chosen: tap a number to write it in every copy.",
     shapeFirst: "Tap a shape first, then its number.",
+    newRow: "New row",
+    half: "Half",
+    emptyRow: "the added rows go here",
+    joined: "in the new row",
+    offHalf: "taken off the half",
+    holdsRow: (shapes: number, number: number) => `shapes: ${shapes}, together ${number}`,
+    halved: (times: number) => (times === 1 ? "half taken" : `half taken, times: ${times}`),
+    notNow: "not now",
+    joinKeys:
+      "Arrows move among the rows, the button “Half” and the numbers; Enter or Space on a row adds it into the new row or takes it out, on a number chooses it.",
     question: "Question",
     askedPan: { left: "the things asked", right: "how many" },
     share: "Share",
@@ -78,6 +88,10 @@ const words = {
       "empty-pan": "A pan would be left empty.",
       "same-balance": "Put it by what balances it on another balance.",
       "no-thing": "That thing does not lie there.",
+      "nothing-joined": "The new row is empty: tap the rows to add them first.",
+      "not-even": "Not every count in the new row is even: it has no half.",
+      "row-off": "A row is taken off the half: tap it to put it back first.",
+      "not-held": "This row cannot be taken off the half.",
     },
     minus: "minus",
   },
@@ -90,7 +104,7 @@ const words = {
     and: "и",
     option: { same: "Они весят одинаково", untold: "Сказать нельзя" },
     panel: "Весы.",
-    keys: "Стрелки ведут по вариантам и местам; Enter или пробел касается там, Escape снимает выбор места.",
+    keys: "Стрелки ведут по вариантам и местам; Enter или пробел нажимает там, Escape снимает выбор места.",
     numberKeys: "Стрелки ведут по числам; Enter или пробел выбирает число.",
     chosen: "выбрано",
     supposed: "предположено",
@@ -98,46 +112,60 @@ const words = {
     misfit: "не сходится",
     holds: "стоит",
     empty: "пусто",
-    picked: "коснитесь варианта-вещи, чтобы поставить её сюда.",
-    word: "На место ставят вещь: коснитесь варианта-вещи.",
-    placeFirst: "Сначала коснитесь места, потом варианта-вещи.",
-    refused: "Так коснуться нельзя.",
+    picked: "нажми на вещь среди вариантов, чтобы поставить её сюда.",
+    word: "На место ставят вещь: нажми на вещь среди вариантов.",
+    placeFirst: "Сначала нажми на место, потом на вещь среди вариантов.",
+    refused: "Так нажать нельзя.",
     row: "Ряд",
     side: { left: "левая сторона", right: "правая сторона" },
     eq: "знак равенства",
     asked: "знак вопроса",
     rows: "Ряды фигур.",
     rowKeys:
-      "Стрелки ведут по фигурам и числам; Enter или пробел касается там, Escape снимает выбор фигуры.",
+      "Стрелки ведут по фигурам и числам; Enter или пробел нажимает там, Escape снимает выбор фигуры.",
     written: "число",
     taken: "снято с обеих сторон",
     off: "предположено снятым",
     tips: { left: "наклонён, левая сторона ниже", right: "наклонён, правая сторона ниже" },
-    shape: "Фигура выбрана: коснитесь числа, чтобы вписать его в каждую такую фигуру.",
-    shapeFirst: "Сначала коснитесь фигуры, потом числа.",
+    shape: "Фигура выбрана: нажми на число, чтобы вписать его в каждую такую фигуру.",
+    shapeFirst: "Сначала нажми на фигуру, потом на число.",
+    newRow: "Новый ряд",
+    half: "Половина",
+    emptyRow: "сюда складываются ряды",
+    joined: "в новом ряду",
+    offHalf: "снят с половины",
+    holdsRow: (shapes: number, number: number) => `фигур: ${shapes}, вместе ${number}`,
+    halved: (times: number) => (times === 1 ? "взята половина" : `половина взята, раз: ${times}`),
+    notNow: "сейчас нельзя",
+    joinKeys:
+      "Стрелки ведут по рядам, кнопке «Половина» и числам; Enter или пробел на ряду складывает его в новый ряд или убирает, на числе выбирает его.",
     question: "Вопрос",
     askedPan: { left: "что взвешиваем", right: "сколько" },
     share: "Поделить",
     shareOf: "поделить обе чаши",
-    held: "Вещь выбрана: коснитесь её на другой чаше, чтобы снять по одной с обеих, или там, где она лежит одна на других весах, чтобы положить вместо неё то, что её уравновешивает.",
+    held: "Вещь выбрана: нажми на такую же на другой чаше, чтобы снять по одной с обеих, или там, где она лежит одна на других весах, чтобы положить вместо неё то, что её уравновешивает.",
     heldSwap:
-      "Вещь выбрана: коснитесь её там, где она лежит на чаше одна, чтобы положить вместо неё то, что её уравновешивает.",
-    heldOff: "Вещь выбрана: коснитесь её на другой чаше, чтобы снять по одной с обеих.",
-    startAsked: "Начните с весов «?»: коснитесь вещи на их правой чаше.",
-    sameThing: "Теперь коснитесь такой же вещи там, где она лежит на чаше одна.",
+      "Вещь выбрана: нажми на такую же там, где она лежит на чаше одна, чтобы положить вместо неё то, что её уравновешивает.",
+    heldOff: "Вещь выбрана: нажми на такую же на другой чаше, чтобы снять по одной с обеих.",
+    startAsked: "Начни с весов «?»: нажми на вещь на их правой чаше.",
+    sameThing: "Теперь нажми на такую же вещь там, где она лежит на чаше одна.",
     notAlone: (n: number, thing: string) => `На весах ${n} на чаше не только ${thing}.`,
     several: (n: number, count: number) => `На весах ${n} их ${count}, а не одна вещь.`,
-    shareFirst: "Сначала коснитесь вещи на этих весах: обе чаши делятся на её число.",
-    shareTwo: "Одна вещь ничего не делит: коснитесь той, что лежит на чаше по две или больше.",
+    shareFirst: "Сначала нажми на вещь на этих весах: обе чаши делятся на её число.",
+    shareTwo: "Одна вещь ничего не делит: нажми на ту, что лежит на чаше по две или больше.",
     weighKeys:
-      "Стрелки ведут по вещам на чашах и кнопкам «Поделить»; Enter или пробел касается там, Escape снимает выбор вещи.",
+      "Стрелки ведут по вещам на чашах и кнопкам «Поделить»; Enter или пробел нажимает там, Escape снимает выбор вещи.",
     why: {
       "not-level": "Весы не останутся в равновесии.",
-      "on-both-pans": "Она лежит на обеих чашах: сначала снимите её с обеих.",
+      "on-both-pans": "Она лежит на обеих чашах: сначала сними её с обеих.",
       "too-many": "На чаше не больше четырёх разных вещей и не больше двадцати каждой.",
       "empty-pan": "Чаша осталась бы пустой.",
-      "same-balance": "Положите вместо неё то, что её уравновешивает на других весах.",
+      "same-balance": "Положи вместо неё то, что её уравновешивает на других весах.",
       "no-thing": "Этой вещи там нет.",
+      "nothing-joined": "Новый ряд пуст: сначала нажми на ряды, чтобы сложить их в него.",
+      "not-even": "В новом ряду не всё чётно: половины у него нет.",
+      "row-off": "С половины снят ряд: сначала нажми на него, чтобы вернуть.",
+      "not-held": "Этот ряд с половины не снять.",
     },
     minus: "минус",
   },
@@ -165,8 +193,9 @@ export const placeLabel = (n: number, lang: Language): string => `${words[lang].
 export const gapLabel = (n: number, lang: Language): string =>
   `${words[lang].between} ${n} ${words[lang].and} ${n + 1}`;
 
-/** A row of shapes and numbers, counted from 1, the "?" last. */
-export const rowLabel = (n: number, lang: Language): string => `${words[lang].row} ${n}`;
+/** A row of shapes and numbers, counted from 1, the "?" last; 0 is the new row, which has no number. */
+export const rowLabel = (n: number, lang: Language): string =>
+  n === 0 ? words[lang].newRow : `${words[lang].row} ${n}`;
 
 /** A side of a row, before or after its "=". */
 export const sideLabel = (n: number, side: Side, lang: Language): string =>
@@ -252,7 +281,7 @@ export function weighWords(scene: Scene, lang: Language): readonly string[] {
   ];
 }
 
-/** Why the rules refused a move on the balances, in words where the panel has them. */
+/** Why the rules refused a move on the balances or on the new row, in words where the panel has them. */
 export function refusedSaid(reason: string, lang: Language): string {
   const why: Readonly<Record<string, string>> = words[lang].why;
   return why[reason] ?? words[lang].refused;

@@ -1,0 +1,64 @@
+{
+  "description": "A task of Сам of the lesson compare-groups, grade 3: Ivy has one part, Rui two and Tariq three times Rui's, six, 90 points together, so a part is 10 and Tariq's are 60. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ivy",
+          "label": "Ivy",
+          "units": 1
+        },
+        {
+          "id": "rui",
+          "label": "Rui",
+          "units": 2
+        },
+        {
+          "id": "tariq",
+          "label": "Tariq",
+          "units": 6
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 90
+        },
+        {
+          "over": "tariq",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "60"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "ivy": 10,
+        "rui": 20,
+        "tariq": 60
+      }
+    }
+  }
+}

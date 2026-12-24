@@ -1,37 +1,45 @@
 // The goal of the topic of patterns: a row of things follows a rule read off the things the scene
-// gives — a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number
-// grows or falls by one step, shown at least twice — and the goal asks what the rule says: the row
-// continued to its last place, the thing at its "?" or at a place past the row, the number on the
-// card there, how many of a thing the row holds once continued — to its last place or to a length
-// past it —, the place of the nth of a thing, or how many places a ring holds where it continues to
-// so many of a thing. Where the statement tells that two things take turns, the part is those two,
-// each given on some place, whole twice or not. The rule and the answer are read off the scene with
-// no search; a state meets the goal where it holds that answer. A row that follows no rule, or two
-// that disagree on a place to fill, is refused: a child could not tell which is meant either.
+// gives — a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of
+// squares whose number grows or falls by one step, shown at least twice, or by a step that itself
+// changes by one number, four of them given in a row — and the goal asks what the rule says: the
+// row continued to its last place, the thing at its "?" or at a place past the row, the number on
+// the card there, how many of a thing the row holds once continued — to its last place or to a
+// length past it —, the place of the nth of a thing or of a number, or how many places a ring holds
+// where it continues to so many of a thing. Where the statement tells that two things take turns,
+// the part is those two, each given on some place, whole twice or not. The rule and the answer are
+// read off the scene with no search; a state meets the goal where it holds that answer. A row that
+// follows no rule, or two that disagree on a place to fill, is refused: a child could not tell
+// which is meant either.
+import { divideWithRemainder } from "../../cores/arith.js";
 import { integer, map, object, pointer, string } from "../../cores/json.js";
 import type { Ask, Json, SceneError } from "../../cores/kind.js";
 import { chosenOf, thingAt, toFill } from "./box.js";
+import { squaresOf } from "./figure.js";
 import { type Line, lastPlace, maxPlaces, readBoolean, type State } from "./line.js";
+import { omitted } from "./lines.js";
 import type { Goal } from "./operation.js";
-import { ASKED, maxCard, maxDots, type Thing } from "./things.js";
+import { ASKED, maxDots, maxLineCard, type Thing } from "./things.js";
 
 /** The most things of a part that repeats. */
-export const maxPart = 4;
+export const maxPart = 6;
 
 /**
  * The farthest place a goal asks about past the drawn row, the longest row it counts on to, and the
- * most of a thing whose place it asks: the module's numbers go to 100.
+ * most of a thing whose place it asks: the module's numbers go to 1000.
  */
-export const maxFar = 100;
+export const maxFar = 1000;
+
+/** What shows the numbers of a row that keeps a step: cards in figures, cards in dots, or figures of squares. */
+export type NumberForm = "card" | "dots" | "figure";
 
 /**
  * The rule of a row: the part that repeats, as its first whole copy reads it, with the place each
- * whole copy starts at; or the step from a card to the next, and whether the cards show their
- * numbers in dots.
+ * whole copy starts at; or the step from the first number to the next, by how much each next step
+ * is more, 0 where every step is one, and what shows the numbers.
  */
 export type Rule =
   | { readonly part: readonly string[]; readonly copies: readonly number[] }
-  | { readonly step: number; readonly dots: boolean };
+  | { readonly step: number; readonly grows: number; readonly form: NumberForm };
 
 /** A row's rule, and what it puts on each place, the first place's first: an ID, or a number. */
 export interface Pattern {
@@ -43,16 +51,18 @@ export interface Pattern {
 export const asks = ["row", "thing", "number"] as const;
 
 export interface PatternOptions {
-  readonly ask: (typeof asks)[number] | "count" | "places" | "nth";
+  readonly ask: (typeof asks)[number] | "count" | "places" | "nth" | "stage";
   readonly pattern: Pattern;
   /** The place the goal asks what is on: the "?", or a place past the row. */
   readonly at: number | null;
-  /** The thing's ID the goal asks for, its part in the box. */
+  /** The thing's ID the goal asks for, its part in the box, or the first place that gives it where there is none. */
   readonly thing: string | null;
-  /** The number the goal asks for: on the card it asks about, the count, the ring's places or the place of the nth. */
+  /** The number the goal asks for: on the card it asks about, the count, the ring's places, the place of the nth or of a stage. */
   readonly value: number | null;
   /** The thing whose places the goal counts, where it asks a count, the ring's places or the nth's place. */
   readonly counted: string | null;
+  /** The number whose place the goal asks, as a stage of so many squares; null where it asks no stage. */
+  readonly stage: number | null;
   /** The length a count goes to past the drawn row, where the goal gives one; null where it counts the row. */
   readonly length: number | null;
 }
@@ -64,8 +74,19 @@ export interface PatternOptions {
 export function ruleAt(pattern: Pattern, index: number): string | number {
   const rule = pattern.rule;
   if ("part" in rule) return pattern.row[index % rule.part.length] as string;
-  return (pattern.row[0] as number) + rule.step * index;
+  return numberAt(pattern.row[0] as number, rule, index);
 }
+
+/**
+ * The number so many places on from one, by the step to the next and by how much each next step is
+ * more: the steps between are the first one's so many, and 1 + 2 + … of what each adds.
+ */
+const numberAt = (
+  from: number,
+  rule: { readonly step: number; readonly grows: number },
+  index: number,
+): number =>
+  from + rule.step * index + rule.grows * divideWithRemainder(index * (index - 1), 2).quotient;
 
 /** What the scene gives each place, a thing's ID, or null where it gives a "?" or nothing. */
 function givenRow(line: Line): (string | null)[] {
@@ -154,46 +175,110 @@ function turnsOf(line: Line, given: readonly (string | null)[]): Pattern | strin
   return ruleOf(given, [a, b], start, (start === 1 ? odd : even) ?? []);
 }
 
-const cardOf = (thing: Thing | undefined) =>
-  thing !== undefined && "card" in thing ? thing : undefined;
+/** The number a thing shows and what shows it, or undefined where it shows none. */
+export function numberOf(
+  thing: Thing | undefined,
+): { readonly form: NumberForm; readonly number: number } | undefined {
+  if (thing === undefined) return undefined;
+  if ("figure" in thing) return { form: "figure", number: squaresOf(thing).length };
+  if ("card" in thing) return { form: thing.dots ? "dots" : "card", number: thing.card };
+  return undefined;
+}
+
+/** The least and the greatest number a form shows. */
+const least = (form: NumberForm) => (form === "figure" ? 1 : 0);
+const greatest = (form: NumberForm) => (form === "dots" ? maxDots : maxLineCard);
+
+/** What a rule puts on a place, in the words of a refusal. */
+const puts = (form: NumberForm) =>
+  `${form === "figure" ? "figure of" : "card from"} ${least(form)} to ${greatest(form)}${form === "figure" ? " squares" : ""}`;
 
 /**
- * The step of a row of cards, or null where it keeps none, or why its numbers leave the cards': on
- * an open line, every thing given a card of one form, two pairs of neighbouring places given at
- * least, and each card the first one's number and the step times the places between them.
+ * The first step of a row and by how much each next one is more, read off its numbers, or null: a
+ * step kept, where two pairs of neighbours are given at least; else, where four numbers stand in
+ * a row, a step that changes by one number — of three, any three fit some such step.
+ */
+function stepsOf(
+  numbers: readonly (number | null)[],
+): { readonly at: number; readonly step: number; readonly grows: number } | null {
+  const steps = numbers.slice(1).map((v, i) => {
+    const before = numbers[i] as number | null;
+    return v === null || before === null ? null : v - before;
+  });
+  const known = steps.flatMap((step, i) => (step === null ? [] : [i]));
+  const [at] = known;
+  if (known.length < 2 || at === undefined) return null;
+  const step = steps[at] as number;
+  if (known.every((i) => steps[i] === step)) return { at, step, grows: 0 };
+  const run = steps.findIndex(
+    (one, i) => one !== null && (steps[i + 1] ?? null) !== null && (steps[i + 2] ?? null) !== null,
+  );
+  if (run === -1) return null;
+  const [first, second] = [steps[run] as number, steps[run + 1] as number];
+  return { at: run, step: first, grows: second - first };
+}
+
+/**
+ * The step of a row of cards or of figures, or null where it keeps none, or why its numbers leave
+ * what shows them: on an open line, every thing given of one form, the steps of `stepsOf`, and each
+ * thing the number they put on its place. Steps that grow are read from the row's first place on,
+ * and one that is also each number the two before it together is refused: a child may tell either.
  */
 function stepOf(line: Line, given: readonly (string | null)[]): Pattern | string | null {
   if (line.closed) return null;
+  let form: NumberForm | null = null;
   const numbers: (number | null)[] = [];
-  let dots: boolean | null = null;
   for (const id of given) {
-    const card = id === null ? undefined : cardOf(line.things.get(id));
-    if (id !== null && (card === undefined || (dots !== null && card.dots !== dots))) return null;
-    if (card !== undefined) dots = card.dots;
-    numbers.push(card?.card ?? null);
+    const shown = id === null ? undefined : numberOf(line.things.get(id));
+    if (id !== null && (shown === undefined || (form !== null && shown.form !== form))) return null;
+    if (shown !== undefined) form = shown.form;
+    numbers.push(shown?.number ?? null);
   }
-  const pairs = numbers.flatMap((v, i) =>
-    v !== null && (numbers[i + 1] ?? null) !== null ? [i] : [],
-  );
-  const [i0] = pairs;
-  if (pairs.length < 2 || i0 === undefined) return null;
-  const v0 = numbers[i0] as number;
-  const step = (numbers[i0 + 1] as number) - v0;
-  const row = numbers.map((_, i) => v0 + step * (i - i0));
-  // A step of 0 keeps every card one number, a part of one thing the row already repeats.
+  const steps = stepsOf(numbers);
+  if (steps === null || form === null) return null;
+  // A step of 0 keeps every number one, a part of one thing the row already repeats.
+  const { at, grows } = steps;
+  const step = steps.step - grows * at;
+  // Back from the pair the steps are read at to the row's first place, each step less by what one
+  // adds.
+  let from = numbers[at] as number;
+  for (let i = at - 1; i >= 0; i--) from -= step + grows * i;
+  const rule = { step, grows, form };
+  const row = numbers.map((_, i) => numberAt(from, rule, i));
   if (numbers.some((v, i) => v !== null && v !== row[i])) return null;
-  const most = dots ? maxDots : maxCard;
-  const off = row.findIndex((v) => v < 0 || v > most);
-  if (off !== -1) {
-    return `the step puts no card from 0 to ${most} on place ${line.first + off}`;
+  if (grows !== 0) {
+    const together = numbers.every(
+      (v, i) => i < 2 || v === null || row[i] === (row[i - 1] as number) + (row[i - 2] as number),
+    );
+    if (together)
+      return "steps that grow by one number, not each number the two before it together";
+    if (turnsBack(rule, line.places - 1)) {
+      return "steps that grow by one number and never come to nothing or turn back on the row";
+    }
   }
-  return { rule: { step, dots: dots as boolean }, row };
+  const off = row.findIndex((v) => !shows(form as NumberForm, v));
+  if (off !== -1) return `the step puts no ${puts(form)} on place ${line.first + off}`;
+  return { rule, row };
+}
+
+/** Whether a form shows a number: dots to twelve, squares from one. */
+const shows = (form: NumberForm, number: number) =>
+  number >= least(form) && number <= greatest(form);
+
+/**
+ * Whether steps that change come to nothing or turn back among the first so many: a row that grew
+ * and then fell would be another rule to a child, and a number would stand on two places.
+ */
+function turnsBack(rule: { readonly step: number; readonly grows: number }, steps: number) {
+  if (rule.grows === 0 || steps < 1) return false;
+  const last = rule.step + rule.grows * (steps - 1);
+  return rule.step === 0 || last === 0 || rule.step > 0 !== last > 0;
 }
 
 /**
  * The rule of a line's row and what it puts on each place, or why the row has none: the two things
  * by turns, where the statement tells it; else the shortest part that fits, unless a part that
- * fits too puts another thing on a place to fill; else the step of its cards. A part and a step
+ * fits too puts another thing on a place to fill; else the step of its numbers. A part and a step
  * never both fit: a step never brings a number back.
  */
 export function patternOf(line: Line, turns = false): Pattern | string {
@@ -215,11 +300,11 @@ export function patternOf(line: Line, turns = false): Pattern | string {
   }
   return (
     stepOf(line, given) ??
-    "a part of 1 to 4 things shown whole at least twice, or cards whose numbers keep one step, shown at least twice"
+    `a part of 1 to ${maxPart} things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, four in a row`
   );
 }
 
-/** Whether a place's thing is what the rule puts there: the same ID, or a card of its number. */
+/** Whether a place's thing is what the rule puts there: the same ID, or its number in its form. */
 export function holdsWhat(
   line: Line,
   pattern: Pattern,
@@ -228,16 +313,26 @@ export function holdsWhat(
 ): boolean {
   if (held === null || held === ASKED) return false;
   if (typeof wanted === "string") return held === wanted;
-  const card = cardOf(line.things.get(held));
-  return card?.card === wanted && "dots" in pattern.rule && card.dots === pattern.rule.dots;
+  const shown = numberOf(line.things.get(held));
+  return shown?.number === wanted && "form" in pattern.rule && shown.form === pattern.rule.form;
 }
 
 /**
- * Whether a thing, by its ID, is a card of the number, in figures or in dots: the goal asks the
- * number, which a card of either form says, where a row continued keeps the form its cards show.
+ * The thing of the line the rule puts on a place, by its index, by its ID: the part's, or the first
+ * that shows the step's number as the row does; null where no thing shows it.
+ */
+export function thingOn(line: Line, pattern: Pattern, index: number): string | null {
+  const wanted = ruleAt(pattern, index);
+  if (typeof wanted === "string") return wanted;
+  return [...line.things.keys()].find((id) => holdsWhat(line, pattern, id, wanted)) ?? null;
+}
+
+/**
+ * Whether a thing, by its ID, shows the number, on a card in figures or in dots or by its squares:
+ * the goal asks the number, which any form says, where a row continued keeps the form it shows.
  */
 const showsNumber = (line: Line, held: string | null, value: number | null) =>
-  held !== null && cardOf(line.things.get(held))?.card === value;
+  held !== null && value !== null && numberOf(line.things.get(held))?.number === value;
 
 /**
  * The thing that answers the "?" a goal asks about in a state: the thing put on it, else, where
@@ -247,6 +342,22 @@ const showsNumber = (line: Line, held: string | null, value: number | null) =>
 export function answerAt(line: Line, at: number, state: State): string | null {
   const put = thingAt(line, state, at);
   return put !== null && put !== ASKED ? put : chosenOf(line, state);
+}
+
+/**
+ * The part that names the thing a goal asks: its option in the box, or, on a line with no box, whose
+ * answer is told beside the panel, the first place that gives it.
+ */
+export function thingPart(line: Line, thing: string): string {
+  return line.box.length > 0 ? `box-${thing}` : String(firstGiven(line, thing));
+}
+
+/** The number of the first place drawn that gives a thing, or undefined where none is. */
+export function firstGiven(line: Line, thing: string): number | undefined {
+  const index = (line.holds ?? []).findIndex(
+    (held, i) => held === thing && !omitted(line.lines, line.first + i),
+  );
+  return index === -1 ? undefined : line.first + index;
 }
 
 /** Whether the thing that answers the "?" is the one a goal of the thing or the number asks. */
@@ -283,7 +394,10 @@ function readTold(
 function witness(pattern: Pattern): { readonly [member: string]: Json } {
   const rule = pattern.rule;
   return {
-    rule: "part" in rule ? { part: [...rule.part], copies: [...rule.copies] } : { step: rule.step },
+    rule:
+      "part" in rule
+        ? { part: [...rule.part], copies: [...rule.copies] }
+        : { step: rule.step, ...(rule.grows === 0 ? {} : { grows: rule.grows }) },
     row: [...pattern.row],
   };
 }
@@ -378,6 +492,21 @@ function countTo(pattern: Pattern, counted: string, length: number): number {
   return count;
 }
 
+/**
+ * The place the step puts a number on, by its number, or why there is none to ask: the row's part
+ * repeats, the number is given on the row, or the step puts it on no place, or on one too far.
+ */
+function stageOf(line: Line, pattern: Pattern, number: number): number | string {
+  const rule = pattern.rule;
+  if (line.closed || !("step" in rule)) return "a number of a row that keeps a step";
+  const given = (i: number) => numberOf(line.things.get(line.holds?.[i] ?? ""))?.number;
+  for (let i = 0; line.first + i <= maxFar && !turnsBack(rule, i); i++) {
+    if (ruleAt(pattern, i) !== number) continue;
+    return given(i) === number ? "a number the row does not give" : line.first + i;
+  }
+  return `a number the step puts on a place, at most place ${maxFar}`;
+}
+
 /** The index of the place of the nth of a thing as the part continues the row, from its first place. */
 function nthIndex(pattern: Pattern, thing: string, n: number): number {
   let seen = 0;
@@ -387,10 +516,21 @@ function nthIndex(pattern: Pattern, thing: string, n: number): number {
   }
 }
 
+/**
+ * Whether what the goal asks lies past the drawn row: a place past the last, a count to a length
+ * past it, or the place of a thing's nth or of a number that lies past it.
+ */
+export function pastRow(line: Line, goal: PatternOptions): boolean {
+  const { ask, at, length, value } = goal;
+  const last = lastPlace(line);
+  const placed = ask === "nth" || ask === "stage";
+  return (at ?? last) > last || length !== null || (placed && (value ?? last) > last);
+}
+
 export const pattern: Goal<PatternOptions> = {
   name: "pattern",
   schema: {
-    description: `The row follows a rule the things the scene gives show: a part of 1 to 4 things that repeats, shown whole at least twice, or cards whose number grows or falls by one step, shown at least twice, or, where "turns" is true, two things by turns; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, its part of the row of options the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.`,
+    description: `The row follows a rule the things the scene gives show: a part of 1 to ${maxPart} things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where "turns" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "stage", the number of the place the step puts a number on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.`,
     type: "object",
     properties: {
       ask: {
@@ -428,6 +568,12 @@ export const pattern: Goal<PatternOptions> = {
         minProperties: 1,
         maxProperties: 1,
       },
+      stage: {
+        description: `The number whose place the goal asks, as "which stage has 28 squares?": the key is the number of the place the step puts it on, past the numbers the row gives, at most place ${maxFar}. An open line's, of cards or figures that keep a step.`,
+        type: "integer",
+        minimum: 0,
+        maximum: maxLineCard,
+      },
       places: {
         description:
           "One thing by its ID, with how many of it the ring holds, as the statement tells: the key is the ring's count of places, which the kind refuses where the part continued round it puts another count of the thing there.",
@@ -448,7 +594,7 @@ export const pattern: Goal<PatternOptions> = {
         type: "boolean",
       },
     },
-    oneOf: (["ask", "count", "places", "nth"] as const).map((member) => ({
+    oneOf: (["ask", "count", "places", "nth", "stage"] as const).map((member) => ({
       description: `What the goal asks, by ${member}.`,
       properties: { [member]: { description: `The goal's ${member}.` } },
       required: [member],
@@ -464,14 +610,15 @@ export const pattern: Goal<PatternOptions> = {
       path,
       errors,
       [],
-      ["ask", "count", "places", "nth", "turns", "at", "length"],
+      ["ask", "count", "places", "nth", "stage", "turns", "at", "length"],
     );
     if (o === undefined) return undefined;
-    if ([o.ask, o.count, o.places, o.nth].filter((member) => member !== undefined).length !== 1) {
+    const asked = [o.ask, o.count, o.places, o.nth, o.stage];
+    if (asked.filter((member) => member !== undefined).length !== 1) {
       errors.push({
         path,
         message:
-          'what the goal asks: "ask", "count" a thing, "nth" of a thing, or "places" by a thing\'s count',
+          'what the goal asks: "ask", "count" a thing, "nth" of a thing, "stage" of a number, or "places" by a thing\'s count',
       });
       return undefined;
     }
@@ -481,7 +628,9 @@ export const pattern: Goal<PatternOptions> = {
           ? "count"
           : o.nth !== undefined
             ? "nth"
-            : "places"
+            : o.stage !== undefined
+              ? "stage"
+              : "places"
         : (string(o.ask, pointer(path, "ask"), errors, asks, "row, thing or number") as
             | (typeof asks)[number]
             | undefined);
@@ -495,6 +644,11 @@ export const pattern: Goal<PatternOptions> = {
     const turns =
       o.turns === undefined ? false : readBoolean(o.turns, pointer(path, "turns"), errors);
     const far = readFarMembers(o, line, path, errors);
+    const stage =
+      o.stage === undefined
+        ? null
+        : integer(o.stage, pointer(path, "stage"), errors, 0, maxLineCard);
+    if (stage === undefined) return undefined;
     if (ask === undefined || turns === undefined || far === undefined || errors.length > before) {
       return undefined;
     }
@@ -511,8 +665,17 @@ export const pattern: Goal<PatternOptions> = {
       thing: null,
       value: null,
       counted: null,
+      stage: null,
       length: null,
     };
+    if (stage !== null) {
+      const place = stageOf(line, pattern, stage);
+      if (typeof place === "string") {
+        errors.push({ path: pointer(path, "stage"), message: place });
+        return undefined;
+      }
+      return { ...options, value: place, stage };
+    }
     if (ask === "row") {
       if (!(line.holds ?? []).some((held) => held === null || held === ASKED)) {
         errors.push({ path, message: "a place to fill, on which the rule continues the row" });
@@ -559,13 +722,14 @@ export const pattern: Goal<PatternOptions> = {
       at = far.at;
       wanted = ruleAt(pattern, at - line.first);
       const rule = pattern.rule;
-      const most = "dots" in rule && rule.dots ? maxDots : maxCard;
-      if (typeof wanted === "number" && (wanted < 0 || wanted > most)) {
-        errors.push({
-          path: pointer(path, "at"),
-          message: `a place the step puts a card from 0 to ${most} on, not ${wanted}`,
-        });
-        return undefined;
+      if (typeof wanted === "number" && "form" in rule) {
+        if (turnsBack(rule, at - line.first) || !shows(rule.form, wanted)) {
+          errors.push({
+            path: pointer(path, "at"),
+            message: `a place the step puts a ${puts(rule.form)} on, not ${wanted}`,
+          });
+          return undefined;
+        }
       }
     } else {
       const asked = (line.holds ?? []).flatMap((held, i) => (held === ASKED ? [i] : []));
@@ -578,15 +742,31 @@ export const pattern: Goal<PatternOptions> = {
       wanted = pattern.row[i] as string | number;
     }
     if (ask === "number") {
-      const number = typeof wanted === "number" ? wanted : cardOf(line.things.get(wanted))?.card;
+      const number =
+        typeof wanted === "number" ? wanted : numberOf(line.things.get(wanted))?.number;
       if (number === undefined) {
         const on = far.at === undefined ? 'the "?"' : `place ${at}`;
-        errors.push({ path, message: `a card on ${on}, whose number the goal asks` });
+        errors.push({ path, message: `a card or a figure on ${on}, whose number the goal asks` });
         return undefined;
       }
       return { ...options, at, value: number };
     }
-    const inBox = line.box.filter((id) => holdsWhat(line, pattern, id, wanted));
+    // A thing of the part stands on the row, which names it where the panel offers no options; a "?"
+    // on the row is there to be answered.
+    if (far.at !== undefined && line.box.length === 0 && typeof wanted === "string") {
+      if (firstGiven(line, wanted) !== undefined) return { ...options, at, thing: wanted };
+      errors.push({ path, message: "a thing on a place drawn, or the row of options holding it" });
+      return undefined;
+    }
+    // The next figure may answer as itself or by its number, a card, as a stage too large to draw.
+    const inBox = line.box.filter(
+      (id) =>
+        holdsWhat(line, pattern, id, wanted) ||
+        ("form" in pattern.rule &&
+          pattern.rule.form === "figure" &&
+          typeof wanted === "number" &&
+          showsNumber(line, id, wanted)),
+    );
     const [thing] = inBox;
     if (inBox.length !== 1 || thing === undefined) {
       errors.push({
@@ -610,9 +790,9 @@ export const pattern: Goal<PatternOptions> = {
     return answers(line, goal, answerAt(line, goal.at, state));
   },
 
-  asks(_line: Line, goal: PatternOptions): Ask<State> {
+  asks(line: Line, goal: PatternOptions): Ask<State> {
     if (goal.thing !== null) {
-      return { key: "parts", parts: [`box-${goal.thing}`], witness: witness(goal.pattern) };
+      return { key: "parts", parts: [thingPart(line, goal.thing)], witness: witness(goal.pattern) };
     }
     if (goal.value !== null) {
       return { key: "value", value: goal.value, witness: witness(goal.pattern) };

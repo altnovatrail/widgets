@@ -1,0 +1,224 @@
+{
+  "description": "The safe program among four: the robot on D1 of a board of 4 by 4 facing up, rocks on B1 and C3 and a wall under A3, is to reach the key on A4. A turns right at C1 and runs into the rock on C3; B steps on into the rock on B1; C goes along the bottom row and up the last column, the key; D is C with its turn to the right, and leaves the board. An option walked draws its way up to the cell it could not enter, or to the board's edge.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "walls": [["A3", "B3"]],
+      "things": {
+        "key": {
+          "picture": "key"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A4": "key",
+        "B1": "rock",
+        "C3": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "walk_option": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": ["step", "turn-right", "step", "step", "turn-left", "step", "step"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": ["step", "step", "step", "turn-right", "step", "step", "step"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              "turn-right",
+              {
+                "repeat": 3,
+                "arrows": ["step"]
+              },
+              "turn-left",
+              {
+                "repeat": 3,
+                "arrows": ["step"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              "turn-right",
+              {
+                "repeat": 3,
+                "arrows": ["step"]
+              },
+              "turn-right",
+              {
+                "repeat": 3,
+                "arrows": ["step"]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "key"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option_walked": null,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "walk_option": {
+            "option": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "a",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "b",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "d"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "d",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "c"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "c",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "c",
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "C2",
+          "way": ["D1", "C1"],
+          "faces": "right",
+          "stops": "stone"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "C1",
+          "way": ["D1"],
+          "faces": "up",
+          "stops": "stone"
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "at": "A4",
+          "way": ["D1", "D2", "D3", "D4", "C4", "B4"],
+          "faces": "up"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "D4",
+          "way": ["D1", "D2", "D3"],
+          "faces": "down",
+          "stops": "off-sheet"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "description": "The last stage of grade 3's lesson of posts and gaps: the riddle's lanterns and options, only to look at, as the marks of its steps judge the gaps hopped, 2 to 6, and the card tapped, 48.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "lantern": {
+          "picture": "lantern"
+        },
+        "n8": {
+          "card": 8
+        },
+        "n40": {
+          "card": 40
+        },
+        "n48": {
+          "card": 48
+        },
+        "n56": {
+          "card": 56
+        }
+      },
+      "holds": [
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern"
+      ],
+      "box": ["n8", "n40", "n48", "n56"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 2,
+            "to": 6,
+            "worth": 32
+          },
+          {
+            "from": 4,
+            "to": 10,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 4,
+        "to": 10
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "each": 8,
+      "gaps": 6
+    }
+  }
+}

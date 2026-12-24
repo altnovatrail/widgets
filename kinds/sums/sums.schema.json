@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.7/sums.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/sums/1.8/sums.schema.json",
   "title": "A scene of the widget kind sums",
-  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross or grid of circles or boxes, each line's numbers adding up to its sum or each its own; its places some given, some empty and at most one the \"?\", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the \"?\" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the \"?\", a star or a letter —, the box its digits 0 to 9, its goals also a letter's digit, a row's number, what the hidden digits add up to and how many fillings hold. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; a circle or a box \"slot-<n>\"; the row of options \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part \"option-<n>\". Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
+  "description": "The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross or grid of circles or boxes, each line's numbers adding up to its sum or each its own; its places some given, some empty and at most one the \"?\", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the \"?\" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the \"?\", a star or a letter —, the box its digits 0 to 9, its goals also a letter's digit, a row's number, what the hidden digits add up to and how many fillings hold. Or a number laid from a pool of digit cards, its goals the largest and the smallest, perhaps even or odd. A brick is the part \"brick-<row>-<place>\", its row from the bottom and its place from the left, the top of a wall of three \"brick-3-1\"; a circle or a box \"slot-<n>\"; the row of options \"box\", a card \"box-5\", a second card of one number \"box-5-2\". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part \"option-<n>\". Under $defs, a brick, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "wall": {
@@ -144,7 +144,7 @@
           "description": "One sum for every line, as the statement gives it: no line has a tag.",
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 1000
         },
         "sums": {
           "description": "Each line's own sum, by its name, each drawn as the line's tag.",
@@ -154,79 +154,79 @@
               "description": "The sum of the line right.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "bottom": {
               "description": "The sum of the line bottom.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "left": {
               "description": "The sum of the line left.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "row": {
               "description": "The sum of the line row.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "column": {
               "description": "The sum of the line column.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "row-1": {
               "description": "The sum of the line row-1.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "row-2": {
               "description": "The sum of the line row-2.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "row-3": {
               "description": "The sum of the line row-3.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "column-1": {
               "description": "The sum of the line column-1.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "column-2": {
               "description": "The sum of the line column-2.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "column-3": {
               "description": "The sum of the line column-3.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "diagonal-1": {
               "description": "The sum of the line diagonal-1.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             "diagonal-2": {
               "description": "The sum of the line diagonal-2.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             }
           },
           "minProperties": 2,
@@ -798,7 +798,7 @@
       "unevaluatedProperties": false
     },
     "column": {
-      "description": "A sum or a difference in columns, the ones lined up on the right: 2 or 3 operands over the rule on a sum, 2 on a difference, each of 1 or 2 cells, and the result under it, of 1 to 3, each row from the left. A cell is the part \"cell-<row>-<column>\", its row from the top, the result's last, and its column from the right, the ones 1; over each column but the ones a carry place, \"carry-<column>\", which a scene never gives; a column \"column-<n>\", the band from its carry place to its result's cell. A row of two cells or more starts with no 0; at most 6 cells hidden and letters together; a column whose every cell is given holds.",
+      "description": "A sum or a difference in columns, the ones lined up on the right: 2 or 3 operands over the rule on a sum, 2 on a difference, each of 1 to 3 cells, and the result under it, of 1 to 3, each row from the left. A cell is the part \"cell-<row>-<column>\", its row from the top, the result's last, and its column from the right, the ones 1; over each column but the ones a carry place, \"carry-<column>\", which a scene never gives; a column \"column-<n>\", the band from its carry place to its result's cell. A row of two cells or more starts with no 0; at most 6 cells hidden and letters together; a column whose every cell is given holds.",
       "type": "object",
       "properties": {
         "sign": {
@@ -819,7 +819,7 @@
               "$ref": "#/$defs/cell"
             },
             "minItems": 1,
-            "maxItems": 2
+            "maxItems": 3
           },
           "minItems": 2,
           "maxItems": 3
@@ -858,6 +858,22 @@
           }
         }
       },
+      "unevaluatedProperties": false
+    },
+    "number": {
+      "description": "A number laid from digit cards: its places side by side, each empty, to fill from the box, a pool of cards each to use once, at least one for each place. A place is the part \"place-<n>\", by its column from the right, the ones 1. No 0 goes into the first place.",
+      "type": "object",
+      "properties": {
+        "places": {
+          "description": "How many places it has, 2 to 4.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "places"
+      ],
       "unevaluatedProperties": false
     },
     "targets": {
@@ -929,10 +945,10 @@
       "description": "Options: 1 to 10 number cards in the order it shows them, each a number to put into a place as often as asked, or, in a pool, into one place; a number may stand twice.",
       "type": "array",
       "items": {
-        "description": "A card's number, 0 to 100.",
+        "description": "A card's number, 0 to 1000.",
         "type": "integer",
         "minimum": 0,
-        "maximum": 100
+        "maximum": 1000
       },
       "minItems": 1,
       "maxItems": 10
@@ -946,13 +962,13 @@
       "const": false
     },
     "goal": {
-      "description": "The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, \"line-row-2\" a grid's second row, and beside a column one of its columns, \"column-1\" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, \"result\" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row's whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused.",
+      "description": "The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a number largest or smallest; beside a target score, impossible, most or fewest. value, the number on the \"?\", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the \"?\" holds that number, or, with nothing put there, where its card is chosen. A place takes the numbers from 0 to 100, or to 1000 where the figure or the box gives a number past 100. A figure that leaves the \"?\" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, \"line-row-2\" a grid's second row, and beside a column one of its columns, \"column-1\" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, \"result\" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row's whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused. largest and smallest, true, \"even\" or \"odd\": the largest or the smallest number the cards of the box make in the places, each card once, no 0 first; its key is that number, and a state meets it where each place holds its digit; cards that make no such number are refused.",
       "type": "object",
       "properties": {
         "value": {
           "description": "The \"?\", by its part.",
           "type": "string",
-          "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+          "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
         },
         "fill": {
           "description": "true, or the places tried, by their parts, each with its number; or one line of a magic figure or one column of a column, by its part.",
@@ -967,13 +983,13 @@
               "propertyNames": {
                 "description": "A place to fill, by its part.",
                 "type": "string",
-                "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
               },
               "additionalProperties": {
                 "description": "The number tried in it.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 100
+                "maximum": 1000
               },
               "minProperties": 1
             },
@@ -1027,6 +1043,22 @@
         "fillings": {
           "description": "How many fillings make a column hold, at most 100; no state meets it.",
           "const": true
+        },
+        "largest": {
+          "description": "The largest number the cards of the box make, each once, with no 0 first: true, or \"even\" or \"odd\", the largest such number.",
+          "enum": [
+            true,
+            "even",
+            "odd"
+          ]
+        },
+        "smallest": {
+          "description": "The smallest number the cards of the box make, each once, with no 0 first: true, or \"even\" or \"odd\", the smallest such number.",
+          "enum": [
+            true,
+            "even",
+            "odd"
+          ]
         },
         "most": {
           "description": "The board whose darts score the most.",
@@ -1182,6 +1214,121 @@
       }
     },
     {
+      "description": "A number, its box digit cards from 0 to 9, one at least for each place, always a pool, with no options.",
+      "properties": {
+        "number": {
+          "description": "The number."
+        },
+        "goal": {
+          "description": "A goal of a number.",
+          "propertyNames": {
+            "description": "A goal's name.",
+            "enum": [
+              "largest",
+              "smallest"
+            ]
+          }
+        },
+        "box": {
+          "description": "The digit cards.",
+          "items": {
+            "description": "A digit.",
+            "maximum": 9
+          }
+        }
+      },
+      "required": [
+        "number",
+        "box"
+      ],
+      "oneOf": [
+        {
+          "description": "2 places.",
+          "properties": {
+            "number": {
+              "description": "The number.",
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 2
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "box": {
+              "description": "A card for each place.",
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "description": "3 places.",
+          "properties": {
+            "number": {
+              "description": "The number.",
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 3
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "box": {
+              "description": "A card for each place.",
+              "minItems": 3
+            }
+          }
+        },
+        {
+          "description": "4 places.",
+          "properties": {
+            "number": {
+              "description": "The number.",
+              "properties": {
+                "places": {
+                  "description": "Its places.",
+                  "const": 4
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "box": {
+              "description": "A card for each place.",
+              "minItems": 4
+            }
+          }
+        }
+      ],
+      "not": {
+        "description": "No options and no pool named.",
+        "anyOf": [
+          {
+            "description": "Options.",
+            "properties": {
+              "options": {
+                "description": "The options."
+              }
+            },
+            "required": [
+              "options"
+            ]
+          },
+          {
+            "description": "A pool.",
+            "properties": {
+              "once": {
+                "description": "A pool."
+              }
+            },
+            "required": [
+              "once"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "description": "A target, with no box; the darts the goal impossible throws need options.",
       "properties": {
         "targets": {
@@ -1286,13 +1433,13 @@
       ]
     },
     "brick": {
-      "description": "A brick, a circle or a box: a number from 0 to 100, given; null, empty, a place to fill; or \"?\", the place a task asks, to fill too.",
+      "description": "A brick, a circle or a box: a number from 0 to 1000, given; null, empty, a place to fill; or \"?\", the place a task asks, to fill too.",
       "anyOf": [
         {
           "description": "A number given.",
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 1000
         },
         {
           "description": "An empty place.",
@@ -1308,7 +1455,7 @@
       "description": "A number of the box put into a place to fill or taken out of it, a card of the box chosen by its number, or a number supposed in a place.",
       "oneOf": [
         {
-          "description": "A tap on a place to fill, then on a card: its number goes there, in place of one put there before; in a pool, a card whose every copy is in a place leaves the first place that holds it.",
+          "description": "A tap on a place to fill, then on a card: its number goes there, in place of one put there before, a digit into every cell of a column's letter at once; in a pool, a card whose every copy is in a place leaves the first place that holds it. A 0 goes into no first place of a number.",
           "type": "object",
           "properties": {
             "fill": {
@@ -1318,13 +1465,13 @@
                 "at": {
                   "description": "The place, by its part: empty, or the \"?\".",
                   "type": "string",
-                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
                 },
                 "number": {
                   "description": "A number of the box.",
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 1000
                 }
               },
               "required": [
@@ -1339,7 +1486,7 @@
           ]
         },
         {
-          "description": "A tap on a filled place, then on the card of the number it holds: the number comes out, and the place is empty.",
+          "description": "A tap on a filled place, then on the card of the number it holds: the number comes out, and the place is empty, every cell of a column's letter at once.",
           "type": "object",
           "properties": {
             "take": {
@@ -1349,13 +1496,13 @@
                 "at": {
                   "description": "The place, by its part: filled, the \"?\" too.",
                   "type": "string",
-                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
                 },
                 "number": {
                   "description": "The number the place holds.",
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 1000
                 }
               },
               "required": [
@@ -1377,7 +1524,7 @@
               "description": "The card or the option, by its number.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             }
           },
           "required": [
@@ -1416,7 +1563,7 @@
           ]
         },
         {
-          "description": "A fork's option, which no tap makes: the number is laid faded in the place, with what the rules then force and the ring of the first line or brick that breaks, or of the first place no card can fill, until the next move.",
+          "description": "A fork's option, which no tap makes: the number is laid faded in the place, with what the rules then force and the ring of the first line or brick that breaks, or of the first place no card can fill, until the next move. In a number, the rest of the largest or the smallest one the goal asks is laid round the digit supposed, and the ring is of a 0 in the first place or of ones of the other parity.",
           "type": "object",
           "properties": {
             "suppose": {
@@ -1426,13 +1573,13 @@
                 "at": {
                   "description": "The place, by its part: empty, or the \"?\".",
                   "type": "string",
-                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+                  "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
                 },
                 "number": {
                   "description": "A number of the box.",
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 100
+                  "maximum": 1000
                 }
               },
               "required": [
@@ -1458,13 +1605,13 @@
           "propertyNames": {
             "description": "A place, by its part.",
             "type": "string",
-            "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+            "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
           },
           "additionalProperties": {
             "description": "Its number.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 100
+            "maximum": 1000
           }
         },
         "darts": {
@@ -1495,7 +1642,7 @@
               "description": "Its number.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             },
             {
               "description": "None.",
@@ -1510,13 +1657,13 @@
             "at": {
               "description": "The place, by its part.",
               "type": "string",
-              "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3])$"
+              "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-3]|carry-[2-3]|place-[1-4])$"
             },
             "number": {
               "description": "The number.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 1000
             }
           },
           "required": [
@@ -1528,13 +1675,13 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof, read off the figure by the core of constraints, or off a target's boards: the number on the \"?\" the goal value asks, a letter's digit, a row's number, what a column's hidden digits add up to or its count of fillings, a board's score, or the total its darts cannot make; the number of each place to fill the goal fill asks, in the order of their parts; or the board that scores the most or the fewest.",
+      "description": "The key of a scene, the form of the kind solver's proof, read off the figure by the core of constraints, or off a target's boards: the number on the \"?\" the goal value asks, a letter's digit, a row's number, what a column's hidden digits add up to or its count of fillings, the largest or the smallest number of the cards, a board's score, or the total its darts cannot make; the number of each place to fill the goal fill asks, in the order of their parts; or the board that scores the most or the fewest.",
       "oneOf": [
         {
-          "description": "The number on the \"?\", a letter's digit, a row's number, what hidden digits add up to, a count of fillings, a score or a total.",
+          "description": "The number on the \"?\", a letter's digit, a row's number, what hidden digits add up to, a count of fillings, a number of the cards, a score or a total.",
           "type": "integer",
           "minimum": 0,
-          "maximum": 999
+          "maximum": 9999
         },
         {
           "description": "The board that scores the most or the fewest, by its part.",
@@ -1554,10 +1701,10 @@
             "description": "A place's number.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 100
+            "maximum": 1000
           },
           "minItems": 1,
-          "maxItems": 11
+          "maxItems": 14
         }
       ]
     }

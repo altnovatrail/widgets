@@ -1,0 +1,170 @@
+{
+  "description": "Сам of grade 3's lesson of coins, the twin of coins-scooter-from-piggy-bank: a scooter of 135 paid exactly from a piggy bank of 50 twice, 20 three times, 10 twice and 5 three times, five coins at the fewest; the biggest coin first is right here.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "piggy",
+          "look": "piggy",
+          "coins": [50, 50, 20, 20, 20, 10, 10, 5, 5, 5]
+        }
+      ],
+      "goods": [
+        {
+          "id": "scooter",
+          "picture": "scooter",
+          "price": 135
+        }
+      ],
+      "tray": 8
+    },
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "scooter"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "piggy.1"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.2"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.3"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 50, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.6"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 50, 20, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.8"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 50, 20, 10, 5]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "piggy.1"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.3"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.4"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "piggy.5"
+        },
+        "state": {
+          "taken": {
+            "piggy": [50, 20, 20, 20]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "take": "piggy.1"
+        },
+        {
+          "take": "piggy.1"
+        },
+        {
+          "take": "piggy.3"
+        },
+        {
+          "take": "piggy.6"
+        },
+        {
+          "take": "piggy.8"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "piggy": [50, 50, 20, 10, 5]
+        }
+      }
+    ]
+  }
+}

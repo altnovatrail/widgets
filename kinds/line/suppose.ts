@@ -1,20 +1,21 @@
 // A supposition, the move of a fork whose options are guesses rather than acts on the scene: one
 // operation, `suppose`, whose form the scene decides — `{part}`, which part a row repeats, on a
 // line that gives things on its places, or `{at}`, which of the row's places is the one asked, on a
-// line whose things repeat a part, or `{run}`, which places in a row the question counts, on an
-// open line of things; `{queue}`, which names stand on the "?", on a line whose names make a queue
-// with names hidden; `{ways}`, which way each gear turns, on a line of gears; `{gaps}`, how many
-// rails join the posts, on a line that gives posts and no things on its places; or `{cuts}`, how
-// many cuts a log takes, on a line drawn as one. It keeps the supposition under "supposed" and
-// changes nothing else, and the panel lays what it gives: the part along the line from its first
-// place, against each thing the scene gives, up to the first that differs; the part the row itself
-// repeats, faded on each place to fill before the place supposed, and that place ringed; the names
-// on the "?" and the first clue they break; each gear's way and the first gear that breaks the
-// rule, which ways.ts finds; the run ringed whole and each named thing on it, as run.ts reads it;
-// or the rails from the first post forward, the first gap left bare or laid twice, or the last post
-// a rail goes past; or the cuts from the line's first end, the first inner place left whole, or the
-// end a cut falls on, as log.ts reads them. A learner makes no supposition by a tap: the lesson's
-// fork plays it by its option, and the tutor by its handle.
+// line whose things repeat a part or keep a step, or `{run}`, which places in a row the question
+// counts, on an open line of things; `{queue}`, which names stand on the "?", on a line whose names
+// make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears;
+// `{gaps}`, how many rails join the posts, on a line that gives posts and no things on its places;
+// or `{cuts}`, how many cuts a log takes, on a line drawn as one. It keeps the supposition under
+// "supposed" and changes nothing else, and the panel lays what it gives: the part along the line
+// from its first place, against each thing the scene gives, up to the first that differs; the part
+// the row itself repeats, or the numbers its step comes to, faded on each place to fill before the
+// place supposed, and that place ringed; the names on the "?" and the first clue they break; each
+// gear's way and the first gear that breaks the rule, which ways.ts finds; the run ringed whole and
+// each named thing on it, as run.ts reads it; or the rails from the first post forward, the first
+// gap left bare or laid twice, or the last post a rail goes past; or the cuts from the line's first
+// end, the first inner place left whole, or the end a cut falls on, as log.ts reads them. A learner
+// makes no supposition by a tap: the lesson's fork plays it by its option, and the tutor by its
+// handle.
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { givenAt, thingAt } from "./box.js";
@@ -24,7 +25,7 @@ import { type Line, maxPlaces, moveAt, placesOf, type State } from "./line.js";
 import { omitted } from "./lines.js";
 import { cutsNamed, maxCuts, supposedCutsOf, takesCuts } from "./log.js";
 import { allows, type Operation } from "./operation.js";
-import { maxPart, type Pattern, patternOf, ruleAt } from "./pattern.js";
+import { maxPart, type Pattern, patternOf, thingOn } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
 import { runIn, runNamed, type Span } from "./run.js";
 import { ASKED, idPattern, maxBox } from "./things.js";
@@ -158,7 +159,7 @@ const waysSchema = (description: string) => ({
 const only = (value: unknown, member: Form): value is { readonly [name: string]: unknown } =>
   isObject(value) && Object.keys(value).every((name) => name === member);
 
-/** The part a move or a state names: 1 to 4 IDs of the line's things, or why it names none. */
+/** The part a move or a state names: 1 to `maxPart` IDs of the line's things, or why it names none. */
 function partOf(line: Line, value: unknown): readonly string[] | "no-part" | "no-thing" {
   if (!only(value, "part")) return "no-part";
   const part = value.part;
@@ -242,10 +243,20 @@ export function supposition(line: Line, part: readonly string[]): Supposition {
   return { laid, breaks: null, puts: null };
 }
 
-/** The part a line's things repeat, or null where they repeat none, as cards that keep one step. */
-function repeats(line: Line): Pattern | null {
+/**
+ * The rule a line's row goes on by up to a place, or null where it has none, or where its step
+ * comes to a number that no thing of the line shows, on a place before it that the scene leaves to
+ * fill.
+ */
+function goesTo(line: Line, at: number): Pattern | null {
   const pattern = patternOf(line);
-  return typeof pattern !== "string" && "part" in pattern.rule ? pattern : null;
+  if (typeof pattern === "string") return null;
+  for (let place = line.first; place < at; place++) {
+    const given = givenAt(line, place);
+    if (given !== null && given !== ASKED) continue;
+    if (thingOn(line, pattern, place - line.first) === null) return null;
+  }
+  return pattern;
 }
 
 /** The place a move or a state supposes to be the one asked, or why it names none. */
@@ -253,12 +264,12 @@ function supposableAt(line: Line, value: unknown): number | "no-place" | "left-o
   const at = moveAt(line, value as Json);
   if (at === undefined) return "no-place";
   if (omitted(line.lines, at)) return "left-out";
-  return repeats(line) === null ? "no-repeat" : at;
+  return goesTo(line, at) === null ? "no-repeat" : at;
 }
 
 /**
  * The place supposed in a state, or null: what names no place of the line, one its lines leave out
- * or one of a row that repeats no part counts as none.
+ * or one of a row that goes on by no rule counts as none.
  */
 export function supposedAtOf(line: Line, state: State): number | null {
   const at = formOf(line) === "part" ? supposableAt(line, state.supposed) : "no-place";
@@ -272,22 +283,22 @@ export const supposedRunOf = (line: Line, state: State): Span | null =>
 /** What a place supposed gives along the line. */
 export interface PlaceSupposition {
   readonly place: number;
-  /** Each place before it that holds nothing in the state, in order, with the part's thing for it. */
+  /** Each place before it that holds nothing in the state, in order, with the rule's thing for it. */
   readonly laid: readonly { readonly place: number; readonly thing: string }[];
 }
 
 /**
- * The part the row repeats, gone on with from the row's first place up to the place supposed, on
+ * The rule of the row gone on with from the row's first place up to the place supposed, on
  * each place that holds nothing yet: a place the scene gives a thing or the learner filled keeps
  * it, and the place supposed itself takes nothing, so what stands there stays the learner's to say.
  */
 export function placeSupposition(line: Line, state: State, at: number): PlaceSupposition {
-  const pattern = repeats(line) as Pattern;
+  const pattern = goesTo(line, at) as Pattern;
   const laid: { place: number; thing: string }[] = [];
   for (let place = line.first; place < at; place++) {
     const held = thingAt(line, state, place);
     if (held !== null && held !== ASKED) continue;
-    laid.push({ place, thing: ruleAt(pattern, place - line.first) as string });
+    laid.push({ place, thing: thingOn(line, pattern, place - line.first) as string });
   }
   return { place: at, laid };
 }
@@ -334,7 +345,7 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part, which place is the one asked, the part laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; no parameters.',
     ),
     move: {
       description:
@@ -352,7 +363,7 @@ export const suppose: Operation<Form> = {
         },
         {
           description:
-            "The place the statement asks about, where the line gives things on its places that repeat a part.",
+            "The place the statement asks about, where the line gives things on its places that repeat a part, or that keep a step whose number on each place to fill before it a thing of the line shows.",
           type: "object",
           properties: {
             at: {

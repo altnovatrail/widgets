@@ -1,0 +1,108 @@
+{
+  "description": "A task of two who part from one place: a girl and a boy go opposite ways, 4 and 5 metres a minute, and are 54 metres apart after 6 minutes. Standing together at first is no meeting.",
+  "scene": {
+    "road": {
+      "length": 60,
+      "movers": [
+        {
+          "id": "girl",
+          "picture": "girl",
+          "at": 30,
+          "speed": 4,
+          "goes": "left"
+        },
+        {
+          "id": "boy",
+          "picture": "boy",
+          "at": 30,
+          "speed": 5,
+          "goes": "right"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "goal": {
+      "apart": {
+        "at": 6
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "road-ends"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 54,
+    "asks": "value",
+    "witness": {
+      "minute": 6
+    }
+  }
+}

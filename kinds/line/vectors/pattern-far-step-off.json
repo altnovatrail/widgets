@@ -35,7 +35,7 @@
     "errors": [
       {
         "path": "/goal/pattern/at",
-        "message": "a place the step puts a card from 0 to 100 on, not -4"
+        "message": "a place the step puts a card from 0 to 1000 on, not -4"
       }
     ]
   }

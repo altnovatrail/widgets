@@ -3,6 +3,7 @@
 // the rules refused, what it says of the solver where a lesson's step or the tutor asks, and the
 // names of the things on places. A language it lacks falls back to English.
 
+import { squaresOf, whitesOf } from "../../kinds/line/figure.js";
 import type { Way } from "../../kinds/line/gears.js";
 import type { Body } from "../../kinds/line/look.js";
 import {
@@ -45,10 +46,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "off-line": "That jump would land off the line.",
     given: "The row gives that place its thing.",
     "not-in-box": "That is not one of the options.",
-    "no-part": "Suppose a part of one to four things.",
+    "no-part": "Suppose a part of one to six things.",
     "no-thing": "The line has no such thing.",
     "left-out": "That is in the lines left out.",
-    "no-repeat": "This row repeats no part.",
+    "no-repeat": "This row has nothing to go on with.",
     "no-run": "Suppose places in a row, by the first and the last.",
     untold: "That answer goes on no place.",
     "no-queue": "Suppose every hidden name once, one on each question mark.",
@@ -74,10 +75,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "off-line": "Этот прыжок уведёт с линии.",
     given: "Вещь на этом месте дана в ряду.",
     "not-in-box": "Этого нет среди вариантов.",
-    "no-part": "Часть-догадка — от одной до четырёх вещей.",
+    "no-part": "Часть-догадка — от одной до шести вещей.",
     "no-thing": "Такой вещи на линии нет.",
     "left-out": "Это в пропущенных строках.",
-    "no-repeat": "В этом ряду ничего не повторяется.",
+    "no-repeat": "Этот ряд нечем продолжить.",
     "no-run": "Догадка — места подряд: первое и последнее из них.",
     untold: "Этот ответ не ставят на место.",
     "no-queue": "Каждое спрятанное имя — один раз, по одному на знак вопроса.",
@@ -133,6 +134,12 @@ const words = {
     least: "the least",
     jump: (back: boolean, upright: boolean): string =>
       upright ? (back ? "Jump down" : "Jump up") : back ? "Jump back" : "Jump forward",
+    figure: (squares: number, added: number, white: number): string =>
+      `a figure of ${squares} ${squares === 1 ? "square" : "squares"}${added === 0 ? "" : `, ${added} added`}${white === 0 ? "" : `, and ${white} white`}`,
+    square: (row: number, column: number, place: number, added: boolean): string =>
+      `Square of place ${place}, row ${row}, column ${column}${added ? ", added" : ""}`,
+    brace: (from: number, to: number, worth: string): string =>
+      `${from === to ? `The whole way round from place ${from}` : `From place ${from} to place ${to}`}: ${worth}`,
     line: (places: number, first: number, last: number, shape: string) =>
       `${shape === "upright" ? "An upright line" : shape === "row" ? "A line" : "A ring"} of ${places} places, from ${first} to ${last}.`,
     goesOn: "The row goes on past them.",
@@ -273,6 +280,12 @@ const words = {
     least: "наименьшее",
     jump: (back: boolean, upright: boolean): string =>
       upright ? (back ? "Прыжок вниз" : "Прыжок вверх") : back ? "Прыжок назад" : "Прыжок вперёд",
+    figure: (squares: number, added: number, white: number): string =>
+      `фигура из ${squares} ${squares % 10 === 1 && squares % 100 !== 11 ? "клетки" : "клеток"}${added === 0 ? "" : `, добавлено: ${added}`}${white === 0 ? "" : `, и белых: ${white}`}`,
+    square: (row: number, column: number, place: number, added: boolean): string =>
+      `Клетка на месте ${place}, ряд ${row}, столбец ${column}${added ? ", добавлена" : ""}`,
+    brace: (from: number, to: number, worth: string): string =>
+      `${from === to ? `Весь круг от места ${from}` : `От места ${from} до места ${to}`}: ${worth}`,
     line: (places: number, first: number, last: number, shape: string) =>
       `${shape === "upright" ? "Вертикальная линия" : shape === "row" ? "Линия" : "Кольцо"} из ${places} мест, от ${first} до ${last}.`,
     goesOn: "Ряд продолжается дальше.",
@@ -285,7 +298,7 @@ const words = {
         jump: "Enter на месте, куда прыгун попадает, — прыжок туда.",
       })[what],
     shiftCut: "Shift и Enter пилят линию у места.",
-    cutHow: "Чтобы распилить линию, проведите поперёк неё у места.",
+    cutHow: "Чтобы распилить линию, проведи поперёк неё у места.",
     place: (n: number) => `Место ${n}`,
     placeBack: (n: number) => `Место ${n} с конца`,
     post: "столб",
@@ -332,22 +345,22 @@ const words = {
     boxThing: (name: string, chosen: boolean) => `Варианты: ${name}${chosen ? ", выбрано" : ""}`,
     between: (a: number, b: number) => `Промежуток между местами ${a} и ${b}`,
     linePlaces: (a: number, b: number) => `Строка мест с ${a} по ${b}`,
-    picked: (place: string) => `${place}. Теперь нажмите вещь среди вариантов.`,
-    pickFirst: "Сначала нажмите место, потом вещь среди вариантов.",
+    picked: (place: string) => `${place}. Теперь нажми на вещь среди вариантов.`,
+    pickFirst: "Сначала нажми на место, потом на вещь среди вариантов.",
     boxKeys:
       "Стрелки ведут дальше мест к вариантам. Enter на месте, которое заполняют, выбирает его, а на варианте кладёт его туда.",
     leave: "Уйти из очереди",
     leaves: (name: string) => `${name} уходит из очереди`,
     nameChosen: (name: string, can: Can) => {
       if (!can.swaps && can.passes && can.leaves) {
-        return `${name}. Теперь нажмите того, кто прямо перед ним, — обгон, или кнопку — уйти из очереди.`;
+        return `${name}. Теперь нажми на того, кто прямо перед ним, — обгон, или на кнопку — уйти из очереди.`;
       }
       const ways = [
-        ...(can.passes ? ["того, кто впереди, — обгон"] : []),
-        ...(can.swaps ? ["другое имя — обмен"] : []),
-        ...(can.leaves ? ["кнопку — уйти"] : []),
+        ...(can.passes ? ["на того, кто впереди, — обгон"] : []),
+        ...(can.swaps ? ["на другое имя — обмен"] : []),
+        ...(can.leaves ? ["на кнопку — уйти"] : []),
       ];
-      return ways.length === 0 ? `${name}.` : `${name}. Нажмите ${listed(ways, "или")}.`;
+      return ways.length === 0 ? `${name}.` : `${name}. Нажми ${listed(ways, "или")}.`;
     },
     changeKeys: (can: Can, joins: boolean) => {
       const ways = [
@@ -373,8 +386,8 @@ const words = {
     marked: (way: string) => `отмечено: ${way}`,
     apart: "не касается следующей",
     ways: "Как крутится шестерня",
-    gearChosen: (gear: string) => `${gear}. Теперь нажмите, как она крутится.`,
-    gearFirst: "Сначала нажмите шестерню, потом — как она крутится.",
+    gearChosen: (gear: string) => `${gear}. Теперь нажми, как она крутится.`,
+    gearFirst: "Сначала нажми на шестерню, потом — как она крутится.",
     gearKeys:
       "Стрелки ведут дальше шестерён к тому, как они крутятся. Enter на шестерне выбирает её, а на направлении отмечает его.",
     supposedWay: (way: string) => `догадка: ${way}`,
@@ -697,7 +710,10 @@ function russianDots(n: number): string {
   return "точек";
 }
 
-/** What a thing is, in words: a bead by its colour, a shape with its colour, a card, a picture. */
+/**
+ * What a thing is, in words: a bead by its colour, a shape with its colour, a card, a picture, a
+ * figure by its squares, how many of them its stage added, and its white ones.
+ */
 export function thingName(thing: Thing, lang: Language): string {
   if ("bead" in thing) return colourWords[lang][thing.bead][1];
   if ("shape" in thing) {
@@ -709,6 +725,11 @@ export function thingName(thing: Thing, lang: Language): string {
     if (!thing.dots) return String(n);
     if (lang === "ru") return n === 0 ? "без точек" : `${n} ${russianDots(n)}`;
     return n === 0 ? "no dots" : `${n} ${n === 1 ? "dot" : "dots"}`;
+  }
+  if ("figure" in thing) {
+    const squares = squaresOf(thing);
+    const added = squares.filter((square) => square.added).length;
+    return text(lang).figure(squares.length, added, whitesOf(thing).length);
   }
   return thing.name ?? pictureWords[thing.picture][lang === "ru" ? 1 : 0];
 }

@@ -38,6 +38,29 @@ describe("the answer", () => {
     });
   });
 
+  test("outlines on a net the square asked and the one across from it", () => {
+    const shows = answerShown(named("nets-3-key"));
+    expect(shows).toEqual({
+      ...none,
+      things: ["box-umbrella"],
+      makers: ["net-rocket", "net-umbrella"],
+    });
+    const scene = named("nets-3-key");
+    const now = shown(
+      scene,
+      solids.start(scene),
+      layout(scene, 640, "en"),
+      "en",
+      null,
+      shows as Showing,
+    );
+    const outlined = now.figures.flatMap((f) => (f.look === "maker" && f.el === "rect" ? [f] : []));
+    expect(outlined).toHaveLength(2);
+    expect(
+      within(outlined[0] as never, now.parts.find((p) => p.id === "net-rocket")?.box as never),
+    ).toBe(true);
+  });
+
   test("paints no grid of another side than the goal's, and none for a goal of a side, a building or a number", () => {
     expect(answerShown(named("solids-lesson-key"))).toEqual({ ...none, things: ["box-a"] });
     expect(answerShown(named("views-felipe-draws-nells-towers"))).toEqual({
@@ -71,6 +94,42 @@ describe("the answer", () => {
       ...none,
       plan: { "back-1": 2, "back-2": 2, "back-3": 1, "front-2": 1, "front-3": 1 },
     });
+  });
+
+  test("outlines the layers to lift, which no thing answers, lifted or not", () => {
+    const scene = named("views-3-key-lift");
+    const shows = answerShown(scene) as Showing;
+    expect(shows).toEqual({ ...none, makers: ["layer-2"] });
+    const l = layout(scene, 640, "en");
+    for (const lifted of [[], [2]]) {
+      const state = { ...solids.start(scene), lifted };
+      const now = shown(scene, state, l, "en", null, shows);
+      const layer = now.parts.find((p) => p.id === "layer-2");
+      expect(now.figures.filter((f) => f.look === "maker")).toHaveLength(
+        layer?.outline?.length ?? 0,
+      );
+      expect(now.parts).toEqual(shown(scene, state, l, "en", null).parts);
+    }
+  });
+
+  test("outlines the squares to fold, which no thing answers, folded or not", () => {
+    const scene = named("nets-3-key-walls");
+    const shows = answerShown(scene) as Showing;
+    const walls = ["net-rocket", "net-boat", "net-cat"];
+    expect(shows).toEqual({ ...none, makers: walls });
+    const l = layout(scene, 640, "en");
+    for (const folded of [[], ["rocket", "boat", "cat"]]) {
+      const state = { ...solids.start(scene), folded };
+      const now = shown(scene, state, l, "en", null, shows);
+      const outlined = now.figures.flatMap((f) =>
+        f.look === "maker" && f.el === "rect" ? [f] : [],
+      );
+      expect(outlined).toHaveLength(3);
+      for (const [i, id] of walls.entries()) {
+        expect(outlined[i]).toMatchObject(now.parts.find((p) => p.id === id)?.box as object);
+      }
+      expect(now.parts).toEqual(shown(scene, state, l, "en", null).parts);
+    }
   });
 
   test("is refused with no goal", () => {

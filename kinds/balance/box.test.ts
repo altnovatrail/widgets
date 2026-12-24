@@ -14,8 +14,9 @@ import {
 } from "./box.ts";
 import { balance, limit, workLimit } from "./index.ts";
 import type { Scene, State } from "./kind.ts";
-import { numberPart } from "./scene.ts";
+import { numberPart, readScene } from "./scene.ts";
 import { balanceSchema, schemaId, version } from "./schema.ts";
+import { problemOf } from "./weights.ts";
 
 const shape = (s: string, color: string) => ({ shape: s, color });
 const t = (thing: string, count?: number) => (count === undefined ? { thing } : { thing, count });
@@ -162,7 +163,10 @@ describe("the shapes' numbers", () => {
       box: [4, 6],
     };
     expect(errorsOf({ ...apart, goal: { values: [t("circle")] } })).toEqual([
-      { path: "/goal", message: "rows that tell every shape's number, one row at a time" },
+      {
+        path: "/goal",
+        message: "rows that tell every shape's number, one row at a time or added and shared",
+      },
     ]);
     expect(errorsOf({ ...key, box: [4, 8, 11] })).toEqual([
       { path: "/box", message: "a box that holds every shape's number" },
@@ -401,7 +405,7 @@ describe("the schema", () => {
     ["a box of one", { ...key, box: [4] }, false, false],
     ["a box of seven", { ...key, box: [1, 2, 3, 4, 5, 6, 7] }, false, false],
     ["a number twice in the box", { ...key, box: [4, 4, 7] }, false, false],
-    ["a number past 99", { ...key, box: [4, 7, 100] }, false, false],
+    ["a number past 1000", { ...key, box: [4, 7, 1001] }, false, false],
     ["the values with no box", noBox, false, false],
     ["the values with moves", { ...noBox, moves: ["off"] }, false, false],
     ["a box beside moves", { ...fork, moves: ["off"] }, false, false],
@@ -521,7 +525,7 @@ describe("the schema", () => {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
     for (const state of [
-      { chosen: 100, values: {}, taken: {} },
+      { chosen: 1001, values: {}, taken: {} },
       { chosen: null, values: { star: 0 }, taken: {} },
       { chosen: null, values: {}, taken: { "7": { square: 1 } } },
       { chosen: null, values: {}, taken: { "1": {} } },
@@ -587,7 +591,7 @@ describe("a term taken away", () => {
         balances: [row([t("circle", 2)], [n(16)]), row([t("square", 2)], [n(8)])],
         goal: { weight: [t("square"), minus("circle")] },
       }),
-    ).toEqual([{ path: "/goal", message: "things asked that come to 1 to 99" }]);
+    ).toEqual([{ path: "/goal", message: "things asked that come to 1 to 1000" }]);
   });
 
   test("comes off both sides only where both take it away, or both add it", () => {
@@ -830,5 +834,84 @@ describe("the steps of grade 2's lesson of shape sums", () => {
     const breaks = (number: number) =>
       breaksOf(fork, { shape: "circle", number }, fork.found ?? []);
     expect([11, 21, 5].map(breaks)).toEqual([[2], [], [2]]);
+  });
+});
+
+describe("the shapes of rows beside a box, in any order", () => {
+  const look = { circle: "blue", heart: "red", square: "green", star: "yellow", triangle: "red" };
+  // The scene with its shapes in an order, as a package writes them by name.
+  const ordered = (names: readonly (keyof typeof look)[], scene: object) => ({
+    ...scene,
+    things: Object.fromEntries(names.map((name) => [name, shape(name, look[name])])),
+  });
+  const orders = [
+    ["circle", "triangle", "star"],
+    ["circle", "star", "triangle"],
+    ["star", "circle", "triangle"],
+    ["star", "triangle", "circle"],
+    ["triangle", "circle", "star"],
+    ["triangle", "star", "circle"],
+  ] as const;
+
+  test.each(orders)("%s, %s, %s give one key, in tens as in hundreds", (...names) => {
+    // The task of grade 2, "two stars make a row", whose triangle is told by the last row alone.
+    const twoStars = (whole: number, three: number, box: number[]) =>
+      read(
+        ordered(names, {
+          balances: [
+            row([t("circle"), t("triangle")], [n(whole)]),
+            row([t("star", 2)], [t("circle"), t("triangle")]),
+            row([t("triangle", 3)], [n(three)]),
+          ],
+          box,
+          goal: { weight: [t("star")] },
+        }),
+      );
+    expect(balance.asks?.(twoStars(50, 36, [12, 19, 25, 38, 50]))).toMatchObject({ value: 25 });
+    expect(balance.asks?.(twoStars(500, 360, [120, 250, 380]))).toMatchObject({ value: 250 });
+  });
+
+  test("are told beside rows that leave other shapes open", () => {
+    const scene = ordered(["circle", "heart", "square", "star", "triangle"], {
+      balances: [
+        row([t("star", 2)], [n(10)]),
+        row([t("square"), n(28)], [t("circle", 2), t("triangle")]),
+        row([t("triangle", 2)], [t("heart", 3), n(47)]),
+      ],
+      box: [5, 10],
+      goal: { weight: [t("star")] },
+    });
+    expect(read(scene).value).toBe(5);
+  });
+
+  test("weigh what their rows leave them, and are refused where they are left nothing", () => {
+    const given = (...balances: unknown[]) => {
+      const scene = ordered(["circle", "square"], { balances, box: [8, 17] });
+      const r = readScene(scene);
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      return { scene, domains: problemOf(r.scene)?.domains };
+    };
+    // A shape taken away is told as an added one is: a square − a circle = 9, the circle 8.
+    const taken = given(
+      row([t("square"), { thing: "circle", minus: true }], [n(9)]),
+      row([t("circle", 2)], [n(16)]),
+    );
+    expect(taken.domains).toEqual([[8], [17]]);
+    const open = given(row([t("circle", 2), t("square")], [n(7)]));
+    expect(open.domains).toEqual([
+      [1, 2, 3],
+      [1, 2, 3, 4, 5],
+    ]);
+    // Three circles are no 16, and a circle one more than itself weighs nothing at all.
+    for (const rows of [
+      [row([t("circle", 3)], [n(16)])],
+      [row([t("circle")], [t("square"), n(1)]), row([t("square")], [t("circle"), n(1)])],
+    ]) {
+      const none = given(...rows);
+      expect(none.domains).toEqual([[], []]);
+      expect(errorsOf(none.scene)).toEqual([
+        { path: "/balances", message: "balances that some weights from 1 to 1000 fit" },
+      ]);
+    }
   });
 });

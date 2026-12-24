@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/boxes/1.1/boxes.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/boxes/1.2/boxes.schema.json",
   "title": "A scene of the widget kind boxes",
   "description": "A bag of balls by colours — a jar, a box or a basket — and under it the table, a box for each colour, where a ball taken out of the bag goes; the button that draws a ball without looking; the options a tap chooses among; what a tap plays, a ball of a colour taken out, a ball drawn, which the bag gives against the goal, or an option chosen; and at most one goal, what the child wants from the bag, the most balls the table can hold without it or the fewest drawn that make it sure. The bag is the part \"bag\"; a colour's row in it \"in-red\", and its balls from the left \"in-red.1\", …; a colour's box \"box-red\", and its slots \"box-red.1\", …; the button \"draw\"; an option \"option-7\". Under $defs, a colour, what a goal wants, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -18,7 +18,7 @@
           ]
         },
         "balls": {
-          "description": "The bag's balls by colour, 1 to 3 colours, each once, in the order the rows of the bag and the boxes of the table stand; at most 24 balls in all.",
+          "description": "The bag's balls by colour, 1 to 4 colours, each once, in the order the rows of the bag and the boxes of the table stand; at most 24 balls in all.",
           "type": "array",
           "items": {
             "description": "The balls of one colour.",
@@ -42,7 +42,7 @@
             "unevaluatedProperties": false
           },
           "minItems": 1,
-          "maxItems": 3
+          "maxItems": 4
         }
       },
       "required": [
@@ -284,7 +284,7 @@
       ]
     },
     "want": {
-      "description": "What the child wants on the table: k balls of the colour of, or of any one colour where of is left out; or one ball of each colour each names, every colour of the bag where it is true.",
+      "description": "What the child wants on the table: k balls of the colour of, or of any one colour where of is left out; one ball of each colour each names, every colour of the bag where it is true; or all its parts at once, each so many balls of a colour, as 2 red and 3 blue.",
       "oneOf": [
         {
           "description": "k balls of one colour.",
@@ -317,14 +317,14 @@
                   "const": true
                 },
                 {
-                  "description": "The colours, 1 to 3, each once.",
+                  "description": "The colours, 1 to 4, each once.",
                   "type": "array",
                   "items": {
                     "description": "A colour.",
                     "$ref": "#/$defs/color"
                   },
                   "minItems": 1,
-                  "maxItems": 3,
+                  "maxItems": 4,
                   "uniqueItems": true
                 }
               ]
@@ -332,6 +332,42 @@
           },
           "required": [
             "each"
+          ]
+        },
+        {
+          "description": "Parts, every one of them at once.",
+          "type": "object",
+          "properties": {
+            "all": {
+              "description": "The parts, 2 to 3, each of a colour of its own.",
+              "type": "array",
+              "items": {
+                "description": "A part: k balls of a colour.",
+                "type": "object",
+                "properties": {
+                  "k": {
+                    "description": "How many balls of the colour, 1 to 12.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "of": {
+                    "description": "The colour, one of the bag's.",
+                    "$ref": "#/$defs/color"
+                  }
+                },
+                "required": [
+                  "k",
+                  "of"
+                ],
+                "unevaluatedProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "all"
           ]
         }
       ]
@@ -401,7 +437,7 @@
             "minimum": 1,
             "maximum": 12
           },
-          "maxProperties": 3
+          "maxProperties": 4
         },
         "chosen": {
           "description": "On a scene that plays choose, the option chosen, or null where none is.",

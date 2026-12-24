@@ -1,0 +1,48 @@
+{
+  "description": "A task of grade 3's topic attributes, 37 coats, 21 with a hood, 8 of them with a pocket too, 5 with neither: how many have a pocket? The whole circle is asked, the middle and the own part of it added. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a hood",
+          "total": 21
+        },
+        {
+          "label": "a pocket",
+          "total": "?"
+        }
+      ],
+      "outside": {
+        "label": "37 coats",
+        "total": 37
+      },
+      "regions": {
+        "in-1-2": 8,
+        "out": 5
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 19,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 13,
+        "in-1-2": 8,
+        "in-2": 11,
+        "out": 5
+      }
+    }
+  }
+}

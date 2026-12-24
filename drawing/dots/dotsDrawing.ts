@@ -3,13 +3,13 @@
 // bands checked lay, or sticks on a lattice with its empty places and the tally, or a text of
 // digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
 // of its number dashed, or a plane figure with its sides' lengths, ticks, the sides walked with the
-// ladybird and the steps pushed out;
+// ladybird and the steps pushed out, or a figure on squared paper with its halves joined;
 // the row of options of numbers or of sums; the line of copies; the line of figures
 // the tutor shows under it, the squares it shades under the sticks, the sticks it puts in green
 // and their ghosts, and the answer framed or ringed; the marks over them — the number
 // chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
 // learner's taps and keys as moves, a length by a tap on a side and one on its number; over a text
-// whose sticks move, the learner's undo and reset,
+// whose sticks move and over halves to join, the learner's undo and reset,
 // PanelDrawing's; and, under the panel, the line that says why the rules refused a tap. The stick lifted,
 // or the side chosen, is the part the learner chose for the next tap, which PanelDrawing keeps and
 // lets go. What lies
@@ -25,10 +25,10 @@ import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { copiesLaid } from "./copies.js";
-import { holds, refusalWords, type Target, tapSaid, targets } from "./gesture.js";
+import { crossed, holds, refusalWords, type Target, tapSaid, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { markFigures, panelMarks } from "./marks.js";
-import { heldOf, shownParts, sized, stateLaid } from "./showing.js";
+import { heldOf, heldUnder, shownParts, sized, stateLaid } from "./showing.js";
 import { joined, type Showing, type ShownLaid, shownLaid } from "./shown.js";
 import { undoes } from "./symbols.js";
 import { refusal, said } from "./text.js";
@@ -39,6 +39,7 @@ type Seen = View<Scene, State, Move>;
 function panelName(l: Layout, w: ReturnType<typeof said>): string {
   if (l.text !== null) return w.digitsPanel;
   if (l.plane !== null) return w.planePanel;
+  if (l.squares !== null) return w.squaresPanel;
   return l.sticks === null ? w.panel : w.sticksPanel;
 }
 
@@ -56,17 +57,20 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   protected override undoes(scene: Scene): boolean {
-    return undoes(scene);
+    // Two halves joined stay joined for a tap, as a stick laid does, so the undo parts them.
+    return undoes(scene) || scene.plays.has("join");
   }
 
   // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one,
-  // and a side or a length of a plane figure whose sides take taps: a lattice or a figure too small
-  // for a finger keeps no line.
+  // and a side or a length of a plane figure whose sides take taps, a square whose halves do, and a
+  // sign of a text a stick goes across: a lattice or a figure too small for a finger keeps no line.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.plays.has("keep") ||
       (this.layout?.lays ?? false) ||
-      (this.layout?.plane?.taps.size ?? 0) > 0
+      (this.layout?.plane?.taps.size ?? 0) > 0 ||
+      (this.layout?.squares?.joins ?? false) ||
+      crossed(this.layout)
     );
   }
 
@@ -90,7 +94,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
-    const held = heldOf(view.scene, view.state);
+    const held = heldUnder(view.scene, view.state, this.showing(view));
     const laid = stateLaid(l, held, this.chosen);
     return shownParts(l, held, laid, this.lang, this.#told(view, l, laid.height));
   }
@@ -98,7 +102,15 @@ export class DotsDrawing extends ShowingPanelDrawing<
   protected reach(view: Seen, l: Layout): readonly Target[] {
     const held = heldOf(view.scene, view.state);
     const lying = held.text.map((symbol) => symbol.held);
-    return targets(view.scene, l, copiesLaid(l, held.kept), lying, this.chosen, held.walked);
+    return targets(
+      view.scene,
+      l,
+      copiesLaid(l, held.kept),
+      lying,
+      this.chosen,
+      held.walked,
+      held.joined,
+    );
   }
 
   // A piece or a band takes a touch within its shape, not its box.
@@ -171,7 +183,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
 
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
     const w = said(this.lang);
-    const held = heldOf(view.scene, view.state);
+    const held = heldUnder(view.scene, view.state, this.showing(view));
     const laid = stateLaid(l, held, this.chosen);
     const told = this.#told(view, l, laid.height);
     const marks = panelMarks(

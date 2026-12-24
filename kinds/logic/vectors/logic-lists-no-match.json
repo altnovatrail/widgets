@@ -1,0 +1,82 @@
+{
+  "description": "Two lists no match fits: the turtle's house is Rita's, who has the cat.",
+  "scene": {
+    "who": [
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas"
+      },
+      {
+        "id": "omid",
+        "name": "Omid"
+      }
+    ],
+    "what": [
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "second": [
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "turtle-yellow",
+        "thing": "turtle",
+        "with": "yellow"
+      },
+      {
+        "id": "rita-yellow",
+        "who": "rita",
+        "has": "yellow"
+      },
+      {
+        "id": "rita-cat",
+        "who": "rita",
+        "has": "cat"
+      }
+    ],
+    "table": true,
+    "box": ["parrot", "cat", "turtle"],
+    "goal": {
+      "match": {
+        "with": "white"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues",
+        "message": "clues that some match fits"
+      }
+    ]
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "description": "A task of grade 3's topic, a wish of three parts beside a colour nobody wants: a jar of 5 blue, 6 white, 4 orange and 3 pink balls, 3 blue, 2 white and 1 orange; short of blue 15, of orange 14, of white 13, so 16.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "blue",
+          "count": 5
+        },
+        {
+          "color": "white",
+          "count": 6
+        },
+        {
+          "color": "orange",
+          "count": 4
+        },
+        {
+          "color": "pink",
+          "count": 3
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 3,
+            "of": "blue"
+          },
+          {
+            "k": 2,
+            "of": "white"
+          },
+          {
+            "k": 1,
+            "of": "orange"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 15
+        },
+        "state": {
+          "out": {
+            "blue": 2,
+            "white": 6,
+            "orange": 4,
+            "pink": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "blue": 3,
+            "white": 6,
+            "orange": 4,
+            "pink": 3
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "orange"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "blue": 3,
+          "white": 6,
+          "orange": 4,
+          "pink": 3
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "description": "Step 4 of the key of the lesson compare-groups, grade 3: 11 stands in every part, and Mia's 4 parts are 44 shells. 33 is the 3 extra parts alone, 11 is Ben's, 37 is 33 and 4 more.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ben",
+          "label": "Ben",
+          "units": 1
+        },
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 4
+        }
+      ],
+      "unit": 11,
+      "braces": [
+        {
+          "more": "mia",
+          "than": "ben",
+          "number": 33
+        },
+        {
+          "over": "mia",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "11",
+          "label": "11"
+        },
+        {
+          "id": "33",
+          "label": "33"
+        },
+        {
+          "id": "37",
+          "label": "37"
+        },
+        {
+          "id": "44",
+          "label": "44"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "33"
+        },
+        "state": {
+          "chosen": "33"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "37"
+        },
+        "state": {
+          "chosen": "37"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "44"
+        },
+        "state": {
+          "chosen": "44"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 11
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 44,
+    "asks": "value",
+    "witness": {
+      "unit": 11,
+      "bars": {
+        "ben": 11,
+        "mia": 44
+      }
+    }
+  }
+}

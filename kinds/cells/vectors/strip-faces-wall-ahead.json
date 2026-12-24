@@ -1,0 +1,43 @@
+{
+  "description": "The goal of what a figure faces where a wall stands between it and the cell ahead.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "walls": [["A1", "B1"]],
+      "things": {
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "A1": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "B2",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "left",
+        "arrows": ["step", "turn-right"]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_faces",
+        "message": "the figure ends on B1 facing up, with no thing straight ahead before a wall, a hole or the sheet's side, so the goal has no answer"
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "description": "The riddle of grade 3's lesson on signs: 36 children, 22 on the list for boats, 16 on the list for the forest, 5 on none; 31 are in the circles, so 7 are on both lists and 15 on the boats' alone. A tap chooses an option: 22 the whole circle, 7 the middle, 20 what comes out with the 5 forgotten; a part takes none.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "boats",
+          "total": 22
+        },
+        {
+          "label": "forest",
+          "total": 16
+        }
+      ],
+      "outside": {
+        "label": "36 children",
+        "total": 36
+      },
+      "regions": {
+        "in-1": "?",
+        "out": 5
+      }
+    },
+    "options": [
+      {
+        "id": "option-7",
+        "label": "7",
+        "number": 7
+      },
+      {
+        "id": "option-15",
+        "label": "15",
+        "number": 15
+      },
+      {
+        "id": "option-20",
+        "label": "20",
+        "number": 20
+      },
+      {
+        "id": "option-22",
+        "label": "22",
+        "number": 22
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "option-22"
+        },
+        "state": {
+          "chosen": ["option-22"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-7"
+        },
+        "state": {
+          "chosen": ["option-7"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-20"
+        },
+        "state": {
+          "chosen": ["option-20"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-15"
+        },
+        "state": {
+          "chosen": ["option-15"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "in-1"
+        },
+        "refused": "not-choosable"
+      },
+      {
+        "move": {
+          "choose": "option-15"
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 15,
+        "in-1-2": 7,
+        "in-2": 9,
+        "out": 5
+      },
+      "option": "option-15"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "description": "The task who-has-what-bus-garage-colour of olympiad-tasks-3 with its options in order: Ama, Gus and Zak park a toy each in a garage each; Ama's garage is yellow, Gus parks the bus, Zak does not park the lorry, the car is not in the blue garage. What goes with the bus, a thing of the first list, is asked of the second: blue.",
+  "scene": {
+    "who": [
+      {
+        "id": "ama",
+        "name": "Ama"
+      },
+      {
+        "id": "gus",
+        "name": "Gus"
+      },
+      {
+        "id": "zak",
+        "name": "Zak"
+      }
+    ],
+    "what": [
+      {
+        "id": "car",
+        "picture": "car"
+      },
+      {
+        "id": "bus",
+        "picture": "bus"
+      },
+      {
+        "id": "lorry",
+        "picture": "lorry"
+      }
+    ],
+    "second": [
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      }
+    ],
+    "clues": [
+      {
+        "id": "ama-yellow",
+        "who": "ama",
+        "has": "yellow"
+      },
+      {
+        "id": "gus-bus",
+        "who": "gus",
+        "has": "bus"
+      },
+      {
+        "id": "zak-no-lorry",
+        "who": "zak",
+        "not": "lorry"
+      },
+      {
+        "id": "car-not-blue",
+        "thing": "car",
+        "not-with": "blue"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "No colour"
+    },
+    "box": ["blue", "green", "yellow", "untold", "none"],
+    "goal": {
+      "match": {
+        "with": "bus"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "blue"
+        },
+        "state": {
+          "chosen": "blue"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-blue"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "gus",
+          "lost": ["car", "lorry"],
+          "left": ["bus"],
+          "by": ["gus-bus"]
+        },
+        {
+          "name": "ama",
+          "lost": ["bus"],
+          "left": ["car", "lorry"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "zak",
+          "lost": ["bus", "lorry"],
+          "left": ["car"],
+          "by": ["zak-no-lorry", "one-each"]
+        },
+        {
+          "name": "ama",
+          "lost": ["car"],
+          "left": ["lorry"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ama",
+          "lost": ["blue", "green"],
+          "left": ["yellow"],
+          "by": ["ama-yellow"]
+        },
+        {
+          "name": "gus",
+          "lost": ["yellow"],
+          "left": ["blue", "green"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "zak",
+          "lost": ["yellow", "blue"],
+          "left": ["green"],
+          "by": ["car-not-blue", "one-each"]
+        },
+        {
+          "name": "gus",
+          "lost": ["green"],
+          "left": ["blue"],
+          "by": ["one-each"]
+        },
+        {
+          "thing": "bus",
+          "lost": ["yellow", "green"],
+          "left": ["blue"],
+          "by": ["the tables"]
+        }
+      ]
+    }
+  }
+}

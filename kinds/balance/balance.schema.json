@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.17/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.18/balance.schema.json",
   "title": "A scene of the widget kind balance",
-  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "things": {
@@ -75,7 +75,7 @@
         "description": "A number.",
         "type": "integer",
         "minimum": 1,
-        "maximum": 99
+        "maximum": 1000
       },
       "minItems": 2,
       "maxItems": 6,
@@ -132,8 +132,12 @@
         }
       ]
     },
+    "join": {
+      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. No number is written in a shape there and nothing supposed. All the rows together hold at most 4 shapes, 12 of each and 1000. False where left out.",
+      "type": "boolean"
+    },
     "goal": {
-      "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, or the shapes' numbers written.",
+      "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds.",
       "$ref": "#/$defs/goal",
       "unevaluatedProperties": false
     }
@@ -976,6 +980,409 @@
       ]
     },
     {
+      "description": "Rows are joined beside a box of rows, with nothing supposed and no number written.",
+      "anyOf": [
+        {
+          "description": "No place of a new row.",
+          "not": {
+            "description": "The place of a new row.",
+            "properties": {
+              "join": {
+                "description": "The place of a new row.",
+                "const": true
+              }
+            },
+            "required": [
+              "join"
+            ]
+          }
+        },
+        {
+          "description": "The box beside rows to be joined.",
+          "allOf": [
+            {
+              "description": "The box beside rows.",
+              "allOf": [
+                {
+                  "description": "The box.",
+                  "properties": {
+                    "box": {
+                      "description": "The box."
+                    }
+                  },
+                  "required": [
+                    "box"
+                  ]
+                },
+                {
+                  "description": "No goal of a count.",
+                  "not": {
+                    "properties": {
+                      "goal": {
+                        "description": "A goal of a count.",
+                        "anyOf": [
+                          {
+                            "description": "A goal count-goal.",
+                            "$ref": "#/$defs/count-goal"
+                          }
+                        ],
+                        "unevaluatedProperties": false
+                      }
+                    },
+                    "required": [
+                      "goal"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "description": "Nothing supposed.",
+              "properties": {
+                "suppose": {
+                  "description": "No supposition.",
+                  "const": false
+                }
+              }
+            },
+            {
+              "description": "No goal of the shapes' numbers.",
+              "not": {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of the shapes' numbers.",
+                    "anyOf": [
+                      {
+                        "description": "A goal values-goal.",
+                        "$ref": "#/$defs/values-goal"
+                      }
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
+            },
+            {
+              "description": "Rows of shapes on the left and numbers on the right.",
+              "properties": {
+                "balances": {
+                  "description": "The rows.",
+                  "minItems": 2,
+                  "items": {
+                    "description": "A row to be joined.",
+                    "$ref": "#/$defs/balance",
+                    "properties": {
+                      "left": {
+                        "description": "Shapes added.",
+                        "items": {
+                          "description": "A shape added.",
+                          "anyOf": [
+                            {
+                              "description": "A thing.",
+                              "$ref": "#/$defs/item"
+                            },
+                            {
+                              "description": "A number.",
+                              "$ref": "#/$defs/number"
+                            }
+                          ],
+                          "required": [
+                            "thing"
+                          ],
+                          "properties": {
+                            "thing": {
+                              "description": "The shape."
+                            }
+                          },
+                          "not": {
+                            "description": "Taken away.",
+                            "properties": {
+                              "minus": {
+                                "description": "Taken away.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "minus"
+                            ]
+                          },
+                          "unevaluatedProperties": false
+                        }
+                      },
+                      "right": {
+                        "description": "Numbers added.",
+                        "items": {
+                          "description": "A number added.",
+                          "anyOf": [
+                            {
+                              "description": "A thing.",
+                              "$ref": "#/$defs/item"
+                            },
+                            {
+                              "description": "A number.",
+                              "$ref": "#/$defs/number"
+                            }
+                          ],
+                          "required": [
+                            "number"
+                          ],
+                          "properties": {
+                            "number": {
+                              "description": "The number."
+                            }
+                          },
+                          "not": {
+                            "description": "Taken away.",
+                            "properties": {
+                              "minus": {
+                                "description": "Taken away.",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "minus"
+                            ]
+                          },
+                          "unevaluatedProperties": false
+                        }
+                      }
+                    },
+                    "unevaluatedProperties": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A goal of the new row needs its place.",
+      "anyOf": [
+        {
+          "description": "No goal of the new row.",
+          "not": {
+            "properties": {
+              "goal": {
+                "description": "A goal of the new row.",
+                "anyOf": [
+                  {
+                    "description": "A goal joined-goal.",
+                    "$ref": "#/$defs/joined-goal"
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        },
+        {
+          "description": "The place of a new row.",
+          "properties": {
+            "join": {
+              "description": "The place of a new row.",
+              "const": true
+            }
+          },
+          "required": [
+            "join"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "A number past 99 lies only on a row beside a box.",
+      "anyOf": [
+        {
+          "description": "The box beside rows.",
+          "allOf": [
+            {
+              "description": "The box.",
+              "properties": {
+                "box": {
+                  "description": "The box."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            },
+            {
+              "description": "No goal of a count.",
+              "not": {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of a count.",
+                    "anyOf": [
+                      {
+                        "description": "A goal count-goal.",
+                        "$ref": "#/$defs/count-goal"
+                      }
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "description": "Numbers a pan of moves holds.",
+          "allOf": [
+            {
+              "description": "On the pans.",
+              "not": {
+                "description": "A greater number.",
+                "properties": {
+                  "balances": {
+                    "description": "The balances.",
+                    "contains": {
+                      "description": "A balance with such an item.",
+                      "allOf": [
+                        {
+                          "description": "A balance.",
+                          "$ref": "#/$defs/balance"
+                        }
+                      ],
+                      "anyOf": [
+                        {
+                          "description": "Its left pan holds one.",
+                          "properties": {
+                            "left": {
+                              "description": "The left pan.",
+                              "contains": {
+                                "description": "A number past what a pan holds.",
+                                "anyOf": [
+                                  {
+                                    "description": "A thing.",
+                                    "$ref": "#/$defs/item"
+                                  },
+                                  {
+                                    "description": "A number.",
+                                    "$ref": "#/$defs/number"
+                                  }
+                                ],
+                                "properties": {
+                                  "number": {
+                                    "description": "Past 99.",
+                                    "minimum": 100
+                                  }
+                                },
+                                "required": [
+                                  "number"
+                                ],
+                                "unevaluatedProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "left"
+                          ]
+                        },
+                        {
+                          "description": "Its right pan holds one.",
+                          "properties": {
+                            "right": {
+                              "description": "The right pan.",
+                              "contains": {
+                                "description": "A number past what a pan holds.",
+                                "anyOf": [
+                                  {
+                                    "description": "A thing.",
+                                    "$ref": "#/$defs/item"
+                                  },
+                                  {
+                                    "description": "A number.",
+                                    "$ref": "#/$defs/number"
+                                  }
+                                ],
+                                "properties": {
+                                  "number": {
+                                    "description": "Past 99.",
+                                    "minimum": 100
+                                  }
+                                },
+                                "required": [
+                                  "number"
+                                ],
+                                "unevaluatedProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "right"
+                          ]
+                        }
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "balances"
+                ]
+              }
+            },
+            {
+              "description": "Beside the \"?\".",
+              "not": {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of a greater number.",
+                    "$ref": "#/$defs/weight-goal",
+                    "properties": {
+                      "weight": {
+                        "description": "The things asked.",
+                        "contains": {
+                          "description": "A number past what a pan holds.",
+                          "anyOf": [
+                            {
+                              "description": "A thing.",
+                              "$ref": "#/$defs/item"
+                            },
+                            {
+                              "description": "A number.",
+                              "$ref": "#/$defs/number"
+                            }
+                          ],
+                          "properties": {
+                            "number": {
+                              "description": "Past 99.",
+                              "minimum": 100
+                            }
+                          },
+                          "required": [
+                            "number"
+                          ],
+                          "unevaluatedProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "weight"
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "description": "A goal of the shapes' numbers needs a box.",
       "anyOf": [
         {
@@ -1224,7 +1631,7 @@
         {
           "properties": {
             "goal": {
-              "description": "A goal of a count, a number or the shapes' numbers.",
+              "description": "A goal of a count, a number, the shapes' numbers or the new row.",
               "anyOf": [
                 {
                   "description": "A goal count-goal.",
@@ -1237,6 +1644,10 @@
                 {
                   "description": "A goal values-goal.",
                   "$ref": "#/$defs/values-goal"
+                },
+                {
+                  "description": "A goal joined-goal.",
+                  "$ref": "#/$defs/joined-goal"
                 }
               ],
               "unevaluatedProperties": false
@@ -1245,7 +1656,7 @@
           "required": [
             "goal"
           ],
-          "description": "A goal of a count, a number or the shapes' numbers."
+          "description": "A goal of a count, a number, the shapes' numbers or the new row."
         },
         {
           "description": "Options.",
@@ -1596,14 +2007,14 @@
       ]
     },
     "number": {
-      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
+      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99 where the balances move and 1000 on a row beside a box. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
       "type": "object",
       "properties": {
         "number": {
           "description": "The number.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 99
+          "maximum": 1000
         },
         "minus": {
           "description": "The number is taken away, as the 3 of square − 3.",
@@ -1773,7 +2184,7 @@
       ]
     },
     "weight-goal": {
-      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, and a state meets it where that number of the box is chosen.",
+      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.",
       "type": "object",
       "properties": {
         "weight": {
@@ -1807,7 +2218,7 @@
       ]
     },
     "values-goal": {
-      "description": "The shapes' numbers written from the box, beside a \"?\" of the things on a pan of their own. A state meets it where one shape at least holds a number and each holds the number the rows tell, each shape told by the first row with one shape unknown; the key is the fewest moves to it.",
+      "description": "The shapes' numbers written from the box, beside a \"?\" of the things on a pan of their own. A state meets it where one shape at least holds a number and each holds the number the rows tell, one at a time or joined, as a goal of a number reads them; the key is the fewest moves to it.",
       "type": "object",
       "properties": {
         "values": {
@@ -1826,8 +2237,28 @@
         "values"
       ]
     },
+    "joined-goal": {
+      "description": "The shapes the new row holds, so many of each and no other, as \"one triangle, one circle and one square\". A state meets it where the new row holds just those, whatever number they come to; the key is the fewest moves to it, or \"unreachable\". No number is chosen on such a scene.",
+      "type": "object",
+      "properties": {
+        "joined": {
+          "description": "The shapes the new row holds, none taken away.",
+          "type": "array",
+          "items": {
+            "description": "A thing on the pan.",
+            "$ref": "#/$defs/item",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "joined"
+      ]
+    },
     "goal": {
-      "description": "A goal, one of six.",
+      "description": "A goal, one of seven.",
       "oneOf": [
         {
           "description": "The heaviest or the lightest thing.",
@@ -1852,6 +2283,10 @@
         {
           "description": "The shapes' numbers.",
           "$ref": "#/$defs/values-goal"
+        },
+        {
+          "description": "The new row.",
+          "$ref": "#/$defs/joined-goal"
         }
       ]
     },
@@ -1913,7 +2348,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 99
+                  "maximum": 1000
                 }
               ]
             }
@@ -1938,7 +2373,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 99
+                  "maximum": 1000
                 }
               },
               "required": [
@@ -1980,6 +2415,34 @@
           },
           "required": [
             "take"
+          ]
+        },
+        {
+          "description": "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back.",
+          "type": "object",
+          "properties": {
+            "join": {
+              "description": "The row, counted from 1.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          },
+          "required": [
+            "join"
+          ]
+        },
+        {
+          "description": "Half of the new row, whose every count and number is even, taken; where one is odd, every half taken given back.",
+          "type": "object",
+          "properties": {
+            "halve": {
+              "description": "Its half.",
+              "const": true
+            }
+          },
+          "required": [
+            "halve"
           ]
         },
         {
@@ -2189,7 +2652,7 @@
       "description": "The option chosen, or the balances as the learner's moves leave them.",
       "oneOf": [
         {
-          "description": "The option or the number of the box chosen, and where the scene lays them, the row of the chain, the numbers written, what is taken off and the supposition.",
+          "description": "The new row, where the rows are joined.",
           "type": "object",
           "properties": {
             "chosen": {
@@ -2203,7 +2666,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 99
+                  "maximum": 1000
                 },
                 {
                   "description": "None.",
@@ -2222,7 +2685,7 @@
                 "description": "The number written in it.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 99
+                "maximum": 1000
               },
               "maxProperties": 8
             },
@@ -2289,6 +2752,83 @@
           },
           "required": [
             "chosen"
+          ],
+          "not": {
+            "properties": {
+              "joined": {
+                "description": "The new row, where the rows are joined."
+              }
+            },
+            "required": [
+              "joined"
+            ]
+          }
+        },
+        {
+          "description": "Where the rows are joined, the number of the box chosen and the new row.",
+          "type": "object",
+          "properties": {
+            "chosen": {
+              "description": "The number of the box chosen, or null for none.",
+              "anyOf": [
+                {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                {
+                  "description": "None.",
+                  "type": "null"
+                }
+              ]
+            },
+            "joined": {
+              "description": "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "description": "The rows in it, counted from 1, in order.",
+                  "type": "array",
+                  "items": {
+                    "description": "A row.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "maxItems": 6,
+                  "uniqueItems": true
+                },
+                "halves": {
+                  "description": "How many times it was halved.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "off": {
+                  "description": "The rows off the half, counted from 1, in order.",
+                  "type": "array",
+                  "items": {
+                    "description": "A row.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "maxItems": 6,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "rows",
+                "halves",
+                "off"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "chosen",
+            "joined"
           ]
         },
         {
@@ -2380,7 +2920,7 @@
               "description": "A number.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 99
+              "maximum": 1000
             }
           ]
         },
@@ -2484,7 +3024,7 @@
           "description": "The number supposed.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 99
+          "maximum": 1000
         }
       },
       "required": [
@@ -2493,7 +3033,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, or to the shapes' numbers written; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",

@@ -1,0 +1,146 @@
+{
+  "description": "The key of the lesson of paths of grade 3, one scene for its four steps: a board of 4 by 5 seen flat, the robot on C3 facing up, and a program in a strip of commands, a frame of a step, a turn to the right and a step run twice, then one step. Under the frame's first run it goes to B3, faces right and steps to B4; the second takes it to B5, turns it down and steps to C5; the last step ends it on D5, the ball, the key. The other things lie where the lesson's mistakes end: the cup on C5, the last step missed; the umbrella on D3, a run too many; the book on D1, the turns to the left. The sequence plays the program to its end, a turn changing the way the robot faces and not its cell, and one command more is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5,
+      "things": {
+        "ball": {
+          "picture": "football"
+        },
+        "umbrella": {
+          "picture": "umbrella"
+        },
+        "cup": {
+          "picture": "cup"
+        },
+        "book": {
+          "picture": "book"
+        }
+      },
+      "holds": {
+        "D5": "ball",
+        "D3": "umbrella",
+        "C5": "cup",
+        "D1": "book"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C3",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": [
+          {
+            "repeat": 2,
+            "arrows": ["step", "turn-right", "step"]
+          },
+          "step"
+        ]
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "done"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-ball"],
+    "asks": "parts",
+    "witness": {
+      "at": "D5",
+      "way": ["C3", "B3", "B4", "B5", "C5"],
+      "faces": "down"
+    }
+  }
+}

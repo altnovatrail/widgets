@@ -1,0 +1,320 @@
+{
+  "description": "The box of the lesson fractions, grade 3: the riddle's 32 sheets cut into 4 for Maya, what is left into 3 for Theo, the rest into 2 for Ines, and one part taken of each cut, which meets the goal. The \"?\" stands over Ines's part, 8, as big as the two before it. 12 is a half of what Maya leaves, 16 the trap of a half of all 32.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "paper",
+          "label": "32 sheets",
+          "into": [
+            {
+              "parts": 4
+            },
+            {
+              "parts": 3
+            },
+            {
+              "parts": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "paper",
+          "number": 32
+        },
+        {
+          "taken": "paper",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "paper": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 1, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 1, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 1, 1]
+          },
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 1, 1]
+          },
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "cuts": {
+            "paper": [1, 1, 1]
+          },
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "refused": "take-first"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [2, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [2, 1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [2, 1, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [2, 1, 1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "paper": [2, 1, 2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "paper": 32
+      }
+    }
+  }
+}

@@ -86,11 +86,12 @@ describe("a thing's figures", () => {
       const figure = thingFigures({ card, dots: false }).find((d) => d.el === "text");
       return figure?.el === "text" ? [figure.text, figure.size] : [];
     };
-    const [one, two, three] = [size(7), size(42), size(100)];
+    const [one, two, three, four] = [size(7), size(42), size(100), size(1000)];
     expect(one?.[0]).toBe("7");
     expect(three?.[0]).toBe("100");
     expect(one?.[1] as number).toBeGreaterThan(two?.[1] as number);
     expect(two?.[1] as number).toBeGreaterThan(three?.[1] as number);
+    expect(three?.[1] as number).toBeGreaterThan(four?.[1] as number);
   });
 
   test("lay a card's dots as many as its number, apart from each other", () => {

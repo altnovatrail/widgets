@@ -1,0 +1,88 @@
+{
+  "description": "The key of grade 3's lesson of posts and gaps: twelve trees in a row, 36 metres from the first to the fifth by the brace over them; how far is the first from the twelfth, under the brace with the \"?\"? Four gaps are 36, one is 9, and eleven gaps 99. All four steps of the key stand on it, their marks on the gaps and on the cards, so it plays no move: 4 is the gaps told, 9 one gap, 11 the gaps asked and 12 the trees; 90 is ten gaps, and 108, twelve nines, gives the metres to the trees.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "tree": {
+          "picture": "tree"
+        },
+        "n4": {
+          "card": 4
+        },
+        "n9": {
+          "card": 9
+        },
+        "n11": {
+          "card": 11
+        },
+        "n12": {
+          "card": 12
+        },
+        "n90": {
+          "card": 90
+        },
+        "n99": {
+          "card": 99
+        },
+        "n108": {
+          "card": 108
+        }
+      },
+      "holds": [
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree"
+      ],
+      "box": ["n4", "n9", "n11", "n12", "n90", "n99", "n108"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 1,
+            "to": 5,
+            "worth": 36
+          },
+          {
+            "from": 1,
+            "to": 12,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 99,
+    "asks": "value",
+    "witness": {
+      "each": 9,
+      "gaps": 11
+    }
+  }
+}

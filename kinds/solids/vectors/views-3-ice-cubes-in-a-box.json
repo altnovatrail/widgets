@@ -1,0 +1,106 @@
+{
+  "description": "The second task of the stage solved alone in the lesson views of grade 3: Lars's clear box, 5 wide, 2 deep and 3 high, 30 cubes when full, holds a full layer of 10 and 2 cubes on it: 18 are missing. 12 are in it now, 20 forgets the 2 on the layer, 28 the full layer, 19 is one off.",
+  "scene": {
+    "block": {
+      "size": [5, 2, 3],
+      "holds": [[2, 2, 1, 1, 1], [1, 1, 1, 1, 1]],
+      "glass": true
+    },
+    "box": [
+      {
+        "number": 12
+      },
+      {
+        "number": 18
+      },
+      {
+        "number": 19
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 28
+      }
+    ],
+    "goal": {
+      "missing": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "19"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "19",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "20",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "28"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "28",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "18",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "whole": 30,
+      "layers": [10, 2, 0]
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "description": "The box of the lesson views of grade 3: the riddle's block with its top layer alone to lift, off the middle one, whose 2 empty places the tunnel leaves: 10, 8 and 10, 28 cubes. The middle layer does not lift, though the block has it.",
+  "scene": {
+    "block": {
+      "size": [5, 2, 3],
+      "out": [
+        {
+          "tunnel": "front",
+          "at": [3, 2]
+        }
+      ],
+      "lift": [3]
+    },
+    "box": [
+      {
+        "number": 23
+      },
+      {
+        "number": 28
+      },
+      {
+        "number": 29
+      },
+      {
+        "number": 30
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lift": 2
+        },
+        "refused": "not-to-lift"
+      },
+      {
+        "move": {
+          "lift": 4
+        },
+        "refused": "no-layer"
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "23"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "23",
+          "eye": null,
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "29"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "29",
+          "eye": null,
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "30"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "30",
+          "eye": null,
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "28"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "28",
+          "eye": null,
+          "lifted": [3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "whole": 30,
+      "layers": [10, 8, 10]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "description": "The fourth task of the stage solved alone in grade 3's lesson of patterns, the twin of patterns-vine-leaves-week-eight: 2, 5, 11 and 20 leaves at the ends of weeks 1 to 4, each step 3 more than the one before; the goal asks week 8, 12, 15, 18 and 21 further on, 86.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "c2": {
+          "card": 2
+        },
+        "c5": {
+          "card": 5
+        },
+        "c11": {
+          "card": 11
+        },
+        "c20": {
+          "card": 20
+        }
+      },
+      "holds": ["c2", "c5", "c11", "c20"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 8
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 86,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3,
+        "grows": 3
+      },
+      "row": [2, 5, 11, 20]
+    }
+  }
+}

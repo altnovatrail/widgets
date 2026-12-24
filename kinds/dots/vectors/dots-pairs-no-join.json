@@ -1,0 +1,28 @@
+{
+  "description": "The goal of every half joined is met by the operation join, so without it it is refused.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 7,
+      "figures": [
+        {
+          "corners": [[1, 4], [3, 4], [3, 1], [5, 3], [5, 4], [7, 4], [5, 6], [3, 6]]
+        }
+      ]
+    },
+    "operations": { "choose": {} },
+    "box": [3, 4],
+    "goal": { "pairs": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pairs",
+        "message": "the operation join, which joins the halves two by two"
+      }
+    ]
+  }
+}

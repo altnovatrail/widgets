@@ -1,0 +1,28 @@
+{
+  "description": "A way faced with no figure to face it: a finger shows none.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C1",
+        "faces": "up",
+        "arrows": ["step"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/faces",
+        "message": "a way faced with no figure: a finger shows no way it faces"
+      }
+    ]
+  }
+}

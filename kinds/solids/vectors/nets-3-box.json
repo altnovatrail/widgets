@@ -1,0 +1,194 @@
+{
+  "description": "The box of the lesson nets of grade 3: the riddle's stairs laid on the fir tree. The bear and the balloon stand up from it, and the others fold one from another along the stairs till the cube closes. The bear is across from the fox; the balloon, which touches it, the aeroplane, the farthest on the paper, and the bottom are not.",
+  "scene": {
+    "net": {
+      "rows": ["..##", ".##.", "##.."],
+      "faces": [
+        {
+          "id": "cherries",
+          "picture": "cherries"
+        },
+        {
+          "id": "aeroplane",
+          "picture": "aeroplane"
+        },
+        {
+          "id": "fir-tree",
+          "picture": "fir-tree"
+        },
+        {
+          "id": "bear",
+          "picture": "bear"
+        },
+        {
+          "id": "fox",
+          "picture": "fox"
+        },
+        {
+          "id": "balloon",
+          "picture": "balloon"
+        }
+      ],
+      "bottom": "fir-tree"
+    },
+    "box": [
+      {
+        "face": "balloon"
+      },
+      {
+        "face": "aeroplane"
+      },
+      {
+        "face": "bear"
+      },
+      {
+        "face": "fir-tree"
+      }
+    ],
+    "goal": {
+      "opposite": "fox"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "fox"
+        },
+        "refused": "not-joined"
+      },
+      {
+        "move": {
+          "fold": "bear"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["bear"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "balloon"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["bear", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "cherries"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "bear", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "fox"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "bear", "fox", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "aeroplane"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "balloon"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "balloon",
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "aeroplane"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "aeroplane",
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "fir-tree"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "fir-tree",
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bear"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "bear",
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-bear"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "cherries": "back",
+        "aeroplane": "top",
+        "fir-tree": "bottom",
+        "bear": "right",
+        "fox": "left",
+        "balloon": "front"
+      }
+    }
+  }
+}

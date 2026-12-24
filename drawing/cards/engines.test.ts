@@ -62,8 +62,10 @@ const around = (polygon: readonly { readonly x: number; readonly y: number }[]):
   const y = Math.min(...ys);
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 };
-// Every vector opened in turn, the tiles' among them, which a loaded host takes past a minute.
-const everyVector = { timeout: 180_000 };
+// Chromium opens every scene vector, the tiles' among them, and their number grows with each lesson:
+// each part of them is a test of its own, a minute and less of a busy host.
+const SWEEPS = 3;
+const everyVector = { timeout: 120_000 };
 
 bundleInEngines("cards", (on) => {
   let tab: Tab;
@@ -89,11 +91,12 @@ bundleInEngines("cards", (on) => {
       return was;
     }, to);
 
-  test(
-    "gives every card, tile and option a tap acts on a finger's size, on every scene vector the engine plays",
+  test.each(Array.from({ length: SWEEPS }, (_, i) => i + 1))(
+    `gives every card, tile and option a tap acts on a finger's size, on every scene vector the engine plays, part %i of ${SWEEPS}`,
     everyVector,
-    async () => {
-      for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
+    async (part) => {
+      const played = playedIn(on.engine, vectors, SAMPLE);
+      for (const { file, vector } of played.filter((_, i) => i % SWEEPS === part - 1)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "cards", version: 0 });
         const read = cards.read(vector.scene);
@@ -583,8 +586,8 @@ bundleInEngines("cards", (on) => {
         const bar = frame.locator("p.bar-said");
         expect((await bar.boundingBox())?.height).toBeCloseTo(22, 0);
         await click(tab, (await parts()).get("C"));
-        await expect.poll(() => bar.textContent()).toBe("Сначала коснись пропуска.");
-        expect(await status()).toBe("Сначала коснись пропуска.");
+        await expect.poll(() => bar.textContent()).toBe("Сначала нажми на пропуск.");
+        expect(await status()).toBe("Сначала нажми на пропуск.");
         expect(await states()).toHaveLength(0);
         await width("630px");
         await quiet(tab);

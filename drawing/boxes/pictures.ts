@@ -2,7 +2,7 @@
 // eleven colours, a bead of the line's with its colour's mark, so two colours differ by more than
 // their hue, the three colours the kind adds by a slash, three dots and a triangle; the dashed ring
 // a ball taken leaves in its row, which an empty slot of a box is too; a box on the table, a tray
-// with its colour's ball small at its left end and a slot for each ball of its colour; and the
+// with a flat square tag of its colour at its left end and a slot for each ball of its colour; and the
 // button that takes a ball without looking, a hidden ball's "?" beside its words. A ball, a ring and
 // the "?" are a thing's square, painted by the look of a thing, `drawing/things.css`; the bag is a
 // holder, `drawing/holders.ts`; the tray and the button are the panel's own looks, `tray`,
@@ -14,7 +14,7 @@ import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
 import { type Holder, holderFigures } from "../holders.js";
 import { circle, type Drawn, rect, words } from "../line/shapes.js";
-import { beadFigures, MARKS, type Mark, markFigures, type Paint } from "../line/thing.js";
+import { beadFigures, MARKS, type Mark, markFigures, type Paint, paint } from "../line/thing.js";
 
 /** The paint of a ball's body: a line's colour its own, brown, black and gray the pictures'. */
 export const BALL_PAINTS: Readonly<Record<Color, Paint>> = {
@@ -43,6 +43,15 @@ export const BALL_MARKS: Readonly<Record<Color, Mark>> = {
 export const ballFigures = (color: Color): readonly Drawn[] =>
   beadFigures(BALL_PAINTS[color], markFigures(BALL_MARKS[color], `m-${color}`, 50, 50, 1));
 
+/**
+ * A box's tag in the square of 100: a flat square of its colour with its colour's mark. No ball,
+ * round and shining, since a child counts every ball drawn on the table.
+ */
+export const tagFigures = (color: Color): readonly Drawn[] => [
+  rect(paint(BALL_PAINTS[color]), 6, 6, 88, 88, 14),
+  ...markFigures(BALL_MARKS[color], `m-${color}`, 50, 50, 1),
+];
+
 /** The dashed ring of a ball's size: a ball taken from its row, and an empty slot of a box. */
 export const EMPTY_BALL: readonly Drawn[] = [circle("empty", 50, 50, 44)];
 
@@ -63,7 +72,7 @@ export const ballAt = (box: Box, color: Color | null): Stamp => ({
 export const bagFigures = (look: Look, box: Box, edge: number): readonly Drawn[] =>
   holderFigures(look satisfies Holder, box, { edge, trunk: 0 });
 
-/** A box on the table: a slot's side and pitch, the tray's height and its colour's small ball. */
+/** A box on the table: a slot's side and pitch, the tray's height and its colour's tag. */
 export interface TraySizes {
   readonly slot: number;
   readonly pitch: number;
@@ -73,14 +82,14 @@ export interface TraySizes {
 
 /**
  * The brief's sizes of a box: on a phone slots of 22 at 24 in a tray 26 high, on an iPad 36 at 40,
- * each with its colour's small ball at its left end.
+ * each with its colour's tag at its left end.
  */
 export const TRAY: Readonly<Record<Device, TraySizes>> = {
   phone: { slot: 22, pitch: 24, height: 26, chip: 14 },
   ipad: { slot: 36, pitch: 40, height: 42, chip: 24 },
 };
 
-/** A box laid on the table: its frame, its colour's small ball and its slots, from the left. */
+/** A box laid on the table: its frame, its colour's tag and its slots, from the left. */
 export interface LaidTray {
   readonly box: Box;
   readonly slots: readonly Box[];
@@ -90,10 +99,9 @@ export interface LaidTray {
 
 /**
  * A box of a colour for a count of balls from a point, its top left: a tray with round ends, its
- * colour's ball small in the cell of its left end, which white needs as it has no mark, and its
- * slots in a row after it; the room is the width it may take from its left. Where the row at its
- * pitch would pass the room it narrows, never below a
- * slot's side, so a box of twelve keeps within a phone's 298 CSS px at a pitch of 23.
+ * colour's tag in the cell of its left end, and its slots in a row after it; the room is the width
+ * it may take from its left. Where the row at its pitch would pass the room it narrows, never below
+ * a slot's side, so a box of twelve keeps within a phone's 298 CSS px at a pitch of 23.
  */
 export function layTray(
   color: Color,
@@ -117,7 +125,7 @@ export function layTray(
     box,
     slots,
     figures: [rect("tray", box.x, box.y, box.width, box.height, s.height / 2)],
-    chip: ballAt(chip, color),
+    chip: { look: "thing", box: chip, figures: tagFigures(color) },
   };
 }
 

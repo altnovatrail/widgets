@@ -2,8 +2,8 @@
 // goal wants, a move, a state and the form of a scene's key. It follows the conventions of the
 // module format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene
 // that the kind refuses for a reason a schema cannot say — a colour two balls of the bag have,
-// more balls in all than the bag holds, a colour of a goal the bag lacks, two options of one ID —
-// may still match it.
+// more balls in all than the bag holds, a colour of a goal the bag lacks, two parts of a goal of
+// one colour, two options of one ID — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { maxIdLength } from "../line/things.js";
@@ -15,13 +15,15 @@ import {
   maxCount,
   maxLabel,
   maxOptions,
+  maxParts,
   minOptions,
+  minParts,
   moveNames,
   optionPattern,
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.1";
+export const version = "1.2";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -220,7 +222,7 @@ export function boxesSchema(): Schema {
         enum: [...colors],
       },
       want: {
-        description: `What the child wants on the table: k balls of the colour of, or of any one colour where of is left out; or one ball of each colour each names, every colour of the bag where it is true.`,
+        description: `What the child wants on the table: k balls of the colour of, or of any one colour where of is left out; one ball of each colour each names, every colour of the bag where it is true; or all its parts at once, each so many balls of a colour, as 2 red and 3 blue.`,
         oneOf: [
           {
             description: "k balls of one colour.",
@@ -257,6 +259,34 @@ export function boxesSchema(): Schema {
               },
             },
             required: ["each"],
+          },
+          {
+            description: "Parts, every one of them at once.",
+            type: "object",
+            properties: {
+              all: {
+                description: `The parts, ${minParts} to ${maxParts}, each of a colour of its own.`,
+                type: "array",
+                items: {
+                  description: "A part: k balls of a colour.",
+                  type: "object",
+                  properties: {
+                    k: {
+                      description: `How many balls of the colour, 1 to ${maxCount}.`,
+                      type: "integer",
+                      minimum: 1,
+                      maximum: maxCount,
+                    },
+                    of: ref("The colour, one of the bag's.", "color"),
+                  },
+                  required: ["k", "of"],
+                  unevaluatedProperties: false,
+                },
+                minItems: minParts,
+                maxItems: maxParts,
+              },
+            },
+            required: ["all"],
           },
         ],
       },

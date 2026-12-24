@@ -1,0 +1,162 @@
+{
+  "description": "The key of grade 3's lesson who-has-what: Rita, Lukas and Omid have a pet and a house each; Rita's house is yellow, the turtle lives in the green house, a clue that names no child, and Lukas has the cat. Which pet lives in the white house: the cat. The steps carry a cross and then a tick from one table into the other; the last is of the white house itself.",
+  "scene": {
+    "who": [
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas"
+      },
+      {
+        "id": "omid",
+        "name": "Omid"
+      }
+    ],
+    "what": [
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "second": [
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "rita-yellow",
+        "who": "rita",
+        "has": "yellow"
+      },
+      {
+        "id": "turtle-green",
+        "thing": "turtle",
+        "with": "green"
+      },
+      {
+        "id": "lukas-cat",
+        "who": "lukas",
+        "has": "cat"
+      }
+    ],
+    "table": true,
+    "box": ["parrot", "cat", "turtle"],
+    "goal": {
+      "match": {
+        "with": "white"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "turtle"
+        },
+        "state": {
+          "chosen": "turtle"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cat"
+        },
+        "state": {
+          "chosen": "cat"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-cat"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "lukas",
+          "lost": ["parrot", "turtle"],
+          "left": ["cat"],
+          "by": ["lukas-cat"]
+        },
+        {
+          "name": "rita",
+          "lost": ["cat"],
+          "left": ["parrot", "turtle"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "omid",
+          "lost": ["cat"],
+          "left": ["parrot", "turtle"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "rita",
+          "lost": ["green", "white"],
+          "left": ["yellow"],
+          "by": ["rita-yellow"]
+        },
+        {
+          "name": "rita",
+          "lost": ["turtle"],
+          "left": ["parrot"],
+          "by": ["turtle-green"]
+        },
+        {
+          "name": "omid",
+          "lost": ["parrot"],
+          "left": ["turtle"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lukas",
+          "lost": ["green", "yellow"],
+          "left": ["white"],
+          "by": ["turtle-green", "one-each"]
+        },
+        {
+          "name": "omid",
+          "lost": ["yellow", "white"],
+          "left": ["green"],
+          "by": ["turtle-green"]
+        },
+        {
+          "thing": "white",
+          "lost": ["parrot", "turtle"],
+          "left": ["cat"],
+          "by": ["turtle-green", "the tables"]
+        }
+      ]
+    }
+  }
+}

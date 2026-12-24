@@ -1,0 +1,162 @@
+{
+  "description": "The largest number of three places from the cards 5, 8, 5 and 2, two of them alike: 855. A card chosen and let go; both cards of 5 laid, and a third 5 leaves the first place that holds one; a supposition of a 5 with both in places refused, used.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [5, 8, 5, 2],
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "filled": {},
+          "chosen": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 5,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "used"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "refused": "used"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 5,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 855,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [],
+          "left": [8]
+        },
+        {
+          "place": "place-2",
+          "lost": [8],
+          "left": [5]
+        },
+        {
+          "place": "place-1",
+          "lost": [8],
+          "left": [5]
+        }
+      ]
+    }
+  }
+}

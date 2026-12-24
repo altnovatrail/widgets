@@ -179,7 +179,7 @@ describe("a queue changed by swaps", () => {
       "Bo. Tap the one in front to pass, another name to swap, or the button to leave.",
     );
     expect(text("ru").nameChosen("Бо", { passes: false, swaps: true, leaves: false })).toBe(
-      "Бо. Нажмите другое имя — обмен.",
+      "Бо. Нажми на другое имя — обмен.",
     );
   });
 });

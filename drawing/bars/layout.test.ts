@@ -334,6 +334,37 @@ describe("heads over a fence", () => {
   });
 });
 
+describe("heads told by cards", () => {
+  const trains = named("legs-and-ears-short-and-long-trains");
+
+  test("lie in a plain frame, each a card of its number over as many plain cells", () => {
+    const l = laid(trains, PANEL, { counts: { trains: { long: 2 } } });
+    expect(stamps(l).map((s) => s.figures.map((f) => ("text" in f ? f.text : f.look)))).toEqual(
+      [5, 5, 3, 3, 3, 3, 3, 3, 3].map((n) => ["card", String(n)]),
+    );
+    expect(l.things.map((t) => t.strip.length)).toEqual([5, 5, 3, 3, 3, 3, 3, 3, 3]);
+    const seen = looks(l.figures);
+    expect(seen.filter((look) => look === "strip")).toHaveLength(31);
+    expect(seen.filter((look) => look === "cards-frame")).toHaveLength(1);
+    expect(seen.some((look) => look.startsWith("h-"))).toBe(false);
+    for (const t of l.things) expect(inside(t.box, groupIn(l, "trains").box)).toBe(true);
+  });
+
+  test("grow by a button of its number alone, no part drawn on it", () => {
+    const [button] = groupIn(laid(trains, PANEL), "trains").buttons;
+    expect(button?.id).toBe("grow-trains");
+    const figures = laid(trains, PANEL).figures.filter(
+      (f) => f.el === "text" && f.look === "button-face",
+    );
+    expect(figures).toEqual([
+      expect.objectContaining({
+        text: "+2",
+        x: (button?.box.x ?? 0) + (button?.box.width ?? 0) / 2,
+      }),
+    ]);
+  });
+});
+
 describe("a fence that things join, with things given behind it", () => {
   test("hides each thing given under a piece of the fence with its '?', the added seen", () => {
     const scene = sceneOf({

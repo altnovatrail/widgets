@@ -81,7 +81,10 @@ describe("the arguments of the handles of tree", () => {
     const [coin, kind] = (props("take").part as { oneOf: Node[] }).oneOf as [Node, Node];
     expect(coin).toMatchObject({ pattern: schema.$defs["coin-part"].pattern });
     expect(kind).toMatchObject({ pattern: schema.$defs["kind-part"].pattern });
-    expect(props("guess").value).toMatchObject({ enum: moveOf("guess")?.enum });
+    expect(props("guess").value).toMatchObject({
+      minimum: moveOf("guess")?.minimum,
+      maximum: moveOf("guess")?.maximum,
+    });
     const holder = schema.$defs["holder-id"];
     expect(props("show_count").holder).toMatchObject({
       pattern: holder.pattern,
@@ -122,9 +125,11 @@ describe("the arguments of the handles of tree", () => {
       ["choose", { option: "Six" }],
       ["choose", { option: "abcdefghijklm" }],
       ["take", { part: "tray.1" }],
-      ["take", { part: "strip-3" }],
+      ["take", { part: "strip-0" }],
+      ["take", { part: "strip-1000" }],
       ["take", { part: "purse" }],
-      ["guess", { value: 3 }],
+      ["guess", { value: 0 }],
+      ["guess", { value: 1000 }],
       ["guess", {}],
       ["show_count", { holder: "Purse" }],
       ["show_ways", { order: "any" }],

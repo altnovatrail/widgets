@@ -1,9 +1,9 @@
 // The handles of dots beside the shell's, all of the class solve: the taps of the panel — a piece
 // shaded or let go, the pieces shaded kept as a copy, a copy let go, a stick laid on an empty place,
 // a stick of a text lifted and put on another place, a side of a plane figure walked, a length
-// written on one, a staircase's steps pushed out, a number among the options chosen — as the learner
-// makes them; the bands checked and a stick laid on a text, which a lesson's fork plays by its option
-// and no tap makes; and the solver's showings: the figures of the count, of a size or all;
+// written on one, a staircase's steps pushed out, two halves of squares joined, a number among the options chosen — as the learner
+// makes them; the bands checked, a stick laid on a text and a reading of the picture supposed, which
+// a lesson's fork plays by its option and no tap makes; and the solver's showings: the figures of the count, of a size or all;
 // the sticks shared and the squares counted; the move that makes the answer; and the answer of any
 // goal. All but the move of a text to reach are read off the scene with no search; that one is the
 // solver's best path at the state now. No handle shows a state's distance or a move's outcome: the
@@ -18,6 +18,7 @@ import type { Move, Scene, State } from "../../kinds/dots/kind.js";
 import { boxThings } from "../../kinds/dots/parts.js";
 import type { Way } from "../../kinds/dots/plane.js";
 import { boxPart } from "../../kinds/dots/scene.js";
+import type { Supposed } from "../../kinds/dots/suppose.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
 import { figuresShown, type Showing } from "./shown.js";
@@ -66,6 +67,8 @@ export const dotsHandles: readonly DotsHandle[] = [
     write: { side: args.side as number, length: args.length as number },
   })),
   moveHandle(spec("push"), (args) => ({ push: args.steps as Way })),
+  moveHandle(spec("join"), (args) => ({ join: args.halves as [string, string] })),
+  moveHandle(spec("suppose"), (args) => ({ suppose: args as unknown as Supposed })),
   choose,
   sceneHandle(spec("show_figures"), (scene: Scene, args) => figuresShown(scene, args.size)),
   sceneHandle(spec("show_shared"), (scene: Scene, _args, state: State) =>

@@ -232,10 +232,10 @@ describe("what the panel says after a tap", () => {
     expect(refusal("kept", "en")).toBe("That copy is kept already.");
     expect(refusal("kept", "ru")).toBe("Такая копия уже есть.");
     expect(refusal("none-picked", "ru")).toBe(
-      "Сначала закрась куски фигуры, потом коснись пустой копии.",
+      "Сначала закрась куски фигуры, потом нажми на пустую копию.",
     );
     expect(refusal("no-piece", "en")).toBe("That tap is not allowed.");
-    expect(refusal("no-piece", "ru")).toBe("Так коснуться нельзя.");
+    expect(refusal("no-piece", "ru")).toBe("Так нажать нельзя.");
   });
 
   test.each(["en", "ru"] as const)(

@@ -1,0 +1,112 @@
+{
+  "description": "The task nets-buttons-for-dots: a die with 4 on top, 6 on the front and 2 on the right, and buttons for the three faces out of sight: 3 below, 1 at the back and 5 on the left, 9. 6 and 8, a face forgotten, the trap half-checked, and 12, the dots in sight, and 21, all the die's, stopped-early, meet nothing.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 4,
+        "front": 6,
+        "right": 2
+      }
+    ],
+    "box": [
+      {
+        "number": 6
+      },
+      {
+        "number": 8
+      },
+      {
+        "number": 9
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 21
+      }
+    ],
+    "goal": {
+      "hidden": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "21"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "21",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "faces": {
+        "die-bottom": 3,
+        "die-back": 1,
+        "die-left": 5
+      }
+    }
+  }
+}

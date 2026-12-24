@@ -1,0 +1,38 @@
+{
+  "description": "A scene the kind refuses: three numbers, 1, 3, 6, whose steps differ, tell no rule: a step that grows needs four in a row.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c3": {
+          "card": 3
+        },
+        "c6": {
+          "card": 6
+        }
+      },
+      "holds": ["c1", "c3", "c6", "?"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, four in a row"
+      }
+    ]
+  }
+}

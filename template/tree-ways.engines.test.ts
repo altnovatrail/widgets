@@ -289,13 +289,12 @@ describe.each(engines())("the lesson of ways on tree in %s", (engine) => {
   );
 
   test(
-    "strikes out the orders the rule takes away on the order of three, in grown-up mode",
+    "cuts off the branches the rule takes away on the order of three, in grown-up mode",
     slow,
     async () => {
+      // Every order the daisy begins, and the one that sets it second with the rose after it.
       await open({ scene: tasks.flowers, mode: "grown_up" });
-      expect(await shows(0, 1, [{ handle: "show_ways" }], [way, strike, faded])).toEqual([
-        3, 3, 12,
-      ]);
+      expect(await shows(0, 1, [{ handle: "show_ways" }], [way, strike, faded])).toEqual([3, 2, 7]);
     },
   );
 });

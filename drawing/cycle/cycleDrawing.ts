@@ -91,14 +91,14 @@ export class CycleDrawing extends ShowingPanelDrawing<
     super(doc, surface, "cycle", joined);
   }
 
-  // A clock to choose a lesson's step hides keeps its room.
+  // A clock to choose, or a mark of a date reached, that a lesson's step hides keeps its room.
   protected laidOut(
     scene: Scene,
     width: number,
     hidden: readonly string[],
     hosted: boolean,
   ): PanelLayout {
-    if (onWheel(scene)) return wheelLayout(scene, width, hosted);
+    if (onWheel(scene)) return wheelLayout(scene, width, hosted, hidden);
     if (onPage(scene)) return pageLayout(scene, width, hosted);
     return onDial(scene) ? layout(scene, width, hidden, hosted) : unlaid(width);
   }
@@ -197,7 +197,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
     const view = this.view;
     const l = this.layout;
     const parts = view === undefined || l === undefined ? [] : this.shown(view, l);
-    const words = tapSaid(target, parts, refused, this.lang, reachIn(seen.scene));
+    const words = tapSaid(target, parts, refused, this.lang, reachIn(seen.scene, target.move));
     if (refused === undefined) this.say(words);
     else this.refuse(words);
     this.lay();
@@ -228,7 +228,7 @@ export class CycleDrawing extends ShowingPanelDrawing<
     const held = heldIn(view);
     const laid = held === undefined ? [] : this.#laid(dial, held);
     const showing = this.showing(view);
-    const shown = showing === undefined ? undefined : shownLaid(dial, showing);
+    const shown = showing === undefined ? undefined : shownLaid(dial, showing, this.lang);
     // The solver's marks lie under the lesson's, the highlights and the cursor.
     const all = [...(shown?.marks ?? []), ...marks];
     return {

@@ -1,0 +1,21 @@
+{
+  "description": "A corner off the sheet is refused.",
+  "scene": {
+    "squares": {
+      "across": 4,
+      "down": 4,
+      "figures": [{ "corners": [[0, 0], [5, 0], [5, 2], [0, 2]] }]
+    },
+    "operations": { "choose": {} },
+    "box": [10, 9],
+    "goal": { "area": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/squares/figures/0/corners/1/0", "message": "a whole number from 0 to 4" }
+    ]
+  }
+}

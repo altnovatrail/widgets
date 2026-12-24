@@ -183,13 +183,10 @@ describe("cards of creatures", () => {
       rings: [["ugo", "mip"]],
       stranded: null,
     });
-    // Rok for Hoa leaves Ugo no card: Mip and Fen, which the clue of signs refuses, are ringed.
+    // Rok for Hoa leaves Ugo no card: Rok, the one the clue of signs gives Ugo, is ringed.
     expect(supposition(scene, { hoa: "rok" }).breaks).toEqual({
       clue: "ugo-stripes-no-tail",
-      rings: [
-        ["ugo", "mip"],
-        ["ugo", "fen"],
-      ],
+      rings: [["ugo", "rok"]],
       stranded: "ugo",
     });
   });

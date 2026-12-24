@@ -1,0 +1,62 @@
+{
+  "description": "A goal of commands done past what the figure can do of the strip: seven commands, and the goal asks eight.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5,
+      "things": {
+        "ball": {
+          "picture": "football"
+        },
+        "umbrella": {
+          "picture": "umbrella"
+        },
+        "cup": {
+          "picture": "cup"
+        },
+        "book": {
+          "picture": "book"
+        }
+      },
+      "holds": {
+        "D5": "ball",
+        "D3": "umbrella",
+        "C5": "cup",
+        "D1": "book"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C3",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": [
+          {
+            "repeat": 2,
+            "arrows": ["step", "turn-right", "step"]
+          },
+          "step"
+        ]
+      }
+    },
+    "goal": {
+      "strip_done": {
+        "arrows": 8
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_done/arrows",
+        "message": "8 arrows done, and the figure can do 7 of the strip"
+      }
+    ]
+  }
+}

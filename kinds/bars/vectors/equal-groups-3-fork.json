@@ -1,0 +1,205 @@
+{
+  "description": "The fork of the lesson equal-groups, grade 3: three boxes hold 60 pens, how many do seven such boxes hold? Two strips of one unit, 60 on the brace over three, \"?\" over seven. Each option is played by a number supposed: 64 at the \"?\", four more pens for four more boxes, and 20 there, one box, leave the 60 broken, its brace ringed; 20 in a box makes the 60, and the \"?\" still asks. The next move takes a supposition away, and it meets no goal. Of the numbers 140 alone does, 420 the 60 taken seven times.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "three",
+          "label": "3 boxes",
+          "units": 3
+        },
+        {
+          "id": "seven",
+          "label": "7 boxes",
+          "units": 7
+        }
+      ],
+      "braces": [
+        {
+          "over": "three",
+          "number": 60
+        },
+        {
+          "over": "seven",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "64",
+          "label": "64"
+        },
+        {
+          "id": "140",
+          "label": "140"
+        },
+        {
+          "id": "420",
+          "label": "420"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 64
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 64
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 20
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 20
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 20
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 20
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 140
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 140
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "140"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "140"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "64"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "64"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "20"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "420"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "420"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 1000
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 1000
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 20,
+            "asked": 140
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 140,
+    "asks": "value",
+    "witness": {
+      "unit": 20,
+      "bars": {
+        "three": 60,
+        "seven": 140
+      }
+    }
+  }
+}

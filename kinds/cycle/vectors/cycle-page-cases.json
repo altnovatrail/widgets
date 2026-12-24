@@ -33,8 +33,8 @@
     ],
     [
       { "move": { "hop": { "by": 0 } }, "refused": "not-a-move" },
-      { "move": { "hop": { "by": 32 } }, "refused": "not-a-move" },
-      { "move": { "hop": { "by": -32 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 366 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": -366 } }, "refused": "not-a-move" },
       { "move": { "hop": { "by": 1.5 } }, "refused": "not-a-move" },
       { "move": { "hop": {} }, "refused": "not-a-move" },
       { "move": { "hop": { "by": 1, "more": 1 } }, "refused": "not-a-move" },

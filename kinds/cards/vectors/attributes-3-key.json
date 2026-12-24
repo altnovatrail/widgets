@@ -1,0 +1,276 @@
+{
+  "description": "The key of grade 3's lesson on signs: 46 children, 24 ski, 10 of them skate too, 6 do neither, and the whole skate circle is asked: 40 are in the circles, 16 only skate, so 26 skate. Its third step writes 16 in the skate circle's own part, 22 and 30 the numbers picked wrong; its fourth fills the ski circle's own part, 14, beside it. Then the states the fourth step names wrong: 24, 34, 22 and 16 in the ski circle's own part, which the goal, that adds the skate circle's parts alone, does not read. The skate circle's total is no slot here.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "ski",
+          "total": 24
+        },
+        {
+          "label": "skate",
+          "total": "?"
+        }
+      ],
+      "outside": {
+        "label": "46 children",
+        "total": 46
+      },
+      "regions": {
+        "in-1-2": 10,
+        "out": 6
+      },
+      "fill": {
+        "at": ["in-1", "in-2"],
+        "numbers": [14, 16, 22, 24, 30, 34]
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 16
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 14
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 14,
+            "in-2": 16
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 10
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "circle-2",
+            "number": 16
+          }
+        },
+        "refused": "not-fillable"
+      },
+      {
+        "move": {
+          "choose": "out"
+        },
+        "refused": "not-choosable"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 22
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 22
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 30
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 30
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 16
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 24
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 24,
+            "in-2": 16
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 16
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 34
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 34,
+            "in-2": 16
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 16
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 22
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 22,
+            "in-2": 16
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-2": 16
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 16,
+            "in-2": 16
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 26,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 14,
+        "in-1-2": 10,
+        "in-2": 16,
+        "out": 6
+      }
+    }
+  }
+}

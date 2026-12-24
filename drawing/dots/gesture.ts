@@ -7,13 +7,16 @@
 // lay, where the layout lets a finger tap every place, and a place laid says why it is refused; a
 // stick of a digit lifts, where the scene plays move and the layout lets a finger tap every place,
 // a tap on it again puts it back with no move, and while it is lifted an empty place of its number
-// plays move; a side of a plane figure, where the layout lets a finger tap every side, plays walk
+// plays move, and where a stick goes across the text one of any digit, or a plus or a minus, whose
+// whole square is one target; a side of a plane figure, where the layout lets a finger tap every side, plays walk
 // along it till the ladybird has gone all round; is chosen, where the scene plays write and the
 // picture does not give its length, a tap on it again lets it go, and a number among the options
 // then plays write of that number on the side chosen, or says that a side, or the walk, comes first;
 // and, where the scene plays push and neither of the two, a step of a staircase plays push of its
 // way, and a long or a tall side says that a step is wanted; a side's length takes the tap of its
-// side; a thing among the options plays choose, where the scene plays
+// side, and a side inside the figure says that it is not on the edge; a half of a square on squared
+// paper is chosen, a tap on it again lets it go, and a tap on another half plays join of the two,
+// where one joined, or a square that is no half, says so; a thing among the options plays choose, where the scene plays
 // it; the empty copy plays keep, and a copy kept plays drop, which lets it go. A point, a stretch
 // of a line, a band's side, a stick the scene gives, a cell, the row of options and the line of
 // copies take no tap: they are the pen's, and so are a sign's sticks and a text's empty places but
@@ -27,13 +30,16 @@ import { copiesPart, copyPart, newCopyPart } from "../../kinds/dots/copies.js";
 import type { Layout as Lying } from "../../kinds/dots/digits.js";
 import { type Move, type Scene, walkFirst } from "../../kinds/dots/kind.js";
 import { inside } from "../../kinds/dots/pieces.js";
-import { edgePart, PLANE_PART } from "../../kinds/dots/plane.js";
+import { edgePart, innerPart, PLANE_PART } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
+import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
+import type { Supposed } from "../../kinds/dots/suppose.js";
 import type { Box, Point } from "../frame.js";
 import { cursorSaid, inBox, type StagePart, tappedOn } from "../panel.js";
 import type { CopiesLaid } from "./copies.js";
 import type { Layout } from "./layout.js";
-import type { LaidEdge, LaidPlane } from "./plane.js";
+import { isSpare, type LaidEdge, type LaidPlane } from "./plane.js";
+import type { LaidSquares } from "./squares.js";
 import { textTargets } from "./symbols.js";
 import { type Language, refusal } from "./text.js";
 
@@ -60,10 +66,11 @@ export interface Target {
  * the bands, where it lets a finger tap them; the empty places of sticks, laid or not, top to
  * bottom and left to right, where it lets a finger tap them; the sticks of a text's digits and,
  * while one is lifted, the empty places of its number, symbol by symbol, where it lets a finger tap
- * them; the sides of a plane figure, as sideTargets says; the things among the options, where the
+ * them; the sides of a plane figure, as sideTargets says; the squares of a figure on squared paper,
+ * as squareTargets says; the things among the options, where the
  * scene plays choose or, by those sides, write; and the places of the line of copies, the empty
  * copy first. A text's targets read where its sticks lie at the state; a figure's, the sides
- * walked, and the things' write, the side chosen.
+ * walked or the halves joined, and the things' write, the side chosen.
  */
 export function targets(
   scene: Scene,
@@ -72,6 +79,7 @@ export function targets(
   lying: Lying = [],
   lifted?: string,
   walked: readonly number[] = [],
+  joined: readonly string[] = [],
 ): readonly Target[] {
   return [
     ...(l.picks
@@ -103,6 +111,7 @@ export function targets(
       : []),
     ...(l.moves ? textTargets(scene, l.text, lying, lifted) : []),
     ...(l.plane === null ? [] : sideTargets(scene, l.plane, walked)),
+    ...(l.squares?.joins === true ? squareTargets(l.squares, joined, lifted) : []),
     ...(scene.plays.has("choose")
       ? l.items.map((item) => ({
           id: boxPart(item.thing),
@@ -126,12 +135,34 @@ const sideOf = (part: string | undefined): number | undefined =>
   part?.startsWith("side-") === true ? Number(part.slice("side-".length)) : undefined;
 
 /**
+ * The squares of a figure on squared paper a finger taps, each by its whole cell: a half chosen for
+ * the next tap, or let go, or, beside one chosen, joined to it; a half joined already and a square
+ * that is no half, each saying so. A cell the figure leaves out takes no tap.
+ */
+function squareTargets(
+  squares: LaidSquares,
+  joined: readonly string[],
+  chosen: string | undefined,
+): readonly Target[] {
+  return squares.cells
+    .filter((cell) => cell.of !== "none")
+    .map(({ id, of, box }): Target => {
+      if (of !== "half") return { id, box, refused: "no-half" };
+      if (joined.includes(id)) return { id, box, refused: "joined" };
+      return chosen === undefined || chosen === id
+        ? { id, box, lift: id }
+        : { id, box, move: { join: [chosen, id] } };
+    });
+}
+
+/**
  * The sides of a plane figure a finger taps, each by its band and the room of its length: every one
  * where the scene plays walk, until the ladybird has gone all round, and after that too where no
  * length is written, so that a tap says why she goes no further; then, or where the scene plays no
  * walk, the sides the picture leaves to the learner, chosen for a length, with the sides given
  * among them after a walk, whose taps say so; or, of a staircase, every side, its steps pushed and
- * its long and tall sides saying that a step is wanted.
+ * its long and tall sides saying that a step is wanted. A side inside the figure comes after those
+ * of the edge, its tap saying that it is not one of them.
  */
 function sideTargets(scene: Scene, plane: LaidPlane, walked: readonly number[]): readonly Target[] {
   const { taps } = plane;
@@ -139,19 +170,29 @@ function sideTargets(scene: Scene, plane: LaidPlane, walked: readonly number[]):
     id: edgePart(edge.number),
     box: edge.box,
     shape: edge.band,
-    ...(edge.label.width > 0 ? { also: edge.label } : {}),
+    // Nothing stands in the room of a length that may go unwritten, which may lie inside the figure.
+    ...(edge.label.width > 0 && !isSpare(scene, edge) ? { also: edge.label } : {}),
     ...does,
   });
+  const inner = plane.inner.map(
+    ({ number, box, band: shape }): Target => ({
+      id: innerPart(number),
+      box,
+      shape,
+      refused: "inside",
+    }),
+  );
   if (taps.has("walk") && (walkFirst(scene, walked) || !taps.has("write"))) {
-    return plane.edges.map((edge) => target(edge, { move: { walk: edge.number } }));
+    return [...plane.edges.map((edge) => target(edge, { move: { walk: edge.number } })), ...inner];
   }
   if (taps.has("write")) {
-    return plane.edges.flatMap((edge) => {
+    const edges = plane.edges.flatMap((edge) => {
       if (typeof edge.length !== "number") {
         return [target(edge, { lift: edgePart(edge.number) })];
       }
       return taps.has("walk") ? [target(edge, { refused: "given" })] : [];
     });
+    return [...edges, ...inner];
   }
   if (!taps.has("push")) return [];
   return plane.edges.map((edge) =>
@@ -205,7 +246,16 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   if ("walk" in move) return [edgePart(move.walk)];
   if ("write" in move) return [edgePart(move.write.side), boxPart(move.write.length)];
   if ("push" in move) return [PLANE_PART];
+  if ("join" in move) return move.join;
+  if ("suppose" in move) return supposedParts(move.suppose);
   return "drop" in move ? [copyPart(move.drop)] : [];
+}
+
+/** The parts an option's reading is of: the sides it counts, the figure whose halves it takes, or each stick's two places. */
+function supposedParts(supposed: Supposed): readonly string[] {
+  if ("sides" in supposed) return supposed.sides;
+  if ("halves" in supposed) return [figurePart(1)];
+  return supposed.sticks.flatMap(({ from, to }) => [from, to]);
 }
 
 /**
@@ -232,7 +282,7 @@ const symbolOf = (place: string): string => place.slice(0, place.indexOf(":"));
 /**
  * The parts whose words follow a tap: the line of copies; the symbol a stick was moved to, and the
  * one it was lifted from where that is another digit of its number; the side a length was written
- * on; the figure whose steps were pushed; or the part tapped.
+ * on; the figure whose steps were pushed; the tray of the squares made; or the part tapped.
  */
 function saidOf(target: Target): string[] {
   const { move } = target;
@@ -240,10 +290,15 @@ function saidOf(target: Target): string[] {
   if ("keep" in move || "drop" in move) return [copiesPart];
   if ("write" in move) return [edgePart(move.write.side)];
   if ("push" in move) return [PLANE_PART];
+  if ("join" in move) return [JOINED_PART];
   if (!("move" in move)) return [target.id];
   const [to, from] = [symbolOf(move.move.to), symbolOf(move.move.from)];
   return from === to ? [to] : [to, from];
 }
+
+/** Whether a tap moves a stick across the text, where a sign may refuse it. */
+export const crossed = (l: Pick<Layout, "moves" | "text"> | undefined): boolean =>
+  l?.moves === true && l.text?.across === true;
 
 /**
  * The words a tap on a scene may bring to the line under the panel, by what the scene plays and what
@@ -251,7 +306,7 @@ function saidOf(target: Target): string[] {
  */
 export function refusalWords(
   scene: Scene,
-  l: Pick<Layout, "lays" | "plane"> | undefined,
+  l: Pick<Layout, "lays" | "plane" | "moves" | "text" | "squares"> | undefined,
   lang: Language,
 ): readonly string[] {
   const taps = l?.plane?.taps;
@@ -263,6 +318,9 @@ export function refusalWords(
     ...(write ? ["no-side"] : []),
     ...(walk && write ? ["given"] : []),
     ...(taps?.has("push") === true ? ["no-step"] : []),
+    ...((walk || write) && l?.plane?.inner.length ? ["inside"] : []),
+    ...(l?.squares?.joins === true ? ["no-half", "joined"] : []),
+    ...(crossed(l) ? ["last-stick", "equals-stays"] : []),
   ];
   return reasons.length === 0
     ? []

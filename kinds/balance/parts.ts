@@ -5,7 +5,9 @@
 // "order-1", and the gap after it, "order-1-2". A scene that lays a number on a pan or the row of
 // options is drawn as rows of shapes and numbers in place of the balances: a row, "row-1", its
 // sides, "row-1-left", each item by its place on its side, "row-1-left-2", its "=", "row-1-eq", and
-// each number of the box, "number-4". They follow the scene alone, never the layout, so a part
+// each number of the box, "number-4". Where the scene joins its rows, the place of the new row is
+// "sum", under the rows and over the "?" row, and what the state has in it its sides, items and "=" as
+// a row's, "sum-left-3", with no number of its own; the button that halves it is "halve". They follow the scene alone, never the layout, so a part
 // keeps its ID on an iPad and on a phone; on a scene of moves the things on the pans follow the
 // state, as the moves leave them, and the balance of the "?" a goal of a count asks is "asked": the
 // things asked on its "asked-left", "asked-left-book", and what the swaps make of them on its
@@ -16,9 +18,10 @@
 // the row comes on one scene from a later step with every part above it where it stood; the balance
 // of the "?" a swap lays on, whole, by naming it or either pan, its room kept; an option,
 // by its ID, and every option once each is named; and a number among the options, by its ID, and
-// the box whole once each is named — the box has no part of its own to name. Nothing else of the
-// kind hides.
+// the box whole once each is named — the box has no part of its own to name; and the button "halve",
+// by its ID, its room kept. Nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
+import { type Holds, heldIn, heldInAll, joinedOf } from "./join.js";
 import type { Scene } from "./kind.js";
 import { isWeighed, type Pan } from "./level.js";
 import {
@@ -45,10 +48,15 @@ export type Part =
   | { readonly id: string; readonly of: "gap"; readonly places: readonly [number, number] }
   | { readonly id: string; readonly of: "item"; readonly n: number; readonly side: Side }
   | { readonly id: string; readonly of: "eq"; readonly n: number }
+  | { readonly id: string; readonly of: "sum" | "halve" }
   | { readonly id: string; readonly of: "number"; readonly number: number };
 
 /** The part of the pill under a balance's foot that shares both its pans, the balance from 1. */
 export const sharePart = (n: number): string => `b${n}-share`;
+
+/** The part of the place of the new row, which leads its sides' and items' too, and of its button. */
+export const SUM = "sum";
+export const HALVE = "halve";
 
 /** The part of a place of the row of the chain, from 1. */
 export const placePart = (place: number): string => `order-${place}`;
@@ -65,7 +73,10 @@ export type Token =
   | { readonly number: number; readonly minus?: true }
   | { readonly asked: true };
 
-/** An item of a row, with no place yet: its part, its row and side, and its place on the side from 1. */
+/**
+ * An item of a row, with no place yet: its part, its row, 0 for the new row, and side, and its place
+ * on the side from 1.
+ */
 export interface RowItem {
   readonly id: string;
   readonly row: number;
@@ -74,8 +85,12 @@ export interface RowItem {
   readonly token: Token;
 }
 
-/** A row as the task writes it: its number from 1, whether it is the "?", and its sides' items. */
+/**
+ * A row as the task writes it: its part, its number from 1, 0 for the new row, which has none,
+ * whether it is the "?", and its sides' items.
+ */
 export interface Written {
+  readonly id: string;
   readonly n: number;
   readonly asked: boolean;
   readonly left: readonly RowItem[];
@@ -87,6 +102,7 @@ export interface Written {
  * order; then what it takes away, so, as "20 − circle" or "square − circle − 3".
  */
 function sideItems(
+  row: string,
   n: number,
   side: Side,
   things: readonly Item[],
@@ -107,7 +123,7 @@ function sideItems(
   ];
   const tokens = [...terms(false), ...terms(true)];
   return tokens.map((token, i) => ({
-    id: `row-${n}-${side}-${i + 1}`,
+    id: `${row}-${side}-${i + 1}`,
     row: n,
     side,
     at: i + 1,
@@ -115,29 +131,57 @@ function sideItems(
   }));
 }
 
+const rowPart = (n: number): string => `row-${n}`;
+
 /**
  * The rows of a scene as the task writes them: each balance in the scene's order, then, where the
  * goal asks a number, the "?" row — the things and numbers asked before its "=", the "?" after it.
  */
 export function writtenRows(scene: Pick<Scene, "balances" | "goal">): readonly Written[] {
   const rows: Written[] = scene.balances.map((b, i) => ({
+    id: rowPart(i + 1),
     n: i + 1,
     asked: false,
-    left: sideItems(i + 1, "left", b.left, b.numbers.left),
-    right: sideItems(i + 1, "right", b.right, b.numbers.right),
+    left: sideItems(rowPart(i + 1), i + 1, "left", b.left, b.numbers.left),
+    right: sideItems(rowPart(i + 1), i + 1, "right", b.right, b.numbers.right),
   }));
   const asked = askedOf(scene.goal);
   if (asked !== undefined && scene.goal !== null && !("as" in scene.goal)) {
     const n = rows.length + 1;
     rows.push({
+      id: rowPart(n),
       n,
       asked: true,
-      left: sideItems(n, "left", asked, askedNumbersOf(scene.goal)),
+      left: sideItems(rowPart(n), n, "left", asked, askedNumbersOf(scene.goal)),
       right: [{ id: `row-${n}-right-1`, row: n, side: "right", at: 1, token: { asked: true } }],
     });
   }
   return rows;
 }
+
+/** What the new row holds as a row: its shapes, each copy one, and their number; null where it holds none. */
+function writtenHeld(holds: Holds): Written | null {
+  if (holds.things.length === 0) return null;
+  return {
+    id: SUM,
+    n: 0,
+    asked: false,
+    left: sideItems(SUM, 0, "left", holds.things, []),
+    right: sideItems(SUM, 0, "right", [], [holds.number]),
+  };
+}
+
+/** The new row as a state fills it, null while it is empty: a state of none of the scene's is empty. */
+export const writtenSum = (scene: Given, state?: unknown): Written | null =>
+  scene.join ? writtenHeld(heldIn(scene, joinedOf(scene, state))) : null;
+
+/** The new row with every row of the scene in it, the widest it is, where the scene lays its place. */
+export const fullSum = (scene: Given): Written | null =>
+  scene.join ? writtenHeld(heldInAll(scene)) : null;
+
+/** Whether the panel lays the button that halves the new row: its place laid, and the step not hiding it. */
+export const halveLaid = (scene: Pick<Given, "join">, hidden: readonly string[]): boolean =>
+  scene.join && !hidden.includes(HALVE);
 
 /** The items of every row in order: each row's left side, then its right. */
 export const rowItemsOf = (scene: Pick<Scene, "balances" | "goal">): readonly RowItem[] =>
@@ -187,22 +231,30 @@ export const hiddenNumbers = (
 ): ReadonlySet<string> => hiddenSection(null, scene.box.map(numberPart), hidden).members;
 
 /**
- * The parts of rows of shapes and numbers, in order: each row, its sides, items and "=", then the
+ * The parts of rows of shapes and numbers, in order: each row, its sides, items and "=", the place of
+ * the new row before the "?" row with what the state has in it, the button that halves it, then the
  * numbers of the box but those the step hides.
  */
-function rowsParts(scene: Scene, hidden: readonly string[]): Part[] {
+function rowsParts(scene: Scene, hidden: readonly string[], state: unknown): Part[] {
   const gone = hiddenNumbers(scene, hidden);
   const items = (items: readonly RowItem[]): Part[] =>
     items.map((it) => ({ id: it.id, of: "item", n: it.row, side: it.side }));
+  const within = (r: Written): Part[] => [
+    { id: `${r.id}-left`, of: "side", n: r.n, side: "left" },
+    ...items(r.left),
+    { id: `${r.id}-eq`, of: "eq", n: r.n },
+    { id: `${r.id}-right`, of: "side", n: r.n, side: "right" },
+    ...items(r.right),
+  ];
+  const rowOf = (r: Written): Part[] => [{ id: r.id, of: "row", n: r.n }, ...within(r)];
+  const rows = writtenRows(scene);
+  const sum = writtenSum(scene, state);
   return [
-    ...writtenRows(scene).flatMap((r): Part[] => [
-      { id: `row-${r.n}`, of: "row", n: r.n },
-      { id: `row-${r.n}-left`, of: "side", n: r.n, side: "left" },
-      ...items(r.left),
-      { id: `row-${r.n}-eq`, of: "eq", n: r.n },
-      { id: `row-${r.n}-right`, of: "side", n: r.n, side: "right" },
-      ...items(r.right),
-    ]),
+    ...rows.filter((r) => !r.asked).flatMap(rowOf),
+    ...(scene.join ? [{ id: SUM, of: "sum" } as const] : []),
+    ...(sum === null ? [] : within(sum)),
+    ...rows.filter((r) => r.asked).flatMap(rowOf),
+    ...(halveLaid(scene, hidden) ? [{ id: HALVE, of: "halve" } as const] : []),
     ...scene.box.flatMap((number): Part[] => {
       const id = numberPart(number);
       return gone.has(id) ? [] : [{ id, of: "number", number }];
@@ -264,10 +316,10 @@ export const ASKED = "asked";
  * hides; the "?" of a goal of a count, unless the step hides it; the options but those the step's
  * hidden parts hide; each place of the row followed by the gap after it, none of them where the
  * step's hidden parts hide the row. On a scene of moves the things are those the state holds. Rows
- * of shapes and numbers give their own. Any other ID hides nothing.
+ * of shapes and numbers give their own, those of a new row the state's. Any other ID hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state?: unknown): Part[] {
-  if (isRows(scene)) return rowsParts(scene, hidden);
+  if (isRows(scene)) return rowsParts(scene, hidden, state);
   const held = pansOf(scene, state);
   const shares = scene.moves.includes("share");
   const group = (id: string, n: number, pans: { left: Item[]; right: Item[] }): Part[] => {

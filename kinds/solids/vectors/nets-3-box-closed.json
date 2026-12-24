@@ -1,0 +1,180 @@
+{
+  "description": "The first step of the box of the lesson nets of grade 3, a goal of its own: the stairs folded into a cube, all five squares. Two walls alone, the left side open or the top open do not meet it.",
+  "scene": {
+    "net": {
+      "rows": ["..##", ".##.", "##.."],
+      "faces": [
+        {
+          "id": "cherries",
+          "picture": "cherries"
+        },
+        {
+          "id": "aeroplane",
+          "picture": "aeroplane"
+        },
+        {
+          "id": "fir-tree",
+          "picture": "fir-tree"
+        },
+        {
+          "id": "bear",
+          "picture": "bear"
+        },
+        {
+          "id": "fox",
+          "picture": "fox"
+        },
+        {
+          "id": "balloon",
+          "picture": "balloon"
+        }
+      ],
+      "bottom": "fir-tree"
+    },
+    "box": [
+      {
+        "face": "balloon"
+      },
+      {
+        "face": "aeroplane"
+      },
+      {
+        "face": "bear"
+      },
+      {
+        "face": "fir-tree"
+      }
+    ],
+    "goal": {
+      "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "bear"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["bear"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "balloon"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["bear", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "cherries"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "bear", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "aeroplane"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "fox"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fold": "aeroplane"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "bear", "fox", "balloon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "aeroplane"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "fold": "bear"
+        },
+        {
+          "fold": "cherries"
+        },
+        {
+          "fold": "aeroplane"
+        },
+        {
+          "fold": "balloon"
+        },
+        {
+          "fold": "fox"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "folded": ["cherries", "aeroplane", "bear", "fox", "balloon"]
+      }
+    ]
+  }
+}

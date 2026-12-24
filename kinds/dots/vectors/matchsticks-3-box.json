@@ -1,0 +1,46 @@
+{
+  "description": "The box of the lesson matchsticks of grade 3: the riddle again, 13 + 5 = 6 with its four sums, and no move of the learner's, whose marks alone cross the false sums out and ring the one that takes one stick, 13 - 5 = 8.",
+  "scene": {
+    "text": "13+5=6",
+    "box": [
+      {
+        "id": "sixteen",
+        "sum": "19-5=6"
+      },
+      {
+        "id": "six",
+        "sum": "15-9=6"
+      },
+      {
+        "id": "eight",
+        "sum": "13-5=8"
+      },
+      {
+        "id": "four",
+        "sum": "13-9=6"
+      }
+    ],
+    "goal": {
+      "move-one": {
+        "across": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-eight"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s3:upright",
+        "to": "s6:upper-right"
+      },
+      "text": "13-5=8"
+    }
+  }
+}

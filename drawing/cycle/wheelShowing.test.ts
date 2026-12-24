@@ -23,7 +23,7 @@ import {
   wheels,
   within,
 } from "./vectors.fixture.ts";
-import { folds, pegAround, weeksIn, wheelLayout } from "./wheel.ts";
+import { far, folds, pegAround, weeksIn, wheelLayout } from "./wheel.ts";
 import {
   cellsLaid,
   hopsLaid,
@@ -343,7 +343,13 @@ describe("every state of every scene vector of a wheel", () => {
           }
           const cells = cellsLaid(scene, l, held);
           expect(cells.length).toBe(
-            scene.hop === null ? 0 : folds(scene) ? weeksIn(away) + left : Math.min(20, away),
+            scene.hop === null
+              ? 0
+              : far(scene)
+                ? Math.min(1, weeksIn(away)) + left
+                : folds(scene)
+                  ? weeksIn(away) + left
+                  : Math.min(20, away),
           );
         }
       }

@@ -1,0 +1,47 @@
+{
+  "description": "A string of beads, red, red, blue, blue, green, that goes on to 252 beads: how many are blue? 50 parts have two blue each, and the two beads left are red: 100.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "red": {
+          "bead": "red"
+        },
+        "blue": {
+          "bead": "blue"
+        },
+        "green": {
+          "bead": "green"
+        }
+      },
+      "holds": ["red", "red", "blue", "blue", "green", "red", "red", "blue", "blue", "green"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "blue",
+        "length": 252
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 100,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["red", "red", "blue", "blue", "green"],
+        "copies": [1, 6]
+      },
+      "row": ["red", "red", "blue", "blue", "green", "red", "red", "blue", "blue", "green"]
+    }
+  }
+}

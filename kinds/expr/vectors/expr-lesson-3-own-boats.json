@@ -1,0 +1,72 @@
+{
+  "description": "Сам of grade 3's lesson of rules, the twin of `rules-children-boats-lake`, a story of sharing told back: 8 more children come, all share 6 boats equally, 2 leave a boat, and 5 are left in it.",
+  "scene": {
+    "chain": {
+      "ops": ["+8", "÷6", "-2"],
+      "tiles": ["?", null, null, 5]
+    },
+    "box": [22, 28, 34, 42, 50],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 42
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 42
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "filled": {
+            "tile-2": 42
+          },
+          "chosen": 50
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 34
+        },
+        "state": {
+          "filled": {
+            "tile-2": 42
+          },
+          "chosen": 34
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 34,
+    "asks": "value",
+    "witness": {
+      "tiles": [34, 42, 7, 5],
+      "ops": [8, "÷6", -2]
+    }
+  }
+}

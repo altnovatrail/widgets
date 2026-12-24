@@ -1,0 +1,73 @@
+{
+  "description": "Развилка of grade 3's lesson of rules, \"÷4, then +40, and 60 came out\", its three numbers named by the scene: 200, 60 times 4 first, runs to 50 and comes out at 90, the tile out ringed; 80 runs to 20 and fits; 400, 40 added again, runs to 100 and comes out at 140. A number the scene does not name is refused. The scene has no goal: the box to undo first is read off the marks.",
+  "scene": {
+    "chain": {
+      "ops": ["÷4", "+40"],
+      "tiles": ["?", null, 60]
+    },
+    "suppose": [200, 80, 400]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 200
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 200
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 80
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 80
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 400
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 400
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 100
+          }
+        },
+        "refused": "not-a-number"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

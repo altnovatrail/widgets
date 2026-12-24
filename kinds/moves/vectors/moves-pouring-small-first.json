@@ -1,0 +1,191 @@
+{
+  "description": "A task whose shortest way starts with the small jug: 2 litres with jugs of 6 and 10, the small one poured into the big one twice, 4 moves.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "six",
+        "capacity": 6
+      },
+      {
+        "id": "ten",
+        "capacity": 10
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "amount": {
+        "litres": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "six": 0,
+        "ten": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "six"
+        },
+        "state": {
+          "holds": {
+            "six": 6,
+            "ten": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "six",
+            "to": "ten"
+          }
+        },
+        "state": {
+          "holds": {
+            "six": 0,
+            "ten": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "six"
+        },
+        "state": {
+          "holds": {
+            "six": 6,
+            "ten": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "six",
+            "to": "ten"
+          }
+        },
+        "state": {
+          "holds": {
+            "six": 2,
+            "ten": 10
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "ten"
+        },
+        "state": {
+          "holds": {
+            "six": 0,
+            "ten": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "ten",
+            "to": "six"
+          }
+        },
+        "state": {
+          "holds": {
+            "six": 6,
+            "ten": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "six"
+        },
+        "state": {
+          "holds": {
+            "six": 0,
+            "ten": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "ten",
+            "to": "six"
+          }
+        },
+        "state": {
+          "holds": {
+            "six": 4,
+            "ten": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "ten"
+        },
+        "state": {
+          "holds": {
+            "six": 4,
+            "ten": 10
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": "six"
+        },
+        {
+          "pour": {
+            "from": "six",
+            "to": "ten"
+          }
+        },
+        {
+          "fill": "six"
+        },
+        {
+          "pour": {
+            "from": "six",
+            "to": "ten"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "six": 2,
+          "ten": 10
+        }
+      }
+    ]
+  }
+}

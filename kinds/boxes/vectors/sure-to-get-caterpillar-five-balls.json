@@ -1,0 +1,321 @@
+{
+  "description": "A task of grade 3's topic with four colours, two of which run out: a box of 3 yellow, 8 purple, 2 brown and 7 green balls, five of one colour wanted; 3, 4, 2 and 4, then a fifth, 14.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 3
+        },
+        {
+          "color": "purple",
+          "count": 8
+        },
+        {
+          "color": "brown",
+          "count": 2
+        },
+        {
+          "color": "green",
+          "count": 7
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "sure": {
+        "k": 5
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "yellow"
+        },
+        "state": {
+          "out": {
+            "yellow": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "purple"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "brown"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "brown"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 2,
+            "green": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 2,
+            "green": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 2,
+            "green": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 2,
+            "green": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "yellow": 3,
+            "purple": 4,
+            "brown": 2,
+            "green": 5
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "brown"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "brown"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "purple"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "yellow": 3,
+          "purple": 5,
+          "brown": 2,
+          "green": 4
+        }
+      }
+    ]
+  }
+}

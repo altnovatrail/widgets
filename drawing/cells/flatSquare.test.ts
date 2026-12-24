@@ -86,9 +86,10 @@ describe("the row of options of things under a square", () => {
 });
 
 describe("the frames of a sum", () => {
-  test("go dashed round their cells, the sum on a pill in the first cell's top left corner, a part each", () => {
+  test("go dashed round their cells, the sum on a pill in the first cell's top left corner over the things, a part each", () => {
     const scene = framed();
     const l = flatLayout(scene, PANEL);
+    const over = flatShown(scene, kind.start(scene), l).figures;
     const [a2, b2] = [l.cells[1] as Box, l.cells[4] as Box];
     const frame = l.figures.find((f) => f.look === "flat-frame");
     expect(frame).toMatchObject({
@@ -97,10 +98,10 @@ describe("the frames of a sum", () => {
       width: a2.width - 2 * FRAME_INSET,
       height: b2.y + b2.height - a2.y - 2 * FRAME_INSET,
     });
-    const pill = l.figures.find((f) => f.look === "sum-pill") as Box & { look: string };
+    const pill = over.find((f) => f.look === "sum-pill") as Box & { look: string };
     expect(within(pill, a2)).toBe(true);
     expect(pill.x - a2.x).toBeLessThan(a2.width / 2);
-    expect(l.figures.find((f) => f.look === "sum-number")).toMatchObject({ text: "5" });
+    expect(over.find((f) => f.look === "sum-number")).toMatchObject({ text: "5" });
     const part = partsOf(scene, kind.start(scene), l).get("frame-f1");
     expect(part?.label).toBe("frame, sum 5");
     expect(part?.box).toEqual({ x: a2.x, y: a2.y, width: a2.width, height: 2 * a2.height });
@@ -425,13 +426,13 @@ describe("what the panel says of a square's taps", () => {
       "?: tap a thing among the options to put it here.",
     );
     expect(flatTapSaid({ said: "fill-picked" }, "пусто", undefined, "ru")).toBe(
-      "пусто: коснитесь вещи среди вариантов, чтобы поставить её сюда.",
+      "пусто: нажми на вещь среди вариантов, чтобы поставить её сюда.",
     );
     expect(flatTapSaid({ said: "fill-first" }, "", undefined, "en")).toBe(
       "Tap a cell to fill first.",
     );
     expect(flatTapSaid({ said: "fill-first" }, "", undefined, "ru")).toBe(
-      "Сначала коснитесь клетки, которую заполнить.",
+      "Сначала нажми на клетку, которую надо заполнить.",
     );
     expect(flatWords("en").keys(false, false, true)).toContain("Escape lets the cell chosen go");
     expect(flatWords("ru").keys(false, false, true)).toContain("Escape снимает выбор клетки");

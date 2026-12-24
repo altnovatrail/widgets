@@ -1,0 +1,392 @@
+{
+  "description": "The fork of grade 3's lesson of rows and columns: the numbers 1 to 4 once in each row and each column, a dashed frame on end round C3 and D3 that adds up to 7, the \"?\" on C1. The frame takes 3 and 4, and row C, which has a 3, says which is on top: the 4. An option lays the top number alone, the 3 or the 4, and the next takes its place. The step after lays 4 on C3 and 3 on D3: a 4 on the \"?\" stands twice in row C, a 3 and a 2 are there already, and the 1 meets the goal. A 3 on top with a 4 below it makes 7 too, and with a 1 on the \"?\" meets nothing: row C has 3 twice.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "one": {
+          "card": 1
+        },
+        "two": {
+          "card": 2
+        },
+        "three": {
+          "card": 3
+        },
+        "four": {
+          "card": 4
+        }
+      },
+      "holds": {
+        "A2": "four",
+        "B4": "four",
+        "C2": "three",
+        "C4": "two"
+      },
+      "asked": "C1",
+      "frames": [
+        {
+          "id": "f1",
+          "cells": ["C3", "D3"],
+          "sum": 7
+        }
+      ]
+    },
+    "view": "flat",
+    "operations": {
+      "fill": {
+        "box": ["one", "two", "three", "four"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "four"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "four"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D3",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "four",
+            "D3": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C1",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C1": "four",
+            "C3": "four",
+            "D3": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C1",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C1": "three",
+            "C3": "four",
+            "D3": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C1",
+            "thing": "two"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C1": "two",
+            "C3": "four",
+            "D3": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C1",
+            "thing": "one"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C1": "one",
+            "C3": "four",
+            "D3": "three"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "C3",
+            "thing": "three"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "three"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D3",
+            "thing": "four"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C3": "three",
+            "D3": "four"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "C1",
+            "thing": "one"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "C1": "one",
+            "C3": "three",
+            "D3": "four"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "at": "C1",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": [4],
+          "left": [1, 2, 3],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A3",
+          "lost": [4],
+          "left": [1, 2, 3],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A4",
+          "lost": [2, 4],
+          "left": [1, 3],
+          "by": ["row-A", "column-4"]
+        },
+        {
+          "cell": "B1",
+          "lost": [4],
+          "left": [1, 2, 3],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B2",
+          "lost": [3, 4],
+          "left": [1, 2],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": [4],
+          "left": [1, 2, 3],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C1",
+          "lost": [2, 3],
+          "left": [1, 4],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "C3",
+          "lost": [1, 2, 3],
+          "left": [4],
+          "by": ["row-C", "frame-f1"]
+        },
+        {
+          "cell": "C1",
+          "lost": [4],
+          "left": [1],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "A1",
+          "lost": [1],
+          "left": [2, 3],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "B1",
+          "lost": [1],
+          "left": [2, 3],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "D1",
+          "lost": [1, 2, 3],
+          "left": [4],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "D2",
+          "lost": [3, 4],
+          "left": [1, 2],
+          "by": ["row-D", "column-2"]
+        },
+        {
+          "cell": "D3",
+          "lost": [1, 2, 4],
+          "left": [3],
+          "by": ["row-D", "frame-f1"]
+        },
+        {
+          "cell": "A3",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "B3",
+          "lost": [3],
+          "left": [1, 2],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "B1",
+          "lost": [2],
+          "left": [3],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "A1",
+          "lost": [3],
+          "left": [2],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "A3",
+          "lost": [2],
+          "left": [1],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A4",
+          "lost": [1],
+          "left": [3],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B3",
+          "lost": [1],
+          "left": [2],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "B2",
+          "lost": [2],
+          "left": [1],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "D2",
+          "lost": [1],
+          "left": [2],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "D4",
+          "lost": [2, 3, 4],
+          "left": [1],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

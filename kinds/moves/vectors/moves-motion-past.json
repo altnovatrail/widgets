@@ -1,0 +1,70 @@
+{
+  "description": "A riddle no minute solves: a hedgehog and a turtle 10 metres apart come towards each other, 3 and 4 metres a minute, and pass between two whole minutes, so no minute of the log has them at one place.",
+  "scene": {
+    "road": {
+      "length": 10,
+      "movers": [
+        {
+          "id": "hedgehog",
+          "picture": "hedgehog",
+          "at": 0,
+          "speed": 3,
+          "goes": "right"
+        },
+        {
+          "id": "turtle",
+          "picture": "turtle",
+          "at": 10,
+          "speed": 4,
+          "goes": "left"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "road-ends"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 1, 1]
+    },
+    "ends": []
+  }
+}

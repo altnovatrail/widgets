@@ -1,0 +1,549 @@
+{
+  "description": "The key of grade 3's lesson on pouring: jugs of 3 and 8 litres, a tap and a sink, 2 litres wanted in the fewest moves. The big jug filled and poured into the small one twice, the small one emptied between, leaves 2 litres in the big jug in 4 moves; then each state the lesson has a word for, on the way to the 5 litres and on from them; a way that starts with the small jug, longer; and a pour back, which brings a line of the log again and stands.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 3
+      },
+      {
+        "id": "big",
+        "capacity": 8
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "log": 4,
+    "goal": {
+      "amount": {
+        "litres": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "small": 0,
+        "big": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "empty": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 2,
+            "big": 0
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 8
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 3
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 8
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 8
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 1,
+            "big": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 1,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "small"
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": "big"
+        },
+        {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        {
+          "empty": "small"
+        },
+        {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "small": 3,
+          "big": 2
+        }
+      }
+    ]
+  }
+}

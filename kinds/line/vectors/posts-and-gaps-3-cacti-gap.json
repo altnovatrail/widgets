@@ -1,0 +1,60 @@
+{
+  "description": "The first task of the stage solved alone in grade 3's lesson of posts and gaps, the twin of posts-and-gaps-cacti-from-car-to-tent: five cacti between a car and a tent, 120 metres from the one to the other, and one gap asked, 20.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "numbers": "none",
+      "things": {
+        "car": {
+          "picture": "car"
+        },
+        "cactus": {
+          "picture": "cactus"
+        },
+        "tent": {
+          "picture": "tent"
+        }
+      },
+      "holds": ["car", "cactus", "cactus", "cactus", "cactus", "cactus", "tent"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 1,
+            "to": 7,
+            "worth": 120
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "each": 20,
+      "gaps": 1
+    }
+  }
+}

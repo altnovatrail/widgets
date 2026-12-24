@@ -1,10 +1,350 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.13/bars.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/bars/1.15/bars.schema.json",
   "title": "A scene of the widget kind bars",
-  "description": "Strips of parts and rows of things: things, each a picture, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one, a thing in packs of ten laid as its packs and its ones, and a group standing for copies like it; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another, whether two rows pair, the holders things are dealt out into, the boxes drawn round the lines of a group, or the years that pass, each one thing more in every row; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, the fewest moves that make two groups hold as many, the things of the longer of two rows left over once they pair column by column, the fewest things passed that make every group hold as many, how many more a group takes to hold a number, how many things the groups hold with their copies, how many each holder gets once the things are dealt out, how many boxes of a size the things fill, or, of rows that are ages, how old a person is, by how many years one is older than another, what some ages make together, or in how many years, or how many ago, an age or a sum of ages is a number. A group is the part of its ID, \"yard\"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, \"yard-1\"; a pack of ten of it \"yard-p1\"; a box packed \"packed-1\"; an option \"option-5\". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene's key.",
+  "description": "A scene of one of two modes. Strips of amounts, one to four to one scale: of equal units and a part of its own number, of a whole cut into equal parts of which some are taken, or cut into pieces of a size, with braces that tell a number or ask it; cut, taken from, a number written in every unit or supposed; its goal the number asked, or how many pieces. A strip is the part of its ID, \"mia\"; a unit or a piece of it \"mia-1\", its part more \"mia-more\", what is left over \"buns-rest\", a part of a cut \"beads-1-2\"; a brace \"brace-1\"; a number to write \"number-9\". Or strips of parts and rows of things: things, each a picture, or a card of its number of parts, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one, a thing in packs of ten laid as its packs and its ones, and a group standing for copies like it; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another, whether two rows pair, the holders things are dealt out into, the boxes drawn round the lines of a group, or the years that pass, each one thing more in every row; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, the fewest moves that make two groups hold as many, the things of the longer of two rows left over once they pair column by column, the fewest things passed that make every group hold as many, how many more a group takes to hold a number, how many things the groups hold with their copies, how many each holder gets once the things are dealt out, how many boxes of a size the things fill, or, of rows that are ages, how old a person is, by how many years one is older than another, what some ages make together, or in how many years, or how many ago, an age or a sum of ages is a number. A group is the part of its ID, \"yard\"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, \"yard-1\"; a pack of ten of it \"yard-p1\"; a box packed \"packed-1\"; an option \"option-5\". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene's key.",
   "type": "object",
   "properties": {
+    "strips": {
+      "description": "The mode of strips: one to 4 strips to one scale, each an amount, the braces over them and the options.",
+      "type": "object",
+      "properties": {
+        "bars": {
+          "description": "The strips, from the top.",
+          "type": "array",
+          "items": {
+            "description": "A strip, by its ID and the name written over it: of units, each equal to every other strip's, and a part of its own number beside them or alone; of a whole cut into equal parts; or cut into pieces of a size.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Its ID, the scene's own.",
+                "$ref": "#/$defs/strip"
+              },
+              "label": {
+                "description": "The name written over the strip.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "units": {
+                "description": "How many equal units.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "more": {
+                "description": "The number of the part beside the units.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "color": {
+                "description": "The colour of the units, where the things they stand for are named by theirs.",
+                "enum": [
+                  "red",
+                  "blue",
+                  "green",
+                  "yellow"
+                ]
+              },
+              "into": {
+                "description": "A whole cut into equal parts, some of them taken away, then what is left cut again, 3 cuts at most, whose parts multiply to 24 at most.",
+                "type": "array",
+                "items": {
+                  "description": "A cut: into how many equal parts, and how many of them are taken, 1 where it is left out, one at least left.",
+                  "type": "object",
+                  "properties": {
+                    "parts": {
+                      "description": "How many equal parts.",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 5
+                    },
+                    "taken": {
+                      "description": "How many are taken.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4
+                    }
+                  },
+                  "required": [
+                    "parts"
+                  ],
+                  "unevaluatedProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
+              "by": {
+                "description": "The size of a piece; what is left over is less than one.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "unevaluatedProperties": false,
+            "oneOf": [
+              {
+                "description": "Units, a part more, or both.",
+                "anyOf": [
+                  {
+                    "description": "Units.",
+                    "properties": {
+                      "units": {
+                        "description": "The units."
+                      }
+                    },
+                    "required": [
+                      "units"
+                    ]
+                  },
+                  {
+                    "description": "A part of its own number.",
+                    "properties": {
+                      "more": {
+                        "description": "The more."
+                      }
+                    },
+                    "required": [
+                      "more"
+                    ]
+                  }
+                ]
+              },
+              {
+                "description": "A whole cut into equal parts.",
+                "properties": {
+                  "into": {
+                    "description": "The into."
+                  }
+                },
+                "required": [
+                  "into"
+                ]
+              },
+              {
+                "description": "Pieces of a size.",
+                "properties": {
+                  "by": {
+                    "description": "The by."
+                  }
+                },
+                "required": [
+                  "by"
+                ]
+              }
+            ],
+            "dependentRequired": {
+              "color": [
+                "units"
+              ]
+            }
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "unit": {
+          "description": "The number of a unit, told: written in every one.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "braces": {
+          "description": "The braces, each over what no other stands over.",
+          "type": "array",
+          "items": {
+            "description": "A brace with its number or a \"?\": over a strip, or a run of its units; over what a strip has more than another; by all the strips; over what is left of a whole after its cuts, or after one of them; or over what a cut takes, the last where none is named.",
+            "type": "object",
+            "properties": {
+              "over": {
+                "description": "The strip.",
+                "$ref": "#/$defs/strip"
+              },
+              "from": {
+                "description": "The first unit of the run, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "to": {
+                "description": "The last unit of the run.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "more": {
+                "description": "The strip that has more.",
+                "$ref": "#/$defs/strip"
+              },
+              "than": {
+                "description": "The strip that has less.",
+                "$ref": "#/$defs/strip"
+              },
+              "all": {
+                "description": "All the strips, two or more.",
+                "const": true
+              },
+              "left": {
+                "description": "The whole of which this is left.",
+                "$ref": "#/$defs/strip"
+              },
+              "after": {
+                "description": "After which cut, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "taken": {
+                "description": "The whole it is taken from.",
+                "$ref": "#/$defs/strip"
+              },
+              "cut": {
+                "description": "By which cut, from 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "number": {
+                "description": "The number, or \"?\" where the scene asks it, one at most.",
+                "oneOf": [
+                  {
+                    "description": "The number.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  {
+                    "description": "Asked.",
+                    "const": "?"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "number"
+            ],
+            "unevaluatedProperties": false,
+            "oneOf": [
+              {
+                "description": "Over a strip or a run of its units.",
+                "properties": {
+                  "over": {
+                    "description": "The over."
+                  }
+                },
+                "required": [
+                  "over"
+                ]
+              },
+              {
+                "description": "Over what one has more.",
+                "properties": {
+                  "more": {
+                    "description": "The more."
+                  }
+                },
+                "required": [
+                  "more"
+                ]
+              },
+              {
+                "description": "By all the strips.",
+                "properties": {
+                  "all": {
+                    "description": "The all."
+                  }
+                },
+                "required": [
+                  "all"
+                ]
+              },
+              {
+                "description": "Over what is left.",
+                "properties": {
+                  "left": {
+                    "description": "The left."
+                  }
+                },
+                "required": [
+                  "left"
+                ]
+              },
+              {
+                "description": "Over what is taken.",
+                "properties": {
+                  "taken": {
+                    "description": "The taken."
+                  }
+                },
+                "required": [
+                  "taken"
+                ]
+              }
+            ],
+            "dependentRequired": {
+              "from": [
+                "over",
+                "to"
+              ],
+              "to": [
+                "over",
+                "from"
+              ],
+              "more": [
+                "than"
+              ],
+              "than": [
+                "more"
+              ],
+              "after": [
+                "left"
+              ],
+              "cut": [
+                "taken"
+              ]
+            }
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "options": {
+          "description": "The options a tap chooses among, 2 to 6; on a scene with a goal the ID of one is the answer in figures.",
+          "type": "array",
+          "items": {
+            "description": "An option.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Its ID, the scene's own.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "maxLength": 12
+              },
+              "label": {
+                "description": "What it says.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "bars"
+      ],
+      "unevaluatedProperties": false
+    },
     "bars": {
       "description": "What the panel lays: the things, the groups and the options.",
       "type": "object",
@@ -17,7 +357,7 @@
             "$ref": "#/$defs/thing"
           },
           "additionalProperties": {
-            "description": "How the thing looks: its picture and, where it has them, its parts.",
+            "description": "How the thing looks: its picture and, where it has them, its parts; or its number of parts alone, a card of the number in place of the picture and the parts plain cells — a chair's 4 legs, a train's 5 carriages —, only for the kinds of heads.",
             "type": "object",
             "properties": {
               "picture": {
@@ -225,14 +565,39 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "picture"
-            ],
             "dependentRequired": {
-              "parts": [
-                "part"
-              ],
               "part": [
+                "parts",
+                "picture"
+              ]
+            },
+            "if": {
+              "description": "A thing with a picture.",
+              "properties": {
+                "picture": {
+                  "description": "The picture."
+                }
+              },
+              "required": [
+                "picture"
+              ]
+            },
+            "then": {
+              "description": "Its parts named.",
+              "dependentRequired": {
+                "parts": [
+                  "part"
+                ]
+              }
+            },
+            "else": {
+              "description": "A card of its number of parts.",
+              "properties": {
+                "parts": {
+                  "description": "The parts."
+                }
+              },
+              "required": [
                 "parts"
               ]
             },
@@ -322,7 +687,7 @@
                 "maximum": 10
               },
               "heads": {
-                "description": "Heads over a fence, their things unseen, each of the plain kind at the start and the grown kind's once grow gives it more parts; one group of the scene at most shows heads, and it holds no other thing.",
+                "description": "Heads over a fence, their things unseen, each of the plain kind at the start and the grown kind's once grow gives it more parts; of two kinds told by cards, the cards, in no holder; one group of the scene at most shows heads, and it holds no other thing.",
                 "type": "object",
                 "properties": {
                   "count": {
@@ -332,7 +697,7 @@
                     "maximum": 12
                   },
                   "kinds": {
-                    "description": "The plain kind, then the grown one: things with parts of one name, the grown one with more of them.",
+                    "description": "The plain kind, then the grown one: things with parts of one name, or both told by cards, the grown one with more of them.",
                     "type": "array",
                     "items": {
                       "description": "A thing of the scene.",
@@ -371,7 +736,7 @@
               ]
             },
             "then": {
-              "description": "Stands behind a fence and holds no other thing.",
+              "description": "Stands behind a fence, or in no holder, and holds no other thing.",
               "properties": {
                 "holder": {
                   "description": "A fence.",
@@ -381,10 +746,7 @@
                   "description": "Nothing.",
                   "maxProperties": 0
                 }
-              },
-              "required": [
-                "holder"
-              ]
+              }
             },
             "unevaluatedProperties": false
           },
@@ -574,6 +936,47 @@
       "description": "The operations the scene plays, by their names; a tap on an option is the scene's wherever it lays options.",
       "type": "object",
       "properties": {
+        "cut": {
+          "description": "On strips: the learner cuts each strip of a whole or of pieces, by a button under it: a whole by the cuts the scene names in turn, beside take, or a piece of the size at a time.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "take": {
+          "description": "On strips: a tap on a whole's parts crosses out the next of the last cut's, and a tap on those crossed out gives the last back.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "write": {
+          "description": "On strips whose unit is not told: numbers laid under them, one of them the unit's; a tap on one writes it in every unit, another tap lets it go.",
+          "type": "object",
+          "properties": {
+            "numbers": {
+              "description": "The numbers, 1 to 8.",
+              "type": "array",
+              "items": {
+                "description": "A number.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "minItems": 1,
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "numbers"
+          ],
+          "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "On strips: a fork's option may suppose a number of the unit, where it is not told, or of the \"?\".",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
         "add": {
           "description": "The things the scene lets join a group, each pair a button under its group; a group holds at most 2 kinds with those added.",
           "type": "array",
@@ -1201,6 +1604,30 @@
           },
           "unevaluatedProperties": false
         },
+        "value": {
+          "description": "On strips: the number of the \"?\". A state meets it where the option chosen is that number, or, with none chosen, where the working the scene plays is done: the unit's number written, each strip the learner cuts cut to its end, the parts the scene tells taken.",
+          "type": "object",
+          "properties": {},
+          "unevaluatedProperties": false
+        },
+        "pieces": {
+          "description": "On strips: how many full pieces of its size a strip is cut into, what is left over counted as one more where rest is true; met as value is.",
+          "type": "object",
+          "properties": {
+            "bar": {
+              "description": "The strip cut by a size.",
+              "$ref": "#/$defs/strip"
+            },
+            "rest": {
+              "description": "Whether what is left over counts.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bar"
+          ],
+          "unevaluatedProperties": false
+        },
         "years-until": {
           "description": "In how many years a person reaches the age, or the ages of some people will make the number together: 1 to 50 whole years, everyone of the scene a year old at least then.",
           "type": "object",
@@ -1327,10 +1754,189 @@
       "unevaluatedProperties": false
     }
   },
-  "required": [
-    "bars"
+  "oneOf": [
+    {
+      "description": "A scene that gives bars.",
+      "properties": {
+        "bars": {
+          "description": "The mode bars."
+        }
+      },
+      "required": [
+        "bars"
+      ]
+    },
+    {
+      "description": "A scene that gives strips.",
+      "properties": {
+        "strips": {
+          "description": "The mode strips."
+        }
+      },
+      "required": [
+        "strips"
+      ]
+    }
   ],
   "allOf": [
+    {
+      "description": "A scene of bars plays its operations and asks its goals.",
+      "if": {
+        "description": "A scene of bars.",
+        "properties": {
+          "bars": {
+            "description": "The mode bars."
+          }
+        },
+        "required": [
+          "bars"
+        ]
+      },
+      "then": {
+        "description": "What bars plays and asks.",
+        "properties": {
+          "operations": {
+            "description": "Its operations.",
+            "properties": {
+              "add": {
+                "description": "The operation add."
+              },
+              "grow": {
+                "description": "The operation grow."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "pair": {
+                "description": "The operation pair."
+              },
+              "deal": {
+                "description": "The operation deal."
+              },
+              "pack": {
+                "description": "The operation pack."
+              },
+              "year": {
+                "description": "The operation year."
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "Its goal.",
+            "properties": {
+              "parts": {
+                "description": "The goal parts."
+              },
+              "most-parts": {
+                "description": "The goal most-parts."
+              },
+              "reach": {
+                "description": "The goal reach."
+              },
+              "heads": {
+                "description": "The goal heads."
+              },
+              "difference": {
+                "description": "The goal difference."
+              },
+              "most": {
+                "description": "The goal most."
+              },
+              "fewest": {
+                "description": "The goal fewest."
+              },
+              "same": {
+                "description": "The goal same."
+              },
+              "paired": {
+                "description": "The goal paired."
+              },
+              "even-out": {
+                "description": "The goal even-out."
+              },
+              "to-reach": {
+                "description": "The goal to-reach."
+              },
+              "total": {
+                "description": "The goal total."
+              },
+              "in-each": {
+                "description": "The goal in-each."
+              },
+              "groups": {
+                "description": "The goal groups."
+              },
+              "age": {
+                "description": "The goal age."
+              },
+              "age-gap": {
+                "description": "The goal age-gap."
+              },
+              "sum-of-ages": {
+                "description": "The goal sum-of-ages."
+              },
+              "years-until": {
+                "description": "The goal years-until."
+              },
+              "years-ago": {
+                "description": "The goal years-ago."
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
+    {
+      "description": "A scene of strips plays its operations and asks its goals.",
+      "if": {
+        "description": "A scene of strips.",
+        "properties": {
+          "strips": {
+            "description": "The mode strips."
+          }
+        },
+        "required": [
+          "strips"
+        ]
+      },
+      "then": {
+        "description": "What strips plays and asks.",
+        "properties": {
+          "operations": {
+            "description": "Its operations.",
+            "properties": {
+              "cut": {
+                "description": "The operation cut."
+              },
+              "take": {
+                "description": "The operation take."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              }
+            },
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "Its goal.",
+            "properties": {
+              "value": {
+                "description": "The goal value."
+              },
+              "pieces": {
+                "description": "The goal pieces."
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
     {
       "description": "A scene that plays move lays rows of groups.",
       "if": {
@@ -1703,6 +2309,22 @@
   ],
   "unevaluatedProperties": false,
   "$defs": {
+    "strip": {
+      "description": "A strip's ID: small letters and digits from a letter, 1 to 12, and none of the words the parts of the mode begin with.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$",
+      "maxLength": 12,
+      "not": {
+        "description": "A word of a part.",
+        "enum": [
+          "option",
+          "number",
+          "brace",
+          "cut",
+          "undo"
+        ]
+      }
+    },
     "moved": {
       "description": "Things gone from a group to another, as many as the count: of the kind where it names one, or else the last of the group's row, its kinds in the order of their IDs.",
       "type": "object",
@@ -1811,8 +2433,139 @@
       }
     },
     "move": {
-      "description": "A tap on an option, things put into a group or taken back, heads grown, things gone from a group to another, two things paired, rounds dealt, boxes packed or years passed.",
+      "description": "A tap on an option, things put into a group or taken back, heads grown, things gone from a group to another, two things paired, rounds dealt, boxes packed or years passed; on strips, a strip cut, parts taken, a number written or supposed.",
       "oneOf": [
+        {
+          "description": "A strip cut: a whole once, or so many pieces of the size.",
+          "type": "object",
+          "properties": {
+            "cut": {
+              "description": "The strip and how many cuts.",
+              "type": "object",
+              "properties": {
+                "bar": {
+                  "description": "The strip.",
+                  "$ref": "#/$defs/strip"
+                },
+                "count": {
+                  "description": "How many.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "bar",
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "cut"
+          ]
+        },
+        {
+          "description": "Parts of the last cut of a whole crossed out, or given back.",
+          "type": "object",
+          "properties": {
+            "take": {
+              "description": "The strip and how many parts.",
+              "type": "object",
+              "properties": {
+                "bar": {
+                  "description": "The strip.",
+                  "$ref": "#/$defs/strip"
+                },
+                "count": {
+                  "description": "How many: crossed out, or given back below 0; never 0.",
+                  "type": "integer",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "not": {
+                    "description": "No part.",
+                    "const": 0
+                  }
+                }
+              },
+              "required": [
+                "bar",
+                "count"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "take"
+          ]
+        },
+        {
+          "description": "A number laid by the scene written in every unit, or let go where it is the one written.",
+          "type": "object",
+          "properties": {
+            "write": {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "write"
+          ]
+        },
+        {
+          "description": "A number of the unit or of the \"?\" supposed: the brace that does not fit is ringed, the next move takes it away.",
+          "type": "object",
+          "properties": {
+            "suppose": {
+              "description": "The number supposed.",
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "description": "The number of the unit.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "asked": {
+                  "description": "The number of the \"?\".",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "unevaluatedProperties": false,
+              "oneOf": [
+                {
+                  "description": "Of the unit.",
+                  "properties": {
+                    "unit": {
+                      "description": "The unit."
+                    }
+                  },
+                  "required": [
+                    "unit"
+                  ]
+                },
+                {
+                  "description": "Of the \"?\".",
+                  "properties": {
+                    "asked": {
+                      "description": "The asked."
+                    }
+                  },
+                  "required": [
+                    "asked"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "suppose"
+          ]
+        },
         {
           "description": "Years that pass, each one thing more in every row, or, below 0, go back, one fewer in each.",
           "type": "object",
@@ -2061,6 +2814,91 @@
       "description": "A member for what the scene plays.",
       "type": "object",
       "properties": {
+        "cuts": {
+          "description": "On strips the learner cuts or takes from, by their IDs: how many pieces of the size are cut off, or how many parts are taken at each cut made.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A strip.",
+            "$ref": "#/$defs/strip"
+          },
+          "additionalProperties": {
+            "description": "The strip's cuts.",
+            "oneOf": [
+              {
+                "description": "How many pieces are cut off.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              {
+                "description": "How many parts are taken at each cut made, in order.",
+                "type": "array",
+                "items": {
+                  "description": "How many parts.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "maxItems": 3
+              }
+            ]
+          }
+        },
+        "written": {
+          "description": "On strips that play write, the number written in the units, or null where none is.",
+          "oneOf": [
+            {
+              "description": "The number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ]
+        },
+        "supposed": {
+          "description": "On strips that play suppose, the number supposed, or null where none is.",
+          "oneOf": [
+            {
+              "description": "Of the unit.",
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "unit"
+              ]
+            },
+            {
+              "description": "Of the \"?\".",
+              "type": "object",
+              "properties": {
+                "asked": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "asked"
+              ]
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ],
+          "unevaluatedProperties": false
+        },
         "counts": {
           "description": "On a scene that plays add, grow or move, each group's count of each kind it holds, shows heads of or the scene lets join it.",
           "type": "object",
@@ -2134,10 +2972,10 @@
       "description": "The key of a scene, the form of the kind solver's proof: how many parts the things a selection takes have, how many of a thing a group takes to make the whole, how many heads are of a kind, by how many one selection outnumbers another, the fewest moves that make two groups hold as many, the fewest things passed that make every group hold as many, how many more a group takes, how many things in all, in each holder or how many boxes, how old a person is, how much older or what ages make together, or how many years; the group whose things have the most parts, or that holds the most or the fewest things, by its part; or the things of a row left over, by their parts.",
       "oneOf": [
         {
-          "description": "How many parts, things or years.",
+          "description": "How many parts, things or years, or the number a scene of strips asks.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 1000
         },
         {
           "description": "The group, by its part.",

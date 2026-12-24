@@ -1,0 +1,25 @@
+{
+  "description": "Six equal sides share no perimeter of 40: no whole number each.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [4, 4], [0, 4]],
+      "inner": [[[4, 0], [4, 4]]],
+      "sides": [{ "length": "?" }, {}, {}, {}, {}, {}],
+      "equal": true
+    },
+    "operations": { "write": {} },
+    "goal": { "side-length": { "perimeter": 40 } },
+    "box": [6, 7]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length/perimeter",
+        "message": "a perimeter the sides fit: 6 equal sides would share 40"
+      }
+    ]
+  }
+}

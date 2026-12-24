@@ -1,0 +1,102 @@
+{
+  "description": "The task paths-cells-swan-seven-runs of the lesson of paths of grade 3, the twin of paths-swan-seven-runs seen flat: a board of 6 by 6, the swan on D1 facing down, letters on five cells, and a program only shown, one frame of a step, a turn to the left and two steps run seven times. Four runs bring the swan home, so it stops where three do, on the letter A on B2, the key. No move plays the strip.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6,
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        },
+        "d": {
+          "letter": "D"
+        },
+        "e": {
+          "letter": "E"
+        }
+      },
+      "holds": {
+        "B2": "a",
+        "E3": "b",
+        "C4": "c",
+        "B6": "d",
+        "B3": "e"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "D1",
+        "figure": {
+          "picture": "swan"
+        },
+        "faces": "down",
+        "arrows": [
+          {
+            "repeat": 7,
+            "arrows": ["step", "turn-left", "step", "step"]
+          }
+        ],
+        "shown": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "shown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-a"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": [
+        "D1",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "D4",
+        "C4",
+        "B4",
+        "B3",
+        "B2",
+        "B1",
+        "C1",
+        "D1",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "D4",
+        "C4",
+        "B4",
+        "B3"
+      ],
+      "faces": "left"
+    }
+  }
+}

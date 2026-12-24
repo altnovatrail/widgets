@@ -215,7 +215,7 @@ describe("where a jumper lands", () => {
       { step: 9 },
       { step: 0 },
       { jumps: 0 },
-      { jumps: 101 },
+      { jumps: 1001 },
       { way: "up" },
     ];
     for (const bad of wrong) {

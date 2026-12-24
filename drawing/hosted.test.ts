@@ -9,6 +9,8 @@ import type { Scene as BarsScene } from "../kinds/bars/kind.ts";
 import { offered } from "../kinds/bars/parts.ts";
 import { boxes } from "../kinds/boxes/index.ts";
 import type { Scene as BoxesScene } from "../kinds/boxes/kind.ts";
+import { moves } from "../kinds/moves/index.ts";
+import type { Scene as MovesScene } from "../kinds/moves/scene.ts";
 import { layout as balanceLayout } from "./balance/layout.ts";
 import { panelLayout } from "./bars/rows.ts";
 import { vectors as barsParts, rowVectors } from "./bars/vectors.fixture.ts";
@@ -17,6 +19,8 @@ import { layout as dialLayout } from "./cycle/layout.ts";
 import { pageLayout } from "./cycle/page.ts";
 import { vectors as dials, pages, wheels } from "./cycle/vectors.fixture.ts";
 import { wheelLayout } from "./cycle/wheel.ts";
+import { layout as movesLayout } from "./moves/layout.ts";
+import { shownItems } from "./moves/shown.ts";
 import { PANEL, vectorsOf } from "./vectors.fixture.ts";
 
 interface Laid {
@@ -25,7 +29,7 @@ interface Laid {
 }
 
 /** The looks the panels' style hides while the host takes every touch. */
-const BUTTON = /(^| )(button|button-face|button-icon|button-undo|share)( |$)/;
+const BUTTON = /(^| )(button|button-face|button-icon|button-undo|share|halve)( |$)/;
 
 function holds<Scene>(
   name: string,
@@ -69,4 +73,13 @@ describe("a child's task whose touches the host takes", () => {
   holds("balance", read<BalanceScene>("balance", balance as never), (scene, width, hosted) =>
     balanceLayout(scene, width, "en", [], undefined, true, hosted),
   );
+  holds("moves", read<MovesScene>("moves", moves as never), (scene, width, hosted) => {
+    const l = movesLayout(scene, width, hosted);
+    const over = { lang: "en", hidden: new Set<string>() } as const;
+    const items = shownItems({ scene, state: moves.start(scene) }, l, over);
+    return {
+      height: l.height,
+      figures: items.map((item) => ("roomed" in item ? item.roomed : item)),
+    };
+  });
 });

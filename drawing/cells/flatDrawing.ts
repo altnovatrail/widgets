@@ -35,7 +35,16 @@ import {
   lieIn,
 } from "./flatCard.js";
 import { bounced, type SideTapped } from "./flatCuts.js";
-import { belowFloor, type Glide, glideOf, WALK_MS, walkedOut, walkMs } from "./flatFigure.js";
+import {
+  belowFloor,
+  type Glide,
+  givenWay,
+  glideOf,
+  WALK_MS,
+  walkedOut,
+  walkersOf,
+  walkMs,
+} from "./flatFigure.js";
 import {
   fills,
   flatMarks,
@@ -48,13 +57,14 @@ import {
   targets,
   writes,
 } from "./flatGesture.js";
+import { toUndo, unfoldFigures } from "./flatPaper.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
 import { pileWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
-import { arrowPart } from "./flatStrip.js";
+import { arrowPart, stripOf, undoesCommands } from "./flatStrip.js";
 import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
-import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
+import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords, refusal } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -131,6 +141,10 @@ export class FlatDrawing
     return l !== undefined && refusesTap(scene, l);
   }
 
+  protected override undoes(scene: Scene): boolean {
+    return undoesCommands(scene);
+  }
+
   // The solver's lines lie under the sheet and the strip, so none moves a cell or an arrow.
   protected override below(): readonly HTMLElement[] {
     return [this.#lines];
@@ -152,7 +166,7 @@ export class FlatDrawing
 
   protected override buttons(scene: Scene): readonly string[] {
     return parts(scene).flatMap((part) =>
-      part.of === "play" || part.of === "turn" ? [part.id] : [],
+      part.of === "play" || part.of === "turn" || part.of === "unfold" ? [part.id] : [],
     );
   }
 
@@ -162,7 +176,15 @@ export class FlatDrawing
   }
 
   protected shown(view: Seen, l: FlatLayout): readonly StagePart[] {
-    return flatParts(view.scene, view.state, l, this.lang, this.#held(), this.showing(view));
+    return flatParts(
+      view.scene,
+      view.state,
+      l,
+      this.lang,
+      this.#held(),
+      this.showing(view),
+      this.#laidBy(view),
+    );
   }
 
   protected reach(view: Seen, l: FlatLayout): readonly Target[] {
@@ -186,6 +208,26 @@ export class FlatDrawing
     this.owed = true;
   }
 
+  /** The state a lesson's step laid, its fork's option chosen; undefined outside a lesson. */
+  #laidBy({ lesson }: Seen): State | undefined {
+    return lesson?.option === undefined
+      ? lesson?.position
+      : (lesson.fork.find((f) => f.option === lesson.option)?.state ?? lesson.position);
+  }
+
+  // The arrow back beside the button of paper: the shell takes the last move back, no further than
+  // the step laid the paper, and the keys' cursor stays on the arrow, whatever targets come back. A
+  // widget resumed has no moves to take back one by one: the paper goes back to where the step, or
+  // the scene, laid it.
+  #back(view: Seen, target: Target): void {
+    const undone =
+      toUndo(view.scene, view.state, this.#laidBy(view)) &&
+      (this.surface.undo() || this.surface.reset());
+    if (undone) this.refocus(target.id);
+    this.tell(undone ? "" : refusal("no-undo", this.lang), !undone);
+    this.lay();
+  }
+
   // What the panel holds of the pieces: the piece chosen and how each lies in its slot.
   #held(): Held {
     return { piece: this.chosen?.piece ?? null, ways: this.#ways };
@@ -195,6 +237,10 @@ export class FlatDrawing
   // in its slot — the shell is owed the piece's part, its look and its box —, and what the panel
   // says of it.
   protected entered(view: Seen, l: FlatLayout, target: Target): void {
+    if ("back" in target) {
+      this.#back(view, target);
+      return;
+    }
     const now = performance.now();
     if ("side" in target && bounced(this.#sideTapped, target.side, now)) return;
     this.#sideTapped = undefined;
@@ -214,11 +260,7 @@ export class FlatDrawing
         : { arrow: next.arrow, blank, piece: slot };
     if (next.said === "turned" || next.said === "piece") this.owed = true;
     // A step back past the way the lesson's step laid is refused here: the tutor's handle is not.
-    const lesson = view.lesson;
-    const laid =
-      lesson?.option === undefined
-        ? lesson?.position
-        : (lesson.fork.find((f) => f.option === lesson.option)?.state ?? lesson.position);
+    const laid = this.#laidBy(view);
     const floored = next.move !== undefined && belowFloor(view.scene, view.state, laid, next.move);
     const taken =
       next.move === undefined
@@ -249,6 +291,7 @@ export class FlatDrawing
       refused,
       this.lang,
       (piece?.ways.length ?? 0) > 1,
+      stripOf(view.scene)?.faces !== undefined,
     );
     this.tell(words, flatTapRefused(next, refused));
     this.lay();
@@ -272,6 +315,7 @@ export class FlatDrawing
       showing,
       highlights: this.highlights,
       names: this.#names,
+      given: new Set(givenWay(walkersOf(scene, state, walked)).keys()),
       ...(l.pile !== null && typeof state[PILE] === "string"
         ? { chosen: leafPart(state[PILE]) }
         : {}),
@@ -308,17 +352,22 @@ export class FlatDrawing
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
         ...pileWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
+        ...unfoldFigures(scene, state, l.unfold, this.lang, this.#laidBy(view)).map((drawn) =>
+          this.figure(drawn),
+        ),
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
         // A pile's leaves, and what clear cards show, lie on the cells under the marks.
         ...over.laid.figures.map((drawn) => this.figure(drawn)),
         ...over.laid.stamps.map((stamp) => this.stamp(stamp)),
+        ...over.things.map((stamp) => this.stamp(stamp)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         // A mark on the sheet lies under what the state lays, so no ring hides the finger or a
         // count's number; one on the strip, ▶ or the row of options over it, where ▶ would hide it.
         ...shown.under.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.figures.map((drawn) => this.figure(drawn)),
+        ...over.holes.map((stamp) => this.stamp(stamp)),
         ...shown.over.map((drawn) => this.figure(drawn)),
         ...shown.result.figures.map((drawn) => this.figure(drawn)),
         ...shown.result.stamps.map((stamp) => this.stamp(stamp)),

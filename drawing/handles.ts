@@ -3,7 +3,15 @@
 // now, and a showing the kind reads off its scene with no solver. A kind names each by its file of
 // handles and gives the move its arguments make, or what the showing lays.
 import type { Json } from "../cores/kind.js";
-import type { Answer, Answers, Arguments, Handle, HandleSpec, Solved } from "../shell/widget.js";
+import type {
+  Answer,
+  Answers,
+  Arguments,
+  Handle,
+  HandleSpec,
+  Solved,
+  Trail,
+} from "../shell/widget.js";
 import type { Shown } from "./solver.js";
 
 /**
@@ -61,12 +69,13 @@ export function sceneHandle<
     args: Arguments,
     state: State,
     solver: () => Solved<State, Move>,
+    trail: Trail<State, Move> | undefined,
   ) => Showing | string,
 ): Handle<Scene, State, Move, D> {
   return {
     ...spec,
     run(args, hand): Answer {
-      const shown = of(hand.scene, args, hand.state, () => hand.solver());
+      const shown = of(hand.scene, args, hand.state, () => hand.solver(), hand.trail);
       if (typeof shown === "string") return { ok: false, reason: shown };
       hand.drawing.shows(shown, hand.version);
       return { ok: true };

@@ -1,5 +1,5 @@
-// The panel of solids as SVG in the widget's document: the building in depth or the dice, the views
-// and the plan beside them, and the row of options; what the state paints — the eye, the squares painted, the
+// The panel of solids as SVG in the widget's document: the building in depth, the dice, a block of
+// cubes, or a net and the cube it folds into, the views and the plan beside them, and the row of options; what the state paints — the eye, the squares painted, the
 // cubes put on, the numbers written, a supposition's dots and rings —; the thing chosen and the
 // marks of a lesson's step, the tutor's highlights and the keys' cursor over the panel; the
 // solver's showings the tutor asks for, until another version is laid; the learner's taps and
@@ -9,13 +9,15 @@
 // every kind shares, panelDrawing.ts; this module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
+import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { joined, markBox, type Showing, type Showings, showingMarks } from "./answer.js";
-import { refusesTap, type Target, tapOn, tapRefused, targets } from "./gesture.js";
+import { polygon } from "./building.js";
+import { holds, refusesTap, type Target, tapOn, tapRefused, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { inPanel, panelMarks, type Shown, shown } from "./showing.js";
-import { said, tapSaid } from "./text.js";
+import { panelLabel, said, tapSaid } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -40,7 +42,12 @@ export class SolidsDrawing
   }
 
   protected reach(view: Seen, l: Layout): readonly Target[] {
-    return targets(view.scene, l);
+    return targets(view.scene, l, view.state);
+  }
+
+  // A cut and a layer take a touch on their faces in sight, where their boxes overlap.
+  protected override holds(target: Target, p: Point): boolean {
+    return holds(target, p);
   }
 
   // A new scene, and every new state — the tap that wrote on the square, an undo, the tutor's
@@ -89,12 +96,24 @@ export class SolidsDrawing
       ...(showing === undefined ? [] : showingMarks(showing)),
       ...panelMarks(view.state, view.lesson, this.highlights, cursor),
     ];
-    const boxes = new Map(now.parts.map((p) => [p.id, p.box] as const));
+    // A mark on a cut or a layer runs along its faces in sight: a ring round its box would hold the
+    // cubes between them too.
+    const along = new Map(
+      now.parts.flatMap((p) =>
+        /^(cut|layer)-/.test(p.id) && p.outline !== undefined ? [[p.id, p.outline] as const] : [],
+      ),
+    );
+    const boxes = new Map(
+      now.parts.flatMap((p) => (along.has(p.id) ? [] : [[p.id, p.box] as const])),
+    );
     return {
-      label: w.panel,
+      label: panelLabel(view.scene, this.lang),
       keys: w.keys,
       figures: [
-        ...now.figures.map((drawn) => this.figure(drawn)),
+        ...now.figures.map((f) => (f.el === "stamp" ? this.stamp(f) : this.figure(f))),
+        ...marks.flatMap(({ id, kind }) =>
+          (along.get(id) ?? []).map((face) => this.figure(polygon(`mark ${kind}`, face))),
+        ),
         ...this.marked(marks, boxes, (mark, box) => inPanel(markBox(mark.id, box, mark.kind), l)),
       ],
     };

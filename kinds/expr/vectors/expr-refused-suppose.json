@@ -1,0 +1,25 @@
+{
+  "description": "A scene the schema takes and the kind refuses: a fork on \"÷4, then +940\" that supposes 90, which does not divide by 4, and 400, which comes out past 1000. A fork's option shows what comes out, so each number that stops at a box is refused at its place.",
+  "scene": {
+    "chain": {
+      "ops": ["÷4", "+940"],
+      "tiles": ["?", null, 960]
+    },
+    "suppose": [80, 90, 400]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/suppose/1",
+        "message": "a number the boxes keep whole and from 0 to 1000"
+      },
+      {
+        "path": "/suppose/2",
+        "message": "a number the boxes keep whole and from 0 to 1000"
+      }
+    ]
+  }
+}

@@ -1001,7 +1001,7 @@ The first run gave every bag within the limits the same end, states and work, at
 | 4 colours of 12, 13 red, never | unreachable | 28,561 | 13,522,540 | 114.4 | 64.4 | 192.0 | 90.0 | 366.3 |
 | 9 colours of 2, 3 red, never | unreachable | 19,683 | 16,846,471 | 176.4 | 108.6 | 312.0 | 157.0 | 644.9 |
 
-- The course's bags take at most 175 states and 55,011 units of work, the three green bibs among fourteen, 2.3 ms on the stand-in for a phone; the largest bag a scene holds, 729 states and 237,658 units whatever its goal, at most 15 ms there.
+- The course's bags take at most 175 states and 55,011 units of work, the three green bibs among fourteen, 2.3 ms on the stand-in for a phone; the bag of three colours of eight, 729 states and 237,658 units whatever its goal, at most 15 ms there. The largest bag a scene holds, four colours of six, takes 2,401 states and 1,017,490 units, not timed: at the slowest unit below, 64 ms there.
 - A unit of work takes 27 to 63 ns on the stand-in over the games of 100,000 units and more, the slowest the bag of three colours of eight that never meets its goal, 15.0 ms in the first run and 6.9 ms in the second, where a small game's fixed cost weighs; over the games of a million units and more, 27 to 38 ns. At 63 ns a unit, the limit of 15,000,000 ends within 0.95 s on the stand-in; at the limit itself the bag of nine colours of two stops in 0.59 s there.
 - The largest game measured within the limit of work is six colours of four, 15,625 states, 0.34 s on the stand-in; the limit of 20,000 states stops four colours of twelve, 28,561 states, at 8,976,909 units, in 0.25 s there.
 - Every bag ends at the same states and work in Node and in each engine, which `scripts/games.engines.test.ts` holds.
@@ -1195,3 +1195,24 @@ The showings:
 
 - A grid past nine squares whose every painting passes the limit adds a state for each square its view fills, one chain, so grade 2's scenes stay under 60 states whatever grids they hold; a grid of nine squares or fewer, or a larger one whose every painting keeps within the limit, keeps a state for every painting, as grade 1's.
 - A plan of five squares with four heights among its cards is 5^5 = 3,125 states and work within 0.3% of the limit: a sixth square, or a fifth height among the cards, passes it and the scene is refused as beyond the limit. Grade 1's plans, whose towers are four high at most, take no card past 4.
+
+### 16.2. A block of cubes and a net
+
+**The measurement.** As 16.1, on 2026-12-24, the load average 140: `stateGraph` on each scene, the median of five runs in a row. The scenes are the vectors of grade 3's lessons of views and of nets with the two that play every move, `solids-block-cases` and `solids-net-cases`; a block of 3 by 3 by 4 with four cuts, its three upper layers lifted, beside six cards, the most cuts and layers a scene holds; and the net of a cross, its middle on the table, beside its six squares, the net with the most states: `kinds/solids/net.test.ts` counts every shape of six squares from every square, 24 states at most.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `views-3-key`, one layer, five cards | 12 | 8,316 | 24.5 |
+| `views-3-fork`, two tunnels, three cards | 16 | 9,660 | 9.7 |
+| `views-3-by-layers`, two layers, four cards | 20 | 13,926 | 11.9 |
+| `views-3-most-cubes` | 5 | 2,048 | 0.5 |
+| `nets-3-key`, five squares to choose | 120 | 179,674 | 78.3 |
+| `nets-3-fork`, five squares to choose | 108 | 161,040 | 83.6 |
+| `nets-3-which-cube` | 6 | 3,065 | 0.5 |
+| `solids-block-cases` | 32 | 21,980 | 4.3 |
+| `solids-net-cases` | 12 | 9,612 | 4.0 |
+| a block of four cuts and three layers, six cards | 896 | 1,564,680 | 827.8 |
+| the cross, six squares to choose | 168 | 248,340 | 124.0 |
+
+- The cuts and the layers multiply, 16 by 8, and a net's folds do not pass 24, each beside every option and none: the largest is under a fifth of the states and a sixth of the work the limits allow.
+- The times are of a loaded machine; even so every scene ends within a second.

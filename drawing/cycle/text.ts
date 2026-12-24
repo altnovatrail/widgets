@@ -15,7 +15,7 @@ import {
   timeText,
 } from "../../kinds/cycle/dial.js";
 import type { Mark } from "../../kinds/cycle/page.js";
-import { nearHops, type Unit, weekDays } from "../../kinds/cycle/wheel.js";
+import { monthHops, nearHops, type Unit, weekDays } from "../../kinds/cycle/wheel.js";
 import { colourName, type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -37,6 +37,10 @@ const words = {
     panel: "Clocks.",
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     wholeTurn: "A whole turn from the start is as far as the clock goes.",
+    hour: "h",
+    earlier: "back",
+    later: "on",
+    wholeHour: "That is a whole hour in fives: for an hour there is «1 h».",
     minutes: "minutes",
     refused: "That tap is not allowed.",
     way: "hop shown",
@@ -56,10 +60,14 @@ const words = {
     off: "не сходится",
     chosen: "выбраны",
     panel: "Часы.",
-    keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
+    keys: "Стрелки ведут по тому, на что можно нажать; Enter или пробел нажимает.",
     wholeTurn: "Дальше целого оборота от начала часы не идут.",
+    hour: "ч",
+    earlier: "назад",
+    later: "вперёд",
+    wholeHour: "Это целый час по пять минут: для часа есть «1 ч».",
     minutes: "минут",
-    refused: "Так коснуться нельзя.",
+    refused: "Так нажать нельзя.",
     way: "показан прыжок",
     answer: "ответ",
   },
@@ -111,6 +119,17 @@ export const buttonLabel = (
   return `${clockName(name, lang)}, ${hop === hourMinutes ? w[button] : five}`;
 };
 
+/** A count of whole hours as a clock that turns by both hops writes it: "2 h". */
+export const hoursCount = (hours: number, lang: Language): string => `${hours} ${words[lang].hour}`;
+
+/** What a button of the hour writes beside one of five minutes: "◀ 1 h", "1 h ▶". */
+export const hourButtonFace = (button: "back" | "on", lang: Language): string =>
+  button === "back" ? `◀ ${hoursCount(1, lang)}` : `${hoursCount(1, lang)} ▶`;
+
+/** The whole hours gone from a start, on above 0 and back below: "2 h back". */
+export const hoursLook = (hours: number, lang: Language): string =>
+  `${hoursCount(Math.abs(hours), lang)} ${words[lang][hours < 0 ? "earlier" : "later"]}`;
+
 /** The hours a clock goes from its start, in Russian as «дальше» takes them, from one to eleven. */
 const HOURS_RU = [
   "одного часа",
@@ -134,9 +153,15 @@ function clockTooFar(hours: number, lang: Language): string {
     : `The clock goes no further than ${hours} hour${hours === 1 ? "" : "s"} from its start.`;
 }
 
-/** How far a scene lets what hops go from its start: a clock the hours, the peg the days. */
+/**
+ * How far a scene lets what hops go from its start: a clock the hours, or, by five minutes beside
+ * a hop of an hour, the hops of one hour; the peg the days or the months.
+ */
 export type Reach =
-  { readonly hours: number } | { readonly days: number } | { readonly months: number };
+  | { readonly hours: number }
+  | { readonly fives: number }
+  | { readonly days: number }
+  | { readonly months: number };
 
 /**
  * What the panel says of a tap the rules refused, by their short code: a clock turned further from
@@ -147,8 +172,11 @@ export function refusal(reason: string, lang: Language, reach?: Reach): string {
   if (reason === "off-page") return pageWords[lang].offPage;
   if (reason !== "too-far" || reach === undefined) return words[lang].refused;
   if ("hours" in reach) return clockTooFar(reach.hours, lang);
+  if ("fives" in reach) return words[lang].wholeHour;
   if ("months" in reach) return monthWords[lang].tooFar;
-  return reach.days > nearHops ? wheelWords[lang].tooFarMonth : wheelWords[lang].tooFar;
+  const w = wheelWords[lang];
+  if (reach.days > monthHops) return w.tooFarYear;
+  return reach.days > nearHops ? w.tooFarMonth : w.tooFar;
 }
 
 /** What a clock that turns shows once turned from its start: "now 1:30". */
@@ -158,6 +186,10 @@ export const nowLook = (time: Time, lang: Language): string =>
 /** What a number the solver's way rings says: "hop shown 2", or by the minutes "hop shown 10 minutes". */
 export const wayLook = (hop: number, lang: Language, each: HopMinutes = hourMinutes): string =>
   [words[lang].way, hop, ...(each === hourMinutes ? [] : [words[lang].minutes])].join(" ");
+
+/** What the whole hours of the solver's way say on their clock: "hop shown 2 h back". */
+export const wayHoursLook = (hours: number, lang: Language): string =>
+  `${words[lang].way} ${hoursLook(hours, lang)}`;
 
 /** What a part the solver's answer lies on says: "answer", or with the time laid on it "answer 1:30". */
 export const answerLook = (time: Time | null, lang: Language): string =>
@@ -179,7 +211,10 @@ const wheelWords = {
     panel: "Days of the week.",
     tooFar: "Twenty days from the start is as far as the peg goes.",
     tooFarMonth: "No further than 31 days from the start.",
+    tooFarYear: "No further than 365 days from the start.",
     weeks: "Week",
+    allWeeks: "Weeks:",
+    mark: "Mark",
   },
   ru: {
     sheet: "Листок",
@@ -194,7 +229,10 @@ const wheelWords = {
     panel: "Дни недели.",
     tooFar: "Дальше двадцати дней от начала прищепка не идёт.",
     tooFarMonth: "Дальше 31 дня от начала нельзя.",
+    tooFarYear: "Дальше 365 дней от начала нельзя.",
     weeks: "Неделя",
+    allWeeks: "Недель:",
+    mark: "Метка",
   },
 } as const;
 
@@ -235,6 +273,9 @@ export const sheetLabel = (
   lang: Language,
 ): string => `${wheelWords[lang].sheet} ${sheetWords(sheet).join(", ")}`;
 
+/** A mark of a date reached: "Mark 5 April". */
+export const markLabel = (tag: string, lang: Language): string => `${wheelWords[lang].mark} ${tag}`;
+
 /**
  * A day by its name, with the sheet beside it: "Saturday", "Saturday, today, 14"; a month whose
  * sheet's tag is its own name says it once, "October, 15".
@@ -267,7 +308,8 @@ export function countLook(count: number, on: boolean, lang: Language, unit: Unit
 
 /**
  * A cell of the strip: "Day 3 on, Monday", "Day 2 back, Friday, 9"; a cell that stands for a whole
- * week by the week too: "Week 2, day 14 on, Friday".
+ * week by the week too: "Week 2, day 14 on, Friday"; one that stands for all of them by how many
+ * they are: "Weeks: 8, day 56 on, Friday".
  */
 export function countLabel(
   count: number,
@@ -275,10 +317,12 @@ export function countLabel(
   name: string,
   date: number | null,
   lang: Language,
-  { week = false, unit = "day" }: { readonly week?: boolean; readonly unit?: Unit } = {},
+  { week = false, unit = "day" }: { readonly week?: boolean | "all"; readonly unit?: Unit } = {},
 ): string {
   const day = countLook(count, on, lang, unit);
-  const said = week ? `${wheelWords[lang].weeks} ${count / weekDays}, ${day.toLowerCase()}` : day;
+  const w = wheelWords[lang];
+  const weeks = week === "all" ? w.allWeeks : w.weeks;
+  const said = week === false ? day : `${weeks} ${count / weekDays}, ${day.toLowerCase()}`;
   return [said, name, ...(date === null ? [] : [String(date)])].join(", ");
 }
 

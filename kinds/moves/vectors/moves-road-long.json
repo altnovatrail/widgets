@@ -1,0 +1,55 @@
+{
+  "description": "A road that runs a whole hour, then no further: a lorry and a tractor, both going left, 2 and 3 metres a minute.",
+  "scene": {
+    "road": {
+      "length": 1000,
+      "movers": [
+        {
+          "id": "lorry",
+          "picture": "lorry",
+          "at": 900,
+          "speed": 2,
+          "goes": "left"
+        },
+        {
+          "id": "tractor",
+          "picture": "tractor",
+          "at": 1000,
+          "speed": 3,
+          "goes": "left"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 12
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 60
+        },
+        "state": {
+          "minute": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "too-long"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

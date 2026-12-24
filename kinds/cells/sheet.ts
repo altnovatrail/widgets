@@ -41,11 +41,17 @@ export interface Mark {
 }
 
 /**
- * The signs a node or a side may carry, and the shapes a punch cuts, by name: the drawing gives
+ * The signs a node or a side may carry, by name, each a shape a punch cuts too: the drawing gives
  * each its figure.
  */
 export const signs = ["sun", "star", "heart", "diamond"] as const;
-export type Sign = (typeof signs)[number];
+
+/**
+ * The shapes a punch cuts: a sign, or a corner of its cell snipped off, the top left one upright,
+ * so that a corner of folded paper opens as the hole or the notch its layers make.
+ */
+export const cutShapes = [...signs, "corner"] as const;
+export type Sign = (typeof cutShapes)[number];
 
 /**
  * How each sign looks the same: in a mirror, its left and right changed, and after a half turn. A
@@ -57,6 +63,7 @@ const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly half
   star: { mirror: true, half: false },
   heart: { mirror: true, half: false },
   diamond: { mirror: true, half: true },
+  corner: { mirror: false, half: false },
 };
 
 /**
@@ -100,9 +107,19 @@ export function signShown(mark: SignMark): string {
     return `letter ${letter}|${(mark.turned ?? 0) % (halfSame.has(letter) ? 2 : 4)}`;
   }
   if (mark.sign === undefined) return "";
+  const { turned, mirrored } = signLies(mark);
+  return `${mark.sign}|${turned}|${mirrored}`;
+}
+
+/** How a sign lies as a child sees it: the quarters and the mirror that change how it looks. */
+export function signLies(mark: SignMark): { readonly turned: number; readonly mirrored: boolean } {
+  const turned = mark.turned ?? 0;
+  const mirrored = mark.mirrored === true;
+  if (mark.sign === undefined) return { turned, mirrored };
+  // A corner mirrored is the next one as clock hands go, so which corner is off is all it shows.
+  if (mark.sign === "corner") return { turned: (turned + (mirrored ? 1 : 0)) % 4, mirrored: false };
   const same = symmetric[mark.sign];
-  const turned = (mark.turned ?? 0) % (same.half ? 2 : 4);
-  return `${mark.sign}|${turned}|${mark.mirrored === true && !same.mirror}`;
+  return { turned: turned % (same.half ? 2 : 4), mirrored: mirrored && !same.mirror };
 }
 
 /**
@@ -356,12 +373,13 @@ export function readSign(
   path: string,
   errors: SceneError[],
   lettered = false,
+  of: readonly Sign[] = signs,
 ): SignMark | undefined {
   const before = errors.length;
   const sign =
     o.sign === undefined
       ? undefined
-      : (string(o.sign, pointer(path, "sign"), errors, signs, `one of ${signs.join(", ")}`) as
+      : (string(o.sign, pointer(path, "sign"), errors, of, `one of ${of.join(", ")}`) as
           | Sign
           | undefined);
   const letter =
@@ -416,7 +434,7 @@ function readPunches(
     const at = pointer(path, name);
     const cell = readCell(bare, name, at, errors);
     const o = object(item, at, errors, [], ["sign", "turned", "mirrored"]);
-    const sign = o === undefined ? undefined : readSign(o, at, errors);
+    const sign = o === undefined ? undefined : readSign(o, at, errors, false, cutShapes);
     if (cell !== undefined && bare.holes.has(cell)) {
       errors.push({ path: at, message: "a punch through a hole: no paper is there" });
     } else if (cell !== undefined && sign !== undefined) {

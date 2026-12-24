@@ -1,9 +1,9 @@
-// Where the panel of sums lays a wall, a magic figure or a column, in CSS pixels, from the scene and
+// Where the panel of sums lays a wall, a magic figure, a column or a number, in CSS pixels, from the scene and
 // the width, top to bottom: the figure, centred — a wall's rows of bricks, each brick half over the
 // two under it, or a triangle's or a cross's circles or a grid's boxes with a hairline along each
 // line, a sum's tag
 // beside a line where the scene gives each line its own, or a column as columnLayout.ts lays it, a
-// box round each place to fill and none round a digit given —; then, past a hairline, the row of options, its
+// box round each place to fill and none round a digit given, or a number's places side by side —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
 // leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
 // room, as nothing lies under the box; on a phone, whose panel under a column of three numbers or a
@@ -121,6 +121,16 @@ export const BESIDE = {
   gap: { column: 12, grid: 10 },
 } as const;
 
+/** How wide a digit is, at most, as a share of its type. */
+const DIGIT = 0.6;
+
+/** The type of a number that its room holds: the type given, smaller where the digits are many. */
+export const fitted = (number: number, room: number, type: number): number =>
+  Math.min(type, Math.floor((10 * room) / (DIGIT * String(number).length)) / 10);
+
+/** How far a tag's number keeps within its pill, both sides together. */
+const TAG_INSET = 3;
+
 /** The least side of what a tap acts on. */
 export const TARGET = 24;
 
@@ -178,7 +188,7 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   /** The figure's form, a target where its own layout lays it, and the box round all it lays. */
-  readonly form: "wall" | Shape | "column" | "target";
+  readonly form: "wall" | Shape | "column" | "number" | "target";
   readonly figure: Box;
   /** The bricks, the circles or the column's places, in the order of the scene's places. */
   readonly places: readonly LaidPlace[];
@@ -197,7 +207,7 @@ export interface Layout {
   readonly target: TargetLayout | null;
 }
 
-/** Whether a scene is a wall or a magic figure, which this layout lays. */
+/** Whether a scene is a figure, which this layout lays, not a target. */
 export const inFigure = (scene: Scene): boolean => scene.targets === null;
 
 const boxAt = (at: Point, width: number, height: number): Box => ({
@@ -469,15 +479,43 @@ function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
 }
 
 /**
- * The panel laid for a scene of a wall, a magic figure or a column at a width, without the box or
+ * A number's places side by side from the first, centred in a width, each the size of a column's
+ * cell, its top the device's room down.
+ */
+function numberFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
+  const { cell, gap } = s.column;
+  const count = scene.places.length;
+  const figure: Box = {
+    x: (width - count * (cell.width + gap) + gap) / 2,
+    y: s.top,
+    width: count * (cell.width + gap) - gap,
+    height: cell.height,
+  };
+  const places = scene.places.map(({ id }, index): LaidPlace => {
+    const box = { ...figure, x: figure.x + index * (cell.width + gap), width: cell.width };
+    return { id, index, box, at: { x: box.x + box.width / 2, y: box.y + box.height / 2 } };
+  });
+  const figures = places.map(({ box }) =>
+    rect(placeLook("cell", null), box.x, box.y, box.width, box.height, 4),
+  );
+  return { form: "number", figure, places, lines: [], tags: [], figures };
+}
+
+/** The figure of a scene centred in a width. */
+const figureIn = (scene: Scene, width: number, s: Sizes): FigureLaid => {
+  if (scene.column !== null) return columnFigure(scene, width, s);
+  return scene.number !== null ? numberFigure(scene, width, s) : figureLaid(scene, width, s);
+};
+
+/**
+ * The panel laid for a scene of a wall, a magic figure, a column or a number at a width, without the box or
  * the cards of it that a lesson's step hides by their parts: each part shown lies where it would
  * with nothing hidden.
  */
 export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
-  const laid = (within: number): FigureLaid =>
-    scene.column === null ? figureLaid(scene, within, s) : columnFigure(scene, within, s);
+  const laid = (within: number): FigureLaid => figureIn(scene, within, s);
   const gap = on === "phone" && scene.box !== null ? besideGap(scene) : null;
   const alone = laid(width);
   // The cards stand beside a column or a grid on a phone whose panel holds the two side by side.
@@ -568,7 +606,13 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
     const b = moved(box, dx, dy);
     figures.push(
       rect("tag", b.x, b.y, b.width, b.height, b.height / 2),
-      words("tag-sum", b.x + b.width / 2, b.y + b.height / 2, s.tag.type, String(line.sum)),
+      words(
+        "tag-sum",
+        b.x + b.width / 2,
+        b.y + b.height / 2,
+        fitted(line.sum, b.width - TAG_INSET, s.tag.type),
+        String(line.sum),
+      ),
     );
     return { id: line.tag as string, line: line.name, sum: line.sum, box: b };
   });

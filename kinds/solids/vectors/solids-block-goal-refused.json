@@ -1,0 +1,35 @@
+{
+  "description": "The cubes left asked with no card of them: 24 less 4 is 20.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 2],
+      "out": [
+        {
+          "corners": "top"
+        }
+      ]
+    },
+    "box": [
+      {
+        "number": 16
+      },
+      {
+        "number": 24
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a card of the cubes left, 20"
+      }
+    ]
+  }
+}

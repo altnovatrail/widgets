@@ -1,0 +1,150 @@
+{
+  "description": "The longest net, two rows of three, its third square of six colours on the table, no goal: a square folds beside another and over the top from it, and unfolds with those beyond it.",
+  "scene": {
+    "net": {
+      "rows": ["###..", "..###"],
+      "faces": [
+        {
+          "id": "red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "color": "blue"
+        },
+        {
+          "id": "yellow",
+          "color": "yellow"
+        },
+        {
+          "id": "green",
+          "color": "green"
+        },
+        {
+          "id": "orange",
+          "color": "orange"
+        },
+        {
+          "id": "purple",
+          "color": "purple"
+        }
+      ],
+      "bottom": "yellow"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "blue"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["blue"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "red"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["red", "blue"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "green"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["red", "blue", "green"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "orange"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["red", "blue", "green", "orange"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "purple"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["red", "blue", "green", "orange", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "blue"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["green", "orange", "purple"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "green"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": "yellow"
+        },
+        "refused": "bottom"
+      },
+      {
+        "move": {
+          "take": "a"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

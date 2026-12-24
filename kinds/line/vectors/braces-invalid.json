@@ -1,0 +1,43 @@
+{
+  "description": "A scene the kind refuses: a brace that runs back, and one named twice.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "braces": {
+        "runs": [
+          {
+            "from": 4,
+            "to": 2,
+            "worth": 6
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "worth": 6
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "worth": 6
+          }
+        ]
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/braces/runs/0",
+        "message": "a run forward along an open line, its last place past its first"
+      },
+      {
+        "path": "/line/braces/runs/2",
+        "message": "a run of gaps named twice"
+      }
+    ]
+  }
+}

@@ -20,10 +20,12 @@ import {
   frameWidth,
   laysSettings,
   openPaused,
+  openSegment,
   POLL,
   stateAt as stateAtOn,
   stood,
   type Tab,
+  viewStep,
 } from "../play.engines.ts";
 import { aDayInAHop, clocked, hopsNow, named, pegNow, saidOf } from "./play.engines.ts";
 
@@ -123,6 +125,53 @@ bundleInEngines("cycle", (on) => {
       await expect.poll(said).toBe("No further than 31 days from the start.");
       await tapOn("back");
       expect(await stateAt(9)).toEqual({ hops: 25 });
+    },
+  );
+
+  test(
+    "folds all the whole weeks past a month into one cell, numbers the days left alone, and goes a year",
+    slow,
+    async () => {
+      await open(named("cycle-far-fork.json").scene);
+      for (let i = 0; i < 8; i++) await tapOn("week");
+      for (let i = 0; i < 2; i++) await tapOn("on");
+      expect(await stateAt(10)).toEqual({ hops: 58 });
+      await settled(tab);
+      const f = await frame();
+      expect(await hops()).toEqual(["57", "58"]);
+      expect(await f.locator("rect.count.week").count()).toBe(1);
+      expect(await f.locator("text.count-weeks").textContent()).toBe("8 × 7");
+      expect(await f.locator("text.count-number").allTextContents()).toEqual(["57", "58"]);
+      const strip = await saidOf(tab);
+      expect(strip.get("count-56")?.label).toBe("Weeks: 8, day 56 on, Friday");
+      expect(await call("hop", { by: 304 }, 10, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      expect(await stateAt(11)).toEqual({ hops: 362 });
+      await tapOn("week");
+      await expect.poll(said).toBe("No further than 365 days from the start.");
+    },
+  );
+
+  test(
+    "keeps the room of a mark of a date reached that a lesson's step hides, and shows it with no part moved",
+    slow,
+    async () => {
+      const { scene } = named("cycle-far-key.json");
+      const step = { scene: "key", moves: [] };
+      await openSegment(tab, {
+        scenes: { key: scene },
+        steps: [{ ...step, hidden: ["date-fri"] }, step],
+      });
+      const before = await parts();
+      const tag = async () => (await frame()).locator("text.reached-tag").allTextContents();
+      expect(await tag()).toEqual([]);
+      expect(before.has("date-fri")).toBe(false);
+      await viewStep(tab, 1);
+      const after = await parts();
+      expect(await tag()).toEqual(["5 April"]);
+      expect(after.has("date-fri")).toBe(true);
+      for (const [id, box] of before) expect(boxOf(after.get(id) as Box), id).toEqual(boxOf(box));
     },
   );
 

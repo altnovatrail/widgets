@@ -118,6 +118,10 @@ describe("a tap", () => {
     const place = targetOf(reach, "brick-1-2");
     expect(tapOn(place, null)).toEqual({ place: "brick-1-2", picked: true });
     expect(tapOn(place, "brick-1-2")).toEqual({ place: null });
+    // Another cell of the letter chosen lets it go too, as each is marked.
+    expect(tapOn(place, "cell-2-1", true, null, ["brick-1-2", "cell-2-1"])).toEqual({
+      place: null,
+    });
     expect(tapOn(targetOf(reach, "brick-2-1"), "brick-1-2")).toEqual({
       place: "brick-2-1",
       picked: true,
@@ -155,7 +159,7 @@ describe("a tap", () => {
     const parts = partsOf(layout(key, PANEL), key, sums.start(key), "en");
     expect(tapSaid(tap, card, parts, undefined, "en")).toBe("Tap a place first, then a card.");
     expect(tapSaid(tap, card, parts, undefined, "ru")).toBe(
-      "Сначала коснитесь места, потом карточки.",
+      "Сначала нажми на место, потом на карточку.",
     );
   });
 
@@ -298,7 +302,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(place, "brick-1-2"), place, parts, undefined, "en")).toBe("");
     const ru = partsOf(l, key, start, "ru");
     expect(tapSaid(tapOn(place, null), place, ru, undefined, "ru")).toBe(
-      "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда.",
+      "Ряд 1, кирпич 2: ?: нажми на карточку среди вариантов, чтобы поставить её сюда.",
     );
   });
 
@@ -311,7 +315,7 @@ describe("what the panel says after a tap", () => {
       "Row 1, brick 2: ?: tap a card among the options to put it there, or card 5 again to empty the place.",
     );
     expect(said("ru")).toBe(
-      "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда, или ещё раз карточки 5, чтобы освободить место.",
+      "Ряд 1, кирпич 2: ?: нажми на карточку среди вариантов, чтобы поставить её сюда, или ещё раз на карточку 5, чтобы освободить место.",
     );
     const card = targetOf(reach, "box-5");
     const tap = tapOn(card, "brick-1-2", key.chooses, heldAt(key, state, "brick-1-2"));
@@ -336,7 +340,7 @@ describe("what the panel says after a tap", () => {
       return tapSaid(tapOn(cell, null, false), cell, parts, undefined, lang, 0, true);
     };
     expect(digit("en")).toMatch(/or digit 7 again to empty the place\.$/);
-    expect(digit("ru")).toMatch(/или ещё раз цифры 7, чтобы освободить место\.$/);
+    expect(digit("ru")).toMatch(/или ещё раз на цифру 7, чтобы освободить место\.$/);
   });
 
   test("the place a fill filled and the card a choice chose, as they stand", () => {
@@ -383,9 +387,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(card, null), card, parts, "used", "en")).toBe(
       "That card is in a place already: choose a place first to move it there.",
     );
-    expect(tapSaid(tapOn(card, null), card, parts, "not-a-move", "ru")).toBe(
-      "Так коснуться нельзя.",
-    );
+    expect(tapSaid(tapOn(card, null), card, parts, "not-a-move", "ru")).toBe("Так нажать нельзя.");
   });
 
   test("on a target, the ring a throw landed in and the darts left, the option chosen, and that every dart is thrown", () => {
@@ -420,7 +422,7 @@ describe("what the panel says after a tap", () => {
       "Every dart is thrown: undo a throw to throw it again.",
     );
     expect(tapSaid(tapOn(ring, null), ring, ru, "no-dart", "ru")).toBe(
-      "Все дротики брошены: отмените бросок, чтобы бросить снова.",
+      "Все дротики брошены: отмени бросок, чтобы бросить снова.",
     );
     const option = targetOf(reach, "option-9");
     const chosen = targetParts(t, nadia, { ...state, chosen: 9 }, "en");
@@ -441,7 +443,7 @@ describe("the marks", () => {
     const laid = supposition(fork, { ...sums.start(fork), supposed: { at: "slot-2", number: 4 } });
     const marks = panelMarks(
       laid,
-      "slot-3",
+      ["slot-3"],
       lesson(["line-left"], [{ move: { fill: { at: "slot-3", number: 6 } } }] as never),
       ["slot-1"],
       "box-3",
@@ -455,7 +457,7 @@ describe("the marks", () => {
       { id: "slot-1", kind: "highlight" },
       { id: "box-3", kind: "cursor" },
     ]);
-    expect(panelMarks(null, null, undefined, [], undefined)).toEqual([]);
+    expect(panelMarks(null, [], undefined, [], undefined)).toEqual([]);
   });
 
   test("a line's band widened, a circle and a tag round, a brick and a card closer in, all within the panel", () => {
@@ -488,11 +490,11 @@ describe("the marks", () => {
 
   test("on a target, a lesson's next tap marks the ring of a throw and the option of a choice", () => {
     const next = lesson([], [{ move: { choose: 9 } }] as never);
-    expect(panelMarks(null, null, next, [], undefined, true)).toEqual([
+    expect(panelMarks(null, [], next, [], undefined, true)).toEqual([
       { id: "option-9", kind: "hint" },
     ]);
     const thrown = lesson([], [{ move: { throw: { board: "nadia", ring: 2 } } }] as never);
-    expect(panelMarks(null, null, thrown, [], "option-2", true)).toEqual([
+    expect(panelMarks(null, [], thrown, [], "option-2", true)).toEqual([
       { id: "board-nadia-ring-2", kind: "hint" },
       { id: "option-2", kind: "cursor" },
     ]);

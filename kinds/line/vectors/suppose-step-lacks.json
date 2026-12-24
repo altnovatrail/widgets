@@ -1,0 +1,61 @@
+{
+  "description": "A row that keeps a step, of whose numbers on the places to fill the line has no card: a place after them is not supposed, and one before them is.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c7": {
+          "card": 7
+        },
+        "c10": {
+          "card": 10
+        }
+      },
+      "holds": ["c4", "c7", "c10", null, "?"]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 5
+          }
+        },
+        "refused": "no-repeat"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 4
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "description": "The task ordering-island-swim-dolphin of olympiad-tasks-3 on the line: the island at the front, the turtle third and the dolphin fifth given, the octopus not next to the turtle, the whale behind it, so the line is octopus, penguin, turtle, whale, dolphin. The dolphin passes the penguin, told as three passes, each of the one just in front: the whale, the turtle, the penguin. Its place then is 2. The line is only to look at: the numbers are the task's options, and the row holds the three animals hidden.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "island": {
+          "picture": "island"
+        },
+        "dolphin": {
+          "picture": "dolphin",
+          "name": "Dolphin"
+        },
+        "octopus": {
+          "picture": "octopus",
+          "name": "Octopus"
+        },
+        "penguin": {
+          "picture": "penguin",
+          "name": "Penguin"
+        },
+        "turtle": {
+          "picture": "turtle",
+          "name": "Turtle"
+        },
+        "whale": {
+          "picture": "whale",
+          "name": "Whale"
+        }
+      },
+      "holds": ["island", "?", "?", "turtle", "?", "dolphin"],
+      "box": ["octopus", "penguin", "whale"],
+      "clues": [
+        {
+          "id": "octopus-turtle",
+          "not-next-to": ["octopus", "turtle"]
+        },
+        {
+          "id": "turtle-whale",
+          "before": ["turtle", "whale"]
+        }
+      ],
+      "story": [
+        {
+          "passes": "dolphin"
+        },
+        {
+          "passes": "dolphin"
+        },
+        {
+          "passes": "dolphin"
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "order": {
+        "where": "dolphin"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "name": "turtle",
+          "lost": [1, 2, 4, 5],
+          "left": [3],
+          "by": ["given"]
+        },
+        {
+          "name": "dolphin",
+          "lost": [1, 2, 3, 4],
+          "left": [5],
+          "by": ["given"]
+        },
+        {
+          "name": "octopus",
+          "lost": [2, 4],
+          "left": [1],
+          "by": ["octopus-turtle"]
+        },
+        {
+          "name": "penguin",
+          "lost": [1],
+          "left": [2, 4],
+          "by": ["one-each"]
+        },
+        {
+          "name": "whale",
+          "lost": [1, 2],
+          "left": [4],
+          "by": ["turtle-whale"]
+        },
+        {
+          "name": "penguin",
+          "lost": [4],
+          "left": [2],
+          "by": ["one-each"]
+        }
+      ],
+      "story": [
+        ["island", "octopus", "penguin", "turtle", "dolphin", "whale"],
+        ["island", "octopus", "penguin", "dolphin", "turtle", "whale"],
+        ["island", "octopus", "dolphin", "penguin", "turtle", "whale"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "description": "The riddle of grade 3's lesson of digits: which of the cards 7, 2, 9 and 5 goes first in the smallest even number of three places. The guess 2, the one even card, chosen and let go; 5 chosen in its place, which answers nothing by itself; the number laid, 572.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [7, 2, 9, 5],
+    "goal": {
+      "smallest": "even"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "filled": {},
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "filled": {},
+          "chosen": 5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 7,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 572,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [2],
+          "left": [5]
+        },
+        {
+          "place": "place-2",
+          "lost": [2, 5],
+          "left": [7]
+        },
+        {
+          "place": "place-1",
+          "lost": [],
+          "left": [2]
+        }
+      ]
+    }
+  }
+}

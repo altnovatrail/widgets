@@ -9,20 +9,29 @@
 // is taken off keeps its box, so no item moves under a mark; the beam alone tips, drawn from the
 // state. A number of the box a lesson's step hides leaves its room empty among those shown, and
 // the box's last lines hidden whole, the whole box with its hairline once every number is, take
-// none, so the panel grows at its bottom alone. Nothing here names the DOM.
+// none, so the panel grows at its bottom alone. Where the scene joins its rows, the place of the new
+// row lies between its rows and the "?" row, as wide and as high from the first state as every row
+// added takes, so that what the state has in it moves no other part, and the button that halves it
+// after the "?" row, or under it where the row leaves no room. Nothing here names the DOM.
 
+import { canHalve, type Joined, joinedOf } from "../../kinds/balance/join.js";
 import {
+  fullSum,
+  HALVE,
+  halveLaid,
   hiddenNumbers,
   type RowItem,
+  SUM,
   type Token,
   type Written,
   writtenRows,
+  writtenSum,
 } from "../../kinds/balance/parts.js";
 import { numberPart, type Scene } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
-import { bar, type Drawn, path, rect, words } from "../line/shapes.js";
+import { bar, circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { eqLabel, type Language, rowLabel, type Side, said, sideLabel, thingWord } from "./text.js";
 
 /** The sizes of the rows and the box on a phone and on an iPad, in CSS px. */
@@ -114,6 +123,79 @@ export const ROW_SIZES: Readonly<Record<Device, RowSizes>> = {
   },
 };
 
+/** What a scene that joins its rows lays beside them, in CSS px. */
+export interface JoinSizes {
+  /** The disc behind the number of a row that is in the new row. */
+  readonly badge: number;
+  /** How far the place of the new row reaches past its items, at their sides and above them. */
+  readonly out: number;
+  readonly over: number;
+  /**
+   * The button that halves the new row, its gap after the "?" row, how much of the panel's right it
+   * leaves free on a task outside a lesson, and its type.
+   */
+  readonly half: {
+    readonly width: number;
+    readonly height: number;
+    readonly gap: number;
+    readonly clear: number;
+    readonly size: number;
+  };
+  /** The type of the words on the place while it is empty. */
+  readonly words: number;
+}
+
+/**
+ * The sizes of a scene that joins its rows: on a phone its lines, two or three of the task's, the new
+ * one and the "?", lie closer than a scene's without it, a shape 26, a line 35 with 3 between, so that
+ * five lines, the button and the row of options take 250 and stand in sight together under a
+ * statement; on an iPad they are the rows' own, the column of their numbers wider by the disc.
+ */
+export const JOIN_SIZES: Readonly<Record<Device, RowSizes & { readonly join: JoinSizes }>> = {
+  phone: {
+    ...ROW_SIZES.phone,
+    item: 26,
+    sign: 13,
+    arm: 8,
+    label: 20,
+    height: 35,
+    between: 3,
+    beam: 2,
+    tip: 2,
+    pivot: 5,
+    foot: 8,
+    top: 7,
+    bottom: 7,
+    section: 7,
+    pill: { ...ROW_SIZES.phone.pill, height: 34 },
+    join: {
+      badge: 18,
+      out: 5,
+      over: 2,
+      half: { width: 100, height: 32, gap: 24, clear: 72, size: 14 },
+      words: 12.5,
+    },
+  },
+  ipad: {
+    ...ROW_SIZES.ipad,
+    label: 34,
+    join: {
+      badge: 28,
+      out: 5,
+      over: 2,
+      half: { width: 150, height: 48, gap: 40, clear: 0, size: 18 },
+      words: 16,
+    },
+  },
+};
+
+/** The width of a digit in bold, in its type's size: a little more than the widest system face's. */
+const DIGIT = 0.62;
+
+/** The most a number's type may be, at most `size`, for its digits to lie within a width. */
+export const typeWithin = (n: number, width: number, size: number): number =>
+  Math.min(size, width / (DIGIT * String(n).length));
+
 /**
  * The room of the word beside a row that does not fit, in its type's size: a little more than the
  * wider, the Russian, takes in Apple's own face, the widest of the systems'.
@@ -162,6 +244,24 @@ export interface LaidNumber {
   readonly box: Box;
 }
 
+/** The place of the new row where it lies, what the state has in it, a row or none, and its button. */
+export interface LaidSum {
+  readonly id: string;
+  readonly box: Box;
+  readonly row: LaidShapeRow | null;
+  readonly sizes: JoinSizes;
+  /** The rows in it, its halves and the rows off the half, as the state holds them. */
+  readonly joined: Joined;
+  /** The button that halves it, or null where the step hides it, and what a tap on it finds. */
+  readonly halve: { readonly id: string; readonly box: Box; readonly look: HalveLook } | null;
+}
+
+/** The button "Half": a half taken that a tap gives back or halves, one that may be taken, or no tap now. */
+export type HalveLook = "done" | "can" | "cannot";
+
+/** The classes a button's look adds to its figures': none where half may be taken. */
+export const looksOf = (look: HalveLook): string => (look === "can" ? "" : ` ${look}`);
+
 /** The rows laid, the numbers among the options, and what stays as drawn whatever the state. */
 export interface LaidRows {
   readonly sizes: RowSizes;
@@ -171,6 +271,8 @@ export interface LaidRows {
    */
   readonly scale: number;
   readonly rows: readonly LaidShapeRow[];
+  /** The place of the new row, where the scene joins its rows. */
+  readonly sum: LaidSum | null;
   readonly numbers: readonly LaidNumber[];
   /**
    * Each row's number, its "+" and "=" as bars, with no type, and its pivot; the hairline above the
@@ -179,6 +281,10 @@ export interface LaidRows {
   readonly figures: readonly Drawn[];
   readonly height: number;
 }
+
+/** Every row with items, the new one last. */
+export const rowsLaid = (laid: Pick<LaidRows, "rows" | "sum">): readonly LaidShapeRow[] =>
+  laid.sum === null || laid.sum.row === null ? laid.rows : [...laid.rows, laid.sum.row];
 
 /** A row's width: its items and a sign's room between each two. */
 const rowWidth = (r: Written, s: { readonly item: number; readonly sign: number }): number => {
@@ -255,7 +361,13 @@ export function layNumbers(
       const x = (width - total) / 2 + j * (p.width + p.gap);
       figures.push(
         rect("pill", x, y, p.width, p.height, p.height / 2),
-        words("box-number", x + p.width / 2, y + p.height / 2, p.size, String(n)),
+        words(
+          "box-number",
+          x + p.width / 2,
+          y + p.height / 2,
+          typeWithin(n, p.width - 8, p.size),
+          String(n),
+        ),
       );
       numbers.push({ id: numberPart(n), n, box: { x, y, width: p.width, height: p.height } });
     });
@@ -273,36 +385,46 @@ export function layNumbers(
  * under its last line across the room, its pivot at the middle. `hidden` is a lesson's step's
  * hidden parts, by their IDs: a number of the box hidden is not laid, and no part shown moves.
  * Where the scene supposes a shape's number the rows leave room at their right for the word of a
- * row it breaks, moved left of the middle by no more than that takes.
+ * row it breaks, moved left of the middle by no more than that takes. Where it joins its rows, the
+ * state fills the place of the new row, and nothing else of the layout reads it. Outside a
+ * lesson, `closed`, the button that halves it leaves the panel's right free on a phone, where a host
+ * lays the answer's own; `hosted`, where the host takes every touch of the task, the button is not
+ * laid, nor its room.
  */
 export function layRows(
   scene: Scene,
   width: number,
   on: Device,
   hidden: readonly string[] = [],
+  state?: unknown,
+  { hosted = false, closed = false }: { readonly hosted?: boolean; readonly closed?: boolean } = {},
 ): LaidRows {
-  const s = ROW_SIZES[on];
+  const s = scene.join ? JOIN_SIZES[on] : ROW_SIZES[on];
   const written = writtenRows(scene);
+  const full = fullSum(scene);
+  const join = JOIN_SIZES[on].join;
   const inner = width - 2 * s.side;
   const word = scene.supposeNumber ? NOTE_ROOM * s.note.size : 0;
   const tail = word > 0 ? s.note.gap + word : 0;
-  const room = inner - s.label - tail;
-  const widest = Math.max(...written.map((r) => rowWidth(r, s)));
+  const beyond = tail + (full === null ? 0 : join.out);
+  const room = inner - s.label - beyond;
+  const widest = Math.max(
+    ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s)),
+  );
   const scale = Math.max(Math.min(1, TARGET / s.item), Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);
-  const x0 = s.side + Math.max(0, Math.min((inner - block) / 2, inner - tail - block));
+  const x0 = s.side + Math.max(0, Math.min((inner - block) / 2, inner - beyond - block));
   const start = x0 + s.label;
   const limit = start + room + 0.01;
   const figures: Drawn[] = [];
-  let top = s.top;
-  const rows = written.map((r): LaidShapeRow => {
-    const rowTop = top;
+  // A row laid from a top down, its figures pushed; only the scene's own rows have a number.
+  const layRow = (r: Written, rowTop: number, out: Drawn[]): LaidShapeRow => {
     let line = rowTop;
     let x = start;
     const items: LaidItem[] = [];
-    let eq = { id: `row-${r.n}-eq`, box: { x: 0, y: line, width: signRoom, height: item } };
+    let eq = { id: `${r.id}-eq`, box: { x: 0, y: line, width: signRoom, height: item } };
     const lay = (list: readonly RowItem[], first: "eq" | null) =>
       list.forEach((it, j) => {
         const taken = "minus" in it.token && it.token.minus === true;
@@ -312,7 +434,7 @@ export function layRows(
           x = start + signRoom;
         }
         if (kind === "eq") eq = { ...eq, box: { ...eq.box, x: x - signRoom, y: line } };
-        if (kind !== null) figures.push(...sign(kind, x - signRoom / 2, line + item / 2, s, scale));
+        if (kind !== null) out.push(...sign(kind, x - signRoom / 2, line + item / 2, s, scale));
         items.push({ ...it, box: { x, y: line, width: item, height: item } });
         x += item + signRoom;
       });
@@ -327,30 +449,79 @@ export function layRows(
       ? { x0: start, x1: start + room, y: beamY, pivot: start + room / 2 }
       : { x0: all.x, x1: all.x + all.width, y: beamY, pivot: eq.box.x + signRoom / 2 };
     const { pivot } = beam;
-    figures.push(
-      words("row-label", x0 + s.label / 2, rowTop + item / 2, s.labelSize, String(r.n)),
+    out.push(
       path(
         "row-pivot",
         `M${pivot} ${beamY} L${pivot + s.foot / 2} ${beamY + s.pivot} L${pivot - s.foot / 2} ${beamY + s.pivot} Z`,
       ),
     );
     const height = s.height + (line - rowTop);
-    top = rowTop + height + s.between;
     return {
-      id: `row-${r.n}`,
+      id: r.id,
       n: r.n,
       asked: r.asked,
       box: { x: x0, y: rowTop, width: Math.max(all.x + all.width, beam.x1) - x0, height },
       sides: [
-        { id: `row-${r.n}-left`, side: "left", box: around(left.map((it) => it.box)) },
-        { id: `row-${r.n}-right`, side: "right", box: around(right.map((it) => it.box)) },
+        { id: `${r.id}-left`, side: "left", box: around(left.map((it) => it.box)) },
+        { id: `${r.id}-right`, side: "right", box: around(right.map((it) => it.box)) },
       ],
       items,
       eq,
       note: { x: all.x + all.width + s.note.gap, y: rowTop + item / 2, width: word },
       beam,
     };
-  });
+  };
+  const joined = scene.join ? joinedOf(scene, state) : null;
+  const inSum = joined?.rows.filter((n) => !joined.off.includes(n)) ?? [];
+  let top = s.top;
+  const rows: LaidShapeRow[] = [];
+  const layGiven = (r: Written) => {
+    const row = layRow(r, top, figures);
+    const [x, y] = [x0 + (full === null ? s.label : join.badge) / 2, top + item / 2];
+    const held = inSum.includes(r.n);
+    if (held) figures.push(circle("row-badge", x, y, join.badge / 2));
+    figures.push(words(`row-label${held ? " held" : ""}`, x, y, s.labelSize, String(r.n)));
+    top += row.box.height + s.between;
+    rows.push(row);
+  };
+  written.filter((r) => !r.asked).forEach(layGiven);
+  let sum: LaidSum | null = null;
+  if (full !== null && joined !== null) {
+    // The place is laid for every row added, in as many lines as those take.
+    const { height } = layRow(full, top, []).box;
+    const box = {
+      x: start - join.out,
+      y: top - join.over,
+      width: Math.min(widest * scale, room) + 2 * join.out,
+      height: height + join.over,
+    };
+    const held = writtenSum(scene, state);
+    figures.push(
+      rect(`sum-place${held === null ? " empty" : ""}`, box.x, box.y, box.width, box.height, 10),
+    );
+    const row = held === null ? null : layRow(held, top, figures);
+    sum = { id: SUM, box, row, sizes: join, joined, halve: null };
+    top += height + s.between;
+  }
+  written.filter((r) => r.asked).forEach(layGiven);
+  if (sum !== null && !hosted) {
+    // After the "?" row, or a line lower where the row is long.
+    const { width: w, height: h } = join.half;
+    const free = closed ? width - join.half.clear : width;
+    const last = Math.min(sum.box.x + sum.box.width, free) - w;
+    const asked = rows.find((r) => r.asked);
+    const end = asked === undefined ? last : asked.box.x + asked.box.width;
+    const beside = asked !== undefined && end + signRoom <= last;
+    const x = beside ? Math.min(last, end + join.half.gap) : last;
+    const y = beside ? asked.box.y + (asked.box.height - h) / 2 : top;
+    if (!beside) top += h + s.between;
+    if (halveLaid(scene, hidden)) {
+      const done = sum.joined.halves > 0 ? "done" : "can";
+      const look = canHalve(scene, sum.joined) ? done : "cannot";
+      sum = { ...sum, halve: { id: HALVE, box: { x, y, width: w, height: h }, look } };
+      figures.push(rect(`pill halve${looksOf(look)}`, x, y, w, h, h / 2));
+    }
+  }
   let bottom = top - s.between;
   const gone = hiddenNumbers(scene, hidden);
   let numbers: readonly LaidNumber[] = [];
@@ -360,7 +531,15 @@ export function layRows(
     numbers = laid.numbers;
     bottom = laid.bottom;
   }
-  return { sizes: s, scale, rows, numbers, figures, height: bottom + s.bottom };
+  return {
+    sizes: s,
+    scale,
+    rows,
+    sum,
+    numbers,
+    figures,
+    height: bottom + s.bottom,
+  };
 }
 
 /**
@@ -395,7 +574,8 @@ interface Part {
 
 /**
  * Every part of the rows in order, with its label in the text language: each row, then its
- * left side and its items, its "=", its right side and its items; then the numbers of the box. A
+ * left side and its items, its "=", its right side and its items, the place of the new row before the
+ * "?" row and its button after it; then the numbers of the box. A
  * thing is labelled by its word, a number by its digits and the "?" by its name.
  */
 export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
@@ -410,15 +590,26 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
     row.items
       .filter((it) => it.side === side)
       .map((it) => ({ id: it.id, label: label(it.token), box: it.box }));
+  const within = (row: LaidShapeRow): Part[] => [
+    { id: row.sides[0].id, label: sideLabel(row.n, "left", lang), box: row.sides[0].box },
+    ...items(row, "left"),
+    { id: row.eq.id, label: eqLabel(row.n, lang), box: row.eq.box },
+    { id: row.sides[1].id, label: sideLabel(row.n, "right", lang), box: row.sides[1].box },
+    ...items(row, "right"),
+  ];
+  const rowOf = (row: LaidShapeRow): Part[] => [
+    { id: row.id, label: rowLabel(row.n, lang), box: row.box },
+    ...within(row),
+  ];
+  const { sum } = laid;
   return [
-    ...laid.rows.flatMap((row) => [
-      { id: row.id, label: rowLabel(row.n, lang), box: row.box },
-      { id: row.sides[0].id, label: sideLabel(row.n, "left", lang), box: row.sides[0].box },
-      ...items(row, "left"),
-      { id: row.eq.id, label: eqLabel(row.n, lang), box: row.eq.box },
-      { id: row.sides[1].id, label: sideLabel(row.n, "right", lang), box: row.sides[1].box },
-      ...items(row, "right"),
-    ]),
+    ...laid.rows.filter((row) => !row.asked).flatMap(rowOf),
+    ...(sum === null ? [] : [{ id: sum.id, label: w.newRow, box: sum.box }]),
+    ...(sum === null || sum.row === null ? [] : within(sum.row)),
+    ...laid.rows.filter((row) => row.asked).flatMap(rowOf),
+    ...(sum === null || sum.halve === null
+      ? []
+      : [{ id: sum.halve.id, label: w.half, box: sum.halve.box }]),
     ...laid.numbers.map((n) => ({ id: n.id, label: String(n.n), box: n.box })),
   ];
 }

@@ -101,6 +101,20 @@ describe("what a vector draws", () => {
     expect([...moved]).toContain("a thing moved");
   });
 
+  test("reads the strips, their braces, their buttons and numbers, and each tap on them", () => {
+    expect([...things({ ...vectorOf("fractions-3-beads"), sequences: [] })]).toEqual([
+      "a strip into",
+      "a brace over strip",
+      "a brace over left",
+      "a brace that asks",
+      "a button that cuts",
+    ]);
+    const strips = [...things(vectorOf("compare-groups-3-more"))];
+    expect(strips).toEqual(expect.arrayContaining(["numbers to write", "a number written"]));
+    const cut = [...things(vectorOf("fractions-3-three-cuts"))];
+    expect(cut).toEqual(expect.arrayContaining(["a strip cut", "a part taken"]));
+  });
+
   test("is nothing for a vector the kind does not take, or with no start", () => {
     const key = vectorOf("bars-lesson-key");
     expect(things({ scene: key.scene, sequences: [] }).size).toBe(0);

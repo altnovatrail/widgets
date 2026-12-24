@@ -222,6 +222,19 @@ describe("the marks round a column's parts", () => {
       }
     }
   });
+
+  test("a hint on both carry places: each ring keeps off the other place", () => {
+    for (const width of [PANEL, 640]) {
+      const l = layout(hundreds, width);
+      const ring = (id: string): Box => {
+        const shape = markShape({ id, kind: "highlight" }, { id, box: boxOf(l, id) }, l);
+        if ("polygon" in shape) throw new Error("a carry's mark is a rectangle");
+        return shape.rect;
+      };
+      expect(right(ring("carry-3"))).toBeLessThan(boxOf(l, "carry-2").x);
+      expect(ring("carry-2").x).toBeGreaterThan(right(boxOf(l, "carry-3")));
+    }
+  });
 });
 
 describe("what a state lays on a column", () => {
@@ -317,7 +330,7 @@ describe("what the panel says of a tap on a column", () => {
       tapSaid(tap, of(id), parts, undefined, lang, 0, true);
     const first: Tap = { place: null, placeFirst: true };
     expect(said(first, "box-3", "en")).toBe("Tap a place first, then a digit.");
-    expect(said(first, "box-3", "ru")).toBe("Сначала коснитесь места, потом цифры.");
+    expect(said(first, "box-3", "ru")).toBe("Сначала нажми на место, потом на цифру.");
     const picked: Tap = { place: "carry-2", picked: true };
     expect(said(picked, "carry-2", "en")).toBe(
       "Carry over the tens: empty: tap a digit in the box to put it there.",

@@ -9,7 +9,9 @@
 // nothing moved, a wrong coin taken back by the widget's undo and the purse laid again by its
 // reset, the buttons hidden with their room kept where the host takes every touch, the fork's coin
 // of 2 played on by taps, a purse chosen by its frame, a kind tried on the hidden coins and let go,
-// and the brief's sizes on a phone's panel. The scene vectors themselves are played by the files of
+// and the brief's sizes on a phone's panel; and, on the narrower panel of a sheet drawn back, a tray
+// of eight whole, a coin taken past its disc, the choices in one line and a card grown by a tap
+// above its cell. The scene vectors themselves are played by the files of
 // their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the
 // widget sends is held to the protocol by the test host. The engines are those the environment's
 // ENGINES names, all three without it.
@@ -53,7 +55,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 const key = () => named("tree-lesson-key.json").scene;
 const riddle = () => named("tree-lesson-riddle.json").scene;
@@ -409,6 +411,70 @@ bundleInEngines("tree", (on) => {
         await frameWidth(tab, wide);
         await settled(tab);
       }
+    },
+  );
+
+  /** A panel as wide as a phone's sheet drawn back gives, for as long as a play takes. */
+  const narrow = async (width: number, play: () => Promise<void>) => {
+    const wide = await frameWidth(tab, `${width}px`);
+    try {
+      await quiet(tab);
+      await play();
+    } finally {
+      await frameWidth(tab, wide);
+      await settled(tab);
+    }
+  };
+  /** What the page draws past either side of the widget's window, by its look, its text and its edges. */
+  const cut = async () =>
+    (await frame()).locator("svg *").evaluateAll((all) =>
+      all.flatMap((e) => {
+        const { left, right, width } = e.getBoundingClientRect();
+        const out =
+          width > 0 && (left < -0.5 || right > e.ownerDocument.documentElement.clientWidth + 0.5);
+        return out ? [`${e.getAttribute("class")} ${left} ${right}`] : [];
+      }),
+    );
+
+  test.each([246, 287])(
+    "lays the whole tray of eight on a panel of %i and pays with a tap beside a coin",
+    slow,
+    async (width) => {
+      await open(named("coins-3-box.json").scene);
+      await narrow(width, async () => {
+        const at = await parts();
+        const tray = at.get("tray") as Box;
+        const first = at.get("tray.1") as Box;
+        const last = at.get("tray.8") as Box;
+        expect(first.x).toBeGreaterThan(tray.x);
+        expect(last.x + last.width).toBeLessThan(tray.x + tray.width);
+        const coin = at.get("strip-20") as Box;
+        // Past the coin's disc, within the 44 it takes a finger on.
+        await click(tab, { ...coin, x: coin.x - 5, width: 0 });
+        expect(await stateAt(1)).toEqual({ taken: { strip: [20] } });
+        await settled(tab);
+        expect(await cut()).toEqual([]);
+      });
+    },
+  );
+
+  test(
+    "lays the choices of grade 3's shows in one line on a panel of 210, and grows a card by a tap above it",
+    slow,
+    async () => {
+      await open(named("enumeration-3-box.json").scene);
+      await narrow(210, async () => {
+        const at = await parts();
+        const tops = ["level-1", "level-2", "level-3"].map((id) => (at.get(id) as Box).y);
+        for (const top of tops) expect(top).toBeCloseTo(tops[0] as number, 1);
+        expect(await cut()).toEqual([]);
+      });
+      await open(named("enumeration-3-key.json").scene);
+      await narrow(246, async () => {
+        const two = (await parts()).get("two") as Box;
+        await click(tab, { ...two, y: two.y - 10, height: 0 });
+        expect(await stateAt(1)).toMatchObject({ grown: ["root", "two"] });
+      });
     },
   );
 

@@ -1,0 +1,211 @@
+{
+  "description": "The fork of the lesson views of grade 3: Ida's block, 4 wide, 3 deep and 3 high, 36 cubes, with a tunnel from the front to the back and one from side to side, which cross in the middle. With the first one out the top layer is lifted, as the fork's wrong options play it, and the row of the second shows a place empty already; the second takes 3 cubes more, 6 in all, so 30 are left. 29 counts the shared cube twice, 32 takes the 4 ends alone, 6 are the cubes gone. A tunnel put back and a cut of no name play too, and the middle layer does not lift.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 3],
+      "cuts": [
+        {
+          "id": "front",
+          "label": "the first tunnel",
+          "tunnel": "front",
+          "at": [2, 2]
+        },
+        {
+          "id": "side",
+          "label": "the second tunnel",
+          "tunnel": "right",
+          "at": [2, 2]
+        }
+      ],
+      "lift": [3]
+    },
+    "box": [
+      {
+        "number": 6
+      },
+      {
+        "number": 29
+      },
+      {
+        "number": 30
+      },
+      {
+        "number": 32
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "taken": [],
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front"],
+          "lifted": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front"],
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front"],
+          "lifted": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "side"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front", "side"],
+          "lifted": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front", "side"],
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "29"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "29",
+          "eye": null,
+          "taken": ["front", "side"],
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "32",
+          "eye": null,
+          "taken": ["front", "side"],
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null,
+          "taken": ["front", "side"],
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "30"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "30",
+          "eye": null,
+          "taken": ["front", "side"],
+          "lifted": [3]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "30",
+          "eye": null,
+          "taken": ["side"],
+          "lifted": [3]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "top"
+        },
+        "refused": "no-cut"
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "refused": "not-to-lift"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "whole": 36,
+      "takes": {
+        "front": 3,
+        "side": 4
+      },
+      "layers": [12, 6, 12]
+    }
+  }
+}

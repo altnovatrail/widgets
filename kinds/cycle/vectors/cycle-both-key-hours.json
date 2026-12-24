@@ -1,0 +1,152 @@
+{
+  "description": "The first step of the key of the lesson on hours and minutes, a goal of its own on the same clock: the two whole hours alone, 120 minutes back, at 11:15. An hour fewer and an hour more meet nothing, nor does the way with its minutes.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:15"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "A",
+        "minutes": [120]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": -2
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": -3
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -2,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": -2
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -7,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -7,
+              "60": -2
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [11, 15],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [1, 15],
+      "minutes": -120,
+      "hops": {
+        "5": 0,
+        "60": -2
+      },
+      "lands": [[12, 15], [11, 15]],
+      "time": [11, 15],
+      "long": 3,
+      "short": [11, 12]
+    }
+  }
+}

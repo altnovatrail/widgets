@@ -1,11 +1,13 @@
 // The things a line's places hold — beads on a string, shapes in a row, cards with a number,
-// pictures of toys and animals — and the row of options, the things a learner may put on a place. A scene
-// names each thing once, by an ID of its own, with how it looks; a place holds a thing the scene
-// gives by its ID, the asked "?", or nothing, an empty place, and the box lists the IDs of the
-// things it holds, each the part "box-<id>" on the widget. Things change no rule of posts, cuts or
-// a jumper: a goal reads them, and the box's operations put them on places.
+// pictures of toys and animals, figures of squares — and the row of options, the things a learner
+// may put on a place. A scene names each thing once, by an ID of its own, with how it looks; a
+// place holds a thing the scene gives by its ID, the asked "?", or nothing, an empty place, and the
+// box lists the IDs of the things it holds, each the part "box-<id>" on the widget. Things change
+// no rule of posts, cuts or a jumper: a goal reads them, and the box's operations put them on
+// places.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
+import { type Figure, figureForm, oneScale, readFigure } from "./figure.js";
 import type { Schema } from "./operation.js";
 
 /** The colours a bead or a shape has. */
@@ -99,6 +101,12 @@ export const maxName = 24;
 /** The greatest number a card shows in figures. */
 export const maxCard = 100;
 
+/**
+ * The greatest number a card of a line shows in figures: a rule of a row and a run of gaps come to
+ * more than the hundred that the other kinds' cards go to.
+ */
+export const maxLineCard = 1000;
+
 /** The greatest number a card shows in dots, which a child counts at a glance. */
 export const maxDots = 12;
 
@@ -125,10 +133,10 @@ export type Look<P extends string> =
   | { readonly picture: P; readonly name?: string };
 
 /**
- * A thing of a line: a look whose picture is of the line's set, and the letter a notebook writes
- * it by, in the lesson's language, where the scene gives one.
+ * A thing of a line: a look whose picture is of the line's set, or a figure of squares, and the
+ * letter a notebook writes it by, in the lesson's language, where the scene gives one.
  */
-export type Thing = Look<Picture> & { readonly letter?: string };
+export type Thing = (Look<Picture> | Figure) & { readonly letter?: string };
 
 /** The longest letter of a thing, in characters: one letter, or two where a lesson writes so. */
 export const maxLetter = 2;
@@ -173,13 +181,15 @@ const colorOf = (value: unknown, path: string, errors: SceneError[]) =>
 
 /**
  * A thing as a scene describes it, its picture of the set given, or undefined with its errors added;
- * a value of none of the forms adds no error, so that a kind with a form more reads it first.
+ * a value of none of the forms adds no error, so that a kind with a form more reads it first. The
+ * greatest number of a card in figures is `most`.
  */
 export function readLook<P extends string>(
   value: unknown,
   path: string,
   errors: SceneError[],
   set: readonly P[],
+  most = maxCard,
 ): Look<P> | undefined {
   const before = errors.length;
   const has = (name: string) => isObject(value) && Object.hasOwn(value, name);
@@ -211,7 +221,7 @@ export function readLook<P extends string>(
       errors.push({ path: pointer(path, "dots"), message: "true or false" });
       return undefined;
     }
-    const card = integer(o.card, pointer(path, "card"), errors, 0, dots ? maxDots : maxCard);
+    const card = integer(o.card, pointer(path, "card"), errors, 0, dots ? maxDots : most);
     return card === undefined || errors.length > before ? undefined : { card, dots };
   }
   if (has("picture")) {
@@ -260,9 +270,12 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
       });
     }
   }
-  const thing = readLook(look, path, errors, pictures);
+  const thing =
+    isObject(look) && Object.hasOwn(look, "figure")
+      ? readFigure(look, path, errors)
+      : readLook(look, path, errors, pictures, maxLineCard);
   if (thing === undefined && errors.length === before) {
-    errors.push({ path, message: "a thing: a bead, a shape, a card or a picture" });
+    errors.push({ path, message: "a thing: a bead, a shape, a card, a picture or a figure" });
   }
   if (thing === undefined || errors.length > before) return undefined;
   return letter === undefined ? thing : { ...thing, letter };
@@ -328,6 +341,7 @@ function readCatalogue(value: unknown, path: string, errors: SceneError[]) {
     const thing = readThing(value[id], at, errors);
     if (thing !== undefined) things.set(id, thing);
   }
+  oneScale(things);
   return errors.length > before ? undefined : { things, untold };
 }
 
@@ -426,8 +440,11 @@ export const lookForm = (
   required: string[],
 ): Schema => ({ description, type: "object", properties, required });
 
-/** The forms of a look in a kind's schema, its pictures of the set given, for a oneOf. */
-export function lookForms(set: readonly string[]): Schema[] {
+/**
+ * The forms of a look in a kind's schema, its pictures of the set given and the greatest number of
+ * a card in figures, for a oneOf.
+ */
+export function lookForms(set: readonly string[], most = maxCard): Schema[] {
   const color = { description: "The colour.", enum: [...colors] };
   return [
     lookForm("A bead of a colour.", { bead: color }, ["bead"]),
@@ -439,7 +456,7 @@ export function lookForms(set: readonly string[]): Schema[] {
     lookForm(
       "A card with a number in figures.",
       {
-        card: { description: "The number.", type: "integer", minimum: 0, maximum: maxCard },
+        card: { description: "The number.", type: "integer", minimum: 0, maximum: most },
         dots: { description: "Not in dots; the same where left out.", const: false },
       },
       ["card"],
@@ -499,7 +516,7 @@ export function thingsSchema(maxPlaces: number): {
       },
       thing: {
         description:
-          "How a thing looks — a bead, a shape, a card with a number or a picture —, and the letter a notebook writes it by, where the lesson gives one.",
+          "How a thing looks — a bead, a shape, a card with a number, a picture or a figure of squares —, and the letter a notebook writes it by, where the lesson gives one.",
         properties: {
           letter: {
             description: `The letter a notebook writes the thing by, in the lesson's language, as "R" for a red bead: 1 to ${maxLetter} characters, not only spaces; the widget lays it under each place of a row that holds the thing. None where left out.`,
@@ -509,7 +526,7 @@ export function thingsSchema(maxPlaces: number): {
             pattern: "\\S",
           },
         },
-        oneOf: lookForms(pictures),
+        oneOf: [...lookForms(pictures, maxLineCard), figureForm],
       },
     },
     members: {

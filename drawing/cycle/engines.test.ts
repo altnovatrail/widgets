@@ -73,7 +73,7 @@ function laidAt640(scene: Scene): { reach: readonly Target[]; gaps: string[] } {
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 /** The parts no hop moves: every one but the hands. */
 const still = (at: Map<string, Box>) =>
@@ -244,6 +244,47 @@ bundleInEngines("cycle", (on) => {
       for (let i = 6; i <= 25; i++) await tapOn("A-on");
       await expect.poll(said).toBe("The clock goes no further than 2 hours from its start.");
       expect(await stateAt(24)).toEqual({ hops: { A: 24 }, chosen: null });
+    },
+  );
+
+  test(
+    "turns a clock by its four buttons, two hours and three fives back, no hour moved, and refuses the sixth hour and the thirteenth five",
+    slow,
+    async () => {
+      await open(named("cycle-both-key.json").scene);
+      const before = await parts();
+      const f = await frame();
+      expect(await f.locator("text.button-face").allTextContents()).toEqual([
+        "◀ 5",
+        "5 ▶",
+        "◀ 1 h",
+        "1 h ▶",
+      ]);
+      for (let i = 0; i < 2; i++) await tapOn("A-back-hour");
+      for (let i = 0; i < 3; i++) await tapOn("A-back");
+      expect(await stateAt(5)).toEqual({ hops: { A: { "60": -2, "5": -3 } } });
+      await settled(tab);
+      expect(await f.locator("text.hours").textContent()).toBe("2 h");
+      expect(await f.locator("text.hop").allTextContents()).toEqual(["5", "10", "15"]);
+      expect(await status()).toBe("Clock A, 1:15, now 11:00, 2 h back");
+      const after = await parts();
+      for (const [id, box] of still(before)) {
+        const { x, y, width, height } = after.get(id) as Box;
+        expect({ x, y, width, height }, id).toEqual({
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+        });
+      }
+      for (let i = 0; i < 4; i++) await tapOn("A-back-hour");
+      await expect.poll(said).toBe("The clock goes no further than 5 hours from its start.");
+      expect(await call("hop", { clock: "A", by: -9, minutes: 5 }, 8, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      await tapOn("A-back");
+      await expect.poll(said).toBe("That is a whole hour in fives: for an hour there is «1 h».");
+      expect(await stateAt(9)).toEqual({ hops: { A: { "60": -5, "5": -12 } } });
     },
   );
 

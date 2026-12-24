@@ -1,0 +1,40 @@
+{
+  "description": "A scene the kind refuses: three braces on a ring, whose middle holds two.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "closed": true,
+      "braces": {
+        "runs": [
+          {
+            "from": 0,
+            "to": 1,
+            "worth": 3
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "worth": 3
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "worth": 12
+          }
+        ]
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/braces/runs",
+        "message": "an array of 1 to 2 items"
+      }
+    ]
+  }
+}

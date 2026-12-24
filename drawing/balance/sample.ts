@@ -29,6 +29,7 @@ export const SAMPLE: readonly string[] = [
   "balance-lesson-key.json",
   "balance-potato-onions.json",
   "cases.json",
+  "shape-sums-3-key-one-of-each.json",
   "shape-sums-lesson-fork.json",
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
@@ -50,7 +51,7 @@ export function isDrawn(vector: { readonly scene: unknown }): boolean {
 
 /** What a goal asks, by the member that names it, whatever order the scene writes its members in. */
 const goalName = (goal: Goal): string =>
-  ["which", "order", "odd", "count", "weight", "values"].find((k) => k in goal) ?? "";
+  ["which", "order", "odd", "count", "weight", "values", "joined"].find((k) => k in goal) ?? "";
 
 /**
  * What a vector draws and plays, each thing a few words: the balances side by side or one under
@@ -127,12 +128,23 @@ export function things(vector: Sampled): ReadonlySet<string> {
   return found;
 }
 
+/** How many rows a state's new row holds, how many times it was halved, and how many are off it. */
+type Tally = { readonly rows: number; readonly halves: number; readonly off: number };
+const NO_ROWS: Tally = { rows: 0, halves: 0, off: 0 };
+function tally(state: Readonly<Record<string, unknown>>): Tally {
+  if (!isObject(state.joined)) return NO_ROWS;
+  const { rows, halves, off } = state.joined;
+  const count = (list: unknown) => (Array.isArray(list) ? list.length : 0);
+  return { rows: count(rows), halves: Number(halves), off: count(off) };
+}
+
 /**
  * What a vector of rows draws and plays: the rows and the row of options, copies of a shape on a row, a
  * number on a row and beside the things asked, the "?" row and the goal; and each tap it plays to
  * a state — a number chosen, another in its place and one let go, a number written in a shape,
- * another written in its place and one taken back, a shape taken off both sides of a row, and a
- * shape or a number supposed off one side.
+ * another written in its place and one taken back, a shape taken off both sides of a row, a
+ * shape or a number supposed off one side, and on the new row a row added or taken out, a half taken
+ * or given back, and a row off the half or put back.
  */
 function rowThings(
   vector: Sampled,
@@ -151,9 +163,11 @@ function rowThings(
     if (row.asked) found.add("the row of the ?");
     if (row.items.some((it) => "minus" in it.token)) found.add("a term taken away");
   }
+  if (laid.sum !== null) found.add("the place of the new row");
   if (goal !== null) found.add(`goal ${goalName(goal)}`);
   for (const sequence of vector.sequences) {
     let chosen: unknown = null;
+    let joined: Tally = NO_ROWS;
     let values: Readonly<Record<string, unknown>> = {};
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
@@ -169,6 +183,14 @@ function rowThings(
         else
           found.add(values[shape] === undefined ? "write a number" : "write in place of another");
       }
+      const now = tally(step.state);
+      if ("join" in move && now.halves > 0) {
+        found.add(now.off > joined.off ? "a row off the half" : "a row back on the half");
+      } else if ("join" in move) {
+        found.add(now.rows > joined.rows ? "a row added" : "a row taken out");
+      }
+      if ("halve" in move) found.add(now.halves > 0 ? "half taken" : "half given back");
+      joined = now;
       if (isObject(move.take)) found.add("take off both sides");
       if (isObject(move.suppose)) {
         found.add(

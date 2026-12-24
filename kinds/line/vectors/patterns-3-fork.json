@@ -1,0 +1,109 @@
+{
+  "description": "The fork of grade 3's lesson of patterns: stages 1 to 5 have 4, 7, 10, 13 and 16 squares, cards; how many has stage 10? Each option supposes the place its way is seen on: twice stage 5 on place 2, where 7 is not twice 4; ten stages of 4 on place 1, the only one with 4 to lay; five more steps of 3 on place 10, the four numbers before it laid by the row's step and its own left out. Those four cards are named by their order, not their numbers. The options 31, 32 and 34 are the step's after the right one.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "c4": {
+          "card": 4
+        },
+        "c7": {
+          "card": 7
+        },
+        "c10": {
+          "card": 10
+        },
+        "c13": {
+          "card": 13
+        },
+        "c16": {
+          "card": 16
+        },
+        "more-1": {
+          "card": 19
+        },
+        "more-2": {
+          "card": 22
+        },
+        "more-3": {
+          "card": 25
+        },
+        "more-4": {
+          "card": 28
+        },
+        "c31": {
+          "card": 31
+        },
+        "c32": {
+          "card": 32
+        },
+        "c34": {
+          "card": 34
+        }
+      },
+      "holds": ["c4", "c7", "c10", "c13", "c16", null, null, null, null, "?"],
+      "box": ["c31", "c32", "c34"]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 10
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 10
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

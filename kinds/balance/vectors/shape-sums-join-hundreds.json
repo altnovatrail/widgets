@@ -1,0 +1,217 @@
+{
+  "description": "Rows of hundreds, the greatest numbers a row beside a box holds: a triangle + a circle = 410, the circle + a square = 290, the triangle + the square = 300, all three rows 1000 and half of them 500; the \"?\" the square, 90, a box of three-digit numbers and 1000.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 410
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 290
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 300
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [90, 210, 500, 1000],
+    "join": true,
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "halves": 0,
+        "off": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1000
+        },
+        "state": {
+          "chosen": 1000,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": 1000,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 1,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": 1000,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 1,
+            "off": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 90
+        },
+        "state": {
+          "chosen": 90,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 1,
+            "off": [1]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 90,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2, 3],
+          "shared": 2,
+          "off": 1,
+          "thing": "square",
+          "number": 90
+        },
+        {
+          "row": 2,
+          "thing": "circle",
+          "number": 200
+        },
+        {
+          "row": 1,
+          "thing": "triangle",
+          "number": 210
+        }
+      ]
+    }
+  }
+}

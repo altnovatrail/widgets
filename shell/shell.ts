@@ -42,6 +42,7 @@ import type {
   Solved,
   Surface,
   Taken,
+  Trail,
   View,
   WidgetKind,
 } from "./widget.js";
@@ -70,24 +71,30 @@ type Message = { readonly [member: string]: unknown };
 type Phase = "waiting" | "starting" | "ready" | "failed";
 type Event = StateParams["event"];
 
+// A state with the moves that led to it, which an undo brings back together.
+interface Held<State extends Json, Move extends Json> {
+  readonly state: State;
+  readonly trail: Trail<State, Move>;
+}
+
 // The tutor's reply whose calls come now. Its calls run in order, each on the version the one
 // before left, and are one step of the learner's undo: before is the state and the history from
 // before its first change, which the step brings back. It stays open until the learner changes
 // the state or another reply comes.
-interface Batch<State> {
+interface Batch<State extends Json, Move extends Json> {
   readonly id: number;
   /** The version its first call came at. */
   readonly from: number;
   open: boolean;
-  before?: { readonly state: State; readonly history: readonly State[] };
+  before?: { readonly at: Held<State, Move>; readonly history: readonly Held<State, Move>[] };
 }
 
 // What a call may change, kept to be put back where it is refused.
-interface Snapshot<State> {
-  readonly state: State;
+interface Snapshot<State extends Json, Move extends Json> {
+  readonly at: Held<State, Move>;
   readonly version: number;
-  readonly history: readonly State[];
-  readonly batch: Batch<State> | undefined;
+  readonly history: readonly Held<State, Move>[];
+  readonly batch: Batch<State, Move> | undefined;
   readonly marks: ReadonlyMap<string, number>;
   readonly looks: ReadonlyMap<string, { readonly look: string; readonly changed: number }>;
 }
@@ -126,15 +133,17 @@ export class Shell<
   #handles: Handles<Scene, State, Move, D> | undefined;
   #scene!: Scene;
   #state!: State;
+  // The moves that led to the state, kept for a kind whose drawing writes them, and else none.
+  #trail!: Trail<State, Move>;
   // The state reset lays: the scene's own, or in a lesson's segment the one the step's view laid.
-  #ground!: State;
+  #ground!: Held<State, Move>;
   // A task's scene as init brought it, and its whole state graph once a handle of class solve has
   // asked the solver: null where the graph passes one of the kind's limits.
   #sceneInput: unknown;
   #sceneGraph: Graph<State, Move> | null | undefined;
   // In a lesson's segment, its steps and the view laid now.
   #walkthrough: Walkthrough<Scene, State, Move> | undefined;
-  #laid: Laid<Scene, State> | undefined;
+  #laid: Laid<Scene, State, Move> | undefined;
   #version = 0;
   #seed = "0";
   #mode: Mode = "child";
@@ -150,8 +159,8 @@ export class Shell<
   #interfaceLanguage = "en";
   #textLanguage: string | undefined;
   // The states before each change, the last on top: what an undo brings back.
-  #history: State[] = [];
-  #batch: Batch<State> | undefined;
+  #history: Held<State, Move>[] = [];
+  #batch: Batch<State, Move> | undefined;
   // The batches before the last: a late call of one is stale, and opens none again.
   readonly #pastBatches = new Set<number>();
   // The tutor's highlights: each part with the version its call stood on.
@@ -159,7 +168,7 @@ export class Shell<
   // Each part's look and the version it last changed at.
   #looks = new Map<string, { readonly look: string; readonly changed: number }>();
   // While a call runs: what it would send, and what to put back if it is refused.
-  #call: { readonly snapshot: Snapshot<State>; readonly outbox: ToHost[] } | undefined;
+  #call: { readonly snapshot: Snapshot<State, Move>; readonly outbox: ToHost[] } | undefined;
 
   constructor(port: Port, kind: WidgetKind<Scene, State, Move, D>) {
     this.#port = port;
@@ -318,7 +327,7 @@ export class Shell<
         return this.#error(id, errorCodes.invalidParams, said(refusal));
       }
       this.#handles = new Handles(this.#kind);
-      this.#state = params.resume ? (params.resume.state as State) : this.#ground;
+      this.#lie(this.#begun(params.resume?.state as State | undefined));
       this.#version = params.resume?.version ?? 0;
       this.#seed = params.seed;
       this.#mode = params.mode;
@@ -362,7 +371,7 @@ export class Shell<
     }
     this.#scene = read.scene;
     this.#sceneInput = input;
-    this.#ground = this.#kind.rules.start(read.scene);
+    this.#ground = this.#from(this.#kind.rules.start(read.scene));
     return undefined;
   }
 
@@ -380,7 +389,7 @@ export class Shell<
     this.#place = "segment";
     this.#laid = laid;
     this.#scene = laid.scene;
-    this.#ground = laid.state;
+    this.#ground = laid;
     return undefined;
   }
 
@@ -396,7 +405,7 @@ export class Shell<
     this.#batch = undefined;
     this.#guard(() => this.#clearShowings());
     if (this.#failed()) return;
-    const before = this.#laid as Laid<Scene, State>;
+    const before = this.#laid as Laid<Scene, State, Move>;
     const another = laid.name !== before.name;
     const moved = another || !this.#same(laid.state, this.#state);
     // A part of another scene is another part, though its ID and look be the same: it changed now,
@@ -404,7 +413,7 @@ export class Shell<
     if (another) this.#looks = new Map();
     this.#laid = laid;
     this.#scene = laid.scene;
-    this.#ground = laid.state;
+    this.#ground = laid;
     this.#history = [];
     if (moved) {
       const event = {
@@ -412,9 +421,11 @@ export class Shell<
         step: laid.step,
         ...(laid.option === undefined ? {} : { option: laid.option }),
       } as const;
-      this.#change(laid.state, event, { animate: true }, false);
+      this.#change(laid, event, { animate: true }, false);
       return;
     }
+    // The moves are the step's now, however the learner came to the same state.
+    this.#lie(laid);
     this.#guard(() => {
       (this.#drawing as D).show(this.#view(), { animate: false });
       this.#sendParts();
@@ -463,7 +474,7 @@ export class Shell<
     if (handle === undefined) return refused(refusals.noHandle);
     if (!handles.fits(handle.name, params.arguments)) return refused(refusals.badArguments);
     if (!allowed(handle.class, this.#mode, this.#place)) return refused(refusals.notAllowed);
-    const batch = this.#batch as Batch<State>;
+    const batch = this.#batch as Batch<State, Move>;
     const onTime =
       this.#version === params.version || (batch.open && batch.from === params.version);
     // A show call never changes the state, so it is never stale: what it lays holds on to its
@@ -559,6 +570,9 @@ export class Shell<
       get state() {
         return shell.#state;
       },
+      get trail() {
+        return shell.#kind.trail === true ? shell.#trail : undefined;
+      },
       get version() {
         return shell.#version;
       },
@@ -599,7 +613,7 @@ export class Shell<
     if (!this.#kind.rules.hasGoal(this.#scene)) return { ok: false, reason: "no-goal" };
     let graph: Graph<State, Move> | null | undefined;
     if (this.#walkthrough !== undefined) {
-      graph = this.#walkthrough.graph(this.#laid as Laid<Scene, State>);
+      graph = this.#walkthrough.graph(this.#laid as Laid<Scene, State, Move>);
     } else {
       this.#sceneGraph ??= sceneGraph(this.#kind.rules, this.#sceneInput, this.#seed) ?? null;
       graph = this.#sceneGraph;
@@ -613,10 +627,43 @@ export class Shell<
     return this.#phase === "failed";
   }
 
-  #snapshot(): Snapshot<State> {
+  // The state now with the moves that led to it.
+  #held(): Held<State, Move> {
+    return { state: this.#state, trail: this.#trail };
+  }
+
+  // A state no move is known to have led to.
+  #from(state: State): Held<State, Move> {
+    return { state, trail: { from: state, moves: [] } };
+  }
+
+  // What a widget starts at: the ground, or the state it is resumed at, which the ground's own moves
+  // led to where the two are one.
+  #begun(resumed: State | undefined): Held<State, Move> {
+    if (resumed === undefined || this.#same(resumed, this.#ground.state)) return this.#ground;
+    return this.#from(resumed);
+  }
+
+  // The state becomes the one held, with its moves.
+  #lie({ state, trail }: Held<State, Move>): void {
+    this.#state = state;
+    this.#trail = trail;
+  }
+
+  // Whether two are one state, and for a kind whose drawing writes the moves come to by the same
+  // ones: a way that came back to where it began left its lines, which undo and reset take back.
+  #sameHeld(a: Held<State, Move>, b: Held<State, Move>): boolean {
+    if (!this.#same(a.state, b.state)) return false;
+    if (this.#kind.trail !== true) return true;
+    const way = ({ trail }: Held<State, Move>) =>
+      canonicalKey([trail.from, ...trail.moves.map(({ move }) => move)]);
+    return way(a) === way(b);
+  }
+
+  #snapshot(): Snapshot<State, Move> {
     const batch = this.#batch;
     return {
-      state: this.#state,
+      at: this.#held(),
       version: this.#version,
       history: [...this.#history],
       batch: batch === undefined ? undefined : { ...batch },
@@ -625,8 +672,8 @@ export class Shell<
     };
   }
 
-  #restore(snapshot: Snapshot<State>): void {
-    this.#state = snapshot.state;
+  #restore(snapshot: Snapshot<State, Move>): void {
+    this.#lie(snapshot.at);
     this.#version = snapshot.version;
     this.#history = [...snapshot.history];
     this.#batch = snapshot.batch === undefined ? undefined : { ...snapshot.batch };
@@ -635,7 +682,7 @@ export class Shell<
   }
 
   // Puts back what a refused call changed, the drawing too.
-  #rollback(snapshot: Snapshot<State>): void {
+  #rollback(snapshot: Snapshot<State, Move>): void {
     const moved = this.#version !== snapshot.version;
     this.#restore(snapshot);
     this.#guard(() => {
@@ -647,10 +694,10 @@ export class Shell<
 
   // Whether a state is one of the history a call found — the state it found among them — or the
   // state reset lays.
-  #inHistory(state: State, snapshot: Snapshot<State>): boolean {
+  #inHistory(state: State, snapshot: Snapshot<State, Move>): boolean {
     const key = canonicalKey(state);
-    return [...snapshot.history, snapshot.state, this.#ground].some(
-      (other) => canonicalKey(other) === key,
+    return [...snapshot.history, snapshot.at, this.#ground].some(
+      (other) => canonicalKey(other.state) === key,
     );
   }
 
@@ -662,16 +709,16 @@ export class Shell<
     batch.open = false;
     const before = batch.before;
     if (before === undefined) return;
-    this.#history = this.#same(before.state, this.#state)
+    this.#history = this.#sameHeld(before.at, this.#held())
       ? [...before.history]
-      : [...before.history, before.state];
+      : [...before.history, before.at];
   }
 
   // A change of the tutor's: the first of its batch keeps what the step of undo brings back.
   #openStep(): void {
     const batch = this.#batch;
     if (batch?.open === true && batch.before === undefined) {
-      batch.before = { state: this.#state, history: [...this.#history] };
+      batch.before = { at: this.#held(), history: [...this.#history] };
     }
   }
 
@@ -704,14 +751,20 @@ export class Shell<
   }
 
   #view(): View<Scene, State, Move> {
-    const view = { scene: this.#scene, state: this.#state, version: this.#version };
+    const view = {
+      scene: this.#scene,
+      state: this.#state,
+      version: this.#version,
+      ...(this.#kind.trail === true ? { trail: this.#trail } : {}),
+    };
     const walkthrough = this.#walkthrough;
     if (walkthrough === undefined) {
       if (!this.#hosted()) return view;
       const hidden = this.#kind.offered?.(this.#scene as Scene) ?? [];
       return { ...view, hosted: true, ...(hidden.length === 0 ? {} : { hidden }) };
     }
-    return { ...view, lesson: walkthrough.lesson(this.#laid as Laid<Scene, State>, this.#state) };
+    const laid = this.#laid as Laid<Scene, State, Move>;
+    return { ...view, lesson: walkthrough.lesson(laid, this.#state) };
   }
 
   // Whether the host takes every touch of a child's task outside a lesson: the drawing then leaves
@@ -767,7 +820,10 @@ export class Shell<
     // Every move the rules take is a change, one that lays no paint too: someone made it. A move
     // is JSON by the kind's schema, read-only as the kind holds it, and sent as it is.
     const event = { by, move: move as StateParams["state"] } as const;
-    this.#change(played.state, event, { move, animate: true });
+    const stage = { move, state: played.state };
+    const { from, moves } = this.#trail;
+    const trail = this.#kind.trail === true ? { from, moves: [...moves, stage] } : this.#trail;
+    this.#change({ state: played.state, trail }, event, { move, animate: true });
     return { ok: true, version: this.#version };
   }
 
@@ -779,15 +835,15 @@ export class Shell<
     const changes =
       rewind === "undo"
         ? this.#history.length > 0 || (batch?.open === true && batch.before !== undefined)
-        : !this.#same(this.#ground, this.#state);
+        : !this.#sameHeld(this.#ground, this.#held());
     if (!changes) return false;
     if (by === "learner") this.#closeBatch();
     else this.#openStep();
-    let to: State | undefined;
+    let to: Held<State, Move> | undefined;
     if (rewind === "undo") {
       to = this.#history.pop();
-    } else if (!this.#same(this.#ground, this.#state)) {
-      this.#history.push(this.#state);
+    } else if (!this.#sameHeld(this.#ground, this.#held())) {
+      this.#history.push(this.#held());
       to = this.#ground;
     }
     if (to === undefined) return false;
@@ -801,11 +857,12 @@ export class Shell<
 
   // The state changes: the version grows when the change is taken, before any animation ends,
   // and the host hears the whole state, the event, then the parts.
-  #change(state: State, event: Event, change: Change<Move>, remember = true): void {
+  #change(to: Held<State, Move>, event: Event, change: Change<Move>, remember = true): void {
+    const { state } = to;
     if (event.by === "learner") this.#closeBatch();
     else if (event.by === "tutor") this.#openStep();
-    if (remember) this.#history.push(this.#state);
-    this.#state = state;
+    if (remember) this.#history.push(this.#held());
+    this.#lie(to);
     this.#version += 1;
     this.#post({
       jsonrpc: "2.0",

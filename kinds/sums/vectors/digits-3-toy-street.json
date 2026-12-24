@@ -1,0 +1,178 @@
+{
+  "description": "The largest odd number of three places from the cards 4, 7, 2 and 8: 847, the one odd card kept for the ones. The largest number of all, 874, which is even, put right by moving the 7.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [4, 7, 2, 8],
+    "goal": {
+      "largest": "odd"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 4,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 7,
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 4,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 847,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [],
+          "left": [8]
+        },
+        {
+          "place": "place-2",
+          "lost": [8, 7],
+          "left": [4]
+        },
+        {
+          "place": "place-1",
+          "lost": [8],
+          "left": [7]
+        }
+      ]
+    }
+  }
+}

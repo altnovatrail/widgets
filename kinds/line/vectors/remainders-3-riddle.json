@@ -1,0 +1,106 @@
+{
+  "description": "The riddle of grade 3's lesson of remainders: 150 stickers in a row, a star, a moon, a heart and a circle by turns; how many are moons? 37 whole parts, 148 stickers, have a moon each, and of the two left, a star and a moon, one more: 38. The learner's guess is a tap on a number.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "moon": {
+          "shape": "moon",
+          "color": "blue"
+        },
+        "heart": {
+          "shape": "heart",
+          "color": "red"
+        },
+        "circle": {
+          "shape": "circle",
+          "color": "green"
+        },
+        "n2": {
+          "card": 2
+        },
+        "n37": {
+          "card": 37
+        },
+        "n38": {
+          "card": 38
+        },
+        "n39": {
+          "card": 39
+        },
+        "n50": {
+          "card": 50
+        }
+      },
+      "holds": ["star", "moon", "heart", "circle", "star", "moon", "heart", "circle"],
+      "box": ["n2", "n37", "n38", "n39", "n50"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "count": "moon",
+        "length": 150
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n37"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n37"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n39"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n39"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n38"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n38"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 38,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["star", "moon", "heart", "circle"],
+        "copies": [1, 5]
+      },
+      "row": ["star", "moon", "heart", "circle", "star", "moon", "heart", "circle"]
+    }
+  }
+}

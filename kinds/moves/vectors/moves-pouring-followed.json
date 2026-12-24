@@ -1,0 +1,149 @@
+{
+  "description": "A task that follows moves told: a jug of 10 litres filled, poured into one of 4, which is emptied and filled from it again; what is left in the big jug is 2 litres. The log lists the moves told, and a tap plays them.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "ten",
+        "capacity": 10
+      },
+      {
+        "id": "four",
+        "capacity": 4
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "after": {
+        "moves": [
+          {
+            "fill": "ten"
+          },
+          {
+            "pour": {
+              "from": "ten",
+              "to": "four"
+            }
+          },
+          {
+            "empty": "four"
+          },
+          {
+            "pour": {
+              "from": "ten",
+              "to": "four"
+            }
+          }
+        ],
+        "of": "ten"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "ten": 0,
+        "four": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "ten"
+        },
+        "state": {
+          "holds": {
+            "ten": 10,
+            "four": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "ten",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "ten": 6,
+            "four": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "four"
+        },
+        "state": {
+          "holds": {
+            "ten": 6,
+            "four": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "ten",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "ten": 2,
+            "four": 4
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "four"
+        },
+        "state": {
+          "holds": {
+            "ten": 0,
+            "four": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "four",
+            "to": "ten"
+          }
+        },
+        "state": {
+          "holds": {
+            "ten": 4,
+            "four": 0
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "holds": {
+        "ten": 2,
+        "four": 4
+      }
+    }
+  }
+}

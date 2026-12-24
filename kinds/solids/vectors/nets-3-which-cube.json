@@ -1,0 +1,128 @@
+{
+  "description": "Which cube a net makes with its colours outside: orange on top, red in front and green at the right, C. A has the three the other way round their corner, its mirror image; B shows yellow and orange together, which are across from each other; D has three that meet, the other way round; E shows red and purple, across from each other too.",
+  "scene": {
+    "net": {
+      "rows": [".#..", "####", "...#"],
+      "faces": [
+        {
+          "id": "red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "color": "blue"
+        },
+        {
+          "id": "yellow",
+          "color": "yellow"
+        },
+        {
+          "id": "green",
+          "color": "green"
+        },
+        {
+          "id": "orange",
+          "color": "orange"
+        },
+        {
+          "id": "purple",
+          "color": "purple"
+        }
+      ]
+    },
+    "box": [
+      {
+        "id": "a",
+        "cube": {
+          "top": "orange",
+          "front": "green",
+          "right": "red"
+        }
+      },
+      {
+        "id": "b",
+        "cube": {
+          "top": "orange",
+          "front": "yellow",
+          "right": "red"
+        }
+      },
+      {
+        "id": "c",
+        "cube": {
+          "top": "orange",
+          "front": "red",
+          "right": "green"
+        }
+      },
+      {
+        "id": "d",
+        "cube": {
+          "top": "blue",
+          "front": "yellow",
+          "right": "purple"
+        }
+      },
+      {
+        "id": "e",
+        "cube": {
+          "top": "red",
+          "front": "purple",
+          "right": "blue"
+        }
+      }
+    ],
+    "goal": {
+      "cube": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "c",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-c"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "red": "top",
+        "blue": "left",
+        "yellow": "front",
+        "green": "right",
+        "orange": "back",
+        "purple": "bottom"
+      }
+    }
+  }
+}

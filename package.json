@@ -159,6 +159,17 @@
     "./kinds/logic/logic.schema.json": "./kinds/logic/logic.schema.json",
     "./kinds/logic/logic.handles.json": "./kinds/logic/logic.handles.json",
     "./kinds/logic/vectors/*": "./kinds/logic/vectors/*",
+    "./kinds/moves": {
+      "types": "./lib/kinds/moves/index.d.ts",
+      "default": "./lib/kinds/moves/index.js"
+    },
+    "./kinds/moves/parts": {
+      "types": "./lib/kinds/moves/parts.d.ts",
+      "default": "./lib/kinds/moves/parts.js"
+    },
+    "./kinds/moves/moves.schema.json": "./kinds/moves/moves.schema.json",
+    "./kinds/moves/moves.handles.json": "./kinds/moves/moves.handles.json",
+    "./kinds/moves/vectors/*": "./kinds/moves/vectors/*",
     "./kinds/solids": {
       "types": "./lib/kinds/solids/index.d.ts",
       "default": "./lib/kinds/solids/index.js"
@@ -200,7 +211,7 @@
     "ajv": "8.20.0",
     "playwright": "1.65.0",
     "rolldown": "1.5.1",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2",
     "yaml": "2.9.1"
   }

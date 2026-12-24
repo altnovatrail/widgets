@@ -115,11 +115,11 @@ describe("the target", () => {
     expect(errorsOf({ targets: [{ id: "a", rings: [2, 1] }], box: [3] })).toEqual([
       {
         path: "/box",
-        message: "the row of options only beside a wall, a magic figure or a column",
+        message: "the row of options only beside a wall, a magic figure, a column or a number",
       },
     ]);
     expect(errorsOf({ wall: [[3], [1, 2]], targets: most.targets, box: [1] })).toEqual([
-      { path: "", message: 'one figure, "wall", "magic", "column" or "targets"' },
+      { path: "", message: 'one figure, "wall", "magic", "column", "number" or "targets"' },
     ]);
     expect(errorsOf({ targets: [{ id: "a", rings: 5, hits: [1, 4] }] })).toEqual([
       { path: "/targets/0/rings", message: "an array of 2 to 3 items" },

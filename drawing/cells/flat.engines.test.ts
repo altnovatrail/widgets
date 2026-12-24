@@ -96,7 +96,7 @@ bundleInEngines("cells", (on) => {
   );
 
   test("gives every cell, arrow, ▶ and row of an option a tap makes a move on 24 by 24, on every scene vector seen flat the engine plays", {
-    timeout: 180_000,
+    timeout: 300_000,
   }, async () => {
     const flat = playedIn(on.engine, vectors, SAMPLE).filter(({ vector }) => isFlat(vector.scene));
     expect(flat.length).toBeGreaterThan(2);
@@ -109,10 +109,11 @@ bundleInEngines("cells", (on) => {
       // A count from an end, a lay of one piece or part over another, a walk of an option's strip and a cell's candidates are
       // the moves no tap makes, and a strip only shown has no move at all: a scene that plays
       // these alone, as the mat of the lesson of cutting, has no target. The paper takes a tap at
-      // a state alone, and of the options that take no tap a picture alone is a target, refused.
+      // a state alone, but for the button that opens its folds, and of the options that take no tap a picture alone is a target, refused.
       const tapped = Object.entries(vector.scene.operations).filter(
         ([op, set]) =>
-          !["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) &&
+          (!["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) ||
+            (set as { unfold?: boolean }).unfold === true) &&
           (set as { shown?: boolean }).shown !== true,
       );
       const refused = read.scene.options?.untapped === true;

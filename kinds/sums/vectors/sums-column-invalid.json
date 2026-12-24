@@ -1,9 +1,9 @@
 {
-  "description": "What the kind refuses of a column as it reads, each with its path: a sign that is none, an operand of three cells, a number of two digits that starts with 0, a cell of no form.",
+  "description": "What the kind refuses of a column as it reads, each with its path: a sign that is none, an operand of four cells, a number of two digits that starts with 0, a cell of no form.",
   "scene": {
     "column": {
       "sign": "x",
-      "operands": [[1, 2, 3], [0, 5]],
+      "operands": [[1, 2, 3, 4], [0, 5]],
       "result": ["ab"]
     }
   },
@@ -18,7 +18,7 @@
       },
       {
         "path": "/column/operands/0",
-        "message": "an array of 1 to 2 items"
+        "message": "an array of 1 to 3 items"
       },
       {
         "path": "/column/operands/1/0",

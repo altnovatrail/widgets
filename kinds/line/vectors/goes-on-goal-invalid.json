@@ -1,0 +1,36 @@
+{
+  "description": "A row said to go on whose goal counts the row as it is drawn.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "a": {
+          "bead": "red"
+        },
+        "b": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["a", "b", "a", "b"],
+      "goes_on": true
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "a"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/goes_on",
+        "message": "a row that goes on beside no goal, or one that asks past the row"
+      }
+    ]
+  }
+}

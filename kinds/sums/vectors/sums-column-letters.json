@@ -1,5 +1,5 @@
 {
-  "description": "Letters: A5 + A = B1, one letter one digit, two letters two; the goal the digit of B, 7. Each cell of A filled 6, then B 7, meets it; so does the card 7 chosen with no cell of B filled; one cell of A filled leaves the letter's other cell to fill.",
+  "description": "Letters: A5 + A = B1, one letter one digit, two letters two; the goal the digit of B, 7. A digit put into one cell of A goes into both and is taken out of both; A 6, then B 7, meets the goal, and so does the card 7 chosen with no cell of B filled.",
   "scene": {
     "column": {
       "sign": "+",
@@ -25,12 +25,13 @@
         "move": {
           "fill": {
             "at": "cell-1-2",
-            "number": 6
+            "number": 4
           }
         },
         "state": {
           "filled": {
-            "cell-1-2": 6
+            "cell-1-2": 4,
+            "cell-2-1": 4
           },
           "chosen": null
         },
@@ -38,8 +39,21 @@
       },
       {
         "move": {
-          "fill": {
+          "take": {
             "at": "cell-2-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
             "number": 6
           }
         },

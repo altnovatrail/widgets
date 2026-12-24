@@ -165,6 +165,54 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("reads a figure on squared paper, its halves joined, and an option's reading laid and let go", () => {
+    const joins = [
+      [
+        {
+          move: { join: ["cell-3.1", "cell-4.2"] },
+          state: { joined: ["cell-3.1", "cell-4.2"] },
+        },
+      ],
+    ];
+    expect(drawn(jsonOf("area-3-key-pairs"), joins)).toEqual([
+      "a figure on squared paper",
+      "Options",
+      "goal pairs",
+      "join",
+    ]);
+    const halves = { move: { suppose: { halves: "in-twos" } } };
+    const laid = [
+      [
+        { ...halves, state: { supposed: { halves: "in-twos" } } },
+        { ...halves, state: { supposed: null } },
+      ],
+    ];
+    expect(drawn(jsonOf("area-3-fork"), laid)).toEqual([
+      "a figure on squared paper",
+      "Options",
+      "goal area",
+      "a reading by halves",
+      "a reading let go",
+    ]);
+    expect(drawn(jsonOf("area-3-corners"))).toEqual(
+      expect.arrayContaining(["another slope", "a letter"]),
+    );
+  });
+
+  test("reads the sides inside a plane figure, equal ones and a length of several", () => {
+    expect(drawn(jsonOf("lengths-3-run"))).toEqual(
+      expect.arrayContaining(["a side inside", "sides said to be equal", "a run of sides"]),
+    );
+  });
+
+  test("reads a stick moved to another symbol apart from one moved within its own", () => {
+    const state = { symbols: {}, moves: 1 };
+    const move = (to: string) => [[{ move: { move: { from: "s1:upper-left", to } }, state }]];
+    const key = jsonOf("matchsticks-3-key");
+    expect(drawn(key, move("s2:upright"))).toContain("move to another symbol");
+    expect(drawn(key, move("s1:lower-left"))).toContain("move");
+  });
+
   test("is nothing for a vector the kind does not take, or with no start", () => {
     const key = jsonOf("dots-lesson-key");
     expect(things({ scene: key, sequences: [] }).size).toBe(0);
@@ -189,6 +237,8 @@ describe("the handles of the moves", () => {
       "walk",
       "write",
       "push",
+      "join",
+      "suppose",
       "choose",
     ]) {
       expect(names, move).toContain(move);

@@ -46,7 +46,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 const slow = { timeout: 60_000 };
 // Opens every scene vector in Chromium and taps each target of it: about a minute there on a
 // lightly loaded host, so the minute of the file's other slow tests would fail it on a busy one.
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 const start = { painted: {}, chosen: null, eye: null };
 
 bundleInEngines("solids", (on) => {
@@ -84,7 +84,10 @@ bundleInEngines("solids", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene`);
         const at = await parts();
         for (const t of targets(read.scene, layout(read.scene, 640, "en"))) {
-          const box = at.get(t.id);
+          // A cut or a layer whose face in sight is smaller takes a touch near it.
+          const part = at.get(t.id);
+          expect(part, `${file}: ${t.id}`).toBeDefined();
+          const box = t.faces === undefined ? part : t.box;
           expect(box?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(box?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }

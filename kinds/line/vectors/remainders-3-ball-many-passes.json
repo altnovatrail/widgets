@@ -1,0 +1,91 @@
+{
+  "description": "Seven children in a ring, numbered, pass a ball to the third after them; who has it after 150 passes? Seven passes come back to the start, 147 the most of them, and three more go 4, 7, 3.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c2": {
+          "card": 2
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        },
+        "c5": {
+          "card": 5
+        },
+        "c6": {
+          "card": 6
+        },
+        "c7": {
+          "card": 7
+        }
+      },
+      "holds": ["c1", "c2", "c3", "c4", "c5", "c6", "c7"],
+      "numbers": "none",
+      "box": ["c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "lands": {
+        "from": 1,
+        "step": 3,
+        "jumps": 150
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c4"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c3"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "landed": [
+        4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3,
+        6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5,
+        1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7,
+        3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2,
+        5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3, 6, 2, 5, 1, 4, 7, 3
+      ]
+    }
+  }
+}

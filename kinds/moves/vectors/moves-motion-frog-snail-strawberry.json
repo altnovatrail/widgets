@@ -1,0 +1,113 @@
+{
+  "description": "A task of two who come towards each other: Pim the frog and Bop the snail, 40 metres apart, 3 and 2 metres a minute, meet at minute 8.",
+  "scene": {
+    "road": {
+      "length": 40,
+      "movers": [
+        {
+          "id": "pim",
+          "picture": "frog",
+          "at": 0,
+          "speed": 3,
+          "goes": "right",
+          "name": "Pim"
+        },
+        {
+          "id": "bop",
+          "picture": "snail",
+          "at": 40,
+          "speed": 2,
+          "goes": "left",
+          "name": "Bop"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 8
+        },
+        "state": {
+          "minute": 8
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 3
+        },
+        "state": {
+          "minute": 8
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 8
+      }
+    ]
+  }
+}

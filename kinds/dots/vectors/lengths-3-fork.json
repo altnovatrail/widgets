@@ -1,0 +1,212 @@
+{
+  "description": "The Fork of the third year's lesson of lengths, \"Two equal square flags are sewn together in a row. A ribbon goes once all round the edge. The ribbon is 66 cm long. What is the perimeter of one flag?\" A side is a sixth of 66, 11 cm. Each option is laid as the sides it counts: the six of the edge; all seven lines, the one inside too; the three of one flag's on the edge. The next step's view lays the four sides of one flag, whose perimeter is 44, beside 33, 11 and 66; no tap plays a choice.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [4, 4], [0, 4]],
+      "inner": [[[4, 0], [4, 4]]],
+      "sides": [
+        {
+          "length": "?"
+        },
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "equal": true,
+      "unit": "cm"
+    },
+    "box": [11, 33, 44, 66],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "side-length": {
+        "perimeter": 66
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1", "side-5", "side-6"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sides": ["side-1", "side-5", "side-6"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1", "side-2", "side-3", "side-4", "side-5", "side-6", "inner-1"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sides": ["side-1", "side-2", "side-3", "side-4", "side-5", "side-6", "inner-1"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1", "side-2", "side-3", "side-4", "side-5", "side-6"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sides": ["side-1", "side-2", "side-3", "side-4", "side-5", "side-6"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["inner-1", "side-6", "side-5", "side-1"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sides": ["side-1", "side-5", "side-6", "inner-1"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1", "side-5", "side-6", "inner-1"]
+          }
+        },
+        "state": {
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-7"]
+          }
+        },
+        "refused": "no-side"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1", "side-1"]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": []
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "halves": "in-twos"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1"],
+            "halves": "in-twos"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": ["side-1"]
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "join": ["cell-0.0", "cell-1.0"]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 44
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "side": 1,
+      "sides": [11, 11, 11, 11, 11, 11],
+      "steps": [
+        {
+          "side": 1,
+          "length": 11,
+          "by": "perimeter",
+          "from": [],
+          "among": 6
+        },
+        {
+          "side": 2,
+          "length": 11,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 3,
+          "length": 11,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 11,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 5,
+          "length": 11,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 6,
+          "length": 11,
+          "by": "equal",
+          "from": [1]
+        }
+      ]
+    }
+  }
+}

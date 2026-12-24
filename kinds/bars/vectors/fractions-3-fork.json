@@ -1,0 +1,94 @@
+{
+  "description": "The first step of the fork of the lesson fractions, grade 3: a quarter of the stickers is given away and 12 are left, how many in one part? The bar stands in 4 equal units, the 12 over the last 3. A part of 3, a quarter of the 12, and a part of 12 break the brace; a part of 4 fits. Nothing asks: the scene has no \"?\" and no goal, for the next step asks the whole.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "stickers",
+          "label": "Maya’s stickers",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "over": "stickers",
+          "from": 2,
+          "to": 4,
+          "number": 12
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 3
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 12
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 12
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 4
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 16
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "A task of grade 3's topic attributes, 29 children making cards, 16 with glue, 20 with paint, none with neither: how many use glue but no paint? The outside is told as 0, without which the count is open. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "glue",
+          "total": 16
+        },
+        {
+          "label": "paint",
+          "total": 20
+        }
+      ],
+      "outside": {
+        "label": "29 children",
+        "total": 29
+      },
+      "regions": {
+        "in-1": "?",
+        "out": 0
+      }
+    },
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 9,
+        "in-1-2": 7,
+        "in-2": 13,
+        "out": 0
+      }
+    }
+  }
+}

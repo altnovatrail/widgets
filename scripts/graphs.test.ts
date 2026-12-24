@@ -278,6 +278,8 @@ describe("the page", () => {
       "@altnovatrail/widgets/kinds/line/parts": "/lib/kinds/line/parts.js",
       "@altnovatrail/widgets/kinds/logic": "/lib/kinds/logic/index.js",
       "@altnovatrail/widgets/kinds/logic/parts": "/lib/kinds/logic/parts.js",
+      "@altnovatrail/widgets/kinds/moves": "/lib/kinds/moves/index.js",
+      "@altnovatrail/widgets/kinds/moves/parts": "/lib/kinds/moves/parts.js",
       "@altnovatrail/widgets/kinds/solids": "/lib/kinds/solids/index.js",
       "@altnovatrail/widgets/kinds/solids/parts": "/lib/kinds/solids/parts.js",
       "@altnovatrail/widgets/kinds/sums": "/lib/kinds/sums/index.js",

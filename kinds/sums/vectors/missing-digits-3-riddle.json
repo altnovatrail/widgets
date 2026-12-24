@@ -1,0 +1,169 @@
+{
+  "description": "The riddle of grade 3's lesson of missing digits, and its last stage: 504 − AA = 438, the letter A one digit in both columns, 6, the ten the ones take come from the hundreds through the 0. The guesses 7, what the tens alone suggest, chosen and let go, and 4, what the ones alone suggest, moved to 6, which meets the goal; then 7 put on the letter, in both its places at once, which meets nothing, and 6 on both with what each column took.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [[5, 0, 4], ["A", "A"]],
+      "result": [4, 3, 8]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "letter": "A"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "filled": {},
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "filled": {},
+          "chosen": 6
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-2-2": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-2-2": 6,
+            "cell-2-1": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-2-2": 6,
+            "cell-2-1": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "at": "cell-2-2",
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-2"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 7, 8, 9],
+          "left": [6],
+          "by": ["column-1"]
+        }
+      ]
+    }
+  }
+}

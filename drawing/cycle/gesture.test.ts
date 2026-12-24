@@ -25,6 +25,9 @@ import {
 import { wheelLayout } from "./wheel.ts";
 import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 
+/** A hop on, which the scenes of one hop reach alike whatever it is. */
+const oneOn = { hop: { by: 1 } };
+
 describe("the key of the lesson", () => {
   const scene = named("cycle-lesson-key");
   const l = layout(scene, PANEL);
@@ -67,7 +70,7 @@ describe("the key of the lesson", () => {
     const y = targets(l).find((t) => t.id === "y");
     if (y === undefined) throw new Error("y");
     expect(tapSaid(y, chosen, undefined, "ru")).toBe("Часы y, 1:30, выбраны");
-    const reach = reachIn(scene);
+    const reach = reachIn(scene, oneOn);
     expect(reach).toEqual({ hours: 12 });
     expect(tapSaid(on, turnedOn, "too-far", "en", reach)).toBe(
       "A whole turn from the start is as far as the clock goes.",
@@ -86,7 +89,7 @@ describe("the key of the lesson", () => {
       { hop: { clock: "A", by: 1 } },
     ]);
     if (on === undefined) throw new Error("A-on");
-    const near = reachIn(minutes);
+    const near = reachIn(minutes, oneOn);
     expect(near).toEqual({ hours: 2 });
     expect(tapSaid(on, [], "too-far", "en", near)).toBe(
       "The clock goes no further than 2 hours from its start.",
@@ -94,7 +97,7 @@ describe("the key of the lesson", () => {
     expect(tapSaid(on, [], "too-far", "ru", near)).toBe(
       "Дальше двух часов от начала часы не идут.",
     );
-    expect(refusal("too-far", "en", reachIn(named("cycle-minutes-within")))).toBe(
+    expect(refusal("too-far", "en", reachIn(named("cycle-minutes-within"), oneOn))).toBe(
       "The clock goes no further than 4 hours from its start.",
     );
     expect(refusal("too-far", "en", { hours: 1 })).toBe(
@@ -155,19 +158,19 @@ describe("a wheel that hops the peg and chooses a day, the key's scene with a ta
     if (tue === undefined) throw new Error("tue");
     const chosen = wheelShownParts(scene, l, wheelHeldOf(scene, { hops: 0, chosen: "tue" }), "ru");
     expect(tapSaid(tue, chosen, undefined, "ru")).toBe("Tuesday, выбран");
-    const reach = reachIn(scene);
+    const reach = reachIn(scene, oneOn);
     expect(tapSaid(week, hopped, "too-far", "en", reach)).toBe(
       "Twenty days from the start is as far as the peg goes.",
     );
     expect(tapSaid(week, hopped, "too-far", "ru", reach)).toBe(
       "Дальше двадцати дней от начала прищепка не идёт.",
     );
-    const month = reachIn(namedWheel("cycle-wheel-weeks-key"));
+    const month = reachIn(namedWheel("cycle-wheel-weeks-key"), oneOn);
     expect(tapSaid(week, hopped, "too-far", "en", month)).toBe(
       "No further than 31 days from the start.",
     );
     expect(tapSaid(week, hopped, "too-far", "ru", month)).toBe("Дальше 31 дня от начала нельзя.");
-    const year = reachIn(namedWheel("calendar-boat-seventeen-months"));
+    const year = reachIn(namedWheel("calendar-boat-seventeen-months"), oneOn);
     expect(year).toEqual({ months: 20 });
     expect(tapSaid(week, hopped, "too-far", "en", year)).toBe(
       "Twenty months from the start is as far as the peg goes.",

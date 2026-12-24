@@ -22,6 +22,7 @@
 // of things, the frames, the "?", the things put and a cell's candidates — in flatSquare.ts.
 import type { Lie } from "../../kinds/cells/card.js";
 import { chosenOf } from "../../kinds/cells/choose.js";
+import { CANDIDATES } from "../../kinds/cells/fill.js";
 import type { Scene } from "../../kinds/cells/kind.js";
 import { optionPart } from "../../kinds/cells/options.js";
 import { boxPart, type Hidden, hiddenParts, UNTOLD_PART } from "../../kinds/cells/parts.js";
@@ -54,6 +55,7 @@ import {
   copiesParts,
   copiesShown,
   copiesStamps,
+  cuts,
   optionCuts,
   optionRing,
   partLaidLook,
@@ -62,7 +64,9 @@ import {
   slitFigures,
 } from "./flatCuts.js";
 import {
+  facesWay,
   type Gliding,
+  givenWay,
   optionWalk,
   stopFigures,
   walkerParts,
@@ -92,7 +96,16 @@ import {
   overlayShown,
   seenSaid,
 } from "./flatOverlay.js";
-import { linesParts, paperAt, paperLook, paperShown } from "./flatPaper.js";
+import {
+  linesParts,
+  paperAt,
+  paperLook,
+  paperShown,
+  type UnfoldLaid,
+  unfoldLayout,
+  unfoldParts,
+  unfolds,
+} from "./flatPaper.js";
 import {
   marksFigures,
   optionPictures,
@@ -143,6 +156,7 @@ import {
   squareLabel,
   squareParts,
   squareShown,
+  sumFigures,
   toldIn,
 } from "./flatSquare.js";
 import {
@@ -165,6 +179,8 @@ export interface FlatSizes {
   readonly cell: number;
   /** The most it is on a square to fill, whose cells hold candidates too. */
   readonly fill: number;
+  /** The most it is on a square to fill of four rows or more whose scene lays no candidates. */
+  readonly four: number;
   /** The side of an arrow's cell of the strip, and of ▶. */
   readonly arrow: number;
   /** The side of an arrow's cell of an option's strip, and of the square of its letter. */
@@ -180,17 +196,18 @@ export interface FlatSizes {
 
 /**
  * The briefs' sizes: on a phone, whose panel is 298 wide, cells of 40, so a row of seven is 280
- * wide, and a square to fill of 3 by 3 in cells of 72 and of 4 by 4 in cells of 64, the strip's
- * arrows and ▶ 40 by 40, an arrow of an option's strip 32; on an iPad, at the test host's 640,
- * cells of 64, a square to fill in cells of 96, arrows of 48 and an option's of 40.
+ * wide, and a square to fill of 3 by 3 in cells of 72, of 4 by 4 in cells of 64 where candidates
+ * are laid in them and of 48 where none are, the strip's arrows and ▶ 40 by 40, an arrow of an
+ * option's strip 32; on an iPad, at the test host's 640, cells of 64, a square to fill in cells of
+ * 96, of four rows with no candidates of 80, arrows of 48 and an option's of 40.
  */
 export const FLAT_SIZES: Readonly<Record<Device, FlatSizes>> = {
   phone: {
-    ...{ cell: 40, fill: 72, arrow: 40, option: 32 },
+    ...{ cell: 40, fill: 72, four: 48, arrow: 40, option: 32 },
     ...{ top: 6, edge: 9, gap: 10, bottom: 8, number: 11 },
   },
   ipad: {
-    ...{ cell: 64, fill: 96, arrow: 48, option: 40 },
+    ...{ cell: 64, fill: 96, four: 80, arrow: 48, option: 40 },
     ...{ top: 12, edge: 16, gap: 14, bottom: 14, number: 13 },
   },
 };
@@ -203,6 +220,9 @@ export const FLAT_SIZES: Readonly<Record<Device, FlatSizes>> = {
 export const RUNS_SIZES: Readonly<
   Record<Device, { readonly cell: number; readonly tall: number }>
 > = { phone: { cell: 32, tall: 224 }, ipad: { cell: 56, tall: 280 } };
+
+/** The most a cell's side is of paper that opens fold by fold beside the pictures of the options. */
+const PAPER_CELL: Readonly<Record<Device, number>> = { phone: 40, ipad: 48 };
 
 /** The least side a pointer's target has, in CSS px. */
 const TARGET = 24;
@@ -217,12 +237,24 @@ export const RING = { inset: 2, r: 6 } as const;
 const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.name === "fill");
 
 /**
+ * Whether a square to fill is laid small, so that it and its row of options are in sight together
+ * under a task's words: of four rows or more, on a scene that lays no candidates, which need the
+ * larger cell.
+ */
+const fillsSmall = (scene: Scene): boolean =>
+  toFill(scene) &&
+  scene.sheet.rows >= 4 &&
+  !scene.operations.some(({ op }) => op.name === CANDIDATES);
+
+/**
  * The side of a cell of a scene's sheet on a panel of a width: as large as the columns leave
  * between the panel's edges, a multiple of the step, at most the device's — a square to fill its
- * larger one, a board with pieces its smaller one, at which the pieces are drawn too, so that the
+ * larger one, or the one between where it is laid small, a board with pieces its smaller one, at
+ * which the pieces are drawn too, so that the
  * slot of the longest of them fits the set's room, one beside a strip's runs one smaller still —; on a sheet too wide for a cell of one step,
  * whatever whole pixels are left. A board and its set that would stand too tall take a smaller one.
- * No cell of a pile's table is drawn or tapped, so its side is the largest whole one that keeps the
+ * A sheet the learner cuts, too wide for the device's cell, takes the largest even one, since a
+ * side is a target of its cell's length. No cell of a pile's table is drawn or tapped, so its side is the largest whole one that keeps the
  * table low enough; and a sheet in one line with its clear cards takes the line's.
  */
 export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
@@ -245,43 +277,59 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
   const most = card
     ? CARD_SIZES[on].cell
     : toFill(scene)
-      ? s.fill
+      ? fillsSmall(scene)
+        ? s.four
+        : s.fill
       : pieces === undefined
         ? plainCell(scene, on)
         : PIECE_SIZES[on].cell;
-  const side = Math.min(most, Math.floor(fits / STEP) * STEP);
+  const step = cuts(scene) ? 2 : STEP;
+  const side = Math.min(most, Math.floor(fits / step) * step);
   if (side < STEP) return Math.max(1, Math.floor(fits));
   return pieces === undefined ? side : setSide(scene, pieces, side, width, on);
 }
 
 /** The most a cell's side is on a sheet with no card, no pieces and nothing to fill. */
 function plainCell(scene: Scene, on: Device): number {
+  if (unfolds(scene) && optionPictures(scene) !== undefined) return PAPER_CELL[on];
   if (stripOf(scene)?.runs !== true) return FLAT_SIZES[on].cell;
   const { cell, tall } = RUNS_SIZES[on];
   return Math.min(cell, Math.max(TARGET, Math.floor(tall / scene.sheet.rows / STEP) * STEP));
 }
 
+/** How much smaller a cell's side is taken, in CSS px, for a set that then lies in a line less. */
+const LINE_LESS = 4;
+
 /**
  * A cell's side for a board and its set: the side given, or, where the two would stand taller than
  * the device's `tall`, the largest smaller one that keeps them within it, else the one they stand
- * lowest at; even, so that a piece in its slot's middle falls on whole pixels.
+ * lowest at; then a side a little smaller yet, `LINE_LESS` at most, where the set lies in a line
+ * less at it: a line of slots costs far more of the panel than those pixels. Even, so that a piece
+ * in its slot's middle falls on whole pixels.
  */
 function setSide(scene: Scene, pieces: Pieces, side: number, width: number, on: Device): number {
   const { tall } = PIECE_SIZES[on];
   const least = leastSide(scene, pieces);
   const s = FLAT_SIZES[on];
   const rows = boardLaid(scene, pieces) ? scene.sheet.rows : 0;
-  const height = (at: number): number => {
-    const top = s.top + (rows === 0 ? 0 : rows * at + s.gap);
-    return piecesLayout(pieces, width, top, at, on).bottom + s.bottom;
-  };
+  const laid = (at: number): PiecesLaid =>
+    piecesLayout(pieces, width, s.top + (rows === 0 ? 0 : rows * at + s.gap), at, on);
+  const height = (at: number): number => laid(at).bottom + s.bottom;
   let lowest = { side, height: height(side) };
   for (let at = side - 2; at >= least && lowest.height > tall; at -= 2) {
     const stands = height(at);
     if (stands < lowest.height) lowest = { side: at, height: stands };
   }
+  const lines = slotLines(laid(lowest.side));
+  for (let at = lowest.side - 2; at >= Math.max(least, lowest.side - LINE_LESS); at -= 2) {
+    if (slotLines(laid(at)) < lines) return at;
+  }
   return lowest.side;
 }
+
+/** The lines a set's slots lie in: those of one line stand on one level. */
+const slotLines = ({ slots }: PiecesLaid): number =>
+  new Set(slots.map(({ slot }) => slot.y + slot.height)).size;
 
 /** The square of each cell the scene paints, a tile of its colour. */
 function tileFigures(scene: Scene, cells: readonly Box[]): readonly Drawn[] {
@@ -320,6 +368,8 @@ export interface FlatLayout {
   readonly pile: PileLaid | null;
   /** The clear cards to lay under the sheet, where the scene allows them. */
   readonly cards: CardsLaid | null;
+  /** The button under the sheet that opens a fold, where the scene's paper opens fold by fold. */
+  readonly unfold: UnfoldLaid | null;
   /**
    * The pieces under them all, where the scene has pieces, each in its slot by its place, those a
    * lesson's step hides too, which the panel draws and reports none of.
@@ -339,8 +389,8 @@ export interface FlatLayout {
   readonly ground: number;
   /**
    * What the panel draws that no state changes, back to front: each cell's square but a hole's, a
-   * tile's over it, the walls' bands, the dots and bands of nodes and sides, the frames of a sum
-   * with their sums, the frames of the strip's arrows, the hairlines of the row of options, the frames of the options' arrows, the pictures of
+   * tile's over it, the walls' bands, the dots and bands of nodes and sides, the frames of a sum,
+   * the frames of the strip's arrows, the hairlines of the row of options, the frames of the options' arrows, the pictures of
    * the options, the mirror and ⟳, and the pieces' letters; none of the card's own squares, which
    * the state lays as the card lies.
    */
@@ -453,7 +503,8 @@ export function flatLayout(
     options === undefined ? null : stripLayout(options, width, under + s.gap, s.arrow, s.edge);
   const played = options === undefined || strip === null ? undefined : { options, strip };
   // The row of options of things lies under the sheet, where a strip's box would: the two never stand together.
-  const fillBox = strip === null ? fillBoxLayout(scene, width, under) : null;
+  const fillBox =
+    strip === null ? fillBoxLayout(scene, width, under, on === "phone" && fillsSmall(scene)) : null;
   // The options' rows lie under the strip and its box, or under the sheet where there is none.
   const offered = optionStrips(scene);
   const atop = strip === null ? (fillBox?.bottom ?? under) : (strip.box?.bottom ?? strip.bottom);
@@ -470,9 +521,13 @@ export function flatLayout(
       : lined
         ? cardsLine(cleared, scene.sheet, sheet, side, on)
         : cardsLayout(cleared, scene.sheet, sheet, width, s.gap, width - 2 * s.edge, on);
-  // The kind lays a pile and clear cards each alone, so at most one of the two takes room.
+  const unfold = unfoldLayout(scene, width, atop + s.gap, on);
+  // The kind lays a pile and clear cards each alone, and paper with neither, so at most one of
+  // them takes room.
   const layered =
-    pile !== null && (pile.places.length > 0 || pile.untold !== null) ? pile.bottom : cards?.bottom;
+    pile !== null && (pile.places.length > 0 || pile.untold !== null)
+      ? pile.bottom
+      : (cards?.bottom ?? unfold?.bottom);
   const above = layered ?? atop;
   const told =
     offered === undefined
@@ -488,7 +543,15 @@ export function flatLayout(
   const pictures =
     shown === undefined
       ? null
-      : picturesLayout(shown, scene.sheet, width, above + s.gap, width - 2 * s.edge, on);
+      : picturesLayout(
+          shown,
+          scene.sheet,
+          width,
+          above + s.gap,
+          width - 2 * s.edge,
+          on,
+          unfolds(scene),
+        );
   // What the nodes and sides carry, where no card lays them as it lies.
   const marked: SheetDrawn =
     card === undefined ? marksFigures(scene.sheet, cells) : { figures: [], stamps: [] };
@@ -536,13 +599,15 @@ export function flatLayout(
   const boxed = strip?.box ?? fillBox;
   const bare =
     boxed === null ? plain : (strip === null ? under : boxed.rule.y - BOX_GAP) + s.bottom;
-  const height =
+  const lowest =
     piecesEnd !== null
       ? piecesEnd + s.bottom
       : optionsEnd !== null
         ? // Copies beside the sheet may end above its foot.
           Math.max(under, optionsEnd) + s.bottom
         : (boxShown?.bottom ?? bare);
+  // The button that opens a fold lies under a strip's box or a fill's, where the scene has both.
+  const height = unfold === null ? lowest : Math.max(lowest, unfold.bottom + s.bottom);
   const stripShown = strip === null ? null : { ...strip, box: boxShown };
   const fillShown = strip === null ? boxShown : null;
   const toldShown =
@@ -574,6 +639,7 @@ export function flatLayout(
     card: laidCard,
     pile,
     cards,
+    unfold,
     pieces: laid,
     veiled: veiled.ids,
     ground: ground.length,
@@ -582,7 +648,7 @@ export function flatLayout(
       ...(card === undefined && cleared === undefined ? tileFigures(scene, cells) : []),
       ...wallFigures(scene.sheet, cells, sheet),
       ...marked.figures,
-      ...squareFigures(scene.sheet, cells, fillShown, s.number, boxShows),
+      ...squareFigures(scene.sheet, cells, fillShown, boxShows),
       ...(playedShown === undefined
         ? []
         : stripFigures(playedShown.options, playedShown.strip, boxShows)),
@@ -595,7 +661,7 @@ export function flatLayout(
       ...(laid === null ? [] : piecesFigures(laid, shows)),
     ],
     stamps: [
-      ...thingStamps(scene.sheet, cells, thing),
+      ...(facesWay(scene) ? [] : thingStamps(scene.sheet, cells, thing)),
       ...boxStamps(scene.sheet, scene, fillShown, boxShows),
       ...marked.stamps,
       ...(playedShown === undefined
@@ -625,11 +691,19 @@ export interface FlatShown {
   readonly card: SheetDrawn;
   /**
    * The arrows put on the strip, ▶, the things put on a square, a cell's candidates and the "?",
-   * the walkers and the holes of the paper opened.
+   * and the walkers.
    */
   readonly stamps: readonly Stamp[];
+  /** The holes of the paper, over its back where it lies folded. */
+  readonly holes: readonly Stamp[];
   /** The finger's way, which lies on the cells under the things. */
   readonly way: readonly Drawn[];
+  /**
+   * The things in the cells, under all the layout stamps, where a figure of the scene faces a way:
+   * the one it stands on goes to its cell's corner. Empty on any other scene, whose layout lays
+   * them.
+   */
+  readonly things: readonly Stamp[];
   /**
    * What lies on the sheet over its cells, as the state has it, under the things and the marks: a
    * pile's leaves lying, from the bottom up, and each leaf of its row; what is seen through the
@@ -639,8 +713,9 @@ export interface FlatShown {
   /**
    * The paper as it is folded, the slits of the sides cut, the ring of the option chosen, of the row
    * of the option walked and of the cell its walk stops before, the
-   * pieces in their slots and on the board, a part of the sheet laid over another, the ring of a
-   * cell's candidates, a count's numbers and the ring of the cell chosen.
+   * pieces in their slots and on the board, a part of the sheet laid over another, the sums of a
+   * square's frames, which no state changes but a thing put would hide, the ring of a cell's
+   * candidates, a count's numbers and the ring of the cell chosen.
    */
   readonly figures: readonly Drawn[];
 }
@@ -669,6 +744,7 @@ export function flatShown(
   const heaped = pileOf(scene);
   const cleared = overlayOf(scene);
   const pile = heaped === undefined || l.pile === null ? undefined : { heaped, laid: l.pile };
+  const walkers = walkersOf(scene, state, walked);
   const laid: SheetDrawn =
     pile !== undefined
       ? { figures: pileShown(pile.heaped, pile.laid, state), stamps: [] }
@@ -678,13 +754,14 @@ export function flatShown(
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
     way: wayFigures(scene, state, l.cells, walked, gliding),
+    things: facesWay(scene) ? thingStamps(sheet, l.cells, l.thing, givenWay(walkers, gliding)) : [],
     laid,
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,
-      ...walkerStamps(sheet, walkersOf(scene, state, walked), l.cells, l.thing, gliding),
-      ...paper.stamps,
+      ...walkerStamps(sheet, walkers, l.cells, l.thing, gliding),
     ],
+    holes: paper.stamps,
     figures: [
       ...paper.figures,
       ...slitFigures(sheet, state, l.cells),
@@ -696,6 +773,7 @@ export function flatShown(
         ? []
         : piecesShown(scene, state, l.pieces, l.cells, held, (part) => !l.veiled.has(part))),
       ...partOverFigures(scene, state, l.cells),
+      ...sumFigures(sheet, l.cells, FLAT_SIZES[l.device].number),
       ...square.figures,
       ...(pile === undefined ? [] : pileRing(pile.heaped, pile.laid, state)),
       ...countFigures(countedAt(sheet, state), l.cells, FLAT_SIZES[l.device].number),
@@ -725,7 +803,8 @@ export function flatShown(
  * cuts, by its name, its look that it is cut; a square's frames, its rows and its columns, a row's
  * and a column's label what it holds as the state fills it, and the row of options of things; then the strip's parts, the
  * options' rows or copies — a copy's look that the tutor shows it the answer —, the card the tutor
- * shows faded as the goal lays it, the walkers and the pieces, as the panel holds them.
+ * shows faded as the goal lays it, the walkers and the pieces, as the panel holds them. `from` is
+ * the state a lesson's step laid, past which no move of paper is taken back.
  */
 export function flatParts(
   scene: Scene,
@@ -734,6 +813,7 @@ export function flatParts(
   lang: Language,
   held: Held = HELD_NONE,
   told?: PiecesTold & CutsTold & SquareTold & { readonly key?: string; readonly result?: Lie },
+  from?: State,
 ): readonly StagePart[] {
   const { sheet } = scene;
   const w = flatWords(lang);
@@ -791,7 +871,7 @@ export function flatParts(
           ...(faded === undefined ? [] : [w.shownUnder(faded)]),
           ...(tint < 0 ? [] : [w.inPart(tint)]),
           ...(squareTold.get(i) ?? []),
-          ...paperLook(paper, i, lang),
+          ...paperLook(paper, i, lang, !unfolds(scene)),
         ].join(", "),
         box,
       };
@@ -826,7 +906,7 @@ export function flatParts(
     ...sidesParts(scene, state, l.cells, lang),
     ...unveiled(squareParts(scene, l.cells, l.fillBox, lang, told?.boxed, square)),
     ...(strip === undefined ? [] : unveiled(stripParts(strip.options, strip.at, strip.laid, lang))),
-    ...layerParts(scene, state, l, lang, told?.key),
+    ...layerParts(scene, state, l, lang, told?.key, from),
     ...(offered === undefined || l.options === null
       ? []
       : optionsParts(
@@ -846,7 +926,8 @@ export function flatParts(
 
 /**
  * The parts of a pile, its leaves, the places of its row and "It cannot be told", or of the clear
- * cards, each card to lay, with the part the tutor shows the answer.
+ * cards, each card to lay, with the part the tutor shows the answer; or the button of paper that
+ * opens fold by fold and its arrow back.
  */
 function layerParts(
   scene: Scene,
@@ -854,6 +935,7 @@ function layerParts(
   l: FlatLayout,
   lang: Language,
   answer: string | undefined,
+  from: State | undefined,
 ): readonly StagePart[] {
   const heaped = pileOf(scene);
   const cleared = overlayOf(scene);
@@ -864,6 +946,7 @@ function layerParts(
     ...(cleared === undefined || l.cards === null
       ? []
       : overlayParts(cleared, l.cards, state, lang)),
+    ...unfoldParts(scene, state, l.unfold, lang, from),
   ];
 }
 

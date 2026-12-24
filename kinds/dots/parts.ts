@@ -3,8 +3,10 @@
 // "piece-2", each point, "point:T", and each stretch of a line between neighbouring points,
 // "seg:T-P"; each band, "band-c", and each of its sides, "band-c:2"; each stick and empty place of
 // a lattice of sticks by its name, "1.0-2.0", and each cell, "cell-1.0"; each symbol of a text of
-// digits, "s1", and each of its places, "s1:top"; a plane figure, "plane", and each of its sides,
-// "side-2"; the row of options, "box", and each of its things,
+// digits, "s1", and each of its places, "s1:top"; a plane figure, "plane", each of its sides,
+// "side-2", each side inside it, "inner-1", and each run of sides with one length, "run-1"; a figure
+// on squared paper, "figure-1", each cell of
+// the sheet, "cell-1.0", and the squares its halves are joined into, "joined"; the row of options, "box", and each of its things,
 // "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its
 // empty copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID
 // on an iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's
@@ -17,8 +19,9 @@ import { hiddenSection } from "../hidden.js";
 import { bandPart, sidePart } from "./bands.js";
 import { copiesPart, newCopyPart } from "./copies.js";
 import { placePart } from "./digits.js";
-import { edgePart, PLANE_PART } from "./plane.js";
+import { edgePart, innerPart, PLANE_PART, runPart } from "./plane.js";
 import { boxPart, piecePart, type Scene } from "./scene.js";
+import { figurePart, JOINED_PART } from "./squares.js";
 import { cellPart, type Place, placeOf, type Sticks } from "./sticks.js";
 
 export type Part = {
@@ -35,6 +38,11 @@ export type Part = {
     | "symbol-place"
     | "plane"
     | "edge"
+    | "inner"
+    | "run"
+    | "figure"
+    | "square"
+    | "joined"
     | "box"
     | "item"
     | "copies"
@@ -77,15 +85,16 @@ export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly s
  * Every part of the scene, in the order the panel reports them: the pieces, the points and the
  * stretches of a drawing; each band and then its sides, from its first corner; the places of a
  * lattice of sticks and its cells, row by row; each symbol of a text and then its places; a plane
- * figure and then its sides, from its first corner; the row of
- * options and its things in the box's order; and the line of copies and its empty copy, where the
+ * figure and then its sides, from its first corner, the sides inside it and the runs of sides; each figure on squared
+ * paper and then the cells of the sheet, row by row, and the squares its halves make, where the
+ * scene joins them; the row of options and its things in the box's order; and the line of copies and its empty copy, where the
  * scene keeps them. The box or a thing of it that the step's hidden parts name is left out; any
  * other name hides nothing, so a module's gate refuses a step whose view names one.
  */
 export function parts(
   scene: Pick<
     Scene,
-    "drawing" | "bands" | "sticks" | "digits" | "plane" | "box" | "sums" | "plays"
+    "drawing" | "bands" | "sticks" | "digits" | "plane" | "squares" | "box" | "sums" | "plays"
   >,
   hidden: readonly string[] = [],
 ): Part[] {
@@ -118,6 +127,23 @@ export function parts(
   if (scene.plane !== null) {
     out.push({ id: PLANE_PART, of: "plane" });
     out.push(...scene.plane.sides.map((side): Part => ({ id: edgePart(side.number), of: "edge" })));
+    out.push(
+      ...scene.plane.inner.map((side): Part => ({ id: innerPart(side.number), of: "inner" })),
+      ...scene.plane.runs.map((run): Part => ({ id: runPart(run.number), of: "run" })),
+    );
+  }
+  if (scene.squares !== null) {
+    out.push(
+      ...scene.squares.figures.map(
+        (figure): Part => ({ id: figurePart(figure.number), of: "figure" }),
+      ),
+    );
+    for (let y = 0; y < scene.squares.down; y++) {
+      for (let x = 0; x < scene.squares.across; x++) {
+        out.push({ id: cellPart(x, y), of: "square" });
+      }
+    }
+    if (scene.plays.has("join")) out.push({ id: JOINED_PART, of: "joined" });
   }
   const things = boxThings(scene).map(boxPart);
   const box = boxHidden(scene, hidden);

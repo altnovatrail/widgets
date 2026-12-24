@@ -1,0 +1,176 @@
+{
+  "description": "The fork of grade 3's lesson on pouring: 4 litres with jugs of 3 and 5, two ways told side by side, each laid whole into a log of its own: 8 moves starting with the small jug, 6 with the big one. A way laid twice is refused, and so is a move of the learner's own, which two ways leave no log for.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "three",
+        "capacity": 3
+      },
+      {
+        "id": "five",
+        "capacity": 5
+      }
+    ],
+    "tap": true,
+    "ways": [
+      {
+        "id": "small-first",
+        "label": "Start with the 3",
+        "moves": [
+          {
+            "fill": "three"
+          },
+          {
+            "pour": {
+              "from": "three",
+              "to": "five"
+            }
+          },
+          {
+            "fill": "three"
+          },
+          {
+            "pour": {
+              "from": "three",
+              "to": "five"
+            }
+          },
+          {
+            "empty": "five"
+          },
+          {
+            "pour": {
+              "from": "three",
+              "to": "five"
+            }
+          },
+          {
+            "fill": "three"
+          },
+          {
+            "pour": {
+              "from": "three",
+              "to": "five"
+            }
+          }
+        ]
+      },
+      {
+        "id": "big-first",
+        "label": "Start with the 5",
+        "moves": [
+          {
+            "fill": "five"
+          },
+          {
+            "pour": {
+              "from": "five",
+              "to": "three"
+            }
+          },
+          {
+            "empty": "three"
+          },
+          {
+            "pour": {
+              "from": "five",
+              "to": "three"
+            }
+          },
+          {
+            "fill": "five"
+          },
+          {
+            "pour": {
+              "from": "five",
+              "to": "three"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "three": 0,
+        "five": 0
+      },
+      "laid": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "big-first"
+        },
+        "state": {
+          "holds": {
+            "three": 3,
+            "five": 4
+          },
+          "laid": ["big-first"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "small-first"
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "five": 4
+          },
+          "laid": ["big-first", "small-first"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "big-first"
+        },
+        "refused": "laid"
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": "small-first"
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "five": 4
+          },
+          "laid": ["small-first"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "middle-first"
+        },
+        "refused": "no-way"
+      },
+      {
+        "move": {
+          "fill": "five"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

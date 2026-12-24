@@ -144,9 +144,9 @@ describe("the taps of a board of pieces", () => {
     expect(flatTapSaid(lay, "", "tile", "ru")).toBe(
       "Она накрывает плитку. Поверни её и попробуй ещё раз.",
     );
-    expect(flatTapSaid({ said: "piece" }, "C", undefined, "ru")).toContain("коснитесь клетки");
+    expect(flatTapSaid({ said: "piece" }, "C", undefined, "ru")).toContain("или на клетку");
     expect(flatTapSaid({ said: "piece-first" }, "", undefined, "ru")).toBe(
-      "Сначала коснитесь фигуры.",
+      "Сначала нажми на фигуру.",
     );
     expect(flatTapSaid({ said: "off" }, "", undefined, "ru")).toBe(
       "Там фигура не помещается на доске.",
@@ -511,13 +511,13 @@ describe("what the flat panel says of a tap", () => {
       "arrow 1: tap an arrow among the options to put it there.",
     );
     expect(flatTapSaid({ said: "picked" }, "стрелка 1", undefined, "ru")).toBe(
-      "стрелка 1: коснитесь стрелки среди вариантов, чтобы поставить её сюда.",
+      "стрелка 1: нажми на стрелку среди вариантов, чтобы поставить её сюда.",
     );
     expect(flatTapSaid({ said: "first" }, "", undefined, "en")).toBe(
       "Tap an empty arrow of the strip first.",
     );
     expect(flatTapSaid({ said: "first" }, "", undefined, "ru")).toBe(
-      "Сначала коснитесь пустой стрелки полосы.",
+      "Сначала нажми на пустую стрелку полосы.",
     );
   });
 
@@ -533,7 +533,7 @@ describe("what the flat panel says of a tap", () => {
       "Полосу здесь только показывают: её ничто не играет.",
     );
     expect(flatTapSaid({}, "", "no-thing", "en")).toBe("That tap is not allowed.");
-    expect(flatTapSaid({}, "", "no-thing", "ru")).toBe("Так коснуться нельзя.");
+    expect(flatTapSaid({}, "", "no-thing", "ru")).toBe("Так нажать нельзя.");
     expect(flatTapSaid({}, "", undefined, "en")).toBe("");
   });
 

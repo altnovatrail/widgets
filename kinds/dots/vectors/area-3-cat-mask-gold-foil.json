@@ -1,0 +1,37 @@
+{
+  "description": "The task area-cat-mask-gold-foil as the third year's lesson of area gives it to a child alone, with no row of options and no move: a mask of 18 whole squares and 6 halves takes 21 squares of foil.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 5,
+      "figures": [
+        {
+          "corners": [[1, 0], [3, 2], [5, 2], [7, 0], [7, 4], [6, 5], [2, 5], [1, 4]]
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "figure": 1,
+          "twice": 42,
+          "wholes": 18,
+          "halves": 6
+        }
+      ]
+    }
+  }
+}

@@ -20,7 +20,9 @@ import { wordsWidth } from "../line/words.ts";
 import { targets } from "./gesture.ts";
 import {
   CHAIN_SIZES,
+  type ChainSizes,
   type Layout,
+  LONG_CARD,
   layout,
   panelParts,
   SIZES,
@@ -28,6 +30,7 @@ import {
   WORD,
   wideBoxes,
   writesWords,
+  writtenSize,
 } from "./layout.ts";
 import { boxWords } from "./text.ts";
 
@@ -523,6 +526,88 @@ describe("boxes that double and halve", () => {
       "Блок 2: удваивает",
       "делит пополам",
       "удваивает",
+    ]);
+  });
+});
+
+describe("numbers to 1000 and boxes that multiply and divide", () => {
+  const texts = (l: Layout, look: string) =>
+    l.figures.flatMap((f) => (f.el === "text" && f.look === look ? [f] : []));
+
+  test("keep the brief's sizes of a chain with no word, a sign and its number in each box", () => {
+    const scene = named("expr-lesson-3-key") as ChainScene;
+    expect(writesWords(scene)).toBe(false);
+    const phone = layout(scene, PANEL);
+    expect(phone.chain).toEqual(CHAIN_SIZES.phone.two);
+    expect(texts(phone, "given").map((f) => f.el === "text" && f.text)).toEqual([
+      "×3",
+      "−14",
+      "40",
+    ]);
+    expect(layout(scene, PAGE_WIDTH).chain).toEqual(CHAIN_SIZES.ipad.two);
+    expect(layout(named("expr-lesson-3-own-lucia"), PANEL).chain).toEqual(CHAIN_SIZES.phone.three);
+  });
+
+  test("write a number whole within its tile, smaller only where its digits would touch the sides", () => {
+    const sizes = (file: string, width: number) =>
+      texts(layout(named(file), width), "given").map(
+        (f) => f.el === "text" && [f.text, Math.round(f.size * 10) / 10],
+      );
+    // 125 in a phone's smallest tile of 32, the boxes' signs and two digits at the chain's size.
+    expect(sizes("expr-lesson-3-own-lucia", PANEL)).toEqual([
+      ["−60", 15],
+      ["÷4", 15],
+      ["+35", 15],
+      ["125", 13.5],
+    ]);
+    const c = CHAIN_SIZES.phone.three;
+    expect(writtenSize(c, 1000, c.tile)).toBeGreaterThan(10);
+    expect(writtenSize(c, "-1000", c.op)).toBeGreaterThan(10);
+    expect(writtenSize(CHAIN_SIZES.ipad.two, "+400", 72)).toBeLessThanOrEqual(24);
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const scene = named("expr-thousand") as ChainScene;
+      const l = layout(scene, width);
+      const c = l.chain as ChainSizes;
+      for (const [i, n] of scene.told.tiles.entries()) {
+        const box = l.tiles[i]?.box as Box;
+        const wide = String(n).length * 0.6 * writtenSize(c, n, box.width);
+        expect(wide, `${n} at ${width}`).toBeLessThan(box.width - 4);
+      }
+    }
+  });
+
+  test("lay the cells of a row with a card of three digits wider, five of them on a phone's line", () => {
+    for (const [width, cell] of [
+      [PANEL, LONG_CARD.phone],
+      [PAGE_WIDTH, LONG_CARD.ipad],
+    ] as const) {
+      const key = layout(named("expr-lesson-3-key"), width);
+      for (const c of key.cards) expect(c.box).toMatchObject({ width: cell, height: 40 });
+      expect(new Set(key.cards.map((c) => c.box.y)).size).toBe(2);
+      const five = layout(named("expr-lesson-3-own-lucia"), width);
+      expect(new Set(five.cards.map((c) => c.box.y)).size).toBe(1);
+      for (const c of five.cards) expect(c.box.width).toBe(cell);
+      // A row of two digits keeps the cells it had.
+      expect(layout(named("expr-lesson-3-own-boats"), width).cards[0]?.box.width).toBe(46);
+    }
+  });
+
+  test("are labelled by what they do in both languages", () => {
+    const scene = named("expr-lesson-3-key");
+    const labels = (lang: "en" | "ru") =>
+      new Map(panelParts(scene, layout(scene, PANEL), lang).map((p) => [p.id, p.label]));
+    const ids = ["op-1", "box-divide-3", "box-times-3", "box-add-14"];
+    expect(ids.map((id) => labels("en").get(id))).toEqual([
+      "Box 1: multiplies by 3",
+      "divides by 3",
+      "multiplies by 3",
+      "adds 14",
+    ]);
+    expect(ids.map((id) => labels("ru").get(id))).toEqual([
+      "Блок 1: умножает на 3",
+      "делит на 3",
+      "умножает на 3",
+      "прибавляет 14",
     ]);
   });
 });

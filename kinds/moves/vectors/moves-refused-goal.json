@@ -1,0 +1,40 @@
+{
+  "description": "Refused: how far apart two are at a minute the road does not run to.",
+  "scene": {
+    "road": {
+      "length": 50,
+      "movers": [
+        {
+          "id": "dog",
+          "picture": "dog",
+          "at": 0,
+          "speed": 7,
+          "goes": "right"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "at": 50,
+          "speed": 5,
+          "goes": "left"
+        }
+      ]
+    },
+    "goal": {
+      "apart": {
+        "at": 9
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/apart/at",
+        "message": "a minute the road runs to"
+      }
+    ]
+  }
+}

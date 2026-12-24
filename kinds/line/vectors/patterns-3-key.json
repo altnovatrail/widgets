@@ -1,0 +1,59 @@
+{
+  "description": "The key of grade 3's lesson of patterns, its last step: the row of the step before with the squares of stage 15 among the options. A figure's number is its count of squares, the step 3, so 4 and 14 steps of 3, 46; the cards 49, a step for every stage, 45, 3 for every stage, and 43, a step missing, are no answer. Only to look at, as the lesson's marks judge the card tapped.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "s1": {
+          "figure": ["#", "#", "#", "#"]
+        },
+        "s2": {
+          "figure": ["#.", "#+", "#+", "#+"]
+        },
+        "s3": {
+          "figure": ["#..", "##+", "##+", "##+"]
+        },
+        "c43": {
+          "card": 43
+        },
+        "c45": {
+          "card": 45
+        },
+        "c46": {
+          "card": 46
+        },
+        "c49": {
+          "card": 49
+        }
+      },
+      "holds": ["s1", "s2", "s3", null, null],
+      "box": ["c43", "c45", "c46", "c49"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 15
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 46,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [4, 7, 10, 13, 16]
+    }
+  }
+}

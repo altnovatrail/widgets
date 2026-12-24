@@ -373,25 +373,32 @@ describe("the faces in sight as an outline", () => {
         [of(3), of(4), of(5)],
       ]);
     }
+    // The parts are tens of thousands: what each breaks is gathered and held to none at the end,
+    // sooner than by an `expect` or three for each.
+    const problems: string[] = [];
+    let parts = 0;
     for (const rows of buildings) {
       if (rows.flat().every((h) => h === 0)) continue;
       for (const eye of sides) {
         for (const t of layBuilding(rows, options({ eye }), origin).towers) {
           for (const part of [t, ...t.cubes]) {
-            const at = `${JSON.stringify(rows)} ${eye} ${part.id}`;
             if (part.box === null) continue;
-            expect(part.faces.length, at).toBeGreaterThan(0);
-            expect(part.faces.length, at).toBeLessThanOrEqual(16);
-            for (const polygon of part.faces) {
-              expect(polygon.length, at).toBeGreaterThanOrEqual(3);
-              expect(polygon.length, at).toBeLessThanOrEqual(32);
-            }
-            expect(outlineProblems(part.id, part.box, part.faces), at).toEqual([]);
+            parts++;
+            const corners = part.faces.map((polygon) => polygon.length);
+            const within =
+              part.faces.length > 0 &&
+              part.faces.length <= 16 &&
+              corners.every((n) => n >= 3 && n <= 32);
+            const broken = outlineProblems(part.id, part.box, part.faces);
+            if (within && broken.length === 0) continue;
+            const at = `${JSON.stringify(rows)} ${eye} ${part.id}`;
+            problems.push(`${at}: polygons of ${corners.join(", ")} corners; ${broken.join("; ")}`);
           }
         }
       }
     }
-    // Some 600 buildings from four sides: seconds under coverage on a loaded host.
+    expect(problems).toEqual([]);
+    expect(parts).toBeGreaterThan(10_000);
   }, 60_000);
 
   test("merges no triangles that do not touch, and splits two loops that meet at a corner", () => {

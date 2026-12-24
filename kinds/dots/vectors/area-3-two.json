@@ -1,0 +1,37 @@
+{
+  "description": "A step of the learner's own of the lesson area of grade 3: two figures on one sheet, A of 12 squares and B of 7 and four halves, 9; how many squares larger the first is.",
+  "scene": {
+    "squares": {
+      "across": 11,
+      "down": 5,
+      "figures": [
+        { "label": "A", "corners": [[0, 0], [4, 0], [4, 3], [0, 3]] },
+        {
+          "label": "B",
+          "corners": [[7, 0], [9, 0], [10, 1], [10, 3], [9, 4], [7, 4], [6, 3], [6, 1]]
+        }
+      ]
+    },
+    "box": [2, 3, 4],
+    "operations": { "choose": {} },
+    "goal": { "area": { "more": 2, "than": 1 } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": 3 }, "state": { "chosen": 3 }, "goal": false },
+      { "move": { "choose": 2 }, "state": { "chosen": 2 }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        { "figure": 2, "twice": 28, "wholes": 12, "halves": 4 },
+        { "figure": 1, "twice": 24, "wholes": 12, "halves": 0 }
+      ]
+    }
+  }
+}

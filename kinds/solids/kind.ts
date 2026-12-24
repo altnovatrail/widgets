@@ -4,14 +4,19 @@
 // side; where it lays the plan, a learner writes a card's number on a square of the ground, and
 // where its goal is a wall, puts a cube on a tower of the row; where it lays dice and names the
 // supposition, the move suppose lays dots on a flat face, which no tap makes and the fork's options
-// play, the next move clearing it. A goal asks which picture shows the building from a side or from
+// play, the next move clearing it; where it lays a block of cubes, a learner takes a cut the scene
+// names out of it, or puts it back, and lifts a layer off the one below; and where it lays a net on
+// its bottom, folds a square whose neighbour stands already. A goal asks which picture shows the building from a side or from
 // above, which side a view is seen from, which building gives every view, how many cubes there are
-// or how many make the row a wall, or the dots across from a face, in sight or out of it, read off
+// or how many make the row a wall, how many are left of a block or missing to the full box, the most
+// two views allow, the dots across from a face, in sight or out of it, or a net's square across from
+// another, the shape that folds into a cube or the cube a net makes, read off
 // the scene with no search, or the plan filled; a state meets it where the thing that answers is
 // chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall
-// where the cubes added make it, and for the plan where each square holds its tower's height. The
-// state graph is every way of painting the grids, filling the plan, adding cubes and supposing
-// dots, with the thing chosen and, where the scene names a view to look at, the eye — five times
+// where the cubes added make it, for the plan where each square holds its tower's height, and for
+// layers lifted or squares folded where those alone are, whatever is chosen. The
+// state graph is every way of painting the grids, filling the plan, adding cubes, supposing
+// dots, taking cuts, lifting layers and folding squares, with the thing chosen and, where the scene names a view to look at, the eye — five times
 // the states, which is why a scene looks only where it names one —, which the search core still
 // lays and holds within the kind's limits, so that a hint leads to the answer from wherever the
 // learner is. A grid larger than the lesson's of nine squares, where every painting of the
@@ -23,6 +28,7 @@ import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { addsOf, floorOf, towersOf } from "./count.js";
 import { breaksOf, facePart, maxDots } from "./dice.js";
+import { foldedNext, foldRefusal, isFolded } from "./net.js";
 import { boxPart, cardsOf, planMost, readScene, type Scene, type Side, sides } from "./scene.js";
 import { bySquare, gridOf, ringOf, sideView, squareName, squaresOf } from "./views.js";
 
@@ -47,6 +53,12 @@ export type State = {
   readonly added?: { readonly [tower: string]: number };
   /** On a scene that names the supposition, the dots supposed on a flat face, or null. */
   readonly supposed?: Supposed | null;
+  /** On a block that names cuts, those taken out, by their IDs, in the order of the scene. */
+  readonly taken?: readonly string[];
+  /** On a block whose layers lift, the levels lifted off the one below, from the table up. */
+  readonly lifted?: readonly number[];
+  /** On a net laid on its bottom, the squares folded, by their faces' IDs, in reading order. */
+  readonly folded?: readonly string[];
 };
 
 /** Dots supposed on a flat face of "?", by the face's ID. */
@@ -58,8 +70,10 @@ export type Supposed = {
 /**
  * A tap on a square of a grid to paint, by the square's part, or on a thing among the options; the eye
  * put at a side, which no tap of a learner makes; a card's number written on a square of the plan,
- * a tap on the square and then on the card; a cube put on a tower of a wall; or dots supposed on a
- * flat face, which no tap of a learner makes.
+ * a tap on the square and then on the card; a cube put on a tower of a wall; dots supposed on a
+ * flat face, which no tap of a learner makes; a cut taken out of a block or put back, by its ID; a
+ * layer lifted off the one below or laid back, by its level; or a square of a net folded from its
+ * neighbour, or unfolded with those that hang from it, by its face's ID.
  */
 export type Move =
   | { readonly paint: string }
@@ -67,7 +81,10 @@ export type Move =
   | { readonly look: Side }
   | { readonly fill: { readonly at: string; readonly number: number } }
   | { readonly add: string }
-  | { readonly suppose: Supposed };
+  | { readonly suppose: Supposed }
+  | { readonly take: string }
+  | { readonly lift: number }
+  | { readonly fold: string };
 
 /**
  * The supposition the panel lays: the flat face's part, the dots faded on it, and the faces in
@@ -197,6 +214,22 @@ const heightCards = (scene: Scene) => {
 const needsOf = (scene: Scene) =>
   scene.wall === null || scene.rows === null ? {} : addsOf(scene.rows, scene.wall);
 
+/** The cuts a learner takes out of the scene's block, by their IDs, and the levels that lift. */
+const cutsOf = (scene: Scene): readonly string[] => (scene.block?.cuts ?? []).map((cut) => cut.id);
+const levelsOf = (scene: Scene): readonly number[] => scene.block?.lifts ?? [];
+
+/** Whether the scene lays a net on its bottom, for a learner to fold. */
+const folds = (scene: Scene): boolean => scene.net !== null && scene.net.bottom !== null;
+
+/** Whether a value lists some of a list, each once and in its order. */
+const isPart = <T>(list: readonly T[], value: unknown): value is readonly T[] =>
+  Array.isArray(value) &&
+  JSON.stringify(value) === JSON.stringify(list.filter((item) => value.includes(item)));
+
+/** A list with an item put in its place, or taken out where it is there already. */
+const toggled = <T>(list: readonly T[], now: readonly T[], item: T): readonly T[] =>
+  list.filter((one) => now.includes(one) !== (one === item));
+
 /** A map of whole numbers, its members in the order of a list, each within its bounds. */
 function isMap(
   value: unknown,
@@ -223,12 +256,19 @@ function ordered(map: { readonly [m: string]: number | undefined }, order: reado
  * grid's squares, once each and in order; a thing of the box or none, none where the goal is the
  * plan; no eye, or a side on a scene
  * that names a view to look at; where the scene lays the plan or a wall, the squares written on
- * and the cubes added, each in order and within what the plan's cards and the wall take; and where
- * it names the supposition, nothing supposed or dots a supposition may lay.
+ * and the cubes added, each in order and within what the plan's cards and the wall take; where
+ * it names the supposition, nothing supposed or dots a supposition may lay; the cuts taken and the
+ * layers lifted of a block, each once and in order; and the squares of a net folded as moves fold
+ * them.
  */
 function isState(scene: Scene, state: unknown): state is State {
-  const more = (scene.plan ? 1 : 0) + (scene.wall === null ? 0 : 1) + (scene.suppose ? 1 : 0);
-  if (!isObject(state) || Object.keys(state).length !== 3 + more) return false;
+  if (!isObject(state)) return false;
+  const lays = [scene.plan, scene.wall !== null, scene.suppose, cutsOf(scene).length > 0];
+  const more = [...lays, levelsOf(scene).length > 0, folds(scene)].filter(Boolean).length;
+  if (Object.keys(state).length !== 3 + more) return false;
+  if (cutsOf(scene).length > 0 && !isPart(cutsOf(scene), state.taken)) return false;
+  if (levelsOf(scene).length > 0 && !isPart(levelsOf(scene), state.lifted)) return false;
+  if (folds(scene) && (scene.net === null || !isFolded(scene.net, state.folded))) return false;
   const { painted, chosen, eye } = state;
   if (eye !== null && (scene.look === null || !sides.includes(eye as Side))) return false;
   if (scene.suppose && state.supposed !== null) {
@@ -337,7 +377,55 @@ const supposes = (scene: Scene): Move[] =>
       )
     : [];
 
-const moveNames = ["paint", "choose", "look", "fill", "add", "suppose"];
+const moveNames = [
+  ...["paint", "choose", "look", "fill", "add", "suppose"],
+  ...["take", "lift", "fold"],
+];
+
+/** The form of a move's value, by its name; a string where it is not named here. */
+const forms: Readonly<Record<string, (value: unknown) => boolean>> = {
+  fill: isFill,
+  suppose: isSuppose,
+  lift: (value) => Number.isSafeInteger(value),
+};
+
+/**
+ * A cut taken out of the block, or put back. It refuses a scene whose block names no cut,
+ * op-not-in-scene, and a cut it does not name, no-cut.
+ */
+function take(scene: Scene, state: State, cut: string): Played<State> {
+  const cuts = cutsOf(scene);
+  if (cuts.length === 0) return refuse("op-not-in-scene");
+  if (!cuts.includes(cut)) return refuse("no-cut");
+  return { ok: true, state: { ...state, taken: toggled(cuts, state.taken ?? [], cut) } };
+}
+
+/**
+ * A layer lifted off the one below, with every layer over it, or laid back. It refuses a scene
+ * whose layers do not lift, op-not-in-scene; the layer on the table, on-table; a level past the
+ * block, no-layer; and one the scene does not name among those that lift, not-to-lift.
+ */
+function lift(scene: Scene, state: State, level: number): Played<State> {
+  const levels = levelsOf(scene);
+  if (levels.length === 0) return refuse("op-not-in-scene");
+  if (level === 1) return refuse("on-table");
+  if (level < 1 || level > (scene.block?.high ?? 0)) return refuse("no-layer");
+  if (!levels.includes(level)) return refuse("not-to-lift");
+  return { ok: true, state: { ...state, lifted: toggled(levels, state.lifted ?? [], level) } };
+}
+
+/**
+ * A square of the net folded, or unfolded with those that hang from it. It refuses a scene that
+ * lays no net on its bottom, op-not-in-scene, and a square as its refusal names.
+ */
+function fold(scene: Scene, state: State, square: string): Played<State> {
+  const { net } = scene;
+  if (net === null || net.bottom === null) return refuse("op-not-in-scene");
+  const folded = state.folded ?? [];
+  const refusal = foldRefusal(net, folded, square);
+  if (refusal !== null) return refuse(refusal);
+  return { ok: true, state: { ...state, folded: foldedNext(net, folded, square) } };
+}
 
 /** The kind solids with its limits of states and of work. */
 export function solidsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
@@ -354,6 +442,9 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       ...(scene.plan ? { filled: {} } : {}),
       ...(scene.wall === null ? {} : { added: {} }),
       ...(scene.suppose ? { supposed: null } : {}),
+      ...(cutsOf(scene).length > 0 ? { taken: [] } : {}),
+      ...(levelsOf(scene).length > 0 ? { lifted: [] } : {}),
+      ...(folds(scene) ? { folded: [] } : {}),
     }),
 
     /**
@@ -361,7 +452,8 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
      * thing of the box chooses it, another in its place, and the one chosen again lets it go; a
      * look puts the eye at a side, the same side again leaving it; a fill writes a card's number
      * on a square of the plan, and an add puts a cube on a tower of the wall; a supposition lays
-     * dots on a flat face, the same again leaving it, and any other move clears it. It refuses what
+     * dots on a flat face, the same again leaving it, and any other move clears it; a take, a lift
+     * and a fold each go back the same way they went. It refuses what
      * is no move, not-a-move; a state that is none of the scene's, not-a-state; a square of no view
      * or past its grid, no-part; a square of a view not given to paint, not-to-paint; a thing the
      * box lacks, not-in-box; a choice where the goal is the plan, which no thing answers, and a look
@@ -374,7 +466,7 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       const [name = ""] = Object.keys(m);
       const value = m[name];
       if (!moveNames.includes(name)) return refuse("not-a-move");
-      const form = { fill: isFill, suppose: isSuppose }[name];
+      const form = forms[name];
       if (form === undefined ? typeof value !== "string" : !form(value))
         return refuse("not-a-move");
       if (!isState(scene, state)) return refuse("not-a-state");
@@ -400,6 +492,9 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
         : scene.box.map((thing) => ({ choose: thing.id }))),
       ...(scene.look === null ? [] : sides.map((side) => ({ look: side }))),
       ...supposes(scene),
+      ...cutsOf(scene).map((cut) => ({ take: cut })),
+      ...levelsOf(scene).map((level) => ({ lift: level })),
+      ...(folds(scene) ? (scene.net?.squares ?? []).map(({ id }) => ({ fold: id })) : []),
     ],
 
     hasGoal: (scene: Scene) => scene.goal !== null,
@@ -408,6 +503,8 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       const { answer, goal } = scene;
       if (goal === null || !isState(scene, state)) return false;
       if ("plan" in goal) return JSON.stringify(state.filled) === JSON.stringify(heightsOf(scene));
+      if ("lifted" in goal) return JSON.stringify(state.lifted) === JSON.stringify(goal.lifted);
+      if ("folded" in goal) return JSON.stringify(state.folded) === JSON.stringify(goal.folded);
       if (answer === null) return false;
       if (state.chosen === answer.thing) return true;
       if ("complete" in goal) {
@@ -439,6 +536,9 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
 function playOther(scene: Scene, state: State, name: string, value: unknown): Played<State> {
   if (isFill(value)) return fill(scene, state, value.at, value.number);
   if (name === "add") return add(scene, state, value as string);
+  if (name === "take") return take(scene, state, value as string);
+  if (name === "lift") return lift(scene, state, value as number);
+  if (name === "fold") return fold(scene, state, value as string);
   if (name === "look") {
     if (scene.look === null) return refuse("op-not-in-scene");
     if (!sides.includes(value as Side)) return refuse("no-side");

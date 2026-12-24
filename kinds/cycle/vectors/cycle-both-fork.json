@@ -1,0 +1,301 @@
+{
+  "description": "The fork of the lesson on hours and minutes: Tom's picnic ended at 8:10, the time on clock T, and took 1 hour 40 minutes. Its view takes the hour back; eight fives more stand at 6:30 and meet the goal, and the supposition keeps the hour of 7:10, not of 8:10, its hands at 7:30, which no goal takes. The next hop lets the supposition go and keeps the hours.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "T",
+          "time": "8:10"
+        }
+      ],
+      "rows": [["T"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["T"],
+        "minutes": [60, 5]
+      },
+      "suppose": {
+        "hour": "kept"
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "T",
+        "minutes": [100]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "T": {
+          "5": 0,
+          "60": 0
+        }
+      },
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -8,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": -8,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": -8,
+            "hour": "kept"
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": {
+            "clock": "T",
+            "by": -8,
+            "hour": "kept"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -8,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": -8,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -8,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": -8,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": -8,
+            "hour": "kept"
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": {
+            "clock": "T",
+            "by": -8,
+            "hour": "kept"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": 0
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "T",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": -2,
+            "hour": "kept"
+          }
+        },
+        "refused": "same-hour"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "T",
+            "by": -3,
+            "hour": "kept"
+          }
+        },
+        "state": {
+          "hops": {
+            "T": {
+              "5": 0,
+              "60": -1
+            }
+          },
+          "supposed": {
+            "clock": "T",
+            "by": -3,
+            "hour": "kept"
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [6, 30],
+    "asks": "values",
+    "witness": {
+      "from": "T",
+      "start": [8, 10],
+      "minutes": -100,
+      "hops": {
+        "5": -8,
+        "60": -1
+      },
+      "lands": [[7, 10], [7, 5], [7, 0], [6, 55], [6, 50], [6, 45], [6, 40], [6, 35], [6, 30]],
+      "time": [6, 30],
+      "long": 6,
+      "short": [6, 7]
+    }
+  }
+}

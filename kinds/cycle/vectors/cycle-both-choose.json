@@ -1,0 +1,238 @@
+{
+  "description": "A clock that turns by both hops over four clocks to choose, 95 minutes on from 11:40: the clock turned by an hour and seven fives meets the goal, and so does the clock that shows 1:15, b, chosen with the other at its start; turned away from it, no choice does.",
+  "scene": {
+    "dial": {
+      "face": "quarters",
+      "clocks": [
+        {
+          "id": "R",
+          "time": "11:40"
+        },
+        {
+          "id": "a",
+          "time": "12:15"
+        },
+        {
+          "id": "b",
+          "time": "1:15"
+        },
+        {
+          "id": "c",
+          "time": "2:15"
+        },
+        {
+          "id": "d",
+          "time": "12:55"
+        }
+      ],
+      "rows": [["R"], ["a", "b", "c", "d"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["R"],
+        "minutes": [60, 5]
+      },
+      "choose": {
+        "among": ["a", "b", "c", "d"]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "R",
+        "minutes": [95]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "R": {
+          "5": 0,
+          "60": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": 7,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 7,
+              "60": 1
+            }
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 0
+            }
+          },
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 0
+            }
+          },
+          "chosen": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 0
+            }
+          },
+          "chosen": "b"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 1
+            }
+          },
+          "chosen": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 0
+            }
+          },
+          "chosen": "b"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 0
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["b"],
+    "asks": "parts",
+    "witness": {
+      "from": "R",
+      "start": [11, 40],
+      "minutes": 95,
+      "hops": {
+        "5": 7,
+        "60": 1
+      },
+      "lands": [[12, 40], [12, 45], [12, 50], [12, 55], [1, 0], [1, 5], [1, 10], [1, 15]],
+      "time": [1, 15],
+      "long": 3,
+      "short": [1, 2],
+      "clocks": [
+        {
+          "id": "a",
+          "shows": [12, 15]
+        },
+        {
+          "id": "b",
+          "shows": [1, 15]
+        },
+        {
+          "id": "c",
+          "shows": [2, 15]
+        },
+        {
+          "id": "d",
+          "shows": [12, 55]
+        }
+      ]
+    }
+  }
+}

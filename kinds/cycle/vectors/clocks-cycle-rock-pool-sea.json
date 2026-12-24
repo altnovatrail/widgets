@@ -1,0 +1,134 @@
+{
+  "description": "The twin of the task clocks-rock-pool-sea: hours and minutes on, 200 minutes after 2:55, by three hours and four fives, at 6:15.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "2:55"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [200]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 3,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 4,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 4,
+              "60": 3
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 3,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -4,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -4,
+              "60": 3
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [6, 15],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [2, 55],
+      "minutes": 200,
+      "hops": {
+        "5": 4,
+        "60": 3
+      },
+      "lands": [[3, 55], [4, 55], [5, 55], [6, 0], [6, 5], [6, 10], [6, 15]],
+      "time": [6, 15],
+      "long": 3,
+      "short": [6, 7]
+    }
+  }
+}

@@ -10,7 +10,9 @@ import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/bars/bars.handles.json" with { type: "json" };
 import schema from "../../kinds/bars/bars.schema.json" with { type: "json" };
 import { countsOf } from "../../kinds/bars/counts.ts";
-import { chosenOf, type Move, type Scene, type State } from "../../kinds/bars/kind.ts";
+import { chosenOf, type Move, type State } from "../../kinds/bars/kind.ts";
+import { type AnyMove, type AnyScene, type AnyState, isStrips } from "../../kinds/bars/modes.ts";
+import type { StripsState } from "../../kinds/bars/stripsKind.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -26,22 +28,33 @@ import { panelLayout } from "./rows.ts";
 import * as show from "./show.ts";
 import { answerShown, pairsShown, type Showing, stepsShown } from "./showings.ts";
 import { partsOf as shownParts } from "./shown.ts";
-import { named, namedRows, rowVectors, vectors } from "./vectors.fixture.ts";
+import { stripsLayout } from "./strips.ts";
+import { type StripsShowing, stripsReported } from "./stripsShown.ts";
+import { named, namedRows, rowVectors, stripsVectors, vectors } from "./vectors.fixture.ts";
 import { barsWidget } from "./widget.ts";
 
 type Node = { readonly [keyword: string]: unknown };
 
 // A panel that lays nothing: its parts are those of the state at the test host's width, without
 // those the lesson's step hides.
-const partsOf = (scene: Scene, state: State, hidden: readonly string[] = []) =>
-  shownParts(
+const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) => {
+  if (isStrips(scene)) {
+    const state = of as StripsState;
+    const laid = stripsLayout(scene, state, 640, { lang: "en", hidden });
+    return stripsReported(laid, scene, state, undefined, "en");
+  }
+  const state = of as State;
+  return shownParts(
     panelLayout(scene, 640, countsOf(scene, state), [], [], hidden),
     scene,
     chosenOf(scene, state),
     "en",
   );
+};
 const stand = () =>
-  new Stand<Scene, State, Move, Showing>((view) => partsOf(view.scene, view.state, hiddenOf(view)));
+  new Stand<AnyScene, AnyState, AnyMove, Showing & StripsShowing>((view) =>
+    partsOf(view.scene, view.state, hiddenOf(view)),
+  );
 const widget = () => barsWidget(stand);
 const opened = (params: Record<string, unknown>) => openStand(barsWidget, stand, params);
 const folder = new URL("../../kinds/bars/vectors/", import.meta.url);
@@ -51,14 +64,25 @@ const scene = (name: string): Json =>
 
 // The handle that plays a move, its arguments the move's as the vector writes them, which may be
 // what no schema takes.
-function handleOf(move: Move): { readonly name: string; readonly args: Json } {
+function handleOf(move: AnyMove): { readonly name: string; readonly args: Json } {
   if (typeof move !== "object" || move === null || Object.keys(move).length !== 1) {
     return { name: "", args: {} };
   }
   if ("add" in move) return { name: "add", args: move.add as unknown as Json };
   if ("grow" in move) return { name: "grow", args: move.grow as unknown as Json };
   if ("move" in move) return { name: "move", args: move.move as unknown as Json };
-  if ("take" in move) return { name: "take", args: move.take as unknown as Json };
+  if ("take" in move) {
+    const bar = move.take !== null && typeof move.take === "object" && "bar" in move.take;
+    return { name: bar ? "take_parts" : "take", args: move.take as unknown as Json };
+  }
+  if ("cut" in move) return { name: "cut", args: move.cut as unknown as Json };
+  if ("write" in move) return { name: "write", args: { number: move.write } };
+  if ("suppose" in move) {
+    // A move that supposes two numbers is none the handle plays.
+    const [one, ...more] = Object.entries(move.suppose);
+    if (one === undefined || more.length > 0) return { name: "", args: {} };
+    return { name: "suppose", args: { of: one[0], number: one[1] } };
+  }
   if ("pair" in move) return { name: "pair", args: move.pair as unknown as Json };
   if ("deal" in move) return { name: "deal", args: move.deal as unknown as Json };
   if ("pack" in move) return { name: "pack", args: move.pack as unknown as Json };
@@ -193,12 +217,35 @@ describe("the arguments of the handles of bars", () => {
       ["show_count", {}],
       ["show_count", { row: "A" }],
     ];
+    for (const { file: name, scene: s } of stripsVectors) {
+      for (const { id } of s.strips) {
+        expect(handles.fits("cut", { bar: id, count: 1 }), name).toBe(true);
+        expect(handles.fits("take_parts", { bar: id, count: -1 }), name).toBe(true);
+      }
+      for (const number of s.numbers ?? []) {
+        expect(handles.fits("write", { number }), name).toBe(true);
+      }
+    }
+    expect(handles.fits("suppose", { of: "unit", number: 9 })).toBe(true);
+    expect(handles.fits("suppose", { of: "asked", number: 1000 })).toBe(true);
+    past.push(
+      ["cut", { bar: "beads", count: 0 }],
+      ["cut", { bar: "beads", count: 1001 }],
+      ["cut", { count: 1 }],
+      ["take_parts", { bar: "beads", count: 0 }],
+      ["take_parts", { bar: "brace", count: 1 }],
+      ["write", { number: 0 }],
+      ["write", { number: 1001 }],
+      ["suppose", { of: "all", number: 9 }],
+      ["suppose", { of: "unit", number: 1001 }],
+      ["suppose", { number: 9 }],
+    );
     for (const [handle, args] of past) {
       expect(handles.fits(handle, args as Json), `${handle} ${JSON.stringify(args)}`).toBe(false);
     }
   });
 
-  test("are nine moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are thirteen moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
@@ -208,6 +255,10 @@ describe("the arguments of the handles of bars", () => {
       ["deal", "solve"],
       ["pack", "solve"],
       ["year", "solve"],
+      ["cut", "solve"],
+      ["take_parts", "solve"],
+      ["write", "solve"],
+      ["suppose", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -218,14 +269,17 @@ describe("the arguments of the handles of bars", () => {
 });
 
 describe("the handles of bars through the shell", () => {
-  test("play every scene vector of either mode as the rules do, in grown-up mode", async () => {
-    const all = vectorsWithStart<Scene, State, Move>(folder);
+  test("play every scene vector of every mode as the rules do, in grown-up mode", async () => {
+    const all = vectorsWithStart<AnyScene, AnyState, AnyMove>(folder);
     expect(all.filter(({ name }) => vectors.some((v) => v.file === name)).length).toBeGreaterThan(
       25,
     );
     expect(
       all.filter(({ name }) => rowVectors.some((v) => v.file === name)).length,
     ).toBeGreaterThan(25);
+    expect(
+      all.filter(({ name }) => stripsVectors.some((v) => v.file === name)).length,
+    ).toBeGreaterThan(10);
     expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(150);
   }, 60_000);
 
@@ -389,6 +443,10 @@ describe("the handles of bars through the shell", () => {
       deal: { count: 1 },
       pack: { count: 1 },
       year: { count: 1 },
+      cut: { bar: "fence", count: 1 },
+      take_parts: { bar: "fence", count: 1 },
+      write: { number: 9 },
+      suppose: { of: "unit", number: 9 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {
@@ -523,6 +581,66 @@ describe("the handles of bars through the shell", () => {
       segment: { scenes: { s: scene("bars-compare-key") }, steps: [{ scene: "s", moves: [] }] },
     });
     expect(await none.call("pack", { count: 1 }, 0)).toMatchObject({ reason: "op-not-in-scene" });
+  });
+
+  test("cut a strip, take its parts, suppose a number and show the answer on strips", async () => {
+    const beads = await opened({ scene: scene("fractions-3-beads") });
+    expect(await beads.call("cut", { bar: "beads", count: 1 }, 0)).toMatchObject({
+      outcome: "done",
+      version: 1,
+      state: { cuts: { beads: [0] } },
+    });
+    expect(await beads.call("cut", { bar: "beads", count: 1 }, 1)).toMatchObject({
+      outcome: "refused",
+      reason: "take-first",
+    });
+    expect(await beads.call("take_parts", { bar: "beads", count: 1 }, 1)).toMatchObject({
+      outcome: "done",
+      version: 2,
+      state: { cuts: { beads: [1] } },
+    });
+    const fork = await opened({ scene: scene("equal-groups-3-fork") });
+    expect(await fork.call("suppose", { of: "asked", number: 64 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { supposed: { asked: 64 } },
+    });
+    expect(await fork.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(fork.stand().shown.at(-1)?.showing.number).toBe(140);
+    for (const [handle, args, reason] of [
+      ["show_steps", {}, "no-steps"],
+      ["show_pairs", {}, "no-rows"],
+      ["show_count", { row: "three" }, "no-rows"],
+      ["grow", { in: "three", count: 1 }, "op-not-in-scene"],
+      ["cut", { bar: "three", count: 1 }, "op-not-in-scene"],
+    ] as const) {
+      expect(await fork.call(handle, args as Json, 1), handle).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    }
+    // A move of strips is none of the things' mode, and the other way about.
+    const key = await opened({ scene: scene("bars-lesson-key") });
+    expect(await key.call("cut", { bar: "yard", count: 1 }, 0)).toMatchObject({
+      reason: "op-not-in-scene",
+    });
+  });
+
+  test("on a step that hides a cut's button or a number, refuse the handle that plays it", async () => {
+    const step = (name: string, hidden: readonly string[]) =>
+      opened({
+        mode: "child",
+        segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const beads = await step("fractions-3-beads", ["cut-beads"]);
+    expect(await beads.call("cut", { bar: "beads", count: 1 }, 0)).toMatchObject(refusal);
+    // The answer has no place left on a step that hides the "?", with no option beside it.
+    const key = await step("compare-groups-3-key", ["brace-2"]);
+    expect(await key.call("show_answer", {}, 0)).toMatchObject({ reason: "no-answer" });
+    const more = await step("compare-groups-3-more", ["number-9"]);
+    expect(await more.call("write", { number: 9 }, 0)).toMatchObject(refusal);
+    expect(await more.call("write", { number: 27 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await more.call("write", { number: 10 }, 1)).toMatchObject({ reason: "no-number" });
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

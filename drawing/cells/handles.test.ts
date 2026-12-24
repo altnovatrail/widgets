@@ -196,6 +196,7 @@ describe("the arguments of the handles of cells", () => {
       "polyomino_lift",
       "paper_fold",
       "paper_punch",
+      "paper_unfold",
       "strip_fill",
       "strip",
       "turn",

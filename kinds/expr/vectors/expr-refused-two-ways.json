@@ -1,0 +1,25 @@
+{
+  "description": "A scene against the schema: a box that doubles by its word, and \"÷2\" among the options to undo it — the machine turned round asks \"halve\", so a right card would be judged wrong. A scene writes a double and a half one way.",
+  "scene": {
+    "chain": {
+      "ops": ["double"],
+      "tiles": ["?", 40]
+    },
+    "turned": [null],
+    "box": ["÷2", "×2"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "a double or a half written one way, by its word or as \"×2\" and \"÷2\""
+      }
+    ]
+  }
+}

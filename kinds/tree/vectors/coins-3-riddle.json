@@ -1,0 +1,81 @@
+{
+  "description": "Загадка of grade 3's lesson of coins: a kite of 66 and a strip of 50, 20 and 2 that never runs out, a tap on a number: 6, the fewest; 9, the way with the 50; 15, the way with two of 20; and 8. Nothing is checked, so the scene has no goal, and no tap takes a coin.",
+  "scene": {
+    "coins": {
+      "goods": [
+        {
+          "id": "kite",
+          "picture": "kite",
+          "price": 66
+        }
+      ],
+      "strip": [50, 20, 2]
+    },
+    "options": [
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "15",
+        "label": "15"
+      }
+    ],
+    "moves": ["choose"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-20"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

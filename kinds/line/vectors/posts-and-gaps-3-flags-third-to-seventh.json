@@ -1,0 +1,91 @@
+{
+  "description": "Seven flags along a path, 48 metres from the first to the last: how far is the third from the seventh? One gap is 8, and the four between them 32. The flags are posts, with no rails.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "posts": [1, 2, 3, 4, 5, 6, 7],
+      "post": {
+        "picture": "flag"
+      },
+      "rails": false,
+      "shown": [],
+      "things": {
+        "c24": {
+          "card": 24
+        },
+        "c32": {
+          "card": 32
+        },
+        "c40": {
+          "card": 40
+        }
+      },
+      "box": ["c24", "c32", "c40"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 1,
+            "to": 7,
+            "worth": 48
+          },
+          {
+            "from": 3,
+            "to": 7,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "worth": {
+        "from": 3,
+        "to": 7
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c40"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7],
+          "chosen": "c40"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c32"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7],
+          "chosen": "c32"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 32,
+    "asks": "value",
+    "witness": {
+      "each": 8,
+      "gaps": 4
+    }
+  }
+}

@@ -6,6 +6,7 @@
 import { isObject } from "../../cores/json.js";
 import { boxes } from "../../kinds/boxes/index.js";
 import type { Scene } from "../../kinds/boxes/kind.js";
+import { maxColors } from "../../kinds/boxes/scene.js";
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -21,6 +22,7 @@ export const SAMPLE: readonly string[] = [
   "boxes-sure-key.json",
   "cases.json",
   "sure-to-get-basket-three-green-bibs.json",
+  "sure-to-get-play-tent-poles.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -50,12 +52,14 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
 }
 
 /**
- * What a scene lays, each thing a few words: the bag's look, each colour of its balls, the button,
+ * What a scene lays, each thing a few words: the bag's look, each colour of its balls, a bag of the
+ * most colours, the button,
  * the options, the goal by its name, and a scene only to look at.
  */
 function laid(scene: Scene, found: Set<string>): void {
   found.add(`a ${scene.look}`);
   for (const { color } of scene.balls) found.add(`colour ${color}`);
+  if (scene.balls.length === maxColors) found.add("the most colours");
   if (scene.draw !== null) found.add("the button");
   if (scene.options !== null) found.add("options");
   if (!scene.out && scene.draw === null && !scene.choose) found.add("no taps");

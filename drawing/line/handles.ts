@@ -16,7 +16,7 @@ import { moveHandle, solverHandle } from "../handles.js";
 import type { Shown } from "../solver.js";
 import { gearsGoal } from "./chain.js";
 import { roundGoal } from "./round.js";
-import { copiesOf, ruleGoal } from "./rule.js";
+import { copiesOf, laysAnswer, ruleGoal } from "./rule.js";
 import { type LineHandle, showCount, spec } from "./show.js";
 import { orderGoal, queueAnswer, queueStep } from "./told.js";
 
@@ -93,13 +93,14 @@ const showPeriod: LineHandle = {
 /**
  * Lays the answer of the scene's goal of patterns, of a queue's, of gears' or of a ring's, read off
  * the scene with no search of moves: so it shows on a row only to look at, which no move can fill,
- * and past the kind's limit.
+ * and past the kind's limit. Refused where the panel has nothing to show it on.
  */
 const showAnswer: LineHandle = {
   ...spec("show_answer"),
   run(_args, hand) {
     const rule = ruleGoal(hand.scene);
     if (typeof rule !== "string") {
+      if (!laysAnswer(hand.scene.line, rule)) return { ok: false, reason: "no-rule" };
       hand.drawing.answer(rule, hand.version);
       return { ok: true };
     }

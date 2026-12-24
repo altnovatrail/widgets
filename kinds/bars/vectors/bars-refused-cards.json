@@ -1,0 +1,58 @@
+{
+  "description": "What the kind refuses of cards of a number of parts: heads told by cards behind a fence, whose planks hide things, and a card that stands as a thing of a yard, where it has no picture.",
+  "scene": {
+    "bars": {
+      "things": {
+        "chair": {
+          "parts": 4
+        },
+        "stool": {
+          "parts": 3
+        }
+      },
+      "groups": [
+        {
+          "id": "seats",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["stool", "chair"]
+          },
+          "holder": "fence"
+        },
+        {
+          "id": "yard",
+          "holder": "yard",
+          "items": {
+            "chair": 1
+          }
+        }
+      ],
+      "whole": 32,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "seats"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/bars/groups/0/heads",
+        "message": "cards in no holder, beside no other thing"
+      },
+      {
+        "path": "/bars/groups/1/items/chair",
+        "message": "a thing with a picture"
+      }
+    ]
+  }
+}

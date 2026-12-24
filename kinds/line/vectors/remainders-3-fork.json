@@ -1,0 +1,100 @@
+{
+  "description": "The fork of grade 3's lesson of remainders: place 140 ends the 28th part, so nothing is left over; which place of the part is it like? Each option supposes one: the first, the third, by the 28 parts, or the fifth, the last, where the kiwi stands. The scene has no goal, so the line says itself that its row goes on.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "apple": {
+          "picture": "apple"
+        },
+        "pear": {
+          "picture": "pear"
+        },
+        "lemon": {
+          "picture": "lemon"
+        },
+        "banana": {
+          "picture": "banana"
+        },
+        "kiwi": {
+          "picture": "kiwi"
+        }
+      },
+      "holds": [
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi",
+        "apple",
+        "pear",
+        "lemon",
+        "banana",
+        "kiwi"
+      ],
+      "box": ["apple", "banana", "kiwi", "lemon", "pear"],
+      "goes_on": true
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 5
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

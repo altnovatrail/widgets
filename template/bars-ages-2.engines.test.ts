@@ -9,7 +9,7 @@
 // every message to the protocol.
 import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
-import { bars } from "../kinds/bars/index.ts";
+import { things as bars } from "../kinds/bars/index.ts";
 import type { Move, State } from "../kinds/bars/kind.ts";
 import { engines, parts, quiet, widgetFrame } from "./harness.ts";
 import { scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";

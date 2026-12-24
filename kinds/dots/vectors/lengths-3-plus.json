@@ -1,0 +1,118 @@
+{
+  "description": "A step of the learner's own of the lesson lengths of grade 3: five equal squares in a plus, a side of 3 cm, twelve sides round the edge and four inside, which no way round counts.",
+  "scene": {
+    "plane": {
+      "corners": [
+        [4, 0],
+        [8, 0],
+        [8, 4],
+        [12, 4],
+        [12, 8],
+        [8, 8],
+        [8, 12],
+        [4, 12],
+        [4, 8],
+        [0, 8],
+        [0, 4],
+        [4, 4]
+      ],
+      "inner": [[[4, 4], [8, 4]], [[8, 4], [8, 8]], [[8, 8], [4, 8]], [[4, 8], [4, 4]]],
+      "sides": [{ "length": 3 }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
+      "equal": true,
+      "unit": "cm"
+    },
+    "box": [36, 60, 48],
+    "operations": { "walk": {}, "choose": {} },
+    "goal": { "perimeter": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "walked": [], "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "walk": 1 }, "state": { "walked": [1], "chosen": null }, "goal": false },
+      { "move": { "walk": 2 }, "state": { "walked": [1, 2], "chosen": null }, "goal": false },
+      {
+        "move": { "walk": 3 },
+        "state": { "walked": [1, 2, 3], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 4 },
+        "state": { "walked": [1, 2, 3, 4], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 5 },
+        "state": { "walked": [1, 2, 3, 4, 5], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 6 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 7 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 8 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 9 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8, 9], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 10 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 11 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "walk": 12 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "choose": 60 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "chosen": 60 },
+        "goal": false
+      },
+      {
+        "move": { "choose": 36 },
+        "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "chosen": 36 },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "sides": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+      "steps": [
+        { "side": 2, "length": 3, "by": "equal", "from": [1] },
+        { "side": 3, "length": 3, "by": "equal", "from": [1] },
+        { "side": 4, "length": 3, "by": "equal", "from": [1] },
+        { "side": 5, "length": 3, "by": "equal", "from": [1] },
+        { "side": 6, "length": 3, "by": "equal", "from": [1] },
+        { "side": 7, "length": 3, "by": "equal", "from": [1] },
+        { "side": 8, "length": 3, "by": "equal", "from": [1] },
+        { "side": 9, "length": 3, "by": "equal", "from": [1] },
+        { "side": 10, "length": 3, "by": "equal", "from": [1] },
+        { "side": 11, "length": 3, "by": "equal", "from": [1] },
+        { "side": 12, "length": 3, "by": "equal", "from": [1] }
+      ],
+      "across": 18,
+      "down": 18
+    }
+  }
+}

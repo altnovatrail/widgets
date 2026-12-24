@@ -1,0 +1,88 @@
+{
+  "description": "A goal of the new row on a scene that lays no place for it.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "heart": {
+        "shape": "heart",
+        "color": "pink"
+      },
+      "moon": {
+        "shape": "moon",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "heart"
+          }
+        ],
+        "right": [
+          {
+            "number": 13
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "heart"
+          },
+          {
+            "thing": "moon"
+          }
+        ],
+        "right": [
+          {
+            "number": 11
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "moon"
+          }
+        ],
+        "right": [
+          {
+            "number": 16
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 7, 9, 20, 29],
+    "goal": {
+      "joined": [
+        {
+          "thing": "star"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"join\": the new row the goal asks"
+      }
+    ]
+  }
+}

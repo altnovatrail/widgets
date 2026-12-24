@@ -1,0 +1,61 @@
+{
+  "description": "Shapes the kind refuses: five squares, two that touch at a corner alone, an empty row, rows of unlike lengths, and a shape laid twice.",
+  "scene": {
+    "box": [
+      {
+        "id": "a",
+        "net": ["#####"]
+      },
+      {
+        "id": "b",
+        "net": ["###..", "...##", "....#"]
+      },
+      {
+        "id": "c",
+        "net": ["...", "###", "###"]
+      },
+      {
+        "id": "d",
+        "net": ["###", "####"]
+      },
+      {
+        "id": "e",
+        "net": ["####", "#..#"]
+      },
+      {
+        "id": "f",
+        "net": ["####", "#..#"]
+      }
+    ],
+    "goal": {
+      "net": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box/0/net",
+        "message": "6 squares"
+      },
+      {
+        "path": "/box/1/net",
+        "message": "squares joined edge to edge"
+      },
+      {
+        "path": "/box/2/net",
+        "message": "no empty row or column round it"
+      },
+      {
+        "path": "/box/3/net",
+        "message": "rows of as many places each"
+      },
+      {
+        "path": "/box/5",
+        "message": "a thing unlike every other of the box"
+      }
+    ]
+  }
+}

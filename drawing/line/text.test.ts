@@ -13,9 +13,9 @@ describe("the row of options", () => {
 
   test("leads from a place to the options, in the text language", () => {
     expect(text("en").picked("Place 2")).toBe("Place 2. Now tap a thing among the options.");
-    expect(text("ru").picked("Место 2")).toBe("Место 2. Теперь нажмите вещь среди вариантов.");
+    expect(text("ru").picked("Место 2")).toBe("Место 2. Теперь нажми на вещь среди вариантов.");
     expect(text(language("ru-RU")).pickFirst).toBe(
-      "Сначала нажмите место, потом вещь среди вариантов.",
+      "Сначала нажми на место, потом на вещь среди вариантов.",
     );
     expect(text(language("en-GB")).box).toBe("Options");
   });

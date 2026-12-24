@@ -139,6 +139,12 @@ body {
 .says {
   fill: var(--ink);
 }
+/* The square a lesson's tick or cross of a teller goes in, empty until then. */
+.mark-square {
+  fill: var(--sheet);
+  stroke: var(--frame);
+  stroke-width: 1.5px;
+}
 .start {
   text-anchor: start;
 }

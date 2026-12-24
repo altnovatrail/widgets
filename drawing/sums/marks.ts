@@ -17,12 +17,13 @@ import { movedParts } from "./gesture.js";
 
 /**
  * Every mark on the panel, in the order it lays them, the last over the others: the part a
- * supposition breaks at, the place chosen, a lesson's parts and its next tap where the step shows
+ * supposition breaks at, the place chosen — every cell of a letter, which its digit goes into at
+ * once —, a lesson's parts and its next tap where the step shows
  * the best path, the tutor's highlights and the keys' cursor.
  */
 export function panelMarks(
   laid: Supposition | null,
-  place: string | null,
+  chosen: readonly string[],
   lesson: Lesson<State, Move> | undefined,
   highlights: readonly string[],
   cursor: string | undefined,
@@ -32,7 +33,7 @@ export function panelMarks(
   const moved = (stage: { readonly move: Move }) => movedParts(stage, onTarget);
   return [
     ...(ring === null ? [] : [{ id: ring, kind: "break" }]),
-    ...(place === null ? [] : [{ id: place, kind: "picked" }]),
+    ...chosen.map((id) => ({ id, kind: "picked" })),
     ...allMarks(moved, lesson, undefined, highlights, cursor),
   ];
 }
@@ -57,13 +58,13 @@ const OUT: Readonly<Record<string, number>> = {
 };
 
 /**
- * A card's cells and a wall's bricks touch their neighbours, and a column and its cells, a grid's
+ * A card's cells and a wall's bricks touch their neighbours, and a column, its cells and its carry places, a number's places, a grid's
  * lines and its boxes lie a few pixels from theirs: their marks are drawn this much further in.
  */
 const TOUCHING = 4;
 
 /** The parts whose marks are drawn further in. */
-const CLOSE = /^((brick|box|cell|column)-|line-(row|column|diagonal)-\d)/;
+const CLOSE = /^((brick|box|cell|carry|column|place)-|line-(row|column|diagonal)-\d)/;
 
 /** Whether a part's marks are drawn further in: a box of a grid is a slot with an outline. */
 const isClose = (part: Pick<StagePart, "id" | "outline">): boolean =>

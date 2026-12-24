@@ -1,0 +1,80 @@
+{
+  "description": "The second task of the stage solved alone in grade 3's lesson of remainders, the twin of remainders-animal-prints-strip: twelve prints, a part of six in which the fox stands twice; print 228 ends the 38th part, the frog, at place 6 first. The row writes no numbers, as the task's picture has none, so on a phone it turns, a whole part a line.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "numbers": "none",
+      "things": {
+        "fox": {
+          "picture": "fox"
+        },
+        "owl": {
+          "picture": "owl"
+        },
+        "duck": {
+          "picture": "duck"
+        },
+        "bear": {
+          "picture": "bear"
+        },
+        "frog": {
+          "picture": "frog"
+        }
+      },
+      "holds": [
+        "fox",
+        "owl",
+        "duck",
+        "fox",
+        "bear",
+        "frog",
+        "fox",
+        "owl",
+        "duck",
+        "fox",
+        "bear",
+        "frog"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "thing",
+        "at": 228
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["6"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "part": ["fox", "owl", "duck", "fox", "bear", "frog"],
+        "copies": [1, 7]
+      },
+      "row": [
+        "fox",
+        "owl",
+        "duck",
+        "fox",
+        "bear",
+        "frog",
+        "fox",
+        "owl",
+        "duck",
+        "fox",
+        "bear",
+        "frog"
+      ]
+    }
+  }
+}

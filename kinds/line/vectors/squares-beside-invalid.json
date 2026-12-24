@@ -1,0 +1,28 @@
+{
+  "description": "A scene the kind refuses: squares as parts on a ring.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "closed": true,
+      "squares": true,
+      "things": {
+        "one": {
+          "figure": ["#+"]
+        }
+      },
+      "holds": ["one", null, null, null, null]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/squares",
+        "message": "squares as parts only of figures on an open row lying flat, of at most 5 cells along a side on 2 places, 3 on 3, 2 on 4 or 5, with no names or letters and none of posts, clues, story, gears, lines, notebook, room"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "description": "A wish one part of which the bag cannot give: a jar of 4 red and 1 blue ball, 1 red and 2 blue wanted at once; the bag keeps it away to the last ball.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "red",
+          "count": 4
+        },
+        {
+          "color": "blue",
+          "count": 1
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 1,
+            "of": "red"
+          },
+          {
+            "k": 2,
+            "of": "blue"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 5
+        },
+        "state": {
+          "out": {
+            "red": 4,
+            "blue": 1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 2, 2, 2, 2, 1]
+    },
+    "ends": []
+  }
+}

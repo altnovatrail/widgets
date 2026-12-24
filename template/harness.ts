@@ -141,6 +141,13 @@ export function messages(tab: import("playwright").Page): Promise<Kept[]> {
   return tab.evaluate(() => (globalThis as unknown as Page).host.messages) as Promise<Kept[]>;
 }
 
+/** The states the widget sent since it was last opened, without the parts that go with each. */
+export function statesSent(tab: import("playwright").Page): Promise<Kept[]> {
+  return tab.evaluate(() =>
+    (globalThis as unknown as Page).host.messages.filter((m) => m.method === "state"),
+  ) as Promise<Kept[]>;
+}
+
 /** The widget's frame, where the drawing's own document is read: the iframe in the widget's panel, never a neighbour. */
 export async function widgetFrame(
   tab: import("playwright").Page,
@@ -157,9 +164,11 @@ export async function widgetFrame(
  * take is taken, and the time is counted after them, so that a slow engine is waited for.
  */
 export async function quiet(tab: import("playwright").Page): Promise<void> {
+  // The count alone: the messages themselves grow with a lesson, and every wait would carry them.
+  const sent = () => tab.evaluate(() => (globalThis as unknown as Page).host.messages.length);
   let count = -1;
   let still = 0;
-  while (still < 3) {
+  while (true) {
     await widgetFrame(tab)
       .then((frame) =>
         frame.evaluate(
@@ -171,14 +180,18 @@ export async function quiet(tab: import("playwright").Page): Promise<void> {
         ),
       )
       .catch(() => undefined);
-    const now = (await messages(tab)).length;
+    const now = await sent();
     still = now === count ? still + 1 : 0;
+    if (still === 3) return;
     count = now;
     await tab.waitForTimeout(100);
   }
 }
 
-/** Waits until the widget's last parts are laid, not moving. */
+/**
+ * Waits until the widget's last parts are laid, not moving. After the iframe's width is changed they
+ * may still be the old layout's: a read of the new one waits by `quiet`.
+ */
 export async function settled(tab: import("playwright").Page): Promise<void> {
   await tab.waitForFunction(() => {
     const { host } = globalThis as unknown as Page;
@@ -208,10 +221,11 @@ export interface Placed extends Box {
 /** The parts the widget last reported, where they lie on the host's page. */
 export async function parts(tab: import("playwright").Page): Promise<Map<string, Placed>> {
   const frame = (await tab.locator("#widget iframe").boundingBox()) as Box;
-  const sent = await messages(tab);
-  const last = [...sent]
-    .reverse()
-    .find((m) => Array.isArray(m.params?.parts) || Array.isArray(m.result?.parts));
+  const last = (await tab.evaluate(() =>
+    [...(globalThis as unknown as Page).host.messages]
+      .reverse()
+      .find((m) => Array.isArray(m.params?.parts) || Array.isArray(m.result?.parts)),
+  )) as Kept | undefined;
   const list = (last?.params?.parts ?? last?.result?.parts ?? []) as readonly {
     readonly id: string;
     readonly box: Box;

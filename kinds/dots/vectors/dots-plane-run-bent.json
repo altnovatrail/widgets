@@ -1,0 +1,25 @@
+{
+  "description": "A run is of sides along one straight line: one that turns the corner is refused.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [4, 4], [0, 4]],
+      "inner": [[[4, 0], [4, 4]]],
+      "sides": [{}, {}, {}, {}, {}, {}],
+      "equal": true,
+      "runs": [{ "from": 2, "to": 3, "length": 8 }]
+    },
+    "operations": { "walk": {} },
+    "goal": { "perimeter": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/runs/0",
+        "message": "sides one after another along one straight line, the first before the last"
+      }
+    ]
+  }
+}

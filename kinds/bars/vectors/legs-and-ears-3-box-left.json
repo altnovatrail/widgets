@@ -1,0 +1,98 @@
+{
+  "description": "Step 1 of the box of grade 3's lesson legs-and-ears: the riddle's eight heads, all supposed sparrows, and how many of the 36 socks are left over, 20; 28 gives each head one sock, 16 is the sparrows' own, 36 is all of them.",
+  "scene": {
+    "bars": {
+      "things": {
+        "beetle": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        },
+        "sparrow": {
+          "picture": "bird",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 8,
+            "kinds": ["sparrow", "beetle"]
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "28",
+          "label": "28"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "28"
+        },
+        "state": {
+          "chosen": "28"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": "36"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "chosen": "20"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

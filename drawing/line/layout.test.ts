@@ -52,6 +52,9 @@ const line = (places: number, more: Partial<Line> = {}): Line => ({
   gears: null,
   lines: null,
   each: null,
+  braces: null,
+  squares: false,
+  goesOn: false,
   shown: null,
   unit: null,
   post: null,
@@ -163,6 +166,41 @@ describe("the numbers of places", () => {
     ).toEqual([0, 4, 11]);
     // A ring's last number would stand beside its first, and is left out.
     expect(labels(line(12, { first: 1, closed: true }), 10, 20).at(-1)).toBe(false);
+  });
+
+  test("under braces are the ends of every brace first, then as many more as stand clear", () => {
+    const braced = (places: number, runs: readonly (readonly [number, number])[], more = {}) =>
+      line(places, {
+        first: 1,
+        braces: { unit: null, runs: runs.map(([from, to]) => ({ from, to, worth: null })) },
+        ...more,
+      });
+    const written = (...given: Parameters<typeof labels>) =>
+      labels(...given).flatMap((shown, i) => (shown ? [i + 1] : []));
+    // A phone's row of ten: the 2 of "from the 2nd lantern", and the 10 beside the 9.
+    const lanterns = braced(10, [
+      [2, 6],
+      [4, 10],
+    ]);
+    expect(written(lanterns, 19, 20.4)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // Closer than a digit's room, the ends stand and the rest thins to every second.
+    expect(written(lanterns, 10, 20.4)).toEqual([2, 4, 6, 8, 10]);
+    expect(
+      written(
+        braced(12, [
+          [1, 5],
+          [1, 12],
+        ]),
+        16,
+        20.4,
+      ),
+    ).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 12]);
+    // Round a ring the last place stands beside the first, which gives way to a brace's end.
+    expect(written(braced(12, [[3, 12]], { closed: true }), 10, 20.4)).toEqual([3, 6, 8, 12]);
+    // Counted from the back, each number at its own place.
+    expect(written(braced(10, [[1, 4]], { numbers: "back" }), 16, 20.4)).toEqual([
+      1, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
   });
 
   test("stand clear of the things on places, a ring's thinned where they lie, further in", () => {

@@ -3,10 +3,12 @@
 // coin names painted in either theme by the shared look of a thing.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { type Coin, coinValues, HIDDEN } from "../../kinds/tree/coins.ts";
+import { type Coin, HIDDEN, maxCoin } from "../../kinds/tree/coins.ts";
 import { bounds, VIEW } from "../line/shapes.ts";
 import { coinFigures, coinRadius, guessedFigures } from "./coins.ts";
 
+/** Coins of one, two and three figures, the widest numbers among them. */
+const coinValues = [1, 2, 5, 7, 10, 35, 90, 100, 444, 888, maxCoin];
 const every: readonly Coin[] = [...coinValues, HIDDEN];
 
 describe("a coin", () => {
@@ -22,8 +24,9 @@ describe("a coin", () => {
     }
   });
 
-  test("of 10, 20 or 50 is larger than the others", () => {
-    expect(coinValues.map(coinRadius)).toEqual([48, 48, 48, 40, 40, 40]);
+  test("of 10 or more is larger than the others", () => {
+    expect([1, 5, 9].map(coinRadius)).toEqual([40, 40, 40]);
+    expect([10, 35, 100, maxCoin].map(coinRadius)).toEqual([48, 48, 48, 48]);
     expect(coinRadius(HIDDEN)).toBe(40);
   });
 

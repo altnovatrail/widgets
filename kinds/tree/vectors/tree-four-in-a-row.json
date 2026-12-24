@@ -1,0 +1,143 @@
+{
+  "description": "Four things in a row under rules of every form: a drum, a guitar, a bell and a trumpet, the bell not first, the drum at the place 2, the guitar left of the trumpet; 2 orders of 24, each other taken by the first rule it breaks; a branch of four places grown to its end.",
+  "scene": {
+    "things": {
+      "drum": {
+        "picture": "drum"
+      },
+      "guitar": {
+        "picture": "guitar"
+      },
+      "bell": {
+        "picture": "bell"
+      },
+      "trumpet": {
+        "picture": "trumpet"
+      }
+    },
+    "from": ["drum", "guitar", "bell", "trumpet"],
+    "pick": 4,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "bell",
+        "is": "not-at",
+        "place": "left-end"
+      },
+      {
+        "who": "drum",
+        "is": "at",
+        "place": 2
+      },
+      {
+        "who": "guitar",
+        "is": "left-of",
+        "of": "trumpet"
+      }
+    ],
+    "grows": ["guitar", "guitar.drum", "guitar.drum.bell"],
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "guitar"
+        },
+        "state": {
+          "grown": ["guitar", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "guitar.drum"
+        },
+        "state": {
+          "grown": ["guitar", "guitar.drum", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "guitar.drum.bell"
+        },
+        "state": {
+          "grown": ["guitar", "guitar.drum", "guitar.drum.bell", "root"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "guitar.drum.bell.trumpet"
+        },
+        "refused": "leaf"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "ways": ["guitar.drum.bell.trumpet", "guitar.drum.trumpet.bell"],
+      "taken": {
+        "drum.guitar.bell.trumpet": 1,
+        "drum.guitar.trumpet.bell": 1,
+        "drum.bell.guitar.trumpet": 1,
+        "drum.bell.trumpet.guitar": 1,
+        "drum.trumpet.guitar.bell": 1,
+        "drum.trumpet.bell.guitar": 1,
+        "guitar.bell.drum.trumpet": 1,
+        "guitar.bell.trumpet.drum": 1,
+        "guitar.trumpet.drum.bell": 1,
+        "guitar.trumpet.bell.drum": 1,
+        "bell.drum.guitar.trumpet": 0,
+        "bell.drum.trumpet.guitar": 0,
+        "bell.guitar.drum.trumpet": 0,
+        "bell.guitar.trumpet.drum": 0,
+        "bell.trumpet.drum.guitar": 0,
+        "bell.trumpet.guitar.drum": 0,
+        "trumpet.drum.guitar.bell": 2,
+        "trumpet.drum.bell.guitar": 2,
+        "trumpet.guitar.drum.bell": 1,
+        "trumpet.guitar.bell.drum": 1,
+        "trumpet.bell.drum.guitar": 1,
+        "trumpet.bell.guitar.drum": 1
+      }
+    }
+  }
+}

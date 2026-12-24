@@ -1,0 +1,45 @@
+{
+  "description": "The third task of the stage solved alone in grade 3's lesson of patterns, the twin of patterns-new-words-by-week: 7, 13 and 19 words known after weeks 1 to 3; the goal asks the week of 127 words, 20 steps of 6 past the first, 21.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "c7": {
+          "card": 7
+        },
+        "c13": {
+          "card": 13
+        },
+        "c19": {
+          "card": 19
+        }
+      },
+      "holds": ["c7", "c13", "c19"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "stage": 127
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 6
+      },
+      "row": [7, 13, 19]
+    }
+  }
+}

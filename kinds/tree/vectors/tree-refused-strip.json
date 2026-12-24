@@ -1,15 +1,15 @@
 {
-  "description": "A strip and coins the kind refuses, with every error at its place: a coin of 4 beside a hidden coin, a strip that names 5 twice and a coin of 3.",
+  "description": "A strip and coins the kind refuses, with every error at its place: a coin of 1000 beside a hidden coin, a strip that names 5 twice and a coin of half.",
   "scene": {
     "coins": {
       "holders": [
         {
           "id": "A",
           "look": "hand",
-          "coins": [5, "?", 4]
+          "coins": [5, "?", 1000]
         }
       ],
-      "strip": [5, 5, 3]
+      "strip": [5, 5, 0.5]
     }
   },
   "seed": "0",
@@ -19,7 +19,7 @@
     "errors": [
       {
         "path": "/coins/holders/0/coins/2",
-        "message": "a coin's value, one of 1, 2, 5, 10, 20, 50, or ? where hidden"
+        "message": "a coin's value, a whole number from 1 to 999, or ? where hidden"
       },
       {
         "path": "/coins/strip/1",
@@ -27,7 +27,7 @@
       },
       {
         "path": "/coins/strip/2",
-        "message": "a coin's value, one of 1, 2, 5, 10, 20, 50"
+        "message": "a coin's value, a whole number from 1 to 999"
       }
     ]
   }

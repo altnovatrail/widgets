@@ -13,8 +13,9 @@
 // environment's ENGINES names, all three without it.
 
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import { isObject } from "../../cores/json.ts";
 import { countsOf } from "../../kinds/bars/counts.ts";
-import { bars } from "../../kinds/bars/index.ts";
+import { things as bars } from "../../kinds/bars/index.ts";
 import {
   type Box,
   conformance,
@@ -59,7 +60,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 const key = () => named("bars-lesson-key.json").scene;
 const notebook = () => named("bars-lesson-notebook.json").scene;
@@ -121,6 +122,8 @@ bundleInEngines("bars", (on) => {
     everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
+        // Strips lie on a panel of their own, tried by its file.
+        if (isObject(vector.scene) && "strips" in vector.scene) continue;
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "bars" });
         const read = bars.read(vector.scene);

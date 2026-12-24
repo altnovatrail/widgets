@@ -1,0 +1,32 @@
+{
+  "description": "A thing that may stand twice where the kind refuses it: a word for its truth, and a pick past four.",
+  "scene": {
+    "things": {
+      "kite": {
+        "picture": "kite"
+      },
+      "drum": {
+        "picture": "drum"
+      }
+    },
+    "from": ["kite", "drum"],
+    "pick": 5,
+    "repeat": "yes",
+    "ways": "lists"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/pick",
+        "message": "a whole number from 2 to 4"
+      },
+      {
+        "path": "/repeat",
+        "message": "true or false"
+      }
+    ]
+  }
+}

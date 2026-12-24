@@ -1,0 +1,27 @@
+{
+  "description": "Two figures on one sheet have a letter each, which the statement names them by.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 4,
+      "figures": [
+        { "label": "A", "corners": [[0, 0], [2, 0], [2, 2], [0, 2]] },
+        { "corners": [[4, 0], [7, 0], [7, 2], [4, 2]] }
+      ]
+    },
+    "operations": { "choose": {} },
+    "box": [2, 3],
+    "goal": { "area": { "more": 2, "than": 1 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/squares/figures",
+        "message": "two figures each with a letter of its own, which the statement names it by"
+      }
+    ]
+  }
+}

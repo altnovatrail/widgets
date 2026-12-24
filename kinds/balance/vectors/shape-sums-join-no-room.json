@@ -1,0 +1,63 @@
+{
+  "description": "Rows joined past what a row holds: 600 and 500 come to 1100 together.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          }
+        ],
+        "right": [
+          {
+            "number": 600
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 500
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 8],
+    "join": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "rows that hold together at most 4 shapes, 12 of each and 1000"
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "description": "A clock that turns by both hops with as many whole hours as its scene gives, a whole turn: a goal of 715 minutes is met by 11 hours and eleven fives, and by no 12 hours on and a five back.",
+  "scene": {
+    "dial": {
+      "face": "ticks",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "12:55"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5],
+        "within": 12
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [715]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 11,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 11
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 11,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 11,
+              "60": 11
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 12
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -1,
+              "60": 12
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 12
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "refused": "too-far"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [12, 50],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [12, 55],
+      "minutes": 715,
+      "hops": {
+        "5": 11,
+        "60": 11
+      },
+      "lands": [
+        [1, 55],
+        [2, 55],
+        [3, 55],
+        [4, 55],
+        [5, 55],
+        [6, 55],
+        [7, 55],
+        [8, 55],
+        [9, 55],
+        [10, 55],
+        [11, 55],
+        [12, 0],
+        [12, 5],
+        [12, 10],
+        [12, 15],
+        [12, 20],
+        [12, 25],
+        [12, 30],
+        [12, 35],
+        [12, 40],
+        [12, 45],
+        [12, 50]
+      ],
+      "time": [12, 50],
+      "long": 10,
+      "short": [12, 1]
+    }
+  }
+}

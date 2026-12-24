@@ -1,0 +1,49 @@
+{
+  "description": "Two jugs to look at, with water in them and no tap, no move and no goal.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "left",
+        "capacity": 6,
+        "holds": 4
+      },
+      {
+        "id": "right",
+        "capacity": 1
+      }
+    ],
+    "log": 1
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "left": 4,
+        "right": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pour": {
+            "from": "left",
+            "to": "right"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lay": "left"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

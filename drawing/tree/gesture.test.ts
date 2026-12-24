@@ -1,17 +1,41 @@
 // What a tap means on the panel of tree: the targets in the keys' order, each with its one move, in
 // the mode of ways and in the mode of coins, every move of a vector of coins a tap, the parts a
-// lesson's next tap marks, and the words after a tap; and the marks over the panel.
+// lesson's next tap marks, and the words after a tap; how far a target reaches past its box; and
+// the marks over the panel.
 import { describe, expect, test } from "vitest";
 import { tree } from "../../kinds/tree/index.ts";
 import type { Move, Scene, State } from "../../kinds/tree/kind.ts";
 import type { Lesson } from "../../shell/widget.ts";
+import type { Box } from "../frame.ts";
 import { vectorsWithStart } from "../handles.fixture.ts";
-import { movedParts, reachOf, tapSaid, targets } from "./gesture.ts";
+import { tapIn } from "../panel.ts";
+import {
+  coinTargets,
+  FINGER,
+  movedParts,
+  reaching,
+  reachOf,
+  type Target,
+  tapSaid,
+  targets,
+} from "./gesture.ts";
 import { type Layout, layout } from "./layout.ts";
 import { panelMarks } from "./marks.ts";
 import { isCoins, laidFor, partsAt } from "./modes.ts";
 import { partsOf } from "./shown.ts";
-import { folder, named, namedCoins, PANEL, sceneOf } from "./vectors.fixture.ts";
+import {
+  coinVectors,
+  folder,
+  NARROW,
+  named,
+  namedCoins,
+  overlap,
+  PANEL,
+  sceneOf,
+  vectors,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const coinsKey = namedCoins("tree-coins-key");
 
@@ -89,8 +113,10 @@ describe("the targets", () => {
     expect(isCoins(laidFor(coinsKey, PANEL, {}))).toBe(true);
     expect(isCoins(laidFor(key, PANEL, {}))).toBe(false);
     const l = laidFor(key, PANEL, { grown: ["root"] });
-    expect(reachOf(l, key, { grown: ["root"] })).toEqual(
-      targets(l as Layout, key, { grown: ["root"] }),
+    const boxless = (list: readonly { id: string; move: Move }[]) =>
+      list.map((t) => [t.id, t.move]);
+    expect(boxless(reachOf(l, key, { grown: ["root"] }))).toEqual(
+      boxless(targets(l as Layout, key, { grown: ["root"] })),
     );
   });
 });
@@ -174,6 +200,83 @@ describe("the targets of coins", () => {
         state = step.state;
       }
     }
+  });
+});
+
+describe("a target's reach past its box", () => {
+  const boxOf = (list: readonly { id: string; box: Box }[], id: string): Box => {
+    const found = list.find((t) => t.id === id);
+    if (found === undefined) throw new Error(`no target ${id}`);
+    return found.box;
+  };
+
+  test("the cards of grade 3's key that grow take a finger's 60 on a phone, a closed card beside them nothing", () => {
+    const scene = named("enumeration-3-key");
+    for (const width of NARROW) {
+      const first: State = { grown: ["root"], chosen: null };
+      const l = laidFor(scene, width, first);
+      const two = reachOf(l, scene, first);
+      expect(two.filter((t) => "grow" in t.move).map((t) => t.id)).toEqual(["two"]);
+      expect(boxOf(two, "two"), String(width)).toMatchObject({ width: FINGER, height: FINGER });
+      const next: State = { grown: ["root", "two"], chosen: null };
+      const three = reachOf(laidFor(scene, width, next), scene, next);
+      for (const id of ["two.zero", "two.four", "two.eight"])
+        expect(boxOf(three, id).height, `${id} ${width}`).toBe(FINGER);
+      const closed = partsAt(l, scene, first, "en").find((p) => p.id === "zero")?.box as Box;
+      const middle = { x: closed.x + closed.width / 2, y: closed.y + closed.height / 2 };
+      expect(tapIn(two, middle, middle)).toBeUndefined();
+    }
+  });
+
+  test("the coins of a strip share the room between them, 44 across and a finger's room down", () => {
+    const scene = namedCoins("coins-3-box");
+    for (const width of NARROW) {
+      const reach = reachOf(laidFor(scene, width, {}), scene, {});
+      for (const id of ["strip-50", "strip-20", "strip-2"]) {
+        expect(boxOf(reach, id).width, `${id} ${width}`).toBeGreaterThanOrEqual(44);
+        expect(boxOf(reach, id).height, `${id} ${width}`).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+
+  test("on every vector at every state and width no two reach over one point, nor over a part that takes no tap", {
+    timeout: 60_000,
+  }, () => {
+    const wrong: string[] = [];
+    let reached = 0;
+    for (const { file, scene, states } of [...vectors, ...coinVectors])
+      for (const state of states)
+        for (const width of WIDTHS) {
+          const l = laidFor(scene, width, state);
+          const own = isCoins(l) ? coinTargets(l, scene, state) : targets(l, scene, state);
+          const taps = new Set(own.map((t) => t.id));
+          const parts = partsAt(l, scene, state, "en").filter((p) => !taps.has(p.id));
+          const reach = reachOf(l, scene, state);
+          reach.forEach((t, i) => {
+            reached++;
+            const box = own[i]?.box as Box;
+            const at = `${file} ${width} ${JSON.stringify(state)} ${t.id}`;
+            if (!within(box, t.box)) wrong.push(`${at} lost some of its box`);
+            own.forEach((other, j) => {
+              if (j > i && !overlap(box, other.box) && overlap(t.box, reach[j]?.box as Box))
+                wrong.push(`${at} over ${other.id}`);
+            });
+            for (const p of parts)
+              if (!overlap(box, p.box) && overlap(t.box, p.box)) wrong.push(`${at} over ${p.id}`);
+          });
+        }
+    expect(wrong).toEqual([]);
+    expect(reached).toBeGreaterThan(1000);
+  });
+
+  test("a coin within a holder that chooses keeps to its box, the frame round it the holder's", () => {
+    const [holder, coin] = [
+      { id: "holder-A", box: { x: 0, y: 0, width: 100, height: 60 }, move: { choose: "A" } },
+      { id: "A.1", box: { x: 10, y: 10, width: 32, height: 32 }, move: { take: "A.1" } },
+    ];
+    const reach = reaching([coin, holder] as Target[], []);
+    expect(boxOf(reach, "A.1")).toEqual(coin?.box);
+    expect(boxOf(reach, "holder-A")).toEqual(holder?.box);
   });
 });
 

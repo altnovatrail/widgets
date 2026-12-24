@@ -9,7 +9,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { countsJson, countsOf, yearsOf, yearsRange } from "./counts.ts";
-import { bars, limit, workLimit } from "./index.ts";
+import { things as bars, limit, workLimit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { barsSchema } from "./schema.ts";

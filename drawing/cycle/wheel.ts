@@ -5,8 +5,10 @@
 // it; the three rings out from the days where a hop's number is written, a lap of seven each; and,
 // under the wheel, the buttons — on a phone in the corners at its foot, so that they stand in sight
 // with it — and the strip of the days counted. A wheel whose peg goes past twenty
-// days folds the whole weeks of the count: each is one cell of the strip, and the days left alone
-// are numbered, on one ring. A wheel of the months lays its twelve as the days, on narrower pills,
+// days folds the whole weeks of the count: each is one cell of the strip, or, past a month, all of
+// them one, and the days left alone
+// are numbered, on one ring. A mark of a date reached is a tag outside the day it stands beside,
+// past the numbers; one a lesson's step hides keeps its room. A wheel of the months lays its twelve as the days, on narrower pills,
 // a gap's frame out from the pills, as they stand too close for one between them, and two rings of
 // numbers, a lap of twelve each. All of it is centred as a whole, so a sheet at a day's side takes
 // the room the other side leaves. A scene that plays the hop, or asks a day, keeps the room of the
@@ -15,6 +17,7 @@
 // inside every pill. The state changes nothing here: where the peg stands, what is chosen, the
 // hops' numbers and the strip's cells are wheelShowing.ts's. Nothing here names the DOM.
 
+import { shownMarks } from "../../kinds/cycle/parts.js";
 import {
   buttonParts as buttonPart,
   type Day,
@@ -23,7 +26,9 @@ import {
   dayPart,
   gapPart,
   maxHops,
+  monthHops,
   nearHops,
+  reachedPart,
   sheetPart,
   type Unit,
   weekDays,
@@ -36,6 +41,7 @@ import { circle, type Drawn, rect, words } from "../line/shapes.js";
 import { atAngle, BUTTON, BUTTON_CLEAR, EDGE, type PanelPart, TARGET } from "./layout.js";
 import {
   type Language,
+  markLabel,
   sheetLabel,
   wheelButtonLabel,
   wheelDayLabel,
@@ -56,7 +62,8 @@ const BUTTON_FACE: Readonly<Record<WheelButton, string>> = { back: "−1", on: "
  * peg 16 across, 4 in from it — 22 where it writes a date —; a gap's frame 20 along the ring,
  * across it from the pills' inner edge to 16 past their outer edge; the rings of the hops' numbers
  * from 13 past the pills' outer edge, the numbers 11 high, the rings 19 apart, so that two numbers
- * of one gap on neighbouring rings stand clear of each other whichever way the gap points. On an
+ * of one gap on neighbouring rings stand clear of each other whichever way the gap points; the tag
+ * of a date reached 9.5 high and never under 12, in a box 7 higher and 10 wider than its words. On an
  * iPad the wheel is 300 across and all of it as much larger; on a phone it is smaller,
  * `WHEEL_PHONE`.
  */
@@ -68,6 +75,7 @@ export const WHEEL = {
   peg: { across: 16, dated: 22, in: 4, date: 11 },
   frame: { along: 20, past: 16 },
   hops: { first: 13, apart: 19, size: 11, least: 10, rings: 3 },
+  mark: { tag: 9.5, least: 12, high: 7, wide: 10, clear: 2 },
 } as const;
 
 /**
@@ -128,11 +136,20 @@ export const STRIP_CELLS = nearHops;
 export const FOLDED_CELLS = 10;
 
 /**
+ * The strip where the peg goes past a month: one cell for all the whole weeks, wide enough for how
+ * many sevens they are, and the six days a count may leave, each at its own place whatever the count.
+ */
+export const FAR_CELLS = { weeks: 60, days: 6 } as const;
+
+/**
  * Whether the panel folds the whole weeks of a count: where the peg goes further than twenty days,
  * a cell a day would take a page of cells and the numbers a fourth lap round the wheel, while a
  * week at once brings the peg back to the same day.
  */
 export const folds = (scene: WheelScene): boolean => scene.reach > nearHops;
+
+/** Whether the peg goes past a month, up to a year: its whole weeks are then one cell, not up to 52. */
+export const far = (scene: WheelScene): boolean => scene.reach > monthHops;
 
 /** The whole weeks in so many days. */
 export const weeksIn = (days: number): number => Math.floor(days / weekDays);
@@ -164,6 +181,14 @@ export interface LaidSheet {
   readonly tagSize: number;
 }
 
+/** A mark of a date reached: its tag beside the day it stands by. */
+export interface LaidMark {
+  readonly at: string;
+  readonly tag: string;
+  readonly box: Box;
+  readonly tagSize: number;
+}
+
 export interface WheelLayout {
   readonly device: Device;
   readonly width: number;
@@ -174,6 +199,8 @@ export interface WheelLayout {
   readonly days: readonly LaidDay[];
   readonly gaps: readonly LaidGap[];
   readonly sheets: readonly LaidSheet[];
+  /** The marks of dates reached the step shows. */
+  readonly marks: readonly LaidMark[];
   /** The peg's size across, and the size of the date it writes. */
   readonly peg: { readonly across: number; readonly date: number };
   /** The radii of the rings of the hops' numbers, the first lap's first, and the numbers' size. */
@@ -229,7 +256,10 @@ const meet = (a: Box, b: Box): boolean =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** The widest number a hop writes: one past the most the peg goes, from a peg that starts tomorrow. */
-const widest = (scene: WheelScene): string => String((folds(scene) ? maxHops : nearHops) + 1);
+const widest = (scene: WheelScene): string => {
+  const most = far(scene) ? maxHops : folds(scene) ? monthHops : nearHops;
+  return String(most + 1);
+};
 
 /** Whether the panel keeps the room of the buttons and the strip: the scene hops, or asks a day. */
 export const keepsRoom = (scene: WheelScene): boolean => scene.hop !== null || scene.goal !== null;
@@ -270,6 +300,118 @@ export function sheetSize(tag: string, date: number | null, s: number) {
 }
 
 /**
+ * How far down a day's direction points for the day to stand at the wheel's foot, as the fourth and
+ * the fifth of a week do. A mark, and a sheet where a count folds its weeks, stand right under it,
+ * beside the lowest gap: farther out along the radius, a date's wide sheet would push itself and the
+ * buttons on a phone below what a statement leaves in sight.
+ */
+const FOOT = 0.7;
+
+/** A box right under a day at the wheel's foot, moved away from the wheel's middle until it is clear. */
+function underFoot(
+  { box: day, angle }: LaidDay,
+  width: number,
+  height: number,
+  out: number,
+  clear: (box: Box) => boolean,
+): Box {
+  const away = Math.sign(unitAt(angle).x);
+  let box = {
+    x: day.x + (day.width - width) / 2,
+    y: day.y + day.height + out,
+    width,
+    height,
+  };
+  while (!clear(box)) box = { ...box, x: box.x + away };
+  return box;
+}
+
+/** A box grown by a margin on every side. */
+const grown = ({ x, y, width, height }: Box, by: number): Box => ({
+  x: x - by,
+  y: y - by,
+  width: width + 2 * by,
+  height: height + 2 * by,
+});
+
+/** How far a box and a turned frame overlap: along the axis that parts them most, under 0 where one does. */
+export function overFrame(box: Box, corners: readonly Point[]): number {
+  const [a, b, c] = corners as readonly [Point, Point, Point];
+  const own = [
+    { x: box.x, y: box.y },
+    { x: box.x + box.width, y: box.y },
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width, y: box.y + box.height },
+  ];
+  const along = ({ x, y }: Point, points: readonly Point[]) => {
+    const on = points.map((p) => (p.x * x + p.y * y) / Math.hypot(x, y));
+    return { from: Math.min(...on), to: Math.max(...on) };
+  };
+  const axes = [
+    { x: 1, y: 0 },
+    { x: 0, y: 1 },
+    { x: b.x - a.x, y: b.y - a.y },
+    { x: c.x - b.x, y: c.y - b.y },
+  ];
+  return Math.min(
+    ...axes.map((axis) => {
+      const [one, other] = [along(axis, own), along(axis, corners)];
+      return Math.min(one.to, other.to) - Math.max(one.from, other.from);
+    }),
+  );
+}
+
+/**
+ * The marks of dates reached at a scale, each under its day at the wheel's foot, and elsewhere
+ * outside it as a sheet is, moved out until it is clear of the numbers, the gaps a lesson has
+ * tapped and whatever else is laid, and then back over or under its day as far as it stays clear:
+ * beside a day at the wheel's side its words would else take the panel's width.
+ */
+function marksAt(
+  scene: WheelScene,
+  days: readonly LaidDay[],
+  gaps: readonly LaidGap[],
+  laid: readonly Box[],
+  centre: Point,
+  s: number,
+): LaidMark[] {
+  const { mark } = WHEEL;
+  const taken = laid.map((box) => grown(box, mark.clear));
+  return scene.wheel.marks.map(({ at, tag }) => {
+    const day = days.find((each) => each.day.id === at) as LaidDay;
+    const u = unitAt(day.angle);
+    const tagSize = Math.max(mark.least, mark.tag * s);
+    const width = tagWide(tag) * tagSize + mark.wide;
+    const height = tagSize + mark.high;
+    const middle = { x: day.box.x + day.box.width / 2, y: day.box.y + day.box.height / 2 };
+    const clear = (box: Box) =>
+      !taken.some((other) => meet(other, box)) &&
+      !gaps.some((gap) => overFrame(box, gap.corners) > 0);
+    if (u.y > FOOT) {
+      const box = underFoot(day, width, height, WHEEL.sheet.out * s, clear);
+      taken.push(grown(box, mark.clear));
+      return { at, tag, box, tagSize };
+    }
+    let out =
+      Math.hypot(middle.x - centre.x, middle.y - centre.y) +
+      reach(u, day.box.width, day.box.height);
+    let box = boxAt(atAngle(centre, day.angle, out), width, height);
+    while (!clear(box)) {
+      out += 1;
+      box = boxAt(atAngle(centre, day.angle, out), width, height);
+    }
+    for (;;) {
+      const off = middle.x - (box.x + width / 2);
+      const next = { ...box, x: box.x + Math.sign(off) * Math.min(1, Math.abs(off)) };
+      if (Math.abs(off) < 0.01 || !clear(next)) break;
+      box = next;
+    }
+    taken.push(grown(box, mark.clear));
+    return { at, tag, box, tagSize };
+  });
+}
+
+/**
  * The wheel at a scale about a centre: the days, the gaps, the sheets and the rings, each where
  * the brief lays it times the scale.
  */
@@ -302,7 +444,9 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
     const frame = turnedFrame(
       atAngle(centre, angle, (inner + outer) / 2),
       { x: -u.y, y: u.x },
-      Math.max(GAP_LEAST, WHEEL.frame.along * s),
+      // Past a month a count is told by hops from gap to gap, each then a finger's target, though
+      // the lowest reaches a little over the days beside it on a phone.
+      Math.max(far(scene) ? TARGET : GAP_LEAST, WHEEL.frame.along * s),
       outer - inner,
     );
     return { from: day.id, angle, box: frame.box, corners: frame.corners };
@@ -318,6 +462,8 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
   const numbers = rings.flatMap((ring) =>
     gaps.map((g) => hopBox(centre, ring, g.angle, widest(scene), hopSize)),
   );
+  const boxes = gaps.map((g) => g.box);
+  const lowest = boxes.reduce((a, b) => (b.y > a.y ? b : a), boxes[0] as (typeof boxes)[number]);
   const sheets: LaidSheet[] = [];
   for (const each of wheel.sheets) {
     if (each.at === null) continue;
@@ -325,6 +471,12 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
     const angle = dayAngle(place, count);
     const u = unitAt(angle);
     const { width, height, tagSize } = sheetSize(each.tag, each.day, s);
+    if (folds(scene) && wheel.unit === "day" && u.y > FOOT) {
+      const clear = (box: Box) => ![lowest, ...numbers].some((other) => meet(other, box));
+      const box = underFoot(days[place] as LaidDay, width, height, WHEEL.sheet.out * s, clear);
+      sheets.push({ at: each.at, tag: each.tag, date: each.day, box, tagSize });
+      continue;
+    }
     let out = r + reach(u, pill.width, pill.height) + WHEEL.sheet.out * s + reach(u, width, height);
     let box = boxAt(atAngle(centre, angle, out), width, height);
     // The numbers beside a month stand so near its angle that on a phone's wheel, where they keep
@@ -353,7 +505,15 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
       tagSize,
     });
   }
-  return { days, gaps, sheets, rings, numbers, hopSize, pegR };
+  const marks = marksAt(
+    scene,
+    days,
+    gaps,
+    [days, sheets].flatMap((each) => each.map((laid) => laid.box)).concat(numbers),
+    centre,
+    s,
+  );
+  return { days, gaps, sheets, marks, rings, numbers, hopSize, pegR };
 }
 
 /** The ring a number is written on, from the first: its lap's, the last one's past it. */
@@ -371,6 +531,7 @@ function extent(laid: ReturnType<typeof wheelAt>): Box {
     ...laid.days.map((d) => d.box),
     ...laid.gaps.map((g) => g.box),
     ...laid.sheets.map((s) => s.box),
+    ...laid.marks.map((m) => m.box),
     ...laid.numbers,
   ];
   return boxAround(
@@ -426,7 +587,7 @@ function cornerButtons(
   const obstacles = [
     ...boxes(
       CORNER_GAP,
-      laid.sheets.map((sheet) => sheet.box),
+      [...laid.sheets, ...laid.marks].map((sheet) => sheet.box),
     ),
     ...boxes(BUTTON_CLEAR, [
       ...laid.days.map((d) => d.box),
@@ -490,6 +651,10 @@ function wheelFigures(scene: WheelScene, l: Omit<WheelLayout, "figures">): Drawn
         ? []
         : [words("sheet-date", box.x + box.width / 2, box.y + box.height * 0.62, date, `${day}`)]),
     ]),
+    ...l.marks.flatMap(({ tag, box, tagSize }) => [
+      rect("reached", box.x, box.y, box.width, box.height, box.height / 2),
+      words("reached-tag", box.x + box.width / 2, box.y + box.height / 2, tagSize, tag),
+    ]),
     ...buttonFigures(l.buttons),
   ];
 }
@@ -501,14 +666,48 @@ export const buttonFigures = (buttons: WheelLayout["buttons"]): Drawn[] =>
     words("button-face", box.x + box.width / 2, box.y + box.height / 2, 16, BUTTON_FACE[button]),
   ]);
 
+/** How wide each cell of the strip is, by the scene, in turn from the left, in lines of so many. */
+function stripOf(scene: WheelScene, sizes: (typeof WHEEL_SIZES)[Device], width: number) {
+  const room = width - 2 * EDGE;
+  const day = sizes.cell.width;
+  if (far(scene)) {
+    const shared = Math.min(1, room / (FAR_CELLS.weeks + FAR_CELLS.days * day));
+    const days = Array.from({ length: FAR_CELLS.days }, () => day * shared);
+    return { widths: [FAR_CELLS.weeks * shared, ...days], perLine: FAR_CELLS.days + 1 };
+  }
+  const perLine = folds(scene) ? FOLDED_CELLS : sizes.perLine;
+  const count = folds(scene) ? FOLDED_CELLS : STRIP_CELLS;
+  return { widths: Array.from({ length: count }, () => Math.min(day, room / perLine)), perLine };
+}
+
+/** The strip's cells, line by line from the left, centred under the wheel. */
+function cellsAt({ widths, perLine }: ReturnType<typeof stripOf>, y: number, height: number) {
+  return (width: number): Box[] => {
+    const line = widths.slice(0, perLine);
+    const left = (width - line.reduce((sum, each) => sum + each, 0)) / 2;
+    return widths.map((each, i) => {
+      const [row, place] = [Math.floor(i / perLine), i % perLine];
+      const before = widths.slice(row * perLine, row * perLine + place);
+      const x = left + before.reduce((sum, other) => sum + other, 0);
+      return { x, y: y + row * height, width: each, height };
+    });
+  };
+}
+
 /**
  * The panel laid for a wheel's scene at a width: the wheel at the brief's size where the panel
  * holds it with its sheets and the room of its rings, smaller where it does not. What it lays is
  * centred as a whole, so a sheet at one side takes the room the other side leaves, and the ring's
  * middle stands off the panel's by half the difference. `hosted`, on a child's task whose touches
  * the host takes, neither the buttons nor the strip of the days they count is laid, nor their room.
+ * A mark of a date reached that the step hides is not laid, its room kept.
  */
-export function wheelLayout(scene: WheelScene, width: number, hosted = false): WheelLayout {
+export function wheelLayout(
+  scene: WheelScene,
+  width: number,
+  hosted = false,
+  hidden: readonly string[] = [],
+): WheelLayout {
   const on = device(width);
   const sizes = WHEEL_SIZES[on];
   const origin = { x: 0, y: 0 };
@@ -557,22 +756,12 @@ export function wheelLayout(scene: WheelScene, width: number, hosted = false): W
           const box = corners[button] as Box;
           return { button, box: { ...box, x: box.x + centre.x, y: box.y + centre.y } };
         });
-  const perLine = folds(scene) ? FOLDED_CELLS : sizes.perLine;
-  const count = folds(scene) ? FOLDED_CELLS : STRIP_CELLS;
-  const cell = {
-    width: Math.min(sizes.cell.width, (width - 2 * EDGE) / perLine),
-    height: sizes.cell.height,
-  };
+  const strip = stripOf(scene, sizes, width);
+  const high = sizes.cell.height;
   const stripY = (corners === null ? buttonsY + BUTTON.height : bottom) + sizes.under;
-  const stripLeft = (width - perLine * cell.width) / 2;
-  const cells = kept
-    ? Array.from({ length: count }, (_, i) => ({
-        x: stripLeft + (i % perLine) * cell.width,
-        y: stripY + Math.floor(i / perLine) * cell.height,
-        ...cell,
-      }))
-    : [];
-  if (kept) bottom = stripY + Math.ceil(count / perLine) * cell.height;
+  const cells = kept ? cellsAt(strip, stripY, high)(width) : [];
+  if (kept) bottom = stripY + Math.ceil(strip.widths.length / strip.perLine) * high;
+  const shown = new Set(shownMarks(scene, hidden).map((mark) => mark.at));
   const l = {
     device: on,
     width,
@@ -582,6 +771,7 @@ export function wheelLayout(scene: WheelScene, width: number, hosted = false): W
     days: laid.days,
     gaps: laid.gaps,
     sheets: laid.sheets,
+    marks: laid.marks.filter((mark) => shown.has(mark.at)),
     peg: {
       across: 2 * laid.pegR,
       date: WHEEL.peg.date * scale,
@@ -628,8 +818,9 @@ export function pegAround(l: WheelLayout, angle: number, lift = 0): Point {
 }
 
 /**
- * The parts of the wheel no state moves, in the order the keys walk them: the days, the gaps and
- * the sheets, each day labelled with its name and the sheet beside it.
+ * The parts of the wheel no state moves, in the order the keys walk them: the days, the gaps,
+ * the sheets and the marks of dates reached, each day labelled with its name and what stands
+ * beside it.
  */
 export function wheelParts(scene: WheelScene, l: WheelLayout, lang: Language): PanelPart[] {
   const { wheel } = scene;
@@ -637,7 +828,9 @@ export function wheelParts(scene: WheelScene, l: WheelLayout, lang: Language): P
   return [
     ...l.days.map(({ day, box }) => {
       const sheet = l.sheets.find((s) => s.at === day.id);
-      return { id: dayPart(day.id), label: wheelDayLabel(day.label, sheet), box };
+      const mark = l.marks.find((m) => m.at === day.id);
+      const label = wheelDayLabel(day.label, sheet);
+      return { id: dayPart(day.id), label: mark ? `${label}, ${mark.tag}` : label, box };
     }),
     ...l.gaps.map((g) => ({
       id: gapPart(wheel, g.from),
@@ -646,6 +839,7 @@ export function wheelParts(scene: WheelScene, l: WheelLayout, lang: Language): P
       outline: [g.corners],
     })),
     ...l.sheets.map((s) => ({ id: sheetPart(s.at), label: sheetLabel(s, lang), box: s.box })),
+    ...l.marks.map((m) => ({ id: reachedPart(m.at), label: markLabel(m.tag, lang), box: m.box })),
   ];
 }
 

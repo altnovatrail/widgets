@@ -6,10 +6,9 @@
 // picture's and a building's letter in its cell's corner, clear of what it draws; on every scene
 // vector the kind reads, every cell a finger's size within the panel.
 import { describe, expect, test } from "vitest";
-import { bounds } from "../line/shapes.ts";
 import { cellOf, fitted, HAIR, layBox, letterBox } from "./box.ts";
 import { SIZES } from "./sizes.ts";
-import { named, read, SHEET, vectors, within } from "./vectors.fixture.ts";
+import { boundsOf, named, read, SHEET, vectors, within } from "./vectors.fixture.ts";
 
 const phone = SIZES.phone;
 const thing = (file: string, id: string, width = SHEET) => {
@@ -147,7 +146,7 @@ describe("a thing in its cell", () => {
     expect(left.figures.some((f) => f.look.startsWith("arrow"))).toBe(false);
     // Its one row of three drawn as seen from its right: three squares of floor going back, the
     // front one at the left.
-    const floors = left.figures.filter((f) => f.look === "floor small").map((f) => bounds(f).y0);
+    const floors = left.figures.filter((f) => f.look === "floor small").map((f) => boundsOf(f).y);
     expect(new Set(floors).size).toBe(3);
     const front = thing("views-building-from-two-sides", "c");
     expect(front.figures.some((f) => f.look === "arrow small")).toBe(true);
@@ -160,8 +159,8 @@ describe("a thing in its cell", () => {
   test("has its letter in its cell's top left corner, a picture and a building alone", () => {
     const a = thing("views-tall-one-at-back", "a");
     const letter = a.figures.find((f) => f.look === "box-letter");
-    expect(letter).toMatchObject({ el: "text", text: "A", size: 10 });
-    expect(letter).toMatchObject({ x: a.box.x + 6, y: a.box.y + 8 });
+    expect(letter).toMatchObject({ el: "text", text: "A", size: 12 });
+    expect(letter).toMatchObject({ x: a.box.x + 7, y: a.box.y + 9 });
     expect(a.label).toBe("A: columns 1, 1 and 2");
     expect(thing("views-tall-one-at-back", "c").figures.some((f) => f.look === "box-letter")).toBe(
       true,
@@ -193,10 +192,10 @@ describe("a thing in its cell", () => {
   test("is drawn smaller where it would reach its letter, past it or under it", () => {
     const cell = { x: 0, y: 0, width: 56, height: 56 };
     const letter = letterBox("A", cell, phone);
-    // Three columns of three at 12 start 10 in, a little short of the letter's right: a hair smaller.
+    // Three columns of three at 12 start 10 in, short of the letter's right: a little smaller.
     const three = fitted({ width: 3, height: 3 }, 12, cell, 4, letter);
     expect(three).toBeLessThan(12);
-    expect(three).toBeGreaterThan(11.5);
+    expect(three).toBeGreaterThan(10.5);
     expect(fitted({ width: 3, height: 3 }, 12, cell, 4, null)).toBe(12);
     // Five columns by two from above start under the letter already.
     expect(fitted({ width: 5, height: 2 }, 12, cell, 4, letter)).toBe(48 / 5);
@@ -234,12 +233,13 @@ describe("every box of every scene vector", () => {
           if (t.letter !== null) expect(within(t.letter, t.box), `${file} ${t.id}`).toBe(true);
           for (const f of t.figures) {
             if (f.el === "text") continue;
-            const b = bounds(f);
-            const box = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
+            const box = boundsOf(f);
             expect(within(box, t.box, 0.1), `${file} ${t.id} ${f.look}`).toBe(true);
-            // What the thing draws keeps clear of its letter.
+            // What the thing draws keeps clear of its letter; a cube's slanted top, whose box
+            // takes the letter's corner in, is held by its slant.
             const l = t.letter;
-            if (l !== null) {
+            const thing = scene.box.find((b) => b.id === t.thing);
+            if (l !== null && !(thing !== undefined && "cube" in thing)) {
               const apart =
                 box.x >= l.x + l.width - 0.1 ||
                 box.y >= l.y + l.height - 0.1 ||

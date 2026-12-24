@@ -1,0 +1,65 @@
+{
+  "description": "A square and a cube of the box that are not the net's: a face it lacks, and a colour none of its squares has.",
+  "scene": {
+    "net": {
+      "rows": ["###..", "..###"],
+      "faces": [
+        {
+          "id": "red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "color": "blue"
+        },
+        {
+          "id": "yellow",
+          "color": "yellow"
+        },
+        {
+          "id": "green",
+          "color": "green"
+        },
+        {
+          "id": "orange",
+          "color": "orange"
+        },
+        {
+          "id": "purple",
+          "color": "purple"
+        }
+      ]
+    },
+    "box": [
+      {
+        "face": "pink"
+      },
+      {
+        "id": "a",
+        "cube": {
+          "top": "pink",
+          "front": "red",
+          "right": "blue"
+        }
+      }
+    ],
+    "goal": {
+      "cube": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a face of the net, not \"pink\""
+      },
+      {
+        "path": "/box",
+        "message": "colours of the net on the cube \"a\""
+      }
+    ]
+  }
+}

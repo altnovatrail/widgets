@@ -1,0 +1,114 @@
+{
+  "description": "The fourth task of the stage solved alone in the lesson views of grade 3: Taro's cube, 3 on an edge, 27 cubes, with a tunnel from the front in the bottom layer and one from the right in the middle layer, which share no cube: 6 are gone, 21 left. 6 are the cubes gone, 22 shares a cube that is not shared, 24 takes one tunnel, 25 the two cubes in sight.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "out": [
+        {
+          "tunnel": "front",
+          "at": [2, 1]
+        },
+        {
+          "tunnel": "right",
+          "at": [2, 2]
+        }
+      ]
+    },
+    "box": [
+      {
+        "number": 6
+      },
+      {
+        "number": 21
+      },
+      {
+        "number": 22
+      },
+      {
+        "number": 24
+      },
+      {
+        "number": 25
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "6",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "22"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "22",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "25"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "25",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "21"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "21",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 21,
+    "asks": "value",
+    "witness": {
+      "whole": 27,
+      "layers": [6, 6, 9]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "description": "A scene the kind refuses: 36 over four gaps is 9 a gap, 20 over the next two is 10, and 35 over the four after no whole number.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "braces": {
+        "runs": [
+          {
+            "from": 0,
+            "to": 4,
+            "worth": 36
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "worth": 20
+          },
+          {
+            "from": 6,
+            "to": 10,
+            "worth": 35
+          }
+        ]
+      }
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/braces/runs/1/worth",
+        "message": "a whole number for each of the run's gaps, 2, the same for every brace"
+      },
+      {
+        "path": "/line/braces/runs/2/worth",
+        "message": "a whole number for each of the run's gaps, 4, the same for every brace"
+      }
+    ]
+  }
+}

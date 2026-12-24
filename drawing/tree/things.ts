@@ -1,9 +1,10 @@
 // How a thing of tree is drawn, in a square of 100 by 100 as a thing of line is: a picture of the
-// line's set, a shape or a bead as line draws them, and a friend with no picture by a name tag — a
-// white tag under a red band, its name in the middle, on two lines where it is long and has a
-// space —, so a task that names its children draws them with no picture of a child. A friend with a
-// picture is the picture: the drawing writes the name under it, as line writes a queue's names.
-// Its looks are those of a thing, `drawing/things.css`. Nothing here names the DOM.
+// line's set, a shape, a bead or a card with a number as line draws them, and a friend with no
+// picture by a name tag — a white tag under a red band, its name in the middle, on two lines where
+// it is long and has a space —, so a task that names its children draws them with no picture of a
+// child. A friend with a picture is the picture: the drawing writes the name under it, as line
+// writes a queue's names. Its looks are those of a thing, `drawing/things.css`. Nothing here names
+// the DOM.
 
 import type { Thing } from "../../kinds/tree/scene.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";

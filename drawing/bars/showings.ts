@@ -301,13 +301,16 @@ function fadedFigures(l: Layout, scene: Scene, faded: readonly Faded[]): Figure[
   return figures;
 }
 
+/** How far over a card its badge rises, clear of the card's number and under the answer's ring. */
+const CARD_RISE = 4;
+
 /** How far a badge's ends lie out from its number. */
 const BADGE_PAD = 2;
 
 /**
  * What a showing lays over a layout laid with its spare slots: the faded things in their groups'
  * slots; a line between each thing and its pair; a badge at each counted thing's picture, at its
- * top right, within it; the count in steps under each cell, but where the state writes its own,
+ * top right, within it, or a little over a card, clear of its number; the count in steps under each cell, but where the state writes its own,
  * `written`; and its marks, each part framed ringed, each thing left over ringed.
  */
 export function shownLaid(
@@ -334,7 +337,7 @@ export function shownLaid(
     const height = 1.4 * size;
     const width = Math.min(t.picture.width, Math.max(height, reckon(text) * size + 2 * BADGE_PAD));
     const x = t.picture.x + t.picture.width - width;
-    const y = t.picture.y;
+    const y = t.picture.y - (t.thing.picture === null ? CARD_RISE : 0);
     figures.push(
       rect("shown-badge", x, y, width, height, height / 2),
       words("shown-count", x + width / 2, y + height / 2, size, text),

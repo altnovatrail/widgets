@@ -1,0 +1,308 @@
+{
+  "description": "The fork of the lesson on dates across months: 2 December is a Friday, and 2 February comes 62 days on, on a Thursday, the key. The peg hops the 62 days at once; by the number of whole weeks, eight, it stands a day too far, and after the whole weeks alone, 56 days, on Friday again, from which six days more meet the goal.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "fri",
+      "start": "fri",
+      "sheets": [
+        {
+          "at": "fri",
+          "tag": "2 December"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {
+        "week": true
+      }
+    },
+    "goal": {
+      "after": {
+        "days": 62
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 62
+          }
+        },
+        "state": {
+          "hops": 62
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 8
+          }
+        },
+        "state": {
+          "hops": 8
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 56
+          }
+        },
+        "state": {
+          "hops": 56
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 6
+          }
+        },
+        "state": {
+          "hops": 62
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 35
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 42
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 49
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 56
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 63
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": 62
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thu"],
+    "asks": "parts",
+    "witness": {
+      "from": "fri",
+      "by": 62,
+      "lands": [
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu"
+      ],
+      "day": "thu",
+      "start": "fri",
+      "hops": 62
+    }
+  }
+}

@@ -1,8 +1,8 @@
 // The kind expr: a number machine, a chain of tiles and boxes from the left, each box adding or
-// taking away a number, doubling or halving. A learner puts a card among the options on a place the scene leaves to fill — a
+// taking away a number, multiplying or dividing by one, doubling or halving. A learner puts a card among the options on a place the scene leaves to fill — a
 // number on a tile, an operation on a box asked or on a box of the machine turned round —, fill,
 // which lets the card chosen go and takes off a card put there again, and chooses a card with no
-// place chosen, choose; where the scene names the supposition, a fork's option lays a number in the
+// place chosen, choose; where the scene is a fork's, its option lays a number in the
 // tile in and runs it through the boxes, suppose, which no tap makes and the next move clears. A
 // goal asks the number of a tile left to fill, asked or empty, or what the box asked does, read off
 // the scene with no search, a state meeting it where that place holds the answer or, with nothing
@@ -17,9 +17,6 @@ import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import {
   type Card,
   cardPart,
-  isNumber,
-  maxNumber,
-  minNumber,
   type Op,
   opOf,
   opposite,
@@ -88,25 +85,13 @@ export function chosenOf(scene: Scene, state: State): Card | null {
   return (scene.choices as readonly Card[]).includes(chosen as Card) ? (chosen as Card) : null;
 }
 
-/**
- * The greatest number a fork supposes in the tile in: the ten at or above the greatest number the
- * chain tells, 20 at least. A fork's options are numbers of the machine's own range, and each number
- * supposed is a state beside every way of filling the places, so a range of 0 to 100 on every fork
- * would pass the limit of work beside two cards, where a machine of numbers to 20 keeps 0 to 20.
- */
-export const supposedMax = (scene: ChainScene): number =>
-  Math.min(maxNumber, Math.max(20, Math.ceil(Math.max(...scene.told.tiles) / 10) * 10));
-
 /** Whether a number is one a fork supposes on the scene. */
-const supposable = (scene: ChainScene, n: number): boolean =>
-  isNumber(n) && n <= supposedMax(scene);
+const supposable = (scene: ChainScene, n: number): boolean => scene.suppose?.includes(n) === true;
 
 /** The number a state holds supposed, on a scene that names the supposition; else null. */
 function supposedOf(scene: ChainScene, state: State): number | null {
   const supposed: unknown = isObject(state) ? (state as ChainState).supposed : null;
-  return scene.suppose && typeof supposed === "number" && supposable(scene, supposed)
-    ? supposed
-    : null;
+  return typeof supposed === "number" && supposable(scene, supposed) ? supposed : null;
 }
 
 /** A state of a chain, its fills in the order of the places, the supposition where it lays one. */
@@ -121,7 +106,7 @@ function stateOf(
     const card = filled.get(part);
     if (card !== undefined) json[part] = card;
   }
-  return { filled: json, chosen, ...(scene.suppose ? { supposed } : {}) };
+  return { filled: json, chosen, ...(scene.suppose === null ? {} : { supposed }) };
 }
 
 /** A state of the scene with the card chosen in place of the one before, the rest as it was. */
@@ -192,7 +177,7 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
   if (!isObject(value) || Object.keys(value).length !== 1 || !Number.isSafeInteger(value.number)) {
     return refuse("not-a-move");
   }
-  if (scene.mode !== "chain" || !scene.suppose) return refuse("op-not-in-scene");
+  if (scene.mode !== "chain" || scene.suppose === null) return refuse("op-not-in-scene");
   const number = value.number as number;
   if (!supposable(scene, number)) return refuse("not-a-number");
   const filled = filledOf(scene, state);
@@ -205,19 +190,15 @@ function suppose(scene: Scene, state: State, value: unknown): Played<State> {
  */
 function chainMoves(scene: ChainScene, state: State): { fills: Move[]; supposes: Move[] } {
   const supposed = supposedOf(scene, state);
-  const numbers = Array.from(
-    { length: supposedMax(scene) - minNumber + 1 },
-    (_, i) => minNumber + i,
-  );
   return {
     fills: scene.places.flatMap((place) =>
       scene.box
         .filter((card) => fits(place, card))
         .map((card) => ({ fill: { at: place.part, card } })),
     ),
-    supposes: scene.suppose
-      ? numbers.filter((n) => n !== supposed).map((number) => ({ suppose: { number } }))
-      : [],
+    supposes: (scene.suppose ?? [])
+      .filter((n) => n !== supposed)
+      .map((number) => ({ suppose: { number } })),
   };
 }
 
@@ -252,7 +233,7 @@ function chainAsks(scene: ChainScene): Ask<State> {
     ops: [...scene.told.ops],
   };
   // An operation's key is its signed number, -3 for "-3", which a task's option writes; a box that
-  // doubles or halves has no number, so its key is its card's part, which an option names.
+  // multiplies, divides, doubles or halves has none, so its key is its card's part, which an option names.
   const op = typeof answer === "number" ? answer : (opOf(answer) as Op);
   if (typeof op === "string") return { key: "parts", parts: [cardPart(op)], witness };
   return { key: "value", value: op, witness };
@@ -264,8 +245,8 @@ function chainAsks(scene: ChainScene): Ask<State> {
  * op-not-in-scene. A fill refuses a part of no tile or box of the scene, no-place, and one the
  * scene gives, given; a card the box lacks, not-in-box; and a number on a box or an operation on a
  * tile, wrong-card; it lets the card chosen go. A choice refuses a card the box lacks, not-in-box,
- * and lets the card chosen go when chosen again. A supposition refuses a number past 0 to the ten
- * at or above the greatest number the chain tells, 20 at least, not-a-number; the same number again leaves the state, and any other move clears it. A put
+ * and lets the card chosen go when chosen again. A supposition refuses a number that is none of the
+ * fork's, not-a-number; the same number again leaves the state, and any other move clears it. A put
  * refuses a thing the box lacks, not-in-box, and any thing once every row is written whole,
  * written; a hop past the most hops, too-far.
  */

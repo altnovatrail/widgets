@@ -1,0 +1,109 @@
+{
+  "description": "Step 2 of the fork of the lesson compare-groups, grade 3: 12 stands in every part, and Eva's 4 parts are 48 cards. 12 is Raj's, 60 is both together, 32 is Eva's with just 4 more.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "raj",
+          "label": "Raj",
+          "units": 1
+        },
+        {
+          "id": "eva",
+          "label": "Eva",
+          "units": 4
+        }
+      ],
+      "unit": 12,
+      "braces": [
+        {
+          "all": true,
+          "number": 60
+        },
+        {
+          "over": "eva",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        },
+        {
+          "id": "60",
+          "label": "60"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "60"
+        },
+        "state": {
+          "chosen": "60"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "chosen": "48"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "unit": 12,
+      "bars": {
+        "raj": 12,
+        "eva": 48
+      }
+    }
+  }
+}

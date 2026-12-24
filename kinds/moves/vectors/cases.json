@@ -1,0 +1,273 @@
+{
+  "description": "The kind's cases the test host opens first: the jugs of the key, 3 and 8 litres with a tap, played every way — a jug filled, poured into the other until it is empty and until the other is full, and emptied —, and every move that moves no water refused.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 3
+      },
+      {
+        "id": "big",
+        "capacity": 8
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "amount": {
+        "litres": 2
+      }
+    },
+    "log": 8
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "small": 0,
+        "big": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 1,
+            "big": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "empty": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 1,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "big"
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "jar"
+        },
+        "refused": "no-jug"
+      },
+      {
+        "move": {
+          "empty": "jar"
+        },
+        "refused": "no-jug"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "jar"
+          }
+        },
+        "refused": "no-jug"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "small"
+          }
+        },
+        "refused": "same-jug"
+      },
+      {
+        "move": {
+          "lay": "small"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": "small",
+          "empty": "big"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": "big"
+        },
+        {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        {
+          "empty": "small"
+        },
+        {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "small": 3,
+          "big": 2
+        }
+      }
+    ]
+  }
+}

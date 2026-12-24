@@ -2,36 +2,39 @@
 // look, a node's ID, a move, a state and the form of a scene's key. It follows the conventions of
 // the module format's schemas, so that a validator in Go reads it as one in JavaScript does; a
 // scene that the kind refuses for a reason a schema cannot say — a level's or the group's thing the
-// scene does not name, a thing two levels lay or none does, a pick past the group, a tree of more
-// leaves than the panel lays, a node grown at the start, or one that grows alone, that the tree
-// lacks, that is a leaf or whose parent is not grown, two options of one ID, a count none of whose options is the count, two
-// things apart of one level, a rule of an order where the pick leaves a thing out or at a place past
-// it, a thing beside itself or left of it, an option's thing the scene lacks, ways shown that the
-// tree does not count or that miss other than one, options none or two of which show the way
+// scene does not name, a thing two levels lay or none does, a pick past the group whose things
+// stand once, a tree of more leaves than the panel lays, a node grown at the start, or one that
+// grows alone, that the tree lacks, that is a leaf or whose parent is not grown, two options of one
+// ID, a count none of whose options is the count, two things apart of one level, a rule of a place
+// past the pick, a rule of two things of an order where the pick leaves a thing out or a thing may
+// repeat, a thing beside itself or left of it, an option's thing the scene lacks, ways shown that
+// the tree does not count or that miss other than one, options none or two of which show the way
 // missing, a road's place the scene lacks, two roads between the same two places, a thing no road
-// reaches, the end at the start, the place to pass at either, a map whose tree passes the leaves
-// or the places of a walk the panel lays; of coins, two holders or two goods of one ID, a goal's
-// good the scene lacks, an option that names things, a money no value of the hidden coins alike
-// makes with the coins shown, a strip a guess cannot give that value from, options none of which is
-// it, a goal's holder the scene lacks, a and b one holder, two holders tied for the most or the
-// least, a with no more money than b, coins paid short of the price, options none of which answers
-// a goal read off the holders — may still match it.
+// reaches, the end at the start, the place to pass at either, a map whose tree passes the leaves or
+// the places of a walk the panel lays; of coins, a holder's coins past maxMoney, two holders or two
+// goods of one ID, a goal's good the scene lacks, an option that names things, a money no value of
+// the hidden coins alike makes with the coins shown, a strip a guess cannot give that value from,
+// options none of which is it, a goal's holder the scene lacks, a and b one holder, two holders
+// tied for the most or the least, a with no more money than b, coins paid short of the price,
+// options none of which answers a goal read off the holders — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForm, lookForms, maxIdLength, maxName, pictures } from "../line/things.js";
 import {
   coinAskNames,
-  coinValues,
   countedAsks,
   HIDDEN,
   holderLooks,
   holderMembers,
   holderPattern,
+  maxCoin,
   maxCoins,
   maxCoinsIn,
   maxGoods,
   maxHolderId,
   maxHolders,
+  maxKinds,
+  maxMoney,
   maxPrice,
   maxTray,
   reservedHolders,
@@ -41,6 +44,7 @@ import { maxPlaceId, maxRoads, maxRoute } from "./roads.js";
 import { ends, maxRules, ofIs, placeIs } from "./rules.js";
 import {
   askNames,
+  maxBranch,
   maxFrom,
   maxInLevel,
   maxLabel,
@@ -62,7 +66,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.10";
+export const version = "1.11";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -107,16 +111,16 @@ const playing = (description: string, names: readonly string[]): Schema => ({
 });
 
 /** A list of 1 to max of the scene's things, each once. */
-const thingList = (description: string, min: number, max: number): Schema => ({
+const thingList = (description: string, min: number, max: number, once = true): Schema => ({
   description,
   type: "array",
   items: ref("A thing of the scene.", "thing-id"),
   minItems: min,
   maxItems: max,
-  uniqueItems: true,
+  ...(once ? { uniqueItems: true } : {}),
 });
 
-/** A rule of the statement: two things apart, or a rule of an order. */
+/** A rule of the statement: two things apart, a rule of a place, or one of two things of an order. */
 const ruleSchema: Schema = {
   description: "A rule of the statement, which takes away each way that breaks it.",
   type: "object",
@@ -128,12 +132,12 @@ const ruleSchema: Schema = {
     },
     {
       description:
-        "A thing at a place of the order, or not at it: an end, or a place counted from 1 at the left.",
+        "A thing at a place of the list, or not at it, only where a way is a list of one group's things: an end, or a place counted from 1 at the left. A list that leaves the thing out breaks at and keeps not-at.",
       properties: {
         who: ref("The thing.", "thing-id"),
         is: { description: "At the place, or not at it.", enum: [...placeIs] },
         place: {
-          description: "The place: an end, or a place of the order, at most the pick.",
+          description: "The place: an end, or a place of the list, at most the pick.",
           oneOf: [
             { description: "An end.", enum: [...ends] },
             { description: "A place in figures.", type: "integer", minimum: 1, maximum: maxPick },
@@ -144,7 +148,7 @@ const ruleSchema: Schema = {
     },
     {
       description:
-        "A thing beside another, not beside it, somewhere left of it or somewhere right of it.",
+        "A thing beside another, not beside it, somewhere left of it or somewhere right of it, only where a way orders every thing of one group, each once.",
       properties: {
         who: ref("The thing.", "thing-id"),
         is: { description: "How it stands to the other.", enum: [...ofIs] },
@@ -185,9 +189,9 @@ const roadSchema: Schema = {
   unevaluatedProperties: false,
 };
 
-/** A goal of the tree grown whole. */
+/** A goal of the tree grown. */
 const grownGoal: Schema = {
-  description: "A goal of the tree grown whole.",
+  description: "A goal of the tree grown.",
   properties: {
     goal: {
       description: "grown.",
@@ -241,7 +245,9 @@ const price = (description: string): Schema => ({
 /** A coin's value. */
 const coinValue: Schema = {
   description: "A coin's value, a disc with its number.",
-  enum: [...coinValues].reverse(),
+  type: "integer",
+  minimum: 1,
+  maximum: maxCoin,
 };
 
 /**
@@ -332,11 +338,11 @@ const holderSchema: Schema = {
     },
     label: label("The words above the holder, in the module's language; none where left out."),
     coins: {
-      description: `Its coins in the order they lie, a coin the part "<holder>.<place>", from 1; at most ${maxCoinsIn.hand} in a hand, ${maxCoinsIn.piggy} in a piggy bank, ${maxCoins} in a purse or with no frame.`,
+      description: `Its coins in the order they lie, a coin the part "<holder>.<place>", from 1; at most ${maxCoinsIn.hand} in a hand, ${maxCoinsIn.piggy} in a piggy bank, ${maxCoins} in a purse or with no frame; those shown make at most ${maxMoney}.`,
       type: "array",
       items: {
         description: `A coin's value, a disc with its number, or "${HIDDEN}", a hidden coin, a "${HIDDEN}" in a dashed ring.`,
-        enum: [...[...coinValues].reverse(), HIDDEN],
+        anyOf: [coinValue, { description: "A hidden coin.", const: HIDDEN }],
       },
       minItems: 1,
       maxItems: maxCoins,
@@ -398,7 +404,7 @@ const coinsSchema: Schema = {
       type: "array",
       items: coinValue,
       minItems: 1,
-      maxItems: coinValues.length,
+      maxItems: maxKinds,
       uniqueItems: true,
     },
     tray: {
@@ -431,7 +437,7 @@ const keySchema: Schema = {
         anyOf: [
           {
             description: "A leaf.",
-            pattern: `^${keyThing}(\\.${keyThing}){0,${maxLevels - 1}}$`,
+            pattern: `^${keyThing}(\\.${keyThing}){0,${maxBranch - 1}}$`,
           },
           {
             description: "A holder's part.",
@@ -447,16 +453,12 @@ const keySchema: Schema = {
 
 /** The kind's scene schema, assembled from its parts. */
 export function treeSchema(): Schema {
-  const looks = lookForms(pictures).filter((form) => {
-    const properties = form.properties as Record<string, Json>;
-    return !Object.hasOwn(properties, "card");
-  });
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: schemaId(version),
     title: "A scene of the widget kind tree",
     description:
-      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two or three of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start, and those that grow, where not every one does; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
+      "Choices step by step, the mode of ways: the choices, each level a group of things, one group a way takes two to four of, or the roads of a map a walk takes from its start to its end, and under them the tree laid from its root, a branch for each choice, its leaves the ways in order; the rules of the statement, which take ways away; the nodes grown at the start, and those that grow, where not every one does; the options a tap chooses among; what a tap plays, grow a node, grow every node of one group in an order, or choose an option; and at most one goal — how many ways there are, the one way a picture misses, or the tree grown whole. Or, in place of the things and their choices, the mode of coins: holders of coins, some hidden, goods with their prices, the strip of coin kinds and the tray, a tap taking a coin to the tray or putting a kind on the hidden coins, and the goal of the fewest coins that pay a price exactly, of the hidden coins' value, or, read off the holders' coins, of their money, the holder of the most or the least, a difference or change. The root is the part \"root\"; a node the part of its branch, its things' IDs from the root joined by dots, \"bus.kite\"; a coin the part of its holder's ID and its place, \"purse.3\"; a kind of the strip \"strip-5\"; an option \"option-6\". Under $defs, a thing's ID and look, a node's ID, a holder's ID, a coin's part, a kind's part, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       things: {
@@ -497,7 +499,7 @@ export function treeSchema(): Schema {
         maxItems: maxLevels,
       },
       from: {
-        description: `In place of the levels, one group: its things, by their IDs, ${minFrom} to ${maxFrom}, in their order, every thing of the scene; a way takes pick of them, no thing twice on a branch, and the tree grown whole in the order any has ${maxLeaves} leaves at most.`,
+        description: `In place of the levels, one group: its things, by their IDs, ${minFrom} to ${maxFrom}, in their order, every thing of the scene; a way takes pick of them, no thing twice on a branch but where repeat is true, and the tree grown whole in the order any has ${maxLeaves} leaves at most.`,
         type: "array",
         items: ref("A thing of the scene.", "thing-id"),
         minItems: minFrom,
@@ -505,10 +507,15 @@ export function treeSchema(): Schema {
         uniqueItems: true,
       },
       pick: {
-        description: `With from, how many of its things a way takes, ${minPick} or ${maxPick}, at most as many as it holds.`,
+        description: `With from, how many of its things a way takes, ${minPick} to ${maxPick}, at most as many as it holds but where repeat is true.`,
         type: "integer",
         minimum: minPick,
         maximum: maxPick,
+      },
+      repeat: {
+        description:
+          "With from, whether a thing may stand on a branch more than once, as a digit of a lock does: a node grows every thing of from, under after its own again and those after it; false where left out.",
+        type: "boolean",
       },
       ways: {
         description:
@@ -532,7 +539,7 @@ export function treeSchema(): Schema {
         "thing-id",
       ),
       rules: {
-        description: `The statement's rules, 1 to ${maxRules}, in the forms of the topic's solver: a way that breaks one is taken away from the ways counted. Two things apart, of any scene; a rule of an order only where a way is an order of every thing of one group, lists of a pick of all of them. The drawing shows none.`,
+        description: `The statement's rules, 1 to ${maxRules}, in the forms of the topic's solver: a way that breaks one is taken away from the ways counted. Two things apart, of any scene; a rule of a place only where a way is a list of one group's things; a rule of two things of an order only where a way orders every thing of the group once, lists of a pick of all of them with no repeat. The drawing shows none.`,
         type: "array",
         items: ruleSchema,
         minItems: 1,
@@ -546,7 +553,7 @@ export function treeSchema(): Schema {
       },
       grows: {
         description:
-          "The nodes alone that grow may grow, with those grown at the start all the tree that is ever drawn, by which the panel keeps its rows: each a node of the tree in the scene's order not grown at the start, whose parent is grown or among them, none a leaf; every node may grow where left out. Only with grow, never beside grow-all or a goal of the tree grown whole.",
+          "The nodes alone that grow may grow, with those grown at the start all the tree that is ever drawn, by which the panel keeps its rows: each a node of the tree in the scene's order not grown at the start, whose parent is grown or among them, none a leaf; every node may grow where left out. With grow, never beside grow-all, or on a scene that plays nothing, whose pen draws them.",
         type: "array",
         items: ref("A node.", "node-id"),
         minItems: 1,
@@ -573,9 +580,10 @@ export function treeSchema(): Schema {
             },
             label: label("The words on the pill, in the lesson's language."),
             things: thingList(
-              `The things the option's picture shows, 1 to ${maxLevels}: a way, or what a trap shows in its place. With a goal of the way missing, one option alone shows it.`,
+              `The things the option's picture shows, 1 to ${maxBranch}: a way, or what a trap shows in its place; each once, but where a thing may repeat. With a goal of the way missing, one option alone shows it.`,
               1,
-              maxLevels,
+              maxBranch,
+              false,
             ),
           },
           required: ["id", "label"],
@@ -596,7 +604,7 @@ export function treeSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown whole, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, the hidden coins' value, or, read off the holders' coins, their money, the holder of the most or the least, a difference or change.",
+          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown, whole or every node grows names, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, the hidden coins' value, or, read off the holders' coins, their money, the holder of the most or the least, a difference or change.",
         type: "object",
         properties: {
           coins: {
@@ -647,7 +655,7 @@ export function treeSchema(): Schema {
             properties: {
               ask: {
                 description:
-                  "count, how many ways, one thing of each level, the sets or lists of one group, the rules kept, or the walks on the roads; grown, every node with children grown in the state's order, only where the scene plays grow or grow-all; missing, the one way the ways shown lack, met where the option chosen shows it.",
+                  "count, how many ways, one thing of each level, the sets or lists of one group, the rules kept, or the walks on the roads; grown, every node with children grown in the state's order, or every one of grows where the scene names them, only where the scene plays grow or grow-all; missing, the one way the ways shown lack, met where the option chosen shows it.",
                 enum: [...askNames],
               },
               shown: {
@@ -703,12 +711,14 @@ export function treeSchema(): Schema {
     },
     dependentRequired: {
       pick: ["from"],
+      repeat: ["from"],
       ways: ["from"],
       order: ["from"],
       start: ["roads"],
       end: ["roads"],
       via: ["roads"],
       grown: ["things"],
+      grows: ["things"],
       ticks: ["things"],
       rules: ["things"],
     },
@@ -727,15 +737,12 @@ export function treeSchema(): Schema {
       },
       {
         description:
-          "grows only where the scene plays grow, never beside grow-all or a goal of the tree grown whole.",
-        if: naming("The nodes that grow.", ["grows"]),
+          "grows beside moves only where the scene plays grow, never beside grow-all; and where it plays nothing.",
+        if: naming("The nodes that grow and the moves.", ["grows", "moves"]),
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: {
           ...playing("A scene that plays grow.", ["grow"]),
-          not: {
-            description: "grow-all or a goal of the tree grown whole.",
-            anyOf: [playing("A scene that plays grow-all.", ["grow-all"]), grownGoal],
-          },
+          not: playing("A scene that plays grow-all.", ["grow-all"]),
         },
       },
       {
@@ -834,14 +841,14 @@ export function treeSchema(): Schema {
         },
       },
       {
-        description: "A rule of an order only where a way is a list of one group's things.",
+        description: "A rule of a list's places only where a way is a list of one group's things.",
         if: {
-          description: "A scene with a rule of an order.",
+          description: "A scene with a rule of a list's places.",
           properties: {
             rules: {
-              description: "With a rule of an order.",
+              description: "With a rule of a list's places.",
               contains: {
-                description: "A rule of an order.",
+                description: "A rule of a list's places.",
                 properties: Object.fromEntries(
                   ["who", "is", "place", "of"].map((name) => [name, { description: `${name}.` }]),
                 ),
@@ -914,9 +921,9 @@ export function treeSchema(): Schema {
       },
       thing: {
         description:
-          "How a thing looks: a picture of the line's set, with a name where it is a friend; a name tag alone; a shape of a colour; or a bead, a colour alone.",
+          "How a thing looks: a picture of the line's set, with a name where it is a friend; a name tag alone; a shape of a colour; a bead, a colour alone; or a card with a number in figures or in dots, as a digit card a number is laid from.",
         oneOf: [
-          ...looks,
+          ...lookForms(pictures),
           {
             ...lookForm(
               "A name tag, where the task gives the thing no picture.",
@@ -937,10 +944,10 @@ export function treeSchema(): Schema {
         ],
       },
       "node-id": {
-        description: `A node's ID, its part: "${ROOT}", or the things of its branch from the root joined by dots, at most ${maxLevels}, or on roads the places of a walk, at most ${maxRoute}.`,
+        description: `A node's ID, its part: "${ROOT}", or the things of its branch from the root joined by dots, at most ${maxBranch}, or on roads the places of a walk, at most ${maxRoute}.`,
         type: "string",
         pattern: `^(${ROOT}|${thingIdSource}(\\.${thingIdSource}){0,${maxRoute - 1}})$`,
-        maxLength: Math.max(maxLevels * (maxIdLength + 1), maxRoute * (maxPlaceId + 1)) - 1,
+        maxLength: Math.max(maxBranch * (maxIdLength + 1), maxRoute * (maxPlaceId + 1)) - 1,
       },
       "holder-id": {
         description: `A holder's ID: a capital letter of the statement, or kebab-case of at most ${maxHolderId} characters, neither ${reservedHolders.join(" nor ")}.`,
@@ -963,8 +970,8 @@ export function treeSchema(): Schema {
       "kind-part": {
         description: `A kind's part on the strip: "${STRIP}-" and its value.`,
         type: "string",
-        pattern: `^${STRIP}-(${[...coinValues].reverse().join("|")})$`,
-        maxLength: STRIP.length + 3,
+        pattern: `^${STRIP}-[1-9][0-9]{0,${String(maxCoin).length - 1}}$`,
+        maxLength: STRIP.length + 1 + String(maxCoin).length,
       },
       move: {
         description:

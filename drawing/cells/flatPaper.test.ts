@@ -82,12 +82,14 @@ describe("the lines of the paper", () => {
 describe("a punch", () => {
   test("goes through each cell the paper lies on while folded, and none once open", () => {
     const scene = star();
-    const folded = paperAt(scene, stateAfter(scene, fold));
+    const state = stateAfter(scene, fold);
+    const folded = paperAt(scene, state);
     if (folded === undefined) throw new Error("no paper");
-    expect(punchable(folded)).toEqual([2, 3, 6, 7, 10, 11]);
+    expect(punchable(scene, state, folded)).toEqual([2, 3, 6, 7, 10, 11]);
     expect(punchTapped(folded, 7)).toEqual(punch);
-    const open = paperAt(scene, stateAfter(scene, fold, punch));
-    expect(open && punchable(open)).toEqual([]);
+    const after = stateAfter(scene, fold, punch);
+    const open = paperAt(scene, after);
+    expect(open && punchable(scene, after, open)).toEqual([]);
   });
 });
 

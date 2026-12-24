@@ -44,6 +44,9 @@
   --track: #8a948e;
   --chosen: #0071e3;
   --finger-edge: #6b4a2f;
+  /* The arrows of a figure's commands: a step green, a turn orange, as a task's picture has them. */
+  --command-step: #3cae5c;
+  --command-turn: #f28c38;
   /* The card's mirror, a bar of silver, and the paper's back where a part is folded over on the
      flat panel, a tone off the cell's ground. */
   --mirror: #b9c3cd;
@@ -112,6 +115,8 @@
   --track: #7d8882;
   --chosen: #4f9bff;
   --finger-edge: #4a3320;
+  --command-step: #3cae5c;
+  --command-turn: #f28c38;
   --mirror: #8b98a5;
   --mirror-edge: #c3ccd5;
   --flat-back: #34403a;
@@ -154,6 +159,9 @@ body {
   gap: 8px;
   padding: 8px 10px 0;
   min-height: 46px;
+}
+.bar[hidden] {
+  display: none;
 }
 .bar button {
   font: inherit;
@@ -433,6 +441,15 @@ body {
 .flat-figure .piece-glyph {
   fill: var(--flat-cell);
 }
+/* The way a figure faces: a pointer in the learner's blue, edged with the cell's ground, so that it
+   reads over a thing in the cell too. */
+.flat-figure .facing {
+  fill: var(--blue);
+  stroke: var(--flat-cell);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 .strip-arrow,
 .strip-play,
 .flat-figure {
@@ -440,6 +457,19 @@ body {
 }
 .strip-arrow .sign {
   fill: var(--ink);
+}
+/* A command of a figure that turns, in the colours a task's words name, edged with the ink so that
+   it reads on the cell's ground in either theme. */
+.strip-arrow .command {
+  stroke: var(--ink);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.strip-arrow .command.step {
+  fill: var(--command-step);
+}
+.strip-arrow .command.turn {
+  fill: var(--command-turn);
 }
 .strip-play .button {
   fill: var(--ink);
@@ -749,6 +779,16 @@ body {
   stroke: var(--track);
   stroke-width: 4px;
 }
+/* A corner snipped off: the piece away with no edge along the cell's sides, and the cut across. */
+.flat-hole .snip {
+  fill: var(--stage);
+}
+.flat-hole .snip-edge {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
 .flat-mirror {
   fill: var(--mirror);
   stroke: var(--mirror-edge);
@@ -870,15 +910,34 @@ body {
   fill: var(--muted);
   pointer-events: none;
 }
-.flat-untold {
+.flat-untold,
+.flat-unfold,
+.flat-undo {
   fill: var(--surface);
   stroke: var(--track);
   stroke-width: 1.5px;
 }
-.flat-untold-words {
+.flat-untold-words,
+.flat-unfold-words {
   fill: var(--ink);
   font-weight: 700;
   pointer-events: none;
+}
+.flat-undo-arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* The button that opens a fold and the arrow back beside it, each faded while it has nothing to do,
+   and unseen where the host takes every touch, as every button that makes a move is. */
+:is(.flat-unfold, .flat-unfold-words, .flat-undo, .flat-undo-arrow).off {
+  opacity: 0.35;
+}
+[data-host-moves] :is(.flat-unfold, .flat-unfold-words, .flat-undo, .flat-undo-arrow) {
+  visibility: hidden;
 }
 /* Clear cards: a quarter of a square in its colour, a triangle from its side to its middle; a
    shape in a square in its colour; and the place of a card laid, dashed. */

@@ -21,7 +21,10 @@ type Move =
   | { fill: { at: string; number: number } }
   | { add: string }
   | { look: string }
-  | { suppose: { face: string; dots: number } };
+  | { suppose: { face: string; dots: number } }
+  | { take: string }
+  | { lift: number }
+  | { fold: string };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of solids with a start, by their files' names. */
@@ -34,7 +37,8 @@ export const named = namedIn(vectors);
  * A move as the learner makes it, on the parts the widget reports: a square painted by a tap on it,
  * a thing chosen by a tap on it in the row of options, a number written by a tap on the square of the plan
  * and then on the card, a cube put on by a tap on the tower or on the empty place of the wall —
- * within the tower's faces in sight, since its box takes in its neighbour's; a look and a
+ * within the tower's faces in sight, since its box takes in its neighbour's —, a cut taken, a layer
+ * lifted and a square folded by a tap on it; a look and a
  * supposition, which no tap makes, by the tutor's handles, as a lesson's fork plays them by its
  * options.
  */
@@ -46,8 +50,18 @@ export async function touch(page: Tab, _vector: Vector, move: Move): Promise<voi
     await click(page, (await partsOf(page)).get(`box-${move.fill.number}`));
     return;
   }
-  const id = "choose" in move ? `box-${move.choose}` : "paint" in move ? move.paint : move.add;
-  await click(page, (await partsOf(page)).get(id));
+  await click(page, (await partsOf(page)).get(tappedPart(move)));
+}
+
+/** The part a tap that plays a move lands on, by its ID. */
+function tappedPart(
+  move: Exclude<Move, { look: string } | { suppose: object } | { fill: object }>,
+): string {
+  if ("choose" in move) return `box-${move.choose}`;
+  if ("take" in move) return `cut-${move.take}`;
+  if ("lift" in move) return `layer-${move.lift}`;
+  if ("fold" in move) return `net-${move.fold}`;
+  return "paint" in move ? move.paint : move.add;
 }
 
 /**

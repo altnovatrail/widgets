@@ -7,18 +7,24 @@
 // view, "view-<id>", and each square of its grid, "view-<id>-<column>-<level>", none for a view
 // asked; the plan, "plan", and each square of the floor, "plan-back-2", the plan to fill and the
 // plan given in place of the building, whose towers are then no parts; a die by its ID, each face
-// in sight, "<die>-top", and a flat face, "face-<id>"; the row of options, "box", and each thing,
+// in sight, "<die>-top", and a flat face, "face-<id>"; a layer of a block of cubes that shows a cube,
+// "layer-2", each cube of it in sight by its place, its row from the back and its level,
+// "cube-1-3-2", and each cut the scene names, "cut-<id>"; a net, "net", each square of it by its
+// face's ID, "net-star", and, where a learner folds it, the cube it makes, "folded"; the row of options, "box", and each thing,
 // "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
 // small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
-// with a look's state and is the drawing's alone.
+// with a look's state and is the drawing's alone, and so are the cubes a cut taken out or a layer
+// lifted brings in sight.
 //
 // A lesson's step may hide the row of options, "box", with its things, or a thing by its own name, so that
 // the things come on one scene from a later step with every other part where it stood: a hidden
 // thing keeps its cell, and the box goes whole, its own part with it, where every thing is hidden.
 // No other part hides.
 import { hiddenSection } from "../hidden.js";
+import { blockCube, cutPart, layerPart, standing } from "./block.js";
 import { cubePart, floorOf, wallPart } from "./count.js";
 import { facePart, inSight, inView, sidePart } from "./dice.js";
+import { netPart } from "./net.js";
 import { boxPart, type Scene, type View } from "./scene.js";
 import { cubesDrawn, sight } from "./sight.js";
 import { gridOf, type Rows, squareName, towerPart } from "./views.js";
@@ -36,6 +42,11 @@ export type Part = {
     | "die"
     | "die-face"
     | "flat"
+    | "layer"
+    | "cut"
+    | "net"
+    | "net-square"
+    | "folded"
     | "box"
     | "thing";
 };
@@ -113,6 +124,22 @@ function towers(rows: Rows, prefix = ""): Tower[] {
   return out;
 }
 
+/** The cubes of a block in sight, layer by layer from the table, and the cuts it names. */
+function blockParts(block: NonNullable<Scene["block"]>): Part[] {
+  const cubes = standing(block, []);
+  const seen = new Set([...sight(cubes).values()].map(({ cube }) => cube));
+  const shown = cubes.filter((_, i) => seen.has(i));
+  // A layer is what it shows beside the cuts, which are parts of their own.
+  const layers = Array.from({ length: block.high }, (_, z) => z).filter((z) =>
+    shown.some((c) => c.z === z && !block.cuts.some((cut) => cut.cubes.includes(c))),
+  );
+  return [
+    ...layers.map((z): Part => ({ id: layerPart(z + 1), of: "layer" })),
+    ...shown.map((c): Part => ({ id: blockCube(c), of: "cube" })),
+    ...block.cuts.map((cut): Part => ({ id: cutPart(cut.id), of: "cut" })),
+  ];
+}
+
 /** The plan and each square of its floor, rows from the back, places from the left. */
 const planParts = (rows: Rows): Part[] => [
   { id: "plan", of: "plan" },
@@ -159,6 +186,12 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     out.push(...towers(other.rows, `${other.id}-`).flatMap((t) => t.parts));
   for (const view of scene.views) out.push(...viewParts(scene, view));
   if (rows !== null && scene.plan) out.push(...planParts(rows));
+  if (scene.block !== null) out.push(...blockParts(scene.block), ...arrow);
+  if (scene.net !== null) {
+    out.push({ id: "net", of: "net" });
+    out.push(...scene.net.squares.map(({ id }): Part => ({ id: netPart(id), of: "net-square" })));
+    if (scene.net.bottom !== null) out.push({ id: "folded", of: "folded" });
+  }
   for (const die of scene.dice) {
     out.push({ id: die.id, of: "die" });
     const faces = inView(die) ? inSight : (["top"] as const);
@@ -180,10 +213,12 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
 }
 
 /**
- * The row of options where its things are numbers or sides in words, that a task's own buttons say already, by their parts;
- * a picture or a building is one that only the panel shows, and the row stays whole for it.
+ * The row of options where its things are numbers or sides in words, that a task's own buttons say
+ * already, or squares of the net the panel lays, by their parts; a picture, a building, a shape or
+ * a cube is one that only the row shows, and it stays whole for it.
  */
 export const offered = (scene: Pick<Scene, "box">): readonly string[] =>
-  scene.box.length > 0 && scene.box.every((thing) => "number" in thing || "side" in thing)
+  scene.box.length > 0 &&
+  scene.box.every((thing) => "number" in thing || "side" in thing || "face" in thing)
     ? ["box"]
     : [];

@@ -4,7 +4,8 @@
 // arrow, a frame's bracket round its arrows with its count, and the arrows the scene gives; what a
 // state lays — the arrows put, and ▶ faded while it would play nothing —; where its figure stands;
 // and the strip's parts. A strip only shown has no ▶ and keeps its room, so that its arrows lie
-// where they do once a lesson's step plays the strip. The state changes no box here, so a tap moves nothing. A row of items is
+// where they do once a lesson's step plays the strip; a program of commands alone moves down then,
+// by the bar of the learner's undo that comes over the sheet. The state changes no box here, so a tap moves nothing. A row of items is
 // laid and drawn here for the strips of a task's options too, flatOptions.ts.
 import type { Scene } from "../../kinds/cells/kind.js";
 import {
@@ -18,6 +19,8 @@ import {
 import type { Direction } from "../../kinds/cells/path.js";
 import type { Sheet, State } from "../../kinds/cells/sheet.js";
 import {
+  type Arrow,
+  type Command,
   type Frame,
   type Item,
   placeOn,
@@ -30,11 +33,22 @@ import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { inMiddle, type Stamp } from "./flatThings.js";
-import { arrowLabel, flatWords, framedLabel, type Language } from "./text.js";
+import { arrowLabel, flatWords, framedLabel, type Language, stripWords } from "./text.js";
 
 /** The strip a scene plays by its own operation, or undefined where it plays none. */
 export const stripOf = (scene: Scene): StripOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "strip")?.options as StripOptions | undefined;
+
+/**
+ * Whether the panel lays the learner's undo and reset over a scene: over a program of commands ▶
+ * plays, where a step asks to stop at a place on it and no tap takes a command back. A program
+ * only shown keeps no room for them: on a phone the sheet's height is worth more than two scenes
+ * that lie alike, and a lesson's step hides ▶ and the bar with their room by the host's taps.
+ */
+export function undoesCommands(scene: Scene): boolean {
+  const strip = stripOf(scene);
+  return strip?.faces !== undefined && strip.shown !== true;
+}
 
 export { arrowPart, BOX_PART, boxArrowPart, framedPart, PLAY_PART, runPart };
 
@@ -83,7 +97,7 @@ export interface StripLaid {
 const frameOf = (item: Item): Frame | undefined =>
   item !== null && typeof item === "object" ? item : undefined;
 
-const arrowsOf = (item: Item): readonly (Direction | null)[] =>
+const arrowsOf = (item: Item): readonly (Arrow | null)[] =>
   item === null || typeof item === "string" ? [item] : item.arrows;
 
 /** How many cells of an arrow an item takes along its line: a frame's arrows and its count's room. */
@@ -247,16 +261,41 @@ const TURNED: Readonly<Record<Direction, (x: number, y: number) => readonly [num
   left: (x, y) => [y, 100 - x],
 };
 
+const pointing = (arrow: Direction): string =>
+  `M${UP.map(([x, y]) => TURNED[arrow](x, y).join(" ")).join(" L")} Z`;
+
 /** An arrow of a direction as one figure in the square of 100 by 100. */
-export function arrowFigure(arrow: Direction): Drawn {
-  const points = UP.map(([x, y]) => TURNED[arrow](x, y).join(" "));
-  return path("sign", `M${points.join(" L")} Z`);
+export const arrowFigure = (arrow: Direction): Drawn => path("sign", pointing(arrow));
+
+// An arrow that goes up and bends to the left, its head at the left, in the square of 100 by 100.
+const BENT = [
+  ...["M62 92 L86 92 L86 50 Q86 21 57 21 L48 21 L48 7 L14 33 L48 59 L48 45"],
+  ...["L55 45 Q62 45 62 52 Z"],
+].join(" ");
+
+/**
+ * A command of a figure that turns, as one figure in the square of 100 by 100, of the colour and the
+ * bend a task's picture and its words give it, "a green arrow", "a bent arrow": a step an arrow up
+ * whatever way the figure faces, a turn an arrow that goes up and bends to its side, a turn to the
+ * right the left one mirrored. Their looks part them from an arrow of the page, which is in the ink.
+ */
+export function commandFigure(command: Command): Drawn {
+  return command === "step" ? path("command step", pointing("up")) : path("command turn", BENT);
 }
 
-const arrowStamp = (arrow: Direction, cell: Box, side: number, look: string): Stamp => ({
+/** The figures of an arrow or a command, with the transform of its square where it is mirrored. */
+const arrowFigures = (arrow: Arrow): Pick<Stamp, "figures" | "within"> => {
+  if (arrow === "step" || arrow === "turn-left") return { figures: [commandFigure(arrow)] };
+  if (arrow === "turn-right") {
+    return { figures: [commandFigure(arrow)], within: "translate(100 0) scale(-1 1)" };
+  }
+  return { figures: [arrowFigure(arrow)] };
+};
+
+const arrowStamp = (arrow: Arrow, cell: Box, side: number, look: string): Stamp => ({
   look,
   box: inMiddle(cell, side),
-  figures: [arrowFigure(arrow)],
+  ...arrowFigures(arrow),
 });
 
 const glyphSide = (cell: Box): number => Math.max(0, cell.width - 2 * ARROW_INSET);
@@ -363,9 +402,11 @@ export function stripStamps(
 /** Where the strip stands in a state: the cell of its figure, and whether ▶ has an arrow to play. */
 export interface StripAt {
   readonly cell: number;
+  /** The way its figure faces there, on a strip that says which way it starts. */
+  readonly faces?: Direction;
   readonly ready: boolean;
   /** The arrows put on the strip's empty ones, by their places. */
-  readonly put: ReadonlyMap<number, Direction>;
+  readonly put: ReadonlyMap<number, Arrow>;
 }
 
 /**
@@ -377,8 +418,16 @@ export function stripAt(sheet: Sheet, options: StripOptions, state: State): Stri
   const put = stripFilled(options, state);
   const walk = options.shown ? undefined : stripWalk(sheet, options, state);
   const at = walk === undefined ? undefined : placeOn(walk, state);
-  if (walk === undefined || at === undefined) return { cell: options.from, ready: false, put };
-  return { cell: walk.way[at] as number, ready: at < walk.arrows.length, put };
+  const facing = (faces: Direction | undefined) => (faces === undefined ? {} : { faces });
+  if (walk === undefined || at === undefined) {
+    return { cell: options.from, ...facing(options.faces?.[0]), ready: false, put };
+  }
+  return {
+    cell: walk.way[at] as number,
+    ...facing(walk.faces?.[at]),
+    ready: at < walk.arrows.length,
+    put,
+  };
 }
 
 /**
@@ -412,6 +461,8 @@ export function stripParts(
   lang: Language,
 ): readonly StagePart[] {
   const w = flatWords(lang);
+  const faced = options.faces !== undefined;
+  const own = stripWords(lang, faced);
   const arrows = laid.items.flatMap((item, i): StagePart[] => {
     const given = options.items[i] ?? null;
     const put = at.put.get(item.at);
@@ -419,7 +470,7 @@ export function stripParts(
     const framed = (frameOf(given)?.arrows ?? []).map(
       (arrow, k): StagePart => ({
         id: framedPart(item.at, k + 1),
-        label: framedLabel(item.at, k + 1, arrow, lang),
+        label: framedLabel(item.at, k + 1, arrow, lang, faced),
         look: "",
         box: item.cells[k] as Box,
       }),
@@ -435,7 +486,7 @@ export function stripParts(
     return [
       {
         id: arrowPart(item.at),
-        label: arrowLabel(item.at, given, lang),
+        label: arrowLabel(item.at, given, lang, faced),
         look: given === null ? written : "",
         box: item.box,
       },
@@ -457,7 +508,7 @@ export function stripParts(
           }),
         ];
   const play: StagePart[] = laid.plays
-    ? [{ id: PLAY_PART, label: w.play, look: at.ready ? "" : w.idle, box: laid.play }]
+    ? [{ id: PLAY_PART, label: own.play, look: at.ready ? "" : own.idle, box: laid.play }]
     : [];
   return [...arrows, ...play, ...box];
 }

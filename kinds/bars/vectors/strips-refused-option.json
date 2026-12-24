@@ -1,0 +1,61 @@
+{
+  "description": "A scene refused: none of the options is the answer, 36, and none of the numbers to write is a part's, 9.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ann",
+          "units": 4
+        },
+        {
+          "id": "bo",
+          "units": 1
+        }
+      ],
+      "braces": [
+        {
+          "more": "ann",
+          "than": "bo",
+          "number": 27
+        },
+        {
+          "over": "ann",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "31",
+          "label": "31"
+        },
+        {
+          "id": "27",
+          "label": "27"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [27, 3]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strips/options",
+        "message": "an option whose ID is the answer in figures"
+      },
+      {
+        "path": "/operations/write/numbers",
+        "message": "the unit's number among them"
+      }
+    ]
+  }
+}

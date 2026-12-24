@@ -9,10 +9,10 @@
    stroke under a group's run with its label, a thing chosen to move on a violet disc; the options
    as pills; the solver's showings in green — things faded, a count in a badge, steps
    under cells, parts ringed —; the marks over them — a lesson's parts and its next tap, the
-   tutor's highlights and the keys' cursor —; the line under the panel that says why a tap was refused; and the skeleton the
-   document shows before its first frame. The light theme and the dark one are chosen by
-   data-theme on the root, which init and settings set. No font is fetched: the system's own faces
-   serve. */
+   tutor's highlights and the keys' cursor —; the strips of amounts with their braces; the line
+   under the panel that says why a tap was refused; and the skeleton the document shows before its
+   first frame. The light theme and the dark one are chosen by data-theme on the root, which init
+   and settings set. No font is fetched: the system's own faces serve. */
 @import "../things.css";
 @import "../holders.css";
 @import "../bar.css";
@@ -31,6 +31,7 @@
   --tint-4: #e7a5cf;
   --tint-5: #d9c46a;
   --tint-6: #b9a6ea;
+  --tint-red: #f29a8e;
   --added: #f6d58a;
   --moved: #a9d3f5;
   --violet: #6844d4;
@@ -57,6 +58,7 @@
   --tint-4: #9a4f83;
   --tint-5: #8a7a2a;
   --tint-6: #6a56a8;
+  --tint-red: #a8483f;
   --added: #7a5a1e;
   --moved: #2f5a80;
   --violet: #a98cff;
@@ -106,6 +108,12 @@ body {
   fill: var(--strip);
   stroke: var(--hair);
   stroke-width: 0.75px;
+}
+/* The frame round heads told by cards, which no fence hides. */
+.cards-frame {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
 }
 .group-label {
   fill: var(--ink);
@@ -254,6 +262,114 @@ body {
   fill: none;
   stroke: var(--blue);
   stroke-width: 3px;
+}
+/* Strips of amounts: a whole with no part yet, its parts by what they are — an equal unit, the part
+   of its own number, a part of a cut, one taken crossed out on the bare ground, a piece of the size,
+   what is left over dashed —, the strip's own edge over them; a number in a part, one supposed
+   faint; the braces, their numbers, the "?" and a number supposed there in violet, the answer in
+   green; the brace a number breaks in red, its number ringed; the numbers to write, the one written
+   filled. */
+.strip-name {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: start;
+}
+.strip-whole,
+.strip-unit,
+.strip-more,
+.strip-part,
+.strip-taken,
+.strip-piece,
+.strip-rest {
+  stroke: var(--ink);
+  stroke-width: 1px;
+}
+.strip-whole {
+  fill: var(--tint-3);
+}
+.strip-unit {
+  fill: var(--tint-2);
+}
+.strip-unit.red {
+  fill: var(--tint-red);
+}
+.strip-unit.green {
+  fill: var(--tint-3);
+}
+.strip-unit.yellow {
+  fill: var(--tint-5);
+}
+.strip-more {
+  fill: var(--tint-1);
+}
+.strip-part {
+  fill: var(--tint-3);
+}
+.strip-taken {
+  fill: var(--strip);
+}
+.strip-piece {
+  fill: var(--tint-5);
+}
+.strip-rest {
+  fill: var(--surface);
+  stroke-dasharray: 3 3;
+}
+.strip-cross {
+  fill: var(--red);
+}
+.strip-edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.strip-number {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.strip-number.trying {
+  opacity: 0.7;
+}
+.strip-brace {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.75px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.strip-brace.broken,
+.strip-broken {
+  stroke: var(--red);
+}
+.strip-broken {
+  fill: none;
+  stroke-width: 2.5px;
+}
+.brace-number {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.brace-number.asked,
+.brace-number.trying {
+  fill: var(--violet);
+}
+.brace-number.answer {
+  fill: var(--green);
+}
+.spent {
+  opacity: 0.4;
+}
+.number-card {
+  fill: var(--button);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.number-card.written {
+  fill: var(--tint-2);
+  stroke: var(--ink);
+}
+[data-host-moves] :is(.number-card, .number-face) {
+  visibility: hidden;
 }
 /* The solver's showings, in its green: a thing of the answer faded, its picture and its strip; the
    running count at a thing's corner in a badge, the count in steps under a cell; a line between a

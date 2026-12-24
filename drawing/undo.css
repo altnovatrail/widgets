@@ -29,6 +29,17 @@
   min-height: 36px;
   cursor: pointer;
 }
+/* Beside a button of the panel, as `undoAt` of a kind says: their type in the panel's pixels, for
+   the room the panel leaves them is in them too. */
+.bar.on-panel {
+  position: absolute;
+  padding: 0;
+  transform: translateY(-50%);
+}
+.bar.on-panel button {
+  font-size: 14px;
+  padding: 6px 10px;
+}
 .bar[data-host-moves] button {
   visibility: hidden;
 }

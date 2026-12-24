@@ -1,0 +1,101 @@
+{
+  "description": "Шкатулка of the third year's lesson of lengths: the riddle's four squares in one, a side of 3 m, with the row of options and no move, as its steps put their marks on the sides inside and then on a number. The key is the way round the edge, 24.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [8, 8], [4, 8], [0, 8], [0, 4]],
+      "inner": [[[4, 0], [4, 4]], [[8, 4], [4, 4]], [[4, 8], [4, 4]], [[0, 4], [4, 4]]],
+      "sides": [
+        {
+          "length": 3
+        },
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "equal": true,
+      "unit": "m"
+    },
+    "box": [24, 36, 48],
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 24
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "walk": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "sides": [3, 3, 3, 3, 3, 3, 3, 3],
+      "steps": [
+        {
+          "side": 2,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 3,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 5,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 6,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 7,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        },
+        {
+          "side": 8,
+          "length": 3,
+          "by": "equal",
+          "from": [1]
+        }
+      ],
+      "across": 12,
+      "down": 12
+    }
+  }
+}

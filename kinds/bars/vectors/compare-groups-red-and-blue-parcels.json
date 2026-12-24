@@ -1,0 +1,61 @@
+{
+  "description": "A task of Сам of the lesson compare-groups, grade 3: the blue parcel is one part and the red one three and 40 grams more, 360 together, so a part is 80 and the red parcel is 280. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "blue",
+          "label": "Blue",
+          "units": 1,
+          "color": "blue"
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "units": 3,
+          "more": 40,
+          "color": "red"
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 360
+        },
+        {
+          "over": "red",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "280"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 280,
+    "asks": "value",
+    "witness": {
+      "unit": 80,
+      "bars": {
+        "blue": 80,
+        "red": 280
+      }
+    }
+  }
+}

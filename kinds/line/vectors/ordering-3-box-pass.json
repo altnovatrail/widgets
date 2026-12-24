@@ -1,0 +1,117 @@
+{
+  "description": "The second step of the box of grade 3's lesson of ordering: the whole line before the pass drawn, and the pass its story, Max passing Ida. The goal asks who is third then, Max. The lesson's last view plays the pass, one change; Max passing Omar too, and Lila passing Max, make other lines, which meet nothing.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "snowman": {
+          "picture": "snowman"
+        },
+        "ida": {
+          "picture": "girl",
+          "name": "Ida"
+        },
+        "lila": {
+          "picture": "girl",
+          "name": "Lila"
+        },
+        "max": {
+          "picture": "boy",
+          "name": "Max"
+        },
+        "omar": {
+          "picture": "boy",
+          "name": "Omar"
+        },
+        "tom": {
+          "picture": "boy",
+          "name": "Tom"
+        }
+      },
+      "holds": ["snowman", "tom", "omar", "ida", "max", "lila"],
+      "box": ["ida", "lila", "max", "omar", "tom"],
+      "story": [
+        {
+          "passes": "max"
+        }
+      ]
+    },
+    "operations": {
+      "change": {
+        "forms": ["passes"]
+      }
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "queue": ["tom", "omar", "ida", "max", "lila"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "max"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["tom", "omar", "max", "ida", "lila"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "change": {
+            "passes": "max"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["tom", "max", "omar", "ida", "lila"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "lila"
+          }
+        },
+        "state": {
+          "posts": [],
+          "queue": ["tom", "omar", "ida", "lila", "max"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "change": {
+            "passes": "tom"
+          }
+        },
+        "refused": "first"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-max"],
+    "asks": "parts",
+    "witness": {
+      "story": [["snowman", "tom", "omar", "max", "ida", "lila"]]
+    }
+  }
+}

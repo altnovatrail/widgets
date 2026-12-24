@@ -25,7 +25,7 @@ import {
   beside,
   between,
   DIGIT,
-  gapFrame,
+  gapOutline,
   isOmitted,
   type Layout,
   letterRoom,
@@ -36,7 +36,16 @@ import {
   type Spot,
 } from "./layout.js";
 import { logMark, PATH_OFF } from "./log.js";
-import { boxCentre, boxPart, gapId, indexOf, lettersBox, type Picture } from "./picture.js";
+import {
+  boxCentre,
+  boxPart,
+  bracesOf,
+  gapId,
+  indexOf,
+  lettersBox,
+  type Picture,
+  squaresLaid,
+} from "./picture.js";
 import { afterIndex } from "./round.js";
 import type { Copy } from "./rule.js";
 
@@ -309,9 +318,9 @@ export function splitRuns(
  * The marks on the stage: those on a place, of the ring after its turn too, or a thing among the
  * options as rings, a path's numbers beyond the place's own — where one would overlap another, left
  * out —, and those on a gap between posts as bands along it; a highlight's or a lesson's run of
- * neighbouring places as one outline round them, a gap between places as its frame and the row of
- * options round its cells; a mark on another part — the jumper, a counter, a jump's button — the
- * drawing lays on that part.
+ * neighbouring places as one outline round them, a gap between places, a brace and a square of a
+ * figure as its frame and the row of options round its cells; a mark on another part — the jumper,
+ * a counter, a jump's button — the drawing lays on that part.
  */
 export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): readonly Laid[] {
   const line = shown.line;
@@ -419,7 +428,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
     const first = shown.gapped ? gapBetween(shown, l, mark.id) : -1;
     if (first >= 0) {
-      laid.push({ kind: mark.kind, outline: gapFrame(l, first).outline });
+      laid.push({ kind: mark.kind, outline: gapOutline(l, first) });
       continue;
     }
     const row = lineRow(shown, l, mark.id);
@@ -427,6 +436,13 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       const across = placeRing(l, mark.kind);
       const outline = runOutline(l, row[0], row[1], across, across, across);
       if (outline !== undefined) laid.push({ kind: mark.kind, outline });
+      continue;
+    }
+    const framed =
+      bracesOf(shown, l).find((brace) => brace.id === mark.id)?.box ??
+      squaresLaid(shown, l).find((square) => square.id === mark.id)?.box;
+    if (framed !== undefined) {
+      laid.push({ kind: mark.kind, outline: roundedBox(framed, 4) });
       continue;
     }
     const letters = mark.id === LETTERS ? lettersBox(shown, l) : undefined;

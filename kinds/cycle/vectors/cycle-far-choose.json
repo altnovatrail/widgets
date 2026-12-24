@@ -1,0 +1,72 @@
+{
+  "description": "A day to choose beside a peg that hops past a month: the states of a year, times the days, are past the kind's limit, so it is refused at the choice; the riddle's peg hops nowhere.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "thu",
+      "start": "thu",
+      "sheets": [
+        {
+          "at": "thu",
+          "tag": "9 June"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {},
+      "choose": {}
+    },
+    "goal": {
+      "after": {
+        "days": 61
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/choose",
+        "message": "no day to choose beside a peg that hops further than 31 days"
+      }
+    ]
+  }
+}

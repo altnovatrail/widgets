@@ -1,0 +1,149 @@
+{
+  "description": "The riddle of grade 3's lesson true-and-false: of Nico, Emi, Toni and Yumi each is a knight or a liar, and each speaks of the next, Yumi of all four; the goal asks which are knights. With no table, so that on a phone the sentences and the options are near each other. Nico alone, whose words leave Yumi a knight too, Nico and Yumi, who fall on Yumi's own words, and all, as Yumi says, meet nothing; Emi and Toni the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "nico",
+          "label": "Nico",
+          "picture": "boy",
+          "text": "Emi is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "emi"
+          }
+        },
+        {
+          "id": "emi",
+          "label": "Emi",
+          "picture": "girl",
+          "text": "Toni is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "toni"
+          }
+        },
+        {
+          "id": "toni",
+          "label": "Toni",
+          "picture": "boy",
+          "text": "Yumi is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "yumi"
+          }
+        },
+        {
+          "id": "yumi",
+          "label": "Yumi",
+          "picture": "girl",
+          "text": "All four of us are knights.",
+          "says": {
+            "knights": 4
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "A knight always tells the truth. A liar always lies."
+      },
+      "sets": [
+        {
+          "id": "nico-yumi",
+          "of": ["nico", "yumi"],
+          "words": "Nico and Yumi"
+        },
+        {
+          "id": "emi-toni",
+          "of": ["emi", "toni"],
+          "words": "Emi and Toni"
+        },
+        {
+          "id": "all",
+          "of": ["nico", "emi", "toni", "yumi"],
+          "words": "All"
+        }
+      ]
+    },
+    "box": ["nico", "nico-yumi", "emi-toni", "all"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "nico"
+        },
+        "state": {
+          "chosen": "nico"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nico-yumi"
+        },
+        "state": {
+          "chosen": "nico-yumi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "all"
+        },
+        "state": {
+          "chosen": "all"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "emi-toni"
+        },
+        "state": {
+          "chosen": "emi-toni"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-emi-toni"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-nico",
+          "truths": {
+            "nico": true,
+            "emi": false,
+            "toni": false,
+            "yumi": true
+          },
+          "breaks": "says:yumi"
+        },
+        {
+          "case": "false-nico",
+          "truths": {
+            "nico": false,
+            "emi": true,
+            "toni": true,
+            "yumi": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

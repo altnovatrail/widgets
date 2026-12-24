@@ -381,7 +381,7 @@ export const cardAs: Goal<CardAs> = {
   name: "card_as",
   schema: {
     description:
-      "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it, or as the picture of a task's option it names shows it; one of the three. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key; a named option is the key, and a state meets the goal where the card lies as its picture shows, whichever option is chosen. The scene allows the operation card.",
+      "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it, or as the two show it one after the other, the mirror first and then the turn; or as the picture of a task's option it names shows it, which stands alone. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key; a named option is the key, and a state meets the goal where the card lies as its picture shows, whichever option is chosen. The scene allows the operation card.",
     type: "object",
     properties: {
       turn: {
@@ -400,15 +400,24 @@ export const cardAs: Goal<CardAs> = {
       },
     },
     minProperties: 1,
-    maxProperties: 1,
+    not: {
+      description: "An option named beside a turn or a mirror.",
+      properties: { option: { description: "The option named." } },
+      required: ["option"],
+      minProperties: 2,
+    },
     unevaluatedProperties: false,
   },
 
   read(value, sheet, path, errors, operations, shown) {
     const before = errors.length;
     const o = object(value, path, errors, [], ["turn", "mirror", "option"]);
-    if (o !== undefined && Object.keys(o).length !== 1) {
-      errors.push({ path, message: "a turn, a mirror or an option, one of the three" });
+    const asked = o === undefined ? [] : Object.keys(o);
+    if (o !== undefined && (asked.length === 0 || (asked.length > 1 && asked.includes("option")))) {
+      errors.push({
+        path,
+        message: "a turn, a mirror, a mirror and then a turn, or an option alone",
+      });
     }
     if (o?.option !== undefined && !(typeof o.option === "string" && isOptionId(o.option))) {
       errors.push({ path: pointer(path, "option"), message: "an option's ID" });
@@ -451,12 +460,8 @@ export const cardAs: Goal<CardAs> = {
       }
       return { option: o.option, lies: showing };
     }
-    return {
-      lie:
-        mirror === undefined
-          ? { turn: o.turn as number, mirrored: false }
-          : afterMove(upright, { mirror: mirror as Edge }),
-    };
+    const seen = mirror === undefined ? upright : afterMove(upright, { mirror: mirror as Edge });
+    return { lie: o.turn === undefined ? seen : afterMove(seen, { turn: o.turn as number }) };
   },
 
   meets(_sheet, goal, state) {

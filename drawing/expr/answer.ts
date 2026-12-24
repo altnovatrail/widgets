@@ -151,7 +151,7 @@ export function laidTurned(
         "shown turned",
         box.x + box.width / 2,
         box.y + box.height / 2,
-        writtenSize(c, op),
+        writtenSize(c, opText(op), box.width),
         opWritten(op, l.lang),
       ),
     ];

@@ -1,0 +1,144 @@
+{
+  "description": "The fork of grade 3's lesson on signs: 40 children, 28 painted, 18 worked with clay, 2 did neither, and how many did just one is asked, 30. Three ways to count those who did both: none, 28 and 18 in the own parts, and the box holds 48; 6, the 2 outside forgotten, and it holds 42; 8, and every part adds up to 40. Each way keeps both circles' totals, so only the box breaks. A way answers nothing: the scene is met by no state.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "painted",
+          "total": 28
+        },
+        {
+          "label": "clay",
+          "total": 18
+        }
+      ],
+      "outside": {
+        "label": "40 children",
+        "total": 40
+      },
+      "regions": {
+        "out": 2
+      },
+      "suppose": [
+        {
+          "in-1": 28,
+          "in-1-2": 0,
+          "in-2": 18
+        },
+        {
+          "in-1": 22,
+          "in-1-2": 6,
+          "in-2": 12
+        },
+        {
+          "in-1": 20,
+          "in-1-2": 8,
+          "in-2": 10
+        }
+      ]
+    },
+    "goal": {
+      "regions": ["in-1", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "in-1": 28,
+            "in-1-2": 0,
+            "in-2": 18
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 28,
+            "in-1-2": 0,
+            "in-2": 18
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 22,
+            "in-1-2": 6,
+            "in-2": 12
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 22,
+            "in-1-2": 6,
+            "in-2": 12
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 20,
+            "in-1-2": 8,
+            "in-2": 10
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 20,
+            "in-1-2": 8,
+            "in-2": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 20,
+            "in-1-2": 6,
+            "in-2": 10
+          }
+        },
+        "refused": "not-supposable"
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 20,
+            "in-1-2": 8,
+            "in-2": 10
+          }
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 20,
+        "in-1-2": 8,
+        "in-2": 10,
+        "out": 2
+      }
+    }
+  }
+}

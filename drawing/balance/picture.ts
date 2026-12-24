@@ -5,6 +5,7 @@
 import type { Look, Picture } from "../../kinds/line/things.js";
 import { type Drawn, words } from "../line/shapes.js";
 import { bareShape, thingFigures } from "../line/thing.js";
+import { typeWithin } from "./rows.js";
 
 /** What a place of a pan or an option shows: a thing's look. */
 export type Shown = Look<Picture>;
@@ -20,6 +21,13 @@ export const WRITTEN = 43;
 
 /** The size of a number and of the "?" on a row, in the square's units. */
 export const FIGURE = 72;
+
+/**
+ * The width the digits of a number may take, in the square's units: on a row nearly the whole square,
+ * so that they stand clear of the "=" before them, and in a shape as much as its middle leaves them.
+ */
+const FIGURE_ROOM = 96;
+const WRITTEN_ROOM = 72;
 
 /**
  * What an item of a row shows: a thing with the number written in it, or none, `marked` a shape
@@ -43,15 +51,20 @@ function unmarked(look: Extract<Look<Picture>, { readonly shape: unknown }>): {
  * The figures of an item of a row, in a square of 100 by 100: a shape with no mark of its colour,
  * since green's plus and blue's cross read as signs beside the row's "+" and "−", but for a shape
  * `marked`, which keeps it while no number is written in it; a number written in a shape in the
- * mark's place; any other thing in its look, the number over its middle; a number is its figures
+ * mark's place; any other thing in its look, the number over its middle; a number is its figures,
+ * smaller from three digits up,
  * and the "?" its sign, with no card, as the task writes the row.
  */
 export function rowFigures(shown: RowShown): Drawn[] {
   if ("asked" in shown) return [words("row-asked", 50, 50, FIGURE, "?")];
-  if ("number" in shown) return [words("row-figure", 50, 50, FIGURE, String(shown.number))];
+  if ("number" in shown) {
+    const size = typeWithin(shown.number, FIGURE_ROOM, FIGURE);
+    return [words("row-figure", 50, 50, size, String(shown.number))];
+  }
   const { look, written, marked } = shown;
   const bare = "shape" in look && !(marked === true && written === null);
   const { figures, at } = bare ? unmarked(look) : { figures: thingFigures(look), at: [50, 50] };
   if (written === null) return figures;
-  return [...figures, words("written", at[0] as number, at[1] as number, WRITTEN, String(written))];
+  const size = typeWithin(written, WRITTEN_ROOM, WRITTEN);
+  return [...figures, words("written", at[0] as number, at[1] as number, size, String(written))];
 }

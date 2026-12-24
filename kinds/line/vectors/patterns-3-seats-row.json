@@ -1,0 +1,45 @@
+{
+  "description": "Rows of seats, 12, 16 and 20 on number cards. The goal asks which row has 100 seats: 22 steps of 4 past the first row, row 23.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "c12": {
+          "card": 12
+        },
+        "c16": {
+          "card": 16
+        },
+        "c20": {
+          "card": 20
+        }
+      },
+      "holds": ["c12", "c16", "c20"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "stage": 100
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 23,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [12, 16, 20]
+    }
+  }
+}

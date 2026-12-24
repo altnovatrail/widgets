@@ -4,6 +4,7 @@
 // lines; how a teller is drawn; and the parts with their labels in both languages.
 import { describe, expect, test } from "vitest";
 import type { Scene } from "../../kinds/logic/kind.ts";
+import { PHONE_MAX } from "../cards/picture.ts";
 import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import { thingFigures } from "../line/thing.ts";
@@ -33,6 +34,16 @@ describe("words in lines", () => {
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.join(" ")).toBe("The medal is not in chest A.");
     for (const line of lines) expect(wordsWidth(line, 12)).toBeLessThanOrEqual(90);
+  });
+
+  test("keep a dash on the line of the word before it, a word in dashes whole", () => {
+    const text = "Мы все четверо — рыцари.";
+    const width = wordsWidth("Мы все четверо", 14) + 1;
+    expect(wordLines(text, width, 14)).toEqual(["Мы все", "четверо —", "рыцари."]);
+    expect(wordLines("Someone — not me — has it.", 1, 12)).toEqual([
+      ...["Someone —", "not", "me —", "has", "it."],
+    ]);
+    expect(wordLines(text, 1000, 14)).toEqual([text]);
   });
 
   test("are evened in as few lines, so that no word is left alone on the last", () => {
@@ -152,6 +163,78 @@ describe("a teller", () => {
     expect(stamp?.figures[0]).toMatchObject({ el: "rect", look: "card" });
     const none = named("logic-tellers-fork").truth;
     expect(prizeStamp(none as NonNullable<typeof none>, box)).toBeUndefined();
+  });
+});
+
+describe("the squares for the learner's marks", () => {
+  const scene = named("true-and-false-3-key");
+  const { marks: _, ...bare } = (jsonOf("true-and-false-3-key") as { truth: object }).truth as {
+    marks: true;
+  };
+  const without = sceneOf({ ...(jsonOf("true-and-false-3-key") as object), truth: bare });
+
+  test("stand on an iPad beside each figure, clear of it and of its label, and move nothing", () => {
+    const l = layout(scene, IPAD);
+    const { tellers, marks, says } = tellersOf(l);
+    expect(marks.map((m) => m.id)).toEqual(["otto", "ines", "rudi", "mimi"]);
+    marks.forEach(({ box }, i) => {
+      expect([box.width, box.height]).toEqual([36, 36]);
+      expect(within(box, tellers[i]?.box as Box)).toBe(true);
+      expect(l.stamps.some((stamp) => overlap(stamp.box, box))).toBe(false);
+      const words = l.written.map((w) => ({ ...w.at, width: 1, height: 1 }));
+      expect(words.some((w) => overlap(w, box))).toBe(false);
+    });
+    const plain = tellersOf(layout(without, IPAD));
+    expect(plain.marks).toEqual([]);
+    expect(says).toEqual(plain.says);
+    expect(tellers.map((t) => t.box)).toEqual(plain.tellers.map((t) => t.box));
+  });
+
+  test("stand clear of the figures on the narrowest iPad's panel too, the figures moved over", () => {
+    for (const width of [PHONE_MAX + 1, 540, 592]) {
+      const l = layout(scene, width);
+      const { tellers, marks } = tellersOf(l);
+      const people = l.stamps.filter((s) => tellers.some((t) => within(s.box, t.box)));
+      expect(people).toHaveLength(4);
+      marks.forEach(({ box }, i) => {
+        expect(within(box, tellers[i]?.box as Box), String(width)).toBe(true);
+        expect(
+          people.some((s) => overlap(s.box, box)),
+          String(width),
+        ).toBe(false);
+      });
+    }
+  });
+
+  test("stand on a phone at the end of each sentence's line, in a target of 24 and more", () => {
+    const l = layout(scene, PANEL);
+    const { marks, says } = tellersOf(l);
+    marks.forEach(({ box }, i) => {
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+      expect(within(box, says[i]?.box as Box)).toBe(true);
+    });
+    for (const w of l.written.filter((w) => w.look === "says")) {
+      expect(w.at.x + w.room / 2).toBeLessThanOrEqual(marks[0]?.box.x as number);
+    }
+  });
+
+  test("hold a case's sign in their middle, and are drawn once each", () => {
+    for (const width of [PANEL, IPAD]) {
+      const l = layout(scene, width);
+      const { tellers, marks } = tellersOf(l);
+      expect(l.figures.filter((f) => f.look === "mark-square")).toHaveLength(4);
+      tellers.forEach(({ badge }, i) => {
+        const box = marks[i]?.box as Box;
+        expect(within(badge, box)).toBe(true);
+        expect(middle(badge)).toBe(middle(box));
+      });
+    }
+  });
+
+  test("are named by their tellers, in both languages", () => {
+    expect(labels(scene, "en").get("mark:otto")).toBe("Mark: Otto");
+    expect(labels(scene, "ru").get("mark:otto")).toBe("Отметка: Otto");
+    expect(labels(without, "en").has("mark:otto")).toBe(false);
   });
 });
 

@@ -143,7 +143,7 @@ describe("a place", () => {
     expect(pattern.test(`${maxPegs - 2}.0-${maxPegs - 1}.0`)).toBe(true);
     expect(pattern.test(`${maxPegs - 1}.0-${maxPegs}.0`)).toBe(false);
     expect(maxPlaces).toBe(312);
-    expect(maxRow).toBe(12);
+    expect(maxRow).toBe(33);
   });
 
   test("stands in a state by the code units of its name", () => {
@@ -598,10 +598,10 @@ describe("a scene of sticks", () => {
       { path: "/goal/count/row", message: "a count of sticks, whose row it is" },
     ]);
     expect(goal({ of: "sticks", row: 0 })).toEqual([
-      { path: "/goal/count/row", message: "a whole number from 1 to 12" },
+      { path: "/goal/count/row", message: "a whole number from 1 to 33" },
     ]);
-    expect(goal({ of: "sticks", row: 13 })).toEqual([
-      { path: "/goal/count/row", message: "a whole number from 1 to 12" },
+    expect(goal({ of: "sticks", row: 34 })).toEqual([
+      { path: "/goal/count/row", message: "a whole number from 1 to 33" },
     ]);
     expect(goal({ of: "sticks", rows: 2 })).toEqual([
       { path: "/goal/count/rows", message: "no member of this name is allowed here" },
@@ -651,7 +651,7 @@ describe("a scene of sticks", () => {
     // A row refused for another reason is told that reason alone.
     expect(asked(["0.0-9.0"], 2)).toHaveLength(1);
     expect(asked(row(2), "x" as unknown as number)).toEqual([
-      { path: "/goal/count/row", message: "a whole number from 1 to 12" },
+      { path: "/goal/count/row", message: "a whole number from 1 to 33" },
     ]);
   });
 

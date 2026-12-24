@@ -1,0 +1,85 @@
+{
+  "description": "Rows of seats, 12, 16, 20 and 24 on number cards; how many has row 40? The step 4, so 12 and 39 steps of 4, 168: the numbers of a row's rule go past 100, and so do the cards among the options.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "c12": {
+          "card": 12
+        },
+        "c16": {
+          "card": 16
+        },
+        "c20": {
+          "card": 20
+        },
+        "c24": {
+          "card": 24
+        },
+        "c160": {
+          "card": 160
+        },
+        "c168": {
+          "card": 168
+        },
+        "c172": {
+          "card": 172
+        }
+      },
+      "holds": ["c12", "c16", "c20", "c24"],
+      "box": ["c160", "c168", "c172"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c172"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c172"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c168"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c168"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 168,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [12, 16, 20, 24]
+    }
+  }
+}

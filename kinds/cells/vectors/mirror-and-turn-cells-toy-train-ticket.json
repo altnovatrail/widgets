@@ -1,0 +1,421 @@
+{
+  "description": "The task mirror-and-turn-cells-toy-train-ticket of the lesson of mirrors and turns of grade 3, the twin of mirror-and-turn-toy-train-ticket seen flat: a sheet of 4 by 6 folded left onto right and then bottom onto top, and the two top corners of the packet snipped off, the left one at the first fold, on A4, the right one at none, on A6. Five pictures that take no tap: A notches at the sides; B the last fold left closed; C the snip at no fold alone; D the four corners gone and a notch at the top and at the bottom, the key; E a hole in the middle. The sequence folds, snips and opens the sheet to D.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["h2", "v3"],
+        "unfold": true,
+        "punches": 2
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A6": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "B1": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "B6": {
+              "sign": "corner",
+              "turned": 2
+            },
+            "C1": {
+              "sign": "corner"
+            },
+            "C6": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "D1": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "D6": {
+              "sign": "corner",
+              "turned": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A3": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "A4": {
+              "sign": "corner"
+            },
+            "A6": {
+              "sign": "corner",
+              "turned": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A6": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "D1": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "D6": {
+              "sign": "corner",
+              "turned": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A3": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "A4": {
+              "sign": "corner"
+            },
+            "A6": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "D1": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "D3": {
+              "sign": "corner",
+              "turned": 2
+            },
+            "D4": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "D6": {
+              "sign": "corner",
+              "turned": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A6": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "B3": {
+              "sign": "corner",
+              "turned": 2
+            },
+            "B4": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "C3": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "C4": {
+              "sign": "corner"
+            },
+            "D1": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "D6": {
+              "sign": "corner",
+              "turned": 2
+            }
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v3",
+            "lay": "left"
+          },
+          {
+            "line": "h2",
+            "lay": "bottom"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A4",
+            "sign": "corner"
+          },
+          {
+            "cell": "A6",
+            "sign": "corner",
+            "turned": 1
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "bottom"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "h2",
+                "lay": "bottom"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "h2",
+                "lay": "bottom"
+              }
+            ],
+            "punches": ["A4"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A6"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "h2",
+                "lay": "bottom"
+              }
+            ],
+            "punches": ["A4", "A6"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "h2",
+                "lay": "bottom"
+              }
+            ],
+            "punches": ["A4", "A6"],
+            "opened": 1
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "h2",
+                "lay": "bottom"
+              }
+            ],
+            "punches": ["A4", "A6"],
+            "opened": 2
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A3", "A4", "B1", "B6", "C1", "C6", "D3", "D4"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["D1", "D3", "D4", "D6"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A3", "A4", "D3", "D4"]
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["A3", "A4", "B3", "B4", "C3", "C4", "D3", "D4"]
+        }
+      ]
+    }
+  }
+}

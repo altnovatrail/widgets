@@ -1,17 +1,31 @@
 // The arithmetic of a number machine: a chain of tiles and boxes, each box adding or taking away a
-// number, doubling or halving, every tile's number told by the numbers the scene gives and the
-// boxes between them. It computes in safe integers, the numbers of a chain being whole and small,
+// number, multiplying or dividing by one, doubling or halving, every tile's number told by the
+// numbers the scene gives and the boxes between them. It computes in safe integers, the numbers of a chain being whole and small,
 // and reads nothing but the chain.
 
 /** The least and the greatest number a tile holds: every number in or out of a box. */
 export const minNumber = 0;
-export const maxNumber = 100;
+export const maxNumber = 1000;
 
 /** The most a box adds or takes away; a box never does nothing. */
-export const maxStep = 50;
+export const maxStep = 1000;
 
 /** An operation's text that adds or takes away, "+5" or "-3", the sign always written. */
-export const opPattern = /^[+-]([1-9]|[1-4]\d|50)$/;
+export const opPattern = /^[+-]([1-9]\d{0,2}|1000)$/;
+
+/** The signs of a box that multiplies and of one that divides, as a scene and the panel write them. */
+export const TIMES = "×";
+export const DIVIDE = "÷";
+
+/** The least and the most a box multiplies or divides by: the times table's, but 1, which does nothing. */
+export const minFactor = 2;
+export const maxFactor = 10;
+
+/** An operation's text that multiplies or divides, "×3" or "÷4". */
+export const factorPattern = /^[×÷]([2-9]|10)$/;
+
+/** A box that multiplies or divides, by its text: its sign and the number. */
+export type Factor = `${typeof TIMES | typeof DIVIDE}${number}`;
 
 /** The boxes that double and halve, by the words a scene writes them in. */
 export const DOUBLE = "double";
@@ -22,8 +36,8 @@ export type OpWord = (typeof opWords)[number];
 /** The asked "?", on a tile or a box. */
 export const ASKED = "?";
 
-/** What a box does: adds a signed whole number, or doubles or halves. */
-export type Op = number | OpWord;
+/** What a box does: adds a signed whole number, multiplies or divides by one, or doubles or halves. */
+export type Op = number | Factor | OpWord;
 
 /** What a scene gives a tile: a number, the asked "?", or null, empty. */
 export type Tile = number | typeof ASKED | null;
@@ -35,37 +49,53 @@ export type Box = Op | null;
 export const isWord = (value: unknown): value is OpWord =>
   (opWords as readonly unknown[]).includes(value);
 
-/** What an operation's text does, "-3" to -3 and "double" to itself; undefined for no operation's. */
+/** Whether a value is the text of a box that multiplies or divides, "×3" or "÷4". */
+export const isFactor = (value: unknown): value is Factor =>
+  typeof value === "string" && factorPattern.test(value);
+
+/** What a box that multiplies or divides does it by, the 3 of "×3". */
+export const factorOf = (op: Factor): number => Number(op.slice(1));
+
+/** What an operation's text does, "-3" to -3, "×3" and "double" to themselves; undefined for no operation's. */
 export function opOf(text: unknown): Op | undefined {
-  if (isWord(text)) return text;
+  if (isWord(text) || isFactor(text)) return text;
   return typeof text === "string" && opPattern.test(text) ? Number(text) : undefined;
 }
 
-/** An operation's text, the sign always written: 5 to "+5", -3 to "-3", "double" as it is. */
+/** An operation's text, the sign always written: 5 to "+5", -3 to "-3", "×3" and "double" as they are. */
 export const opText = (op: Op): string => {
   if (typeof op === "string") return op;
   return op > 0 ? `+${op}` : String(op);
 };
 
-/** The box that undoes a box: a take for an add, halve for double. */
+/** The box that undoes a box: a take for an add, "÷3" for "×3", halve for double. */
 export function opposite(op: Op): Op {
   if (op === DOUBLE) return HALVE;
   if (op === HALVE) return DOUBLE;
-  return -op;
+  if (typeof op === "number") return -op;
+  return `${op.startsWith(TIMES) ? DIVIDE : TIMES}${factorOf(op)}`;
 }
 
 /** Whether a number is one a tile holds. */
 export const isNumber = (n: number): boolean =>
   Number.isSafeInteger(n) && n >= minNumber && n <= maxNumber;
 
+/** What a box multiplies a number by, and what it divides it by, one of them 1. */
+function factors(op: Factor | OpWord): readonly [times: number, by: number] {
+  if (op === DOUBLE) return [2, 1];
+  if (op === HALVE) return [1, 2];
+  return op.startsWith(TIMES) ? [factorOf(op), 1] : [1, factorOf(op)];
+}
+
 /**
- * A number through a box: added to, doubled or halved; undefined where it leaves 0 to 100 or, to
- * halve, is odd, as a machine of whole numbers never halves one.
+ * A number through a box: added to, multiplied or divided; undefined where it leaves 0 to 1000 or,
+ * divided, leaves something over, as a machine of whole numbers never divides so.
  */
 export function apply(op: Op, n: number): number | undefined {
-  let out = n / 2;
-  if (op === DOUBLE) out = 2 * n;
-  else if (op !== HALVE) out = n + op;
+  if (typeof op === "number") return isNumber(n + op) ? n + op : undefined;
+  const [times, by] = factors(op);
+  if (n % by !== 0) return undefined;
+  const out = (n * times) / by;
   return isNumber(out) ? out : undefined;
 }
 
@@ -84,8 +114,8 @@ export interface Untold {
 /**
  * The tiles of a run of known boxes from one given number: the given tile at index at, each tile
  * before it the one after through the box's opposite, each after it the one before through its
- * box; undefined where a number leaves 0 to 100 or a box would halve an odd one — undone, a box
- * that doubles halves the number after it, so an odd one never came out of it.
+ * box; undefined where a number leaves 0 to 1000 or a division leaves something over — undone, a
+ * box that multiplies divides the number after it, so one that does not divide never came out of it.
  */
 function runFrom(ops: readonly Op[], at: number, n: number): number[] | undefined {
   const tiles = new Array<number | undefined>(ops.length + 1);
@@ -104,7 +134,7 @@ function runFrom(ops: readonly Op[], at: number, n: number): number[] | undefine
 /**
  * The tiles of a stretch of the chain between two boxes asked or its ends, told by the first
  * number given on it; a message where none is given, where another given number differs, or where
- * a number leaves 0 to 100 or a box would halve an odd one.
+ * a number leaves 0 to 1000 or a division leaves something over.
  */
 function stretch(ops: readonly Op[], tiles: readonly Tile[]): number[] | Untold {
   const at = tiles.findIndex((tile) => typeof tile === "number");
@@ -128,8 +158,8 @@ function stretch(ops: readonly Op[], tiles: readonly Tile[]): number[] | Untold 
  * Every tile's number and every box's operation, told by the numbers given and the known boxes:
  * with every box known, one number given tells the chain; with one box asked, a number given on
  * each side of it, the box what adds or takes the one before to the one after. Refused where
- * nothing tells a tile, where the given numbers disagree, where a number leaves 0 to 100 or a box
- * would halve an odd one, or where an asked box would do nothing or more than its step.
+ * nothing tells a tile, where the given numbers disagree, where a number leaves 0 to 1000 or a
+ * division leaves something over, or where an asked box would do nothing.
  */
 export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold {
   const asked = ops.indexOf(null);
@@ -142,7 +172,7 @@ export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold
   const after = stretch(ops.slice(asked + 1) as readonly Op[], tiles.slice(asked + 1));
   if (!Array.isArray(after)) return after;
   const op = (after[0] as number) - (before[asked] as number);
-  if (op === 0 || Math.abs(op) > maxStep) {
+  if (op === 0) {
     return { at: "ops", message: `a box asked that adds or takes away 1 to ${maxStep}` };
   }
   return { tiles: [...before, ...after], ops: ops.map((box) => box ?? op) };
@@ -150,11 +180,11 @@ export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold
 
 /** A number laid in the tile in and run through the boxes, as a fork's option shows it. */
 export interface Run {
-  /** Each tile's number as the run makes it, null past a box that would leave 0 to 100. */
+  /** Each tile's number as the run makes it, null past a box that would leave 0 to 1000. */
   readonly tiles: readonly (number | null)[];
   /**
-   * The part the run breaks at: the first box that would leave 0 to 100 or halve an odd number, or
-   * the first tile the scene gives a number that the run's differs from, whichever comes first
+   * The part the run breaks at: the first box that would leave 0 to 1000 or divide with something over,
+   * or the first tile the scene gives a number that the run's differs from, whichever comes first
    * along the chain; null where none does.
    */
   readonly ring: string | null;
@@ -190,11 +220,13 @@ export type Card = number | string;
 
 /**
  * A card's part: "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3",
- * "box-double" and "box-halve" for the boxes' words.
+ * "box-times-3" and "box-divide-3" for "×3" and "÷3", "box-double" and "box-halve" for the boxes'
+ * words.
  */
 export function cardPart(card: Card): string {
   if (typeof card === "number") return `box-${card}`;
   const op = opOf(card) as Op;
-  if (typeof op === "string") return `box-${op}`;
+  if (isWord(op)) return `box-${op}`;
+  if (isFactor(op)) return `box-${op.startsWith(TIMES) ? "times" : "divide"}-${factorOf(op)}`;
   return `box-${op > 0 ? "add" : "take"}-${Math.abs(op)}`;
 }

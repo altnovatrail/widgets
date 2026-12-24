@@ -1,0 +1,88 @@
+{
+  "description": "The place of a new row where the scene cannot take it: a shape right of a row's \"=\", a number left of it, and a term taken away. Each row is refused where it stands.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          }
+        ],
+        "right": [
+          {
+            "thing": "circle"
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 4
+          }
+        ],
+        "right": [
+          {
+            "number": 20
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "square"
+          },
+          {
+            "thing": "circle",
+            "minus": true
+          }
+        ],
+        "right": [
+          {
+            "number": 2
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 8],
+    "join": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances/0",
+        "message": "shapes added on the left and numbers added on the right: a row to be joined"
+      },
+      {
+        "path": "/balances/1",
+        "message": "shapes added on the left and numbers added on the right: a row to be joined"
+      },
+      {
+        "path": "/balances/2",
+        "message": "shapes added on the left and numbers added on the right: a row to be joined"
+      }
+    ]
+  }
+}

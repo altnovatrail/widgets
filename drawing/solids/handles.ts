@@ -1,6 +1,7 @@
 // The handles of solids beside the shell's, all of the class solve: the taps of the panel — a
 // square of a grid painted or emptied, a thing among the options chosen, a card's number written on a
-// square of the plan, a cube put on a tower of a wall — as the learner makes them; the eye put at
+// square of the plan, a cube put on a tower of a wall, a cut taken out of a block, a layer lifted, a
+// square of a net folded — as the learner makes them; the eye put at
 // a side and dots supposed on a flat face, which a lesson's fork plays by its options and no tap
 // makes; and the solver's showings read off the scene: the answer, what makes a view, the cubes
 // hidden and every cube counted. The kind has no handle of the class show of its own: the shell's
@@ -65,7 +66,7 @@ const tapHandle = (
 /** The handles of solids beside the shell's, in the order of their file. */
 export const solidsHandles: readonly SolidsHandle[] = [
   // Their schemas hold each argument to its type: a square's part, a thing's ID, a side, a
-  // tower's part, a number, a face's ID.
+  // tower's part, a number, a face's ID, a cut's ID, a layer's level.
   moveHandle(spec("paint"), (args) => ({ paint: args.at as string })),
   tapHandle("choose", (args) => ({
     thing: args.thing as string,
@@ -81,6 +82,9 @@ export const solidsHandles: readonly SolidsHandle[] = [
   moveHandle(spec("suppose"), (args) => ({
     suppose: { face: args.face as string, dots: args.dots as number },
   })),
+  moveHandle(spec("take"), (args) => ({ take: args.cut as string })),
+  moveHandle(spec("lift"), (args) => ({ lift: args.layer as number })),
+  moveHandle(spec("fold"), (args) => ({ fold: args.square as string })),
   showing("show_answer", answerShown),
   showing("show_makers", (scene, args) => makersShown(scene, args.from as From | undefined)),
   showing("show_hidden", (scene, _args, eye) => hiddenShown(scene, eye)),

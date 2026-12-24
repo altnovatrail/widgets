@@ -1,0 +1,91 @@
+{
+  "description": "The riddle of the lesson equal-groups, grade 3: three boxes of 80 crayons as one strip of three equal units, and four numbers to guess the tins of 50 among. Nothing asks and nothing is judged: the scene has no brace and no goal, and a tap only chooses.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "boxes",
+          "label": "3 boxes",
+          "units": 3
+        }
+      ],
+      "unit": 80,
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "83",
+          "label": "83"
+        },
+        {
+          "id": "240",
+          "label": "240"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "boxes",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "320"
+        },
+        "refused": "no-option"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

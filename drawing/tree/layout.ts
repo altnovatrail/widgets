@@ -42,8 +42,9 @@ export interface Sizes {
   readonly rule: number;
   /**
    * The choices: a thing's picture and the pitch of things side by side, a name tag's width, the
-   * type of a group's label and of a friend's name under its picture, and the room between two
-   * groups of a line and between two lines.
+   * type of a group's label and of a friend's name under its picture, the room between two groups
+   * of a line, the least it narrows to on a panel too narrow for them in one line, and the room
+   * between two lines.
    */
   readonly choice: {
     readonly thing: number;
@@ -52,6 +53,7 @@ export interface Sizes {
     readonly label: number;
     readonly name: number;
     readonly between: number;
+    readonly leastBetween: number;
     readonly lines: number;
   };
   /**
@@ -100,7 +102,16 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     edge: 4,
     top: 8,
     rule: 8,
-    choice: { thing: 24, pitch: 28, tag: 48, label: 12, name: 9, between: 16, lines: 8 },
+    choice: {
+      thing: 24,
+      pitch: 28,
+      tag: 48,
+      label: 12,
+      name: 9,
+      between: 16,
+      leastBetween: 6,
+      lines: 8,
+    },
     tree: {
       cell: 40,
       tagCell: 48,
@@ -121,7 +132,16 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     edge: 8,
     top: 12,
     rule: 12,
-    choice: { thing: 36, pitch: 44, tag: 72, label: 16, name: 12, between: 24, lines: 12 },
+    choice: {
+      thing: 36,
+      pitch: 44,
+      tag: 72,
+      label: 16,
+      name: 12,
+      between: 24,
+      leastBetween: 9,
+      lines: 12,
+    },
     tree: {
       cell: 64,
       tagCell: 76,
@@ -148,6 +168,9 @@ export const LEAST_ROW = 32;
 
 /** The least side of what a tap acts on. */
 export const TARGET = 24;
+
+/** The least share of its size a group of the choices is laid at to keep the groups in one line. */
+const LEAST_SHARE = 0.82;
 
 /** The room between a thing and the edges of its cell, across and down, at the least. */
 const INSET = 4;
@@ -268,9 +291,30 @@ function thingIn(
 const thingOf = (scene: Scene, id: string): Thing => scene.things.get(id) as Thing;
 
 /**
+ * How groups of the choices of such widths stand in one line of a room: the room between two, the
+ * device's or as much less as the line needs, to its least, then all of them a share smaller, to the
+ * least share; null where not even so. A line saved leaves the sheet, which stands whole on a phone
+ * by its height, that much less to be drawn back.
+ */
+function inOneLine(
+  widths: readonly number[],
+  room: number,
+  c: Sizes["choice"],
+): { readonly between: number; readonly share: number } | null {
+  const gaps = Math.max(1, widths.length - 1);
+  const sum = widths.reduce((total, w) => total + w, 0);
+  const between = Math.min(c.between, (room - sum) / gaps);
+  if (between >= c.leastBetween) return { between, share: 1 };
+  const share = (room - (widths.length - 1) * c.leastBetween) / sum;
+  return share >= LEAST_SHARE ? { between: c.leastBetween, share: Math.min(1, share) } : null;
+}
+
+/**
  * The choices from a top, in centred lines of groups: each group's label over its things in a row,
  * a picture at the device's pitch and a name tag as wide as the tag, a friend's name under its
- * picture where a thing of the line has one. The foot of what they take; the top where none.
+ * picture where a thing of the line has one; all in one line where they stand so closer and a little
+ * smaller, and a group's things closer and smaller where the group alone would pass the panel. The
+ * foot of what they take; the top where none.
  */
 function layChoices(
   scene: Scene,
@@ -281,31 +325,41 @@ function layChoices(
   const c = s.choice;
   const room = width - 2 * s.edge;
   const slot = c.thing + INSET;
-  const planned = choicesOf(scene).map((g, i) => {
+  const sized = choicesOf(scene).map((g, i) => {
     const pitches = g.things.map((id) => (isTag(thingOf(scene, id)) ? c.tag + INSET : c.pitch));
-    const things = pitches.reduce((sum, p) => sum + p, 0);
+    const across = pitches.reduce((sum, p) => sum + p, 0);
     const size = g.label === null ? c.label : Math.min(c.label, room / reckon(g.label));
     const named = g.things.some((id) => {
       const thing = thingOf(scene, id);
       return "picture" in thing && thing.name !== undefined;
     });
     const labelWidth = g.label === null ? 0 : reckon(g.label) * size;
+    return { ...g, n: i + 1, pitches, across, size, named, wide: Math.max(across, labelWidth) };
+  });
+  const one = inOneLine(
+    sized.map((p) => p.wide),
+    room,
+    c,
+  );
+  const between = one?.between ?? c.between;
+  const planned = sized.map((p) => {
+    // In one line a group shrinks whole, its label too; in lines, its things alone where they pass.
+    const share = one?.share ?? Math.min(1, room / p.across);
     return {
-      ...g,
-      n: i + 1,
-      pitches,
-      size,
-      named,
-      width: Math.min(room, Math.max(things, labelWidth)),
+      ...p,
+      share,
+      size: p.size * (one?.share ?? 1),
+      pitches: p.pitches.map((pitch) => pitch * share),
+      width: one === null ? Math.min(room, p.wide) : p.wide * one.share,
     };
   });
   const lines: (typeof planned)[] = [];
   let used = 0;
   for (const p of planned) {
     const line = lines.at(-1);
-    if (line !== undefined && used + c.between + p.width <= room) {
+    if (line !== undefined && (one !== null || used + between + p.width <= room)) {
       line.push(p);
-      used += c.between + p.width;
+      used += between + p.width;
     } else {
       lines.push([p]);
       used = p.width;
@@ -319,7 +373,7 @@ function layChoices(
     const labelRow = line.some((p) => p.label !== null) ? 1.5 * c.label : 0;
     const nameRow = line.some((p) => p.named) ? 1.4 * c.name : 0;
     const height = labelRow + slot + nameRow;
-    const total = line.reduce((sum, p) => sum + p.width, 0) + (line.length - 1) * c.between;
+    const total = line.reduce((sum, p) => sum + p.width, 0) + (line.length - 1) * between;
     let x = (width - total) / 2;
     for (const p of line) {
       const box: Box = { x, y, width: p.width, height };
@@ -330,8 +384,9 @@ function layChoices(
         const cell: Box = { x: at, y: y + labelRow, width: pitch, height: slot };
         at += pitch;
         const thing = thingOf(scene, id);
-        const wide = isTag(thing) ? c.tag : c.thing;
-        const { stamp } = thingIn(thing, cell.x + pitch / 2, cell.y + slot / 2, wide, c.thing);
+        const wide = (isTag(thing) ? c.tag : c.thing) * p.share;
+        const high = c.thing * p.share;
+        const { stamp } = thingIn(thing, cell.x + pitch / 2, cell.y + slot / 2, wide, high);
         stamps.push(stamp);
         if ("picture" in thing && thing.name !== undefined) {
           figures.push(
@@ -339,7 +394,7 @@ function layChoices(
               "thing-name",
               cell.x + pitch / 2,
               cell.y + slot + 0.7 * c.name,
-              c.name,
+              c.name * p.share,
               thing.name,
             ),
           );
@@ -350,7 +405,7 @@ function layChoices(
         figures.push(words("group-label", x + p.width / 2, y + 0.75 * c.label, p.size, p.label));
       }
       groups.push({ id: p.id, n: p.n, label: p.label, box, things });
-      x += p.width + c.between;
+      x += p.width + between;
     }
     y += height + c.lines;
   }

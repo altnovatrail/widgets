@@ -1,0 +1,100 @@
+{
+  "description": "A number of two places with no goal: its cards go into its places, each once, a 0 refused in the first; a supposition lays its digit alone, a 0 first ringed.",
+  "scene": {
+    "number": {
+      "places": 2
+    },
+    "box": [0, 3, 7]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 0
+          }
+        },
+        "refused": "first-zero"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 3,
+            "place-1": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "place-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-2",
+            "number": 0
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

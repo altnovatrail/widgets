@@ -148,8 +148,10 @@ body {
   fill: var(--on-off);
   font-weight: 700;
 }
-/* A hop's number, out from the rim beside the gap it crossed. */
-.hop {
+/* A hop's number, out from the rim beside the gap it crossed; and the whole hours a clock has gone,
+   counted by the button of an hour. */
+.hop,
+.hours {
   fill: var(--violet);
   font-weight: 700;
 }
@@ -183,9 +185,18 @@ body {
 .day-name,
 .sheet-date,
 .count-day,
-.count-number {
+.count-number,
+.count-weeks {
   fill: var(--ink);
   font-weight: 600;
+}
+/* A mark of a date reached: a tag in the paint of the peg, which stops by it. */
+.reached {
+  fill: var(--violet);
+}
+.reached-tag {
+  fill: var(--on-violet);
+  font-weight: 700;
 }
 .sheet-tag {
   fill: var(--muted);

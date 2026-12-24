@@ -1,0 +1,59 @@
+{
+  "description": "A net the kind refuses: four squares round a corner, which paper cannot fold; two faces alike, two of one ID, one of a picture beside colours; and a bottom that is no face.",
+  "scene": {
+    "net": {
+      "rows": ["##.", "###", "..#"],
+      "faces": [
+        {
+          "id": "a",
+          "color": "red"
+        },
+        {
+          "id": "a",
+          "color": "blue"
+        },
+        {
+          "id": "c",
+          "color": "red"
+        },
+        {
+          "id": "d",
+          "picture": "star"
+        },
+        {
+          "id": "e",
+          "color": "green",
+          "picture": "sun"
+        },
+        {
+          "id": "f",
+          "color": "pink"
+        }
+      ],
+      "bottom": "g"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/net/rows",
+        "message": "no four squares round a corner, which cannot fold"
+      },
+      {
+        "path": "/net/faces/1/id",
+        "message": "this ID is given twice"
+      },
+      {
+        "path": "/net/faces/2",
+        "message": "a face unlike every other"
+      },
+      {
+        "path": "/net/faces/4",
+        "message": "a picture or a colour, not both"
+      }
+    ]
+  }
+}

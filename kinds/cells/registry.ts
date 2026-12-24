@@ -43,13 +43,13 @@ import { polyominoFill } from "./set.js";
 import { colorMore } from "./share.js";
 import { sieve, sieveLeast } from "./sieve.js";
 import { step, stepOn, stepReach, stepReachThing } from "./step.js";
-import { strip, stripEnd, stripTo } from "./strip.js";
+import { strip, stripDone, stripEnd, stripFaces, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
 import { tangram, tangramFill } from "./tangram.js";
 import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.39",
+  version: "3.41",
   operations: [
     fold,
     paint,
@@ -122,6 +122,8 @@ export const registry: Registry = {
     thingCount,
     stripEnd,
     stripTo,
+    stripFaces,
+    stripDone,
     tangramFill,
     colorMore,
     cardAs,

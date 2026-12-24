@@ -1,0 +1,24 @@
+{
+  "description": "Where the scene says every side is equal, a tick on one says more than is there: refused.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [4, 4], [0, 4]],
+      "sides": [{ "length": 4, "ticks": 1 }, { "ticks": 1 }, {}, {}, {}, {}],
+      "inner": [[[4, 0], [4, 4]]],
+      "equal": true
+    },
+    "operations": { "walk": {} },
+    "goal": { "perimeter": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides/0/ticks",
+        "message": "no ticks beside \"equal\": every side is equal without them"
+      }
+    ]
+  }
+}

@@ -114,7 +114,7 @@
     },
     {
       "name": "take",
-      "description": "Take back things of a kind added to a group, as the learner does by a tap on a thing in the added tint, one at a tap: the last added leave the end of the row, and where the bar fills, it empties back from its end. Never a thing the scene gave. Refused for a group or a kind the scene does not let join, for more things than were added, on a scene that does not play add, and on one that also plays move, where a thing moved in is told from one added by no count. The learner can undo it.",
+      "description": "On a scene of things in rows, take back things of a kind added to a group, as the learner does by a tap on a thing in the added tint, one at a tap: the last added leave the end of the row, and where the bar fills, it empties back from its end. Never a thing the scene gave. Refused for a group or a kind the scene does not let join, for more things than were added, on a scene that does not play add, and on one that also plays move, where a thing moved in is told from one added by no count. The learner can undo it.",
       "inputSchema": {
         "description": "The group, the kind and how many.",
         "type": "object",
@@ -313,6 +313,110 @@
       "class": "solve"
     },
     {
+      "name": "cut",
+      "description": "On a scene of strips, cut a strip as the learner does by the button with scissors under it: a strip cut by a size loses so many pieces from its left, one at a tap or several at once; a strip that is a whole is cut into the equal parts the scene names for its next cut, one cut at a call — the first cuts the whole, each next one cuts what is left once a part is crossed out. Nothing moves: the parts lie where the strip lay. Refused as short where every full piece is cut off and less than one is left over, as empty where nothing is left, as all-cut once every cut of a whole is made, as take-first where no part of the cut before is crossed out yet, as none-left where every one is, as too-many for more pieces than are left to cut off or more than one cut of a whole, on a lesson's step that hides the button, for a strip the learner does not cut, and on a scene that does not play cut. The learner can undo it, by the button ↶ beside it too.",
+      "inputSchema": {
+        "description": "The strip and how many cuts.",
+        "type": "object",
+        "properties": {
+          "bar": {
+            "description": "The strip, by its ID, which is its part, as \"buns\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["option", "number", "brace", "cut", "undo"]
+            }
+          },
+          "count": {
+            "description": "How many pieces of the size; 1 for a whole cut into parts.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["bar", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "take_parts",
+      "description": "On a scene of strips, cross out parts of a whole's last cut from the left, as many as are taken away, as the learner does by a tap on the strip, one part a tap; or, with a count below 0, give the last ones back. Refused as not-cut before the first cut, as none-left past the parts there are, as none-taken past those crossed out, for a strip that is not cut into parts, and on a scene that does not play take. The learner can undo it.",
+      "inputSchema": {
+        "description": "The strip and how many parts.",
+        "type": "object",
+        "properties": {
+          "bar": {
+            "description": "The strip, by its ID, which is its part, as \"beads\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$",
+            "maxLength": 12,
+            "not": {
+              "description": "A word other parts begin with.",
+              "enum": ["option", "number", "brace", "cut", "undo"]
+            }
+          },
+          "count": {
+            "description": "How many parts: crossed out, or given back below 0; never 0.",
+            "type": "integer",
+            "minimum": -5,
+            "maximum": 5,
+            "not": {
+              "description": "No part.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["bar", "count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "write",
+      "description": "On a scene of strips, write a number in every equal part of every strip at once, as the learner does by a tap on one of the numbers under them: the number of one part, which all of them have. The same number again lets it go, another takes its place. Refused as no-number for a number the scene does not lay, on a lesson's step that hides it, and on a scene that does not play write. The learner can undo it.",
+      "inputSchema": {
+        "description": "The number.",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "The number, one the scene lays.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "On a scene of strips, suppose a number and see whether it fits, as a fork's option does: of the equal part, written faded in every one, or of the \"?\", written faded in its place, with the equal part it makes. A part supposed leaves the \"?\" asking. The brace whose number it breaks is ringed in red: nothing is ringed where every number fits. A number written and an option chosen are let go; the next move, or another supposition, takes this one away, and it meets no goal. It gives the answer away where it fits, so try the learner's own number. Refused for the equal part where its number is told or no strip has one, for the \"?\" where no brace asks, and on a scene that does not play suppose. The learner can undo it.",
+      "inputSchema": {
+        "description": "What the number is of, and the number.",
+        "type": "object",
+        "properties": {
+          "of": {
+            "description": "The equal part, or the \"?\".",
+            "enum": ["unit", "asked"]
+          },
+          "number": {
+            "description": "The number supposed.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["of", "number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "choose",
       "description": "Choose an option, as the learner does by a tap on its pill — the guess of a riddle, the answer of a task: another option moves the choice, and the one chosen, chosen again, is let go. Refused for an option the scene does not lay and on a scene with no options. The learner can undo it.",
       "inputSchema": {
@@ -333,7 +437,7 @@
     },
     {
       "name": "show_steps",
-      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and on a scene of rows or a goal that compares rows.",
+      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, on a scene of strips, and on a scene of rows or a goal that compares rows.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -343,7 +447,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; and the option that answers ringed. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
+      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; the option that answers ringed; and on a scene of strips the number written at the \"?\" beside the option's ring. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

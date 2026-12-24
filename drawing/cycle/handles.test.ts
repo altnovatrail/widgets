@@ -37,7 +37,8 @@ type Node = { readonly [keyword: string]: unknown };
 // scene's mode, with what the lesson's step hides left out.
 const partsOf = (scene: Scene, state: State, hidden: readonly string[] = []) => {
   if (onWheel(scene)) {
-    return wheelShownParts(scene, wheelLayout(scene, 640), wheelHeldOf(scene, state), "en");
+    const l = wheelLayout(scene, 640, false, hidden);
+    return wheelShownParts(scene, l, wheelHeldOf(scene, state), "en");
   }
   if (onPage(scene)) {
     return pageShownParts(scene, pageLayout(scene, 640), pageHeldOf(scene, state), "en");
@@ -125,6 +126,7 @@ describe("the arguments of the handles of cycle", () => {
       for (const clock of s.turning ?? []) {
         expect(handles.fits("hop", { clock, by: 1 }), name).toBe(true);
         expect(handles.fits("hop", { clock, by: -s.reach }), name).toBe(true);
+        expect(handles.fits("hop", { clock, by: 1, minutes: 60 }), name).toBe(true);
         expect(handles.fits("suppose", { clock, by: s.reach }), name).toBe(true);
       }
       for (const clock of s.among ?? []) {
@@ -136,7 +138,8 @@ describe("the arguments of the handles of cycle", () => {
         expect(handles.fits("choose", { day: day.id }), name).toBe(true);
       }
     }
-    for (const by of [-31, -20, -7, 1, 7, 20, 31]) expect(handles.fits("hop", { by })).toBe(true);
+    for (const by of [-365, -31, -20, -7, 1, 7, 20, 31, 365])
+      expect(handles.fits("hop", { by })).toBe(true);
     const past: [string, unknown][] = [
       ["hop", { clock: "A", by: 0 }],
       ["hop", { clock: "A", by: 145 }],
@@ -147,7 +150,9 @@ describe("the arguments of the handles of cycle", () => {
       ["choose", { clock: "" }],
       ["choose", { clock: "abcdefghijklm" }],
       ["hop", { by: 0 }],
-      ["hop", { by: 32 }],
+      ["hop", { by: 366 }],
+      ["hop", { by: 1, minutes: 60 }],
+      ["hop", { clock: "A", by: 1, minutes: 30 }],
       ["suppose", { clock: "T", by: 0 }],
       ["suppose", { clock: "T", by: -145 }],
       ["suppose", { clock: "T" }],
@@ -394,6 +399,27 @@ describe("the handles of cycle through the shell", () => {
       reason: "not-choosable",
     });
     expect(await lesson.call("hop", { clock: "A", by: 1 }, 1)).toMatchObject({ outcome: "done" });
+  });
+
+  test("on a step that hides a mark of a date reached, point at no mark, and at it on the next", async () => {
+    const lesson = async (step: { hidden?: string[] }) =>
+      opened({
+        mode: "child",
+        segment: {
+          scenes: { key: scene("cycle-far-key") },
+          steps: [{ scene: "key", moves: [], ...step }],
+        },
+      });
+    const highlight = { parts: ["date-fri"] };
+    expect(
+      await (await lesson({ hidden: ["date-fri"] })).call("highlight", highlight, 0),
+    ).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+    expect(await (await lesson({})).call("highlight", highlight, 0)).toMatchObject({
+      outcome: "done",
+    });
   });
 
   test("play, show and take back in a lesson's segment in child mode", async () => {

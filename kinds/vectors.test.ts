@@ -19,6 +19,7 @@ import { dots } from "./dots/index.ts";
 import { expr } from "./expr/index.ts";
 import { line } from "./line/index.ts";
 import { logic } from "./logic/index.ts";
+import { moves } from "./moves/index.ts";
 import { solids } from "./solids/index.ts";
 import { sums } from "./sums/index.ts";
 import { tree } from "./tree/index.ts";
@@ -36,6 +37,7 @@ const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   expr,
   line,
   logic,
+  moves,
   solids,
   sums,
   tree,
@@ -55,6 +57,14 @@ interface Vector {
   readonly start?: { readonly state: Json; readonly goal: boolean };
   readonly sequences: readonly (readonly Step[])[];
   readonly proof: Json;
+}
+
+/** A value as a module's package writes it: the members of each object by the order of their names. */
+function packaged(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(packaged);
+  if (typeof value !== "object" || value === null) return value;
+  const members = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
+  return Object.fromEntries(members.map(([name, member]) => [name, packaged(member)]));
 }
 
 const json = (path: URL): unknown => JSON.parse(readFileSync(path, "utf8"));
@@ -116,6 +126,8 @@ describe.each(folders)("the vectors of %s", (name) => {
     }
 
     const read = kind.read(vector.scene);
+    // A package orders the things of a scene by name, and no order of them may cost a kind the scene.
+    expect(kind.read(packaged(vector.scene)).ok).toBe(read.ok);
     if (!read.ok) {
       expect(vector.start).toBeUndefined();
       expect(vector.sequences).toEqual([]);

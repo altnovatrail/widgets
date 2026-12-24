@@ -1,0 +1,27 @@
+{
+  "description": "On a sheet of two figures the goal says of which the area is asked.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 4,
+      "figures": [
+        { "label": "A", "corners": [[0, 0], [2, 0], [2, 2], [0, 2]] },
+        { "label": "B", "corners": [[4, 0], [7, 0], [7, 2], [4, 2]] }
+      ]
+    },
+    "operations": { "choose": {} },
+    "box": [4, 5],
+    "goal": { "area": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "\"of\", or \"more\" and \"than\": the sheet has two figures"
+      }
+    ]
+  }
+}

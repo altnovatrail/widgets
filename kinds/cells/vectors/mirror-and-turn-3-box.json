@@ -1,0 +1,232 @@
+{
+  "description": "The last stage of the lesson of mirrors and turns of grade 3, the scene of mirror-and-turn-3-riddle laid again, its three pictures taking no tap of the widget, as the program crosses them out: a tap on C, the key, is refused, no-tap.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["h2", "v2"],
+        "unfold": true,
+        "shown": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A4": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "D1": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "D4": {
+              "sign": "corner",
+              "turned": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "C2": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "C3": {
+              "sign": "corner"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B2": {
+              "sign": "corner",
+              "turned": 2
+            },
+            "B3": {
+              "sign": "corner",
+              "turned": 3
+            },
+            "C2": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "C3": {
+              "sign": "corner"
+            }
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h2",
+            "lay": "top"
+          },
+          {
+            "line": "v2",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C3",
+            "sign": "corner"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v2",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v2",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C3"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A1", "A4", "B2", "B3", "C2", "C3", "D1", "D4"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["B2", "B3"]
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "differs": []
+        }
+      ]
+    }
+  }
+}

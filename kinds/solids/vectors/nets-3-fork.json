@@ -1,0 +1,267 @@
+{
+  "description": "The fork of the lesson nets of grade 3: a net laid on the dog, the snowman and the tent standing, and one square more folded by each option. The flag, across a corner from the snowman, stands at the back beside it; the cake, which shares its side, goes over the top; the robot, on round the bend, stands across from it. Then a picture is chosen: the robot meets the goal, the four that touch the snowman do not. The tent laid flat takes the robot with it.",
+  "scene": {
+    "net": {
+      "rows": [".#..", ".###", "##.."],
+      "faces": [
+        {
+          "id": "flag",
+          "picture": "flag"
+        },
+        {
+          "id": "dog",
+          "picture": "dog"
+        },
+        {
+          "id": "snowman",
+          "picture": "snowman"
+        },
+        {
+          "id": "cake",
+          "picture": "cake"
+        },
+        {
+          "id": "robot",
+          "picture": "robot"
+        },
+        {
+          "id": "tent",
+          "picture": "tent"
+        }
+      ],
+      "bottom": "dog"
+    },
+    "box": [
+      {
+        "face": "flag"
+      },
+      {
+        "face": "cake"
+      },
+      {
+        "face": "dog"
+      },
+      {
+        "face": "robot"
+      },
+      {
+        "face": "tent"
+      }
+    ],
+    "goal": {
+      "opposite": "snowman"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "snowman"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "flag"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["flag", "snowman", "tent"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": "snowman"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "robot"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "flag"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "flag",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cake"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "cake",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dog"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "dog",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "tent",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "robot"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "robot",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fold": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "robot",
+          "eye": null,
+          "folded": ["snowman"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": "snowman"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "cake"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "cake", "tent"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-robot"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "flag": "back",
+        "dog": "bottom",
+        "snowman": "right",
+        "cake": "top",
+        "robot": "left",
+        "tent": "front"
+      }
+    }
+  }
+}

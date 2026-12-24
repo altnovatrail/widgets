@@ -2,7 +2,8 @@
 // mark of the pen and a lesson's step name: each brick, by its row from the bottom and its place
 // from the left; or each circle of a magic figure, by its place, each line, the band along its
 // circles, and each line's tag, where the scene gives each line its sum; or each carry place and
-// each cell of a column and each column, the band from its carry to its result's cell; the row of
+// each cell of a column and each column, the band from its carry to its result's cell; or each
+// place of a number, by its column from the right; the row of
 // options and each of its
 // cards, a second card of one number by its count; or each board of a target, its rings from the
 // centre, its darts and its total, and the options. They follow the scene alone, never the layout,
@@ -29,6 +30,7 @@ export type Part =
   | { readonly id: string; readonly of: "tag"; readonly line: string }
   | { readonly id: string; readonly of: "cell"; readonly row: number; readonly column: number }
   | { readonly id: string; readonly of: "carry"; readonly column: number }
+  | { readonly id: string; readonly of: "place"; readonly column: number }
   | {
       readonly id: string;
       readonly of: "column";
@@ -104,14 +106,18 @@ function targetParts(
 /**
  * Every part of the scene, in its order: the bricks from the bottom row up, each row from the left;
  * or the circles, then the lines in the shape's order and their tags; or a column's carry places from
- * the left, its cells, the rows from the top, each from the left, then its columns from the left;
+ * the left, its cells, the rows from the top, each from the left, then its columns from the left; or a
+ * number's places from the first;
  * then, where it has one, the row of
  * options and its cards in the order it shows them. A target's are its boards' and its options'. The
  * box, a card or an option that the step's hidden parts name is left out; any other name hides
  * nothing.
  */
 export function parts(
-  scene: Pick<Scene, "places" | "magic" | "column" | "box" | "targets" | "options" | "throws">,
+  scene: Pick<
+    Scene,
+    "places" | "magic" | "column" | "number" | "box" | "targets" | "options" | "throws"
+  >,
   hidden: readonly string[] = [],
 ): Part[] {
   if (scene.targets !== null) return targetParts(scene, hidden);
@@ -127,6 +133,8 @@ export function parts(
       const places = scene.places.filter((spot) => columnOf(spot) === c);
       all.push({ id: columnPart(c), of: "column", column: c, places: places.map((p) => p.id) });
     }
+  } else if (scene.number !== null) {
+    for (const spot of scene.places) all.push({ id: spot.id, of: "place", column: columnOf(spot) });
   } else if (magic === null) {
     for (const { id, row, place } of scene.places as readonly Place[]) {
       all.push({ id, of: "brick", row, place });

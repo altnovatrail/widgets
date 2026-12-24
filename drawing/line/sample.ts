@@ -30,6 +30,7 @@ export const SAMPLE: readonly string[] = [
   "line-lesson-posts-fork.json",
   "line-lesson-posts-key.json",
   "ordering-2-fork.json",
+  "ordering-3-key-chain.json",
   "ordering-box.json",
   "ordering-brick-tower-both-ends.json",
   "ordering-fork.json",
@@ -38,14 +39,19 @@ export const SAMPLE: readonly string[] = [
   "ordering-swing-queue-gus.json",
   "patterns-fence-posts-thirty-sixth.json",
   "patterns-2-fork.json",
+  "patterns-3-key-squares.json",
+  "patterns-3-staircase-stage.json",
   "patterns-fork.json",
   "patterns-key.json",
   "patterns-key-notebook.json",
   "patterns-ninth-cloud-place.json",
   "patterns-shape-snake-sixty-two.json",
   "posts-and-gaps-2-fork.json",
+  "posts-and-gaps-3-key.json",
+  "posts-and-gaps-3-pond-other-way.json",
   "posts-and-gaps-bean-stakes-pole.json",
   "queue-changes.json",
+  "remainders-3-fork.json",
   "ring-every.json",
   "ring-jump.json",
   "round-2-fork.json",
@@ -98,8 +104,8 @@ const drawn = (name: string, value: unknown): boolean =>
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond
- * its size, a body by what it is; things on its places, and their letters, or posts beside the row of options, by its shape; a
- * queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
+ * its size, a body by what it is; things on its places, and their letters, or posts beside the row
+ * of options, and braces over its gaps, by its shape; figures of squares; a queue's names, or else numbers left out where the places lie close; the option "It cannot be told"; gears by their shape, a gear
  * apart, a driver's way untold and the gears' looks; each operation; the goal and
  * each of its parameters; and each move the vector plays to a state — a jump by its way or as several in a row, a cut
  * beside posts by a stroke across the line, a supposition and a change by their forms. A vector the
@@ -132,6 +138,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
     );
   }
   if (lettered(read.scene.line)) found.add(`letters on a ${laid.shape}`);
+  if (read.scene.line.braces !== null) found.add(`braces on a ${laid.shape}`);
+  if ([...read.scene.line.things.values()].some((thing) => "figure" in thing)) {
+    found.add("figures of squares");
+  }
   if (laid.names !== undefined) found.add("names under their pictures");
   else if (laid.labelled.includes(false)) found.add("numbers thinned");
   if (read.scene.line.untold !== null) found.add("the option untold");

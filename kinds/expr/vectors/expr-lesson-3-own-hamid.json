@@ -1,0 +1,72 @@
+{
+  "description": "Сам of grade 3's lesson of rules, the twin of `rules-machine-hamid-card-went-in`: back through two boxes, the first of which divides, \"÷7, then +36, and 45 came out\".",
+  "scene": {
+    "chain": {
+      "ops": ["÷7", "+36"],
+      "tiles": ["?", null, 45]
+    },
+    "box": [9, 56, 63, 279, 315],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 315
+        },
+        "state": {
+          "filled": {
+            "tile-2": 9
+          },
+          "chosen": 315
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 63
+        },
+        "state": {
+          "filled": {
+            "tile-2": 9
+          },
+          "chosen": 63
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 63,
+    "asks": "value",
+    "witness": {
+      "tiles": [63, 9, 45],
+      "ops": ["÷7", 36]
+    }
+  }
+}

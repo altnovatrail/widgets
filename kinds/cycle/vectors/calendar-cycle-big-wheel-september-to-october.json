@@ -1,0 +1,182 @@
+{
+  "description": "The twin of the task calendar-big-wheel-september-to-october: 8 September is a Monday, and the same date of October comes 30 days on, on a Wednesday.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "mon",
+      "start": "mon",
+      "sheets": [
+        {
+          "at": "mon",
+          "tag": "8 September"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {
+        "week": true
+      }
+    },
+    "goal": {
+      "after": {
+        "days": 30
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 29
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 30
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["wed"],
+    "asks": "parts",
+    "witness": {
+      "from": "mon",
+      "by": 30,
+      "lands": [
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed"
+      ],
+      "day": "wed",
+      "start": "mon",
+      "hops": 30
+    }
+  }
+}

@@ -114,14 +114,17 @@ describe("the things of a line", () => {
       },
     ]);
     expect(errors({ places: 2, things: { a: "red", b: { bead: "red", shape: "star" } } })).toEqual([
-      { path: "/line/things/a", message: "a thing: a bead, a shape, a card or a picture" },
+      {
+        path: "/line/things/a",
+        message: "a thing: a bead, a shape, a card, a picture or a figure",
+      },
       { path: "/line/things/b/shape", message: "no member of this name is allowed here" },
     ]);
     expect(
-      errors({ places: 2, things: { a: { card: 1, dots: "yes" }, b: { card: 101 } } }),
+      errors({ places: 2, things: { a: { card: 1, dots: "yes" }, b: { card: 1001 } } }),
     ).toEqual([
       { path: "/line/things/a/dots", message: "true or false" },
-      { path: "/line/things/b/card", message: "a whole number from 0 to 100" },
+      { path: "/line/things/b/card", message: "a whole number from 0 to 1000" },
     ]);
     expect(errors({ places: 2, things: beads, holds: "red", box: "red" })).toEqual([
       { path: "/line/holds", message: "an array of at least 0 items" },
@@ -160,7 +163,10 @@ describe("the things of a line", () => {
       { path: "/line/things/b/letter", message: letter },
       { path: "/line/things/c/letter", message: letter },
       { path: "/line/things/d/dots", message: "no member of this name is allowed here" },
-      { path: "/line/things/e", message: "a thing: a bead, a shape, a card or a picture" },
+      {
+        path: "/line/things/e",
+        message: "a thing: a bead, a shape, a card, a picture or a figure",
+      },
     ]);
   });
 
@@ -230,6 +236,36 @@ describe("a fill", () => {
     expect(thingAt(notebook.line, state, 3)).toBe("blue");
     expect(thingAt(notebook.line, state, 10)).toBeNull();
     expect(thingAt(notebook.line, line.start(notebook), 12)).toBe(ASKED);
+  });
+
+  test("moves a name from the place it was put on, and lays a bead on as many as wanted", () => {
+    const queue = read({
+      line: {
+        places: 4,
+        first: 1,
+        things: {
+          leo: { picture: "boy", name: "Leo" },
+          sam: { picture: "boy", name: "Sam" },
+          eva: { picture: "girl", name: "Eva" },
+          nia: { picture: "girl", name: "Nia" },
+        },
+        holds: ["?", "?", "?", "?"],
+        box: ["leo", "sam", "eva", "nia"],
+      },
+      operations: { fill: {} },
+    });
+    const chain = play(queue, [fill(1, "leo"), fill(2, "sam"), fill(3, "eva")]);
+    const one = line.play(queue, chain, fill(2, "leo"), at);
+    expect(one).toEqual({ ok: true, state: { posts: [], filled: { "2": "leo", "3": "eva" } } });
+    expect(play(queue, [fill(2, "leo"), fill(3, "sam"), fill(4, "eva")], chain).filled).toEqual({
+      "2": "leo",
+      "3": "sam",
+      "4": "eva",
+    });
+    expect(play(notebook, [fill(9, "red"), fill(10, "red")]).filled).toEqual({
+      "9": "red",
+      "10": "red",
+    });
   });
 
   test("leaves the state as it is where the thing is there already", () => {

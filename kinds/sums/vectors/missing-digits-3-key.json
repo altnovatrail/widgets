@@ -1,0 +1,201 @@
+{
+  "description": "The key of grade 3's lesson of missing digits: 1AA + A6 = 2?3, the letter A one digit in both columns. The ones say A + 6 ends in 3, so A is 7, written once into its three places, and a ten goes over; the tens 7, 7 and the ten make 15, 5 on the \"?\" and a ten more to the hundreds. The trap 4, the ten forgotten, put on the \"?\" and taken out.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[1, "A", "A"], ["A", 6]],
+      "result": [2, "?", 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "value": "cell-3-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-3-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-1-1": 6,
+            "cell-2-2": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "at": "cell-3-2",
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-3"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [0],
+          "left": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          "by": ["cell-2-2"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["cell-1-1"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["column-2", "cell-2-2"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [0, 1, 2, 3, 4, 6, 7, 8, 9],
+          "left": [5],
+          "by": ["column-2"]
+        }
+      ]
+    }
+  }
+}

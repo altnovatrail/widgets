@@ -35,7 +35,7 @@
     "errors": [
       {
         "path": "/goal/pattern",
-        "message": "a part of 1 to 4 things shown whole at least twice, or cards whose numbers keep one step, shown at least twice"
+        "message": "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, four in a row"
       }
     ]
   }

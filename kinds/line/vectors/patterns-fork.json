@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson of patterns, on a necklace: a ring of eight beads read clockwise from the top, red, blue, yellow, yellow, red, blue, yellow and a \"?\", the box of red, blue and yellow. A fill on the ring is a fill on the open line: the \"?\" takes a thing of the box, and a given bead takes none. The fork's three options of the brief are suppositions, each a move that keeps the part supposed and changes nothing else: red, blue, which the drawing breaks at place 3; red, blue, yellow, at place 4; red, blue, yellow, yellow, round to the \"?\" with no break. The same part again leaves the state as it is, a fill keeps the supposition, and a part of no things, of five or of a thing the line lacks is refused.",
+  "description": "The fork of the lesson of patterns, on a necklace: a ring of eight beads read clockwise from the top, red, blue, yellow, yellow, red, blue, yellow and a \"?\", the box of red, blue and yellow. A fill on the ring is a fill on the open line: the \"?\" takes a thing of the box, and a given bead takes none. The fork's three options of the brief are suppositions, each a move that keeps the part supposed and changes nothing else: red, blue, which the drawing breaks at place 3; red, blue, yellow, at place 4; red, blue, yellow, yellow, round to the \"?\" with no break. The same part again leaves the state as it is, a fill keeps the supposition, and a part of no things, of seven or of a thing the line lacks is refused.",
   "scene": {
     "line": {
       "places": 8,
@@ -171,7 +171,7 @@
       {
         "move": {
           "suppose": {
-            "part": ["red", "blue", "yellow", "yellow", "red"]
+            "part": ["red", "blue", "yellow", "yellow", "red", "blue", "yellow"]
           }
         },
         "refused": "no-part"

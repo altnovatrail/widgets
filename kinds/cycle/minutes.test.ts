@@ -165,7 +165,10 @@ describe("a clock that turns by minutes", () => {
     ).toEqual([{ path: "/operations/hop/clocks", message: "an array of exactly 1 items" }]);
     for (const minutes of [10, 60, "5", null]) {
       expect(errorsOf(byFive("2:45", undefined, { minutes }))).toEqual([
-        { path: "/operations/hop/minutes", message: "5, from a number to the next" },
+        {
+          path: "/operations/hop/minutes",
+          message: "5, from a number to the next, or [60, 5], an hour beside it",
+        },
       ]);
     }
     expect(errorsOf(byFive("2:47"))).toEqual([

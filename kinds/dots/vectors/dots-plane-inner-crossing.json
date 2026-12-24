@@ -1,0 +1,20 @@
+{
+  "description": "Two inner sides that cross between their ends are refused, as the sides of the figures a plane figure is made of meet at their ends alone.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4], [0, 4]],
+      "inner": [[[0, 0], [4, 4]], [[4, 0], [0, 4]]],
+      "sides": [{ "length": 4 }, { "length": 4 }, { "length": 4 }, { "length": 4 }]
+    },
+    "operations": { "walk": {} },
+    "goal": { "perimeter": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/plane/inner/0", "message": "a side that meets the others at its ends alone" }
+    ]
+  }
+}

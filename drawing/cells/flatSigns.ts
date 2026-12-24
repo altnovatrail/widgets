@@ -1,6 +1,6 @@
 // What a card or a sheet carries at its nodes and sides, and the holes a punch cuts, drawn with no
 // DOM on the flat panel of cells: a dot, a colour of a node, a disc of that colour; a band of a
-// side's colour along it; and a sign — a sun, a star, a heart, a diamond — in the square of 100 by
+// side's colour along it; and a sign — a sun, a star, a heart, a diamond, or a corner snipped off — in the square of 100 by
 // 100 a thing is drawn in, mirrored, then turned by quarters the way clock hands go, as its mark
 // says, so that a sign mirrored or turned in a picture reads apart from one upright; a letter of
 // the scene's language is a sign written so. A hole of a shape is the shape cut through the paper
@@ -79,9 +79,17 @@ function sun(): readonly Drawn[] {
   ];
 }
 
+// A corner of the cell snipped off, the top left one: the piece cut away with no edge of its own
+// along the cell's sides, so that four round a node read as one hole, and the cut across.
+const CORNER: readonly Drawn[] = [
+  path("snip", "M0 0 L62 0 L0 62 Z"),
+  path("snip-edge", "M62 0 L0 62"),
+];
+
 /** A sign's figures upright, in the square of 100 by 100, each under its class of the look. */
 export function signFigures(sign: Sign): readonly Drawn[] {
   if (sign === "sun") return sun();
+  if (sign === "corner") return CORNER;
   return [{ ...bareShape(sign, "red").figure, look: "shape" }];
 }
 
@@ -132,9 +140,12 @@ export function letterStamp(mark: SignMark, letter: string, box: Box): Stamp {
   };
 }
 
-/** A stamp of a hole in its cell's square, a little inside it, under the look of a hole. */
+/**
+ * A stamp of a hole in its cell's square, a little inside it, under the look of a hole; a corner
+ * snipped off takes the whole square, whose own corner it is.
+ */
 export function holeStamp(mark: SignMark, cell: Box): Stamp {
-  const inset = cell.width * HOLE_INSET;
+  const inset = mark.sign === "corner" ? 0 : cell.width * HOLE_INSET;
   return {
     look: "flat-hole",
     box: {

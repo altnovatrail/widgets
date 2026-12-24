@@ -1,0 +1,93 @@
+{
+  "description": "A goal of names laid that the kind refuses, each name on its own: Kit, whom the scene gives a place; the kite, which has no name; Leo twice; and Ann, whose place the clues do not tell.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "nia": {
+          "picture": "girl",
+          "name": "Nia"
+        },
+        "leo": {
+          "picture": "boy",
+          "name": "Leo"
+        },
+        "sam": {
+          "picture": "boy",
+          "name": "Sam"
+        },
+        "eva": {
+          "picture": "girl",
+          "name": "Eva"
+        },
+        "kit": {
+          "picture": "boy",
+          "name": "Kit"
+        },
+        "untold": {
+          "words": "It cannot be told"
+        },
+        "ann": {
+          "picture": "girl",
+          "name": "Ann"
+        }
+      },
+      "holds": ["kite", "?", "?", "?", "?", "?", "kit"],
+      "box": ["ann", "eva", "leo", "nia", "sam", "untold"],
+      "clues": [
+        {
+          "id": "leo-sam",
+          "just-before": ["leo", "sam"]
+        },
+        {
+          "id": "sam-eva",
+          "just-before": ["sam", "eva"]
+        },
+        {
+          "id": "leo-not-first",
+          "name": "leo",
+          "not": [1]
+        },
+        {
+          "id": "leo-second",
+          "name": "leo",
+          "at": [2]
+        }
+      ]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "laid": {
+        "names": ["kit", "kite", "leo", "leo", "ann"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/laid/names/0",
+        "message": "a name hidden on a \"?\""
+      },
+      {
+        "path": "/goal/laid/names/1",
+        "message": "a name hidden on a \"?\""
+      },
+      {
+        "path": "/goal/laid/names/3",
+        "message": "a name asked twice"
+      },
+      {
+        "path": "/goal/laid/names/4",
+        "message": "a name the clues leave one place"
+      }
+    ]
+  }
+}

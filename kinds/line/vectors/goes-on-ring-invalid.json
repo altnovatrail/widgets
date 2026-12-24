@@ -1,0 +1,32 @@
+{
+  "description": "A ring, which has no end to go on from.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "a": {
+          "bead": "red"
+        },
+        "b": {
+          "bead": "blue"
+        }
+      },
+      "holds": ["a", "b", "a", "b"],
+      "goes_on": true,
+      "closed": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/goes_on",
+        "message": "a row that goes on only of an open row of things lying flat, with none of posts, gears, clues, story, room, end_words or squares"
+      }
+    ]
+  }
+}

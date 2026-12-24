@@ -1,0 +1,139 @@
+// The lines of the log, worked out with no DOM from the scene and the state, and on jugs from the
+// way the learner came, which the shell gives as a view's trail. On jugs the first line is the state
+// the trail starts from, then one for each move with what every jug holds after it; past them, while
+// the learner keeps to the moves the goal tells, those still to make, their numbers blank. On a road
+// a line for each minute from 0, with the metres each has gone and what is left between them. A way
+// the scene tells has a log of its own, filled once the way is laid. A line whose numbers stand in
+// the log already is found here, since the move that led to it stands and the panel only says so.
+import { type Line, sameLine, type Water } from "../../kinds/moves/jugs.js";
+import { laidOf, lineOf, type Move, minuteOf, type State } from "../../kinds/moves/kind.js";
+import { gapAt, gone } from "../../kinds/moves/road.js";
+import type { JugScene, RoadScene, Scene, Told } from "../../kinds/moves/scene.js";
+import type { Trail, View } from "../../shell/widget.js";
+
+/** What a line is: made already, told and still to make, or laid by the showing of the answer. */
+export type Made = "made" | "told" | "answer";
+
+export interface Row {
+  /** Its number: 0 for the first, else the move's or the minute's. */
+  readonly n: number;
+  /** The move of water that led to it; none for the first line and on a road. */
+  readonly move: Water | null;
+  /** Its numbers in the order of the log's columns; null while a told move is still to make. */
+  readonly cells: Line | null;
+  readonly made: Made;
+}
+
+export type Seen = Pick<View<Scene, State, Move>, "scene" | "state"> & {
+  readonly trail?: Trail<State, Move> | undefined;
+};
+
+const isWater = (move: Move): move is Water =>
+  !("lay" in move) && !("minute" in move) && !("choose" in move);
+
+const sameWater = (a: Water, b: Water): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The moves of water of a trail; those of a view with none, as a state alone, are none. */
+export const waterOf = (trail: Trail<State, Move> | undefined): readonly Water[] =>
+  (trail?.moves ?? []).map(({ move }) => move).filter(isWater);
+
+/**
+ * The lines of the moves made, the state the trail starts from first: its number 0, or, for one
+ * resumed among the moves the goal tells, that of its line there.
+ */
+function madeRows(scene: JugScene, { state, trail }: Seen): Row[] {
+  const from = trail?.from ?? state;
+  const first = placeOf(scene, from) ?? 0;
+  const rows: Row[] = [{ n: first, move: null, cells: lineOf(scene, from), made: "made" }];
+  for (const { move, state: left } of trail?.moves ?? []) {
+    if (!isWater(move)) continue;
+    rows.push({ n: first + rows.length, move, cells: lineOf(scene, left), made: "made" });
+  }
+  return rows;
+}
+
+/**
+ * How many of the moves the goal tells the learner has made, one after another from the line the
+ * trail starts at; undefined once a move is another than the one told, and where the goal tells none.
+ */
+export function followed({ scene, state, trail }: Seen): number | undefined {
+  if (scene.mode !== "jugs" || scene.goal?.asks !== "after") return undefined;
+  const { moves } = scene.goal;
+  const first = placeOf(scene, trail?.from ?? state);
+  if (first === undefined) return undefined;
+  const made = waterOf(trail);
+  const still = moves.slice(first);
+  const keeps =
+    made.length <= still.length && made.every((m, i) => sameWater(m, still[i] as Water));
+  return keeps ? first + made.length : undefined;
+}
+
+/** The first line of the told moves a state stands at, by its number; undefined at none of them. */
+function placeOf(scene: Scene, state: State): number | undefined {
+  if (scene.mode !== "jugs" || scene.goal?.asks !== "after") return undefined;
+  const line = lineOf(scene, state);
+  const at = scene.goal.lines.findIndex((l) => sameLine(l, line));
+  return at < 0 ? undefined : at;
+}
+
+/** The lines of the told moves from the one numbered `from`, blank or with the answer's numbers. */
+export function toldRows(scene: JugScene, from: number, made: Exclude<Made, "made">): Row[] {
+  if (scene.goal?.asks !== "after") return [];
+  const { moves, lines } = scene.goal;
+  return moves.slice(from - 1).map((move, i) => ({
+    n: from + i,
+    move,
+    cells: made === "told" ? null : (lines[from + i] as Line),
+    made,
+  }));
+}
+
+const minuteRow = (scene: RoadScene, minute: number, made: Made): Row => ({
+  n: minute,
+  move: null,
+  cells: [...scene.road.movers.map((mover) => gone(mover, minute)), gapAt(scene.road, minute)],
+  made,
+});
+
+/** The lines of the minutes from one to another, both among them. */
+export const minuteRows = (scene: RoadScene, from: number, to: number, made: Made): Row[] =>
+  Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => minuteRow(scene, from + i, made));
+
+/** The lines of a scene's one log at a view, those made first, then those the goal still tells. */
+export function rowsOf(seen: Seen): readonly Row[] {
+  const { scene, state } = seen;
+  if (scene.mode === "road") return minuteRows(scene, 0, minuteOf(scene, state), "made");
+  const made = madeRows(scene, seen);
+  const kept = followed(seen);
+  return kept === undefined ? made : [...made, ...toldRows(scene, kept + 1, "told")];
+}
+
+/** How many lines the moves made have written in a scene's one log, the first among them. */
+export const written = (seen: Seen): number =>
+  rowsOf(seen).filter((row) => row.made === "made").length;
+
+/** The lines of a way told: every one once it is laid, else the first alone. */
+export function wayRows(scene: JugScene, state: State, way: Told): readonly Row[] {
+  const rows = way.lines.map(
+    (cells, n): Row => ({ n, move: way.moves[n - 1] ?? null, cells, made: "made" }),
+  );
+  return laidOf(scene, state).includes(way.id) ? rows : rows.slice(0, 1);
+}
+
+/**
+ * The line the log held already with the numbers of the last line made, by its number; undefined
+ * where the last line is new, on a road and where the last move followed the moves told, whose list
+ * may bring a line back itself.
+ */
+export function repeated(seen: Seen): number | undefined {
+  const { scene } = seen;
+  if (scene.mode === "road" || followed(seen) !== undefined) return undefined;
+  const made = madeRows(scene, seen);
+  const last = made.at(-1) as Row;
+  const before = made.slice(0, -1).find((row) => sameLine(row.cells as Line, last.cells as Line));
+  return before?.n;
+}
+
+/** The lines a log with room for `most` shows: the last of them, once they are more. */
+export const inSight = <R>(rows: readonly R[], most: number): readonly R[] =>
+  rows.slice(Math.max(0, rows.length - most));

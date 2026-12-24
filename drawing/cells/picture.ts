@@ -12,6 +12,7 @@ import { type RectangleOptions, rectangleOf } from "../../kinds/cells/rectangle.
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { type GridNode, nodeAt, type Side, sideAt, sideCells } from "../../kinds/cells/side.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
+import { holesNow, isOpen, keptOf } from "../../kinds/cells/unfold.js";
 import { type Edge, type GridLine, gridLines, type Toward } from "./geometry.js";
 
 /** A place of the sheet: a cell's own square, with what lies on it now. */
@@ -146,8 +147,8 @@ function pieceNames(scene: Scene): readonly string[] {
     .map(({ op }) => op.name);
 }
 
-// Where each cell lies now while the paper is folded: by index, -1 for a hole. A member that names
-// no cell, or a place that is none, is read as the cell at its own place.
+// Where each cell lies now while the paper is folded: by index, -1 for a hole; and the places that
+// show a hole, on paper that opens fold by fold while it is folded too. A member that names no cell, or a place that is none, is read as the cell at its own place.
 function lying(
   scene: Scene,
   state: State,
@@ -158,6 +159,8 @@ function lying(
   );
   const punched = new Set<number>();
   const paper = state.paper;
+  const kept = keptOf(sheet, state);
+  if (kept !== undefined) return { at: kept.places, punched: new Set(holesNow(kept).keys()) };
   if (isObject(paper) && Array.isArray(paper.punched)) {
     for (const name of paper.punched) {
       const cell = typeof name === "string" ? cellAt(sheet, name) : undefined;
@@ -322,8 +325,14 @@ export function picture(scene: Scene, state: State): Picture {
   const goalColor =
     typeof goal === "string" ? goal : typeof goal === "object" ? goal.color : undefined;
   const paint = options("paint");
+  // Paper that opens fold by fold folds no more once it is punched, and is opened once its last
+  // fold is.
+  const kept = keptOf(sheet, state);
   const opened =
-    punched.size > 0 || (isObject(state.paper) && Object.hasOwn(state.paper, "punched"));
+    kept === undefined
+      ? punched.size > 0 || (isObject(state.paper) && Object.hasOwn(state.paper, "punched"))
+      : isOpen(kept);
+  const creases = !opened && (kept === undefined || kept.punches.length === 0);
   const mirror = goalName === "mirror_symmetric" ? (goal as Options).line?.name : undefined;
   const extent = extentOf(places);
   // A fold of paper the rules take crosses the paper: its line lies past the paper's first row or
@@ -338,7 +347,7 @@ export function picture(scene: Scene, state: State): Picture {
   };
   const lines = operations.has("fold")
     ? gridLines(sheet.rows, sheet.cols)
-    : operations.has("paper") && !opened
+    : operations.has("paper") && creases
       ? gridLines(sheet.rows, sheet.cols).filter(crosses)
       : [];
   return {

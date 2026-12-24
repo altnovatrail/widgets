@@ -1,0 +1,200 @@
+{
+  "description": "The key's scene of the lesson of pieces of grade 3 with the own goal of its second step, polyomino_empty: a step that lays one piece of the two stands half the way, where polyomino_fill is not met, and this goal is met by every state, its key the fewest squares left bare, 0. The first sequence is the state the step expects, E at the mast. The second passes the states it answers in words: E on the funnel, C on the boat with the mast bare, B on the funnel, each lifted again, and F at the mast.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 5,
+      "holes": ["A2", "A3", "A5", "B2", "B5"]
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A2", "B2", "B3", "C1", "C2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "B2", "B3", "C2"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "B1", "B2", "C2", "C3"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "B1", "B2", "B3"]
+          },
+          {
+            "id": "e",
+            "cells": ["A3", "B3", "C1", "C2", "C3"]
+          },
+          {
+            "id": "f",
+            "cells": ["A1", "A2", "A3"]
+          }
+        ],
+        "flip": false,
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_empty": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "C1", "C2", "C3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "C1", "C2", "C3"]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "B4", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A4", "B4", "C2", "C3", "C4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "B3", "B4", "C2", "C3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A4", "B3", "B4", "C2", "C3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "B3", "B4", "C4", "C5"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A4", "B3", "B4", "C4", "C5"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "C1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "C1"]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "min",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "C1", "C2", "C3"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A4", "B3", "B4", "C4", "C5"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [["A1", "B1", "C1", "C2", "C3"], ["A4", "B3", "B4", "C4", "C5"]]
+      }
+    ]
+  }
+}

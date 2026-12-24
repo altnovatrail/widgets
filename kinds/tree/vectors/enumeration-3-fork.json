@@ -1,0 +1,134 @@
+{
+  "description": "Grade 3's lesson, Развилка: a clown wears a hat, a cap or a crown, holds an umbrella or a lantern and rides a bicycle or a scooter, the hat never with the umbrella, 10 clowns of 12; the right option grows the cap's umbrella, a wrong one the forbidden pair, and no other pair grows.",
+  "scene": {
+    "things": {
+      "hat": {
+        "picture": "hat"
+      },
+      "cap": {
+        "picture": "cap"
+      },
+      "crown": {
+        "picture": "crown"
+      },
+      "umbrella": {
+        "picture": "umbrella"
+      },
+      "lantern": {
+        "picture": "lantern"
+      },
+      "bicycle": {
+        "picture": "bicycle"
+      },
+      "scooter": {
+        "picture": "scooter"
+      }
+    },
+    "levels": [
+      {
+        "label": "Wears",
+        "things": ["hat", "cap", "crown"]
+      },
+      {
+        "label": "Holds",
+        "things": ["umbrella", "lantern"]
+      },
+      {
+        "label": "Rides",
+        "things": ["bicycle", "scooter"]
+      }
+    ],
+    "rules": [
+      {
+        "apart": ["hat", "umbrella"]
+      }
+    ],
+    "grown": ["root", "hat", "cap", "crown"],
+    "grows": ["hat.umbrella", "cap.umbrella"],
+    "options": [
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "11",
+        "label": "11"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["cap", "crown", "hat", "root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "cap.umbrella"
+        },
+        "state": {
+          "grown": ["cap", "cap.umbrella", "crown", "hat", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "hat.umbrella"
+        },
+        "state": {
+          "grown": ["cap", "crown", "hat", "hat.umbrella", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "crown.lantern"
+        },
+        "refused": "closed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "hat.lantern.bicycle",
+        "hat.lantern.scooter",
+        "cap.umbrella.bicycle",
+        "cap.umbrella.scooter",
+        "cap.lantern.bicycle",
+        "cap.lantern.scooter",
+        "crown.umbrella.bicycle",
+        "crown.umbrella.scooter",
+        "crown.lantern.bicycle",
+        "crown.lantern.scooter"
+      ],
+      "taken": {
+        "hat.umbrella.bicycle": 0,
+        "hat.umbrella.scooter": 0
+      }
+    }
+  }
+}

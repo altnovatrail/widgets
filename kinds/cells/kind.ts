@@ -29,6 +29,7 @@ import {
   playOption,
 } from "./options.js";
 import { marksJson, readSheet, type Sheet, type State } from "./sheet.js";
+import type { StripOptions } from "./strip.js";
 
 /**
  * How a scene's sheet is seen where the scene says: flat, from straight above and still, its cells
@@ -54,6 +55,10 @@ export interface Scene {
 /** The ID of the option a goal as read names, or undefined where it names none. */
 const namedOption = (goal: NonNullable<Scene["goal"]>): string | undefined =>
   goal.goal.names?.(goal.options);
+
+/** Whether a goal as read is met by the state alone, beside a task's options too. */
+const standsAlone = ({ goal, options }: NonNullable<Scene["goal"]>): boolean =>
+  goal.stands?.(options) === true;
 
 /** Why a goal that reads pictures cannot compare an option's sheet, where it cannot. */
 function refusedSheet(
@@ -387,12 +392,25 @@ export function cellsKind(
       }
       // A frame's runs are laid under the scene's own strip alone: an option's strip is drawn
       // in a row of options, which lays none, so its runs would be parts no step could find.
-      const stripped = ops?.chosen.get("strip") as { readonly runs?: true } | undefined;
+      const stripped = ops?.chosen.get("strip") as StripOptions | undefined;
       if (stripped?.runs === true) {
         errors.push({
           path: pointer(pointer(pointer(at, "operations"), "strip"), "runs"),
           message: "runs under the scene's own strip alone, never an option's",
         });
+      }
+      // The panel lays one figure for the options' strips of one cell, so it faces one way there.
+      const other = read
+        .map((option) => option.own.get("strip") as StripOptions | undefined)
+        .find((strip) => strip?.from === stripped?.from);
+      if (stripped !== undefined && other !== undefined) {
+        const [mine, theirs] = [stripped.faces?.[0], other.faces?.[0]];
+        if (mine !== theirs) {
+          errors.push({
+            path: pointer(pointer(pointer(at, "operations"), "strip"), "faces"),
+            message: `a strip from the cell another option's starts on, its figure facing ${mine ?? "no way"} and the other's ${theirs ?? "no way"}: one figure stands there`,
+          });
+        }
       }
       const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
       const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);
@@ -517,6 +535,11 @@ export function cellsKind(
           errors.push({ path: e.path, message: `with the option ${option.id}, ${e.message}` });
         }
       }
+    }
+    // A goal the state alone meets tells no option from another: the options have no answer.
+    const own = each[0]?.goal ?? null;
+    if (own !== null && standsAlone(own)) {
+      return { goal: own, options: { ids, sets, ...shown } };
     }
     // A goal that tells the options together is asked once, where every option reads.
     const readings = each.map((option) => option.goal);
@@ -790,9 +813,11 @@ export function cellsKind(
     hasGoal: (scene: Scene) => scene.goal !== null,
 
     // Beside options, a state meets the goal where the option that leads to it is chosen; a goal
-    // that names an option is met by the state itself, as the option's operations leave the sheet.
+    // that names an option is met by the state itself, as the option's operations leave the sheet,
+    // and one of the state alone by it too.
     meets: (scene: Scene, state: State) =>
-      scene.options === undefined || (scene.goal != null && namedOption(scene.goal) !== undefined)
+      scene.options === undefined ||
+      (scene.goal != null && (namedOption(scene.goal) !== undefined || standsAlone(scene.goal)))
         ? (scene.goal?.goal.meets(scene.sheet, scene.goal.options, state) ?? false)
         : scene.options.answer !== undefined &&
           chosenOption(scene.options, state) === scene.options.answer.id,

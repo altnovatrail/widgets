@@ -393,10 +393,12 @@ describe("on every scene vector, at the phone's width and the page's", () => {
       }
       for (const width of [PANEL, PAGE_WIDTH]) {
         const l = layout(scene, width);
+        // On two lists what goes with no thing asked is struck out at its head.
         // Of tellers a sentence's sign and the prize have rooms of their own, and a case that
         // breaks is struck out at its head.
         const rooms = [
           ...[...(l.table?.cells ?? []), ...l.slots].map((room) => room.box),
+          ...(scene.second.length === 0 ? [] : (l.table?.things ?? []).map((t) => t.box)),
           ...(l.tellers === null ? [] : (l.table?.names ?? []).map((name) => name.box)),
           ...(l.tellers?.tellers ?? []).flatMap((t) => [t.badge, t.prize]),
         ];

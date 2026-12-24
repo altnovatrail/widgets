@@ -1,0 +1,309 @@
+{
+  "description": "The Fork of the lesson matchsticks of grade 3: one stick moved makes 0 - 2 = 7 true, 9 - 2 = 7; beside it 5 + 2 = 7, true and two moves away, and 6 - 2 = 7, one move away and false, each option laid as the sticks it moves.",
+  "scene": {
+    "text": "0-2=7",
+    "box": [
+      {
+        "id": "five",
+        "sum": "5+2=7"
+      },
+      {
+        "id": "nine",
+        "sum": "9-2=7"
+      },
+      {
+        "id": "six",
+        "sum": "6-2=7"
+      }
+    ],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {
+        "across": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:upper-right",
+                "to": "s1:middle"
+              },
+              {
+                "from": "s1:lower-left",
+                "to": "s2:upright"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s1:upper-right",
+                "to": "s1:middle"
+              },
+              {
+                "from": "s1:lower-left",
+                "to": "s2:upright"
+              }
+            ]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "five"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s1:upper-right",
+                "to": "s1:middle"
+              },
+              {
+                "from": "s1:lower-left",
+                "to": "s2:upright"
+              }
+            ]
+          },
+          "chosen": "five"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:upper-right",
+                "to": "s1:middle"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s1:upper-right",
+                "to": "s1:middle"
+              }
+            ]
+          },
+          "chosen": "five"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "six"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s1:upper-right",
+                "to": "s1:middle"
+              }
+            ]
+          },
+          "chosen": "six"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:lower-left",
+                "to": "s1:middle"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s1:lower-left",
+                "to": "s1:middle"
+              }
+            ]
+          },
+          "chosen": "six"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:lower-left",
+                "to": "s1:middle"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "six"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nine"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "nine"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": []
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:middle",
+                "to": "s1:top"
+              }
+            ]
+          }
+        },
+        "refused": "no-stick"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:top",
+                "to": "s9:top"
+              }
+            ]
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s4:lower",
+                "to": "s1:middle"
+              }
+            ]
+          }
+        },
+        "refused": "equals-stays"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s2:across",
+                "to": "s1:middle"
+              }
+            ]
+          }
+        },
+        "refused": "last-stick"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:top",
+                "to": "s1:bottom"
+              }
+            ]
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:top"
+              }
+            ]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s1:top",
+                "to": "s1:middle"
+              },
+              {
+                "from": "s1:middle",
+                "to": "s1:top"
+              },
+              {
+                "from": "s1:top",
+                "to": "s1:middle"
+              },
+              {
+                "from": "s1:middle",
+                "to": "s1:top"
+              }
+            ]
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-nine"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s1:lower-left",
+        "to": "s1:middle"
+      },
+      "text": "9-2=7"
+    }
+  }
+}

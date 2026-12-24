@@ -73,6 +73,8 @@ export interface Truth {
   /** With no prize among knights and liars, the teller whose two cases the table tries, or null. */
   readonly tried: string | null;
   readonly sets: readonly TellerSet[];
+  /** Whether each teller has a square for the learner's tick or cross; with a table its cells take them. */
+  readonly marks: boolean;
 }
 
 /** What a goal of tellers asks: which holds the prize, which are of a sort, or how many are. */
@@ -260,7 +262,13 @@ export function readTruth(
   read: Readers,
 ): Truth | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, ["look", "tellers", "rule"], ["prize", "try", "sets"]);
+  const o = object(
+    value,
+    path,
+    errors,
+    ["look", "tellers", "rule"],
+    ["prize", "try", "sets", "marks"],
+  );
   if (o === undefined) return undefined;
   const look = string(
     o.look,
@@ -306,6 +314,9 @@ export function readTruth(
       message: "a prize to look for where every sentence is false",
     });
   }
+  if (o.marks !== undefined && o.marks !== true) {
+    errors.push({ path: pointer(path, "marks"), message: "true, or left out" });
+  }
   // The rest names tellers, so it is read once each of them is.
   if (errors.length > before) return undefined;
   checkSays({ tellers, prize }, path, errors);
@@ -332,6 +343,7 @@ export function readTruth(
     rule: { is: is as TruthRule, text: text as string },
     tried,
     sets,
+    marks: o.marks === true,
   };
 }
 

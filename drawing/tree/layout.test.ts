@@ -5,7 +5,16 @@ import type { Box } from "../frame.ts";
 import { bounds } from "../line/shapes.ts";
 import { isTag, type Layout, LEAST_ROW, layout, rowOf, SIZES, TARGET } from "./layout.ts";
 import { targetsOf } from "./shown.ts";
-import { named, overlap, PANEL, sceneOf, vectors, WIDTHS, within } from "./vectors.fixture.ts";
+import {
+  NARROW,
+  named,
+  overlap,
+  PANEL,
+  sceneOf,
+  vectors,
+  WIDTHS,
+  within,
+} from "./vectors.fixture.ts";
 
 const node = (l: Layout, id: string) => {
   const laid = l.nodes.get(id);
@@ -118,6 +127,50 @@ describe("the brief's sizes", () => {
     expect(leaf.tick).toMatchObject({ x: right(leaf.box) + 8, width: 28, height: 28 });
     expect((leaf.tick as Box).y + 14).toBe(leaf.y);
     expect(node(l, "star").tick).toBeNull();
+  });
+});
+
+describe("the choices on a panel narrower than the brief's phone", () => {
+  const lines = (l: Layout): number => new Set(l.groups.map((g) => g.box.y)).size;
+
+  test("stand in one line on Шкатулка of grade 3, the panel no higher for its width but by the options", () => {
+    const scene = named("enumeration-3-box");
+    const options = (scene.options ?? []).map((o) => `option-${o.id}`);
+    const at = (width: number) => layout(scene, width, scene.order, options);
+    for (const width of NARROW) {
+      const l = at(width);
+      expect(lines(l), String(width)).toBe(1);
+      expect(l.height, String(width)).toBe(at(PANEL).height);
+      const things = l.groups.flatMap((g) => g.things);
+      for (const [i, t] of things.entries())
+        for (const other of things.slice(i + 1))
+          expect(overlap(t.box, other.box), `${t.id} ${other.id}`).toBe(false);
+    }
+  });
+
+  test("the groups come closer first, their things whole, then all shrink alike, and only then wrap", () => {
+    const scene = named("enumeration-3-box");
+    const c = SIZES.phone.choice;
+    const at = (width: number) => {
+      const [first, second] = layout(scene, width).groups;
+      return {
+        between: (second?.box.x ?? 0) - right(first?.box as Box),
+        thing: first?.things[0]?.box.width ?? 0,
+      };
+    };
+    expect(at(PANEL)).toEqual({ between: c.between, thing: c.pitch });
+    expect(at(246)).toEqual({ between: 7, thing: c.pitch });
+    expect(at(210).between).toBeCloseTo(c.leastBetween);
+    expect(at(210).thing).toBeCloseTo((28 * 190) / 224);
+    expect(lines(layout(scene, 195))).toBe(2);
+  });
+
+  test("a group of five name tags keeps within the panel, each tag smaller", () => {
+    for (const width of NARROW) {
+      const [group] = layout(named("enumeration-2-camp-cards"), width).groups;
+      for (const t of group?.things ?? [])
+        expect(within(t.box, { x: 0, y: 0, width, height: 999 }), `${t.id} ${width}`).toBe(true);
+    }
   });
 });
 
@@ -252,10 +305,35 @@ describe("a tree the scene's moves leave partly undrawn", () => {
     expect(l.row).toBe(52);
   });
 
-  test("a scene that plays nothing keeps the room of the whole tree, the pen's", () => {
+  test("a scene that plays nothing keeps the rows of the branch it names alone, for the pen", () => {
+    const cards = layout(named("enumeration-3-four-cards-new-number"), PANEL);
+    expect(cards.whole).toBe(false);
+    // The six ends of the first card's branch and a row for each other card.
+    expect(cards.tree.height).toBe(9 * 32);
+    expect(cards.nodes.has("one.four.six")).toBe(true);
+    expect(cards.nodes.has("four.one")).toBe(false);
+  });
+
+  test("a scene that plays nothing and names no node keeps the room of the whole tree, the pen's", () => {
     const l = layout(named("enumeration-2-day-out"), PANEL);
     expect(l.whole).toBe(true);
     expect(l.tree.height).toBe(18 * 32);
+  });
+});
+
+describe("four in a row and things that stand twice", () => {
+  test("lay four columns at their sizes on a phone's panel, a target of 24 for each", () => {
+    const l = layout(named("tree-four-in-a-row"), PANEL, "any", [], true);
+    expect(l.tree.width).toBe(24 + 4 * (24 + 40));
+    expect(l.tree.width).toBeLessThanOrEqual(PANEL);
+    expect(node(l, "guitar.drum.bell.trumpet").box.width).toBe(40);
+    expect(l.tree.height).toBe(24 * 32);
+  });
+
+  test("lay the widest tree, 27 leaves, a row each", () => {
+    const l = layout(named("tree-lock-repeats"), PANEL, "any", [], true);
+    expect(l.tree.height).toBe(27 * 32);
+    expect(layout(named("tree-lock-repeats"), 640, "any", [], true).row).toBe(LEAST_ROW);
   });
 });
 

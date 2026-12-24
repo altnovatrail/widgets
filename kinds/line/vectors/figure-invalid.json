@@ -1,0 +1,55 @@
+{
+  "description": "Scenes' figures the kind refuses: rows of two lengths, no square, a sign that is no cell, too many rows, and a member beside.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "things": {
+        "uneven": {
+          "figure": ["##", "#"]
+        },
+        "bare": {
+          "figure": ["..", ".."]
+        },
+        "sign": {
+          "figure": ["#x"]
+        },
+        "tall": {
+          "figure": ["#", "#", "#", "#", "#", "#", "#", "#", "#", "#", "#"]
+        },
+        "both": {
+          "figure": ["#"],
+          "color": "red"
+        }
+      },
+      "holds": ["uneven", "bare", "sign", "tall", "both"]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/things/uneven/figure",
+        "message": "rows of one length"
+      },
+      {
+        "path": "/line/things/bare/figure",
+        "message": "a square at least, \"#\" or \"+\""
+      },
+      {
+        "path": "/line/things/sign/figure",
+        "message": "rows of 1 to 10 cells, each \".\", \"#\", \"+\" or \"o\""
+      },
+      {
+        "path": "/line/things/tall/figure",
+        "message": "an array of 1 to 10 items"
+      },
+      {
+        "path": "/line/things/both/color",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

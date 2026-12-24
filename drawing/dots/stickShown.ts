@@ -4,7 +4,8 @@
 // reach from the solver's best path at the state now —; and the answer of any goal of sticks or
 // digits — the row continued on its room, the squares, the move, and the thing framed in the row of
 // options; and the answer of a plane figure, the lengths its picture does not give on their sides,
-// or a staircase's steps pushed. A showing that would lay nothing is refused with its reason, never
+// or a staircase's steps pushed; and the answer of a figure on squared paper, its squares counted, the
+// halves two by two. A showing that would lay nothing is refused with its reason, never
 // laid empty: a reach past the limit of work has no graph, and the solver says so.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
 import { layoutAt, lyingAt } from "../../kinds/dots/kind.js";
@@ -185,10 +186,32 @@ function lengthsAnswer(scene: Scene): Showing | string {
     : { ...NOTHING, framed, lengths: pushed.length > 0 ? [] : shown, pushed };
 }
 
-/** The answer of any scene: of sticks or digits their own, of lengths theirs, else of a drawing or of bands. */
+/**
+ * The answer on squared paper: of an area, the squares of each figure asked numbered, two halves by
+ * one number, or, of a figure with a side of another slope, the box round each such side, and the
+ * answer framed where the row of options holds it; of the halves joined, the halves so numbered
+ * alone.
+ */
+function squaresAnswer(scene: Scene): Showing | string {
+  const { goal, area } = scene;
+  if (goal === null || !("area" in goal)) return { ...NOTHING, squared: true };
+  const value = area?.value ?? -1;
+  const { figure, than } = goal.area;
+  return {
+    ...NOTHING,
+    framed: scene.box.includes(value) ? value : null,
+    areas: than === null ? [figure] : [figure, than],
+  };
+}
+
+/**
+ * The answer of any scene: of sticks or digits their own, of lengths theirs, of squared paper its
+ * count, else of a drawing or of bands.
+ */
 export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
   if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
   const { goal, plane, lengths } = scene;
+  if (goal !== null && scene.squares !== null) return squaresAnswer(scene);
   return goal !== null && (plane !== null || lengths !== null)
     ? lengthsAnswer(scene)
     : answerShown(scene);

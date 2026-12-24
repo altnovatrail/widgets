@@ -1,0 +1,107 @@
+{
+  "description": "The riddle of grade 3's lesson legs-and-ears, and the last count of its box: eight heads of sparrows and beetles, 2 legs under each, 36 socks told by the words alone, with no bar, which would push the numbers out of sight on a phone. The guess is a tap on an option, let go by the same tap; the answer is 5, 20 socks left over by 4 a swap; 6 is 36 shared by 6, 3 the sparrows, 10 the 20 shared by 2.",
+  "scene": {
+    "bars": {
+      "things": {
+        "beetle": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        },
+        "sparrow": {
+          "picture": "bird",
+          "parts": 2,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 8,
+            "kinds": ["sparrow", "beetle"]
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

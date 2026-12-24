@@ -3,14 +3,19 @@
 // of two rows paired, rounds dealt out, boxes packed, years passed, an option chosen — as the
 // learner makes them, any count as a fork's option makes it, all of the class solve; the solver's
 // showings, the count in steps, the answer and the pairs of two rows, read off the scene with no
-// search, of the class solve too; and a row's things numbered, of the class show, from the module
+// search, of the class solve too; on strips a strip cut, its parts taken, a number written or
+// supposed, of the same class; and a row's things numbered, of the class show, from the module
 // of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
+import { type AnyMove, type AnyScene, type AnyState, isStrips } from "../../kinds/bars/modes.js";
 import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
 import { headsGroup } from "../../kinds/bars/scene.js";
+import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.js";
+import { cutButton, numberPart } from "../../kinds/bars/stripsParts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
-import { type BarsHandle, showCount, spec } from "./show.js";
+import { type AnyShowing, type BarsHandle, showCount, spec } from "./show.js";
 import { answerShown, pairsShown, stepsShown } from "./showings.js";
+import { stripsAnswer } from "./stripsShown.js";
 
 /**
  * Chooses an option as the learner's tap does; refused as `bad-arguments` on an option the lesson's
@@ -39,7 +44,7 @@ const choose: BarsHandle = {
  */
 const byButton = (
   plays: BarsHandle,
-  scenePlays: (scene: Scene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
+  scenePlays: (scene: AnyScene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
   button: (args: Parameters<BarsHandle["run"]>[0]) => string,
 ): BarsHandle => ({
   ...plays,
@@ -49,6 +54,28 @@ const byButton = (
     return hidden ? { ok: false, reason: "bad-arguments" } : plays.run(args, hand);
   },
 });
+
+/** What a scene of things says, or a scene of strips. */
+const eachMode =
+  <Said>(
+    things: (scene: Scene, args: Parameters<BarsHandle["run"]>[0]) => Said,
+    strips: (scene: StripsScene, args: Parameters<BarsHandle["run"]>[0]) => Said,
+  ) =>
+  (scene: AnyScene, args: Parameters<BarsHandle["run"]>[0]): Said =>
+    isStrips(scene) ? strips(scene, args) : things(scene, args);
+
+const never = (): boolean => false;
+
+/** Shows the answer of the scene's goal: on strips, on the parts the lesson's step does not hide. */
+const showAnswer: BarsHandle = {
+  ...spec("show_answer"),
+  run: (args, hand) =>
+    sceneHandle(spec("show_answer"), (scene: AnyScene, _args, state: AnyState) =>
+      isStrips(scene)
+        ? stripsAnswer(scene, state as StripsState, hand.parts)
+        : answerShown(scene, state as State),
+    ).run(args, hand),
+};
 
 /** Deals rounds or packs boxes as the learner's button does. */
 const rounds = (name: "deal" | "pack", button: string): BarsHandle =>
@@ -60,7 +87,7 @@ const rounds = (name: "deal" | "pack", button: string): BarsHandle =>
           ? { deal: { count: args.count as number } }
           : { pack: { count: args.count as number } },
     ),
-    (scene) => scene[name] !== null,
+    eachMode((scene) => scene[name] !== null, never),
     () => button,
   );
 
@@ -88,7 +115,7 @@ export const barsHandles: readonly BarsHandle[] = [
         grow: { in: args.in as string, count: args.count as number },
       }),
     ),
-    (scene, args) => scene.grow && headsGroup(scene.groups)?.id === args.in,
+    eachMode((scene, args) => scene.grow && headsGroup(scene.groups)?.id === args.in, never),
     (args) => growPart(args.in as string),
   ),
   moveHandle(
@@ -110,16 +137,44 @@ export const barsHandles: readonly BarsHandle[] = [
   rounds("pack", PACK_PART),
   byButton(
     moveHandle(spec("year"), (args): Move => ({ year: { count: args.count as number } })),
-    (scene) => scene.year !== null,
+    eachMode((scene) => scene.year !== null, never),
     () => YEAR_PART,
   ),
-  choose,
-  sceneHandle(spec("show_steps"), (scene: Scene) => stepsShown(scene)),
-  sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State) =>
-    answerShown(scene, state),
+  // Of a strip the learner does not cut, and of a number the scene does not lay, the rules refuse.
+  byButton(
+    moveHandle(
+      spec("cut"),
+      (args): AnyMove => ({ cut: { bar: args.bar as string, count: args.count as number } }),
+    ),
+    eachMode(
+      never,
+      (scene, args) =>
+        scene.cut && scene.strips.some((one) => one.id === args.bar && one.form !== "units"),
+    ),
+    (args) => cutButton(args.bar as string),
   ),
-  sceneHandle(spec("show_pairs"), (scene: Scene, args, state: State) =>
-    pairsShown(scene, state, args.rows as readonly string[] | undefined),
+  moveHandle(
+    spec("take_parts"),
+    (args): AnyMove => ({ take: { bar: args.bar as string, count: args.count as number } }),
+  ),
+  byButton(
+    moveHandle(spec("write"), (args): AnyMove => ({ write: args.number as number })),
+    eachMode(never, (scene, args) => scene.numbers?.includes(args.number as number) === true),
+    (args) => numberPart(args.number as number),
+  ),
+  moveHandle(spec("suppose"), (args): AnyMove => {
+    const n = args.number as number;
+    return { suppose: args.of === "unit" ? { unit: n } : { asked: n } };
+  }),
+  choose,
+  sceneHandle(spec("show_steps"), (scene: AnyScene): AnyShowing | string =>
+    isStrips(scene) ? "no-steps" : stepsShown(scene),
+  ),
+  showAnswer,
+  sceneHandle(spec("show_pairs"), (scene: AnyScene, args, state: AnyState): AnyShowing | string =>
+    isStrips(scene)
+      ? "no-rows"
+      : pairsShown(scene, state as State, args.rows as readonly string[] | undefined),
   ),
   showCount,
 ];

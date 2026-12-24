@@ -6,6 +6,9 @@
 import { describe, expect, test } from "vitest";
 import { expr } from "../../kinds/expr/index.ts";
 import type { Scene, State } from "../../kinds/expr/kind.ts";
+import fork3 from "../../kinds/expr/vectors/expr-lesson-3-fork.json" with { type: "json" };
+import factors from "../../kinds/expr/vectors/expr-lesson-3-key.json" with { type: "json" };
+import lucia from "../../kinds/expr/vectors/expr-lesson-3-own-lucia.json" with { type: "json" };
 import fork from "../../kinds/expr/vectors/expr-lesson-fork.json" with { type: "json" };
 import key from "../../kinds/expr/vectors/expr-lesson-key.json" with { type: "json" };
 import lost from "../../kinds/expr/vectors/rules-machine-lost-sticker.json" with { type: "json" };
@@ -41,6 +44,30 @@ const looks = (scene: Scene, state: State) =>
   );
 
 describe("what a state shows", () => {
+  test("writes a supposition of three digits and a box's sign within their places, smaller where a place is", () => {
+    const three = read(lucia.scene);
+    const l = layout(three, 298);
+    const c = l.chain as NonNullable<typeof l.chain>;
+    const filled = { filled: { "tile-1": 420 }, chosen: null };
+    const [number] = written(three, heldOf(three, filled), l);
+    expect(number?.el === "text" && number.text).toBe("420");
+    expect(number?.el === "text" && number.size).toBeCloseTo(13.5, 1);
+    expect(c.font).toBe(15);
+    const turned = read(factors.scene);
+    const state = { filled: { "tile-2": 54, "turn-op-1": "÷3", "turn-op-2": "+14" }, chosen: null };
+    expect(texts(turned, state)).toEqual(["asked ?", "filled 54", "filled ÷3", "filled +14"]);
+    expect(looks(turned, state)).toEqual({
+      "tile-2": "holds 54",
+      "turn-op-1": "holds divides by 3",
+      "turn-op-2": "holds adds 14",
+    });
+    // The fork of grade 3's lesson: 200 comes out at 90, the tile out ringed.
+    const f3 = read(fork3.scene);
+    const at200 = { filled: {}, chosen: null, supposed: 200 };
+    expect(texts(f3, at200)).toEqual(["supposed 200", "supposed 50"]);
+    expect(looks(f3, at200)["tile-3"]).toBe("breaks the supposition");
+  });
+
   test("writes a box's word put on a place in the text language, at a word's size", () => {
     const doubled = read({
       chain: { ops: ["+6", "double"], tiles: ["?", null, 40] },

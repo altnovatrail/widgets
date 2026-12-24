@@ -1013,3 +1013,213 @@ describe("the errors of reading a plane figure", () => {
     expect(errorsOf({ plane: [] })).toEqual([{ path: "/plane", message: "an object" }]);
   });
 });
+
+describe("a plane figure made of several joined at their sides", () => {
+  // Two squares of 4 in a row, the side between them inside.
+  const row = {
+    corners: [
+      [0, 0],
+      [4, 0],
+      [8, 0],
+      [8, 4],
+      [4, 4],
+      [0, 4],
+    ],
+    inner: [
+      [
+        [4, 0],
+        [4, 4],
+      ],
+    ],
+    equal: true,
+  };
+  const sided = (first: object, more = 5) => [first, ...Array.from({ length: more }, () => ({}))];
+  const walks = (figure: object) => ({
+    plane: figure,
+    operations: { walk: {} },
+    goal: { perimeter: {} },
+  });
+  const messagesOf = (figure: object) => errorsOf(walks(figure)).map((e) => e.message);
+
+  test("has its inner sides as parts, in no walk and no perimeter", () => {
+    const scene = read(walks({ ...row, sides: sided({ length: 7 }) }));
+    expect(parts(scene).map((part) => part.id)).toContain("inner-1");
+    expect(
+      proofJson(prove(dots, walks({ ...row, sides: sided({ length: 7 }) }), "0")),
+    ).toMatchObject({ key: 42 });
+    const start = dots.start(scene);
+    const all = play(scene, start, ...[1, 2, 3, 4, 5, 6].map((walk): Move => ({ walk })));
+    expect(walkedOf(scene, all)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(dots.play(scene, start, { walk: 7 } as Move, at)).toEqual({
+      ok: false,
+      reason: "no-side",
+    });
+  });
+
+  test("shares a perimeter among its equal sides, by the ticks they have or as the scene says", () => {
+    const figure = plane({ ...row, sides: sided({ length: "?" }) });
+    const read = told(figure, 42);
+    expect(read).toMatchObject({ lengths: [7, 7, 7, 7, 7, 7] });
+    expect(typeof read === "string" ? [] : read.steps.slice(0, 2)).toEqual([
+      { side: 1, length: 7, by: "perimeter", from: [], among: 6 },
+      { side: 2, length: 7, by: "equal", from: [1] },
+    ]);
+    expect(told(figure, 40)).toBe("a perimeter the sides fit: 6 equal sides would share 40");
+    const ticked = plane(rectangle([{ length: 5 }, { length: "?", ticks: 1 }, {}, { ticks: 1 }]));
+    expect(told(ticked, null)).toMatchObject({ lengths: [5, null, 5, null] });
+  });
+
+  test("has a length told of several sides along one line, which its equal sides share", () => {
+    const along = plane({
+      ...row,
+      sides: sided({ length: "?" }),
+      runs: [{ from: 1, to: 2, length: 18 }],
+    });
+    expect(told(along, null)).toMatchObject({
+      lengths: [9, 9, 9, 9, 9, 9],
+      steps: expect.arrayContaining([{ side: 1, length: 9, by: "run", from: [], among: 2 }]),
+    });
+    // The rest of a run is what its sides told leave of it, and a run told by its sides is held to them.
+    const part = plane({
+      corners: row.corners,
+      inner: row.inner,
+      sides: [{ length: 5 }, {}, { length: 4 }, {}, {}, {}],
+      runs: [{ from: 1, to: 2, length: 12 }],
+    });
+    expect(told(part, null)).toMatchObject({
+      lengths: [5, 7, 4, null, null, 4],
+      steps: expect.arrayContaining([{ side: 2, length: 7, by: "run", from: [1] }]),
+    });
+    // Neither of the two sides below has a length, and the perimeter needs none of them.
+    expect(perimeterOf(part, told(part, null) as never)).toMatchObject({ value: 32 });
+    const off = (length: number, second: object) =>
+      messagesOf({
+        corners: row.corners,
+        inner: row.inner,
+        sides: [{ length: 5 }, second, { length: 4 }, {}, {}, {}],
+        runs: [{ from: 1, to: 2, length }],
+      });
+    expect(off(12, { length: 8 })).toEqual(["a run its sides fit: sides 1 to 2 add up to 13"]);
+    expect(off(5, {})).toEqual(["a run its sides fit: side 2 would be 0"]);
+  });
+
+  test("reads a run into the perimeter of a figure with slanting sides, and into the side it leaves", () => {
+    // Three triangles in a row: the base parted in two, of which only the whole is told.
+    const trapezoid = (last: object) => ({
+      corners: [
+        [0, 6],
+        [6, 6],
+        [12, 6],
+        [9, 0],
+        [3, 0],
+      ],
+      inner: [
+        [
+          [3, 0],
+          [6, 6],
+        ],
+        [
+          [6, 6],
+          [9, 0],
+        ],
+      ],
+      sides: [{}, {}, { length: 5 }, { length: 6 }, last],
+      runs: [{ from: 1, to: 2, length: 12 }],
+    });
+    expect(proofJson(prove(dots, walks(trapezoid({ length: 5 })), "0"))).toMatchObject({ key: 28 });
+    expect(told(plane(trapezoid({ length: "?" })), 29)).toMatchObject({
+      lengths: [null, null, 5, 6, 6],
+      steps: [{ side: 5, length: 6, by: "perimeter", from: [1, 2, 3, 4] }],
+    });
+    expect(told(plane(trapezoid({ length: 5 })), 30)).toBe(
+      "a perimeter the sides fit: they add up to 28",
+    );
+  });
+
+  test("is refused where an inner side is none, a run no straight line, or equal sides differ", () => {
+    const sides = sided({ length: 4 });
+    const inner = (...list: number[][][]) => ({ ...row, sides, inner: list });
+    expect(
+      messagesOf(
+        inner([
+          [4, 0],
+          [4, 0],
+        ]),
+      ),
+    ).toEqual(["a side between two places"]);
+    expect(messagesOf({ ...row, sides, inner: [[[4, 0]]] })).toEqual([
+      "an array of exactly 2 items",
+    ]);
+    // Laid along the edge: it shares more than an end with a side of it.
+    expect(
+      messagesOf({
+        ...row,
+        sides,
+        inner: [
+          [
+            [4, 0],
+            [4, 4],
+          ],
+          [
+            [0, 0],
+            [8, 0],
+          ],
+        ],
+      }),
+    ).toEqual(["a side that meets the others at its ends alone"]);
+    expect(messagesOf({ ...row, sides, equal: false })).toEqual(["true, or left out"]);
+    expect(messagesOf({ ...row, sides: [{ length: 4 }, { length: 5 }, {}, {}, {}, {}] })).toEqual([
+      "the length of the sides equal to it, 4",
+    ]);
+    const run = (from: number, to: number) => ({
+      ...row,
+      sides,
+      runs: [{ from, to, length: 8 }],
+    });
+    expect(messagesOf(run(1, 1))).toEqual(["two sides or more: the length of one is its own"]);
+    expect(messagesOf(run(2, 1))).toHaveLength(1);
+    expect(messagesOf(run(1, 7))).toEqual(["a whole number from 1 to 6"]);
+    // Sides all round the figure end where they begin: no line.
+    expect(messagesOf({ ...row, sides, runs: [{ from: 1, to: 6, length: 36 }] })).toEqual([
+      "sides one after another along one straight line, the first before the last",
+    ]);
+    expect(messagesOf({ ...row, sides, runs: [7] })).toEqual(["an object"]);
+    expect(messagesOf({ ...row, sides, runs: [] })).toHaveLength(1);
+  });
+
+  test("lets two inner sides meet inside it, as the corners of four squares do", () => {
+    const four = {
+      corners: [
+        [0, 0],
+        [4, 0],
+        [8, 0],
+        [8, 4],
+        [8, 8],
+        [4, 8],
+        [0, 8],
+        [0, 4],
+      ],
+      inner: [
+        [
+          [4, 0],
+          [4, 4],
+        ],
+        [
+          [4, 4],
+          [4, 8],
+        ],
+        [
+          [0, 4],
+          [4, 4],
+        ],
+        [
+          [4, 4],
+          [8, 4],
+        ],
+      ],
+      sides: sided({ length: 2 }, 7),
+      equal: true,
+    };
+    expect(proofJson(prove(dots, walks(four), "0"))).toMatchObject({ key: 16 });
+  });
+});

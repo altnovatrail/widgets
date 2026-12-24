@@ -1,0 +1,212 @@
+{
+  "description": "The key of grade 3's lesson on motion: a dog and a cat 84 metres apart come towards each other, 7 and 5 metres a minute. The gap loses 12 metres a minute, 72 and 60 after two, and they meet at minute 7; past the meeting no minute runs, and none of the minutes 3 to 6 is a meeting.",
+  "scene": {
+    "road": {
+      "length": 84,
+      "movers": [
+        {
+          "id": "dog",
+          "picture": "dog",
+          "at": 0,
+          "speed": 7,
+          "goes": "right"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "at": 84,
+          "speed": 5,
+          "goes": "left"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 3,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 7
+        },
+        "state": {
+          "minute": 7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 2
+        },
+        "state": {
+          "minute": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 7
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 8
+        },
+        "refused": "met"
+      },
+      {
+        "move": {
+          "minute": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "minute": 1.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "fill": "dog"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "minute": 1,
+          "lay": "dog"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 7
+      }
+    ]
+  }
+}

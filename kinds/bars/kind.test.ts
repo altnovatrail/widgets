@@ -7,7 +7,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./bars.handles.json" with { type: "json" };
 import { countsOf, standing } from "./counts.ts";
-import { bars, limit, workLimit } from "./index.ts";
+import { things as bars, bars as bothModes, limit, workLimit } from "./index.ts";
 import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
 import { maxOptions, maxParts, thingPart } from "./scene.ts";
 import { barsSchema, schemaId, version } from "./schema.ts";
@@ -755,6 +755,22 @@ const withFence = (members: object) => ({
   },
 });
 
+// Nine seats, stools of 3 legs and chairs of 4, told by cards of their legs, 32 in all.
+const seats = (group: object = {}, more: object = {}) => ({
+  bars: {
+    things: { stool: { parts: 3 }, chair: { parts: 4 }, hen: legs("hen", 2) },
+    groups: [
+      { id: "seats", items: {}, heads: { count: 9, kinds: ["stool", "chair"] }, ...group },
+      { id: "yard", holder: "yard", items: {} },
+    ],
+    whole: 32,
+    fill: true,
+    ...more,
+  },
+  operations: { grow: {} },
+  goal: { heads: { in: "seats" } },
+});
+
 describe("heads behind a fence, grow and heads", () => {
   const grow = (count: number, group = "fence"): Move => ({ grow: { in: group, count } });
 
@@ -847,6 +863,47 @@ describe("heads behind a fence, grow and heads", () => {
     ]);
     expect(goal({ of: "hen" })).toEqual([
       { path: "/goal/heads", message: 'the member "in" is missing' },
+    ]);
+  });
+
+  test("reads heads told by cards of their number of parts, in no holder, and grows them", () => {
+    const scene = read(seats());
+    expect(scene.things.get("chair")).toEqual({
+      picture: null,
+      parts: 4,
+      part: null,
+      packs: false,
+    });
+    expect(scene.groups[0]?.holder).toBeNull();
+    expect(scene.answer).toBe(5);
+    const start = bars.start(scene);
+    expect(bars.meets(scene, play(scene, start, grow(5, "seats")))).toBe(true);
+    expect(refusal(scene, start, grow(10, "seats"))).toBe("no-heads");
+  });
+
+  test("refuses a card that is no head, and heads of cards behind a fence or beside a thing", () => {
+    const at = "/bars/groups/0/heads";
+    const message = "cards in no holder, beside no other thing";
+    expect(errorsOf(seats({ holder: "fence" }))).toEqual([{ path: at, message }]);
+    expect(errorsOf(seats({ items: { hen: 1 } }))).toEqual([{ path: at, message }]);
+    // A card's parts have no name, a hen's do.
+    expect(errorsOf(seats({ heads: { count: 9, kinds: ["hen", "chair"] } }))).toEqual([
+      {
+        path: `${at}/kinds`,
+        message: "two kinds with parts of one name, the second with more of them",
+      },
+    ]);
+    const things = { stool: { parts: 3 }, chair: { parts: 4 }, six: { parts: 6 } };
+    expect(errorsOf(seats({}, { things }))).toEqual([
+      { path: "/bars/things/six", message: "a picture, but for heads' kinds" },
+    ]);
+    const yard = [{ id: "yard", items: { chair: 1 } }];
+    expect(errorsOf(seats({}, { groups: [seats().bars.groups[0], ...yard] }))).toEqual([
+      { path: "/bars/groups/1/items/chair", message: "a thing with a picture" },
+    ]);
+    const added = { ...seats(), operations: { add: [{ to: "yard", thing: "chair" }] } };
+    expect(errorsOf(added)).toEqual([
+      { path: "/operations/add/0/thing", message: "a thing with a picture" },
     ]);
   });
 
@@ -1123,28 +1180,37 @@ describe("the tasks of the topic", () => {
     "compare-groups-stones-for-a-path": "9",
     "compare-groups-lemon-box-given": "15",
     "compare-groups-strawberry-boxes-even": "12",
+    // Grade 3, on strips, whose task lays its options beside the sheet too.
+    "compare-groups-seeds-of-kofi-and-ilse": "8",
+    "compare-groups-steps-of-two-staircases": "30",
+    "compare-groups-red-and-blue-parcels": "280",
+    "compare-groups-points-of-three-players": "60",
+    // Grade 3, any two kinds, three of them told by cards.
+    "legs-and-ears-stools-and-chairs-hall": "5",
+    "legs-and-ears-paper-stars-window": "7",
+    "legs-and-ears-ant-and-mouse-puppets": "6",
+    "legs-and-ears-short-and-long-trains": "6",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
     const file = new URL(`./vectors/${task}.json`, import.meta.url);
     const vector = JSON.parse(readFileSync(file, "utf8")) as { scene: unknown; proof: Json };
-    const proof = proofJson(prove(bars, vector.scene, "0"));
+    const proof = proofJson(prove(bothModes, vector.scene, "0"));
     expect(proof).toEqual(vector.proof);
     const proved = (proof as { readonly key?: unknown }).key as number | readonly string[];
     // A number is written in figures; a group is the label its statement names it by.
-    const scene = read(vector.scene);
     const written =
       typeof proved === "number"
         ? String(proved)
-        : scene.groups.find((group) => group.id === proved[0])?.label;
+        : read(vector.scene).groups.find((group) => group.id === proved[0])?.label;
     expect(written).toBe(key);
   });
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
-      // The lessons of grade 2 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups)-2-/.test(file))
+      // The lessons of grades 2 and 3 name their own vectors by the topic and the grade.
+      .filter((file) => !/^(legs-and-ears|compare-groups)-[23]-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });
@@ -1231,6 +1297,7 @@ describe("the schema", () => {
     ["most-parts", asking({ "most-parts": {} }), true, true],
     ["a thing with no strip", things({ picture: "cupcake" }), true, true],
     ["a wheel", things({ picture: "car", parts: 4, part: "wheel" }), true, true],
+    ["a card that is no head", things({ parts: 4 }), true, false],
     ["an empty group", group({ items: {} }), true, true],
     [
       "a group with no holder",
@@ -1302,10 +1369,12 @@ describe("the schema", () => {
           groups: [fork.bars.groups[0], without(fork.bars.groups[1] as object, "holder")],
         },
       },
-      false,
+      true,
       false,
     ],
     ["heads beside things", withFence({ items: { hen: 1 } }), false, false],
+    ["heads told by cards", seats(), true, true],
+    ["cards behind a fence", seats({ holder: "fence" }), true, false],
     [
       "heads that do not grow in parts",
       withFence({ heads: { count: 6, kinds: ["cat", "hen"] } }),
@@ -1420,6 +1489,8 @@ describe("the schema", () => {
     ["a picture of no set", things({ picture: "spider" }), false, false],
     ["parts of 7", things({ picture: "dog", parts: 7, part: "leg" }), false, false],
     ["parts with no part", things({ picture: "dog", parts: 4 }), false, false],
+    ["a part with no picture", things({ parts: 4, part: "leg" }), false, false],
+    ["a thing of nothing", things({}), false, false],
     ["a part with no parts", things({ picture: "dog", part: "leg" }), false, false],
     ["a part of no kind", things({ picture: "dog", parts: 4, part: "paw" }), false, false],
     ["no group", { bars: { ...farm.bars, groups: [] } }, false, false],
@@ -1755,7 +1826,7 @@ describe("the schema", () => {
     for (const k of [
       1,
       14,
-      100,
+      1000,
       ["yard"],
       ["joss"],
       ["saucers-7"],
@@ -1766,7 +1837,7 @@ describe("the schema", () => {
     }
     for (const k of [
       0,
-      101,
+      1001,
       2.5,
       ["yard", "pen"],
       ["big-yard"],

@@ -1,5 +1,5 @@
 {
-  "description": "A difference of letters: AA - B = 5B, the goal the number of the top row, 66. Both cells of A filled meet it.",
+  "description": "A difference of letters: AA - B = 5B, the goal the number of the top row, 66. One tap fills both cells of A and meets it.",
   "scene": {
     "column": {
       "sign": "-",
@@ -25,21 +25,6 @@
         "move": {
           "fill": {
             "at": "cell-1-1",
-            "number": 6
-          }
-        },
-        "state": {
-          "filled": {
-            "cell-1-1": 6
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "fill": {
-            "at": "cell-1-2",
             "number": 6
           }
         },

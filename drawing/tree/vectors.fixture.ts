@@ -6,8 +6,17 @@ import type { Scene } from "../../kinds/tree/kind.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 import { inWays } from "./layout.ts";
 
-/** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
-export const WIDTHS = [PANEL, 390, 640] as const;
+/**
+ * The widths of a panel that comes while a phone's sheet is drawn back, or fills a phone's sheet
+ * beside the tools, narrower than the brief's phone.
+ */
+export const NARROW = [210, 246, 287] as const;
+
+/**
+ * The widths every vector is laid at: the narrow ones, the phone's panel, a phone's whole width and
+ * the test host's.
+ */
+export const WIDTHS = [...NARROW, PANEL, 390, 640] as const;
 
 export const folder = new URL("../../kinds/tree/vectors/", import.meta.url);
 

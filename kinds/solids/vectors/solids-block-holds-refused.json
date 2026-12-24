@@ -1,0 +1,31 @@
+{
+  "description": "Cubes given beside what is gone from a whole block, and a layer to lift in a glass box.",
+  "scene": {
+    "block": {
+      "size": [2, 2, 2],
+      "holds": [[1, 1], [1, 1]],
+      "out": [
+        {
+          "corners": "top"
+        }
+      ],
+      "glass": true,
+      "lift": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/out",
+        "message": "none: the scene gives the cubes that stand"
+      },
+      {
+        "path": "/block/lift",
+        "message": "no layer lifted in a glass box"
+      }
+    ]
+  }
+}

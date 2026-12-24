@@ -39,6 +39,7 @@ import {
   rowNotes,
   rowStrokes,
   rowsHeldOf,
+  sumWords,
 } from "./rowShowing.js";
 import {
   framedBoxes,
@@ -68,6 +69,9 @@ type Chosen = {
 /** Whether a scene is of moves on the balances of things, laid at the pans its state holds. */
 const weighing = (scene: Scene): boolean => scene.moves.length > 0 && !isRows(scene);
 
+/** Whether what a scene's state holds changes the parts laid: on the pans, or in the new row. */
+const laidByState = (scene: Scene): boolean => weighing(scene) || scene.join;
+
 export class BalanceDrawing
   extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
   implements Showings
@@ -78,7 +82,7 @@ export class BalanceDrawing
 
   // The options' words where the scene gives none are the interface's, so the panel is laid in
   // the language; what a lesson's step hides moves no part shown. A scene of moves is laid at the
-  // pans its state holds.
+  // pans its state holds, and one that joins its rows with what its new row holds.
   protected laidOut(
     scene: Scene,
     width: number,
@@ -90,7 +94,7 @@ export class BalanceDrawing
   }
 
   protected override buttons(scene: Scene): readonly string[] {
-    return parts(scene).flatMap((part) => (part.of === "share" ? [part.id] : []));
+    return parts(scene).flatMap(({ id, of }) => (of === "share" || of === "halve" ? [id] : []));
   }
 
   // A move on the balances the rules refuse is said under the panel, and its undo and reset lie
@@ -120,11 +124,11 @@ export class BalanceDrawing
   }
 
   // A new scene, and every new state — the tap that filled the place, an undo, the tutor's move —,
-  // takes the tutor's showings away; a new state of moves lays the pans anew at what it holds.
+  // takes the tutor's showings away; a new state of moves, or of the new row, is laid anew.
   protected turned(scene: boolean, state: boolean): void {
     if (state) this.unshown();
     const view = this.view;
-    if (state && !scene && view !== undefined && weighing(view.scene)) this.relay();
+    if (state && !scene && view !== undefined && laidByState(view.scene)) this.relay();
   }
 
   protected override spoken(): void {
@@ -154,7 +158,11 @@ export class BalanceDrawing
     const chosen = { place: next.place, shape: next.shape ?? null };
     this.chosen = chosen.place === null && chosen.shape === null ? undefined : chosen;
     const taken = next.move === undefined ? undefined : this.surface.play(next.move);
-    this.say(tapSaid(next, taken?.ok ?? true, this.lang));
+    // A move on the new row says why it is refused; every other tap of options and rows only that it is.
+    const why = taken?.ok === false && view.scene.join ? taken.reason : undefined;
+    this.say(
+      why === undefined ? tapSaid(next, taken?.ok ?? true, this.lang) : refusedSaid(why, this.lang),
+    );
     this.lay();
   }
 
@@ -174,7 +182,7 @@ export class BalanceDrawing
     ];
     const [label, keys] =
       l.rows !== null
-        ? [w.rows, w.rowKeys]
+        ? [w.rows, scene.join ? w.joinKeys : w.rowKeys]
         : weighing(scene)
           ? [w.panel, w.weighKeys]
           : [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];
@@ -207,13 +215,14 @@ export class BalanceDrawing
         ...[
           ...rowStrokes(scene, l.rows, rowsHeld as RowsHeld),
           ...rowNotes(l.rows, rowsHeld as RowsHeld, this.lang),
+          ...sumWords(l.rows, this.lang),
         ].map((d) => this.figure(d)),
       );
     }
     for (const option of l.options) out.push(...option.lines.map((drawn) => this.figure(drawn)));
     out.push(
       ...this.marked(marks, partBoxes(scene, l, this.lang), (mark, box) =>
-        markBox(mark.id, box, mark.kind),
+        markBox(mark.id, box, mark.kind, scene.join),
       ),
     );
     return { label, keys, figures: out };

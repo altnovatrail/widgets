@@ -1,0 +1,261 @@
+{
+  "description": "A task of Сам of grade 3's lesson legs-and-ears: nine seats, stools of 3 legs and chairs of 4, told by cards of their legs, 32 in all. Nine stools have 27, and the 5 left over are a leg each for 5 chairs. The options are the task's own.",
+  "scene": {
+    "bars": {
+      "things": {
+        "chair": {
+          "parts": 4
+        },
+        "stool": {
+          "parts": 3
+        }
+      },
+      "groups": [
+        {
+          "id": "seats",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["stool", "chair"]
+          }
+        }
+      ],
+      "whole": 32,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "seats"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "seats": {
+          "chair": 0,
+          "stool": 9
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 1,
+              "stool": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 2,
+              "stool": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 3,
+              "stool": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 4,
+              "stool": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 5,
+              "stool": 4
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 6,
+              "stool": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 7,
+              "stool": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 8,
+              "stool": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 9,
+              "stool": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": 1
+          }
+        },
+        "refused": "no-heads"
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": -4
+          }
+        },
+        "state": {
+          "counts": {
+            "seats": {
+              "chair": 5,
+              "stool": 4
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "seats",
+            "count": -1
+          }
+        },
+        "refused": "none-grown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "seats-1",
+        "seats-2",
+        "seats-3",
+        "seats-4",
+        "seats-5",
+        "seats-6",
+        "seats-7",
+        "seats-8",
+        "seats-9"
+      ],
+      "each": [3, 3, 3, 3, 3, 3, 3, 3, 3],
+      "left": 5,
+      "steps": [1, 2, 3, 4, 5]
+    }
+  }
+}

@@ -403,7 +403,7 @@ describe("the card as an option's picture shows it", () => {
     ]);
     expect(errors(scene(sunCard, { option: "b", turn: 1 }, { options }))).toContainEqual({
       path: "/goal/card_as",
-      message: "a turn, a mirror or an option, one of the three",
+      message: "a turn, a mirror, a mirror and then a turn, or an option alone",
     });
     // The colours turned and the dot left: no way the card lies shows it.
     const half = sun({ A2: "yellow", B1: "blue" }, "v1:h0", {}, "v0:h2");
@@ -523,7 +523,7 @@ describe("the schema of the kind", () => {
       { turn: 0 },
       { turn: 4 },
       { mirror: "middle" },
-      { turn: 1, mirror: "left" },
+      { turn: 1, mirror: "left", option: "a" },
     ]) {
       expect(sceneValid(scene(sunCard, goal))).toBe(false);
       expect(errors(scene(sunCard, goal))).not.toEqual([]);

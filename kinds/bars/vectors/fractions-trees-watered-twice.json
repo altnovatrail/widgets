@@ -1,0 +1,100 @@
+{
+  "description": "Two quarters of all the trees are watered, and 14 are still dry. The bar opens uncut with the \"?\" under all of it, 28; cut into 4 with two parts crossed out it shows the 14 over the other two.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "trees",
+          "label": "All the trees",
+          "into": [
+            {
+              "parts": 4,
+              "taken": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "trees",
+          "number": "?"
+        },
+        {
+          "left": "trees",
+          "number": 14
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "trees": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "trees",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "trees": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "trees",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "trees": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "trees",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "trees": [2]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "trees": 28
+      }
+    }
+  }
+}

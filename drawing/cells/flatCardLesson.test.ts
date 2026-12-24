@@ -142,7 +142,7 @@ describe("the tasks solved alone", () => {
     const start = kind.start(scene);
     expect(label(start, "A1")).toBe("green square");
     expect(label(start, "A2")).toBe("green at the top and left");
-    expect(label(start, "A2", "ru")).toBe("зелёная четверть сверху и слева");
+    expect(label(start, "A2", "ru")).toBe("зелёная сверху и слева");
     const back = last(scene, ["turn", "turn", "turn"]);
     expect(back).toMatchObject({ card: { turn: 3, mirrored: false } });
     // The square that stood at the top right lies at the top left, its half at the left and the bottom.

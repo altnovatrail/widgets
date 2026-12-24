@@ -1,5 +1,5 @@
 {
-  "description": "A box where the scene cannot take it: a number twice, a number past 99, the box beside options, and a row that tips. Each is refused where it stands.",
+  "description": "A box where the scene cannot take it: a number twice, a number past 1000, the box beside options, and a row that tips. Each is refused where it stands.",
   "scene": {
     "things": {
       "circle": {
@@ -30,7 +30,7 @@
       }
     ],
     "options": ["circle", "star"],
-    "box": [4, 4, 100]
+    "box": [4, 4, 1001]
   },
   "seed": "0",
   "sequences": [],
@@ -43,7 +43,7 @@
       },
       {
         "path": "/box/2",
-        "message": "a whole number from 1 to 99"
+        "message": "a whole number from 1 to 1000"
       },
       {
         "path": "/box",

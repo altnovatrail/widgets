@@ -222,16 +222,16 @@ describe("what the panel says after a tap", () => {
       "Slot chosen: tap a name among the options.",
     );
     expect(tapSaid({ said: "picked" }, key.boxGroup, true, "ru")).toBe(
-      "Ячейка выбрана: коснитесь имени из вариантов.",
+      "Ячейка выбрана: нажми на имя среди вариантов.",
     );
     expect(tapSaid({ said: "picked" }, cases.boxGroup, true, "ru")).toBe(
-      "Ячейка выбрана: коснитесь вещи из вариантов.",
+      "Ячейка выбрана: нажми на вещь среди вариантов.",
     );
   });
 
   test("says a slot comes first, why an item goes in no slot, that the rules refused a move, and nothing after a move taken", () => {
     expect(tapSaid({ said: "first" }, "who", true, "ru")).toBe(
-      "Сначала коснитесь ячейки, потом имени или вещи.",
+      "Сначала нажми на ячейку, потом на имя или вещь.",
     );
     expect(tapSaid({ said: "first" }, "who", true, "en")).toBe(
       "Tap a slot first, then a name or a thing.",

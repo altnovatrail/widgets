@@ -1,0 +1,45 @@
+{
+  "description": "A scene refused: no number told gives the second strip's amount.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ann",
+          "units": 2
+        },
+        {
+          "id": "bo",
+          "into": [
+            {
+              "parts": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "ann",
+          "number": 10
+        },
+        {
+          "over": "bo",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strips/bars/1",
+        "message": "a strip whose amount the numbers told give"
+      }
+    ]
+  }
+}

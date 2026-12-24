@@ -1,0 +1,312 @@
+{
+  "description": "The task shape-sums-triangles-and-moons of Сам with the row of options: three purple triangles + a yellow moon = 100, the triangle + three moons = 60, the \"?\" the triangle; the box 10, 25, 30, 40 and 60. The two rows joined hold four of each, 160: half is two of each, 80, half of that one of each, 40, and a tap more gives both halves back. A row holds three of a shape, so none comes off the half. The witness shares the sum in four and takes that off row 1: two triangles, 60, the key 30, the module's.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "purple"
+      },
+      "moon": {
+        "shape": "moon",
+        "color": "yellow"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle",
+            "count": 3
+          },
+          {
+            "thing": "moon"
+          }
+        ],
+        "right": [
+          {
+            "number": 100
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "moon",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 60
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [10, 25, 30, 40, 60],
+    "join": true,
+    "goal": {
+      "weight": [
+        {
+          "thing": "triangle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "halves": 0,
+        "off": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "refused": "not-even"
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 1,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "refused": "not-held"
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 2,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "refused": "not-held"
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 1,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 2,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "chosen": 40,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 2,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 2,
+            "off": []
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 25
+        },
+        "state": {
+          "chosen": 25,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 40
+        },
+        "state": {
+          "chosen": 40,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "chosen": 60,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30,
+          "joined": {
+            "rows": [],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2],
+          "shared": 4,
+          "from": 1,
+          "thing": "triangle",
+          "number": 30
+        },
+        {
+          "row": 1,
+          "thing": "moon",
+          "number": 10
+        }
+      ]
+    }
+  }
+}

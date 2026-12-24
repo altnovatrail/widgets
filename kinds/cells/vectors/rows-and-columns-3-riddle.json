@@ -1,0 +1,283 @@
+{
+  "description": "The riddle of grade 3's lesson of rows and columns, and its last stage: a star, a circle, a heart and a triangle once in each row and each column of a mosaic of 4 by 4, the \"?\" on A4. Row A and column 4 leave the \"?\" a circle or a triangle, and row D and column 4 leave D4 the triangle alone; then the \"?\" is the circle. The guess is a fill of the \"?\": the triangle, the star and the heart meet nothing, and the circle meets the goal. In the last stage the triangle is laid on D4 by the step's view: a triangle on the \"?\" then stands twice in column 4, and the circle meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "star": {
+          "shape": "star",
+          "color": "yellow"
+        },
+        "circle": {
+          "shape": "circle",
+          "color": "red"
+        },
+        "heart": {
+          "shape": "heart",
+          "color": "blue"
+        },
+        "triangle": {
+          "shape": "triangle",
+          "color": "green"
+        }
+      },
+      "holds": {
+        "A2": "heart",
+        "A3": "star",
+        "C4": "star",
+        "D1": "heart",
+        "D2": "star",
+        "D3": "circle"
+      },
+      "asked": "A4"
+    },
+    "view": "flat",
+    "operations": {
+      "fill": {
+        "box": ["star", "circle", "heart", "triangle"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "triangle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "triangle"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "star"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "star"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "heart"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "heart"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "circle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "circle"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "D4",
+            "thing": "triangle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "D4": "triangle"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "triangle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "triangle",
+            "D4": "triangle"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A4",
+            "thing": "circle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A4": "circle",
+            "D4": "triangle"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-circle"],
+    "asks": "parts",
+    "witness": {
+      "at": "A4",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["star", "heart"],
+          "left": ["circle", "triangle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["star", "heart"],
+          "left": ["circle", "triangle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["heart"],
+          "left": ["star", "circle", "triangle"],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["star", "heart"],
+          "left": ["circle", "triangle"],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["star", "circle"],
+          "left": ["heart", "triangle"],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["star"],
+          "left": ["circle", "heart", "triangle"],
+          "by": ["column-4"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["circle", "triangle"],
+          "left": ["star"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["star", "heart"],
+          "left": ["circle", "triangle"],
+          "by": ["row-C", "column-1"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["star", "heart"],
+          "left": ["circle", "triangle"],
+          "by": ["row-C", "column-2"]
+        },
+        {
+          "cell": "C3",
+          "lost": ["star", "circle", "triangle"],
+          "left": ["heart"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "B3",
+          "lost": ["heart"],
+          "left": ["triangle"],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["triangle"],
+          "left": ["circle"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["circle", "triangle"],
+          "left": ["heart"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["circle"],
+          "left": ["triangle"],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["triangle"],
+          "left": ["circle"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "A1",
+          "lost": ["circle"],
+          "left": ["triangle"],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["triangle"],
+          "left": ["circle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "D4",
+          "lost": ["star", "circle", "heart"],
+          "left": ["triangle"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

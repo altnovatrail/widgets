@@ -1,0 +1,53 @@
+{
+  "description": "Goals of a sheet at one point of its opening that the kind refuses: more folds opened than the statement folds, and a count of holes beside them.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["h2", "v3"],
+        "unfold": true
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h2",
+            "lay": "top"
+          },
+          {
+            "line": "v3",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C5",
+            "sign": "star"
+          }
+        ],
+        "opened": 3,
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as/opened",
+        "message": "a whole number from 0 to 2"
+      },
+      {
+        "path": "/goal/paper_as/opened",
+        "message": "folds opened beside a count of holes, which the sheet has once it is open"
+      }
+    ]
+  }
+}

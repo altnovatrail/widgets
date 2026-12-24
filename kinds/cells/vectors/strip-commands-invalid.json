@@ -1,0 +1,48 @@
+{
+  "description": "Strips of commands the kind refuses: a page's arrow in the strip, in a frame and in the box of a strip whose figure faces a way.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C1",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": [
+          "step",
+          "right",
+          {
+            "repeat": 2,
+            "arrows": ["up", "step"]
+          },
+          null
+        ],
+        "box": ["turn-left", "left"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/arrows/1",
+        "message": "one of step, turn-left, turn-right"
+      },
+      {
+        "path": "/operations/strip/arrows/2/arrows/0",
+        "message": "one of step, turn-left, turn-right"
+      },
+      {
+        "path": "/operations/strip/box/1",
+        "message": "one of step, turn-left, turn-right"
+      }
+    ]
+  }
+}

@@ -201,6 +201,45 @@ describe("a tap", () => {
     }
   });
 
+  test("on rows that are joined adds a row wherever on it, takes half by the button and chooses a number", () => {
+    const pair = (a: string, b: string, number: number) => ({
+      left: [{ thing: a }, { thing: b }],
+      right: [{ number }],
+      tilt: "level",
+    });
+    const joining = read({
+      things: { ...base.things, ship: pic("ship") },
+      balances: [pair("kite", "bus", 17), pair("bus", "ship", 13), pair("kite", "ship", 20)],
+      box: [5, 8, 12],
+      join: true,
+      goal: { weight: [{ thing: "ship" }] },
+    });
+    const l = layout(joining, 306, "en");
+    expect(targets(joining, l).map((t) => t.id)).toEqual([
+      "row-1",
+      "row-2",
+      "row-3",
+      "halve",
+      "number-5",
+      "number-8",
+      "number-12",
+    ]);
+    const tapped = (id: string) => tapOn(joining, target(joining, id), null);
+    expect(tapped("row-2")).toEqual({ move: { join: 2 }, place: null, shape: null });
+    expect(tapped("halve")).toEqual({ move: { halve: true }, place: null, shape: null });
+    expect(tapped("number-8")).toEqual({ move: { choose: 8 }, place: null, shape: null });
+    const shape = l.rows?.rows[1]?.items[1]?.box ?? { x: 0, y: 0, width: 0, height: 0 };
+    expect(hit(joining, l, { x: shape.x + 2, y: shape.y + 2 })?.id).toBe("row-2");
+    // The button a step hides, or that no tap reaches while the host takes every touch, is no target.
+    for (const none of [
+      layout(joining, 306, "en", ["halve"]),
+      layout(joining, 306, "en", [], undefined, false, true),
+    ]) {
+      expect(targets(joining, none).map((t) => t.id)).not.toContain("halve");
+      expect(none.height).toBe(l.height);
+    }
+  });
+
   test("on rows of a scene of moves is none", () => {
     const moves = read({
       things: { star: { shape: "star", color: "green" } },

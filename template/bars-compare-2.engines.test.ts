@@ -9,7 +9,7 @@
 // Every state is held to what the kind's rules give in Node, and every message to the protocol.
 import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
-import { bars } from "../kinds/bars/index.ts";
+import { things as bars } from "../kinds/bars/index.ts";
 import type { Move, Scene, State } from "../kinds/bars/kind.ts";
 import { engines, parts, played, quiet, tap } from "./harness.ts";
 import { at, scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";

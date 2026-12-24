@@ -30,8 +30,14 @@ import {
 } from "../../kinds/bars/counts.js";
 import { choosing } from "../../kinds/bars/kind.js";
 import { hidesRounds, hidesYears } from "../../kinds/bars/parts.js";
-import type { Group, Scene, Thing } from "../../kinds/bars/scene.js";
-import { packOf, thingPart } from "../../kinds/bars/scene.js";
+import {
+  type Group,
+  packOf,
+  pictureOf,
+  type Scene,
+  type Thing,
+  thingPart,
+} from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { type Box, boxAround } from "../frame.js";
 import { type Holder, holderFigures } from "../holders.js";
@@ -951,7 +957,7 @@ export function rowsLayout(
       if (t.came !== null && !dealt)
         back.push(rect(`came ${t.came}`, x - 1, y - 1, w + 2, h + 2, 5));
       if (t.standing.hidden) front.push(...holderFigures("fence", t.box, { edge: 2, trunk: 0 }));
-      else if (t.standing.ten) pictures.push(...packFigures(t.picture, t.thing.picture, packOf));
+      else if (t.standing.ten) pictures.push(...packFigures(t.picture, pictureOf(t.thing), packOf));
       else pictures.push(pictureFigure(t));
     }
     for (let i = row.used; i < row.used + row.left; i++) {
@@ -1100,7 +1106,7 @@ export function pickedFigures(l: Layout, part: string | null, scene: Scene): Fig
   if (t === undefined || t.standing.hidden) return [];
   const { x, y, width: w, height: h } = t.picture;
   if (t.standing.ten) {
-    return [...packFigures(t.picture, t.thing.picture, packOf), rect("picked", x, y, w, h, 4)];
+    return [...packFigures(t.picture, pictureOf(t.thing), packOf), rect("picked", x, y, w, h, 4)];
   }
   const r = Math.min(w * 0.62, gridOf(scene, l.width).pitch / 2);
   return [circle("picked", x + w / 2, y + h / 2, r), pictureFigure(t)];

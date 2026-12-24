@@ -1,0 +1,20 @@
+{
+  "description": "A side is in one run at most, as its length is told of it once.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 4], [8, 4], [4, 4], [0, 4]],
+      "inner": [[[4, 0], [4, 4]], [[8, 0], [8, 4]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "equal": true,
+      "runs": [{ "from": 1, "to": 2, "length": 8 }, { "from": 2, "to": 3, "length": 8 }]
+    },
+    "operations": { "walk": {} },
+    "goal": { "perimeter": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/plane/runs/1", "message": "sides of no other run" }]
+  }
+}

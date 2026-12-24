@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest";
 import { balance } from "../../kinds/balance/index.ts";
 import type { Move, Scene, State } from "../../kinds/balance/kind.ts";
 import type { Box } from "../frame.ts";
+import { shownItems } from "./answer.ts";
 import { layout } from "./layout.ts";
 import {
   drawnItems,
@@ -18,6 +19,7 @@ import {
   rowNotes,
   rowStrokes,
   rowsHeldOf,
+  sumWords,
 } from "./rowShowing.ts";
 import type { LaidRows } from "./rows.ts";
 import { framedBoxes, markBox, partBoxes, shownParts, tapped } from "./showing.ts";
@@ -355,6 +357,98 @@ describe("the parts of rows", () => {
       label: "question mark",
       look: "",
     });
+  });
+});
+
+// The lesson's Ключ of grade 3: a triangle + a circle = 17, the circle + a square = 13, the triangle
+// + the square = 20, its rows joined.
+describe("the new row", () => {
+  const joining = read("shape-sums-3-key");
+  const at = (rows: number[], halves = 0, off: number[] = []) =>
+    state({ chosen: null, joined: { rows, halves, off } });
+  const laid = (s: State) => layout(joining, 306, "en", [], s).rows as LaidRows;
+  const looks = (s: State, lang: "en" | "ru" = "en") =>
+    Object.fromEntries(rowLooks(joining, laid(s), rowsHeldOf(joining, s), lang));
+
+  test("shows in words the rows in it, what it holds, the half and the row off it", () => {
+    expect(looks(at([]))).toEqual({ sum: "empty", halve: "not now" });
+    expect(looks(at([1, 2, 3]))).toEqual({
+      "row-1": "in the new row",
+      "row-2": "in the new row",
+      "row-3": "in the new row",
+      sum: "shapes: 6, together 50",
+    });
+    expect(looks(at([1, 2, 3], 1, [2]))).toEqual({
+      "row-1": "in the new row",
+      "row-2": "taken off the half",
+      "row-3": "in the new row",
+      sum: "shapes: 1, together 12",
+      halve: "half taken, not now",
+    });
+    expect(looks(at([1, 2, 3], 1, [2]), "ru")).toMatchObject({
+      "row-2": "снят с половины",
+      sum: "фигур: 1, вместе 12",
+      halve: "взята половина, сейчас нельзя",
+    });
+    const twice = read("shape-sums-3-box-triangles-and-moons");
+    const s = at([1, 2], 2);
+    const l = layout(twice, 306, "ru", [], s).rows as LaidRows;
+    expect(rowLooks(twice, l, rowsHeldOf(twice, s), "en").get("halve")).toBe(
+      "half taken, times: 2",
+    );
+    expect(rowLooks(twice, l, rowsHeldOf(twice, s), "ru").get("halve")).toBe(
+      "половина взята, раз: 2",
+    );
+  });
+
+  test("draws the shapes in it, its beam, and the words on its place while empty and on its button", () => {
+    const [empty, full] = [laid(at([])), laid(at([1, 2, 3]))];
+    const texts = (l: LaidRows, lang: "en" | "ru") =>
+      sumWords(l, lang).map((d) => ("text" in d ? d.text : ""));
+    expect(texts(empty, "ru")).toEqual(["сюда складываются ряды", "Половина"]);
+    expect(texts(full, "en")).toEqual(["Half"]);
+    const hidden = layout(joining, 306, "en", ["halve"], at([1])).rows as LaidRows;
+    expect(sumWords(hidden, "en")).toEqual([]);
+    expect(sumWords(rowsOf(key), "en")).toEqual([]);
+    const held = rowsHeldOf(joining, at([1, 2, 3]));
+    expect(drawnItems(joining, full, held).filter((it) => it.id.startsWith("sum-"))).toHaveLength(
+      7,
+    );
+    const beams = (l: LaidRows) =>
+      rowStrokes(joining, l, held).filter((d) => d.look === "row-beam").length;
+    expect([beams(empty), beams(full)]).toEqual([4, 5]);
+  });
+
+  test("is written over by the solver's numbers as the task's rows are", () => {
+    const s = at([1, 2, 3], 1);
+    const values = { triangle: 12, circle: 5, square: 8 };
+    const shown = shownItems(joining, laid(s), rowsHeldOf(joining, s), {
+      pans: [],
+      options: [],
+      row: [],
+      values,
+    });
+    expect(shown.slice(-3).map((it) => [it.id, "written" in it.shown && it.shown.written])).toEqual(
+      [
+        ["sum-left-1", 12],
+        ["sum-left-2", 5],
+        ["sum-left-3", 8],
+      ],
+    );
+  });
+
+  test("is tapped, in a lesson's next step, at the row added and at its button, whose marks cross no other row", () => {
+    expect(tapped(joining)({ move: { join: 2 } })).toEqual(["row-2"]);
+    expect(tapped(joining)({ move: { halve: true } })).toEqual(["halve"]);
+    const [one, two] = laid(at([])).rows;
+    if (one === undefined || two === undefined) throw new Error("no rows");
+    for (const kind of ["cursor", "highlight", "lesson", "hint"]) {
+      const ring = markBox(one.id, one.box, kind, true);
+      expect(ring.y + ring.height, kind).toBeLessThanOrEqual(two.box.y);
+    }
+    expect(markBox("row-1", one.box, "hint").y).toBe(one.box.y - 17);
+    expect(markBox("number-8", one.box, "hint", true).y).toBe(one.box.y - 17);
+    expect(markBox("halve", { x: 0, y: 0, width: 100, height: 32 }, "cursor", true).r).toBe(16);
   });
 });
 

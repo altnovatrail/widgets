@@ -1,0 +1,121 @@
+{
+  "description": "The step of the lesson's box that joins the halves of the fish two by two, the goal its own: three squares, whichever two are joined.",
+  "scene": {
+    "squares": {
+      "across": 9,
+      "down": 6,
+      "figures": [
+        {
+          "corners": [
+            [1, 3],
+            [3, 1],
+            [5, 1],
+            [5, 2],
+            [6, 2],
+            [7, 1],
+            [7, 5],
+            [6, 4],
+            [5, 4],
+            [5, 5],
+            [3, 5]
+          ]
+        }
+      ]
+    },
+    "box": [14, 17, 20],
+    "operations": {
+      "join": {}
+    },
+    "goal": {
+      "pairs": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "joined": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": ["cell-1.2", "cell-2.1"]
+        },
+        "state": {
+          "joined": ["cell-2.1", "cell-1.2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": ["cell-6.1", "cell-6.4"]
+        },
+        "state": {
+          "joined": ["cell-2.1", "cell-6.1", "cell-1.2", "cell-6.4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": ["cell-1.3", "cell-2.4"]
+        },
+        "state": {
+          "joined": ["cell-2.1", "cell-6.1", "cell-1.2", "cell-1.3", "cell-2.4", "cell-6.4"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": ["cell-6.4", "cell-1.2"]
+        },
+        "state": {
+          "joined": ["cell-1.2", "cell-6.4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": ["cell-2.4", "cell-2.1"]
+        },
+        "state": {
+          "joined": ["cell-2.1", "cell-1.2", "cell-2.4", "cell-6.4"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": ["cell-1.3", "cell-6.1"]
+        },
+        "state": {
+          "joined": ["cell-2.1", "cell-6.1", "cell-1.2", "cell-1.3", "cell-2.4", "cell-6.4"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "join": ["cell-2.1", "cell-6.1"]
+        },
+        {
+          "join": ["cell-1.2", "cell-1.3"]
+        },
+        {
+          "join": ["cell-2.4", "cell-6.4"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "joined": ["cell-2.1", "cell-6.1", "cell-1.2", "cell-1.3", "cell-2.4", "cell-6.4"]
+      }
+    ]
+  }
+}

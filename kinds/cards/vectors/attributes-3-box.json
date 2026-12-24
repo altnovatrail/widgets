@@ -1,0 +1,194 @@
+{
+  "description": "The Box of grade 3's lesson on signs: the riddle's camp, the boats' own part, still asked, and the middle now slots to fill: 7 and 15. Then the states its step names wrong: the middle alone, 2 in the middle, alone and with 20, the 5 outside forgotten, 22 the whole circle, 9 the forest's own part, and 15 with the middle empty, which meets the goal, that asks the own part alone.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "boats",
+          "total": 22
+        },
+        {
+          "label": "forest",
+          "total": 16
+        }
+      ],
+      "outside": {
+        "label": "36 children",
+        "total": 36
+      },
+      "regions": {
+        "in-1": "?",
+        "out": 5
+      },
+      "fill": {
+        "at": ["in-1", "in-1-2"],
+        "numbers": [2, 7, 9, 15, 20, 22]
+      }
+    },
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 15
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 15,
+            "in-1-2": 7
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 9
+          }
+        },
+        "refused": "not-fillable"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 20
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 20,
+            "in-1-2": 2
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 22
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 22,
+            "in-1-2": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 9,
+            "in-1-2": 7
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 15
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 15
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 15,
+        "in-1-2": 7,
+        "in-2": 9,
+        "out": 5
+      }
+    }
+  }
+}

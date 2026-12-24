@@ -216,6 +216,25 @@ describe("what a showing lays", () => {
     expect(marks).toEqual([]);
   });
 
+  test("the counts at a card's corner, risen clear of its number", () => {
+    const seats = named("legs-and-ears-stools-and-chairs-hall");
+    const shown = showing(stepsShown(seats));
+    for (const width of WIDTHS) {
+      const l = laidWith(seats, {}, shown, width);
+      const { figures } = shownLaid(l, seats, shown, new Set());
+      const badges = figures.filter((f) => f.el === "rect" && f.look === "shown-badge");
+      expect(badges).toHaveLength(9);
+      for (const [i, badge] of badges.entries()) {
+        const card = l.things[i]?.picture ?? { x: 0, y: 0, width: 0, height: 0 };
+        // The figure's size is six tenths of the card's square, its height 0.72 of that.
+        const top = card.y + card.height * (0.52 - 0.6 * 0.36);
+        const { y, height } = boxOf(badge);
+        expect(y + height, `${width} px, card ${i + 1}`).toBeLessThanOrEqual(top + 0.7);
+        expect(y).toBeGreaterThanOrEqual(l.groups[0]?.box.y ?? 0);
+      }
+    }
+  });
+
   test("no step under a cell where the state writes its own", () => {
     const notebook = named("bars-lesson-notebook");
     const steps = showing(stepsShown(notebook));

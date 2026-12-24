@@ -1,11 +1,12 @@
 // Where the panel of expr lays each part, in CSS pixels, from the scene, the width and the
 // text language alone: the chain in one line from the left, centred — tiles as rounded
 // squares with their numbers, boxes as wider frames with their operations, an arrow between each
-// two, a box that may hold a word, "double" or "halve", as wide as the longest such word of either
+// two, a number too long for its tile or box written smaller, a box that may hold a word, "double" or "halve", as wide as the longest such word of either
 // language takes, so a part lies where it does in both —; under it the room of the machine turned
 // round, a box under each box with arrows pointing left, laid where the scene turns it; under them,
 // past a hairline, the row of options, its cards in cells split by hairlines, laid as line's box
-// is, its numbers on a line and its operations on a line of their own under them. A turned box or a
+// is, its numbers on a line and its operations on a line of their own under them, the cells wider
+// where a card has three digits. A turned box or a
 // card that a lesson's step hides is not laid, its room kept and no hairline of its own drawn; the
 // row of options that a step hides whole, or every card of it, keeps its room too, its rule not
 // drawn, so no part shown moves and the panel never grows once a later step shows them. The state
@@ -19,6 +20,7 @@ import {
   type Op,
   opOf,
   opPart,
+  opText,
   tilePart,
   turnedPart,
 } from "../../kinds/expr/chain.js";
@@ -96,6 +98,16 @@ export const WORD: Readonly<Record<Device, { readonly card: number }>> = {
   ipad: { card: 15 },
 };
 
+/**
+ * The width of a card's cell in a row of options that writes a number of three digits, so that a
+ * ring round one card keeps off the digits of the next.
+ */
+export const LONG_CARD: Readonly<Record<Device, number>> = { phone: 56, ipad: 64 };
+
+/** The width of a digit or a sign as a share of its type, and the room it keeps on either side of a tile or a box as a share of the tile. */
+const DIGIT = 0.6;
+const PLACE_PAD = 0.12;
+
 /** The room a card's word keeps from its cell's sides. */
 const CARD_PAD = 8;
 
@@ -122,9 +134,15 @@ export function wideBoxes(scene: ChainScene): readonly boolean[] {
   return scene.ops.map((op) => every || (op === null ? asked : isWordCard(op)));
 }
 
-/** The size a card or an operation is written at in a chain of these sizes: a word smaller. */
-export const writtenSize = (c: ChainSizes, card: Card | Op): number =>
-  isWordCard(card) ? c.font * c.word : c.font;
+/**
+ * The size a card is written at on a place of a width in a chain of these sizes: a
+ * word smaller, a number or a sign and its number shrunk where it would touch the place's sides, as
+ * three digits do in a phone's smallest tile.
+ */
+export function writtenSize(c: ChainSizes, card: Card, width: number): number {
+  if (isWordCard(card)) return c.font * c.word;
+  return Math.min(c.font, (width - 2 * PLACE_PAD * c.tile) / (String(card).length * DIGIT));
+}
 
 /** A tile or a box of the chain, or a turned box, where it lies. */
 export interface LaidPlace {
@@ -274,13 +292,18 @@ function chainSizes(scene: ChainScene, on: Device, room: number) {
 }
 
 /**
- * The cells of the box's cards that write a box's word, by their index among the cards as laid,
- * each as wide as the longest word of either language and its pad.
+ * The cells of the row of options that keep a width of their own, by their index among the cards as
+ * laid: a card of a box's word as wide as the longest word of either language and its pad; every
+ * other, where some card has three digits, `LONG_CARD`.
  */
-const wordCells = (all: readonly Card[], on: Device): Wide[] =>
-  all.flatMap((card, index) =>
-    isWordCard(card) ? [{ index, width: Math.ceil(wordWidth(WORD[on].card) + 2 * CARD_PAD) }] : [],
-  );
+function wideCells(all: readonly Card[], on: Device): Wide[] {
+  const long = all.some((card) => /\d{3}/.test(String(card)));
+  const word = Math.ceil(wordWidth(WORD[on].card) + 2 * CARD_PAD);
+  return all.flatMap((card, index) => {
+    if (isWordCard(card)) return [{ index, width: word }];
+    return long ? [{ index, width: LONG_CARD[on] }] : [];
+  });
+}
 
 /** A card as the row of options writes it: its number, sign or word, and the size it takes. */
 export const cardText = (card: Card, lang: Language, on: Device): [string, number] => {
@@ -317,14 +340,16 @@ export function layout(
   let x = (width - total) / 2;
   const frame = (look: string, box: Box) =>
     figures.push(rect(look, box.x, box.y, box.width, box.height, corner));
-  const given = (box: Box, text: string, size = c.font) =>
+  const given = (box: Box, text: string, size: number) =>
     figures.push(words("given", box.x + box.width / 2, box.y + box.height / 2, size, text));
-  const givenOp = (box: Box, op: Op) => given(box, opWritten(op, lang), writtenSize(c, op));
+  const givenOp = (box: Box, op: Op) => {
+    given(box, opWritten(op, lang), writtenSize(c, opText(op), box.width));
+  };
   scene.tiles.forEach((tile, i) => {
     const box = { x, y: top, width: c.tile, height: c.tile };
     tiles.push({ id: tilePart(i + 1), n: i + 1, box });
     frame(typeof tile === "number" ? "tile" : "tile place", box);
-    if (typeof tile === "number") given(box, String(tile));
+    if (typeof tile === "number") given(box, String(tile), writtenSize(c, tile, box.width));
     x += c.tile;
     if (i === count) return;
     figures.push(...arrow(x, x + c.arrow, mid, s, c.tile));
@@ -361,7 +386,7 @@ export function layout(
   const laid =
     all.length === 0
       ? null
-      : boxLayout(all.length, width, bottom, wordCells(all, on), false, [
+      : boxLayout(all.length, width, bottom, wideCells(all, on), false, [
           all.filter((card) => typeof card === "number").length,
         ]);
   // A card a step hides keeps its room, and the row of options hidden whole keeps its own, so the

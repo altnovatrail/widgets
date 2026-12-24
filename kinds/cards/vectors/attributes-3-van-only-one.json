@@ -1,0 +1,47 @@
+{
+  "description": "A task of grade 3's topic attributes, 45 books, 24 with maps, 28 with photos, 8 with neither: how many have just one of the two? The two own parts added, 9 and 13, the middle, 15, found on the way. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "maps",
+          "total": 24
+        },
+        {
+          "label": "photos",
+          "total": 28
+        }
+      ],
+      "outside": {
+        "label": "45 books",
+        "total": 45
+      },
+      "regions": {
+        "out": 8
+      }
+    },
+    "goal": {
+      "regions": ["in-1", "in-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 9,
+        "in-1-2": 15,
+        "in-2": 13,
+        "out": 8
+      }
+    }
+  }
+}

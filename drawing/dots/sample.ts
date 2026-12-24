@@ -16,19 +16,24 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/dots/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "area-3-corners.json",
+  "area-3-fork.json",
+  "area-3-key-pairs.json",
   "dots-bands-cases.json",
   "dots-cases.json",
   "dots-loose-lines.json",
   "dots-paper-corners.json",
   "dots-plane-key.json",
-  "dots-plane-total.json",
   "dots-rectangles-window.json",
   "figure-counting-dot-paper-triangles.json",
   "lengths-2-box-rectangle.json",
   "lengths-2-key-round.json",
+  "lengths-3-fork.json",
+  "lengths-3-run.json",
+  "matchsticks-3-fork.json",
+  "matchsticks-3-key.json",
   "matchsticks-lesson-fork.json",
   "matchsticks-lesson-key-notebook.json",
-  "matchsticks-sum-answer-fix.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -40,15 +45,21 @@ export const PLAYED_AT = 640;
  */
 export const UNHANDLED: readonly string[] = [];
 
+/** Whether a stick moved goes to another symbol of its text than it lay in. */
+const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
+  String(from).split(":")[0] !== String(to).split(":")[0];
+
 /**
  * What a vector draws and plays, each thing a few words: a drawing of lines, a sheet of squared
  * paper, a lattice of bands by its look or a lattice of sticks, with its empty places and the
  * tally, a point on no piece's outline — a line that bounds nothing ends there —, the row of
  * options and the line of copies, a text of digits, its signs and a box of sums, a plane figure,
- * its ticks and a side it asks; the goal by its shape or its length; and each move it plays to a
+ * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
+ * figures on squared paper, their letters and a side of another slope; the goal by its shape or its length; and each move it plays to a
  * state — a piece shaded and one let go, a copy kept and one let go, a band checked by a tap, one
  * let go and several checked at once, a stick laid on a lattice and one on a text, a stick of a
- * text moved, a side walked, a length written and one let go, steps pushed out and brought back, a
+ * text moved within its symbol and to another, two halves of squares joined, an option's
+ * reading laid by its form and one let go, a side walked, a length written and one let go, steps pushed out and brought back, a
  * choice, a choice in place of another and one let go. A vector the kind does not take, or with no
  * start, draws nothing.
  */
@@ -63,6 +74,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   else if (scene.sticks !== null) found.add("a lattice of sticks");
   else if (scene.digits !== null) found.add("a text of digits");
   else if (scene.plane !== null) found.add("a plane figure");
+  else if (scene.squares !== null) found.add("a figure on squared paper");
   else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
   if ((scene.sticks?.empty.length ?? 0) > 0) found.add("empty places");
   if (scene.tally) found.add("the tally");
@@ -70,6 +82,11 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.sums.length > 0) found.add("a box of sums");
   if (scene.plane?.sides.some((side) => side.ticks > 0)) found.add("ticks");
   if (scene.plane?.asked !== null && scene.plane !== null) found.add("a side asked");
+  if ((scene.plane?.inner.length ?? 0) > 0) found.add("a side inside");
+  if (scene.plane?.equal) found.add("sides said to be equal");
+  if ((scene.plane?.runs.length ?? 0) > 0) found.add("a run of sides");
+  if (scene.squares?.figures.some((figure) => figure.rest.length > 0)) found.add("another slope");
+  if (scene.squares?.figures.some((figure) => figure.label !== null)) found.add("a letter");
   const bounding = new Set(scene.drawing.pieces.flatMap((piece) => piece.outline));
   if (scene.drawing.points.some((point) => !bounding.has(point.name))) {
     found.add("a point on no piece's outline");
@@ -81,6 +98,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.goal !== null && "sideLength" in scene.goal) found.add("goal side-length");
   if (scene.goal !== null && "round" in scene.goal) found.add("goal round");
   if (scene.goal !== null && "rectangle" in scene.goal) found.add("goal rectangle");
+  if (scene.goal !== null && "area" in scene.goal) found.add("goal area");
+  if (scene.goal !== null && "pairs" in scene.goal) found.add("goal pairs");
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(vector.start) ? vector.start : {};
     for (const step of sequence) {
@@ -91,7 +110,12 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("keep" in move) found.add("keep");
       if ("drop" in move) found.add("drop");
       if ("lay" in move) found.add(scene.digits === null ? "lay" : "a stick laid on a text");
-      if ("move" in move) found.add("move");
+      if (isObject(move.move)) found.add(toAnother(move.move) ? "move to another symbol" : "move");
+      if ("join" in move) found.add("join");
+      if (isObject(move.suppose)) {
+        const [form] = Object.keys(move.suppose);
+        found.add(state.supposed === null ? "a reading let go" : `a reading by ${form}`);
+      }
       if ("walk" in move) found.add("walk");
       if (isObject(move.write)) {
         const written = Array.isArray(state.written) ? state.written : [];

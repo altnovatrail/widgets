@@ -1,0 +1,99 @@
+{
+  "description": "The riddle of the lesson matchsticks of grade 3: 13 + 5 = 6 is made true by the plus's upright stick, which goes to the 6, 13 - 5 = 8; beside it 15 - 9 = 6, true and two moves away, and 19 - 5 = 6 and 13 - 9 = 6, false. A sum chosen is another in place of the one before, and the same again lets it go.",
+  "scene": {
+    "text": "13+5=6",
+    "box": [
+      {
+        "id": "sixteen",
+        "sum": "19-5=6"
+      },
+      {
+        "id": "six",
+        "sum": "15-9=6"
+      },
+      {
+        "id": "eight",
+        "sum": "13-5=8"
+      },
+      {
+        "id": "four",
+        "sum": "13-9=6"
+      }
+    ],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "move-one": {
+        "across": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "sixteen"
+        },
+        "state": {
+          "chosen": "sixteen"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "six"
+        },
+        "state": {
+          "chosen": "six"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "four"
+        },
+        "state": {
+          "chosen": "four"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "eight"
+        },
+        "state": {
+          "chosen": "eight"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "eight"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-eight"],
+    "asks": "parts",
+    "witness": {
+      "move": {
+        "from": "s3:upright",
+        "to": "s6:upper-right"
+      },
+      "text": "13-5=8"
+    }
+  }
+}

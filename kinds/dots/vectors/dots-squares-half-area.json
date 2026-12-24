@@ -1,0 +1,17 @@
+{
+  "description": "An area of four squares and a half is refused: a number of the box is whole.",
+  "scene": {
+    "squares": { "across": 4, "down": 4, "figures": [{ "corners": [[0, 0], [3, 0], [0, 3]] }] },
+    "operations": { "choose": {} },
+    "box": [4, 5],
+    "goal": { "area": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/area", "message": "a whole number of squares: it comes to 4 and a half" }
+    ]
+  }
+}

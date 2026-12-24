@@ -1,0 +1,180 @@
+{
+  "description": "The box of grade 3's lesson on pouring, its riddle on the jugs: exactly 3 litres with jugs of 4 and 11 and a tap. The big jug filled and the small one taken out of it twice, emptied between, leaves 3 litres in 4 moves; then the other states the lesson has a word for.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 4
+      },
+      {
+        "id": "big",
+        "capacity": 11
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "log": 4,
+    "goal": {
+      "amount": {
+        "litres": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "small": 0,
+        "big": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "big"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 11
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 4,
+            "big": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 4,
+            "big": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "empty": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 3,
+            "big": 0
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "small"
+        },
+        "state": {
+          "holds": {
+            "small": 4,
+            "big": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "small",
+            "to": "big"
+          }
+        },
+        "state": {
+          "holds": {
+            "small": 0,
+            "big": 4
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": "big"
+        },
+        {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        },
+        {
+          "empty": "small"
+        },
+        {
+          "pour": {
+            "from": "big",
+            "to": "small"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "small": 4,
+          "big": 3
+        }
+      }
+    ]
+  }
+}

@@ -153,6 +153,51 @@ body {
   stroke-linejoin: round;
   paint-order: stroke;
 }
+/* The place of the new row under the rows, on a tint, dashed with its words while it is empty; the
+   number of each row that is in it on a disc; and the button that halves it, filled once a half is
+   taken and muted while none can be. */
+.sum-place {
+  fill: var(--violet-band);
+}
+.sum-place.empty {
+  stroke: var(--violet);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.sum-words {
+  fill: var(--muted);
+}
+.row-badge {
+  fill: var(--violet);
+}
+.row-label.held {
+  fill: var(--surface);
+}
+.pill.halve {
+  stroke: var(--violet);
+  stroke-width: 1.5px;
+}
+.pill.halve.done {
+  fill: var(--violet);
+}
+.pill.halve.cannot {
+  fill: none;
+  stroke: var(--pill-edge);
+}
+.halve-words {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.halve-words.done {
+  fill: var(--surface);
+}
+.halve-words.cannot {
+  fill: var(--muted);
+}
+/* Unseen while the host takes every touch, its room kept, as every button that makes a move. */
+[data-host-moves] :is(.halve, .halve-words) {
+  visibility: hidden;
+}
 /* The word beside a row that a shape's number supposed breaks, in the red of its "=", from the
    point it begins at. */
 .row-note {

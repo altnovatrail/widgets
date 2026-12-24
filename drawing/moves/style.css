@@ -1,0 +1,321 @@
+/* The panel of moves: the jugs, glass with walls and a lip, their water, what each takes over it and
+   holds under it, the tap and the sink; the road's two edges with a point where each stood every
+   minute, the arrow of the gap with its number, the two and their paces, the button of a minute with
+   the undo and reset beside it, or the pills of a riddle's numbers; the log, a white table of hairlines with its lines' numbers, a move by the signs of the jugs it goes
+   between, a line it held already tinted, a number not known yet asked in blue; the part chosen
+   ringed; the solver's showings in green; the marks over them — a lesson's parts and its next tap,
+   the tutor's highlights and the keys' cursor —; the undo and reset, the line under the panel that
+   says what to tap next or why the rules took no move; and the skeleton the document shows before
+   its first frame. A picture takes the shared look of a thing, the undo and reset and the line under
+   the panel the shared looks of theirs. The light theme and the dark one are chosen by data-theme on
+   the root, which init and settings set. No font is fetched: the system's own faces serve. */
+@import "../things.css";
+@import "../undo.css";
+@import "../bar.css";
+:root {
+  --stage: #f8f7f1;
+  --surface: #ffffff;
+  --ink: #1b2320;
+  --soft: #5a655f;
+  --hair: #8a948e;
+  --track: #8a948e;
+  --line: #dadfd6;
+  --water: #8cc4f0;
+  --water-top: #4a95d6;
+  --glass: #eef4f7;
+  --metal: #8a969d;
+  --violet: #6844d4;
+  --blue: #0071e3;
+  --asked: #0a5cc0;
+  --amber: #d9881a;
+  --same: #fbe7c4;
+  --green: #1d7a52;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --stage: #1c2420;
+  --surface: #1a201d;
+  --ink: #e7ece9;
+  --soft: #a9b4ae;
+  --hair: #7d8882;
+  --track: #7d8882;
+  --line: #36403b;
+  --water: #2f6c9f;
+  --water-top: #6fb2e6;
+  --glass: #232d2a;
+  --metal: #97a3aa;
+  --violet: #a98cff;
+  --blue: #4f9bff;
+  --asked: #7db5ff;
+  --amber: #ffb04a;
+  --same: #4a3a1c;
+  --green: #3fae7a;
+  --skeleton: rgba(128, 128, 128, 0.22);
+  --shine: rgba(255, 255, 255, 0.35);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Before init the theme is unknown, so the host's page shows through. */
+:root:not([data-theme]) {
+  color-scheme: normal;
+}
+:root:not([data-theme]),
+:root:not([data-theme]) body {
+  background: transparent;
+}
+/* The widget takes its natural height, which it asks the host for; a touch taps, never zooms; the
+   keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
+   Chromium draws round an SVG it focuses by the pointer. */
+.moves {
+  position: relative;
+  display: block;
+}
+.moves svg {
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.moves svg:focus {
+  outline: none;
+}
+/* A jug: its glass, its water with the surface's line, its walls and its lip. */
+.jug-glass {
+  fill: var(--glass);
+}
+.water {
+  fill: var(--water);
+}
+.water-top {
+  fill: var(--water-top);
+}
+.jug-wall {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.jug-lip {
+  fill: var(--hair);
+}
+.takes {
+  fill: var(--soft);
+  font-weight: 600;
+}
+.level,
+.gap {
+  fill: var(--ink);
+  font-weight: 700;
+}
+/* The tap and the sink, large beside the jugs and small in the log. */
+.kit {
+  pointer-events: none;
+}
+.kit .metal {
+  fill: var(--metal);
+}
+.kit .basin {
+  fill: var(--surface);
+  stroke: var(--metal);
+  stroke-width: 6px;
+}
+.kit .drop {
+  fill: var(--water-top);
+}
+/* The road between its two edges, a point where each stood every minute, and the gap. */
+.road {
+  fill: var(--hair);
+}
+.step {
+  fill: var(--soft);
+}
+.gap-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gap-pill {
+  fill: var(--stage);
+}
+.pace {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.minute-said {
+  fill: var(--green);
+  font-weight: 700;
+}
+.button,
+.option {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.button-face,
+.option-face {
+  fill: var(--ink);
+  font-weight: 600;
+}
+[data-host-moves] .button,
+[data-host-moves] .button-face {
+  visibility: hidden;
+}
+/* The log: a table of hairlines, its head, its lines' numbers and its numbers. */
+.log {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5px;
+}
+.rule {
+  fill: var(--line);
+}
+.row-same {
+  fill: var(--same);
+}
+.log-head,
+.log-n {
+  fill: var(--soft);
+  font-weight: 600;
+}
+.way-title {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.num {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.num.answer {
+  fill: var(--green);
+}
+.asked {
+  fill: var(--asked);
+}
+.sign-jug {
+  fill: var(--glass);
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.sign-face {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.sign-arrow {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The part chosen for the next tap, and the answer ringed. */
+.option-chosen {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3px;
+}
+.mark.answer {
+  stroke: var(--green);
+}
+/* The marks on a part: what points at the part — a lesson's mark, its next tap, the tutor's
+   highlight —, told apart by colour and dashes, the highlight's shifted into the gaps of the
+   lesson's; and the keys' cursor. */
+.mark {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mark.lesson {
+  stroke: var(--violet);
+  stroke-dasharray: 6 4;
+}
+.mark.hint {
+  stroke: var(--green);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.mark.highlight {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  stroke-dashoffset: 5;
+}
+.mark.cursor {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+/* The line under the panel: what to tap next, or why the rules took no move. */
+.bar-said,
+.bar-room {
+  min-height: calc(1.3em + 6px);
+  margin: 0;
+  padding: 0 12px 6px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.bar-said[hidden] {
+  display: none;
+}
+/* What the panel says to a screen reader alone. */
+.status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* What the document shows before the first frame is laid: shapes that suit either theme. */
+.skeleton {
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  row-gap: 12px;
+  padding: 12px;
+  height: 100vh;
+}
+.skeleton .bar-shape,
+.skeleton .sheet-shape {
+  background: var(--skeleton);
+  border-radius: 12px;
+}
+.skeleton .bar-shape {
+  width: 35%;
+}
+.skeleton .sheet-shape {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton .shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shine) 50%, transparent 80%);
+  animation: shine 1.4s linear infinite;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .shine {
+    animation: none;
+  }
+}

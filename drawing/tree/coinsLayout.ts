@@ -4,12 +4,12 @@
 // open hand, a purse, a piggy bank, or none — with its label above where the scene gives one, its
 // coins in balanced lines inside; the strip of coin kinds, one coin of each value; a hairline; the
 // tray, a row of dashed slots in its frame, and under it, where the tray answers change counted on
-// from the price, the room of each slot's count; and the options, pills as the mode of ways lays them,
-// without those a lesson's step hides, whose room stays empty above the rows of the ways to pay a
-// showing lays under them, and goes where those rows are none.
-// No state moves anything: the tray has its slots from the start and a coin taken leaves its ring
-// where it lay, so no coin moves under a mark. What a state lays — the rings, the coins in the
-// tray, a guess, the choice — is coinsShown.ts's. Nothing here names the DOM.
+// from the price, the room of each slot's count; and the options, pills as the mode of ways lays
+// them, without those a lesson's step hides, whose room stays empty above the rows of the ways to
+// pay a showing lays under them, and goes where those rows are none. No state moves anything: the
+// tray has its slots from the start and a coin taken leaves its ring where it lay, so no coin moves
+// under a mark. What a state lays — the rings, the coins in the tray, a guess, the choice — is
+// coinsShown.ts's. Nothing here names the DOM.
 
 import {
   type Coin,
@@ -40,7 +40,7 @@ export interface CoinSizes {
   readonly between: number;
   readonly rule: number;
   /**
-   * A coin: the side of the largest disc, of 10, 20 and 50, and the part's box; the pitch of coins
+   * A coin: the side of the largest disc, of 10 and more, and the part's box; the pitch of coins
    * side by side and of their lines.
    */
   readonly coin: number;
@@ -113,7 +113,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
  */
 export const LEAST_LINE = 3;
 
-/** A coin's disc is 96 of the 100 of its square at most, of 10, 20 and 50: its square to its disc's side. */
+/** A coin's disc is 96 of the 100 of its square at most, of 10 and more: its square to its disc's side. */
 const STAMP = 100 / 96;
 
 /** A coin of a holder: its part, `purse.3`, its holder and place from 1, its value, its box. */
@@ -361,6 +361,9 @@ function centredLines(
 /** The end of a tag its hole is in, of the tag's height; the price is centred in the rest. */
 const TAG_END = 0.4;
 
+/** The room a price keeps from both ends of the rest of its tag, together. */
+const TAG_ROOM = 4;
+
 /**
  * A price tag with no price: its left end cut at both corners, as a tag on a string is, and the
  * hole in that end, so the hole reads as the tag's and never as a sign before the price.
@@ -399,14 +402,16 @@ function layShelf(
     };
     laid.push({ good, box, tag });
     stamps.push({ look: "thing", box, figures: thingFigures({ picture: good.picture }) });
+    const price = String(good.price);
+    const room = tag.width - TAG_END * tag.height - TAG_ROOM;
     figures.push(
       ...tagFigures(tag),
       words(
         "tag-face",
         tag.x + (tag.width + TAG_END * tag.height) / 2,
         tag.y + tag.height / 2,
-        g.tag.size,
-        String(good.price),
+        Math.min(g.tag.size, room / reckon(price)),
+        price,
       ),
     );
   });
@@ -505,56 +510,92 @@ function layHolders(
   return { laid, figures, bottom: plans.length === 0 ? top : y - h.lines };
 }
 
-/** The strip's kinds from a top, a coin of each value in a centred row. Its foot. */
+/**
+ * Coins in a row at a pitch, within a room: at their own size and pitch where the room holds them,
+ * else closer, to the pitch of coins side by side, and then closer and smaller alike. A panel of any
+ * width holds the whole row, and nothing jumps as it narrows: a sheet drawn back on a phone lays the
+ * panel narrower than the sheet's own width.
+ */
+function rowOfCoins(
+  count: number,
+  room: number,
+  size: { readonly coin: number; readonly pitch: number; readonly least: number },
+): { readonly coin: number; readonly pitch: number; readonly across: number } {
+  const { coin, pitch, least } = size;
+  const gaps = Math.max(0, count - 1);
+  const across = (p: number, side: number): number => gaps * p + side;
+  if (across(pitch, coin) <= room) return { coin, pitch, across: across(pitch, coin) };
+  if (across(least, coin) <= room) return { coin, pitch: (room - coin) / gaps, across: room };
+  const share = room / across(least, coin);
+  return { coin: coin * share, pitch: least * share, across: room };
+}
+
+/** The strip's kinds from a top, a coin of each value in a centred row within the panel. Its foot. */
 function layStrip(
   strip: readonly number[],
   width: number,
   top: number,
   s: CoinSizes,
 ): { laid: LaidKind[]; stamps: Stamp[]; bottom: number } {
-  const left = (width - (strip.length - 1) * s.strip - s.coin) / 2;
+  const row = rowOfCoins(strip.length, width - 2 * s.edge, {
+    coin: s.coin,
+    pitch: s.strip,
+    least: s.pitch,
+  });
+  const left = (width - row.across) / 2;
   const laid = strip.map(
     (value, i): LaidKind => ({
       value,
       id: kindPart(value),
-      box: { x: left + i * s.strip, y: top, width: s.coin, height: s.coin },
+      box: { x: left + i * row.pitch, y: top, width: row.coin, height: row.coin },
     }),
   );
   return {
     laid,
     stamps: laid.map((k) => coinAt(k.value, k.box)),
-    bottom: strip.length === 0 ? top : top + s.coin,
+    bottom: strip.length === 0 ? top : top + row.coin,
   };
 }
 
-/** The tray from a top: its slots, dashed rings in a centred row, in its frame. Its foot. */
+/**
+ * The tray from a top: its slots, dashed rings in a centred row, in its frame, which keeps within
+ * the panel's edge. Its foot, and how much of their own size the slots are laid at.
+ */
 function layTray(
   slots: number,
   width: number,
   top: number,
   s: CoinSizes,
-): { frame: Box; slots: Box[]; figures: Drawn[]; bottom: number } {
+): { frame: Box; slots: Box[]; figures: Drawn[]; bottom: number; share: number } {
   const t = s.tray;
-  const across = (slots - 1) * t.pitch + t.slot;
+  const {
+    coin: slot,
+    pitch,
+    across,
+  } = rowOfCoins(slots, width - 2 * (s.edge + t.pad), {
+    coin: t.slot,
+    pitch: t.pitch,
+    least: t.pitch,
+  });
   const left = (width - across) / 2;
   const boxes = Array.from(
     { length: slots },
     (_, i): Box => ({
-      x: left + i * t.pitch,
+      x: left + i * pitch,
       y: top + t.pad,
-      width: t.slot,
-      height: t.slot,
+      width: slot,
+      height: slot,
     }),
   );
-  // The frame keeps within the panel's edge, its pad giving way where eight slots fill a phone.
-  const wide = Math.min(across + 2 * t.pad, width - 2 * s.edge);
+  const wide = across + 2 * t.pad;
   const frame: Box = {
     x: (width - wide) / 2,
     y: top,
     width: wide,
-    height: t.slot + 2 * t.pad,
+    height: slot + 2 * t.pad,
   };
   return {
+    share: slot / t.slot,
     frame,
     slots: boxes,
     figures: [
@@ -647,6 +688,8 @@ export function coinsLayout(
   stamps.push(...strip.stamps);
   next(strip.bottom, strip.laid.length > 0);
   let tray: ReturnType<typeof layTray> | null = null;
+  // A count is written as much smaller as its slot, so that it keeps clear of the next one.
+  let count = 0;
   if (coins.tray !== null) {
     if (y > s.top) {
       y -= s.between;
@@ -657,7 +700,8 @@ export function coinsLayout(
     figures.push(...tray.figures);
     y = tray.bottom;
     // The counts' row stands from the start, so the options keep their place as the tray fills.
-    if (countsFrom(scene) !== null) y += s.count.gap + s.count.size;
+    count = s.count.size * tray.share;
+    if (countsFrom(scene) !== null) y += s.count.gap + count;
   } else if (y > s.top) {
     y -= s.between;
   }
@@ -680,7 +724,7 @@ export function coinsLayout(
             x: b.x,
             y: tray.bottom + s.count.gap,
             width: b.width,
-            height: s.count.size,
+            height: count,
           })),
     options: options.laid,
     ways: ways.ways,

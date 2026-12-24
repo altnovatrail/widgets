@@ -61,7 +61,7 @@
     },
     "goal": {
       "after": {
-        "days": 32
+        "days": 366
       }
     }
   },
@@ -120,7 +120,7 @@
       },
       {
         "path": "/goal/after/days",
-        "message": "a whole number from 1 to 31"
+        "message": "a whole number from 1 to 365"
       }
     ]
   }

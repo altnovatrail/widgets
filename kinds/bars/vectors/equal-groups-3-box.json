@@ -1,0 +1,86 @@
+{
+  "description": "The first step of the box of the lesson equal-groups, grade 3: the riddle's three boxes of 80 crayons, now with a \"?\" on the brace over them all; the crayons are 240. 83 is the trap of 3 and 80 added, 320 four boxes in place of three.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "boxes",
+          "label": "3 boxes",
+          "units": 3
+        }
+      ],
+      "unit": 80,
+      "braces": [
+        {
+          "over": "boxes",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "83",
+          "label": "83"
+        },
+        {
+          "id": "240",
+          "label": "240"
+        },
+        {
+          "id": "320",
+          "label": "320"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "83"
+        },
+        "state": {
+          "chosen": "83"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "320"
+        },
+        "state": {
+          "chosen": "320"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "240"
+        },
+        "state": {
+          "chosen": "240"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 240,
+    "asks": "value",
+    "witness": {
+      "unit": 80,
+      "bars": {
+        "boxes": 240
+      }
+    }
+  }
+}

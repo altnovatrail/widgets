@@ -1,0 +1,153 @@
+{
+  "description": "Сам of grade 3's lesson of coins, the twin of coins-tent-from-purse: a tent of 130 from a purse of 90, 60, 60, 10 four times and 5 twice; the 90 first takes five coins, two of 60 and a 10 three.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [90, 60, 60, 10, 10, 10, 10, 5, 5]
+        }
+      ],
+      "goods": [
+        {
+          "id": "tent",
+          "picture": "tent",
+          "price": 130
+        }
+      ],
+      "tray": 8
+    },
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "tent"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [90]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 10, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 10, 10, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.7"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 10, 10, 10, 10]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [60]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [60, 60]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [60, 60, 10]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.4"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [60, 60, 10]
+        }
+      }
+    ]
+  }
+}

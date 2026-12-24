@@ -58,10 +58,10 @@ const rule = (input: unknown) =>
 const riddle = ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", ASKED];
 const box = ["red", "blue", "yellow"];
 const asked =
-  'what the goal asks: "ask", "count" a thing, "nth" of a thing, or "places" by a thing\'s count';
+  'what the goal asks: "ask", "count" a thing, "nth" of a thing, "stage" of a number, or "places" by a thing\'s count';
 
 describe("the rule of a row", () => {
-  test("is the shortest part of 1 to 4 things shown whole twice, with where each copy starts", () => {
+  test("is the shortest part of 1 to 6 things shown whole twice, with where each copy starts", () => {
     expect(rule(row(riddle, { ask: "row" }))).toEqual({
       rule: { part: ["blue", "yellow", "yellow"], copies: [1, 4] },
       row: ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", "yellow"],
@@ -93,7 +93,7 @@ describe("the rule of a row", () => {
     // Five beads round a ring, red, blue twice and a "?": a part of two would not close it.
     const five = row(["red", "blue", "red", "blue", ASKED], { ask: "row" }, ring);
     expect(errors(five)).toEqual([
-      { path: "/goal/pattern", message: expect.stringContaining("a part of 1 to 4 things") },
+      { path: "/goal/pattern", message: expect.stringContaining("a part of 1 to 6 things") },
     ]);
   });
 
@@ -101,19 +101,81 @@ describe("the rule of a row", () => {
     const step = (holds: (string | null)[], things: Json) =>
       rule(row(holds, { ask: "row" }, { things }));
     expect(step(["c4", "c6", ASKED, "c10", "c12"], cards(4, 6, 10, 12))).toEqual({
-      rule: { step: 2, dots: false },
+      rule: { step: 2, grows: 0, form: "card" },
       row: [4, 6, 8, 10, 12],
     });
     expect(step(["d9", "d7", "d5", ASKED], dots(9, 7, 5))).toEqual({
-      rule: { step: -2, dots: true },
+      rule: { step: -2, grows: 0, form: "dots" },
       row: [9, 7, 5, 3],
     });
+  });
+
+  test("is a step that changes by one number, from four numbers in a row, back to the first place", () => {
+    const step = (holds: (string | null)[], ...numbers: number[]) =>
+      rule(row(holds, { ask: "row" }, { things: cards(...numbers) }));
+    expect(step(["c1", "c3", "c6", "c10", null], 1, 3, 6, 10)).toEqual({
+      rule: { step: 2, grows: 1, form: "card" },
+      row: [1, 3, 6, 10, 15],
+    });
+    expect(step([null, null, "c23", "c16", "c10", "c5"], 23, 16, 10, 5)).toEqual({
+      rule: { step: -9, grows: 1, form: "card" },
+      row: [40, 31, 23, 16, 10, 5],
+    });
+    // Four in a row tell the step, and a number elsewhere on the row that breaks it is none.
+    const errorsOf = (holds: (string | null)[], ...numbers: number[]) =>
+      errors(row(holds, { ask: "row" }, { things: cards(...numbers) })).map((e) => e.message);
+    const none = [expect.stringContaining("a step that changes by one number, four in a row")];
+    expect(errorsOf(["c1", "c3", "c6", null, "c15"], 1, 3, 6, 15)).toEqual(none);
+    expect(errorsOf(["c1", "c3", "c6", "c10", null, "c20"], 1, 3, 6, 10, 20)).toEqual(none);
+    expect(errorsOf(["c1", "c3", "c6", "c11", null], 1, 3, 6, 11)).toEqual(none);
+  });
+
+  test("is refused where growing steps read as another rule too, or come to nothing or turn back", () => {
+    const messages = (holds: (string | null)[], ...numbers: number[]) =>
+      errors(row(holds, { ask: "row" }, { things: cards(...numbers) })).map((e) => e.message);
+    expect(messages(["c2", "c3", "c5", "c8", null], 2, 3, 5, 8)).toEqual([
+      "steps that grow by one number, not each number the two before it together",
+    ]);
+    const turns = "steps that grow by one number and never come to nothing or turn back on the row";
+    expect(messages(["c10", "c7", "c5", "c4", null], 10, 7, 5, 4)).toEqual([turns]);
+    expect(messages(["c4", "c4", "c5", "c7", null], 4, 5, 7)).toEqual([turns]);
+  });
+
+  test("reads figures by their count of squares, never beside cards", () => {
+    const figures = { a: { figure: ["#"] }, b: { figure: ["#+"] }, c: { figure: ["##+"] } };
+    expect(rule(row(["a", "b", "c", null], { ask: "row" }, { things: figures }))).toEqual({
+      rule: { step: 1, grows: 0, form: "figure" },
+      row: [1, 2, 3, 4],
+    });
+    const mixed = { ...figures, ...cards(3) };
+    expect(errors(row(["a", "b", "c3", null], { ask: "row" }, { things: mixed }))).toHaveLength(1);
+    // Squares are one at least: a row that falls to none is refused.
+    expect(
+      errors(row(["c", "b", "a", null], { ask: "row" }, { things: figures })).map((e) => e.message),
+    ).toEqual(["the step puts no figure of 1 to 1000 squares on place 4"]);
+  });
+
+  test("is a part of five or six things, and none of seven", () => {
+    const things = Object.fromEntries(
+      ["apple", "pear", "lemon", "banana", "kiwi", "plum", "cherry"].map((id, i) => [
+        id,
+        { bead: ["red", "blue", "yellow", "green", "orange", "white", "pink"][i] as string },
+      ]),
+    );
+    const twice = (n: number) => {
+      const part = Object.keys(things).slice(0, n);
+      return row([...part, ...part, null], { ask: "row" }, { things });
+    };
+    for (const n of [5, 6]) {
+      expect(rule(twice(n))).toMatchObject({ rule: { copies: [1, n + 1] } });
+    }
+    expect(errors(twice(7))).toHaveLength(1);
   });
 
   test("is none where the cards keep no one step, or show it once, or are on a ring", () => {
     const none = (holds: (string | null)[], things: Json, more: Record<string, Json> = {}) =>
       errors(row(holds, { ask: "row" }, { things, ...more }));
-    const message = expect.stringContaining("a part of 1 to 4 things");
+    const message = expect.stringContaining("a part of 1 to 6 things");
     const refused = [{ path: "/goal/pattern", message }];
     expect(none(["c4", "c6", "c8", ASKED, "c11"], cards(4, 6, 8, 11))).toEqual(refused);
     expect(none(["c4", "c6", ASKED, null], cards(4, 6))).toEqual(refused);
@@ -315,7 +377,7 @@ describe("what the goal asks", () => {
     );
     refused(
       row(riddle, { ask: "number" }, { box }),
-      'a card on the "?", whose number the goal asks',
+      'a card or a figure on the "?", whose number the goal asks',
     );
     refused(
       row(riddle.slice(0, 7), { ask: "row" }),
@@ -348,7 +410,7 @@ describe("two things by turns, as the statement tells", () => {
       {
         path: "/goal/pattern",
         message:
-          "a part of 1 to 4 things shown whole at least twice, or cards whose numbers keep one step, shown at least twice",
+          "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, four in a row",
       },
     ]);
     expect(rule(row(pia, { count: "moon", turns: true }, { things }))).toEqual({
@@ -440,6 +502,109 @@ describe("the places of a ring, by the count of a thing", () => {
   });
 });
 
+describe("the place of a number", () => {
+  const seats = (stage: Json, more: Record<string, Json> = {}, first = 1) =>
+    row(["c12", "c16", "c20"], { stage, ...more }, { first, things: cards(12, 16, 20) });
+
+  test("is where the step puts it past the row, counted from its first place", () => {
+    const value = (input: unknown) => line.asks?.(read(input));
+    expect(value(seats(100))).toMatchObject({ key: "value", value: 23 });
+    expect(value(seats(100, {}, 0))).toMatchObject({ value: 22 });
+    // On a place of the row left to fill, and by a step that grows.
+    const stairs = (stage: number) =>
+      row(
+        ["c1", "c3", "c6", "c10", null],
+        { stage },
+        { things: cards(1, 3, 6, 10, 15), box: ["c15"] },
+        { fill: {} },
+      );
+    expect(value(stairs(15))).toMatchObject({ value: 5 });
+    expect(value(stairs(28))).toMatchObject({ value: 7 });
+    // The learner writes the number; a state meets the goal once the row is continued.
+    const scene = read(stairs(28));
+    expect(line.meets(scene, line.start(scene))).toBe(false);
+    expect(line.meets(scene, play(scene, [{ fill: { at: 5, thing: "c15" } }]))).toBe(true);
+  });
+
+  test("is refused where no place has it, the row gives it, or a part repeats", () => {
+    const message = (input: unknown) => errors(input).map((e) => [e.path, e.message]);
+    const at = "/goal/pattern/stage";
+    expect(message(seats(45))).toEqual([
+      [at, "a number the step puts on a place, at most place 1000"],
+    ]);
+    expect(message(seats(16))).toEqual([[at, "a number the row does not give"]]);
+    expect(message(row(riddle, { stage: 3 }))).toEqual([
+      [at, "a number of a row that keeps a step"],
+    ]);
+    expect(message(seats("many"))).toEqual([[at, expect.any(String)]]);
+    // Steps that fall by less each time end where they come to nothing.
+    const falling = row(
+      ["c40", "c31", "c23", "c16"],
+      { stage: 2 },
+      { things: cards(40, 31, 23, 16) },
+    );
+    expect(message(falling)).toEqual([
+      [at, "a number the step puts on a place, at most place 1000"],
+    ]);
+  });
+});
+
+describe("a figure asked", () => {
+  const figures = {
+    s1: { figure: ["#"] },
+    s2: { figure: ["#.", "++"] },
+    s3: { figure: ["#..", "##.", "+++"] },
+    s4: { figure: ["#...", "##..", "###.", "++++"] },
+  };
+  const stairs = (
+    ask: string,
+    box: string[],
+    things: Record<string, Json>,
+    more: Record<string, Json> | null = {},
+  ) =>
+    row(
+      ["s1", "s2", "s3", "s4", ...(more === null ? [] : [ASKED])],
+      { ask, ...(more ?? { at: 6 }) },
+      { things: { ...figures, ...things }, box },
+      { choose: {} },
+    );
+  const five = { figure: ["#....", "##...", "###..", "####.", "+++++"] };
+
+  test("is answered by the figure itself, or by the card of its number", () => {
+    const parts = (input: unknown) => line.asks?.(read(input));
+    expect(parts(stairs("thing", ["s5", "s4"], { s5: five }))).toMatchObject({
+      parts: ["box-s5"],
+    });
+    expect(parts(stairs("thing", ["c14", "c15"], cards(14, 15)))).toMatchObject({
+      parts: ["box-c15"],
+    });
+    expect(errors(stairs("thing", ["s5", "c15"], { s5: five, ...cards(15) }))).toHaveLength(1);
+    const scene = read(stairs("number", ["c14", "c15"], cards(14, 15)));
+    expect(line.asks?.(scene)).toMatchObject({ key: "value", value: 15 });
+    expect(line.meets(scene, play(scene, [{ choose: "c15" }]))).toBe(true);
+    expect(line.asks?.(read(stairs("number", ["c21", "c28"], cards(21, 28), null)))).toMatchObject({
+      value: 21,
+    });
+  });
+
+  test("by its number is answered by a figure put on the place too", () => {
+    const input = stairs("number", ["s5", "s4"], { s5: five });
+    const scene = read({ ...input, operations: { fill: {}, choose: {} } });
+    expect(line.meets(scene, play(scene, [{ fill: { at: 5, thing: "s4" } }]))).toBe(false);
+    expect(line.meets(scene, play(scene, [{ fill: { at: 5, thing: "s5" } }]))).toBe(true);
+    expect(line.meets(scene, play(scene, [{ choose: "s5" }]))).toBe(true);
+  });
+
+  test("past the row is refused where the step puts none there", () => {
+    const falling = row(
+      ["c40", "c31", "c23", "c16"],
+      { ask: "number", at: 20 },
+      { things: cards(40, 31, 23, 16) },
+    );
+    expect(errors(falling).map((e) => e.path)).toEqual(["/goal/pattern/at"]);
+  });
+});
+
 describe("the schema of the goal", () => {
   const ajv = new Ajv2020({ strict: true, strictTypes: false, allErrors: true });
   ajv.addSchema(lineSchema(registry));
@@ -465,6 +630,9 @@ describe("the schema of the goal", () => {
     [{ places: { blue: 3, yellow: 6 } }, false, false],
     [{ places: { blue: 0 } }, false, false],
     [{ ask: "row", places: { blue: 3 } }, false, false],
+    [{ stage: 28 }, true, false],
+    [{ stage: 1001 }, false, false],
+    [{ stage: 28, count: "blue" }, false, false],
   ])("takes %j as the kind reads it", (goal, schema, kind) => {
     const scene = row(riddle, goal as Json, { box });
     expect(sceneValid(scene)).toBe(schema);

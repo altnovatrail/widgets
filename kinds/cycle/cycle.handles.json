@@ -79,7 +79,7 @@
     },
     {
       "name": "hop",
-      "description": "Hop as the learner does by the buttons, or by several as a fork's option. On a dial, a clock that turns: by whole hours, the short hand steps a number an hour, past 12 to 1 and back, the long hand a whole turn; where its scene hops by minutes, by five a hop, the long hand steps a number and the short one moves on with it, into the next hour past 12. On a wheel, the peg round it by days, «−1», «+1», «+7», or by months; on a month's page or a strip of dates, the peg from date to date. The start stays faded and each hop numbered beside what it crossed, a clock's first twelve by the hours or the minutes. Refused on a clock the dial lacks or one that does not turn, past a whole turn from the clock's start — by minutes past two hours, or as many as its scene says —, past 20 days from the peg's start, or 31 where the goal counts more, off the dates laid, with a clock named off a dial or none on one, and on a scene that does not play hop. The learner can undo it.",
+      "description": "Hop as the learner does by the buttons, or by several as a fork's option. On a dial, a clock that turns: by whole hours, the short hand steps a number, the long one a whole turn; by minutes, by five a hop, the long hand steps a number and the short one moves on with it; where its scene hops by both, by the one minutes names, the two counted apart. On a wheel, the peg by days or by months; on a page or a strip of dates, from date to date. The start stays faded and each hop numbered beside what it crossed, a clock's first twelve; the whole hours of a clock that hops by both are a count in its corner. Refused on a clock the dial lacks or one that does not turn, past a whole turn from the clock's start — by minutes past two hours, by both past five and twelve hops of five, or as its scene says —, past 20 days from the peg's start, or 31 or 365 where the goal counts more, off the dates laid, and where the arguments do not fit the scene's hop. The learner can undo it.",
       "inputSchema": {
         "description": "A clock and its hops, on a dial; the days alone, on a wheel, a page or a strip, or the months, on a wheel of them.",
         "type": "object",
@@ -101,6 +101,10 @@
                   "description": "No hop.",
                   "const": 0
                 }
+              },
+              "minutes": {
+                "description": "On a clock whose scene hops by both, the minutes of the hop, 60 for a whole hour or 5; on any other clock left out.",
+                "enum": [60, 5]
               }
             },
             "required": ["clock", "by"]
@@ -111,8 +115,8 @@
               "by": {
                 "description": "The days: on above 0, back below 0; 7 a week, as «+7».",
                 "type": "integer",
-                "minimum": -31,
-                "maximum": 31,
+                "minimum": -365,
+                "maximum": 365,
                 "not": {
                   "description": "No hop.",
                   "const": 0
@@ -175,7 +179,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a clock turned with its hour kept, as a fork's option that forgets the hour: on a dial that hops by minutes, the long hand moved by so many hops of five minutes from the clock's start, the short hand left where it stood. The hands then show what no clock does — from 9:05 six hops back, 9:35 in place of 8:35 —, the rim turns orange under a tag that says it doesn't fit, and no goal is met. The clock's own hops and a clock chosen are let go; the next hop or choice, or another supposition, takes this one away. Refused on a turn that passes no o'clock, where the hour stays anyway, on a clock the dial lacks or one that does not turn, further than the clock goes, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "Suppose a clock turned with its hour kept, as a fork's option that forgets the hour: on a dial that hops by minutes, the long hand moved by so many hops of five minutes from the clock's start, the short hand left where it stood. The hands then show what no clock does — from 9:05 six hops back, 9:35 in place of 8:35 —, the rim turns orange under a tag that says it doesn't fit, and no goal is met. The clock's own hops and a clock chosen are let go, but on a clock that hops by both its whole hours stay, and the hour kept is the one they brought it to; the next hop or choice, or another supposition, takes this one away. Refused on a turn that passes no o'clock, where the hour stays anyway, on a clock the dial lacks or one that does not turn, further than the clock goes, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
         "description": "The clock and the hops it is supposed turned by.",
         "type": "object",
@@ -203,7 +207,7 @@
     },
     {
       "name": "show_best_path",
-      "description": "Show the way the scene's goal counts, in green, whatever the state, each landing ringed and numbered as a finger hops: on a dial, the numbers a hand lands on from the start of the clock counted from, by hours the short hand's, 1, 2, 3, by minutes the long hand's, 5, 10, 15, the first twelve; on a wheel, the days or the months from today, past 20 days today at each whole week and the days left; on a month's page or a strip of dates, the dates from the date counted from, or, of the day of a date, the dates over it up its column, or, of how many times a day comes, its dates. A number stands only where the learner's hops write none. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal; on a dial where the goal reads a clock or asks which shows a time, or counts from a clock to choose; on a page where the date asked is in the first row.",
+      "description": "Show the way the scene's goal counts, in green, whatever the state, each landing ringed and numbered as a finger hops: on a dial, the numbers a hand lands on from the start of the clock counted from, by hours 1, 2, 3, by minutes 5, 10, 15, the first twelve, by both the hours a count in the clock's corner, the minutes ringed; on a wheel, the days or the months from today, past 20 days today at each whole week, past 31 at the last of them alone, and the days left; on a page or a strip of dates, the dates from the date counted from, or, of the day of a date, those over it up its column, or, of how many times a day comes, its dates. A number stands only where the learner's hops write none. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal; on a dial where the goal reads a clock or asks which shows a time, or counts from a clock to choose; on a page where the date asked is in the first row.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

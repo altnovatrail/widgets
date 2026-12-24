@@ -1,0 +1,208 @@
+{
+  "description": "A task of Сам of grade 3's lesson legs-and-ears: ten paper stars of 5 points or 6, told by cards of their points, 57 in all: ten of 5 have 50, and 7 stars have a point more. The options are the task's own.",
+  "scene": {
+    "bars": {
+      "things": {
+        "five": {
+          "parts": 5
+        },
+        "six": {
+          "parts": 6
+        }
+      },
+      "groups": [
+        {
+          "id": "stars",
+          "items": {},
+          "heads": {
+            "count": 10,
+            "kinds": ["five", "six"]
+          }
+        }
+      ],
+      "whole": 57,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "stars"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "stars": {
+          "five": 10,
+          "six": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 9,
+              "six": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 8,
+              "six": 2
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 7,
+              "six": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 6,
+              "six": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 5,
+              "six": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 4,
+              "six": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 3,
+              "six": 7
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "stars",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "stars": {
+              "five": 2,
+              "six": 8
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "stars-1",
+        "stars-2",
+        "stars-3",
+        "stars-4",
+        "stars-5",
+        "stars-6",
+        "stars-7",
+        "stars-8",
+        "stars-9",
+        "stars-10"
+      ],
+      "each": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+      "left": 7,
+      "steps": [1, 2, 3, 4, 5, 6, 7]
+    }
+  }
+}

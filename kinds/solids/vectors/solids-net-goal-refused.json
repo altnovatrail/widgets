@@ -1,0 +1,56 @@
+{
+  "description": "A net of six squares that close no cube, two of them landing on one face: no face is across from another for certain.",
+  "scene": {
+    "net": {
+      "rows": ["#..#", "####"],
+      "faces": [
+        {
+          "id": "red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "color": "blue"
+        },
+        {
+          "id": "yellow",
+          "color": "yellow"
+        },
+        {
+          "id": "green",
+          "color": "green"
+        },
+        {
+          "id": "orange",
+          "color": "orange"
+        },
+        {
+          "id": "purple",
+          "color": "purple"
+        }
+      ]
+    },
+    "box": [
+      {
+        "face": "red"
+      },
+      {
+        "face": "blue"
+      }
+    ],
+    "goal": {
+      "opposite": "yellow"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/net/rows",
+        "message": "a net: six squares that land on six faces"
+      }
+    ]
+  }
+}

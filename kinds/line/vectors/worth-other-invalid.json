@@ -1,0 +1,40 @@
+{
+  "description": "A scene the kind refuses: the \"?\" stands over another run than the one the goal asks.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "braces": {
+        "runs": [
+          {
+            "from": 0,
+            "to": 4,
+            "worth": 36
+          },
+          {
+            "from": 0,
+            "to": 5,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 3
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/worth",
+        "message": "a run no brace gives the worth of, the one under the brace with the \"?\" where one has it"
+      }
+    ]
+  }
+}

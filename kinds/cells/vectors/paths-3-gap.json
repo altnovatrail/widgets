@@ -1,0 +1,372 @@
+{
+  "description": "A program with two commands to write: the robot on D1 of a board of 4 by 4 facing up does a step, the first empty command, a frame of two steps, the second and a step. With a turn to the right and a turn to the left it goes by C1 and C3 to B3, the carrot, the key; the goal names the two. The first sequence writes them, the same command put twice changing nothing, and plays the strip; the second writes two turns to the right, which end on D3, the cup, and meet no goal; the third plays with a command empty and writes over one the scene gives, a page's arrow and a command the box lacks.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "carrot": {
+          "picture": "carrot"
+        },
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "B3": "carrot",
+        "D3": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "D1",
+        "figure": {
+          "picture": "rabbit"
+        },
+        "faces": "up",
+        "arrows": [
+          "step",
+          null,
+          {
+            "repeat": 2,
+            "arrows": ["step"]
+          },
+          null,
+          "step"
+        ],
+        "box": ["turn-left", "turn-right"]
+      }
+    },
+    "goal": {
+      "strip_end": {
+        "written": ["turn-right", "turn-left"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0,
+      "strip_filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "turn-right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "2": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "turn-right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "2": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 4,
+              "arrow": "turn-left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 6,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-left"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "turn-right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "2": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 4,
+              "arrow": "turn-right"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 0,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 6,
+          "strip_filled": {
+            "2": "turn-right",
+            "4": "turn-right"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "empty"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 1,
+              "arrow": "turn-right"
+            }
+          }
+        },
+        "refused": "given"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "up"
+            }
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "strip": {
+            "fill": {
+              "at": 2,
+              "arrow": "step"
+            }
+          }
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-carrot"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "way": ["D1", "C1", "C2", "C3"],
+      "faces": "up"
+    }
+  }
+}

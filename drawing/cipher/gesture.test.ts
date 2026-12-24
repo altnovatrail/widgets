@@ -168,7 +168,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(slot, "read-1"), slot, parts, true, "en")).toBe("");
     const ru = partsOf(l, cases, start, "ru");
     expect(tapSaid(tapOn(slot, null), slot, ru, true, "ru")).toBe(
-      "Место под кодом 1: коснитесь строки ключа, чтобы заполнить его.",
+      "Место под кодом 1: нажми на строку ключа, чтобы заполнить его.",
     );
   });
 
@@ -178,7 +178,7 @@ describe("what the panel says after a tap", () => {
       "Line 3: dash = T: tap a slot first, then a line of the key.",
     );
     expect(tapSaid(tapOn(line, null), line, partsOf(l, cases, start, "ru"), true, "ru")).toBe(
-      "Строка 3: тире = T: сначала коснитесь места, потом строки ключа.",
+      "Строка 3: тире = T: сначала нажми на место, потом на строку ключа.",
     );
   });
 
@@ -207,7 +207,7 @@ describe("what the panel says after a tap", () => {
     );
     expect(
       tapSaid(tapOn(thing, "write-1"), thing, partsOf(lw, written, begun, "ru"), true, "ru"),
-    ).toBe("Место под буквой 1: коснитесь строки ключа, чтобы заполнить его.");
+    ).toBe("Место под буквой 1: нажми на строку ключа, чтобы заполнить его.");
   });
 
   test("nothing of a move the shell did not play", () => {
@@ -225,15 +225,15 @@ describe("the line under the panel after a tap", () => {
   test("says, in a child's words, that a slot comes first at a line or a thing that takes no tap", () => {
     const line = targetOf(reach, "key-3");
     expect(tapBar(tapOn(line, null), "en")).toBe("Tap a slot first.");
-    expect(tapBar(tapOn(line, null), "ru")).toBe("Сначала коснись места.");
+    expect(tapBar(tapOn(line, null), "ru")).toBe("Сначала нажми на место.");
     const thing = targetOf(still, "box-c");
-    expect(tapBar(tapOn(thing, null), "ru")).toBe("Сначала коснись места.");
+    expect(tapBar(tapOn(thing, null), "ru")).toBe("Сначала нажми на место.");
   });
 
   test("says a line comes next at a thing that takes no tap with a slot chosen", () => {
     const thing = targetOf(still, "box-c");
     expect(tapBar(tapOn(thing, "write-1"), "en")).toBe("Now tap a line of the key.");
-    expect(tapBar(tapOn(thing, "write-1"), "ru")).toBe("Теперь коснись строки ключа.");
+    expect(tapBar(tapOn(thing, "write-1"), "ru")).toBe("Теперь нажми на строку ключа.");
   });
 
   test("says nothing after any other tap", () => {

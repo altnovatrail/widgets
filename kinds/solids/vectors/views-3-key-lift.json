@@ -1,0 +1,99 @@
+{
+  "description": "The second step of the key of the lesson views of grade 3, on the key's block: the top layer lifted off the one below, the step's own goal, met by that state whatever number is chosen, in one move. Laid back, it is not met.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 2],
+      "out": [
+        {
+          "corners": "top"
+        }
+      ],
+      "lift": true
+    },
+    "box": [
+      {
+        "number": 14
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 24
+      }
+    ],
+    "goal": {
+      "lifted": [2]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null,
+          "lifted": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "lift": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "lifted": [2]
+      }
+    ]
+  }
+}

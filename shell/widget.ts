@@ -53,6 +53,11 @@ export interface View<Scene, State extends Json, Move extends Json = Json> {
   readonly state: State;
   readonly version: number;
   /**
+   * For a kind whose drawing writes the moves made, `trail` of `WidgetKind`: how the learner and
+   * the tutor came to the state. Missing for any other.
+   */
+  readonly trail?: Trail<State, Move>;
+  /**
    * On a scene outside a lesson, the parts not laid, by their IDs, while the host takes every touch
    * in a child's mode: the options the kind says a task's own buttons say already. Missing where there are none; in a
    * lesson the step's view names what it hides.
@@ -72,6 +77,16 @@ export interface View<Scene, State extends Json, Move extends Json = Json> {
 export interface Stage<State extends Json, Move extends Json> {
   readonly move: Move;
   readonly state: State;
+}
+
+/**
+ * The moves that led to the state now, an undo taking its own back: from the scene's own state, a
+ * step's moves and its fork's option first, or, in a widget resumed, from the state it was resumed
+ * at, as the moves before it are not kept.
+ */
+export interface Trail<State extends Json, Move extends Json> {
+  readonly from: State;
+  readonly moves: readonly Stage<State, Move>[];
 }
 
 /**
@@ -269,6 +284,8 @@ export interface Hand<Scene, State extends Json, Move extends Json, D> {
   readonly scene: Scene;
   /** The state now: after the changes of the call and of its batch so far. */
   readonly state: State;
+  /** For a kind whose drawing writes the moves made, how the state was come to, as its view has it. */
+  readonly trail?: Trail<State, Move> | undefined;
   readonly version: number;
   /**
    * The version the call stands on: the version now, its own changes and its batch's counted, or
@@ -321,6 +338,12 @@ export interface WidgetKind<
   drawing(surface: Surface<Move>): D;
   /** Whether its drawing has a camera: the shell then gives it the handle camera. */
   readonly camera?: boolean;
+  /**
+   * Whether its drawing writes the moves that led to the state, as a log does: the shell then gives
+   * them with each view, and takes a way that came back to the state it left for a change, which
+   * undo and reset take back.
+   */
+  readonly trail?: boolean;
   /**
    * The parts of a scene that offer its options in words or numbers: on a task whose touches the
    * host takes, its own buttons say them, so the drawing lays none of them, as a step's hidden

@@ -1,0 +1,181 @@
+{
+  "description": "The fork of grade 3's lesson who-has-what: Sara, Arjun and Tess have a sticker and a notebook each; the star is not on the green notebook, Sara's is green, Arjun has the moon. The statement's fourth clue, that Arjun's notebook is not purple, waits for the next scene, or the right supposition would show its answer. Its three options are what the clue of the star tells of Sara, each one supposition: the star Sara's leaves her no notebook, and her green one is ringed in the other table; the sun Sara's holds every clue and fills the stickers, whose the orange and the purple notebooks are still open; the moon Sara's leaves Arjun no sticker, his moon ringed. With no goal; the question is the next scene's.",
+  "scene": {
+    "who": [
+      {
+        "id": "sara",
+        "name": "Sara"
+      },
+      {
+        "id": "arjun",
+        "name": "Arjun"
+      },
+      {
+        "id": "tess",
+        "name": "Tess"
+      }
+    ],
+    "what": [
+      {
+        "id": "sun",
+        "picture": "sun"
+      },
+      {
+        "id": "moon",
+        "picture": "moon"
+      },
+      {
+        "id": "star",
+        "picture": "star"
+      }
+    ],
+    "second": [
+      {
+        "id": "orange",
+        "bead": "orange"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "purple",
+        "bead": "purple"
+      }
+    ],
+    "clues": [
+      {
+        "id": "star-not-green",
+        "thing": "star",
+        "not-with": "green"
+      },
+      {
+        "id": "sara-green",
+        "who": "sara",
+        "has": "green"
+      },
+      {
+        "id": "arjun-moon",
+        "who": "arjun",
+        "has": "moon"
+      }
+    ],
+    "table": true,
+    "box": ["sun", "moon", "star"],
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "sara": "star"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "sara": "star"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "sara": "sun"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "sara": "sun"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "sara": "moon"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "sara": "moon"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "tess": "purple"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "tess": "purple"
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "sara": "blue"
+            }
+          }
+        },
+        "refused": "no-member"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "sara": "sun",
+              "tess": "sun"
+            }
+          }
+        },
+        "refused": "twice"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

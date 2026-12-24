@@ -10,10 +10,11 @@ import {
   leafPart,
   MIRROR_PART,
   TURN_PART,
+  UNFOLD_PART,
   UNTOLD_PART,
 } from "../../kinds/cells/parts.ts";
-import type { Direction } from "../../kinds/cells/path.ts";
 import { UNTOLD } from "../../kinds/cells/pile.ts";
+import type { Arrow } from "../../kinds/cells/strip.ts";
 import {
   type Box,
   parts as partsOf,
@@ -186,7 +187,7 @@ export function drawnTabs(at: ReadonlyMap<string, Box>): Set<string> {
  * it in the row, "It cannot be told" tapped, and a clear card tapped to lay it. A count from an end, a piece laid over another and a cell's candidates no
  * gesture makes — a lesson's fork plays them by its option, the tutor by their handles —, so each
  * is its handle's call; so is a leaf chosen where a tap lifts it or rows it, and a move on a leaf
- * none of which is in sight.
+ * none of which is in sight, every move of paper only shown and folds opened several at once.
  */
 export async function touch(page: Tab, scene: Vector["scene"], move: Move): Promise<void> {
   const [op] = Object.keys(move) as [string];
@@ -243,7 +244,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   }
   if (op === "strip") {
     // An arrow put on an empty one: a tap on the arrow of the strip, then on the box's arrow.
-    const fill = inner.fill as { at: number; arrow: Direction } | undefined;
+    const fill = inner.fill as { at: number; arrow: Arrow } | undefined;
     if (fill === undefined) return click(page, at.get(PLAY_PART));
     await click(page, at.get(arrowPart(fill.at)));
     return click(page, at.get(boxArrowPart(fill.arrow)));
@@ -293,8 +294,15 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
     return click(page, at.get(`${letters[Math.floor(index / cols)]}${(index % cols) + 1}`));
   }
   if (op === "paper") {
+    // Paper only shown takes no tap, and no tap opens two folds: a fork's option, or the tutor.
+    const { shown } = scene.operations.paper as { shown?: true };
+    if (shown === true || (inner.unfold as { folds?: number } | undefined)?.folds !== undefined) {
+      const [part] = Object.keys(inner) as [string];
+      return byHandle(page, `paper_${part}`, inner[part]);
+    }
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
+    if (inner.unfold !== undefined) return click(page, at.get(UNFOLD_PART));
     const fold = inner.fold as { line: string; lay: string };
     // On the flat panel a line is a part of its own, tapped: its narrower part folds over.
     if (isFlat(scene)) {

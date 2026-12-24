@@ -2,9 +2,11 @@
 // mark and a lesson's step name, in the scene's mode. On a dial: each clock by its ID, "A"; on a
 // clock that is no clock to choose its hours, "A-9", its gaps, "A-9-10", round past 12 "A-12-1",
 // and, where it shows a time, its hands, "A-short" and "A-long"; under a clock that turns its
-// buttons, "A-back" and "A-on". On a wheel of days: each day by its ID, each gap to the next day,
-// "mon-tue", round past the last, each sheet, "sheet-mon" or "sheet-asked", the peg, and the
-// buttons "back", "on" and "week" where the scene plays the hop. On a month's page or a strip of
+// buttons, "A-back" and "A-on", and where it turns by both hops those of the hour before them,
+// "A-back-hour" and "A-on-hour". On a wheel of days: each day by its ID, each gap to the next day,
+// "mon-tue", round past the last, each sheet, "sheet-mon" or "sheet-asked", each mark of a date
+// reached, "date-fri", the peg, and the buttons "back", "on" and "week" where the scene plays the
+// hop. On a month's page or a strip of
 // dates: each date by its number, "12", a page's headings, "head-mon", and rows of weeks,
 // "week-2", the peg where the page gives a start, and the buttons. They follow the scene alone,
 // never the layout, so a part keeps its ID on an iPad and on a phone. The cells of a wheel's strip
@@ -13,10 +15,19 @@
 // A lesson's step may hide a clock to choose of a dial by its ID — the options a tap chooses
 // among —, so that a later step shows them on the same scene with every other part where it stood:
 // a hidden clock keeps its room among the clocks shown, and a line of clocks hidden whole at the
-// panel's bottom takes none. Nothing else of cycle hides: a clock that turns or only shows, the
-// days, the dates and the buttons stay whatever a step names.
+// panel's bottom takes none. It may hide a mark of a date reached of a wheel, whose room stays: the
+// mark says where the hops before it stop. Nothing else of cycle hides: a clock that turns or only
+// shows, the days, the dates and the buttons stay whatever a step names.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
-import { type Button, buttonPart, clockPart, gapPart, handPart, hourPart } from "./dial.js";
+import {
+  type Button,
+  buttonPart,
+  clockPart,
+  gapPart,
+  handPart,
+  hourButtonPart,
+  hourPart,
+} from "./dial.js";
 import { type DialScene, onPage, onWheel, type Scene } from "./kind.js";
 import { datePart, headPart, weekPart, weeksOf } from "./page.js";
 import type { PageScene } from "./pageScene.js";
@@ -25,6 +36,8 @@ import {
   gapPart as dayGapPart,
   dayPart,
   pegPart,
+  type Reached,
+  reachedPart,
   sheetPart,
 } from "./wheel.js";
 import type { WheelScene } from "./wheelScene.js";
@@ -47,7 +60,7 @@ export type Part =
   | { readonly id: string; readonly of: "button"; readonly clock?: string; readonly button: string }
   | {
       readonly id: string;
-      readonly of: "day" | "month" | "sheet" | "peg" | "date" | "head" | "week";
+      readonly of: "day" | "month" | "sheet" | "mark" | "peg" | "date" | "head" | "week";
     };
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -70,7 +83,13 @@ function clockParts(scene: DialScene, clock: string): Part[] {
     }
   }
   if (scene.turning?.includes(clock) === true) {
-    for (const button of ["back", "on"] as const satisfies readonly Button[]) {
+    const ways = ["back", "on"] as const satisfies readonly Button[];
+    if (scene.hours !== null) {
+      for (const button of ways) {
+        out.push({ id: hourButtonPart(clock, button), of: "button", clock, button });
+      }
+    }
+    for (const button of ways) {
       out.push({ id: buttonPart(clock, button), of: "button", clock, button });
     }
   }
@@ -86,8 +105,15 @@ const hopButtons = (hop: { readonly week: boolean } | null): Part[] =>
       : (["back", "on"] as const)
   ).map((button) => ({ id: dayButtons[button], of: "button", button }));
 
-/** A wheel's parts: its days, its gaps, its sheets beside a day and then the sheet asked, the peg. */
-function wheelParts(scene: WheelScene): Part[] {
+/** The marks of dates reached a step shows: every one but those its hidden parts name. */
+export const shownMarks = (scene: WheelScene, hidden: readonly string[]): Reached[] =>
+  scene.wheel.marks.filter((mark) => !hidden.includes(reachedPart(mark.at)));
+
+/**
+ * A wheel's parts: its days, its gaps, its sheets beside a day and then the sheet asked, the marks
+ * of dates reached a step does not hide, the peg.
+ */
+function wheelParts(scene: WheelScene, hidden: readonly string[]): Part[] {
   const { wheel } = scene;
   const asked = wheel.sheets.find((sheet) => sheet.at === null);
   return [
@@ -97,6 +123,7 @@ function wheelParts(scene: WheelScene): Part[] {
       sheet.at === null ? [] : [{ id: sheetPart(sheet.at), of: "sheet" }],
     ),
     ...(asked === undefined ? [] : [{ id: sheetPart(null), of: "sheet" } as const]),
+    ...shownMarks(scene, hidden).map((mark): Part => ({ id: reachedPart(mark.at), of: "mark" })),
     { id: pegPart, of: "peg" },
     ...hopButtons(scene.hop),
   ];
@@ -126,12 +153,13 @@ export const hiddenClocks = (scene: DialScene, hidden: readonly string[]): Hidde
 /**
  * Every part of the scene, in the order the panel reports them: on a dial clock by clock in the
  * order of the rows, top down, each from the left, but a clock to choose the step's hidden parts
- * name; on a wheel the days, the gaps, the sheets, the peg and the buttons; on a page or a strip
+ * name; on a wheel the days, the gaps, the sheets, the marks of dates reached but one the step
+ * hides, the peg and the buttons; on a page or a strip
  * the dates, the headings, the rows of weeks, the peg and the buttons. Any other name hides
  * nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
-  if (onWheel(scene)) return wheelParts(scene);
+  if (onWheel(scene)) return wheelParts(scene, hidden);
   if (onPage(scene)) return pageParts(scene);
   const gone = hiddenClocks(scene, hidden).members;
   return scene.dial.rows

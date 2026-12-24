@@ -1,0 +1,150 @@
+{
+  "description": "A rule of a place on a list shorter than its group: three-digit numbers of the cards 0, 2, 6 and 9, the 0 not at the left end, 18 of 24, each number with the 0 first taken by the rule; the 0's branch grows too, and the 9, no other.",
+  "scene": {
+    "things": {
+      "zero": {
+        "card": 0
+      },
+      "two": {
+        "card": 2
+      },
+      "six": {
+        "card": 6
+      },
+      "nine": {
+        "card": 9
+      }
+    },
+    "from": ["zero", "two", "six", "nine"],
+    "pick": 3,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "zero",
+        "is": "not-at",
+        "place": "left-end"
+      }
+    ],
+    "grows": ["zero", "zero.two", "nine"],
+    "options": [
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      },
+      {
+        "id": "24",
+        "label": "24"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "zero"
+        },
+        "state": {
+          "grown": ["root", "zero"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "zero.two"
+        },
+        "state": {
+          "grown": ["root", "zero", "zero.two"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "nine"
+        },
+        "state": {
+          "grown": ["nine", "root", "zero", "zero.two"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "grown": ["nine", "root", "zero", "zero.two"],
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "grown": ["nine", "root", "zero", "zero.two"],
+          "chosen": "18"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "two.zero.six",
+        "two.zero.nine",
+        "two.six.zero",
+        "two.six.nine",
+        "two.nine.zero",
+        "two.nine.six",
+        "six.zero.two",
+        "six.zero.nine",
+        "six.two.zero",
+        "six.two.nine",
+        "six.nine.zero",
+        "six.nine.two",
+        "nine.zero.two",
+        "nine.zero.six",
+        "nine.two.zero",
+        "nine.two.six",
+        "nine.six.zero",
+        "nine.six.two"
+      ],
+      "taken": {
+        "zero.two.six": 0,
+        "zero.two.nine": 0,
+        "zero.six.two": 0,
+        "zero.six.nine": 0,
+        "zero.nine.two": 0,
+        "zero.nine.six": 0
+      }
+    }
+  }
+}

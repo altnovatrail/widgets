@@ -286,7 +286,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle"',
+          'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle", "area", "pairs"',
       },
     ]);
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([
@@ -1332,7 +1332,7 @@ describe("the schema", () => {
     ],
     ["the tally on a drawing", { ...key, tally: true }, false, false],
     ["a row of no square", { ...sticks, goal: { count: { of: "sticks", row: 0 } } }, false, false],
-    ["a row of 13", { ...sticks, goal: { count: { of: "sticks", row: 13 } } }, false, false],
+    ["a row of 34", { ...sticks, goal: { count: { of: "sticks", row: 34 } } }, false, false],
     ["sticks counted on a drawing", { ...key, goal: { count: { of: "sticks" } } }, false, false],
     [
       "sticks counted on bands",

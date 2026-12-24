@@ -1,0 +1,311 @@
+{
+  "description": "Ключ of grade 3's lesson of coins, its first two steps: a robot of 80 from a purse of 50, 20 four times and 2 five times, which pays 80 in two ways only. The biggest coin first takes seven coins, the state step 1 expects; four of 20 pay it too, the fewest. The trays the step has words for — 50, 50 and 20, 90, 60 in small coins — meet nothing. The number a step's tap marks, 7, and the slips beside it.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [50, 20, 20, 20, 20, 2, 2, 2, 2, 2]
+        }
+      ],
+      "tray": 8
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "10",
+        "label": "10"
+      },
+      {
+        "id": "80",
+        "label": "80"
+      }
+    ],
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "price": 80
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.7"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.8"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.9"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.10"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 2, 2, 2, 2, 2]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 20, 20]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.7"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.8"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.9"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.10"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 2, 2, 2, 2, 2]
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 20, 20]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 20, 20, 20]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "7"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.2"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [20, 20, 20, 20]
+        }
+      }
+    ]
+  }
+}

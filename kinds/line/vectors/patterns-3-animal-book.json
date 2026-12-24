@@ -1,0 +1,46 @@
+{
+  "description": "The second task of the stage solved alone in grade 3's lesson of patterns, the twin of patterns-animal-book-twelfth: the pages the first animals of a book start on, 14, 23 and 32; the goal asks the twelfth's, eleven steps of 9 past 14, 113.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "c14": {
+          "card": 14
+        },
+        "c23": {
+          "card": 23
+        },
+        "c32": {
+          "card": 32
+        }
+      },
+      "holds": ["c14", "c23", "c32"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 113,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 9
+      },
+      "row": [14, 23, 32]
+    }
+  }
+}

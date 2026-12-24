@@ -17,16 +17,19 @@ import type {
   Showing,
   Solver,
   Stage,
+  Trail,
 } from "./widget.js";
 
 /** A step's view laid: its scene, and the state it lays, the fork's option's move played. */
-export interface Laid<Scene, State extends Json> {
+export interface Laid<Scene, State extends Json, Move extends Json> {
   readonly step: number;
   readonly option?: number;
   /** The scene's name in the segment. */
   readonly name: string;
   readonly scene: Scene;
   readonly state: State;
+  /** The moves from the scene's own state to it: the step's, then the fork's option's. */
+  readonly trail: Trail<State, Move>;
 }
 
 /** A scene's whole state graph with its layers as the drawing takes them, worked out once. */
@@ -39,6 +42,8 @@ interface Step<Scene, State extends Json, Move extends Json> {
   readonly name: string;
   readonly scene: Scene;
   readonly position: State;
+  /** The step's moves, from the scene's own state to the position. */
+  readonly trail: Trail<State, Move>;
   readonly fork: ReadonlyMap<number, Stage<State, Move>>;
   readonly path: readonly Stage<State, Move>[];
   readonly shows: readonly Showing[];
@@ -184,13 +189,17 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
       ok: false,
       message: `the kind's rules refuse the move, ${reason}, at ${at(pointer)}`,
     });
-    let position = kind.start(scene);
+    const from = kind.start(scene);
+    let position = from;
+    const made: Stage<State, Move>[] = [];
     const moves = view.moves as Move[];
     for (const [i, move] of moves.entries()) {
       const played = kind.play(scene, position, move, { version: i, seed });
       if (!played.ok) return refused(`${here}/moves/${i}`, played.reason);
       position = played.state;
+      made.push({ move, state: position });
     }
+    const trail = { from, moves: made };
     const fork = new Map<number, Stage<State, Move>>();
     for (const [i, { option, move }] of (view.fork ?? []).entries()) {
       if (fork.has(option)) {
@@ -225,6 +234,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
           name: view.scene,
           scene,
           position,
+          trail,
           fork,
           path,
           shows,
@@ -249,6 +259,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
         name: view.scene,
         scene,
         position,
+        trail,
         fork,
         path,
         shows,
@@ -268,17 +279,19 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
    * The view of a step laid, with the move of the fork's option picked; undefined where the
    * segment has no such step, or the step's fork no option of the place with a move.
    */
-  lay(step: number, option?: number): Laid<Scene, State> | undefined {
+  lay(step: number, option?: number): Laid<Scene, State, Move> | undefined {
     const found = this.#steps[step];
     if (found === undefined) return undefined;
     const base = { step, name: found.name, scene: found.scene };
-    if (option === undefined) return { ...base, state: found.position };
+    if (option === undefined) return { ...base, state: found.position, trail: found.trail };
     const played = found.fork.get(option);
-    return played === undefined ? undefined : { ...base, option, state: played.state };
+    if (played === undefined) return undefined;
+    const { from, moves } = found.trail;
+    return { ...base, option, state: played.state, trail: { from, moves: [...moves, played] } };
   }
 
   /** The lesson the drawing shows at a state, on the view laid. */
-  lesson(laid: Laid<Scene, State>, state: State): Lesson<State, Move> {
+  lesson(laid: Laid<Scene, State, Move>, state: State): Lesson<State, Move> {
     const step = this.#steps[laid.step] as Step<Scene, State, Move>;
     const key = canonicalKey(state);
     const graph = step.graph;
@@ -307,7 +320,7 @@ export class Walkthrough<Scene, State extends Json, Move extends Json> {
    * The graph of the scene a view laid, built at init where a step names the scene and the scene
    * has a goal; undefined on a scene with no goal.
    */
-  graph(laid: Laid<Scene, State>): Graph<State, Move> | undefined {
+  graph(laid: Laid<Scene, State, Move>): Graph<State, Move> | undefined {
     return this.#steps[laid.step]?.graph;
   }
 

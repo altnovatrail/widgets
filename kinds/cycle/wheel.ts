@@ -4,8 +4,9 @@
 // top and on clockwise, each with the words the scene gives it; the day the scene stands on, today;
 // the peg, which starts on today or on a day beside it and hops whole days round; and up to two
 // torn-off sheets, one beside the day the task names — today, yesterday or tomorrow — and one
-// asked, which names a date and stands by no day, its day being the answer. The reading finds no
-// answer: what a goal asks is the kind's.
+// asked, which names a date and stands by no day, its day being the answer; and up to two marks of
+// dates reached on the way, each a tag beside the day its count of days comes to. The reading finds
+// no answer: what a goal asks is the kind's.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -20,21 +21,29 @@ export type Unit = "day" | "month";
 
 /**
  * The most days a goal counts, and the most the peg stands hopped from its start, either way: a
- * month's. On a wheel whose goal counts no further than the near reach the peg goes that far
- * alone, so that its panel keeps the room of so many days and no more.
+ * year's. On a wheel whose goal counts no further than a month the peg goes a month's days alone,
+ * and no further than the near reach that far alone, so that its panel keeps the room of so many
+ * days and no more.
  */
-export const maxHops = 31;
+export const maxHops = 365;
+export const monthHops = 31;
 export const nearHops = 20;
 
 /**
  * How far the peg of a wheel goes from its start, by the days its goal counts and its peg hops; on
  * a wheel of the months the near reach alone, a year and more than half of one.
  */
-export const reachOf = (unit: Unit, days: number, by: number): number =>
-  unit === "day" && Math.max(days, by, -by) > nearHops ? maxHops : nearHops;
+export function reachOf(unit: Unit, days: number, by: number): number {
+  const count = Math.max(days, by, -by);
+  if (unit === "month" || count <= nearHops) return nearHops;
+  return count <= monthHops ? monthHops : maxHops;
+}
 
 /** The most sheets of a wheel: one beside a day and one asked. */
 export const maxSheets = 2;
+
+/** The most marks of dates reached: two months' ends lie between the dates of three. */
+export const maxReached = 2;
 
 /** The last date a sheet names: the wheel knows no month, so none is longer. */
 export const maxDate = 31;
@@ -72,6 +81,15 @@ export interface Sheet {
   readonly day: number | null;
 }
 
+/** A mark of a date the count reaches on its way, as the same date a month on: a tag by its day. */
+export interface Reached {
+  /** The days it lies from today, on above 0 and back below. */
+  readonly days: number;
+  readonly tag: string;
+  /** The day of the wheel it stands beside, found from its days. */
+  readonly at: string;
+}
+
 export interface Wheel {
   readonly unit: Unit;
   /** The seven days, or the twelve months, from the top and on clockwise. */
@@ -80,6 +98,8 @@ export interface Wheel {
   /** The day the peg starts on: today, the day before it or the day after. */
   readonly start: string;
   readonly sheets: readonly Sheet[];
+  /** The marks of dates reached, in the scene's order. */
+  readonly marks: readonly Reached[];
   /** Whether the peg and the strip write the date each hop reaches. */
   readonly dates: boolean;
 }
@@ -89,6 +109,10 @@ export const dayPart = (day: string): string => day;
 
 /** The part of the sheet beside a day, or of the sheet asked. */
 export const sheetPart = (at: string | null): string => `sheet-${at ?? "asked"}`;
+
+/** The head of the part of a mark of a date reached, and the part, by the day it stands beside. */
+const reachedHead = "date";
+export const reachedPart = (at: string): string => `${reachedHead}-${at}`;
 
 /** The part of the peg. */
 export const pegPart = "peg";
@@ -102,7 +126,7 @@ export const countPart = (count: number): string => `count-${count}`;
 const dayRe = new RegExp(dayPattern);
 
 /** Where a day stands on the wheel, from 0 at the top; -1 for no day of it. */
-const placeOf = (wheel: Wheel, day: string): number =>
+const placeOf = (wheel: Pick<Wheel, "days">, day: string): number =>
   wheel.days.findIndex((other) => other.id === day);
 
 export const dayOf = (wheel: Wheel, id: string): Day | undefined =>
@@ -112,7 +136,7 @@ export const dayOf = (wheel: Wheel, id: string): Day | undefined =>
  * The day so many days on from a day of the wheel, or back where the count is below 0: after the
  * last comes the first, counted round by the remainder of exact arithmetic.
  */
-export function dayAfter(wheel: Wheel, from: string, by: number): string {
+export function dayAfter(wheel: Pick<Wheel, "days">, from: string, by: number): string {
   const place = divideWithRemainder(placeOf(wheel, from) + by, wheel.days.length).remainder;
   return (wheel.days[place] as Day).id;
 }
@@ -340,12 +364,69 @@ function readSheets(
 }
 
 /**
+ * The marks of dates reached, read at their place: each by its days from today, which find the day
+ * it stands beside, so that a tag never stands by a wrong day. One day holds one tag, a sheet's or
+ * a mark's: two would lie one over the other.
+ */
+function readMarks(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  days: readonly Day[] | undefined,
+  today: string | undefined,
+  sheets: readonly Sheet[] | undefined,
+): Reached[] | undefined {
+  const items = array(value, path, errors, 1, maxReached);
+  if (items === undefined) return undefined;
+  const marks: Reached[] = [];
+  let whole = true;
+  for (const [i, item] of items.entries()) {
+    const at = pointer(path, i);
+    const members = object(item, at, errors, ["days", "tag"]);
+    const tag =
+      members === undefined ? undefined : readText(members.tag, pointer(at, "tag"), errors, maxTag);
+    const count =
+      members === undefined
+        ? undefined
+        : integer(members.days, pointer(at, "days"), errors, -maxHops, maxHops);
+    if (count === 0) {
+      errors.push({ path: pointer(at, "days"), message: "days on from today or back, not none" });
+      whole = false;
+      continue;
+    }
+    if (tag === undefined || count === undefined || days === undefined || today === undefined) {
+      whole = false;
+      continue;
+    }
+    const day = dayAfter({ days }, today, count);
+    const taken =
+      sheets?.some((sheet) => sheet.at === day) === true || marks.some((mark) => mark.at === day);
+    if (taken) {
+      errors.push({
+        path: pointer(at, "days"),
+        message: "a day beside which no sheet and no other mark stands",
+      });
+      whole = false;
+    } else {
+      marks.push({ days: count, tag, at: day });
+    }
+  }
+  // Its gap to the next day would have a mark's name.
+  if (days?.some((day) => day.id === reachedHead) === true) {
+    errors.push({ path, message: `a wheel with no day of the ID ${reachedHead}` });
+    return undefined;
+  }
+  return whole ? marks : undefined;
+}
+
+/**
  * The wheel read by the kind's schema, and refused where the schema cannot say it: an ID or a name
  * two days share; a today, a start or a sheet's day that is no day of the wheel; a start, or a
  * sheet, further from today than the day before it or the day after; two sheets beside days, or
  * two asked; a sheet asked with no dated sheet beside a day to count from, or whose date is
- * today's; and dates to write with no such sheet. A wheel of the months, which gives them in place
- * of the days, has no sheet asked and no dates.
+ * today's; dates to write with no such sheet; and a mark of a date reached beside a day that has a
+ * sheet or another mark. A wheel of the months, which gives them in place of the days, has no sheet
+ * asked, no dates and no marks.
  */
 export function readWheel(value: unknown, errors: SceneError[]): Wheel | undefined {
   const path = "/wheel";
@@ -356,7 +437,7 @@ export function readWheel(value: unknown, errors: SceneError[]): Wheel | undefin
     path,
     errors,
     [places, "today"],
-    ["start", "sheets", ...(unit === "day" ? ["dates"] : [])],
+    ["start", "sheets", ...(unit === "day" ? ["dates", "marks"] : [])],
   );
   if (members === undefined) return undefined;
   const days = readDays(members[places], pointer(path, places), errors, unit);
@@ -374,10 +455,20 @@ export function readWheel(value: unknown, errors: SceneError[]): Wheel | undefin
     errors.push({ path: pointer(path, "dates"), message: "true or false" });
     return undefined;
   }
-  if (days === undefined || today === undefined || start === undefined || sheets === undefined) {
+  const marks =
+    members.marks === undefined
+      ? []
+      : readMarks(members.marks, pointer(path, "marks"), errors, days, today, sheets);
+  if (
+    days === undefined ||
+    today === undefined ||
+    start === undefined ||
+    sheets === undefined ||
+    marks === undefined
+  ) {
     return undefined;
   }
-  const wheel: Wheel = { unit, days, today, start, sheets, dates };
+  const wheel: Wheel = { unit, days, today, start, sheets, marks, dates };
   if (dates && todayDate(wheel) === null) {
     errors.push({
       path: pointer(path, "dates"),

@@ -1,0 +1,90 @@
+{
+  "description": "Grade 3's lesson, Сам, its third task, the twin of enumeration-block-tower-small-green: a tower of a red, a blue, a yellow and a green block read from the bottom up, the green one not at the bottom, 18 orders of 24; the rows of the red one's branch alone are kept, for the pen.",
+  "scene": {
+    "things": {
+      "red": {
+        "shape": "square",
+        "color": "red"
+      },
+      "blue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "yellow": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "green": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "from": ["red", "blue", "yellow", "green"],
+    "pick": 4,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "green",
+        "is": "not-at",
+        "place": "left-end"
+      }
+    ],
+    "grows": [
+      "red",
+      "red.blue",
+      "red.blue.yellow",
+      "red.blue.green",
+      "red.yellow",
+      "red.yellow.blue",
+      "red.yellow.green",
+      "red.green",
+      "red.green.blue",
+      "red.green.yellow"
+    ],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "red.blue.yellow.green",
+        "red.blue.green.yellow",
+        "red.yellow.blue.green",
+        "red.yellow.green.blue",
+        "red.green.blue.yellow",
+        "red.green.yellow.blue",
+        "blue.red.yellow.green",
+        "blue.red.green.yellow",
+        "blue.yellow.red.green",
+        "blue.yellow.green.red",
+        "blue.green.red.yellow",
+        "blue.green.yellow.red",
+        "yellow.red.blue.green",
+        "yellow.red.green.blue",
+        "yellow.blue.red.green",
+        "yellow.blue.green.red",
+        "yellow.green.red.blue",
+        "yellow.green.blue.red"
+      ],
+      "taken": {
+        "green.red.blue.yellow": 0,
+        "green.red.yellow.blue": 0,
+        "green.blue.red.yellow": 0,
+        "green.blue.yellow.red": 0,
+        "green.yellow.red.blue": 0,
+        "green.yellow.blue.red": 0
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 // hand and a long minute hand. A clock shows a time, a "?" in place of its hands, or its hands
 // swapped, a wrong option of a task, which shows no time. A clock that turns hops round the face by
 // whole hours, its short hand a number a hop, or by five minutes, its long hand a number a hop and
-// its short one a twelfth as far, past 12 into the next hour; how long it is from a clock to another
+// its short one a twelfth as far, past 12 into the next hour, or by both; how long it is from a clock to another
 // is counted on the same way, and a row of clocks that a "?" closes moves on by one step. The
 // reading finds no answer: what a goal asks is the kind's.
 import { divideWithRemainder } from "../../cores/arith.js";
@@ -98,6 +98,10 @@ export type Button = "back" | "on";
 
 /** The part of a button under a clock that turns. */
 export const buttonPart = (clock: string, button: Button): string => `${clock}-${button}`;
+
+/** The part of a button of a whole hour, on a clock that has two of five minutes beside it. */
+export const hourButtonPart = (clock: string, button: Button): string =>
+  `${buttonPart(clock, button)}-hour`;
 
 const timeRe = new RegExp(timePattern);
 const fiveTimeRe = new RegExp(fiveTimePattern);

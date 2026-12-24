@@ -1,0 +1,147 @@
+{
+  "description": "Numbers to write beside options, grade 3: Mia has four times as many shells as Ben, which is 27 more, so three equal parts are 27 and a part is 9. A number tapped is written in every part of both strips, another tap lets it go; Mia's shells, the \"?\", are 36, and 31 is the trap of 27 and 4 added.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ben",
+          "label": "Ben",
+          "units": 1
+        },
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "more": "mia",
+          "than": "ben",
+          "number": 27
+        },
+        {
+          "over": "mia",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "36",
+          "label": "36"
+        },
+        {
+          "id": "31",
+          "label": "31"
+        },
+        {
+          "id": "27",
+          "label": "27"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [3, 9, 27]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 27
+        },
+        "state": {
+          "written": 27,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "written": 9,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "written": 9,
+          "chosen": "36"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "written": 9,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "written": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 8
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "write": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 9
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "unit": 9,
+      "bars": {
+        "ben": 9,
+        "mia": 36
+      }
+    }
+  }
+}

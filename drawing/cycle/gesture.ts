@@ -1,7 +1,8 @@
 // What the learner's touch and keys mean on the panel of cycle, with no DOM: a touch that starts
 // and ends on the same target is a tap there, and each target plays one move. On a dial a clock to
 // choose, anywhere in its square, plays choose, which the rules let go at a second tap; a clock's
-// buttons play hop, «◀ 1» an hour back and «1 ▶» an hour on, or «◀ 5» and «5 ▶» five minutes. On a
+// buttons play hop, «◀ 1» an hour back and «1 ▶» an hour on, or «◀ 5» and «5 ▶» five minutes, or,
+// on a clock that turns by both, each with the minutes of its hop. On a
 // wheel a day, where the scene plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day
 // back, a day on and a week on, and so they do under a month's page or a strip of dates, where
 // only the buttons take a tap. An hour, a gap, a hand, a sheet, a date, a heading and the peg take
@@ -9,7 +10,15 @@
 // and Enter or Space taps there. What the panel says after a tap is the part it acted on as it
 // stands — the clock, the day or the peg —, or, where the rules refuse the move, why.
 
-import { buttonPart, clockPart, hourMinutes } from "../../kinds/cycle/dial.js";
+import {
+  type Button,
+  buttonPart,
+  clockPart,
+  five,
+  type HopMinutes,
+  hourButtonPart,
+  hourMinutes,
+} from "../../kinds/cycle/dial.js";
 import { type DialMove, type Move, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
 import { dayPart, pegPart, buttonParts as wheelButton } from "../../kinds/cycle/wheel.js";
 import type { WheelMove } from "../../kinds/cycle/wheelPlay.js";
@@ -31,7 +40,7 @@ export interface Target {
 
 /**
  * What a tap may land on a dial, in the keys' order: clock by clock in the order of the rows, a
- * clock to choose, or the two buttons of a clock that turns.
+ * clock to choose, or the buttons of a clock that turns, those of an hour first where it has both.
  */
 export function targets(l: Layout): readonly Target[] {
   return l.clocks.flatMap((c): Target[] => {
@@ -39,11 +48,17 @@ export function targets(l: Layout): readonly Target[] {
     const acts = clockPart(clock);
     if (c.chooses) return [{ id: acts, box: c.box, acts, move: { choose: clock } }];
     if (!c.turns || c.buttons === null) return [];
-    const { back, on } = c.buttons;
-    return [
-      { id: buttonPart(clock, "back"), box: back, acts, move: { hop: { clock, by: -1 } } },
-      { id: buttonPart(clock, "on"), box: on, acts, move: { hop: { clock, by: 1 } } },
-    ];
+    const { buttons, hourButtons } = c;
+    const pair = (boxes: Readonly<Record<Button, Box>>, minutes?: HopMinutes): Target[] =>
+      (["back", "on"] as const).map((button) => {
+        const part = minutes === hourMinutes ? hourButtonPart : buttonPart;
+        const by = button === "back" ? -1 : 1;
+        const hop = { clock, by, ...(minutes === undefined ? {} : { minutes }) };
+        return { id: part(clock, button), box: boxes[button], acts, move: { hop } };
+      });
+    return hourButtons === null
+      ? pair(buttons)
+      : [...pair(hourButtons, hourMinutes), ...pair(buttons, five)];
   });
 }
 
@@ -90,21 +105,27 @@ export function movedParts(stage: { readonly move: Move }, week = false): readon
   if ("choose" in move) return [clockPart(move.choose)];
   if ("suppose" in move) return [];
   const { hop } = move;
-  if ("clock" in hop) return [buttonPart(hop.clock, hop.by < 0 ? "back" : "on")];
+  if ("clock" in hop) {
+    const part = hop.minutes === hourMinutes ? hourButtonPart : buttonPart;
+    return [part(hop.clock, hop.by < 0 ? "back" : "on")];
+  }
   if (week && hop.by >= HOPS.week) return [wheelButton.week];
   return [hop.by < 0 ? wheelButton.back : wheelButton.on];
 }
 
 /**
  * How far a scene lets a clock turn, in hours, or the peg hop, in days or in months; none on a
- * page's dates.
+ * page's dates. A clock that turns by both hops goes as far by each as that one goes: the hours, or
+ * an hour of fives.
  */
-export function reachIn(scene: Scene): Reach | undefined {
+export function reachIn(scene: Scene, move: Move): Reach | undefined {
   if (onPage(scene)) return undefined;
   if (onWheel(scene)) {
     return scene.wheel.unit === "month" ? { months: scene.reach } : { days: scene.reach };
   }
-  return { hours: (scene.reach * scene.hop) / hourMinutes };
+  if (scene.hours === null) return { hours: (scene.reach * scene.hop) / hourMinutes };
+  const byHour = "hop" in move && "minutes" in move.hop && move.hop.minutes === hourMinutes;
+  return byHour ? { hours: scene.hours } : { fives: scene.reach };
 }
 
 /**

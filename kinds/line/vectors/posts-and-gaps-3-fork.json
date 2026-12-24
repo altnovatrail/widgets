@@ -1,0 +1,88 @@
+{
+  "description": "The fork of grade 3's lesson of posts and gaps: a log for eight pieces, seven lines to saw at, nothing sawn; the log of four pieces that takes 12 minutes is the statement's, and nothing on the panel tells what a cut takes. Each option supposes the cuts of eight pieces, laid from the left end: six, twice the first log's, leave a line whole; eight, one for each piece, the last at the log's end; seven, one for each line. A scene with a supposition has no goal.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "log",
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n21": {
+          "card": 21
+        },
+        "n24": {
+          "card": 24
+        },
+        "n28": {
+          "card": 28
+        },
+        "n32": {
+          "card": 32
+        }
+      },
+      "box": ["n4", "n21", "n24", "n28", "n32"],
+      "shown": []
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "cuts": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 8
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 7
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

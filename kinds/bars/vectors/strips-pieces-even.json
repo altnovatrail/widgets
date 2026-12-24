@@ -1,0 +1,72 @@
+{
+  "description": "A strip of 36 cut by nines with nothing left over, four pieces: past the last one there is nothing to cut.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ribbon",
+          "by": 9
+        }
+      ],
+      "braces": [
+        {
+          "over": "ribbon",
+          "number": 36
+        }
+      ]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "pieces": {
+        "bar": "ribbon"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "ribbon": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "ribbon",
+            "count": 4
+          }
+        },
+        "state": {
+          "cuts": {
+            "ribbon": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "ribbon",
+            "count": 1
+          }
+        },
+        "refused": "empty"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "ribbon": 36
+      }
+    }
+  }
+}

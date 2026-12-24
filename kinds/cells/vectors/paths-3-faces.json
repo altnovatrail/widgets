@@ -1,0 +1,132 @@
+{
+  "description": "A task of paths of grade 3 that asks what the robot faces at the end: on E1 of a board of 5 by 5 facing up, it does two steps, a turn to the right, two steps, a turn to the left and one step, and ends on B3 facing up, before the kite on A3, the key. The rock on B4 is what it would face with the last turn missed; the drum on B2, with that turn to the left done twice. The strip played to its end meets the goal.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "kite": {
+          "picture": "kite"
+        },
+        "drum": {
+          "picture": "drum"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "A3": "kite",
+        "B2": "drum",
+        "B4": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "E1",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": ["step", "step", "turn-right", "step", "step", "turn-left", "step"]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-kite"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "way": ["E1", "D1", "C1", "C2", "C3"],
+      "faces": "up",
+      "ahead": "A3"
+    }
+  }
+}

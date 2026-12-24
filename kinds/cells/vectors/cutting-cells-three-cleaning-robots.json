@@ -1,0 +1,368 @@
+{
+  "description": "A task of grade 3's lesson of cutting solved alone, the twin of the task three-cleaning-robots: a floor of 27 squares with a stepped edge, a sheet of 7 by 7 with twenty-two squares cut out, cleaned by three. The goal asks how many squares each of three parts of one shape has, turned but not turned over: 9, read off the scene by parting its cells, its witness one way to cut them. The scene is seen flat with a sketch, the learner's own cuts, which no goal reads: the sequence cuts the floor into three like corners, as the task's solution draws them, and meets nothing, the answer being told beside the panel; then a side beside a square cut out is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 7,
+      "cols": 7,
+      "holes": [
+        "A6",
+        "A7",
+        "B7",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "F1",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "G1",
+        "G2",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ]
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "goal": {
+      "parts_alike_cells": {
+        "parts": 3,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:D"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v1:E"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E", "v2:C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:D"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E", "v2:C", "v2:D"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:E"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E", "v2:C", "v2:D", "v2:E"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:F"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E", "v2:C", "v2:D", "v2:E", "v2:F"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E", "v2:C", "v2:D", "v2:E", "v2:F", "h1:2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:B", "v1:C", "v1:D", "v1:E", "v2:C", "v2:D", "v2:E", "v2:F", "h1:2", "h1:3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": [
+            "v1:B",
+            "v1:C",
+            "v1:D",
+            "v1:E",
+            "v2:C",
+            "v2:D",
+            "v2:E",
+            "v2:F",
+            "h1:2",
+            "h1:3",
+            "h1:4"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h1:5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": [
+            "v1:B",
+            "v1:C",
+            "v1:D",
+            "v1:E",
+            "v2:C",
+            "v2:D",
+            "v2:E",
+            "v2:F",
+            "h1:2",
+            "h1:3",
+            "h1:4",
+            "h1:5"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": [
+            "v1:B",
+            "v1:C",
+            "v1:D",
+            "v1:E",
+            "v2:C",
+            "v2:D",
+            "v2:E",
+            "v2:F",
+            "h1:2",
+            "h1:3",
+            "h1:4",
+            "h1:5",
+            "h2:3"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:4"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": [
+            "v1:B",
+            "v1:C",
+            "v1:D",
+            "v1:E",
+            "v2:C",
+            "v2:D",
+            "v2:E",
+            "v2:F",
+            "h1:2",
+            "h1:3",
+            "h1:4",
+            "h1:5",
+            "h2:3",
+            "h2:4"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:5"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": [
+            "v1:B",
+            "v1:C",
+            "v1:D",
+            "v1:E",
+            "v2:C",
+            "v2:D",
+            "v2:E",
+            "v2:F",
+            "h1:2",
+            "h1:3",
+            "h1:4",
+            "h1:5",
+            "h2:3",
+            "h2:4",
+            "h2:5"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:6"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": [
+            "v1:B",
+            "v1:C",
+            "v1:D",
+            "v1:E",
+            "v2:C",
+            "v2:D",
+            "v2:E",
+            "v2:F",
+            "h1:2",
+            "h1:3",
+            "h1:4",
+            "h1:5",
+            "h2:3",
+            "h2:4",
+            "h2:5",
+            "h2:6"
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v5:A"
+          }
+        },
+        "refused": "beside-hole"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "cut": [
+        "v1:B",
+        "v1:C",
+        "v1:D",
+        "v1:E",
+        "v2:C",
+        "v2:D",
+        "v2:E",
+        "v2:F",
+        "h1:2",
+        "h1:3",
+        "h1:4",
+        "h1:5",
+        "h2:3",
+        "h2:4",
+        "h2:5",
+        "h2:6"
+      ]
+    }
+  }
+}

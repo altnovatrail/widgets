@@ -1,0 +1,20 @@
+{
+  "description": "A stick goes across the text in the move and in the goal of one stick moved alike: said of one alone, it is refused.",
+  "scene": {
+    "text": "9+5=17",
+    "box": [{ "id": "a", "sum": "8+9=17" }, { "id": "b", "sum": "9+5=11" }],
+    "operations": { "move": { "across": true }, "choose": {} },
+    "goal": { "move-one": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-one",
+        "message": "\"across\" on both, the move and the goal of one stick moved, or on neither"
+      }
+    ]
+  }
+}

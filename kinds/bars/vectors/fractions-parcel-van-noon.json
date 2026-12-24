@@ -1,0 +1,85 @@
+{
+  "description": "A third of the parcels is given out by noon, and 12 are still in the van. The bar opens uncut with the \"?\" under all of it, 18; cut into 3 with one part crossed out it shows the 12 over the other two.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "parcels",
+          "label": "All the parcels",
+          "into": [
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "parcels",
+          "number": "?"
+        },
+        {
+          "left": "parcels",
+          "number": 12
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "parcels": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "parcels",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "parcels": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "parcels",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "parcels": [1]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "parcels": 18
+      }
+    }
+  }
+}

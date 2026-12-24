@@ -1,0 +1,57 @@
+{
+  "description": "Refused: a riddle's row beside minutes, a log and a goal, with a number twice and one past the greatest.",
+  "scene": {
+    "road": {
+      "length": 84,
+      "movers": [
+        {
+          "id": "dog",
+          "picture": "dog",
+          "at": 0,
+          "speed": 7,
+          "goes": "right"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "at": 84,
+          "speed": 5,
+          "goes": "left"
+        }
+      ]
+    },
+    "box": [4, 4, 1001],
+    "moves": ["minute"],
+    "log": 3,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "no moves beside a row of numbers to guess"
+      },
+      {
+        "path": "/log",
+        "message": "no log beside a row of numbers to guess"
+      },
+      {
+        "path": "/goal",
+        "message": "no goal beside a row of numbers to guess"
+      },
+      {
+        "path": "/box/1",
+        "message": "a number named once"
+      },
+      {
+        "path": "/box/2",
+        "message": "a whole number from 0 to 1000"
+      }
+    ]
+  }
+}

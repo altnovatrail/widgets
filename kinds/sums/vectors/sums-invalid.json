@@ -1,7 +1,7 @@
 {
-  "description": "What the kind refuses as it reads, each with its path: a row of the wrong length, a brick that is no number, a number past 100, a box of no numbers, a member no scene has.",
+  "description": "What the kind refuses as it reads, each with its path: a row of the wrong length, a brick that is no number, a number past 1000, a box of no numbers, a member no scene has.",
   "scene": {
-    "wall": [[18], [null], [2, "x", 101]],
+    "wall": [[18], [null], [2, "x", 1001]],
     "box": [],
     "shown": 1
   },
@@ -20,11 +20,11 @@
       },
       {
         "path": "/wall/2/1",
-        "message": "a whole number from 0 to 100, null or \"?\""
+        "message": "a whole number from 0 to 1000, null or \"?\""
       },
       {
         "path": "/wall/2/2",
-        "message": "a whole number from 0 to 100"
+        "message": "a whole number from 0 to 1000"
       },
       {
         "path": "/box",

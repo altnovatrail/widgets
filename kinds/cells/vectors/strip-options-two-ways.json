@@ -1,0 +1,65 @@
+{
+  "description": "Options whose strips start on one cell and face two ways: the one figure of the options can face one at the start.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2,
+      "things": {
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "A1": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "walk_option": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "B1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": ["step"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "B1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "right",
+            "arrows": ["step"]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "cup"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/options/1/operations/strip/faces",
+        "message": "a strip from the cell another option's starts on, its figure facing right and the other's up: one figure stands there"
+      }
+    ]
+  }
+}

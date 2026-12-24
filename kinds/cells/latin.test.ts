@@ -116,6 +116,14 @@ describe("the tasks of the topic of rows and columns", () => {
     ["riddle", ["thing-star"]],
     ["key", ["thing-rabbit"]],
     ["fork", ["thing-balloon"]],
+    // The scenes of the lesson of grade 3, and its tasks solved alone.
+    ["3-riddle", ["thing-circle"]],
+    ["3-key", 2],
+    ["3-fork", 1],
+    ["toy-car-park", ["thing-bicycle"]],
+    ["pool-lockers", 3],
+    ["magnet-board", 1],
+    ["number-quilt", 3],
   ] as const)("%s has its key in its vector", (name, key) => {
     expect(vector(`rows-and-columns-${name}`).proof.key).toEqual(key);
   });
@@ -709,5 +717,35 @@ describe("the schema of the kind", () => {
         )[0],
       ).toContain(`the scene allows ${name} beside card`);
     }
+  });
+});
+
+describe("the key of the lesson of rows and columns of grade 3", () => {
+  const given = vector("rows-and-columns-3-key").scene;
+
+  test("has one filling, and only by the sum of its frame", () => {
+    const { frames: _, ...open } = given.sheet;
+    expect(errors({ ...given, sheet: open })).toEqual([
+      {
+        path: "/goal/latin",
+        message: 'a square that tells the thing on "?": two fillings that fit differ there',
+      },
+    ]);
+    const steps = vector("rows-and-columns-3-key").proof.witness.steps as Record<string, Json>[];
+    // Every cell to fill ends with one thing left: the square has no other filling.
+    const last = new Map(steps.map((step) => [step.cell, step.left]));
+    expect([...last.values()].every((left) => (left as Json[]).length === 1)).toBe(true);
+    expect(last.size).toBe(9);
+  });
+
+  test("is met by the whole square, and by no square with the frame turned round", () => {
+    const scene = read(given);
+    const filled = {
+      ...{ A1: "three", A2: "four", B1: "four", B2: "two", B4: "three" },
+      ...{ C2: "three", C4: "two", D1: "two", D4: "four" },
+    };
+    expect(cells.meets(scene, { marks: {}, filled } as State)).toBe(true);
+    const turned = { ...filled, B1: "two", B2: "four" };
+    expect(cells.meets(scene, { marks: {}, filled: turned } as State)).toBe(false);
   });
 });

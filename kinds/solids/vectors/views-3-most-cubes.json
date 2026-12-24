@@ -1,0 +1,80 @@
+{
+  "description": "The most cubes two views allow: 2, 3 and 1 from the front, 3 and 1 from the left. Each place takes as many as the lower of its two columns: 2, 3 and 1 in the back row, 1, 1 and 1 in the front one, 9 cubes. 5, the towers that make the views alone, meets nothing.",
+  "scene": {
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [2, 3, 1]
+      },
+      {
+        "id": "left",
+        "from": "left",
+        "shows": [3, 1]
+      }
+    ],
+    "box": [
+      {
+        "number": 5
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 9
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "most": true
+    },
+    "words": {
+      "front": "From the front",
+      "left": "From the left"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "most": [[2, 3, 1], [1, 1, 1]]
+    }
+  }
+}

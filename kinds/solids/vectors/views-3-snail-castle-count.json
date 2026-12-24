@@ -1,0 +1,105 @@
+{
+  "description": "The first task of the stage solved alone in the lesson views of grade 3: Ines's castle on 2 rows of 4 squares, its stacks 3, 2, 2 and 1 at the back, 2, 2, 1 and 1 in front: layers of 8, 5 and 1, 14 cubes. 10 leaves out hidden cubes, 12 a stack, 13 the cube at the top; 16 counts faces.",
+  "scene": {
+    "block": {
+      "size": [4, 2, 3],
+      "holds": [[3, 2, 2, 1], [2, 2, 1, 1]]
+    },
+    "box": [
+      {
+        "number": 10
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 13
+      },
+      {
+        "number": 14
+      },
+      {
+        "number": 16
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "10",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "13",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "14",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "whole": 24,
+      "layers": [8, 5, 1]
+    }
+  }
+}

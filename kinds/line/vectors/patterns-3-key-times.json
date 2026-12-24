@@ -1,0 +1,56 @@
+{
+  "description": "The key of grade 3's lesson of patterns, its second and third steps: stages 1 to 3 of a figure of 4, 7 and 10 squares, those a stage added in another colour, stages 4 and 5 not drawn, their places empty; the child hops the four gaps to stage 5, then taps how many steps lead to stage 15 among the options: 14, beside 15, the stage's own number, and 45. The goal is the row's, the 46 squares of stage 15, so that the row goes on past its last place as on the next step's scene.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "s1": {
+          "figure": ["#", "#", "#", "#"]
+        },
+        "s2": {
+          "figure": ["#.", "#+", "#+", "#+"]
+        },
+        "s3": {
+          "figure": ["#..", "##+", "##+", "##+"]
+        },
+        "c14": {
+          "card": 14
+        },
+        "c15": {
+          "card": 15
+        },
+        "c45": {
+          "card": 45
+        }
+      },
+      "holds": ["s1", "s2", "s3", null, null],
+      "box": ["c14", "c15", "c45"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 15
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 46,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [4, 7, 10, 13, 16]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "description": "The twin of the task calendar-chess-day-last-monday, on a page of November: 30 days, the 1st under Saturday, every name but Wednesday's hidden, the 12th coloured, and the dates from the 17th on under blots, the answer among them. The last Monday comes 21 days after the first, the 3rd: the 24th.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "first": "sat",
+      "length": 30,
+      "marks": {
+        "12": {
+          "color": "blue"
+        }
+      },
+      "askDays": ["mon", "tue", "thu", "fri", "sat", "sun"],
+      "blots": [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+    },
+    "goal": {
+      "date-after": {
+        "from": 3,
+        "days": 21
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "from": 3,
+      "by": 21,
+      "lands": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+      "date": 24
+    }
+  }
+}

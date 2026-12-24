@@ -1,0 +1,121 @@
+{
+  "description": "Сам of grade 3's lesson of coins, the twin of coins-train-ride-ticket-machine: a ride of 70 paid with one 50, three coins of 35, one 10 and five 5s, a price told in words; two of 35 pay it, the 50 first takes four coins.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [50, 35, 35, 35, 10, 5, 5, 5, 5, 5]
+        }
+      ],
+      "tray": 8
+    },
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "price": 70
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [50]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 10, 5]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.7"
+        },
+        "state": {
+          "taken": {
+            "purse": [50, 10, 5, 5]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [35]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [35, 35]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.2"
+        },
+        {
+          "take": "purse.2"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [35, 35]
+        }
+      }
+    ]
+  }
+}

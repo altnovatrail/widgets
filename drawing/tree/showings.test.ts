@@ -44,6 +44,22 @@ describe("the ways", () => {
     });
   });
 
+  test("a branch a rule forbids whole struck at its first node, and at every end the state lays", () => {
+    const numbers = named("enumeration-3-key");
+    const shown = surely(waysShown(numbers, { grown: ["root"] }));
+    expect(shown.numbered).toHaveLength(18);
+    expect(shown.struck.filter((id) => !id.includes("."))).toEqual(["zero"]);
+    const clowns = surely(waysShown(named("enumeration-3-fork"), {}));
+    expect(clowns.struck).toContain("hat.umbrella");
+    expect(clowns.struck).not.toContain("hat");
+    const posters = surely(waysShown(named("enumeration-3-poster-owl-and-sun"), {}));
+    expect(posters.struck).toContain("owl.sun");
+    expect(posters.struck).not.toContain("owl");
+    // A thing kept from an end alone cuts no branch: only the ends themselves go.
+    const stories = surely(waysShown(named("enumeration-2-riddle"), {}));
+    expect(stories.struck).toEqual(["rabbit.rocket.umbrella", "hedgehog.rocket.umbrella"]);
+  });
+
   test("a map's walks that miss struck out, and the fork's six handshakes in either order", () => {
     const low = surely(waysShown(named("enumeration-stop-at-tree-low-road"), {}));
     expect(low.numbered).toHaveLength(8);
@@ -97,6 +113,15 @@ describe("the answer", () => {
       framed: ["bus", "car"],
     });
     expect(answerShown(grown, { grown: ["bus", "car", "root", "ship"] })).toBe("no-answer");
+  });
+
+  test("of the tree grown beside the nodes that grow alone: those still to grow, and no other", () => {
+    const branch = named("enumeration-3-key-grown");
+    expect(answerShown(branch, { grown: ["root", "two", "two.four"] })).toMatchObject({
+      framed: ["two.zero", "two.eight"],
+    });
+    const whole = ["root", "two", "two.eight", "two.four", "two.zero"];
+    expect(answerShown(branch, { grown: whole })).toBe("no-answer");
   });
 
   test("is refused with no goal, on a scene of coins and where the order lacks the leaf", () => {
@@ -166,6 +191,65 @@ describe("what a showing lays", () => {
     const cell = l.nodes.get("car.drum")?.box;
     const at = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
     expect(cell !== undefined && within(at, cell)).toBe(true);
+  });
+
+  test("a branch cut off struck once, nothing laid past it but what the state has laid", () => {
+    const clowns = named("enumeration-3-fork");
+    const l = layout(clowns, PANEL, "any", [], true);
+    const laid = (state: State) => {
+      const { figures, stamps } = shownLaid(l, clowns, state, surely(waysShown(clowns, state)));
+      return {
+        strikes: figures.filter((f) => f.look === "shown-strike").length,
+        faded: stamps.length,
+        branches: figures.filter((f) => f.look === "branch faded").length,
+      };
+    };
+    // Five pairs faded with their two ends each; the sixth struck at the pair, with no ends.
+    const start = { grown: ["root", "hat", "cap", "crown"] };
+    expect(laid(start)).toEqual({ strikes: 1, faded: 10, branches: 5 });
+    // The forbidden pair grown by the fork's wrong option: the pair and its two ends struck.
+    const wrong = { grown: ["root", "hat", "cap", "crown", "hat.umbrella"] };
+    expect(laid(wrong)).toEqual({ strikes: 3, faded: 10, branches: 5 });
+  });
+
+  test("a set a rule forbids cut in either order of its things, and laid once in the order after", () => {
+    const trio = sceneOf({
+      things: { a: { name: "A" }, b: { name: "B" }, c: { name: "C" }, d: { name: "D" } },
+      from: ["a", "b", "c", "d"],
+      pick: 3,
+      ways: "sets",
+      rules: [{ apart: ["a", "b"] }],
+      moves: ["grow-all"],
+      goal: { ways: { ask: "count" } },
+    });
+    const any = surely(waysShown(trio, { grown: ["root"], order: "any" }));
+    expect(any.numbered).toEqual(["a.c.d", "b.c.d"]);
+    expect(any.struck).toEqual(expect.arrayContaining(["a.b", "b.a", "c.a.b", "d.b.a"]));
+    const after = surely(waysShown(trio, { grown: ["root"], order: "after" }));
+    expect(after.struck).toEqual(["a.b", "a.b.c", "a.b.d"]);
+  });
+
+  test("a branch cut off laid on to the nodes an answer rings past the cut", () => {
+    const lists = sceneOf({
+      things: { a: { name: "A" }, b: { name: "B" }, c: { name: "C" } },
+      from: ["a", "b", "c"],
+      pick: 3,
+      ways: "lists",
+      rules: [{ who: "a", is: "not-at", place: "left-end" }],
+      moves: ["grow"],
+      goal: { ways: { ask: "grown" } },
+    });
+    const l = layout(lists, PANEL);
+    const start: State = { grown: ["root"] };
+    const both = joined(surely(waysShown(lists, start)), surely(answerShown(lists, start)));
+    const { stamps, marks } = shownLaid(l, lists, start, both);
+    const seen = new Set(stamps.map((s) => s.box));
+    for (const { id } of marks) {
+      const n = l.nodes.get(id);
+      expect(id.length === 1 || (n?.stamp != null && seen.has(n.stamp.box)), id).toBe(true);
+    }
+    // The branch still ends where nothing past it is ringed.
+    expect(seen.has(l.nodes.get("a.b.c")?.stamp?.box as never)).toBe(false);
   });
 
   test('the fork\'s leaves that repeat a handshake faded with their "=" where no state lays them', () => {

@@ -1,0 +1,42 @@
+{
+  "description": "The goal of what a figure faces where no cell straight ahead holds a thing up to the sheet's side: the cup lies beside that way, and the figure sees it not.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "A2": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C2",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": ["turn-left", "step", "turn-right"]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_faces",
+        "message": "the figure ends on C1 facing up, with no thing straight ahead before a wall, a hole or the sheet's side, so the goal has no answer"
+      }
+    ]
+  }
+}

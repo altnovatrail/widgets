@@ -1,0 +1,65 @@
+{
+  "description": "A count of holes beside a task's options, one of which would be the key.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "unfold": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 1,
+          "cols": 4,
+          "punches": {
+            "A1": {},
+            "A4": {}
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 1,
+          "cols": 4,
+          "punches": {
+            "A1": {}
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "A4"
+          }
+        ],
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as/count",
+        "message": "a count of holes beside options, one of which is the key"
+      }
+    ]
+  }
+}

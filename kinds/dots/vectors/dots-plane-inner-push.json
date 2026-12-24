@@ -1,0 +1,29 @@
+{
+  "description": "A push takes the steps of the edge out to its box and would leave a side inside behind: refused.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4], [8, 4], [8, 8], [0, 8]],
+      "inner": [[[4, 4], [0, 8]]],
+      "sides": [
+        { "length": 4 },
+        { "length": 4 },
+        { "length": 4 },
+        { "length": 4 },
+        { "length": 8 },
+        { "length": 8 }
+      ]
+    },
+    "operations": { "push": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/push",
+        "message": "a figure with no side inside it, which a push would leave behind"
+      }
+    ]
+  }
+}

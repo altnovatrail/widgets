@@ -1,0 +1,142 @@
+{
+  "description": "The lesson's Развилка of grade 3: a basket of 6 yellow and 2 pink balls, 2 yellow and 1 pink wanted at once, each option a draw from the start: 3 and 4 give yellow alone, 7 every yellow ball and a pink, the key.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "yellow",
+          "count": 6
+        },
+        {
+          "color": "pink",
+          "count": 2
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 2,
+            "of": "yellow"
+          },
+          {
+            "k": 1,
+            "of": "pink"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 3
+        },
+        "state": {
+          "out": {
+            "yellow": 3
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 4
+        },
+        "state": {
+          "out": {
+            "yellow": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": 7
+        },
+        "state": {
+          "out": {
+            "yellow": 6,
+            "pink": 1
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "yellow"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "pink"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "yellow": 6,
+          "pink": 1
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { bars, limit, workLimit } from "./index.ts";
+import { things as bars, limit, workLimit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { columnPairs, crosses, joined, pairMoves, pairsJson, pairsOf, placeIn } from "./pairing.ts";
 

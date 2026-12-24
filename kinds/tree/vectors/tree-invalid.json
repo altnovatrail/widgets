@@ -1,5 +1,5 @@
 {
-  "description": "A scene the schema refuses, with every error at its place: a thing's ID of another part's word and one with a capital, a card for a thing, a picture of no set, an empty name tag, a level with no things and one of five, a member no scene has, a tick of no truth, one option, a move of no kind named twice, and a goal of no ask.",
+  "description": "A scene the schema refuses, with every error at its place: a thing's ID of another part's word and one with a capital, a card past 100, a picture of no set, an empty name tag, a level with no things and one of five, a member no scene has, a tick of no truth, one option, a move of no kind named twice, and a goal of no ask.",
   "scene": {
     "things": {
       "root": {
@@ -9,7 +9,7 @@
         "picture": "cat"
       },
       "card": {
-        "card": 3
+        "card": 101
       },
       "spider": {
         "picture": "spider"
@@ -59,8 +59,8 @@
         "message": "an ID in kebab-case of 1 to 12 characters, no word of another part"
       },
       {
-        "path": "/things/card",
-        "message": "a thing: a picture, a name tag, a shape or a bead"
+        "path": "/things/card/card",
+        "message": "a whole number from 0 to 100"
       },
       {
         "path": "/things/spider/picture",

@@ -17,9 +17,13 @@ export const colors = [...lineColors, "brown", "black", "gray"] as const;
 export type Color = (typeof colors)[number];
 
 /** The most colours of a bag, the most balls of one colour and the most balls in all. */
-export const maxColors = 3;
+export const maxColors = 4;
 export const maxCount = 12;
 export const maxBalls = 24;
+
+/** The fewest and the most parts of a wish of parts. */
+export const minParts = 2;
+export const maxParts = 3;
 
 /** The fewest and the most options a tap chooses among: a phone's line of pills. */
 export const minOptions = 2;
@@ -56,12 +60,19 @@ export interface Option {
   readonly label: string;
 }
 
+/** A part of what the child wants: k balls of a colour. */
+export interface WantPart {
+  readonly k: number;
+  readonly of: Color;
+}
+
 /**
  * What the child wants on the table: k balls of the colour `of`, or of any one colour where of is
- * null; or one ball of each colour `each` names, every colour of the bag for `"each": true`.
+ * null; or every part of `all` at once, a colour each. A scene's `each`, a ball of each colour it
+ * names, is read as parts of one ball, every colour of the bag for `"each": true`.
  */
 export type Want =
-  { readonly k: number; readonly of: Color | null } | { readonly each: readonly Color[] };
+  { readonly k: number; readonly of: Color | null } | { readonly all: readonly WantPart[] };
 
 /** The goal, by its name, and what the child wants. */
 export interface Goal {
@@ -198,9 +209,67 @@ function bagColor(
   return color as Color;
 }
 
+const wantMessage = "each or all alone, or k with an optional of";
+
+/** The colours each names, a ball of each: true for every colour of the bag, or a list of them. */
+function readEach(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  bag: readonly Balls[] | undefined,
+): Want | undefined {
+  const before = errors.length;
+  // With no bag read, every colour is none, which every table would hold: the bag's own errors
+  // refuse the scene.
+  if (value === true) {
+    return bag === undefined ? undefined : { all: bag.map(({ color }) => ({ k: 1, of: color })) };
+  }
+  if (!Array.isArray(value)) {
+    errors.push({ path: at, message: "true, or a list of colours of the bag" });
+    return undefined;
+  }
+  const items = array(value, at, errors, 1, maxColors) ?? [];
+  const each: Color[] = [];
+  for (const [i, item] of items.entries()) {
+    const color = bagColor(item, pointer(at, i), errors, bag);
+    if (color !== undefined && each.includes(color)) {
+      errors.push({ path: pointer(at, i), message: "a colour named once" });
+    } else if (color !== undefined) {
+      each.push(color);
+    }
+  }
+  return errors.length > before ? undefined : { all: each.map((of) => ({ k: 1, of })) };
+}
+
+/** The parts all gives, minParts to maxParts, each k balls of a colour of the bag no other names. */
+function readAll(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  bag: readonly Balls[] | undefined,
+): Want | undefined {
+  const before = errors.length;
+  const items = array(value, at, errors, minParts, maxParts) ?? [];
+  const all: WantPart[] = [];
+  for (const [i, item] of items.entries()) {
+    const where = pointer(at, i);
+    const members = object(item, where, errors, ["k", "of"]);
+    if (members === undefined) continue;
+    const k = integer(members.k, pointer(where, "k"), errors, 1, maxCount);
+    const of = bagColor(members.of, pointer(where, "of"), errors, bag);
+    if (of !== undefined && all.some((part) => part.of === of)) {
+      errors.push({ path: pointer(where, "of"), message: "a colour no other part has" });
+    } else if (k !== undefined && of !== undefined) {
+      all.push({ k, of });
+    }
+  }
+  return errors.length > before ? undefined : { all };
+}
+
 /**
- * What the child wants, the members of a goal: k with an optional of, or each alone, true or 1 to
- * maxColors colours of the bag, each once.
+ * What the child wants, the members of a goal: k with an optional of; each alone, true or 1 to
+ * maxColors colours of the bag, each once; or all alone, minParts to maxParts parts, each k balls
+ * of a colour of its own.
  */
 export function readWant(
   value: unknown,
@@ -209,40 +278,20 @@ export function readWant(
   bag: readonly Balls[] | undefined,
 ): Want | undefined {
   const before = errors.length;
-  const members = object(value, path, errors, [], ["k", "of", "each"]);
+  const members = object(value, path, errors, [], ["k", "of", "each", "all"]);
   if (members === undefined) return undefined;
-  if (Object.hasOwn(members, "each")) {
-    if (Object.hasOwn(members, "k") || Object.hasOwn(members, "of")) {
-      errors.push({ path, message: "each alone, or k with an optional of" });
-      return undefined;
-    }
-    const at = pointer(path, "each");
-    // With no bag read, every colour is none, which every table would hold: the bag's own errors
-    // refuse the scene.
-    if (members.each === true) {
-      return errors.length > before || bag === undefined
-        ? undefined
-        : { each: bag.map((ball) => ball.color) };
-    }
-    if (!Array.isArray(members.each)) {
-      errors.push({ path: at, message: "true, or a list of colours of the bag" });
-      return undefined;
-    }
-    const items = array(members.each, at, errors, 1, maxColors) ?? [];
-    const each: Color[] = [];
-    for (const [i, item] of items.entries()) {
-      const color = bagColor(item, pointer(at, i), errors, bag);
-      if (color !== undefined && each.includes(color)) {
-        errors.push({ path: pointer(at, i), message: "a colour named once" });
-      } else if (color !== undefined) {
-        each.push(color);
-      }
-    }
-    return errors.length > before ? undefined : { each };
-  }
-  if (!Object.hasOwn(members, "k")) {
-    errors.push({ path, message: "each alone, or k with an optional of" });
+  const forms = ["k", "each", "all"].filter((name) => Object.hasOwn(members, name));
+  const [form] = forms;
+  if (forms.length !== 1 || (form !== "k" && Object.hasOwn(members, "of"))) {
+    errors.push({ path, message: wantMessage });
     return undefined;
+  }
+  if (form !== "k") {
+    const want =
+      form === "each"
+        ? readEach(members.each, pointer(path, "each"), errors, bag)
+        : readAll(members.all, pointer(path, "all"), errors, bag);
+    return errors.length > before ? undefined : want;
   }
   const k = integer(members.k, pointer(path, "k"), errors, 1, maxCount);
   const of =
@@ -305,9 +354,9 @@ function needs(
 /**
  * A scene of boxes as its schema has it, or every error it names. Beyond the schema it refuses a
  * colour two balls of the bag have, more than maxBalls balls in all, a colour of a goal the bag
- * lacks and two options of one ID; as the schema does, choose on a scene with no options, draw
- * with no button's words or no goal, the words with no draw, and unlucky on a scene that does not
- * play out, whose table no tap fills.
+ * lacks, two parts of a goal of one colour and two options of one ID; as the schema does, choose on
+ * a scene with no options, draw with no button's words or no goal, the words with no draw, and
+ * unlucky on a scene that does not play out, whose table no tap fills.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

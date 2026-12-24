@@ -1,0 +1,131 @@
+{
+  "description": "Number cards 40, 31, 23, 16: steps of 9, 8, 7, each one less. The goal continues the row by two cards, 10 and 5.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "c40": {
+          "card": 40
+        },
+        "c31": {
+          "card": 31
+        },
+        "c23": {
+          "card": 23
+        },
+        "c16": {
+          "card": 16
+        },
+        "c10": {
+          "card": 10
+        },
+        "c9": {
+          "card": 9
+        },
+        "c5": {
+          "card": 5
+        },
+        "c4": {
+          "card": 4
+        }
+      },
+      "holds": ["c40", "c31", "c23", "c16", null, null],
+      "box": ["c10", "c9", "c5", "c4"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "row"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "c9"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "c9"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "c10"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "c10"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 6,
+            "thing": "c5"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "c10",
+            "6": "c5"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": 5,
+            "thing": "c10"
+          }
+        },
+        {
+          "fill": {
+            "at": 6,
+            "thing": "c5"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "filled": {
+          "5": "c10",
+          "6": "c5"
+        }
+      }
+    ]
+  }
+}

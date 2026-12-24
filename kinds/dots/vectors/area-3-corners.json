@@ -1,0 +1,29 @@
+{
+  "description": "A step of the learner's own of the lesson area of grade 3: a figure of two slanting corners, one half of a box of 1 by 2 and one of 1 by 3, asked beside another by its letter.",
+  "scene": {
+    "squares": {
+      "across": 12,
+      "down": 5,
+      "figures": [
+        { "label": "A", "corners": [[1, 1], [4, 1], [6, 2], [6, 4], [1, 4]] },
+        { "label": "B", "corners": [[8, 1], [11, 1], [11, 4], [8, 3]] }
+      ]
+    },
+    "operations": { "choose": {} },
+    "box": [14, 15, 16],
+    "goal": { "area": { "of": 1 } }
+  },
+  "seed": "0",
+  "start": { "state": { "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "choose": 15 }, "state": { "chosen": 15 }, "goal": false },
+      { "move": { "choose": 14 }, "state": { "chosen": 14 }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": { "figures": [{ "figure": 1, "twice": 28, "wholes": 13, "halves": 0, "rest": 2 }] }
+  }
+}

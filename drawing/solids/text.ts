@@ -5,14 +5,17 @@
 // each thing in it — a picture by its columns or its squares from above, a side by its words, a
 // building by its rows, a card by its number; the plan and each square of it by its row, its place
 // and the number written on it; a die, each face of it in sight by its dots, and a flat face by its
-// caption and its dots, "?" or those supposed. The captions on the panel are the scene's words,
+// caption and its dots, "?" or those supposed; a layer, a cube and a cut of a block; a net and each
+// of its squares by what it shows, and the cube they fold into by the squares on its faces; a shape
+// by the places of its squares, and a cube by its three colours. The captions on the panel are the scene's words,
 // since the widget knows no language; these are the interface's. A language it lacks falls back to
 // English.
 
 import type { InSight } from "../../kinds/solids/dice.js";
+import type { CubeFace, Painted, Shape, SquareLook } from "../../kinds/solids/net.js";
 import { planTower } from "../../kinds/solids/scene.js";
 import { type RowName, type Rows, rowName, rowNames } from "../../kinds/solids/views.js";
-import type { Language } from "../line/text.js";
+import { colourName, gearColour, type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -48,8 +51,35 @@ const words = {
     supposed: "supposed",
     chosen: "chosen",
     breaks: "breaks the supposition",
+    layer: "Layer",
+    fromTable: "from the table",
+    behind: "row from the back",
+    single: "Cube",
+    cut: "Cut",
+    taken: "taken out",
+    lifted: "lifted",
+    net: "Shape of 6 squares",
+    paper: "Square",
+    line: "row",
+    places: "places",
+    folds: "The cube it folds into",
+    side: {
+      bottom: "bottom",
+      back: "back",
+      right: "right",
+      front: "front",
+      left: "left",
+      top: "top",
+    },
+    twice: "two squares on one face",
+    cubeOf: "Cube",
+    colour: colourName,
+    bottom: "This square lies on the table.",
+    joins: "Fold the square that joins it to the bottom first.",
     panel: "A building of cubes.",
-    keys: "Arrows move among the squares, the places and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
+    panelBlock: "A block of cubes.",
+    panelNet: "A shape to fold into a cube.",
+    keys: "Arrows move among the squares, the places, the layers and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
     picked: "tap a card among the options to write its number there.",
     height: (most: number) => `No tower is over ${most} cubes: pick a smaller card.`,
     card: (most: number) => `Tap a card of 1 to ${most}.`,
@@ -85,14 +115,41 @@ const words = {
     supposed: "предположение",
     chosen: "выбрано",
     breaks: "опровергает предположение",
+    layer: "Слой",
+    fromTable: "от стола",
+    behind: "ряд сзади",
+    single: "Кубик",
+    cut: "Вырез",
+    taken: "вынуто",
+    lifted: "поднято",
+    net: "Фигура из 6 квадратов",
+    paper: "Квадрат",
+    line: "ряд",
+    places: "места",
+    folds: "Кубик, который складывается",
+    side: {
+      bottom: "низ",
+      back: "сзади",
+      right: "справа",
+      front: "спереди",
+      left: "слева",
+      top: "верх",
+    },
+    twice: "два квадрата на одной грани",
+    cubeOf: "Куб",
+    colour: gearColour,
+    bottom: "Этот квадрат лежит на столе.",
+    joins: "Сначала согни квадрат, который соединяет его с дном.",
     panel: "Постройка из кубиков.",
-    keys: "Стрелки ведут по клеткам, местам и вариантам; Enter или пробел касается там, Escape снимает выбор клетки плана.",
-    picked: "коснитесь карточки среди вариантов, чтобы написать её число здесь.",
-    height: (most: number) => `Башен выше ${most} кубиков нет: выберите меньше.`,
-    card: (most: number) => `Коснитесь карточки от 1 до ${most}.`,
+    panelBlock: "Блок из кубиков.",
+    panelNet: "Фигура, из которой складывают кубик.",
+    keys: "Стрелки ведут по клеткам, местам, слоям и вариантам; Enter или пробел нажимает там, Escape снимает выбор клетки плана.",
+    picked: "нажми на карточку среди вариантов, чтобы написать её число здесь.",
+    height: (most: number) => `Башен выше ${most} кубиков нет: выбери меньше.`,
+    card: (most: number) => `Нажми на карточку от 1 до ${most}.`,
     first: "Сначала клетка плана, потом карточка.",
     full: "Эта башня уже высотой со стену.",
-    refused: "Так коснуться нельзя.",
+    refused: "Так нажать нельзя.",
   },
 } as const;
 
@@ -129,7 +186,8 @@ export const supposedWords = (dots: number, lang: Language): string =>
 /**
  * What the panel says after a tap: the square of the plan it chose and that a card tapped writes
  * there, that no tower is as high as the card, that the thing is no card of a tower's height, that
- * a square comes first, that the tower is as high as the wall, that the rules refused its move, or
+ * a square comes first, that the tower is as high as the wall, that the square of a net lies on the
+ * table or that the one before it lies flat yet, that the rules refused its move, or
  * nothing.
  */
 export function tapSaid(
@@ -139,7 +197,10 @@ export function tapSaid(
   lang: Language,
 ): string {
   const w = words[lang];
-  if (refused !== null) return refused === "full" ? w.full : w.refused;
+  if (refused !== null) {
+    const why = { full: w.full, bottom: w.bottom, "not-joined": w.joins };
+    return why[refused as keyof typeof why] ?? w.refused;
+  }
   if (tap.said === "picked") return `${label}: ${w.picked}`;
   if (tap.said === "height" || tap.said === "card") return w[tap.said](tap.most ?? planTower);
   if (tap.said === "first") return w.first;
@@ -169,6 +230,69 @@ export function cubeLabel(
 ): string {
   const w = words[lang];
   return `${upper(w.row[row])}, ${w.place} ${place}, ${w.level(level)}${added ? `, ${w.added}` : ""}`;
+}
+
+/** What the panel lays, for a screen reader: a building, a block or a net. */
+export function panelLabel(
+  scene: { readonly block: unknown; readonly net: unknown },
+  lang: Language,
+): string {
+  const w = words[lang];
+  return scene.block !== null ? w.panelBlock : scene.net !== null ? w.panelNet : w.panel;
+}
+
+/** A layer of a block by its level from the table and how many cubes stand in it. */
+export const layerLabel = (level: number, cubes: number, lang: Language): string =>
+  `${words[lang].layer} ${level} ${words[lang].fromTable}, ${words[lang].cube(cubes)}`;
+
+/** A cube of a block: its place from the left, its row from the back and its level, from 1. */
+export function blockCubeLabel(place: number, row: number, level: number, lang: Language): string {
+  const w = words[lang];
+  return `${w.single}: ${w.place} ${place}, ${w.behind} ${row}, ${w.layer.toLowerCase()} ${level}`;
+}
+
+/** A cut by the scene's words for it, else the interface's. */
+export const cutLabel = (label: string | null, lang: Language): string =>
+  label === null ? words[lang].cut : upper(label);
+
+/** What a square of a net shows, or its number in reading order where it shows nothing. */
+export function squareName(look: SquareLook, number: number, lang: Language): string {
+  if (look === null) return `${words[lang].paper} ${number}`;
+  return upper("color" in look ? colourName(look.color, lang) : thingName(look, lang));
+}
+
+/** The cube a net folds into. */
+export const foldLabel = (lang: Language): string => words[lang].folds;
+
+/** The squares that stand on the cube's faces, each face with what is on it. */
+export const foldedWords = (
+  faces: readonly { readonly face: CubeFace; readonly names: readonly string[] }[],
+  lang: Language,
+): string =>
+  faces
+    .flatMap(({ face, names }) =>
+      names.length === 0 ? [] : [`${words[lang].side[face]}: ${listed(names, lang)}`],
+    )
+    .join(", ");
+
+/** A shape of six squares by the places of each row, from the left. */
+export function shapeLabel(shape: Shape, lang: Language): string {
+  const w = words[lang];
+  const rows = Array.from({ length: shape.rows }, (_, row) => {
+    const places = shape.squares.flatMap((q) => (q.row === row ? [q.column + 1] : []));
+    const said = places.length === 1 ? w.place : w.places;
+    return `${w.line} ${row + 1}, ${said} ${listed(places, lang)}`;
+  });
+  return `${w.net}: ${rows.join("; ")}`;
+}
+
+/** A cube of the row of options by its three colours in sight. */
+export function paintedLabel(painted: Painted, lang: Language): string {
+  const w = words[lang];
+  const faces = (["top", "front", "right"] as const).map(
+    (face) => `${w.face[face]} ${w.colour(painted[face], lang)}`,
+  );
+  return `${w.cubeOf}: ${faces.join(", ")}`;
 }
 
 /** The plan. */

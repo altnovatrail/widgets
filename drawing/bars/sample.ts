@@ -8,7 +8,9 @@ import { isObject } from "../../cores/json.js";
 import { countsOf } from "../../kinds/bars/counts.js";
 import { bars } from "../../kinds/bars/index.js";
 import type { Scene } from "../../kinds/bars/kind.js";
-import { packOf } from "../../kinds/bars/scene.js";
+import { isStrips } from "../../kinds/bars/modes.js";
+import { packOf, showsCards } from "../../kinds/bars/scene.js";
+import type { StripsScene } from "../../kinds/bars/stripsKind.js";
 import { stripLines } from "./layout.js";
 import { filledCount } from "./motion.js";
 
@@ -40,12 +42,18 @@ export const SAMPLE: readonly string[] = [
   "bars-rows-kinds.json",
   "bars-to-reach-shells.json",
   "compare-groups-2-fork.json",
+  "compare-groups-3-more.json",
   "compare-groups-fewest-toys.json",
   "compare-groups-lollipop-jars.json",
+  "equal-groups-3-trays.json",
+  "fractions-3-three-cuts.json",
+  "fractions-boats-more-blue.json",
   "legs-and-ears-2-notebook.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
+  "legs-and-ears-short-and-long-trains.json",
+  "strips-told.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -103,13 +111,15 @@ function laid(scene: Scene, found: Set<string>): void {
   for (const group of scene.groups) {
     found.add(`holder ${group.holder ?? "none"}`);
     if (group.label !== null) found.add("a label");
+    if (showsCards(group)) found.add("heads told by cards");
     if (group.holder === "fence") {
       const open = scene.adds.some((add) => add.to === group.id);
       found.add(group.heads !== null ? "heads" : open ? "a fence things join" : "a fence closed");
     }
   }
   for (const thing of scene.things.values()) {
-    found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
+    if (thing.picture === null) found.add("a card of a number of parts");
+    else found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
     if (thing.packs) found.add(scene.rows === "bands" ? "packs of ten in bands" : "packs of ten");
     if (stripLines(thing.parts ?? 0) > 1) found.add("a strip in two lines");
   }
@@ -124,14 +134,42 @@ function laid(scene: Scene, found: Set<string>): void {
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
 }
 
+/** What a scene of strips lays: its strips and braces by their forms, its buttons and numbers. */
+function laidStrips(scene: StripsScene, found: Set<string>): void {
+  for (const strip of scene.strips) {
+    found.add(`a strip ${strip.form}`);
+    if (strip.form === "units" && strip.more > 0) found.add("a strip with a part more");
+    if (strip.form === "units" && strip.color !== null) found.add("units of a colour");
+  }
+  for (const { over, number } of scene.braces) {
+    found.add(`a brace over ${over.of}`);
+    if (number === null) found.add("a brace that asks");
+  }
+  if (scene.cut) found.add("a button that cuts");
+  if (scene.numbers !== null) found.add("numbers to write");
+}
+
+/** What a move on strips plays to a state. */
+function playedStrips(move: Record<string, unknown>, state: Record<string, unknown>): string {
+  if (move.suppose !== undefined) return "a number supposed";
+  if (move.write !== undefined) {
+    return state.written === null ? "a number let go" : "a number written";
+  }
+  if (isObject(move.take))
+    return Number(move.take.count) < 0 ? "a part given back" : "a part taken";
+  if (isObject(move.cut)) return "a strip cut";
+  return state.chosen === null ? "a choice on strips let go" : "a choice on strips";
+}
+
 /**
  * What a vector draws and plays, each thing a few words: each holder, a label, a fence closed,
  * open or over heads, each part and a thing with none, packs of ten, copies, the bar plain or
  * filling, the buttons, the options and the goal by what it asks; and each tap it plays to a state
  * — a thing added, taken back or moved, a pack of ten moved, a head grown or gone back, a round
- * dealt, a box packed or a year passed or gone back, one or several at once, a pair joined or parted, a choice,
- * one in place of another and one let go — and a thing past the bar's end. A vector the kind does
- * not take, or with no start, draws nothing.
+ * dealt, a box packed or a year passed or gone back, one or several at once, a pair joined or
+ * parted, a choice, one in place of another and one let go — and a thing past the bar's end; and of
+ * strips, their forms, their braces and each tap on them. A vector the kind does not take, or with
+ * no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -139,6 +177,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = bars.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
+  if (isStrips(scene)) {
+    laidStrips(scene, found);
+    for (const { move, state } of vector.sequences.flat()) {
+      if (isObject(move) && isObject(state)) found.add(playedStrips(move, state));
+    }
+    return found;
+  }
   laid(scene, found);
   const start = isObject(vector.start) ? vector.start.state : undefined;
   for (const sequence of vector.sequences) {

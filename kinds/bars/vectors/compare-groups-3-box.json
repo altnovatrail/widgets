@@ -1,0 +1,96 @@
+{
+  "description": "Steps 1 and 2 of the box of the lesson compare-groups, grade 3: the dragons again, and the 8 comes off first, for it is no equal part; 40 are left for 4 parts, 10 in each. Step 1 hides the numbers. 12 is 48 shared by 4 with the 8 forgotten, 16 is 48 shared by the big dragon's 3 parts, 20 is 40 shared by the 2 dragons.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "little",
+          "label": "Little dragon",
+          "units": 1
+        },
+        {
+          "id": "big",
+          "label": "Big dragon",
+          "units": 3,
+          "more": 8
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 48
+        },
+        {
+          "over": "big",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [10, 12, 16, 20]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 12
+        },
+        "state": {
+          "written": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "written": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 20
+        },
+        "state": {
+          "written": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 10
+        },
+        "state": {
+          "written": 10
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 38,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "little": 10,
+        "big": 38
+      }
+    }
+  }
+}

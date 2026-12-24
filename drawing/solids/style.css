@@ -9,8 +9,11 @@
    faded, a hidden cube brought out and the cubes counted; the marks over
    them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
-   the root. A figure drawn small in the box has thinner edges. No font is fetched: the system's own
+   the root; a block's cubes of a cut not taken yet in a tint of their own and its glass box; a net's
+   squares, the one on the table and those folded, and the cube beside them, its open faces dashed.
+   A figure drawn small in the box has thinner edges. No font is fetched: the system's own
    faces serve. */
+@import "../things.css";
 :root {
   --stage: #f8f7f1;
   --surface: #ffffff;
@@ -33,6 +36,15 @@
   --added-top: #dbe7ff;
   --added-front: #b6cbf4;
   --added-right: #8eaee6;
+  --cut-top: #fff0cf;
+  --cut-front: #f6dba0;
+  --cut-right: #dcb76c;
+  --glass: rgba(70, 130, 200, 0.07);
+  --glass-edge: #4f7fb0;
+  --paper: #ffffff;
+  --paper-table: #fbe3a6;
+  --shade: #1d2433;
+  --track: #c9d0dc;
   --plan-square: #ffffff;
   --chosen: #fbe3a6;
   --die-top: #ffffff;
@@ -70,6 +82,15 @@
   --added-top: #a9c2f0;
   --added-front: #7f9fd6;
   --added-right: #5d7cb4;
+  --cut-top: #f0dcae;
+  --cut-front: #cfb476;
+  --cut-right: #9c8246;
+  --glass: rgba(140, 190, 240, 0.08);
+  --glass-edge: #8fb4da;
+  --paper: #d9dee6;
+  --paper-table: #e6cd8a;
+  --shade: #141824;
+  --track: #46514b;
   --plan-square: #232b27;
   --chosen: #6a5a2c;
   --die-top: #e9edf2;
@@ -138,6 +159,78 @@ body {
 }
 .added.cube-right {
   fill: var(--added-right);
+}
+/* The cubes of a cut a learner may take out, the hole left where it is taken, and the glass box round the cubes that stand in it,
+   the walls behind them ruled as the floor is. */
+.to-cut.cube-top {
+  fill: var(--cut-top);
+}
+.to-cut.cube-front {
+  fill: var(--cut-front);
+}
+.to-cut.cube-right {
+  fill: var(--cut-right);
+}
+.hollow {
+  fill: var(--shade);
+  fill-opacity: 0.3;
+}
+.glass-wall {
+  fill: none;
+}
+.glass {
+  fill: var(--glass);
+  stroke: var(--glass-edge);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+/* The squares of a net, light in either theme as paper is, and the cube they fold into: its faces
+   joined and pulled off it, those no square has come to dashed, the front and the right darker. */
+.net-square,
+.fold-face {
+  fill: var(--paper);
+}
+.net-square.on-table {
+  fill: var(--paper-table);
+}
+.net-edge,
+.fold-edge {
+  fill: none;
+  stroke: var(--cube-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.net-edge.on-table {
+  stroke-width: 3px;
+}
+.net-square.shape {
+  stroke: var(--cube-edge);
+  stroke-width: 1px;
+}
+.net-square.folded,
+.net-edge.folded,
+.thing.folded {
+  opacity: 0.35;
+}
+.fold-open {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.fold-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1px;
+  stroke-dasharray: 2 3;
+}
+.shade {
+  fill: var(--shade);
+  fill-opacity: 0.08;
+}
+.shade.right {
+  fill-opacity: 0.18;
 }
 .plan-square {
   fill: var(--plan-square);

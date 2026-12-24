@@ -1,0 +1,99 @@
+{
+  "description": "A task of one who follows another: Dev on his bicycle 280 metres behind Nur, 90 and 50 metres a minute, catches up at minute 7; the road runs on past where they meet.",
+  "scene": {
+    "road": {
+      "length": 700,
+      "movers": [
+        {
+          "id": "dev",
+          "picture": "bicycle",
+          "at": 0,
+          "speed": 90,
+          "goes": "right",
+          "name": "Dev"
+        },
+        {
+          "id": "nur",
+          "picture": "girl",
+          "at": 280,
+          "speed": 50,
+          "goes": "right",
+          "name": "Nur"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 6
+        },
+        "state": {
+          "minute": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 7
+      }
+    ]
+  }
+}

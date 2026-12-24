@@ -1,0 +1,184 @@
+{
+  "description": "The riddle of grade 3's lesson of ordering: the snowman at the front, Omar given second, a \"?\" on each other place, and the five skiers in the row of options. Ida is right behind Omar, Tom ahead of Ida and Max not last, so the line is Tom, Omar, Ida, Max, Lila, whom no clue names; its story has Max pass Ida, and the goal asks who is third then: Max. The guess is a tap on a name: Ida was third before the pass.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "things": {
+        "snowman": {
+          "picture": "snowman"
+        },
+        "ida": {
+          "picture": "girl",
+          "name": "Ida"
+        },
+        "lila": {
+          "picture": "girl",
+          "name": "Lila"
+        },
+        "max": {
+          "picture": "boy",
+          "name": "Max"
+        },
+        "omar": {
+          "picture": "boy",
+          "name": "Omar"
+        },
+        "tom": {
+          "picture": "boy",
+          "name": "Tom"
+        }
+      },
+      "holds": ["snowman", "?", "omar", "?", "?", "?"],
+      "box": ["ida", "lila", "max", "omar", "tom"],
+      "clues": [
+        {
+          "id": "omar-ida",
+          "just-before": ["omar", "ida"]
+        },
+        {
+          "id": "tom-ida",
+          "before": ["tom", "ida"]
+        },
+        {
+          "id": "max-not-last",
+          "name": "max",
+          "not": [5]
+        }
+      ],
+      "story": [
+        {
+          "passes": "max"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "order": {
+        "who": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ida"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "ida"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "max"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "max"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "omar"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "omar"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tom"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "tom"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lila"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "lila"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-max"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "omar",
+          "lost": [1, 3, 4, 5],
+          "left": [2],
+          "by": ["given"]
+        },
+        {
+          "name": "ida",
+          "lost": [1, 4, 5],
+          "left": [3],
+          "by": ["omar-ida"]
+        },
+        {
+          "name": "lila",
+          "lost": [3],
+          "left": [1, 4, 5],
+          "by": ["one-each"]
+        },
+        {
+          "name": "max",
+          "lost": [3, 5],
+          "left": [1, 4],
+          "by": ["max-not-last", "one-each"]
+        },
+        {
+          "name": "tom",
+          "lost": [3, 4, 5],
+          "left": [1],
+          "by": ["tom-ida"]
+        },
+        {
+          "name": "lila",
+          "lost": [1],
+          "left": [4, 5],
+          "by": ["one-each"]
+        },
+        {
+          "name": "max",
+          "lost": [1],
+          "left": [4],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lila",
+          "lost": [4],
+          "left": [5],
+          "by": ["one-each"]
+        }
+      ],
+      "story": [["snowman", "tom", "omar", "max", "ida", "lila"]]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "A goal whose day a peg that hops cannot hop to: 31 days after today from a peg that starts on yesterday, 32 days from its start, refused at the goal.",
+  "description": "A goal whose day a peg that hops cannot hop to: 365 days after today from a peg that starts on yesterday, 366 days from its start, refused at the goal.",
   "scene": {
     "wheel": {
       "days": [
@@ -49,7 +49,7 @@
     },
     "goal": {
       "after": {
-        "days": 31
+        "days": 365
       }
     }
   },
@@ -60,7 +60,7 @@
     "errors": [
       {
         "path": "/goal/after",
-        "message": "a day within 31 days of the peg's start"
+        "message": "a day within 365 days of the peg's start"
       }
     ]
   }

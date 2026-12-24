@@ -1,0 +1,165 @@
+{
+  "description": "The task who-has-what-cherry-cake-candle of olympiad-tasks-3 with its options in order: Arlo, Elif and Mina bake a cake each and put a candle each on it; the honey cake has the blue candle, the lemon one not the red, Arlo's candle is green, Elif's is not red. The cherry cake is Mina's.",
+  "scene": {
+    "who": [
+      {
+        "id": "arlo",
+        "name": "Arlo"
+      },
+      {
+        "id": "elif",
+        "name": "Elif"
+      },
+      {
+        "id": "mina",
+        "name": "Mina"
+      }
+    ],
+    "what": [
+      {
+        "id": "honey",
+        "picture": "honey"
+      },
+      {
+        "id": "lemon",
+        "picture": "lemon"
+      },
+      {
+        "id": "cherry",
+        "picture": "cherry"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      }
+    ],
+    "clues": [
+      {
+        "id": "honey-blue",
+        "thing": "honey",
+        "with": "blue"
+      },
+      {
+        "id": "lemon-not-red",
+        "thing": "lemon",
+        "not-with": "red"
+      },
+      {
+        "id": "arlo-green",
+        "who": "arlo",
+        "has": "green"
+      },
+      {
+        "id": "elif-no-red",
+        "who": "elif",
+        "not": "red"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["arlo", "untold", "mina", "elif", "none"],
+    "goal": {
+      "match": {
+        "whose": "cherry"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "arlo"
+        },
+        "state": {
+          "chosen": "arlo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mina"
+        },
+        "state": {
+          "chosen": "mina"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-mina"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "arlo",
+          "lost": ["red", "blue"],
+          "left": ["green"],
+          "by": ["arlo-green"]
+        },
+        {
+          "name": "arlo",
+          "lost": ["honey"],
+          "left": ["lemon", "cherry"],
+          "by": ["honey-blue"]
+        },
+        {
+          "name": "elif",
+          "lost": ["red", "green"],
+          "left": ["blue"],
+          "by": ["elif-no-red", "one-each"]
+        },
+        {
+          "name": "elif",
+          "lost": ["lemon", "cherry"],
+          "left": ["honey"],
+          "by": ["honey-blue"]
+        },
+        {
+          "name": "mina",
+          "lost": ["honey"],
+          "left": ["lemon", "cherry"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mina",
+          "lost": ["green", "blue"],
+          "left": ["red"],
+          "by": ["honey-blue", "one-each"]
+        },
+        {
+          "name": "mina",
+          "lost": ["lemon"],
+          "left": ["cherry"],
+          "by": ["lemon-not-red"]
+        },
+        {
+          "name": "arlo",
+          "lost": ["cherry"],
+          "left": ["lemon"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

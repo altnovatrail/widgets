@@ -1,0 +1,37 @@
+{
+  "description": "The task area-red-rocket-paint-pots as the third year's lesson of area gives it to a child alone, with no row of options and no move: a rocket of 8 whole squares and 4 halves, two halves to a pot of paint, takes 10 pots.",
+  "scene": {
+    "squares": {
+      "across": 6,
+      "down": 5,
+      "figures": [
+        {
+          "corners": [[3, 0], [4, 1], [4, 4], [5, 5], [1, 5], [2, 4], [2, 1]]
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "figures": [
+        {
+          "figure": 1,
+          "twice": 20,
+          "wholes": 8,
+          "halves": 4
+        }
+      ]
+    }
+  }
+}

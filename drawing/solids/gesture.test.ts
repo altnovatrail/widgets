@@ -7,9 +7,11 @@
 // the panel that says why a tap wrote nothing, kept where the plan, its room or a wall is laid.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { refusesTap, type Target, tap, tapOn, tapRefused, targets } from "./gesture.ts";
+import { solids } from "../../kinds/solids/index.ts";
+import type { State } from "../../kinds/solids/kind.ts";
+import { holds, refusesTap, type Target, tap, tapOn, tapRefused, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
-import { named, vectors } from "./vectors.fixture.ts";
+import { named, read, SHEET, vectors } from "./vectors.fixture.ts";
 
 const at = (file: string) => {
   const scene = named(file);
@@ -154,29 +156,141 @@ describe("a tap", () => {
     expect(tap(scene, l, { x: 1, y: 1 }, { x: 1, y: 1 }, null)).toBeUndefined();
   });
 
-  test("makes every paint, choice, fill and add a vector plays: the move is a tap of the panel", {
+  test("makes every paint, choice, fill, add, take, lift and fold a vector plays: the move is a tap of the panel", {
     timeout: 60_000,
   }, () => {
     for (const { file, scene } of vectors) {
       const l = layout(scene, 640, "en");
-      const all = targets(scene, l);
+      let state = solids.start(scene);
       const vector = JSON.parse(
         readFileSync(new URL(`../../kinds/solids/vectors/${file}`, import.meta.url), "utf8"),
-      ) as { sequences?: { move: Record<string, unknown>; state?: unknown }[][] };
+      ) as { sequences?: { move: Record<string, unknown>; state?: State }[][] };
       for (const step of (vector.sequences ?? []).flat()) {
         if (step.state === undefined) continue;
+        // The parts of a block a tap lands on are those of the state before the move, the start's
+        // where a sequence begins: a cut is there taken or not, and every layer.
+        const all = targets(scene, l, state);
+        state = step.state;
         const m = step.move;
         let made: unknown;
         if (typeof m.paint === "string") made = tapOn(scene, target(all, m.paint), null).move;
         else if (typeof m.add === "string") made = tapOn(scene, target(all, m.add), null).move;
         else if (typeof m.choose === "string") {
           made = tapOn(scene, target(all, `box-${m.choose}`), null).move;
+        } else if (typeof m.take === "string") {
+          made = tapOn(scene, target(all, `cut-${m.take}`), null).move;
+        } else if (typeof m.lift === "number") {
+          made = tapOn(scene, target(all, `layer-${m.lift}`), null).move;
+        } else if (typeof m.fold === "string") {
+          made = tapOn(scene, target(all, `net-${m.fold}`), null).move;
         } else if (typeof m.fill === "object" && m.fill !== null) {
           const fill = m.fill as { at: string; number: number };
           const picked = tapOn(scene, target(all, `plan-${fill.at}`), null);
           made = tapOn(scene, target(all, `box-${fill.number}`), picked.square).move;
         } else continue;
         expect(made, `${file} ${JSON.stringify(m)}`).toEqual(m);
+      }
+    }
+  });
+});
+
+describe("a block's targets", () => {
+  const cuts = ["front", "side"];
+  const states = [
+    { taken: [], lifted: [] },
+    { taken: ["front"], lifted: [] },
+    { taken: cuts, lifted: [] },
+  ];
+
+  test("are its cuts and the layers that lift, and none of the layer on the table", () => {
+    const ids = (file: string, state?: Partial<State>) => {
+      const { scene, l } = at(file);
+      return targets(scene, l, state)
+        .map((t) => t.id)
+        .filter((id) => !id.startsWith("box-"));
+    };
+    expect(ids("views-3-key")).toEqual(["layer-2"]);
+    for (const state of states)
+      expect(ids("views-3-fork", state)).toEqual(["cut-front", "cut-side", "layer-3"]);
+    expect(ids("solids-block-cases")).toEqual([
+      "cut-gate",
+      "cut-steps",
+      "cut-well",
+      "layer-2",
+      "layer-3",
+    ]);
+  });
+
+  test("take a touch on their faces in sight alone, the hole of a cut taken too", () => {
+    const { scene, l } = at("views-3-fork");
+    const cube = l.block?.options.cube ?? 0;
+    const box = l.block?.laid.box ?? { x: 0, y: 0, width: 0, height: 0 };
+    // The second cube from the left, in the middle layer of the front, whose foot lies on the
+    // arrow's side of the block; and the cube at its left, of no cut.
+    const front = l.block?.laid.cubes.find((c) => c.id === "cube-2-3-2")?.box;
+    const beside = l.block?.laid.cubes.find((c) => c.id === "cube-1-3-2")?.box;
+    expect(front?.width).toBeCloseTo(cube);
+    const middle = (b: typeof box | undefined) => ({
+      x: (b?.x ?? 0) + (b?.width ?? 0) / 2,
+      y: (b?.y ?? 0) + (b?.height ?? 0) / 2,
+    });
+    for (const state of states) {
+      const now = { ...solids.start(scene), ...state };
+      const on = middle(front);
+      expect(tap(scene, l, on, on, null, now)?.move).toEqual({ take: "front" });
+      const off = middle(beside);
+      expect(tap(scene, l, off, off, null, now)).toBeUndefined();
+      expect(tap(scene, l, on, off, null, now)).toBeUndefined();
+    }
+    const key = at("views-3-key");
+    const top = middle(key.l.block?.laid.cubes.find((c) => c.id === "cube-2-2-2")?.box);
+    expect(tap(key.scene, key.l, top, top, null)?.move).toEqual({ lift: 2 });
+  });
+
+  test("reach a finger's width round a face smaller than it", () => {
+    const face = [
+      { x: 10, y: 10 },
+      { x: 20, y: 10 },
+      { x: 20, y: 20 },
+      { x: 10, y: 20 },
+    ];
+    const small: Target = {
+      id: "cut-a",
+      box: { x: 3, y: 3, width: 24, height: 24 },
+      faces: [face],
+      take: "a",
+    };
+    expect(holds(small, { x: 15, y: 15 })).toBe(true);
+    expect(holds(small, { x: 5, y: 25 })).toBe(true);
+    expect(holds(small, { x: 2, y: 15 })).toBe(false);
+    // Another target's face beside it takes its own touch.
+    const beside = [face.map((p) => ({ x: p.x + 10, y: p.y }))];
+    expect(holds({ ...small, beside }, { x: 25, y: 15 })).toBe(false);
+    expect(holds({ ...small, beside }, { x: 25, y: 25 })).toBe(true);
+  });
+
+  test("take each its own touch, two mouths side by side on a phone", () => {
+    const scene = read({
+      block: {
+        size: [3, 4, 3],
+        lift: true,
+        cuts: [
+          { id: "a", tunnel: "top", at: [2, 2] },
+          { id: "b", tunnel: "top", at: [2, 3] },
+        ],
+      },
+    });
+    const l = layout(scene, SHEET, "en");
+    for (const target of targets(scene, l)) {
+      for (const face of target.faces ?? []) {
+        const n = face.length;
+        const p = {
+          x: face.reduce((sum, q) => sum + q.x, 0) / n,
+          y: face.reduce((sum, q) => sum + q.y, 0) / n,
+        };
+        const own =
+          "take" in target ? { take: target.take } : { lift: (target as { lift: number }).lift };
+        if (n === 4) expect(tap(scene, l, p, p, null)?.move, target.id).toEqual(own);
       }
     }
   });

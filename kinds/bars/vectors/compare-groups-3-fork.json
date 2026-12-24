@@ -1,0 +1,103 @@
+{
+  "description": "Step 1 of the fork of the lesson compare-groups, grade 3: Eva has 4 times as many cards as Raj, and the 60 is both together. No brace asks and the scene has no goal, so that a number supposed tells no answer. 15 in a part, 60 shared by Eva's 4 parts, makes 75, and 28, for Eva with just 4 more, makes 140: each breaks the brace of the 60; 12, 60 shared by all 5 parts, fits.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "raj",
+          "label": "Raj",
+          "units": 1
+        },
+        {
+          "id": "eva",
+          "label": "Eva",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 60
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 15
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 28
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 28
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 12
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 12
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 48
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": 12
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

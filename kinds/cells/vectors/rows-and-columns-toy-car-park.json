@@ -1,0 +1,297 @@
+{
+  "description": "The task rows-and-columns-toy-car-park, seen flat: a bicycle, a bus, a car and a tractor once in each row and each column of a car park of 4 by 4, the \"?\" on A3. Row D still needs a bus and a bicycle, and column 4 has a bus, so the bus stands on D3; column 3 then has a car, a tractor and a bus, and the \"?\" is the bicycle, the task's key. The first sequence plays the way of its solution. The second lays each trap on the \"?\": the car, its column's own, and the tractor, which fits the row, meet nothing, nor does the bus before D3 is filled or after.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "bicycle": {
+          "picture": "bicycle"
+        },
+        "bus": {
+          "picture": "bus"
+        },
+        "car": {
+          "picture": "car"
+        },
+        "tractor": {
+          "picture": "tractor"
+        }
+      },
+      "holds": {
+        "B3": "car",
+        "C3": "tractor",
+        "C4": "bus",
+        "D1": "car",
+        "D2": "tractor"
+      },
+      "asked": "A3"
+    },
+    "view": "flat",
+    "operations": {
+      "fill": {
+        "box": ["bicycle", "bus", "car", "tractor"]
+      }
+    },
+    "goal": {
+      "latin": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "D3",
+            "thing": "bus"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "D3": "bus"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A3",
+            "thing": "bicycle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "bicycle",
+            "D3": "bus"
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "A3",
+            "thing": "car"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "car"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A3",
+            "thing": "tractor"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "tractor"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A3",
+            "thing": "bus"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "bus"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "D3",
+            "thing": "bus"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "bus",
+            "D3": "bus"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "A3",
+            "thing": "bicycle"
+          }
+        },
+        "state": {
+          "marks": {},
+          "filled": {
+            "A3": "bicycle",
+            "D3": "bus"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-bicycle"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "steps": [
+        {
+          "cell": "A1",
+          "lost": ["car"],
+          "left": ["bicycle", "bus", "tractor"],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["tractor"],
+          "left": ["bicycle", "bus", "car"],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "A3",
+          "lost": ["car", "tractor"],
+          "left": ["bicycle", "bus"],
+          "by": ["column-3"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["bus"],
+          "left": ["bicycle", "car", "tractor"],
+          "by": ["column-4"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["car"],
+          "left": ["bicycle", "bus", "tractor"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["car", "tractor"],
+          "left": ["bicycle", "bus"],
+          "by": ["row-B", "column-2"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["bus", "car"],
+          "left": ["bicycle", "tractor"],
+          "by": ["row-B", "column-4"]
+        },
+        {
+          "cell": "C1",
+          "lost": ["bus", "car", "tractor"],
+          "left": ["bicycle"],
+          "by": ["row-C", "column-1"]
+        },
+        {
+          "cell": "A1",
+          "lost": ["bicycle"],
+          "left": ["bus", "tractor"],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["bicycle"],
+          "left": ["bus", "tractor"],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "C2",
+          "lost": ["bicycle", "bus", "tractor"],
+          "left": ["car"],
+          "by": ["row-C"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["car"],
+          "left": ["bicycle", "bus"],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "A1",
+          "lost": ["bus"],
+          "left": ["tractor"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "A4",
+          "lost": ["bicycle", "tractor"],
+          "left": ["car"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B1",
+          "lost": ["tractor"],
+          "left": ["bus"],
+          "by": ["column-1"]
+        },
+        {
+          "cell": "B2",
+          "lost": ["bus"],
+          "left": ["bicycle"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "A2",
+          "lost": ["bicycle"],
+          "left": ["bus"],
+          "by": ["column-2"]
+        },
+        {
+          "cell": "A3",
+          "lost": ["bus"],
+          "left": ["bicycle"],
+          "by": ["row-A"]
+        },
+        {
+          "cell": "B4",
+          "lost": ["bicycle"],
+          "left": ["tractor"],
+          "by": ["row-B"]
+        },
+        {
+          "cell": "D3",
+          "lost": ["bicycle", "car", "tractor"],
+          "left": ["bus"],
+          "by": ["row-D", "column-3"]
+        },
+        {
+          "cell": "D4",
+          "lost": ["bus", "car", "tractor"],
+          "left": ["bicycle"],
+          "by": ["row-D"]
+        }
+      ]
+    }
+  }
+}

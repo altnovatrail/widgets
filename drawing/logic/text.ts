@@ -9,7 +9,7 @@
 // falls back to English.
 
 import type { Break, Tried } from "../../kinds/logic/cases.js";
-import type { Scene, Thing, WordId } from "../../kinds/logic/scene.js";
+import { type Scene, type Thing, thingsOf, type WordId } from "../../kinds/logic/scene.js";
 import type { Case, Truth } from "../../kinds/logic/truth.js";
 import type { Told } from "../line/showing.js";
 import { type Language, type StepWords, stepLine, thingName } from "../line/text.js";
@@ -28,6 +28,7 @@ const words = {
     ruleBroken: "The rule is broken.",
     notFit: "Does not fit",
     sign: "sign",
+    mark: "Mark",
     step: "Step",
     place: "Place",
     row: "Row",
@@ -63,6 +64,7 @@ const words = {
     ruleBroken: "Правило нарушено.",
     notFit: "Не сходится",
     sign: "надпись",
+    mark: "Отметка",
     step: "Шаг",
     place: "Место",
     row: "Строка",
@@ -79,13 +81,13 @@ const words = {
     nothing: (name: string) => `${name}: ничего не осталось.`,
     keys: "Стрелки ведут по вариантам; Enter или пробел выбирает.",
     fillKeys:
-      "Стрелки ведут по ячейкам и вариантам; Enter или пробел касается там, Escape снимает выбор ячейки.",
-    pickedName: "Ячейка выбрана: коснитесь имени из вариантов.",
-    pickedThing: "Ячейка выбрана: коснитесь вещи из вариантов.",
+      "Стрелки ведут по ячейкам и вариантам; Enter или пробел нажимает там, Escape снимает выбор ячейки.",
+    pickedName: "Ячейка выбрана: нажми на имя среди вариантов.",
+    pickedThing: "Ячейка выбрана: нажми на вещь среди вариантов.",
     words: "В ячейку ставят имя или вещь, а не эти слова.",
-    first: "Сначала коснитесь ячейки, потом имени или вещи.",
+    first: "Сначала нажми на ячейку, потом на имя или вещь.",
     taken: "Это уже дано: в ячейку оно не ставится.",
-    refused: "Так коснуться нельзя.",
+    refused: "Так нажать нельзя.",
   },
 } as const;
 
@@ -121,13 +123,13 @@ export function creatureWords(scene: Pick<Scene, "signs">, thing: Thing): string
 
 /** What a member of either group is, in words, by its ID: a name as the scene gives it, or a thing. */
 export function memberWords(
-  scene: Pick<Scene, "who" | "what" | "row">,
+  scene: Pick<Scene, "who" | "what" | "second" | "row">,
   id: string,
   lang: Language,
 ): string {
   const name = scene.who.find((m) => m.id === id);
   if (name !== undefined) return name.name;
-  const thing = scene.what.find((m) => m.id === id);
+  const thing = thingsOf(scene).find((m) => m.id === id);
   return thing === undefined ? id : thingWords(scene, thing, lang);
 }
 
@@ -136,7 +138,7 @@ export function memberWords(
  * them; a card of a number its figure, which beside a row is no place; else its member.
  */
 export function itemWords(
-  scene: Pick<Scene, "who" | "what" | "row" | "words" | "boxGroup" | "truth">,
+  scene: Pick<Scene, "who" | "what" | "second" | "row" | "words" | "boxGroup" | "truth">,
   id: string,
   lang: Language,
 ): string {
@@ -159,6 +161,10 @@ export function speaker(truth: Tellers, id: string, lang: Language): string {
   const label = truth.tellers.find((t) => t.id === id)?.label ?? id;
   return truth.look === "people" ? label : `${words[lang].sign} ${label}`;
 }
+
+/** A teller's square for the learner's mark: "Mark: Otto", "Mark: sign 3". */
+export const markLabel = (truth: Tellers, id: string, lang: Language): string =>
+  `${words[lang].mark}: ${speaker(truth, id, lang)}`;
 
 /** A case of the tellers in words: "The prize: B", "Kai: true", "sign 3: false". */
 export function caseWords(truth: Tellers, tried: Case, lang: Language): string {
@@ -242,13 +248,31 @@ const tableSteps: Readonly<Record<Language, StepWords>> = {
 };
 
 /**
+ * The words of a step on two lists, the table's but for a pair given, of which a scene of two lists
+ * has none: in its place stand the two tables, by which a thing goes with none it can share no name
+ * with.
+ */
+const listSteps: Readonly<Record<Language, StepWords>> = {
+  en: { ...tableSteps.en, given: "the two tables" },
+  ru: { ...tableSteps.ru, given: "двум таблицам" },
+};
+
+/**
  * What the panel says of a step of the derivation, under itself: its number and why — the clues by
  * their places in the statement's order, never their words, the pair given, one to each —, or of a
  * try the name it leaves with nothing. On a row of places the words are a queue's of line, which
  * speak of names on places; on a table, the kind's own.
  */
-export function stepSaid(scene: Pick<Scene, "row">, step: StepSaid, lang: Language): string {
-  return stepLine(step, lang, scene.row === null ? tableSteps[lang] : undefined);
+export function stepSaid(
+  scene: Pick<Scene, "who" | "what" | "row" | "second">,
+  step: StepSaid,
+  lang: Language,
+): string {
+  if (scene.row !== null) return stepLine(step, lang);
+  if (scene.second.length === 0) return stepLine(step, lang, tableSteps[lang]);
+  // What goes with a thing is a try's of the thing, named by its ID, which is no name.
+  const said = "stuck" in step ? { ...step, stuck: memberWords(scene, step.stuck, lang) } : step;
+  return stepLine(said, lang, listSteps[lang]);
 }
 
 /** What a screen reader hears of a slot chosen: its label, then what the line under the panel says. */

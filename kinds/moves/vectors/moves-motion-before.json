@@ -1,0 +1,69 @@
+{
+  "description": "A task of how far apart two are before they meet: a car and a bus 900 metres apart come towards each other, 120 and 80 metres a minute, and are 300 metres apart after 3 minutes.",
+  "scene": {
+    "road": {
+      "length": 900,
+      "movers": [
+        {
+          "id": "car",
+          "picture": "car",
+          "at": 0,
+          "speed": 120,
+          "goes": "right",
+          "name": "Машина"
+        },
+        {
+          "id": "bus",
+          "picture": "bus",
+          "at": 900,
+          "speed": 80,
+          "goes": "left",
+          "name": "Автобус"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 4,
+    "goal": {
+      "apart": {
+        "at": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 3
+        },
+        "state": {
+          "minute": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 300,
+    "asks": "value",
+    "witness": {
+      "minute": 3
+    }
+  }
+}
