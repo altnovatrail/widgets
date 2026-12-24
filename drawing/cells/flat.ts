@@ -54,6 +54,7 @@ import {
   copiesParts,
   copiesShown,
   copiesStamps,
+  cuts,
   optionCuts,
   optionRing,
   partLaidLook,
@@ -236,7 +237,8 @@ const toFill = (scene: Scene): boolean => scene.operations.some(({ op }) => op.n
  * larger one, a board with pieces its smaller one, at which the pieces are drawn too, so that the
  * slot of the longest of them fits the set's room, one beside a strip's runs one smaller still —; on a sheet too wide for a cell of one step,
  * whatever whole pixels are left. A board and its set that would stand too tall take a smaller one.
- * No cell of a pile's table is drawn or tapped, so its side is the largest whole one that keeps the
+ * A sheet the learner cuts, too wide for the device's cell, takes the largest even one, since a
+ * side is a target of its cell's length. No cell of a pile's table is drawn or tapped, so its side is the largest whole one that keeps the
  * table low enough; and a sheet in one line with its clear cards takes the line's.
  */
 export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
@@ -263,7 +265,8 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
       : pieces === undefined
         ? plainCell(scene, on)
         : PIECE_SIZES[on].cell;
-  const side = Math.min(most, Math.floor(fits / STEP) * STEP);
+  const step = cuts(scene) ? 2 : STEP;
+  const side = Math.min(most, Math.floor(fits / step) * step);
   if (side < STEP) return Math.max(1, Math.floor(fits));
   return pieces === undefined ? side : setSide(scene, pieces, side, width, on);
 }

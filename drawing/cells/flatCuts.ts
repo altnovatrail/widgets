@@ -60,13 +60,15 @@ export function optionCuts(scene: Scene): readonly OptionCut[] | undefined {
  * The sizes of the copies in CSS px, on one device, by the brief of the lesson of cutting: on a
  * phone a cell of 14, so the key's bar, its four cuts in one line 278 wide, each 62 by 64 with its
  * letter, and a statement of four lines fit the sheet above the tutor's panel, and five copies lie three
- * and two; a cell smaller, down to `least`, where that lays them in fewer lines; on an iPad a cell of 28 at most, every copy in one line, its cell smaller where they
- * would pass the room. A program's mark rings a copy, never the pen, so the gaps only keep the
- * copies apart to the eye.
+ * and two; a cell smaller, down to `least`, where that lays them in fewer lines; on an iPad a cell
+ * of 28 at most, every copy in one line, its cell smaller where they would pass the room, and in
+ * two lines where it would then be under `least`, a phone's cell: five copies of a sheet seven
+ * columns wide, at 12 a cell, hid where a cut runs. A program's mark rings a copy, never the pen,
+ * so the gaps only keep the copies apart to the eye.
  */
 export const COPY_SIZES: Readonly<Record<Device, CopySpacing & { readonly least: number }>> = {
   phone: { cell: 14, least: 11, letter: 16, pad: 3, gap: 10, line: 10 },
-  ipad: { cell: 28, least: 28, letter: 20, pad: 8, gap: 20, line: 14, row: true },
+  ipad: { cell: 28, least: 14, letter: 20, pad: 8, gap: 20, line: 14, row: true },
 };
 
 /**
@@ -227,11 +229,17 @@ export function copiesLayout(
   on: Device,
 ): CopiesLaid {
   const sizes = COPY_SIZES[on];
-  const cell =
-    sizes.row === true
-      ? sizes.cell
-      : fewestLines(cuts.length, sheet.cols, room, sizes, sizes.least);
-  return ofCuts(copiesOf(cuts, sheet, width, top, room, { ...sizes, cell }));
+  const { cell, row, ...gaps } = sizes;
+  const n = cuts.length;
+  if (row !== true) {
+    const side = fewestLines(n, sheet.cols, room, sizes, sizes.least);
+    return ofCuts(copiesOf(cuts, sheet, width, top, room, { ...gaps, cell: side }));
+  }
+  const spacing: CopySpacing =
+    n > 0 && cellAcross(n, sheet.cols, room, sizes) < sizes.least
+      ? { ...gaps, cell, columns: Math.ceil(n / 2) }
+      : sizes;
+  return ofCuts(copiesOf(cuts, sheet, width, top, room, spacing));
 }
 
 /** Copies laid as the options' cuts keep them. */
@@ -460,11 +468,12 @@ export const cuts = (scene: Scene): boolean =>
 
 /**
  * How wide a side's target is, across it, at most: a square of 24 CSS px about its middle reaches
- * 12 to either side, and on a cell of 40 the middle 16 is left to no side. On a smaller cell the
+ * 12 to either side, and on a cell of 40 the middle 16 is left to no side. A cell of 34, seven
+ * columns on the narrowest phone's panel, still has it and a middle of 10; on a smaller cell the
  * band is that share of it, so that its middle stays no side's.
  */
 export const SIDE_REACH = 24;
-export const SIDE_SHARE = 0.6;
+export const SIDE_SHARE = 0.72;
 
 /** A side a tap cuts, by its name, with the band across it that takes the tap. */
 export interface SideAt {

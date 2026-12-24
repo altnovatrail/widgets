@@ -1,0 +1,252 @@
+{
+  "description": "A task of grade 3's lesson of cutting solved alone, the twin of the task campsite-four-families: a field of 16 squares, a sheet of 5 by 4 with column 1 cut out but for C1, tents on A2, A4, C4 and E2, and five ways to share it among four. The goal asks four parts of one shape, turned but not turned over, a tent in each: A's are one shape, two tents in the first and none in the second, B's have unlike squares, C leaves three parts, D's have four squares and a tent each and not one shape; E's, three squares in a row with one at an end, are the key. The scene is seen flat with a sketch, the learner's own cuts, which change no key, and its options take no tap: the answer is told beside the panel. The sequence cuts the first part of E, then a side beside a square cut out, which is refused, as a tap on E is, no-tap.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 4,
+      "holes": ["A1", "B1", "D1", "E1"],
+      "things": {
+        "tent": {
+          "picture": "tent"
+        }
+      },
+      "holds": {
+        "A2": "tent",
+        "A4": "tent",
+        "C4": "tent",
+        "E2": "tent"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:B",
+              "v2:C",
+              "v2:D",
+              "v3:B",
+              "v3:D",
+              "h1:2",
+              "h1:4",
+              "h2:3",
+              "h3:3",
+              "h4:2",
+              "h4:4"
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:A",
+              "v2:B",
+              "v2:C",
+              "v2:D",
+              "v3:C",
+              "v3:E",
+              "h2:4",
+              "h3:2",
+              "h3:3",
+              "h4:3"
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["h2:2", "h2:3", "h2:4", "h3:2", "h3:3", "h3:4"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v2:A", "v2:B", "v2:C", "v2:D", "h2:3", "h2:4", "h3:2", "h4:3", "h4:4"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": [
+              "v2:A",
+              "v2:B",
+              "v2:C",
+              "v2:D",
+              "v3:B",
+              "v3:C",
+              "h1:4",
+              "h3:2",
+              "h3:3",
+              "h4:3",
+              "h4:4"
+            ]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 4,
+        "flip": false,
+        "things": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:B"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "v2:C"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v2:A", "v2:B", "v2:C", "h3:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:1"
+          }
+        },
+        "refused": "beside-hole"
+      },
+      {
+        "move": {
+          "option": "e"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [
+            ["A2", "A3", "A4", "B3"],
+            ["B2", "C1", "C2", "D2"],
+            ["B4", "C3", "C4", "D4"],
+            ["D3", "E2", "E3", "E4"]
+          ],
+          "unlike": "things"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [
+            ["A2", "B2", "C1", "C2"],
+            ["A3", "A4", "B3", "B4", "C3"],
+            ["C4", "D3", "D4", "E4"],
+            ["D2", "E2", "E3"]
+          ],
+          "unlike": "cells"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [
+            ["A2", "A3", "A4", "B2", "B3", "B4"],
+            ["C1", "C2", "C3", "C4"],
+            ["D2", "D3", "D4", "E2", "E3", "E4"]
+          ],
+          "unlike": "count"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "parts": [
+            ["A2", "B2", "C1", "C2"],
+            ["A3", "A4", "B3", "B4"],
+            ["C3", "C4", "D3", "D4"],
+            ["D2", "E2", "E3", "E4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "parts": [
+            ["A2", "B2", "C1", "C2"],
+            ["A3", "A4", "B3", "C3"],
+            ["B4", "C4", "D3", "D4"],
+            ["D2", "E2", "E3", "E4"]
+          ]
+        }
+      ]
+    }
+  }
+}

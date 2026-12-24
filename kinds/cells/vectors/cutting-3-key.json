@@ -1,0 +1,178 @@
+{
+  "description": "The key of grade 3's lesson of cutting, by spec's brief draft/lesson-3-cutting/: the mice's cheese of 15 squares, a sheet of 5 by 4 seen flat with five squares cut out, and four cuts into three parts as a task's options — A parts of five, four and six squares, B two straight lines, parts of four, four and seven, C parts of five squares, the first of another shape than the two others, D three parts of a block of four with one square beside it, each lying another way. The goal asks three parts of one shape, turned but not turned over: D is the key. The scene's own cut is a sketch, the learner's drawing on the cheese, which no goal reads and the solver never tries, and the options take no tap, \"options_tap\": false, as in cutting-key, so the goal is never met on the panel: a tap on D is refused, no-tap. The sequence takes a side back by a second tap on it, then holds what a cut refuses on this sheet: a side beside a square cut out and a side on the cheese's edge. The fourth step's own goal, the cut as D, is the vector cutting-3-key-cut.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 4,
+      "holes": ["A1", "A2", "B1", "B2", "E1"]
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v1:D", "v3:C", "h2:3", "h3:2", "h3:3", "h3:4"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["h2:3", "h2:4", "h3:1", "h3:2", "h3:3", "h3:4"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v2:D", "v3:C", "h2:3", "h3:1", "h3:2", "h3:4", "h4:3", "h4:4"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v2:D", "v3:C", "h2:3", "h3:3", "h3:4", "h4:2"]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 3,
+        "flip": false
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "no-tap"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["h2:3"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v3:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:C", "h2:3"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:3"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v3:C"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:2"
+          }
+        },
+        "refused": "beside-hole"
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v4:A"
+          }
+        },
+        "refused": "not-between"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [
+            ["A3", "A4", "B3", "B4", "C4"],
+            ["C1", "C2", "C3", "D1"],
+            ["D2", "D3", "D4", "E2", "E3", "E4"]
+          ],
+          "unlike": "cells"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [
+            ["A3", "A4", "B3", "B4"],
+            ["C1", "C2", "C3", "C4"],
+            ["D1", "D2", "D3", "D4", "E2", "E3", "E4"]
+          ],
+          "unlike": "cells"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [
+            ["A3", "A4", "B3", "B4", "C4"],
+            ["C1", "C2", "C3", "D3", "D4"],
+            ["D1", "D2", "E2", "E3", "E4"]
+          ],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "parts": [
+            ["A3", "A4", "B3", "B4", "C4"],
+            ["C1", "C2", "C3", "D1", "D2"],
+            ["D3", "D4", "E2", "E3", "E4"]
+          ]
+        }
+      ]
+    }
+  }
+}

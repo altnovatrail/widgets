@@ -111,6 +111,36 @@ describe("the copies of the options' cuts", () => {
     expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(PAGE_WIDTH);
   });
 
+  test("lie by a sheet of seven columns whose sides are targets of 24 on every phone's panel", () => {
+    const floor = named("cutting-cells-three-cleaning-robots");
+    for (const [width, side] of [
+      [260, 34],
+      [275, 36],
+      [290, 38],
+      [PANEL, 40],
+    ] as const) {
+      const { cells } = flatLayout(floor, width);
+      expect(cells[0]?.width, String(width)).toBe(side);
+      const bands = sidesAt(floor, cells).map(({ box }) => Math.min(box.width, box.height));
+      expect(Math.min(...bands), String(width)).toBe(SIDE_REACH);
+    }
+  });
+
+  test("lie in two lines on a wider panel where one line would make a cell smaller than a phone's", () => {
+    const ice = named("cutting-cells-ice-four-penguins");
+    for (const width of [630, PAGE_WIDTH]) {
+      const laid = flatLayout(ice, width).copies;
+      const lines = (laid?.copies ?? []).map((copy) => copy.box.y);
+      expect(lines.filter((y) => y === lines[0]).length, String(width)).toBe(3);
+      expect(new Set(lines).size).toBe(2);
+      expect(laid?.cell).toBeGreaterThanOrEqual(20);
+    }
+    // Six columns keep their one line, at a cell of a phone's or more.
+    const tags = flatLayout(named("cutting-cells-gift-tags-four-friends"), PAGE_WIDTH).copies;
+    expect(new Set(tags?.copies.map((copy) => copy.box.y)).size).toBe(1);
+    expect(tags?.cell).toBeGreaterThanOrEqual(COPY_SIZES.ipad.least);
+  });
+
   test("draw each cell tinted by its part, a hole none, the cut a thick line on each of its sides, and the letter", () => {
     const scene = named("cutting-key");
     const laid = flatLayout(scene, PANEL).copies;
@@ -272,15 +302,17 @@ describe("the sides a tap cuts", () => {
     ]);
   });
 
-  test("keep the middle of a cell smaller than 40 to no side", () => {
+  test("keep the middle of a cell smaller than 34 to no side", () => {
     const scene = read({
       sheet: { rows: 2, cols: 12 },
       view: "flat",
       operations: { cut: { sketch: true } },
     });
     const l = flatLayout(scene, PANEL);
-    expect(l.side).toBe(16);
-    for (const { box } of sidesAt(scene, l.cells)) expect(Math.min(box.width, box.height)).toBe(9);
+    expect(l.side).toBe(22);
+    for (const { box } of sidesAt(scene, l.cells)) {
+      expect(Math.min(box.width, box.height)).toBe(15);
+    }
     const cell = l.cells[13] as Box;
     expect(tap(scene, l, middle(cell), middle(cell), null)).toBeUndefined();
   });

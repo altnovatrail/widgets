@@ -1,0 +1,124 @@
+{
+  "description": "The fork of grade 3's lesson of cutting, by spec's brief draft/lesson-3-cutting/: Ravi's carpet, a sheet of 4 by 4 seen flat with A4 cut out, cut along its thick lines, walls of the sheet, into three cats' beds of five squares, each with its letter, a thing on one of its cells — A row A and column 1 down to C1, C on B2 to B4, C4 and D4, B on C2, C3 and D1 to D3: A and C are one corner of three by three, B another shape. Two options of the fork are the move lay_on: C over A, which it covers turned a quarter, then B over A in its place, one square of B left over and one of A left bare. B over C, no option of the fork, is left over and bare as well. A part the carpet lacks and a part over itself are refused. The scene has no goal: its other options are words alone.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["A4"],
+      "walls": [
+        ["B1", "B2"],
+        ["C1", "C2"],
+        ["C3", "C4"],
+        ["D3", "D4"],
+        ["A2", "B2"],
+        ["A3", "B3"],
+        ["B2", "C2"],
+        ["B3", "C3"],
+        ["C1", "D1"]
+      ],
+      "things": {
+        "a": {
+          "letter": "A"
+        },
+        "b": {
+          "letter": "B"
+        },
+        "c": {
+          "letter": "C"
+        }
+      },
+      "holds": {
+        "A1": "a",
+        "B2": "c",
+        "C2": "b"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "lay_on": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "laid_on": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "c",
+            "on": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "b",
+            "on": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "b",
+            "on": "c"
+          }
+        },
+        "state": {
+          "marks": {},
+          "laid_on": {
+            "part": "b",
+            "on": "c"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay_on": {
+            "part": "d",
+            "on": "a"
+          }
+        },
+        "refused": "not-a-part"
+      },
+      {
+        "move": {
+          "lay_on": {
+            "part": "a",
+            "on": "a"
+          }
+        },
+        "refused": "same-part"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

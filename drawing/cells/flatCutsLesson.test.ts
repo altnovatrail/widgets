@@ -1,7 +1,8 @@
-// The lesson of cutting of grade 2 on the flat panel of cells: the key's fourth step played by taps
-// to the state it compares, and each cut the step has words for; the riddle's guess; the fork's two
-// lays of a part of the mat; the four tasks solved alone, cut by taps that answer nothing; and
-// every scene within a phone's panel with targets of 24, its hints' parts among the kind's.
+// The lessons of cutting of grades 2 and 3 on the flat panel of cells: the key's fourth step played
+// by taps to the state it compares, and each cut the step has words for; the riddle's guess; the
+// fork's two lays of a part of its sheet; the four tasks solved alone, cut by taps that answer
+// nothing; and every scene within a phone's panel with targets of 24, its hints' parts among the
+// kind's.
 import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
@@ -32,12 +33,16 @@ function taps(scene: Scene, ids: readonly string[], width = PANEL): State {
 const sides = (scene: Scene, id: string): readonly string[] =>
   optionCuts(scene)?.find((cut) => cut.id === id)?.sides ?? [];
 
-/** The tasks solved alone; their vectors prove their keys, D, B, A and 8. */
+/** The tasks solved alone; their vectors prove their keys, D, B, A and 8, then 9, B, C and E. */
 const TASKS = [
   "cutting-cells-gift-tags-four-friends",
   "cutting-cells-card-three-game-tiles",
   "cutting-cells-pizza-tomato-each",
   "cutting-cells-letter-i-four-parts",
+  "cutting-cells-three-cleaning-robots",
+  "cutting-cells-toffee-some-eaten",
+  "cutting-cells-ice-four-penguins",
+  "cutting-cells-campsite-four-families",
 ];
 
 describe("the key's fourth step", () => {
@@ -83,6 +88,40 @@ describe("the key's fourth step", () => {
   });
 });
 
+describe("grade 3's key's fourth step", () => {
+  const scene = named("cutting-3-key-cut");
+  const cut = ["v2:D", "v3:C", "h2:3", "h3:3", "h3:4", "h4:2"];
+
+  test("is the cheese cut as D in six taps, in any order, to the state the step compares", () => {
+    expect(sides(scene, "d")).toEqual(cut);
+    for (const width of [PANEL, PAGE_WIDTH]) {
+      const state = taps(scene, [...cut].reverse(), width);
+      expect(state).toEqual({ marks: {}, cut, option: null });
+      expect(kind.meets(scene, state)).toBe(true);
+    }
+    for (const side of cut) {
+      expect(kind.meets(scene, taps(scene, [...cut, side])), side).toBe(false);
+    }
+    expect(kind.meets(scene, taps(scene, [...cut, "h2:4"]))).toBe(false);
+    expect(kind.meets(scene, taps(scene, [...cut, "h2:4", "h2:4"]))).toBe(true);
+  });
+
+  test("meets nothing on the cheese uncut nor cut as A, B or C, the states it has words for", () => {
+    expect(kind.meets(scene, kind.start(scene))).toBe(false);
+    const wrong = {
+      a: ["v1:D", "v3:C", "h2:3", "h3:2", "h3:3", "h3:4"],
+      b: ["h2:3", "h2:4", "h3:1", "h3:2", "h3:3", "h3:4"],
+      c: ["v2:D", "v3:C", "h2:3", "h3:1", "h3:2", "h3:4", "h4:3", "h4:4"],
+    };
+    for (const [id, written] of Object.entries(wrong)) {
+      expect(sides(scene, id), id).toEqual(written);
+      const state = taps(scene, written);
+      expect(state, id).toEqual({ marks: {}, cut: written, option: null });
+      expect(kind.meets(scene, state), id).toBe(false);
+    }
+  });
+});
+
 describe("the riddle and the box", () => {
   test("take a guess by a tap, B the way with a tulip in each of four parts of one shape", () => {
     const scene = named("cutting-2-riddle");
@@ -90,28 +129,56 @@ describe("the riddle and the box", () => {
     expect(kind.meets(scene, taps(scene, ["option-a", "option-b"]))).toBe(true);
     expect(kind.meets(scene, taps(scene, ["option-c"]))).toBe(false);
   });
+
+  test("of grade 3 take a guess by a tap, A the way with a mushroom in each of three parts of one shape", () => {
+    const scene = named("cutting-3-riddle");
+    expect(taps(scene, ["option-b"])).toMatchObject({ option: "b" });
+    expect(kind.meets(scene, taps(scene, ["option-b", "option-a"]))).toBe(true);
+    for (const id of ["b", "c"]) {
+      expect(kind.meets(scene, taps(scene, [`option-${id}`])), id).toBe(false);
+    }
+  });
 });
+
+/** How many squares a part laid over another leaves over and bare, as the panel rings them. */
+const ringedIn =
+  (scene: Scene) =>
+  (part: string, on: string): number =>
+    partOverFigures(
+      scene,
+      stateAfter(scene, { lay_on: { part, on } }),
+      flatLayout(scene, PANEL).cells,
+    ).filter((figure) => figure.look === "flat-left").length;
+
+/** The squares a part laid over another takes, those over and those bare, by row and column. */
+function laidIn(scene: Scene, part: string, on: string): ReturnType<typeof laidOver> {
+  const options = scene.operations.find(({ op }) => op.name === "lay_on")?.options;
+  return laidOver(
+    scene.sheet,
+    options as Parameters<typeof laidOver>[1],
+    stateAfter(scene, { lay_on: { part, on } }),
+  );
+}
 
 describe("the fork", () => {
   const scene = named("cutting-2-fork");
-  const l = flatLayout(scene, PANEL);
-  const ringed = (part: string, on: string) =>
-    partOverFigures(scene, stateAfter(scene, { lay_on: { part, on } }), l.cells).filter(
-      (figure) => figure.look === "flat-left",
-    ).length;
+  const ringed = ringedIn(scene);
 
   test("lays D over B with no square over and none bare, and A with one of each", () => {
     expect(ringed("d", "b")).toBe(0);
     expect(ringed("a", "b")).toBe(2);
     expect(ringed("c", "a")).toBe(0);
-    const options = scene.operations.find(({ op }) => op.name === "lay_on")?.options;
-    const lay = laidOver(
-      scene.sheet,
-      options as Parameters<typeof laidOver>[1],
-      stateAfter(scene, { lay_on: { part: "a", on: "b" } }),
-    );
+    const lay = laidIn(scene, "a", "b");
     // Row D, column 3 sticks out and A2 stays bare, as the option's words say.
     expect([lay?.over, lay?.bare]).toEqual([[[3, 2]], [[0, 1]]]);
+  });
+
+  test("of grade 3 lays the bed C over A, which it covers, and B with B2 over and C1 bare", () => {
+    const carpet = named("cutting-3-fork");
+    expect(ringedIn(carpet)("c", "a")).toBe(0);
+    expect(ringedIn(carpet)("b", "a")).toBe(2);
+    const lay = laidIn(carpet, "b", "a");
+    expect([lay?.over, lay?.bare]).toEqual([[[1, 1]], [[2, 0]]]);
   });
 });
 
@@ -134,7 +201,9 @@ describe("the tasks solved alone", () => {
 
 describe("every scene of the lesson", () => {
   test("lies within its panel, each target and each option 24 by 24 or more", () => {
-    const files = ["riddle", "key", "key-cut", "fork"].map((name) => `cutting-2-${name}`);
+    const files = [2, 3].flatMap((grade) =>
+      ["riddle", "key", "key-cut", "fork"].map((name) => `cutting-${grade}-${name}`),
+    );
     for (const file of [...files, ...TASKS]) {
       const scene = named(file);
       for (const width of [260, 275, 290, PANEL, PHONE_WIDTH, PAGE_WIDTH]) {
@@ -159,6 +228,9 @@ describe("every scene of the lesson", () => {
       "cutting-2-riddle": ["A1", "A3", "A4", "B3"],
       "cutting-2-key": ["option-c", "B1", "B2", "C4", "D2"],
       "cutting-2-fork": ["thing-b", "thing-a"],
+      "cutting-3-riddle": ["A3", "C4", "E2"],
+      "cutting-3-key": ["option-c", "option-d"],
+      "cutting-3-fork": ["thing-a", "thing-c"],
     };
     for (const [file, ids] of Object.entries(hints)) {
       const known = parts(named(file)).map((part) => part.id);
