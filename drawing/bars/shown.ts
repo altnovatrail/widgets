@@ -8,7 +8,7 @@
 // them.
 
 import { boxPart } from "../../kinds/bars/parts.js";
-import type { Scene, Thing } from "../../kinds/bars/scene.js";
+import { pictureOf, type Scene, type Thing } from "../../kinds/bars/scene.js";
 import { reckon } from "../cards/picture.js";
 import { rect, words } from "../line/shapes.js";
 import { chosenRing, type StagePart } from "../panel.js";
@@ -28,6 +28,7 @@ import {
 import {
   addLabel,
   boxLabel,
+  cardName,
   cellLabel,
   copiesSaid,
   countedLook,
@@ -150,17 +151,17 @@ export function copiesFigures(l: Layout, lang: Language): Figure[] {
 
 /**
  * The part the bar's cells count, where every thing of the scene with parts counts one; null where
- * they count two.
+ * they count two, or a card's, which have no name.
  */
 function countedPart(scene: Scene) {
   const parts = new Set(
-    [...scene.things.values()].flatMap((t) => (t.part === null ? [] : [t.part])),
+    [...scene.things.values()].flatMap((t) => (t.parts === null ? [] : [t.part])),
   );
   return parts.size === 1 ? ([...parts][0] ?? null) : null;
 }
 
 /** The picture of a thing of the scene. */
-const picture = (scene: Scene, thing: string) => (scene.things.get(thing) as Thing).picture;
+const picture = (scene: Scene, thing: string) => pictureOf(scene.things.get(thing) as Thing);
 
 /**
  * A button's label: what it adds, grows, deals out or packs, the box it takes back, or the year it
@@ -195,7 +196,9 @@ export function partsOf(
   const filler = (n: number): string => {
     const t = filled.get(n);
     if (t === undefined) return "";
-    return t.standing.hidden ? said(lang).hidden : pictureName(t.thing.picture, lang);
+    if (t.standing.hidden) return said(lang).hidden;
+    const { picture: own, parts } = t.thing;
+    return own === null ? cardName(parts, lang) : pictureName(own, lang);
   };
   const bar = l.bar;
   // The buttons of a year say the time they reach; where a step hides them, every row does.
@@ -219,7 +222,7 @@ export function partsOf(
   return [
     ...l.rows.map((r) => ({
       id: r.id,
-      label: rowLabel((scene.things.get(r.thing) as Thing).picture, lang),
+      label: rowLabel(picture(scene, r.thing), lang),
       look: "",
       box: r.box,
     })),

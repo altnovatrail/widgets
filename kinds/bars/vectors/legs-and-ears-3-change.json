@@ -1,0 +1,98 @@
+{
+  "description": "Step 2 of the key of grade 3's lesson legs-and-ears: the same twelve heads, and the legs one swap of a frog for a ladybird adds, 2; 6 is all of a ladybird's, 10 all that are left over.",
+  "scene": {
+    "bars": {
+      "things": {
+        "frog": {
+          "picture": "frog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 12,
+            "kinds": ["frog", "ladybird"]
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "chosen": "2"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

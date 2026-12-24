@@ -8,7 +8,14 @@
 // one, and what the solver's showings say of a part. A group's label and an option's are said as
 // the scene gives them. A language it lacks falls back to English.
 
-import type { Holder, PartName } from "../../kinds/bars/scene.js";
+import {
+  type Group,
+  type Holder,
+  type PartName,
+  pictureOf,
+  showsCards,
+  type Thing,
+} from "../../kinds/bars/scene.js";
 import type { Picture } from "../../kinds/line/things.js";
 import { type Language, thingName } from "../line/text.js";
 import type { Came } from "./layout.js";
@@ -43,6 +50,8 @@ const words = {
     "no-undo": "There is nothing to undo here.",
     "no-heads": "Every head has grown already.",
     "none-grown": "Not so many heads have grown.",
+    "no-cards": "Every card has grown already.",
+    "no-cards-grown": "Not so many cards have grown.",
     "none-added": "Only a thing added can be taken back.",
     "same-row": "Join a thing to one of the other row.",
     crossing: "Lines may not cross: join them in order from the left.",
@@ -58,6 +67,8 @@ const words = {
     group: "Group",
     hidden: "behind the fence",
     head: "head",
+    card: "card",
+    cards: "Cards",
     whole: "bar",
     cell: "cell",
     over: "over",
@@ -137,6 +148,8 @@ const words = {
     "no-undo": "Здесь отменять нечего.",
     "no-heads": "Все головы уже выросли.",
     "none-grown": "Столько голов не выросло.",
+    "no-cards": "Все карточки уже выросли.",
+    "no-cards-grown": "Столько карточек не выросло.",
     "none-added": "Убрать можно только добавленную вещь.",
     "same-row": "Соедините вещь с вещью другого ряда.",
     crossing: "Линии не должны пересекаться: соединяйте по порядку слева.",
@@ -152,6 +165,8 @@ const words = {
     group: "Группа",
     hidden: "за забором",
     head: "голова",
+    card: "карточка",
+    cards: "Карточки",
     whole: "полоса",
     cell: "клетка",
     over: "лишняя",
@@ -236,12 +251,20 @@ export function timeSaid(years: number, lang: Language): string {
 export const pictureName = (picture: Picture, lang: Language): string =>
   thingName({ picture }, lang);
 
-/** What a group is called: its label where the scene gives one, else its holder, else its ID. */
+/** A card of a number of parts, in place of a head's face: "card 5". */
+export const cardName = (parts: number | null, lang: Language): string =>
+  `${words[lang].card} ${parts}`;
+
+/**
+ * What a group is called: its label where the scene gives one, else "Cards" where its heads are
+ * cards, else its holder, else its ID.
+ */
 export function groupName(
-  group: { readonly id: string; readonly label: string | null; readonly holder: Holder | null },
+  group: Pick<Group, "id" | "label" | "holder" | "heads">,
   lang: Language,
 ): string {
   if (group.label !== null) return group.label;
+  if (showsCards(group)) return words[lang].cards;
   if (group.holder !== null) return words[lang].holders[group.holder];
   return `${words[lang].group} ${group.id}`;
 }
@@ -261,13 +284,14 @@ export const groupLabel = (
 
 /**
  * A thing as it stands: "dog, 4 legs"; "head, 2 legs" over a fence, its kind told by its parts
- * alone, and "head, 4 legs, take back 2" where a tap takes back what it has grown by; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
+ * alone, and "head, 4 legs, take back 2" where a tap takes back what it has grown by; "card 5" of
+ * a card, "card 5, take back 2" alike; "behind the fence" where a fence hides it, so its kind is not told; "cupcake, added" or
  * "duck, moved" in a row, where it came past what the scene gives its group; "rabbit, paired" where
  * a line joins it to a thing of the other row.
  */
 export function thingLabel(
   thing: {
-    readonly picture: Picture;
+    readonly picture: Picture | null;
     readonly parts: number | null;
     readonly part: PartName | null;
   },
@@ -278,13 +302,14 @@ export function thingLabel(
   back: number | null = null,
 ): string {
   if (as.hidden) return words[lang].hidden;
+  const taken = back === null ? "" : `, ${words[lang].back.replace("{n}", String(back))}`;
+  if (thing.picture === null) return `${cardName(thing.parts, lang)}${taken}`;
   const name = as.head ? words[lang].head : pictureName(thing.picture, lang);
   if (as.ten === true) return `${name}, ${words[lang].ten}`;
   if (paired) return `${name}, ${words[lang].paired}`;
   if (came !== null) return `${name}, ${words[lang].came[came]}`;
   if (thing.parts === null || thing.part === null) return name;
-  const own = `${name}, ${partsSaid(thing.parts, thing.part, lang)}`;
-  return back === null ? own : `${own}, ${words[lang].back.replace("{n}", String(back))}`;
+  return `${name}, ${partsSaid(thing.parts, thing.part, lang)}${taken}`;
 }
 
 /** The bar of the whole: "bar, 14". */
@@ -309,9 +334,9 @@ export const gapLabel = (from: number, lang: Language): string =>
 export const addLabel = (picture: Picture, lang: Language): string =>
   `${words[lang].add}: ${pictureName(picture, lang)}`;
 
-/** The button that grows a head: "grow: +2 legs". */
-export const growLabel = (more: number, part: PartName, lang: Language): string =>
-  `${words[lang].grow}: +${partsSaid(more, part, lang)}`;
+/** The button that grows a head: "grow: +2 legs", or "grow: +2" of a card, whose parts have no name. */
+export const growLabel = (more: number, part: PartName | null, lang: Language): string =>
+  `${words[lang].grow}: +${part === null ? more : partsSaid(more, part, lang)}`;
 
 /** The button that deals a round out: "deal out, one each: pear". */
 export const dealLabel = (picture: Picture, lang: Language): string =>
@@ -361,7 +386,7 @@ export const mostSaid = (most: number, lang: Language): string =>
 
 /**
  * Why the rules refused a tap, by their short code: past the things a group or the panel holds,
- * fewer things left than the move takes, every head grown, more taken back than have grown, a thing the scene gave taken back, two
+ * fewer things left than the move takes, every head or card grown, more taken back than have grown, a thing the scene gave taken back, two
  * things of one row paired, a pair's line across another's or of two places, a row no way leads to,
  * a year before someone is born, a box more once everything is packed, an undo where
  * nothing was played since the panel was laid.
@@ -372,6 +397,8 @@ export function refusal(reason: string, lang: Language): string {
     "none-left",
     "no-heads",
     "none-grown",
+    "no-cards",
+    "no-cards-grown",
     "none-added",
     "same-row",
     "crossing",
@@ -397,18 +424,18 @@ export const rowLabel = (picture: Picture, lang: Language): string =>
  */
 export function pairSaid(
   a: {
-    readonly thing: { readonly picture: Picture };
+    readonly thing: Pick<Thing, "picture">;
     readonly standing: { readonly part: string };
   },
   b: {
-    readonly thing: { readonly picture: Picture };
+    readonly thing: Pick<Thing, "picture">;
     readonly standing: { readonly part: string };
   },
   joined: boolean,
   lang: Language,
 ): string {
   const named = (t: typeof a) =>
-    `${pictureName(t.thing.picture, lang)} ${t.standing.part.slice(t.standing.part.lastIndexOf("-") + 1)}`;
+    `${pictureName(pictureOf(t.thing), lang)} ${t.standing.part.slice(t.standing.part.lastIndexOf("-") + 1)}`;
   const w = words[lang];
   return `${joined ? w.joined : w.parted}: ${named(a)} ${w.and} ${named(b)}.`;
 }

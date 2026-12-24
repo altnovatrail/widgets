@@ -210,6 +210,32 @@ describe("the parts", () => {
     expect(heads("ru")).toEqual(["голова, 4 ноги, забрать 2", "голова, 2 ноги"]);
   });
 
+  test("of heads told by cards, their button, their group and the cells, in both languages", () => {
+    const trains = named("legs-and-ears-short-and-long-trains");
+    const l = laid(trains, { counts: { trains: { long: 1 } } });
+    const labels = (lang: "en" | "ru") => {
+      const all = partsOf(l, trains, null, lang);
+      return ["trains", "trains-1", "trains-2", "3", "grow-trains"].map((id) => {
+        const part = all.find((p) => p.id === id);
+        return part?.look === "" ? part.label : `${part?.label}: ${part?.look}`;
+      });
+    };
+    expect(labels("en")).toEqual([
+      "Cards",
+      "card 5, take back 2",
+      "card 3",
+      "cell 3: card 5",
+      "grow: +2",
+    ]);
+    expect(labels("ru")).toEqual([
+      "Карточки",
+      "карточка 5, забрать 2",
+      "карточка 3",
+      "клетка 3: карточка 5",
+      "дорастить: +2",
+    ]);
+  });
+
   test("of a bar whose things count parts of two names: a cell by its number", () => {
     const scene = sceneOf({
       bars: {
@@ -231,7 +257,7 @@ describe("the parts", () => {
   });
 
   test("say a group by its label, its holder or its ID, and a count of parts in each noun", () => {
-    const group = { id: "a", label: null, holder: null };
+    const group = { id: "a", label: null, holder: null, heads: null };
     expect(groupName({ ...group, label: "Car park" }, "ru")).toBe("Car park");
     expect(groupName({ ...group, holder: "pen" }, "en")).toBe("Pen");
     expect(groupName(group, "ru")).toBe("Группа a");

@@ -187,7 +187,7 @@ export function barsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind bars",
     description:
-      'A scene of one of two modes. Strips of amounts, one to four to one scale: of equal units and a part of its own number, of a whole cut into equal parts of which some are taken, or cut into pieces of a size, with braces that tell a number or ask it; cut, taken from, a number written in every unit or supposed; its goal the number asked, or how many pieces. A strip is the part of its ID, "mia"; a unit or a piece of it "mia-1", its part more "mia-more", what is left over "buns-rest", a part of a cut "beads-1-2"; a brace "brace-1"; a number to write "number-9". Or strips of parts and rows of things: things, each a picture, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one, a thing in packs of ten laid as its packs and its ones, and a group standing for copies like it; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another, whether two rows pair, the holders things are dealt out into, the boxes drawn round the lines of a group, or the years that pass, each one thing more in every row; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, the fewest moves that make two groups hold as many, the things of the longer of two rows left over once they pair column by column, the fewest things passed that make every group hold as many, how many more a group takes to hold a number, how many things the groups hold with their copies, how many each holder gets once the things are dealt out, how many boxes of a size the things fill, or, of rows that are ages, how old a person is, by how many years one is older than another, what some ages make together, or in how many years, or how many ago, an age or a sum of ages is a number. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; a pack of ten of it "yard-p1"; a box packed "packed-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
+      'A scene of one of two modes. Strips of amounts, one to four to one scale: of equal units and a part of its own number, of a whole cut into equal parts of which some are taken, or cut into pieces of a size, with braces that tell a number or ask it; cut, taken from, a number written in every unit or supposed; its goal the number asked, or how many pieces. A strip is the part of its ID, "mia"; a unit or a piece of it "mia-1", its part more "mia-more", what is left over "buns-rest", a part of a cut "beads-1-2"; a brace "brace-1"; a number to write "number-9". Or strips of parts and rows of things: things, each a picture, or a card of its number of parts, in groups, each in its holder — side by side, each thing with the strip of its legs, wheels or ears under it, or, in the mode of rows, a row for each group or each kind, so that things pair one to one, a thing in packs of ten laid as its packs and its ones, and a group standing for copies like it; the bar of the whole, a cell for each part the statement tells; the options a tap chooses among; the things the scene lets join a group, or the heads over a fence it lets grow, and the ways things may go from a row to another, whether two rows pair, the holders things are dealt out into, the boxes drawn round the lines of a group, or the years that pass, each one thing more in every row; and at most one goal — the parts of the things a selection takes, the group whose things have the most parts, how many of a thing a group takes to make the whole, how many heads are of a kind once the parts make it, by how many one selection outnumbers another, or the group that holds the most or the fewest things — both after the moves the statement tells —, the fewest moves that make two groups hold as many, the things of the longer of two rows left over once they pair column by column, the fewest things passed that make every group hold as many, how many more a group takes to hold a number, how many things the groups hold with their copies, how many each holder gets once the things are dealt out, how many boxes of a size the things fill, or, of rows that are ages, how old a person is, by how many years one is older than another, what some ages make together, or in how many years, or how many ago, an age or a sum of ages is a number. A group is the part of its ID, "yard"; a thing of it by its place from 1, its kinds in the order of their IDs, heads grown first, "yard-1"; a pack of ten of it "yard-p1"; a box packed "packed-1"; an option "option-5". Under $defs, a move and a state of the kind, the selection a goal reads and the form of a scene\'s key.',
     type: "object",
     properties: {
       strips: stripsMember,
@@ -200,7 +200,8 @@ export function barsSchema(): Schema {
             type: "object",
             propertyNames: ref("A thing's ID.", "thing"),
             additionalProperties: {
-              description: "How the thing looks: its picture and, where it has them, its parts.",
+              description:
+                "How the thing looks: its picture and, where it has them, its parts; or its number of parts alone, a card of the number in place of the picture and the parts plain cells — a chair's 4 legs, a train's 5 carriages —, only for the kinds of heads.",
               type: "object",
               properties: {
                 picture: { description: "The picture, of the line's set.", enum: [...pictures] },
@@ -219,8 +220,22 @@ export function barsSchema(): Schema {
                   type: "boolean",
                 },
               },
-              required: ["picture"],
-              dependentRequired: { parts: ["part"], part: ["parts"] },
+              dependentRequired: { part: ["parts", "picture"] },
+              if: {
+                description: "A thing with a picture.",
+                properties: { picture: { description: "The picture." } },
+                required: ["picture"],
+              },
+              // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+              then: {
+                description: "Its parts named.",
+                dependentRequired: { parts: ["part"] },
+              },
+              else: {
+                description: "A card of its number of parts.",
+                properties: { parts: { description: "The parts." } },
+                required: ["parts"],
+              },
               not: {
                 description: "Packs of a thing with parts.",
                 properties: {
@@ -286,7 +301,7 @@ export function barsSchema(): Schema {
                 },
                 heads: {
                   description:
-                    "Heads over a fence, their things unseen, each of the plain kind at the start and the grown kind's once grow gives it more parts; one group of the scene at most shows heads, and it holds no other thing.",
+                    "Heads over a fence, their things unseen, each of the plain kind at the start and the grown kind's once grow gives it more parts; of two kinds told by cards, the cards, in no holder; one group of the scene at most shows heads, and it holds no other thing.",
                   type: "object",
                   properties: {
                     count: {
@@ -297,7 +312,7 @@ export function barsSchema(): Schema {
                     },
                     kinds: {
                       description:
-                        "The plain kind, then the grown one: things with parts of one name, the grown one with more of them.",
+                        "The plain kind, then the grown one: things with parts of one name, or both told by cards, the grown one with more of them.",
                       type: "array",
                       items: ref("A thing of the scene.", "thing"),
                       minItems: 2,
@@ -322,12 +337,11 @@ export function barsSchema(): Schema {
               },
               // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
               then: {
-                description: "Stands behind a fence and holds no other thing.",
+                description: "Stands behind a fence, or in no holder, and holds no other thing.",
                 properties: {
                   holder: { description: "A fence.", const: "fence" },
                   items: { description: "Nothing.", maxProperties: 0 },
                 },
-                required: ["holder"],
               },
               unevaluatedProperties: false,
             },

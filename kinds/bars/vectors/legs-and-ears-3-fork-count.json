@@ -1,0 +1,149 @@
+{
+  "description": "Step 2 of the fork of grade 3's lesson legs-and-ears: the six heads swapped by the view, and how many ducks there are, 3; 6 is the ladybirds, 5 ducks go with 4 ladybirds and 8 socks left over, 2 with 7 and 46 legs. No bar, so no goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["duck", "ladybird"]
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        }
+      ]
+    },
+    "operations": {
+      "grow": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "duck": 9,
+          "ladybird": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 6
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "ladybird": 6
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "ladybird": 6
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "ladybird": 6
+            }
+          },
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "ladybird": 6
+            }
+          },
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "ladybird": 6
+            }
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

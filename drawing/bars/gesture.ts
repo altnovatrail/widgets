@@ -23,7 +23,7 @@
 import { yearsRange } from "../../kinds/bars/counts.js";
 import { choosing, type Move } from "../../kinds/bars/kind.js";
 import { DEAL_PART, PACK_PART, YEAR_BACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
-import { maxYears, packOf, type Scene } from "../../kinds/bars/scene.js";
+import { headsGroup, maxYears, packOf, type Scene, showsCards } from "../../kinds/bars/scene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
 import {
@@ -185,6 +185,14 @@ export function movedParts(stage: { readonly move: Move }): readonly string[] {
   return [move.move.from, move.move.to];
 }
 
+/** The refusal of a head's move, by its short code, in the words of cards where the heads are cards. */
+function ofCards(scene: Scene, reason: string): string {
+  const group = headsGroup(scene.groups);
+  if (group === undefined || !showsCards(group)) return reason;
+  if (reason === "no-heads") return "no-cards";
+  return reason === "none-grown" ? "no-cards-grown" : reason;
+}
+
 /** What a group holds, its things or its heads grown, but those a fence hides. */
 function heldIn(
   l: Layout,
@@ -260,7 +268,7 @@ export function tapSaid(
       if (yearsRange(scene).on === years) return mostYearsSaid(years, lang);
     }
     if (most !== null) return mostSaid(most, lang);
-    return unpackedSaid(scene, l, refused, lang) ?? refusal(refused, lang);
+    return unpackedSaid(scene, l, refused, lang) ?? refusal(ofCards(scene, refused), lang);
   }
   if (target.undo === true || (move !== undefined && "pack" in move)) {
     return packedSaid(l.boxes.length, l.boxes.at(-1)?.sum ?? 0, lang);
@@ -315,7 +323,7 @@ export function refusalWords(scene: Scene, lang: Language): readonly string[] {
   ];
   if (reasons.length === 0) return [];
   return [
-    ...[...new Set(reasons), "not-a-move"].map((reason) => refusal(reason, lang)),
+    ...[...new Set(reasons), "not-a-move"].map((reason) => refusal(ofCards(scene, reason), lang)),
     ...(most > 0 ? [mostSaid(most, lang)] : []),
     ...(pack !== null ? [shortSaid(pack.size - 1, pack.size, lang)] : []),
     ...(year !== null

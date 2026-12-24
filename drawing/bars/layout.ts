@@ -30,7 +30,9 @@ import {
   headsGroup,
   type Option,
   type PartName,
+  pictureOf,
   type Scene,
+  showsCards,
   type Thing,
 } from "../../kinds/bars/scene.js";
 import type { Picture } from "../../kinds/line/things.js";
@@ -40,6 +42,7 @@ import { holderFigures } from "../holders.js";
 import { GAP_LEAST } from "../line/layout.js";
 import { PICTURES } from "../line/pictures.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
+import { thingFigures } from "../line/thing.js";
 import { type Aimed, type LaidPill, pillsUnder } from "../panel.js";
 import { HEAD_FIGURES, PART_FIGURES } from "./parts.js";
 
@@ -207,7 +210,13 @@ export interface LaidThing {
  */
 export type ButtonMove =
   | { readonly add: { readonly to: string; readonly thing: string } }
-  | { readonly grow: { readonly in: string; readonly more: number; readonly part: PartName } }
+  | {
+      readonly grow: {
+        readonly in: string;
+        readonly more: number;
+        readonly part: PartName | null;
+      };
+    }
   | { readonly deal: { readonly thing: string } }
   | { readonly pack: { readonly thing: string; readonly size: number } }
   | { readonly year: { readonly count: 1 | -1 } }
@@ -355,7 +364,7 @@ function growOf(scene: Scene, group: Group): ButtonMove | null {
   const plain = scene.things.get(heads.plain) as Thing;
   const grown = scene.things.get(heads.grown) as Thing;
   const more = (grown.parts as number) - (plain.parts as number);
-  return { grow: { in: group.id, more, part: grown.part as PartName } };
+  return { grow: { in: group.id, more, part: grown.part } };
 }
 
 /**
@@ -508,16 +517,22 @@ export const backArrow = (x: number, y: number): Drawn =>
 /**
  * The figures of a button: its box, and its sign beside its icon — "+" and the thing's picture,
  * "+2" and the part's figure, "÷" and the thing dealt out, "+" and a box of the size packed, or
- * "+1" and "−1" beside a birthday's cake, as everyone is a year older on it; or an arrow back
- * alone, where it takes a box back.
+ * "+1" and "−1" beside a birthday's cake, as everyone is a year older on it; "+2" alone, where the
+ * heads are cards, whose parts have no figure; or an arrow back alone, where it takes a box back.
  */
 export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
   const { x, y, width: w, height: h } = b.box;
   const { move } = b;
   if ("undo" in move) return [rect("button", x, y, w, h, 8), backArrow(x + w / 2, y + h / 2)];
+  if ("grow" in move && move.grow.part === null) {
+    return [
+      rect("button", x, y, w, h, 8),
+      words("button-face", x + w / 2, y + h / 2, 16, signOf(move)),
+    ];
+  }
   const small = "grow" in move || "year" in move;
   const icon = small ? Math.min(h - 20, w / 3) : Math.min(h - 12, w / 2 - 2);
-  const picture = (thing: string) => (scene.things.get(thing) as Thing).picture;
+  const picture = (thing: string) => pictureOf(scene.things.get(thing) as Thing);
   const sign = signOf(move);
   // The minus is the widest sign, and the cake keeps clear of it.
   const at = "year" in move ? 0.75 : 0.7;
@@ -534,7 +549,7 @@ export function buttonFigures(scene: Scene, b: LaidButton): Figure[] {
           stamp(
             iconBox,
             "grow" in move
-              ? PART_FIGURES[move.grow.part]
+              ? PART_FIGURES[move.grow.part as PartName]
               : PICTURES[
                   "year" in move
                     ? "cake"
@@ -579,11 +594,17 @@ export function placed(
   return { picture, strip };
 }
 
+/** What stands in a thing's square: its picture, or a head's face or card. */
+function faceOf(thing: Thing, head: boolean): readonly Drawn[] {
+  if (thing.picture === null) return thingFigures({ card: thing.parts as number, dots: false });
+  return head ? HEAD_FIGURES : PICTURES[thing.picture];
+}
+
 /** A thing's picture, or a head; in a look of its own where one is given. */
 export const pictureFigure = (
   t: Pick<LaidThing, "picture" | "thing"> & { readonly standing: { readonly head: boolean } },
   look?: string,
-): Figure => stamp(t.picture, t.standing.head ? HEAD_FIGURES : PICTURES[t.thing.picture], look);
+): Figure => stamp(t.picture, faceOf(t.thing, t.standing.head), look);
 
 /**
  * The strip of a thing's parts under its picture, each cell with its part's figure; faded where
@@ -804,6 +825,9 @@ export function layout(
       });
       things.push(...laid);
       if (way === null) back.push(...holderFigures(p.group.holder, box, s.holder));
+      if (showsCards(p.group)) {
+        back.push(rect("cards-frame", box.x, box.y, box.width, box.height, 6));
+      }
       if (way === "open") back.push(...planksOnly(box, s));
       if (way === "closed") front.push(...holderFigures("fence", box, s.holder));
       for (const t of laid) {

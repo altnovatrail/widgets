@@ -1,8 +1,9 @@
 // A scene of the kind bars: things, each a picture of the line's set, in groups, each in its
 // holder. In the mode of parts the groups stand side by side, each thing with the strip of its
 // parts under it — legs, wheels or ears —, a fence hiding what the scene gives behind it, or
-// showing only the heads of two kinds of things behind it, and the bar of the whole, a cell for
-// each part the statement tells; in the mode of rows each group, or each kind, is a row of things
+// showing only the heads of two kinds of things behind it, or cards of the numbers of parts two
+// kinds have in place of the heads, and the bar of the whole, a cell for each part the statement
+// tells; in the mode of rows each group, or each kind, is a row of things
 // with no parts, the rows aligned, in bands of ten or spread, so that things pair one to one, a
 // thing of a kind in packs of ten lying as its packs and its ones, and a group standing for copies
 // like it. The options are pills a tap chooses among; add lets things join a group, grow lets heads
@@ -165,8 +166,12 @@ export const maxAges = 4;
 export const maxAfter = 4;
 
 export interface Thing {
-  readonly picture: Picture;
-  /** How many parts it has, 1 to 4, and what they are; null each for a thing with no strip. */
+  /** Its picture; null for a kind of heads told by a card of its number of parts, a chair's 4. */
+  readonly picture: Picture | null;
+  /**
+   * How many parts it has, 1 to 6, and what they are; null each for a thing with no strip, and
+   * what they are alone for a card, whose parts are plain cells with no word.
+   */
   readonly parts: number | null;
   readonly part: PartName | null;
   /** Whether its things lie in packs of ten and ones, wherever they stand: a row's thing alone. */
@@ -408,6 +413,13 @@ export function laidCount(
  */
 export const hides = (group: Group): boolean => group.holder === "fence";
 
+/** The picture of a thing that stands in a group or a row: only a kind of heads has none. */
+export const pictureOf = (thing: Pick<Thing, "picture">): Picture => thing.picture as Picture;
+
+/** Whether a group's heads are cards of their numbers of parts, which stand in no holder. */
+export const showsCards = (group: Pick<Group, "heads" | "holder">): boolean =>
+  group.heads !== null && group.holder === null;
+
 /** The group that shows heads, or undefined where none does. */
 export const headsGroup = (groups: readonly Group[]): Group | undefined =>
   groups.find((group) => group.heads !== null);
@@ -425,21 +437,24 @@ export function readLabel(value: unknown, path: string, errors: SceneError[]): s
 const thingId = (id: string): boolean => id.length <= maxIdLength && idPattern.test(id);
 
 function readThing(value: unknown, path: string, errors: SceneError[]): Thing | undefined {
-  const members = object(value, path, errors, ["picture"], ["parts", "part", "packs"]);
+  const members = object(value, path, errors, [], ["picture", "parts", "part", "packs"]);
   if (members === undefined) return undefined;
   const before = errors.length;
+  // With its number of parts alone, the thing is told by a card of it.
+  const card =
+    members.picture === undefined && members.parts !== undefined && members.part === undefined;
+  if (members.picture === undefined && !card) {
+    errors.push({ path, message: 'the member "picture" is missing' });
+  }
   if (members.packs !== undefined && typeof members.packs !== "boolean") {
     errors.push({ path: pointer(path, "packs"), message: "true or false" });
   } else if (members.packs === true && members.parts !== undefined) {
     errors.push({ path: pointer(path, "packs"), message: "packs of a thing with no parts" });
   }
-  const picture = string(
-    members.picture,
-    pointer(path, "picture"),
-    errors,
-    pictures,
-    "a picture of the set",
-  );
+  const picture =
+    members.picture === undefined
+      ? null
+      : string(members.picture, pointer(path, "picture"), errors, pictures, "a picture of the set");
   const parts =
     members.parts === undefined
       ? null
@@ -454,7 +469,7 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
           partNames,
           `one of ${partNames.join(", ")}`,
         );
-  if ((members.parts === undefined) !== (members.part === undefined)) {
+  if (!card && (members.parts === undefined) !== (members.part === undefined)) {
     const missing = members.parts === undefined ? "parts" : "part";
     errors.push({ path, message: `the member "${missing}" is missing` });
   }
@@ -467,7 +482,7 @@ function readThing(value: unknown, path: string, errors: SceneError[]): Thing | 
     return undefined;
   }
   return {
-    picture: picture as Picture,
+    picture: picture as Picture | null,
     parts,
     part: part as PartName | null,
     packs: members.packs === true,
@@ -514,6 +529,8 @@ function readItems(
     const at = pointer(path, id);
     if (things !== undefined && !things.has(id)) {
       errors.push({ path: at, message: "a thing of the scene" });
+    } else if (things?.get(id)?.picture === null) {
+      errors.push({ path: at, message: "a thing with a picture" });
     }
     const count = integer(members[id], at, errors, 1, maxItems);
     if (count !== undefined) items.push([id, count]);
@@ -601,8 +618,12 @@ function readGroup(
     members.heads === undefined
       ? null
       : readHeads(members.heads, pointer(path, "heads"), errors, things);
-  if (heads != null && (holder !== "fence" || (items !== undefined && items.length > 0))) {
-    const message = "heads over a fence that holds nothing else";
+  const cards = heads != null && things?.get(heads.plain)?.picture === null;
+  const stands = holder === (cards ? null : "fence");
+  if (heads != null && (!stands || (items !== undefined && items.length > 0))) {
+    const message = cards
+      ? "cards in no holder, beside no other thing"
+      : "heads over a fence that holds nothing else";
     errors.push({ path: pointer(path, "heads"), message });
   }
   const own =
@@ -753,6 +774,8 @@ function readAdds(
     }
     if (typeof thing !== "string" || (things !== undefined && !things.has(thing))) {
       errors.push({ path: pointer(at, "thing"), message: "a thing of the scene" });
+    } else if (things?.get(thing)?.picture === null) {
+      errors.push({ path: pointer(at, "thing"), message: "a thing with a picture" });
     }
     if (typeof to !== "string" || typeof thing !== "string" || most === undefined) continue;
     if (adds.some((other) => other.to === to && other.thing === thing)) {
@@ -1517,6 +1540,15 @@ function readRows(
       if (thing.parts !== null) {
         errors.push({ path: pointer("/bars/things", id), message: "a thing of a row, no parts" });
       }
+    }
+  }
+  const headed = groups === undefined ? undefined : headsGroup(groups)?.heads;
+  for (const [id, thing] of groups === undefined ? [] : (things ?? [])) {
+    if (thing.picture === null && id !== headed?.plain && id !== headed?.grown) {
+      errors.push({
+        path: pointer("/bars/things", id),
+        message: "a picture, but for heads' kinds",
+      });
     }
   }
   if (by === "kind" && rows !== null && rows !== "aligned") {

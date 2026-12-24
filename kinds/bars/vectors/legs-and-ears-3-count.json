@@ -1,0 +1,149 @@
+{
+  "description": "Step 4 of the key of grade 3's lesson legs-and-ears: the five heads swapped on the step before, by the view, the button hidden and its room kept, and how many ladybirds there are, 5; 7 is the frogs, 6 fits the heads and not the legs, 10 is the socks that were left over. No bar, so no goal.",
+  "scene": {
+    "bars": {
+      "things": {
+        "frog": {
+          "picture": "frog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 12,
+            "kinds": ["frog", "ladybird"]
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "operations": {
+      "grow": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "frog": 12,
+          "ladybird": 0
+        }
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 5
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "frog": 7,
+              "ladybird": 5
+            }
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "frog": 7,
+              "ladybird": 5
+            }
+          },
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "frog": 7,
+              "ladybird": 5
+            }
+          },
+          "chosen": "6"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "frog": 7,
+              "ladybird": 5
+            }
+          },
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "frog": 7,
+              "ladybird": 5
+            }
+          },
+          "chosen": "5"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

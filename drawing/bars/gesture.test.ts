@@ -303,6 +303,21 @@ describe("what the panel says after a tap", () => {
     expect(said(fork, {}, growHead, "not-in-scene")).toBe("That tap is not allowed.");
   });
 
+  test("is why the rules refused it in the words of cards, where the heads are cards", () => {
+    const seats = named("legs-and-ears-stools-and-chairs-hall");
+    const grow = targets(laid(seats), seats)[0] as Target;
+    expect(grow.id).toBe("grow-seats");
+    expect(said(seats, {}, grow, "no-heads")).toBe("Every card has grown already.");
+    expect(said(seats, {}, grow, "no-heads", "ru")).toBe("Все карточки уже выросли.");
+    expect(said(seats, {}, grow, "none-grown")).toBe("Not so many cards have grown.");
+    expect(said(seats, {}, grow, "none-grown", "ru")).toBe("Столько карточек не выросло.");
+    expect(said(seats, { counts: { seats: { chair: 1 } } }, grow, undefined)).toBe(
+      "Cards, grown: 1. Filled: 28 of 32.",
+    );
+    expect(refusalWords(seats, "en")).toContain("Every card has grown already.");
+    expect(refusalWords(seats, "en")).not.toContain("Every head has grown already.");
+  });
+
   test("is the thing as it stands after a tap chooses it or lets it go, in either language", () => {
     const rowsFork = namedRows("bars-compare-fork");
     const l = laid(rowsFork);

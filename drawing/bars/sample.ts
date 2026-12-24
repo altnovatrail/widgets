@@ -9,7 +9,7 @@ import { countsOf } from "../../kinds/bars/counts.js";
 import { bars } from "../../kinds/bars/index.js";
 import type { Scene } from "../../kinds/bars/kind.js";
 import { isStrips } from "../../kinds/bars/modes.js";
-import { packOf } from "../../kinds/bars/scene.js";
+import { packOf, showsCards } from "../../kinds/bars/scene.js";
 import type { StripsScene } from "../../kinds/bars/stripsKind.js";
 import { stripLines } from "./layout.js";
 import { filledCount } from "./motion.js";
@@ -52,6 +52,7 @@ export const SAMPLE: readonly string[] = [
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
+  "legs-and-ears-short-and-long-trains.json",
   "strips-told.json",
 ];
 
@@ -110,13 +111,15 @@ function laid(scene: Scene, found: Set<string>): void {
   for (const group of scene.groups) {
     found.add(`holder ${group.holder ?? "none"}`);
     if (group.label !== null) found.add("a label");
+    if (showsCards(group)) found.add("heads told by cards");
     if (group.holder === "fence") {
       const open = scene.adds.some((add) => add.to === group.id);
       found.add(group.heads !== null ? "heads" : open ? "a fence things join" : "a fence closed");
     }
   }
   for (const thing of scene.things.values()) {
-    found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
+    if (thing.picture === null) found.add("a card of a number of parts");
+    else found.add(thing.part === null ? "a thing with no parts" : `part ${thing.part}`);
     if (thing.packs) found.add(scene.rows === "bands" ? "packs of ten in bands" : "packs of ten");
     if (stripLines(thing.parts ?? 0) > 1) found.add("a strip in two lines");
   }

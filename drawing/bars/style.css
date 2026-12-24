@@ -109,6 +109,12 @@ body {
   stroke: var(--hair);
   stroke-width: 0.75px;
 }
+/* The frame round heads told by cards, which no fence hides. */
+.cards-frame {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
 .group-label {
   fill: var(--ink);
   font-weight: 600;

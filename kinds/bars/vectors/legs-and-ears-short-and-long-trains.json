@@ -1,0 +1,190 @@
+{
+  "description": "A task of Сам of grade 3's lesson legs-and-ears: nine trains, short ones of 3 carriages and long ones of 5, told by cards of their carriages, 39 in all: nine short ones have 27, and the 12 left over are 2 each for 6 long ones; 4 is the 12 shared by the 3 of a short one. The options are the task's own.",
+  "scene": {
+    "bars": {
+      "things": {
+        "long": {
+          "parts": 5
+        },
+        "short": {
+          "parts": 3
+        }
+      },
+      "groups": [
+        {
+          "id": "trains",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["short", "long"]
+          }
+        }
+      ],
+      "whole": 39,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "trains"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "trains": {
+          "long": 0,
+          "short": 9
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 1,
+              "short": 8
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 2,
+              "short": 7
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 3,
+              "short": 6
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 4,
+              "short": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 5,
+              "short": 4
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 6,
+              "short": 3
+            }
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "trains",
+            "count": 1
+          }
+        },
+        "state": {
+          "counts": {
+            "trains": {
+              "long": 7,
+              "short": 2
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "trains-1",
+        "trains-2",
+        "trains-3",
+        "trains-4",
+        "trains-5",
+        "trains-6",
+        "trains-7",
+        "trains-8",
+        "trains-9"
+      ],
+      "each": [3, 3, 3, 3, 3, 3, 3, 3, 3],
+      "left": 12,
+      "steps": [2, 4, 6, 8, 10, 12]
+    }
+  }
+}

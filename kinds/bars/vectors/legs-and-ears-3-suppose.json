@@ -1,0 +1,107 @@
+{
+  "description": "Step 1 of the key of grade 3's lesson legs-and-ears: twelve heads, all supposed frogs, 4 legs under each. How many socks they wear is 48; 16 is 12 and 4 added, 24 is 2 legs a head, 72 is twelve ladybirds. No bar, whose filled cells would show the 48, and no head grows.",
+  "scene": {
+    "bars": {
+      "things": {
+        "frog": {
+          "picture": "frog",
+          "parts": 4,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 12,
+            "kinds": ["frog", "ladybird"]
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        },
+        {
+          "id": "72",
+          "label": "72"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "72"
+        },
+        "state": {
+          "chosen": "72"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "chosen": "48"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

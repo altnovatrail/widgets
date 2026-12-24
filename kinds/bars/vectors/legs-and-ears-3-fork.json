@@ -1,0 +1,132 @@
+{
+  "description": "Step 1 of the fork of grade 3's lesson legs-and-ears: nine heads of ducks and ladybirds, 42 socks, 18 worn by nine ducks and 24 left over. Shared by all 6 legs of a ladybird they give 4 swaps, 8 cells left empty; by the 4 a swap adds, 6 swaps, every sock worn; all 42 shared by 6 give 7, 4 legs past the bar's end.",
+  "scene": {
+    "bars": {
+      "things": {
+        "duck": {
+          "picture": "duck",
+          "parts": 2,
+          "part": "leg"
+        },
+        "ladybird": {
+          "picture": "ladybird",
+          "parts": 6,
+          "part": "leg"
+        }
+      },
+      "groups": [
+        {
+          "id": "fence",
+          "holder": "fence",
+          "items": {},
+          "heads": {
+            "count": 9,
+            "kinds": ["duck", "ladybird"]
+          }
+        }
+      ],
+      "whole": 42,
+      "fill": true
+    },
+    "operations": {
+      "grow": {}
+    },
+    "goal": {
+      "heads": {
+        "in": "fence",
+        "of": "duck"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "counts": {
+        "fence": {
+          "duck": 9,
+          "ladybird": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 4
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 5,
+              "ladybird": 4
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 6
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 3,
+              "ladybird": 6
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 7
+          }
+        },
+        "state": {
+          "counts": {
+            "fence": {
+              "duck": 2,
+              "ladybird": 7
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "things": [
+        "fence-1",
+        "fence-2",
+        "fence-3",
+        "fence-4",
+        "fence-5",
+        "fence-6",
+        "fence-7",
+        "fence-8",
+        "fence-9"
+      ],
+      "each": [2, 2, 2, 2, 2, 2, 2, 2, 2],
+      "left": 24,
+      "steps": [4, 8, 12, 16, 20, 24]
+    }
+  }
+}
