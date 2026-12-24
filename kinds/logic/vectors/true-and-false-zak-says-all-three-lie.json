@@ -1,0 +1,116 @@
+{
+  "description": "The task true-and-false-zak-says-all-three-lie: 3 people, each of them always tells the truth or always lies; the goal asks which are knights. The table tries Zak, whose own words break where they are true. A choice of zak meets nothing, of set-m-k the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "mei",
+          "label": "Mei",
+          "text": "Zak is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "zak"
+          }
+        },
+        {
+          "id": "zak",
+          "label": "Zak",
+          "text": "All three of us are liars.",
+          "says": {
+            "liars": 3
+          }
+        },
+        {
+          "id": "kit",
+          "label": "Kit",
+          "text": "Mei is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "mei"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      },
+      "sets": [
+        {
+          "id": "set-m-k",
+          "of": ["mei", "kit"],
+          "words": "Mei and Kit"
+        },
+        {
+          "id": "set-m-z-k",
+          "of": ["mei", "zak", "kit"],
+          "words": "Mei, Zak and Kit"
+        }
+      ],
+      "try": "zak"
+    },
+    "table": true,
+    "words": {
+      "none": "None of them"
+    },
+    "box": ["mei", "set-m-k", "set-m-z-k", "zak", "none"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "zak"
+        },
+        "state": {
+          "chosen": "zak"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "set-m-k"
+        },
+        "state": {
+          "chosen": "set-m-k"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-set-m-k"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-zak",
+          "truths": {
+            "mei": false,
+            "zak": true,
+            "kit": false
+          },
+          "breaks": "says:zak"
+        },
+        {
+          "case": "false-zak",
+          "truths": {
+            "mei": true,
+            "zak": false,
+            "kit": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

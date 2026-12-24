@@ -28,6 +28,7 @@ export const SAMPLE: readonly string[] = [
   "logic-tellers-one-false.json",
   "logic-tellers-try.json",
   "logic-tellers-two.json",
+  "true-and-false-3-key.json",
   "who-has-what-3-key.json",
   "who-has-what-castles-ravi.json",
   "who-has-what-creature-sela.json",
@@ -87,7 +88,8 @@ function slotsUnder(scene: Scene): string {
  * words; the form of the goal; each tap it plays to a state — a member put in a slot by the
  * slot's group, one in place of another, a choice, a choice in place of another and one let go —;
  * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
- * Of tellers, their figures, the prize one of them hides and the table of the cases.
+ * Of tellers, their figures, the prize one of them hides, the table of the cases and the squares
+ * for the learner's marks.
  * A vector the kind does not take or with no start draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -103,6 +105,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     found.add(`tellers as ${scene.truth.look}`);
     if (scene.truth.prize !== null) found.add("a prize hidden");
     if (scene.table) found.add("a table of cases");
+    if (scene.truth.marks) found.add("squares for marks");
   } else if (scene.table) {
     const tables = scene.second.length === 0 ? "a table" : "two tables";
     found.add(`${tables} of ${wide} ${what}`);

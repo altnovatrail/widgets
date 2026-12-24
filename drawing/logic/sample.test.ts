@@ -154,6 +154,7 @@ describe("what a vector draws", () => {
       "goal where",
     ]);
     expect(drawn(jsonOf("logic-tellers-try"))).toContain("the row of options of sets of tellers");
+    expect(drawn(jsonOf("true-and-false-3-key"))).toContain("squares for marks");
     expect(drawn(jsonOf("logic-tellers-one-false"))).toEqual(
       expect.arrayContaining(["the row of options of cards of numbers", "goal how-many"]),
     );

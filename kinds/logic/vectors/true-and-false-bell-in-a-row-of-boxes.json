@@ -1,0 +1,134 @@
+{
+  "description": "The task true-and-false-bell-in-a-row-of-boxes: 4 boxes, exactly one sign true; signs 1 and 3 say the same, so both are false. With no table, as nothing has to be tried. A choice of b3 meets nothing, of b2 the goal.",
+  "scene": {
+    "truth": {
+      "look": "boxes",
+      "tellers": [
+        {
+          "id": "b1",
+          "label": "1",
+          "text": "The bell is in box 3.",
+          "says": {
+            "prize": "in",
+            "at": "b3"
+          }
+        },
+        {
+          "id": "b2",
+          "label": "2",
+          "text": "The bell is somewhere to the left.",
+          "says": {
+            "prize": "left"
+          }
+        },
+        {
+          "id": "b3",
+          "label": "3",
+          "text": "The bell is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "b4",
+          "label": "4",
+          "text": "The bell is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One box hides the bell. Exactly one sign is true."
+      }
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["b1", "b2", "b3", "b4", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "b3"
+        },
+        "state": {
+          "chosen": "b3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b2"
+        },
+        "state": {
+          "chosen": "b2"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b2"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-b1",
+          "truths": {
+            "b1": false,
+            "b2": true,
+            "b3": false,
+            "b4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b2",
+          "truths": {
+            "b1": false,
+            "b2": false,
+            "b3": false,
+            "b4": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-b3",
+          "truths": {
+            "b1": true,
+            "b2": false,
+            "b3": true,
+            "b4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b4",
+          "truths": {
+            "b1": false,
+            "b2": false,
+            "b3": false,
+            "b4": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

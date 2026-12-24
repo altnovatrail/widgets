@@ -752,6 +752,12 @@ function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
   const read = { id: readId, name: readNameText, words: readOptionWords };
   const truth = readTruth(o.truth, "/truth", errors, read);
   const table = readTable(o.table, errors);
+  if (table && truth?.marks) {
+    errors.push({
+      path: "/truth/marks",
+      message: "no squares beside the table, whose cells take the marks",
+    });
+  }
   const words = readWords(o.words, "/words", errors);
   const operations =
     o.operations === undefined ? {} : object(o.operations, "/operations", errors, [], ["suppose"]);

@@ -334,6 +334,13 @@ test("the parts of a table of cases are the rule, the tellers and the cells row 
   expect(ids.slice(14, 16)).toEqual(["cell:true-kai:kai", "cell:true-kai:lia"]);
 });
 
+test("the parts of tellers with squares for the marks are each its teller's, after the sentence", () => {
+  const ids = parts(read(kidsScene({}, { marks: true }))).map((p) => p.id);
+  expect(ids.slice(0, 7)).toEqual([
+    ...["rule", "teller:kai", "says:kai", "mark:kai", "teller:lia", "says:lia", "mark:lia"],
+  ]);
+});
+
 describe("the reading", () => {
   const over = (more: Members) => scene({ ...chests, ...more });
   const saying = (says: unknown) =>
@@ -468,6 +475,14 @@ describe("the reading", () => {
     ["tellers and cards in a box", scene(chests, { box: ["a", "1"] }), true, ["/box"]],
     ["a box of a stranger", scene(chests, { box: ["a", "z"] }), true, ["/box/1"]],
     ["a table of yes", scene(chests, { table: "yes" }), false, ["/table"]],
+    ["squares for the marks", over({ marks: true }), true, []],
+    ["squares of no", over({ marks: false }), false, ["/truth/marks"]],
+    [
+      "squares beside the table, whose cells take the marks",
+      kidsScene({ table: true }, { marks: true }),
+      true,
+      ["/truth/marks"],
+    ],
     [
       "suppose beside a goal",
       scene(chests, { operations: { suppose: {} }, goal: { where: "prize" } }),

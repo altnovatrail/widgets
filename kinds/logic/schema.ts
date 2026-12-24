@@ -42,7 +42,7 @@ import {
 } from "./truth.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.11";
+export const version = "1.12";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -617,6 +617,11 @@ export function logicSchema(): Schema {
             },
             minItems: 1,
             maxItems: maxTellers,
+          },
+          marks: {
+            description:
+              'A square for each teller, its part "mark:<id>", where a lesson\'s step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.',
+            const: true,
           },
         },
         required: ["look", "tellers", "rule"],

@@ -1,0 +1,235 @@
+{
+  "description": "The fork of grade 3's lesson true-and-false: one of Hugo, Enzo, Lulu and Romy has the crown, and exactly one of them tells the truth; Hugo says he does not have it, Lulu that Hugo has. Its two wrong options are cases supposed, each with two who tell the truth, and the rule breaks: with Hugo, whom Lulu names, Lulu and Romy; with Enzo, Hugo and Romy. The right option is words alone, the one truth is Hugo's or Lulu's, and lays nothing. With Lulu, no option, three tell the truth. Then the child who has it, on the same scene: with Lulu, whom Enzo names, nothing is met; with Romy the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "hugo",
+          "label": "Hugo",
+          "picture": "boy",
+          "text": "I do not have the crown.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "enzo",
+          "label": "Enzo",
+          "picture": "boy",
+          "text": "Lulu has the crown.",
+          "says": {
+            "prize": "in",
+            "at": "lulu"
+          }
+        },
+        {
+          "id": "lulu",
+          "label": "Lulu",
+          "picture": "girl",
+          "text": "Hugo has the crown.",
+          "says": {
+            "prize": "in",
+            "at": "hugo"
+          }
+        },
+        {
+          "id": "romy",
+          "label": "Romy",
+          "picture": "girl",
+          "text": "I do not have the crown.",
+          "says": {
+            "prize": "not-here"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "crown"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One of them has the crown. Exactly one of them tells the truth."
+      }
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["hugo", "enzo", "lulu", "romy", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-hugo"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-hugo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-enzo"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-enzo"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-lulu"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-lulu"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-romy"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-romy"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "lulu"
+        },
+        "state": {
+          "chosen": "lulu",
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "hugo"
+        },
+        "state": {
+          "chosen": "hugo",
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "enzo"
+        },
+        "state": {
+          "chosen": "enzo",
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold",
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "romy"
+        },
+        "state": {
+          "chosen": "romy",
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-romy"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-hugo",
+          "truths": {
+            "hugo": false,
+            "enzo": false,
+            "lulu": true,
+            "romy": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-enzo",
+          "truths": {
+            "hugo": true,
+            "enzo": false,
+            "lulu": false,
+            "romy": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-lulu",
+          "truths": {
+            "hugo": true,
+            "enzo": true,
+            "lulu": false,
+            "romy": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-romy",
+          "truths": {
+            "hugo": true,
+            "enzo": false,
+            "lulu": false,
+            "romy": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

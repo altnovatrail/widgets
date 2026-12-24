@@ -1,0 +1,166 @@
+{
+  "description": "The Key of grade 3's lesson true-and-false: one of Otto, Ines, Rudi and Mimi has the flag, and exactly one of them is lying. Mimi says that Rudi is lying, so the two never both tell the truth and never both lie: the one lie is theirs, and Otto and Ines tell the truth. With no table, as nobody has to be tried, and a square for each child, where the third step's ticks go. Otto, who is beside Ines too, Ines, Mimi and \"It cannot be told\" meet nothing; Rudi the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "otto",
+          "label": "Otto",
+          "picture": "boy",
+          "text": "I do not have the flag.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "ines",
+          "label": "Ines",
+          "picture": "girl",
+          "text": "Someone next to me has the flag.",
+          "says": {
+            "prize": "next"
+          }
+        },
+        {
+          "id": "rudi",
+          "label": "Rudi",
+          "picture": "boy",
+          "text": "I do not have the flag.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "mimi",
+          "label": "Mimi",
+          "picture": "girl",
+          "text": "Rudi is lying.",
+          "says": {
+            "is": "liar",
+            "of": "rudi"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "flag"
+      },
+      "rule": {
+        "is": "one-false",
+        "text": "One of them has the flag. Exactly one of them is lying."
+      },
+      "marks": true
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["otto", "ines", "rudi", "mimi", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "otto"
+        },
+        "state": {
+          "chosen": "otto"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ines"
+        },
+        "state": {
+          "chosen": "ines"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mimi"
+        },
+        "state": {
+          "chosen": "mimi"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "rudi"
+        },
+        "state": {
+          "chosen": "rudi"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-rudi"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-otto",
+          "truths": {
+            "otto": false,
+            "ines": true,
+            "rudi": true,
+            "mimi": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-ines",
+          "truths": {
+            "otto": true,
+            "ines": false,
+            "rudi": true,
+            "mimi": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-rudi",
+          "truths": {
+            "otto": true,
+            "ines": true,
+            "rudi": false,
+            "mimi": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-mimi",
+          "truths": {
+            "otto": true,
+            "ines": false,
+            "rudi": true,
+            "mimi": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

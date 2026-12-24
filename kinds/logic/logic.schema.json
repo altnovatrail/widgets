@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.11/logic.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.12/logic.schema.json",
   "title": "A scene of the widget kind logic",
   "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -855,6 +855,10 @@
           },
           "minItems": 1,
           "maxItems": 4
+        },
+        "marks": {
+          "description": "A square for each teller, its part \"mark:<id>\", where a lesson's step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.",
+          "const": true
         }
       },
       "required": [

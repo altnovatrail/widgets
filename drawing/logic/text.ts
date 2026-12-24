@@ -28,6 +28,7 @@ const words = {
     ruleBroken: "The rule is broken.",
     notFit: "Does not fit",
     sign: "sign",
+    mark: "Mark",
     step: "Step",
     place: "Place",
     row: "Row",
@@ -63,6 +64,7 @@ const words = {
     ruleBroken: "Правило нарушено.",
     notFit: "Не сходится",
     sign: "надпись",
+    mark: "Отметка",
     step: "Шаг",
     place: "Место",
     row: "Строка",
@@ -159,6 +161,10 @@ export function speaker(truth: Tellers, id: string, lang: Language): string {
   const label = truth.tellers.find((t) => t.id === id)?.label ?? id;
   return truth.look === "people" ? label : `${words[lang].sign} ${label}`;
 }
+
+/** A teller's square for the learner's mark: "Mark: Otto", "Mark: sign 3". */
+export const markLabel = (truth: Tellers, id: string, lang: Language): string =>
+  `${words[lang].mark}: ${speaker(truth, id, lang)}`;
 
 /** A case of the tellers in words: "The prize: B", "Kai: true", "sign 3: false". */
 export function caseWords(truth: Tellers, tried: Case, lang: Language): string {

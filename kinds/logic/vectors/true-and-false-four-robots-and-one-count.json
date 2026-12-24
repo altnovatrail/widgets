@@ -1,0 +1,133 @@
+{
+  "description": "The task true-and-false-four-robots-and-one-count: 4 robots, each of them always tells the truth or always lies; the goal asks which are liars. The table tries Bop, both ways followed to Tup's count, which breaks the first. A choice of set-m-t meets nothing, of set-b-f the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "bop",
+          "label": "Bop",
+          "picture": "robot",
+          "text": "Fip is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "fip"
+          }
+        },
+        {
+          "id": "fip",
+          "label": "Fip",
+          "picture": "robot",
+          "text": "Mip is a liar.",
+          "says": {
+            "is": "liar",
+            "of": "mip"
+          }
+        },
+        {
+          "id": "mip",
+          "label": "Mip",
+          "picture": "robot",
+          "text": "Tup is a knight.",
+          "says": {
+            "is": "knight",
+            "of": "tup"
+          }
+        },
+        {
+          "id": "tup",
+          "label": "Tup",
+          "picture": "robot",
+          "text": "Exactly two of us are knights.",
+          "says": {
+            "knights": 2
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of them always tells the truth or always lies."
+      },
+      "sets": [
+        {
+          "id": "set-b-f",
+          "of": ["bop", "fip"],
+          "words": "Bop and Fip"
+        },
+        {
+          "id": "set-b-f-m",
+          "of": ["bop", "fip", "mip"],
+          "words": "Bop, Fip and Mip"
+        },
+        {
+          "id": "set-m-t",
+          "of": ["mip", "tup"],
+          "words": "Mip and Tup"
+        }
+      ],
+      "try": "bop"
+    },
+    "table": true,
+    "box": ["set-b-f", "set-b-f-m", "fip", "mip", "set-m-t"],
+    "goal": {
+      "which": "liars"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "set-m-t"
+        },
+        "state": {
+          "chosen": "set-m-t"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "set-b-f"
+        },
+        "state": {
+          "chosen": "set-b-f"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-set-b-f"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-bop",
+          "truths": {
+            "bop": true,
+            "fip": true,
+            "mip": false,
+            "tup": false
+          },
+          "breaks": "says:tup"
+        },
+        {
+          "case": "false-bop",
+          "truths": {
+            "bop": false,
+            "fip": false,
+            "mip": true,
+            "tup": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

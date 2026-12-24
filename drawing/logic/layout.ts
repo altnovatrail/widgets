@@ -18,6 +18,7 @@ import {
   BOX_PART,
   boxHidden,
   headPart,
+  markPart,
   RULE_PART,
   saysPart,
   slotPart,
@@ -42,6 +43,7 @@ import {
   boxLayout,
   CELL,
   cellCentre,
+  LEAST_CELL,
   nameCentre,
   shownBox,
   thingCentre,
@@ -67,6 +69,7 @@ import {
   itemLabel,
   itemWords,
   type Language,
+  markLabel,
   memberWords,
   placeLabel,
   rowLabel,
@@ -697,11 +700,13 @@ function itemOf(scene: Scene, id: string): Item {
 
 /**
  * The cell of its own width an item takes, its words in the row's type: an option as
- * wide as its words, and a name with no picture whose words and the room beside them pass a plain
+ * wide as its words, a short one, "All", as the least cell, and a name with no picture whose words and the room beside them pass a plain
  * cell as wide as they, at most an option's widest.
  */
 function wideOf(item: Item, index: number, type: number, beside: number): Wide[] {
-  if (item.option !== undefined) return [{ index, width: untoldCell(item.option, type).width }];
+  if (item.option !== undefined) {
+    return [{ index, width: Math.max(LEAST_CELL, untoldCell(item.option, type).width) }];
+  }
   if (item.pictured !== undefined || item.name === undefined) return [];
   const width = wordsWidth(item.name, type) + 2 * beside;
   return width <= CELL ? [] : [{ index, width: Math.min(UNTOLD.most, Math.ceil(width)) }];
@@ -866,10 +871,10 @@ function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[]
   ];
 }
 
-/** The parts of the tellers: the rule, each teller with its sentence, and the table of the cases. */
+/** The parts of the tellers: the rule, each teller with its sentence and its square, and the table of the cases. */
 function tellersParts(truth: Truth, l: Layout, lang: Language): PanelPart[] {
   if (l.tellers === null) return [];
-  const { rule, tellers, says } = l.tellers;
+  const { rule, tellers, says, marks } = l.tellers;
   const labels = new Map(truth.tellers.map((t) => [t.id, t.label]));
   const cases = new Map(casesOf(truth).map((c) => [c.id, caseWords(truth, c, lang)]));
   const label = (id: string) => labels.get(id) as string;
@@ -881,6 +886,11 @@ function tellersParts(truth: Truth, l: Layout, lang: Language): PanelPart[] {
     ...truth.tellers.flatMap(({ id, text }, i) => [
       { id: tellerPart(id), label: label(id), box: (tellers[i] as LaidMember).box },
       { id: saysPart(id), label: `${by(id)}: ${text}`, box: (says[i] as LaidMember).box },
+      ...marks.slice(i, i + 1).map(({ box }) => ({
+        id: markPart(id),
+        label: markLabel(truth, id, lang),
+        box,
+      })),
     ]),
     ...names.map((m) => ({ id: headPart(m.id), label: tried(m.id), box: m.box })),
     ...rows.map((m) => ({ id: rowId(m.id), label: rowLabel(tried(m.id), lang), box: m.box })),

@@ -1,0 +1,135 @@
+{
+  "description": "The task true-and-false-umbrella-two-signs-agree: 4 doors, exactly one sign false; signs 2 and 4 say the same, so both are true. With no table, as nothing has to be tried. A choice of d2 meets nothing, of d4 the goal.",
+  "scene": {
+    "truth": {
+      "look": "doors",
+      "tellers": [
+        {
+          "id": "d1",
+          "label": "1",
+          "text": "The umbrella is behind door 2.",
+          "says": {
+            "prize": "in",
+            "at": "d2"
+          }
+        },
+        {
+          "id": "d2",
+          "label": "2",
+          "text": "The umbrella is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "d3",
+          "label": "3",
+          "text": "The umbrella is behind a door next to this one.",
+          "says": {
+            "prize": "next"
+          }
+        },
+        {
+          "id": "d4",
+          "label": "4",
+          "text": "The umbrella is not behind door 2.",
+          "says": {
+            "prize": "not-in",
+            "at": "d2"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "umbrella"
+      },
+      "rule": {
+        "is": "one-false",
+        "text": "One door hides the umbrella. Exactly one sign is false."
+      }
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["d1", "d2", "d3", "d4", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "d2"
+        },
+        "state": {
+          "chosen": "d2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d4"
+        },
+        "state": {
+          "chosen": "d4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d4"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-d1",
+          "truths": {
+            "d1": false,
+            "d2": true,
+            "d3": false,
+            "d4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d2",
+          "truths": {
+            "d1": true,
+            "d2": false,
+            "d3": true,
+            "d4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d3",
+          "truths": {
+            "d1": false,
+            "d2": true,
+            "d3": false,
+            "d4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d4",
+          "truths": {
+            "d1": false,
+            "d2": true,
+            "d3": true,
+            "d4": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

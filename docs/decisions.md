@@ -5904,9 +5904,9 @@
 
 ## Signs and sentences, true or false, and six clues of `logic`
 
-**R257. `logic` reads, in place of two groups, 2 to 4 tellers, `truth`: boxes, doors, chests or people with one sentence each, its words the scene's and its meaning in the kind's closed terms, a rule of which sentences are true and a prize or none; its table has a row for each case, and `suppose {case}` lays the case's ticks and crosses and rings the first thing it breaks. A table of names and things takes up to six clues and the clue `one-of`. The core of constraints has `together`, variables that take the values of one of the rows given. Schema 1.10.**
+**R257. `logic` reads, in place of two groups, 2 to 4 tellers, `truth`: boxes, doors, chests or people with one sentence each, its words the scene's and its meaning in the kind's closed terms, a rule of which sentences are true and a prize or none; its table has a row for each case, and `suppose {case}` lays the case's ticks and crosses and rings the first thing it breaks. `truth.marks` gives each teller a square for a lesson's tick or cross, schema 1.12. A table of names and things takes up to six clues and the clue `one-of`. The core of constraints has `together`, variables that take the values of one of the rows given. The rest is schema 1.10.**
 
-— *Why:* spec's map of the lessons of grade 2 builds the lesson of true and false on trying each case and counting the true signs, and the program must decide what a sentence means, so words alone would not do. A sentence is true exactly where what it says holds: that ties two to five variables of two to four values, which rows say whatever the term is, so a new term is a function and not a new constraint. Six clues are what the map asks of its table of four by four, where a "no" is hidden in a story; `one-of` says "the pie or the biscuits" as a task does, where crosses in its place would change the clue a hint names.
+— *Why:* spec's map of the lessons of grade 2 builds the lesson of true and false on trying each case and counting the true signs, and the program must decide what a sentence means, so words alone would not do. A sentence is true exactly where what it says holds: that ties two to five variables of two to four values, which rows say whatever the term is, so a new term is a function and not a new constraint. Six clues are what the map asks of its table of four by four, where a "no" is hidden in a story; `one-of` says "the pie or the biscuits" as a task does, where crosses in its place would change the clue a hint names. The squares are for the third year's lesson, whose third step ticks who surely tells the truth: the canvas draws a mark at 0.6 of a part's shorter side, over the child's face, and two of the sentences hold the ring of the first step, so neither part can take it.
 
 — *Rejected:*
 - a kind of its own — the table, the row of options, the supposition, the showings and the core are `logic`'s;
@@ -5916,7 +5916,9 @@
 - a rule of its own for chests whose sign is true where they hold gold — it is `knights-liars`, the scene's words apart;
 - a case that breaks laid only as far as the break — a child fills the row and then sees it cannot be;
 - a goal refused beside a supposition, as with pairs — the lesson tries cases on the scene it asks; `graphState` leaves the case out of the graph;
-- the sentences on boards on a phone — a column of 58 breaks them into scraps, so they lie one under another.
+- the sentences on boards on a phone — a column of 58 breaks them into scraps, so they lie one under another;
+- the squares on every scene of tellers — a part inside a sentence's line would take the taps of a lesson that names no part to tap;
+- the squares beside the table — two places for one mark.
 
 — *Consequence:* `cores/constraints.ts`; `kinds/logic/truth.ts`; `kinds/logic/cases.ts`; `kinds/logic/scene.ts`; `kinds/logic/kind.ts`; `kinds/logic/parts.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/logic.handles.json`; the vectors `true-and-false-*`, `logic-tellers-*`, `logic-six-clues` and `logic-one-of-invalid` of `kinds/logic/vectors/`; `drawing/logic/tellers.ts`; `drawing/logic/tellersShown.ts` and the rest of `drawing/logic/`; their tests; `docs/architecture.md`.
 
