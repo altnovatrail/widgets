@@ -1,5 +1,5 @@
 // A scene of the kind cycle, in its mode the dial: clocks in rows; the operations it plays — hop,
-// a clock that turns by whole hours or by five minutes, choose, a tap on one of the clocks named,
+// a clock that turns by whole hours, by five minutes or by both, choose, a tap on one of the clocks named,
 // and suppose, a clock turned by minutes with its hour kept —; and the goal — read, the time a
 // clock shows; later and earlier, the time some hours or minutes on from a clock's or back; which,
 // the clock to choose that shows a time; how-long, the hours, or the hours and minutes, from a
@@ -60,6 +60,19 @@ export const maxByMinutes = 1;
 export const nearHours = 2;
 
 /**
+ * The minutes of the two hops of a clock that turns by both, as its scene lists them, the hours
+ * first: a time of hours and minutes is taken away in those two counts.
+ */
+export const bothHops = [hourMinutes, five] as const;
+
+/**
+ * How far a clock that turns by both hops goes from its start: the whole hours where its scene
+ * names none, and the hops of five minutes, an hour of them, as past it the other hop counts.
+ */
+export const bothHours = 5;
+export const bothFives = hourMinutes / five;
+
+/**
  * The goal: the time a clock shows; the time the hours or the minutes counted on from a clock's, or
  * back, come to, a step after a step; the clock to choose that shows a time; how long it is on from
  * a clock's time to another's; or the time on the "?" that closes a row — the row by its place from
@@ -77,10 +90,15 @@ export interface Scene {
   readonly dial: Dial;
   /** The clocks that turn, in the scene's order; null where the scene plays no hop. */
   readonly turning: readonly string[] | null;
-  /** The minutes a hop of a clock that turns takes: an hour's, or five. */
+  /** The minutes a hop of a clock that turns takes: an hour's, or five; five where it has both. */
   readonly hop: HopMinutes;
   /** The most hops a clock that turns stands from its start, either way. */
   readonly reach: number;
+  /**
+   * The most whole hours a clock stands from its start by a hop of its own beside the one of five
+   * minutes, the two counted apart; null where it turns by one hop alone.
+   */
+  readonly hours: number | null;
   /** The clocks a tap chooses among, in the scene's order; null where the scene plays no choice. */
   readonly among: readonly string[] | null;
   /** Whether a clock may be supposed turned with its hour kept. */
@@ -89,12 +107,13 @@ export interface Scene {
 }
 
 /** What a scene plays, as its operations say. */
-type Operations = Pick<Scene, "turning" | "hop" | "reach" | "among" | "suppose">;
+type Operations = Pick<Scene, "turning" | "hop" | "reach" | "hours" | "among" | "suppose">;
 
 const NONE: Operations = {
   turning: null,
   hop: hourMinutes,
   reach: maxTurn,
+  hours: null,
   among: null,
   suppose: false,
 };
@@ -147,15 +166,21 @@ function readAmong(
   return readClockList(choose.among, pointer(at, "among"), errors, dial, minAmong, maxClocks);
 }
 
+/** Whether a value is the list of both hops, an hour and five minutes. */
+const isBoth = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.length === bothHops.length &&
+  bothHops.every((minutes, i) => value[i] === minutes);
+
 /**
  * The hop read at its place: the clocks that turn, the minutes a hop takes — an hour's where left
- * out — and, by five minutes, the whole hours a clock stands from its start at most.
+ * out, or both — and, by five minutes, the whole hours a clock stands from its start at most.
  */
 function readHop(
   value: unknown,
   errors: SceneError[],
   dial: Dial | undefined,
-): Pick<Operations, "turning" | "hop" | "reach"> | undefined {
+): Pick<Operations, "turning" | "hop" | "reach" | "hours"> | undefined {
   if (value === undefined) return NONE;
   const at = "/operations/hop";
   const members = object(value, at, errors, ["clocks"], ["minutes", "within"]);
@@ -163,8 +188,12 @@ function readHop(
   const byMinutes = members.minutes !== undefined;
   const most = byMinutes ? maxByMinutes : maxTurning;
   const turning = readClockList(members.clocks, pointer(at, "clocks"), errors, dial, 1, most);
-  if (byMinutes && members.minutes !== five) {
-    errors.push({ path: pointer(at, "minutes"), message: `${five}, from a number to the next` });
+  const both = isBoth(members.minutes);
+  if (byMinutes && !both && members.minutes !== five) {
+    errors.push({
+      path: pointer(at, "minutes"),
+      message: `${five}, from a number to the next, or [${bothHops.join(", ")}], an hour beside it`,
+    });
     return undefined;
   }
   if (members.within !== undefined && !byMinutes) {
@@ -176,11 +205,14 @@ function readHop(
   }
   const within =
     members.within === undefined
-      ? nearHours
+      ? both
+        ? bothHours
+        : nearHours
       : integer(members.within, pointer(at, "within"), errors, 1, maxTurn);
   if (turning === undefined || within === undefined) return undefined;
-  if (!byMinutes) return { turning, hop: hourMinutes, reach: maxTurn };
-  return { turning, hop: five, reach: (within * hourMinutes) / five };
+  if (!byMinutes) return { turning, hop: hourMinutes, reach: maxTurn, hours: null };
+  if (both) return { turning, hop: five, reach: bothFives, hours: within };
+  return { turning, hop: five, reach: (within * hourMinutes) / five, hours: null };
 }
 
 function readOperations(
@@ -375,17 +407,24 @@ export function countedMinutes(dial: Dial, goal: Goal): number | null {
 
 /**
  * What a goal counts that its clock, where it turns, cannot hop: by whole hours, minutes that make
- * no whole hours; by minutes, more than the clock goes from its start.
+ * no whole hours; by minutes, more than the clock goes from its start; by both, more whole hours.
  */
 function refuseCount(
   goal: Goal,
-  { turning, hop, reach }: Operations,
+  { turning, hop, reach, hours }: Operations,
   dial: Dial,
   errors: SceneError[],
 ): void {
   if (!("from" in goal) || turning?.includes(goal.from) !== true) return;
-  const { quotient, remainder } = divideWithRemainder(countedMinutes(dial, goal) ?? 0, hop);
+  const minutes = countedMinutes(dial, goal) ?? 0;
+  const { quotient, remainder } = divideWithRemainder(minutes, hop);
   const path = pointer("/goal", goal.asks);
+  if (hours !== null) {
+    if (divideWithRemainder(minutes, hourMinutes).quotient > hours) {
+      errors.push({ path, message: `${hours} whole hours at most, as far as its clock hops` });
+    }
+    return;
+  }
   if (remainder !== 0) {
     errors.push({ path, message: "whole hours, which the clock it counts from hops by" });
   } else if (quotient > reach) {

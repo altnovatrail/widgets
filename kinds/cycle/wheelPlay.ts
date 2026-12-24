@@ -1,6 +1,6 @@
 // The moves of the kind cycle on a wheel, of the days or of the months, and what its goal asks. A
 // learner hops the peg round the wheel by whole days, a day on or back or a week at once, never
-// further from its start than its reach, 20 days either way or 31 where the goal counts past them;
+// further from its start than its reach, 20 days either way, or 31 or 365 where the goal counts past them;
 // and taps a day, choose, the guess of a riddle: another tap moves the choice, and a tap on the
 // day chosen lets it go. The goal's answer is read off the scene, whatever a move reaches: the day
 // so many days after today or before it. A state meets the goal where the peg stands hopped by the

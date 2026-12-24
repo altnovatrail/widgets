@@ -15,6 +15,7 @@ import {
   gapPart,
   landings,
   maxHops,
+  monthHops,
   nearHops,
   pegPart,
   reserved,
@@ -184,7 +185,7 @@ describe("the reading", () => {
       "peg",
     ]);
     expect(buttonParts).toEqual({ back: "back", on: "on", week: "week" });
-    expect([countPart(1), countPart(maxHops)]).toEqual(["count-1", "count-31"]);
+    expect([countPart(1), countPart(monthHops)]).toEqual(["count-1", "count-31"]);
     // No day takes a name of another part, or the head of one.
     const inOrder = (a: string, b: string) => Number(a > b) - Number(a < b);
     expect([pegPart, ...Object.values(buttonParts), "sheet", "asked"].sort(inOrder)).toEqual(
@@ -324,18 +325,18 @@ describe("the reading", () => {
     expect(from("sun", { before: { days: 1 } })).toHaveLength(1);
     // A week on is the same day, and a count the peg does make.
     expect(from("mon", { after: { days: 7 } })).toEqual([]);
-    expect(from("sun", { after: { days: 31 } })).toEqual([
-      { path: "/goal/after", message: "a day within 31 days of the peg's start" },
+    expect(from("sun", { after: { days: 365 } })).toEqual([
+      { path: "/goal/after", message: "a day within 365 days of the peg's start" },
     ]);
-    expect(from("tue", { before: { days: 31 } })).toEqual([
-      { path: "/goal/before", message: "a day within 31 days of the peg's start" },
+    expect(from("tue", { before: { days: 365 } })).toEqual([
+      { path: "/goal/before", message: "a day within 365 days of the peg's start" },
     ]);
-    expect(from("tue", { after: { days: 31 } })).toEqual([]);
-    expect(from("mon", { before: { days: 31 } })).toEqual([]);
-    expect(from("sun", { after: { days: 30 } })).toEqual([]);
+    expect(from("tue", { after: { days: 365 } })).toEqual([]);
+    expect(from("mon", { before: { days: 365 } })).toEqual([]);
+    expect(from("sun", { after: { days: 364 } })).toEqual([]);
   });
 
-  test("lets the peg as far as the count needs: 20 days, or 31 where the goal counts further", () => {
+  test("lets the peg as far as the count needs: 20 days, 31 where the goal counts further, or 365", () => {
     const reach = (start: string, goal: object | undefined, operations: object = { hop: {} }) =>
       read({
         ...wheelOf({ today: "mon", start }),
@@ -344,12 +345,15 @@ describe("the reading", () => {
       }).reach;
     expect(reach("mon", undefined)).toBe(nearHops);
     expect(reach("mon", { after: { days: 20 } })).toBe(nearHops);
-    expect(reach("mon", { after: { days: 21 } })).toBe(maxHops);
-    expect(reach("mon", { before: { days: 31 } })).toBe(maxHops);
+    expect(reach("mon", { after: { days: 21 } })).toBe(monthHops);
+    expect(reach("mon", { before: { days: 31 } })).toBe(monthHops);
     // Twenty days on from today are 21 from a peg that starts on yesterday.
-    expect(reach("sun", { after: { days: 20 } })).toBe(maxHops);
+    expect(reach("sun", { after: { days: 20 } })).toBe(monthHops);
     expect(reach("tue", { after: { days: 20 } })).toBe(nearHops);
-    expect(reach("mon", { after: { days: 30 } }, { choose: {} })).toBe(maxHops);
+    expect(reach("mon", { after: { days: 30 } }, { choose: {} })).toBe(monthHops);
+    expect(reach("mon", { after: { days: 32 } })).toBe(maxHops);
+    expect(reach("mon", { before: { days: 61 } })).toBe(maxHops);
+    expect(reach("sun", { after: { days: 31 } })).toBe(maxHops);
   });
 });
 
@@ -402,8 +406,8 @@ describe("the moves", () => {
     const start = cycle.start(scene);
     for (const move of [
       hop(0),
-      hop(32),
-      hop(-32),
+      hop(366),
+      hop(-366),
       hop(1.5),
       { hop: {} },
       { hop: { by: 1, more: 1 } },
@@ -667,6 +671,10 @@ describe("the tasks of the topic", () => {
     "calendar-shell-tomorrow-sheet": "Monday",
     "calendar-yesterday-sheet-tomorrow": "Monday",
     "calendar-trip-second-sheet": "Wednesday",
+    // Of grade 3, the twins of its tasks across months.
+    "calendar-cycle-big-wheel-september-to-october": "Wednesday",
+    "calendar-cycle-farm-cheese-hundred-days": "Sunday",
+    "calendar-cycle-snow-hut-built-in-december": "Monday",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -702,7 +710,7 @@ describe("the limits", () => {
       goal: { after: { days: 27 } },
     };
     const graph = stateGraph(cycle, scene, "0");
-    const states = (2 * maxHops + 1) * (weekDays + 1);
+    const states = (2 * monthHops + 1) * (weekDays + 1);
     expect(states).toBe(504);
     expect(graph.ok && graph.graph.nodes.length).toBe(states);
     expect(states).toBeLessThan(limit);
@@ -818,7 +826,7 @@ describe("the schema", () => {
     ["two goals", { ...lone, goal: { after: { days: 1 }, before: { days: 1 } } }, false, false],
     ["a goal of no days", { ...lone, goal: { after: { days: 0 } } }, false, false],
     ["a goal of 31 days", { ...lone, goal: { after: { days: 31 } } }, true, true],
-    ["a goal of 32 days", { ...lone, goal: { after: { days: 32 } } }, false, false],
+    ["a goal of 366 days", { ...lone, goal: { after: { days: 366 } } }, false, false],
     ["a goal of days not whole", { ...lone, goal: { after: { days: 1.5 } } }, false, false],
     ["a goal's member more", { ...lone, goal: { after: { days: 1, from: "mon" } } }, false, false],
     ["a goal of a time on a wheel", { ...lone, goal: { read: { clock: "mon" } } }, false, false],
@@ -906,7 +914,7 @@ describe("the schema", () => {
     ],
     [
       "a goal past the peg's reach",
-      { ...wheelOf({ today: "mon", start: "sun" }), ...hopped, goal: { after: { days: 31 } } },
+      { ...wheelOf({ today: "mon", start: "sun" }), ...hopped, goal: { after: { days: 365 } } },
       true,
       false,
     ],
@@ -923,8 +931,8 @@ describe("the schema", () => {
     }
     for (const move of [
       hop(0),
-      hop(32),
-      hop(-32),
+      hop(366),
+      hop(-366),
       hop(1.5),
       { hop: {} },
       { hop: { by: 1, more: 1 } },
@@ -946,8 +954,8 @@ describe("the schema", () => {
     }
     // The form holds every wheel's peg; the rules keep that of a near count to 20.
     for (const state of [
-      { hops: 32 },
-      { hops: -32 },
+      { hops: 366 },
+      { hops: -366 },
       { hops: 1.5 },
       { hops: "3" },
       { hops: null },

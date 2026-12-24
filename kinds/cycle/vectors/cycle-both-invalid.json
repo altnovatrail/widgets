@@ -1,0 +1,43 @@
+{
+  "description": "A clock that turns by both hops with every error at its place: whole hours past a turn, and a goal of no whole fives.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:15"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5],
+        "within": 13
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "A",
+        "minutes": [7]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/within",
+        "message": "a whole number from 1 to 12"
+      },
+      {
+        "path": "/goal/earlier/minutes/0",
+        "message": "minutes that count in fives"
+      }
+    ]
+  }
+}

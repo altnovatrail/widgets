@@ -248,6 +248,47 @@ bundleInEngines("cycle", (on) => {
   );
 
   test(
+    "turns a clock by its four buttons, two hours and three fives back, no hour moved, and refuses the sixth hour and the thirteenth five",
+    slow,
+    async () => {
+      await open(named("cycle-both-key.json").scene);
+      const before = await parts();
+      const f = await frame();
+      expect(await f.locator("text.button-face").allTextContents()).toEqual([
+        "◀ 5",
+        "5 ▶",
+        "◀ 1 h",
+        "1 h ▶",
+      ]);
+      for (let i = 0; i < 2; i++) await tapOn("A-back-hour");
+      for (let i = 0; i < 3; i++) await tapOn("A-back");
+      expect(await stateAt(5)).toEqual({ hops: { A: { "60": -2, "5": -3 } } });
+      await settled(tab);
+      expect(await f.locator("text.hours").textContent()).toBe("2 h");
+      expect(await f.locator("text.hop").allTextContents()).toEqual(["5", "10", "15"]);
+      expect(await status()).toBe("Clock A, 1:15, now 11:00, 2 h back");
+      const after = await parts();
+      for (const [id, box] of still(before)) {
+        const { x, y, width, height } = after.get(id) as Box;
+        expect({ x, y, width, height }, id).toEqual({
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+        });
+      }
+      for (let i = 0; i < 4; i++) await tapOn("A-back-hour");
+      await expect.poll(said).toBe("The clock goes no further than 5 hours from its start.");
+      expect(await call("hop", { clock: "A", by: -9, minutes: 5 }, 8, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      await tapOn("A-back");
+      await expect.poll(said).toBe("That is a whole hour in fives: for an hour there is «1 h».");
+      expect(await stateAt(9)).toEqual({ hops: { A: { "60": -5, "5": -12 } } });
+    },
+  );
+
+  test(
     "shows the fork's clock supposed with its hour kept, its rim and tag off, and lets it go at the next hop",
     slow,
     async () => {

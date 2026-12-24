@@ -916,6 +916,11 @@ describe("the tasks of the topic", () => {
     "clocks-bike-ride-hour-on": "11:00",
     "clocks-woods-walk-how-long": "1 hour 45 minutes",
     "clocks-pony-rides-row": "3:05",
+    // Of grade 3, the twins of its tasks by hours and minutes.
+    "clocks-cycle-rock-pool-sea": "6:15",
+    "clocks-cycle-museum-rainy-day": "3 hours 45 minutes",
+    "clocks-cycle-chick-first-crack": "8:45",
+    "clocks-cycle-hut-clock-slow": "8:20",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -931,7 +936,7 @@ describe("the tasks of the topic", () => {
     const [first, second] = typeof proved === "number" ? [String(proved)] : proved;
     const long = "how-long" in ((vector.scene as { readonly goal: object }).goal ?? {});
     const time = (hour: number, minutes: number) =>
-      long ? `${hour} hour ${minutes} minutes` : timeText([hour, minutes]);
+      long ? `${hour} hour${hour === 1 ? "" : "s"} ${minutes} minutes` : timeText([hour, minutes]);
     const written = typeof first === "number" ? time(first, second as number) : first;
     expect(written).toBe(key);
   });

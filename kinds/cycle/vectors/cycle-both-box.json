@@ -1,0 +1,211 @@
+{
+  "description": "The box of the lesson on hours and minutes: the riddle's ride on a clock that turns, 85 minutes back from 4:10 to 2:45, by an hour and five fives. All 25 minutes again after the whole hour, or on from it, meet nothing.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "R",
+          "time": "4:10",
+          "label": "R"
+        }
+      ],
+      "rows": [["R"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["R"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "R",
+        "minutes": [85]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "R": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -2,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": -2,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -3,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": -5,
+              "60": -1
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -7,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": -7,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": 1,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 1,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "R",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "R": {
+              "5": 0,
+              "60": 1
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 45],
+    "asks": "values",
+    "witness": {
+      "from": "R",
+      "start": [4, 10],
+      "minutes": -85,
+      "hops": {
+        "5": -5,
+        "60": -1
+      },
+      "lands": [[3, 10], [3, 5], [3, 0], [2, 55], [2, 50], [2, 45]],
+      "time": [2, 45],
+      "long": 9,
+      "short": [2, 3]
+    }
+  }
+}

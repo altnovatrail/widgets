@@ -35,7 +35,7 @@
     "errors": [
       {
         "path": "/operations/hop/minutes",
-        "message": "5, from a number to the next"
+        "message": "5, from a number to the next, or [60, 5], an hour beside it"
       },
       {
         "path": "/operations/suppose/hour",

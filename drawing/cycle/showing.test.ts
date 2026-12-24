@@ -169,7 +169,12 @@ describe("the fork of the lesson on minutes", () => {
       const l = layout(scene, width);
       const t = l.clocks[0];
       if (t === undefined) throw new Error("clock T");
-      expect(kept).toEqual({ hops: new Map([["T", -6]]), kept: "T", chosen: null });
+      expect(kept).toEqual({
+        hops: new Map([["T", -6]]),
+        hours: new Map([["T", 0]]),
+        kept: "T",
+        chosen: null,
+      });
       expect(timeNow(t, kept)).toEqual([9, 35]);
       for (const [lang, text] of [
         ["en", "doesn’t fit"],
@@ -286,11 +291,18 @@ describe("every state of every scene vector of a dial", () => {
           for (const c of l.clocks) {
             const by = held.hops.get(c.clock.id) ?? 0;
             const start = c.clock.time;
-            const now = start === null ? null : turned(start, by, c.hop);
+            const hours = held.hours.get(c.clock.id) ?? 0;
+            const from = start === null ? null : turned(start, hours);
+            const now = from === null ? null : turned(from, by, c.hop);
             expect(timeNow(c, held)).toEqual(
-              now !== null && start !== null && held.kept === c.clock.id ? [start[0], now[1]] : now,
+              now !== null && from !== null && held.kept === c.clock.id ? [from[0], now[1]] : now,
             );
           }
+          // The whole hours beside the fives are one count, by the clock they turned.
+          const both = [...held.hours.values()].filter((hours) => hours !== 0);
+          expect(looks(drawn, "hours"), at).toMatchObject(
+            both.map((hours) => ({ text: `${Math.abs(hours)} ч` })),
+          );
           // The first whole turn's hops alone are numbered.
           const hops = [...held.hops.values()].reduce(
             (sum, by) => sum + Math.min(12, Math.abs(by)),

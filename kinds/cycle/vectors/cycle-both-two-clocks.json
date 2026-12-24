@@ -1,0 +1,36 @@
+{
+  "description": "Both hops on two clocks at once: one clock alone turns by minutes, so by both.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:15"
+        },
+        {
+          "id": "B",
+          "time": "2:15"
+        }
+      ],
+      "rows": [["A", "B"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A", "B"],
+        "minutes": [60, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/hop/clocks",
+        "message": "an array of exactly 1 items"
+      }
+    ]
+  }
+}

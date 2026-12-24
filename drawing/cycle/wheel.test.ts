@@ -25,7 +25,9 @@ import {
   within,
 } from "./vectors.fixture.ts";
 import {
+  FAR_CELLS,
   FOLDED_CELLS,
+  far,
   folds,
   hopBox,
   keepsRoom,
@@ -322,7 +324,7 @@ describe("the room under the wheel", () => {
 });
 
 describe("the buttons on a phone", () => {
-  test("of a wheel that folds its weeks stand with it in the panel's first 230, two beside it at its foot", () => {
+  test("of a wheel that folds its weeks stand with it in the panel's first 230", () => {
     // The lesson's key, its sheet "yesterday" under Thursday; its fork; and a sheet at the side.
     for (const file of [
       "cycle-wheel-weeks-key",
@@ -336,7 +338,7 @@ describe("the buttons on a phone", () => {
       expect(l.cells[0]?.y, file).toBeLessThan(250);
     }
     // Where a row is too narrow for the three, a week on stands over a day on.
-    const [, on, week] = wheelLayout(namedWheel("cycle-wheel-weeks-key"), PANEL).buttons;
+    const [, on, week] = wheelLayout(namedWheel("cycle-far-marks"), PANEL).buttons;
     expect((week?.box.y ?? 0) + 36).toBeLessThan(on?.box.y ?? 0);
   });
 
@@ -548,9 +550,14 @@ describe("every scene vector of a wheel", () => {
         }
         // The days, the sheets and the numbers of every ring at every gap lie apart.
         const numbers = l.rings.flatMap((ring) =>
-          l.gaps.map((g) => hopBox(l.centre, ring, g.angle, "21", l.hopSize)),
+          l.gaps.map((g) => hopBox(l.centre, ring, g.angle, far(scene) ? "366" : "21", l.hopSize)),
         );
-        const boxes = [...l.days.map((d) => d.box), ...l.sheets.map((s) => s.box), ...numbers];
+        const boxes = [
+          ...l.days.map((d) => d.box),
+          ...l.sheets.map((s) => s.box),
+          ...l.marks.map((m) => m.box),
+          ...numbers,
+        ];
         for (const [i, a] of boxes.entries()) {
           for (const b of boxes.slice(i + 1)) expect(overlap(a, b), `${i}`).toBe(false);
         }
@@ -569,9 +576,8 @@ describe("every scene vector of a wheel", () => {
           expect(b.box.width).toBeGreaterThanOrEqual(TARGET);
           expect(overlap(b.box, l.cells[0] as Box)).toBe(false);
         }
-        expect(l.cells.length).toBe(
-          keepsRoom(scene) ? (folds(scene) ? FOLDED_CELLS : STRIP_CELLS) : 0,
-        );
+        const folded = far(scene) ? 1 + FAR_CELLS.days : FOLDED_CELLS;
+        expect(l.cells.length).toBe(keepsRoom(scene) ? (folds(scene) ? folded : STRIP_CELLS) : 0);
         // A day's name is written within its pill.
         for (const d of l.days) {
           expect(d.name).toBeLessThanOrEqual(WHEEL.name * l.scale + 1e-9);

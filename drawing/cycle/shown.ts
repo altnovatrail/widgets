@@ -7,7 +7,8 @@
 // or on the clock the goal counts from where it turns or no clock to choose answers, and the clock
 // to choose that shows it, or the clock a goal reads, ringed; of how long, the hands of the time
 // counted to on the clock counted from and, of whole hours, the hour its last hop lands on ringed
-// with the count.
+// with the count. On a clock that turns by both hops the way's whole hours are a count beside its
+// round, and its rings the fives past them.
 // A wheel's, a page's and a strip's showings are daysShown.ts's, held here beside a dial's. The
 // parts under a showing say it. No showing moves a part or asks a height.
 
@@ -20,6 +21,7 @@ import {
   maxTurn,
   type Time,
   timeShown,
+  turned,
 } from "../../kinds/cycle/dial.js";
 import { type DialScene, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
 import type { Drawn } from "../line/shapes.js";
@@ -33,8 +35,8 @@ import {
   wheelAnswer,
   wheelWay,
 } from "./daysShown.js";
-import { counted, handFigures, type Layout, wayFigure } from "./layout.js";
-import { answerLook, type Language, wayLook } from "./text.js";
+import { counted, handFigures, hoursFigure, type Layout, wayFigure } from "./layout.js";
+import { answerLook, type Language, wayHoursLook, wayLook } from "./text.js";
 
 /**
  * A number of the way: the clock, the number of its face a hand lands on, the count there — the
@@ -48,17 +50,19 @@ export interface Ring {
 }
 
 /**
- * What the tutor shows: on a dial the hours of the way ringed and the answer's hands on a clock; on
+ * What the tutor shows: on a dial the hours of the way ringed, the whole hours of the way of a clock
+ * that turns by both hops, on above 0 and back below, and the answer's hands on a clock; on
  * a wheel, a page or a strip the days or dates the way lands on; and the parts the answer rings, a
  * clock, a day, a date or a heading.
  */
 export interface Showing extends DaysShowing {
   readonly way: readonly Ring[];
+  readonly hours: { readonly clock: string; readonly by: number } | null;
   readonly hands: { readonly clock: string; readonly time: Time } | null;
 }
 
 /** A showing that lays nothing, which each showing fills in. */
-export const NOTHING: Showing = { way: [], hands: null, framed: [], landed: [] };
+export const NOTHING: Showing = { way: [], hours: null, hands: null, framed: [], landed: [] };
 
 /** A wheel's or a page's showing, or the reason it is refused, as a showing of the panel. */
 const ofDays = (shown: DaysShowing | string): Showing | string =>
@@ -67,7 +71,8 @@ const ofDays = (shown: DaysShowing | string): Showing | string =>
 /**
  * The clock the scene's goal counts from and the numbers of its face a hand lands on from its start:
  * the short hand's, a hop an hour, or the long hand's, a hop five minutes, round its first whole
- * turn alone, as past it the hand lands on the same numbers again. A reason in place of it: no goal,
+ * turn alone, as past it the hand lands on the same numbers again; on a clock that turns by both
+ * hops the fives past the whole hours, which are counted apart. A reason in place of it: no goal,
  * `no-goal`; a goal that counts nothing — it reads a clock or names a time —, or counts from a clock
  * to choose, whose hours the panel lays no ring on, `no-hops`.
  */
@@ -76,7 +81,8 @@ function landed(scene: DialScene): { from: string; lands: number[] } | string {
   if (goal === null) return "no-goal";
   if (!("from" in goal) || by === null || among?.includes(goal.from) === true) return "no-hops";
   const first = Math.max(-maxTurn, Math.min(maxTurn, by));
-  return { from: goal.from, lands: landings(timeShown(dial, goal.from), first, each) };
+  const start = turned(timeShown(dial, goal.from), scene.byHours);
+  return { from: goal.from, lands: landings(start, first, each) };
 }
 
 /** The way the goal counts: each number of a face, day or date it lands on, with the count there. */
@@ -85,14 +91,15 @@ export function wayShown(scene: Scene): Showing | string {
   if (onPage(scene)) return ofDays(pageWay(scene));
   const found = landed(scene);
   if (typeof found === "string") return found;
-  const { each } = scene;
+  const { each, byHours } = scene;
   const way = found.lands.map((hour, i) => ({
     clock: found.from,
     hour,
     hop: counted(each, i + 1),
     each,
   }));
-  return { ...NOTHING, way };
+  const hours = byHours === 0 ? null : { clock: found.from, by: byHours };
+  return { ...NOTHING, way, hours };
 }
 
 /**
@@ -141,6 +148,7 @@ const landedKey = (landed: Landed): string => `${landed.part} ${landed.hop}`;
 export function joined(before: Showing, showing: Showing): Showing {
   return {
     way: both(before.way, showing.way, ringKey),
+    hours: showing.hours ?? before.hours,
     hands: showing.hands ?? before.hands,
     framed: both(before.framed, showing.framed),
     landed: both(before.landed, showing.landed, landedKey),
@@ -148,18 +156,21 @@ export function joined(before: Showing, showing: Showing): Showing {
 }
 
 /**
- * What a showing lays on a dial: the answer's hands faded on their clock and the number of each hop
- * of the way out from the rim; and its marks, each hour of the way ringed and each clock framed. A
+ * What a showing lays on a dial: the answer's hands faded on their clock, the number of each hop
+ * of the way out from the rim and the count of its whole hours; and its marks, each hour of the way ringed and each clock framed. A
  * clock the dial lacks, or an hour of a clock to choose, which the panel lays none of, lays nothing.
  */
 export function shownLaid(
   l: Layout,
   showing: Showing,
+  lang: Language,
 ): { readonly figures: readonly Drawn[]; readonly marks: readonly Mark[] } {
   const clocks = new Map(l.clocks.map((c) => [c.clock.id, c] as const));
-  const hands = showing.hands;
+  const { hands, hours } = showing;
   const on = hands === null ? undefined : clocks.get(hands.clock);
+  const by = hours === null ? undefined : clocks.get(hours.clock);
   const figures = [
+    ...(hours === null || by === undefined ? [] : hoursFigure(by, "way", hours.by, lang)),
     ...(hands === null || on === undefined ? [] : handFigures(on, hands.time, "answer-hand")),
     ...showing.way.flatMap((ring) => {
       const c = clocks.get(ring.clock);
@@ -188,6 +199,9 @@ export function shownSaid(
     const had = said.get(id);
     said.set(id, had === undefined ? words : `${had}, ${words}`);
   };
+  if (showing.hours !== null) {
+    add(clockPart(showing.hours.clock), wayHoursLook(showing.hours.by, lang));
+  }
   for (const ring of showing.way) add(ringKey(ring), wayLook(ring.hop, lang, ring.each));
   for (const landed of showing.landed) add(landed.part, wayLook(landed.hop, lang));
   // A part framed is a clock of a dial by its part, or a day, a date or a heading by theirs.

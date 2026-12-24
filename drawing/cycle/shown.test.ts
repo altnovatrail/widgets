@@ -169,7 +169,7 @@ describe("what a showing lays", () => {
     const l = layout(scene, PANEL);
     const a = l.clocks[0];
     const both = joined(shownOf(wayShown(scene)), shownOf(answerShown(scene)));
-    const { figures, marks } = shownLaid(l, both);
+    const { figures, marks } = shownLaid(l, both, "en");
     const numbers = texts(figures, "way-hop");
     expect(numbers.map((f) => f.text)).toEqual(["1", "2", "3", "4"]);
     for (const f of numbers) {
@@ -198,7 +198,7 @@ describe("what a showing lays", () => {
       if (typeof way === "string") continue;
       for (const width of WIDTHS) {
         const l = layout(scene, width);
-        const { figures, marks } = shownLaid(l, way);
+        const { figures, marks } = shownLaid(l, way, "en");
         const parts = shownParts(l, heldOf(scene, cycle.start(scene)), "en");
         const rings = markFigures(marks, parts, l).map(bounds);
         for (const drawn of figures) {
@@ -226,11 +226,12 @@ describe("what a showing lays", () => {
     const l = layout(named("cycle-lesson-key"), PANEL);
     const elsewhere: Showing = {
       way: [{ clock: "Q", hour: 3, hop: 1, each: 60 }],
+      hours: { clock: "Q", by: 2 },
       hands: { clock: "Q", time: [3, 0] },
       framed: [],
       landed: [],
     };
-    expect(shownLaid(l, elsewhere).figures).toEqual([]);
+    expect(shownLaid(l, elsewhere, "en").figures).toEqual([]);
   });
 
   test("keeps within the panel on every vector of a dial at every width", {
@@ -244,7 +245,7 @@ describe("what a showing lays", () => {
         const l = layout(scene, width);
         const panel = { x: 0, y: 0, width: l.width, height: l.height };
         for (const showing of shown) {
-          for (const drawn of shownLaid(l, showing).figures) {
+          for (const drawn of shownLaid(l, showing, "en").figures) {
             const b = bounds(drawn);
             const box = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
             expect(within(box, panel), `${file} at ${width}: ${drawn.look}`).toBe(true);

@@ -11,6 +11,7 @@ import {
   dayAfter,
   givesMonths,
   maxHops,
+  monthHops,
   nearHops,
   reachOf,
   readWheel,
@@ -47,7 +48,7 @@ export interface WheelScene {
    * below: those to today and the goal's own. Null with no goal.
    */
   readonly by: number | null;
-  /** The most days the peg stands hopped from its start, either way: 20, or 31 for a longer count. */
+  /** The most days the peg stands hopped from its start, either way: 20, 31 or 365, by its count. */
   readonly reach: number;
   /** The day asked, by its ID; null with no goal. */
   readonly answer: string | null;
@@ -188,7 +189,8 @@ function readAsked(
  * wheel refuses, as kinds/cycle/wheel.ts lists it; a goal with no days and no sheet asked to count
  * them, or with both; a sheet asked whose date is not after today's for after, or before it for
  * before; and, where the peg hops, a goal whose day it cannot hop to — its own start, or one more
- * than 31 days from it, or than 20 months.
+ * than 365 days from it, or than 20 months —, and a day to choose beside a peg that hops past a
+ * month, whose states with each day chosen would pass the kind's limit.
  */
 export function readWheelScene(input: unknown): Read<WheelScene> {
   const errors: SceneError[] = [];
@@ -209,5 +211,10 @@ export function readWheelScene(input: unknown): Read<WheelScene> {
       ? { by: null, answer: null, reach: nearHops }
       : readAsked(wheel, goal, operations.hop !== null, errors);
   if (asked === undefined) return { ok: false, errors };
+  if (operations.hop !== null && operations.choose && asked.reach > monthHops) {
+    const path = "/operations/choose";
+    const message = `no day to choose beside a peg that hops further than ${monthHops} days`;
+    return { ok: false, errors: [{ path, message }] };
+  }
   return { ok: true, scene: { wheel, ...operations, goal, ...asked } };
 }

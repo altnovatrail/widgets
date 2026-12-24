@@ -1,0 +1,38 @@
+{
+  "description": "A goal of minutes whose whole hours pass those a clock that turns by both hops goes: six hours from a clock that goes five, as no scene says otherwise.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:15"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "A",
+        "minutes": [360]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/earlier",
+        "message": "5 whole hours at most, as far as its clock hops"
+      }
+    ]
+  }
+}

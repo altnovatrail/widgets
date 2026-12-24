@@ -428,8 +428,8 @@ describe("the moves", () => {
     const start = cycle.start(scene);
     for (const move of [
       hop(0),
-      hop(32),
-      hop(-32),
+      hop(366),
+      hop(-366),
       hop(1.5),
       { hop: {} },
       { hop: { by: 1, more: 1 } },
@@ -599,6 +599,8 @@ describe("the tasks of the topic", () => {
     "calendar-farm-visit-hidden-names": "Wednesday",
     "calendar-drum-lessons-fridays": "4",
     "calendar-duck-pond-wednesdays": "5",
+    // Of grade 3, the twin of a task: the last Monday of a month.
+    "calendar-cycle-chess-day-last-monday": "24",
   };
   const dir = new URL("./vectors/", import.meta.url);
   const vectorOf = (task: string) =>
@@ -877,13 +879,13 @@ describe("the schema", () => {
     for (const move of [hop(1), hop(-1), hop(7), hop(20), hop(-20)]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(true);
     }
-    for (const move of [hop(0), hop(32), hop(1.5), { hop: {} }, { hop: 1 }]) {
+    for (const move of [hop(0), hop(366), hop(1.5), { hop: {} }, { hop: 1 }]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
     for (const state of [{}, { hops: 0 }, { hops: 30 }, { hops: -30 }]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(true);
     }
-    for (const state of [{ hops: 32 }, { hops: -32 }, { hops: 1.5 }, { hops: 3, more: 1 }]) {
+    for (const state of [{ hops: 366 }, { hops: -366 }, { hops: 1.5 }, { hops: 3, more: 1 }]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
     for (const k of [1, 18, 31, ["fri"]] as Json[]) {

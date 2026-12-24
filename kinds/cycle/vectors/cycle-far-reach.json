@@ -1,0 +1,208 @@
+{
+  "description": "A peg whose goal counts a day past a month goes on past it: 35 days are no refusal, though 32 are asked.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "tue",
+      "start": "tue",
+      "sheets": [
+        {
+          "at": "tue",
+          "tag": "5 March"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {
+        "week": true
+      }
+    },
+    "goal": {
+      "after": {
+        "days": 32
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 31
+          }
+        },
+        "state": {
+          "hops": 31
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 32
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 33
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 7
+          }
+        },
+        "state": {
+          "hops": 35
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["sat"],
+    "asks": "parts",
+    "witness": {
+      "from": "tue",
+      "by": 32,
+      "lands": [
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "day": "sat",
+      "start": "tue",
+      "hops": 32
+    }
+  }
+}

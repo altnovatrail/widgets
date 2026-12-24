@@ -1,0 +1,145 @@
+{
+  "description": "A duration over two hours told in minutes alone, 160 before 1:15: two hours and eight fives back, past the whole hour, at 10:35.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:15"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "earlier": {
+        "from": "A",
+        "minutes": [160]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -8,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -8,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -2,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -8,
+              "60": -2
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -3,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": -3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 4,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 4,
+              "60": -3
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [10, 35],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [1, 15],
+      "minutes": -160,
+      "hops": {
+        "5": -8,
+        "60": -2
+      },
+      "lands": [
+        [12, 15],
+        [11, 15],
+        [11, 10],
+        [11, 5],
+        [11, 0],
+        [10, 55],
+        [10, 50],
+        [10, 45],
+        [10, 40],
+        [10, 35]
+      ],
+      "time": [10, 35],
+      "long": 7,
+      "short": [10, 11]
+    }
+  }
+}

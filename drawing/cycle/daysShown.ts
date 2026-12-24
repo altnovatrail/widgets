@@ -3,7 +3,8 @@
 // and wherever the peg stands — or where the page has none. The way: each day or date the count
 // lands on, in turn from the day or the date it counts from — today on a wheel, the goal's date on
 // a page —, its part ringed and numbered as the peg's hop would number it; on a wheel whose strip
-// folds the weeks, as the child taps them, the whole weeks first and the days left after them; on
+// folds the weeks, as the child taps them, the whole weeks first — past a month all at once, where
+// the last of them lands — and the days left after them; on
 // a page that asks the day of a date, the dates over it up its column, from the nearest, as a
 // finger slides up to the heading, and on one that asks how many times a day comes, its dates down
 // the column. The answer: the day asked ringed, or the date asked and, on a page, its column's
@@ -26,7 +27,7 @@ import { words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import { dateHopBox, type PageLayout } from "./page.js";
 import { type PageHeld, trailLaid } from "./pageShowing.js";
-import { folds, gapCrossed, hopBox, ringOf, type WheelLayout, weeksIn } from "./wheel.js";
+import { far, folds, gapCrossed, hopBox, ringOf, type WheelLayout, weeksIn } from "./wheel.js";
 import { hopsLaid, type WheelHeld } from "./wheelShowing.js";
 
 /** A day or a date the way lands on, by its part, and the hop that lands there, from 1. */
@@ -46,7 +47,8 @@ const numbered = (parts: readonly string[]): Landed[] =>
 
 /**
  * The way of a wheel's goal: each day from today, on or back, by the days it counts — or, where the
- * strip folds the weeks, today again at each whole week and the days left —; or a reason.
+ * strip folds the weeks, today again at each whole week, or past a month at the last of them alone,
+ * and the days left —; or a reason.
  */
 export function wheelWay(scene: WheelScene): DaysShowing | string {
   const { goal, wheel } = scene;
@@ -54,8 +56,9 @@ export function wheelWay(scene: WheelScene): DaysShowing | string {
   const by = goal.asks === "after" ? goal.days : -goal.days;
   const landed = numbered(wheelLandings(wheel, wheel.today, by).map(dayPart));
   if (!folds(scene)) return { landed, framed: [] };
-  const weeks = weeksIn(goal.days);
-  const whole = landed.filter(({ hop }) => hop > weeks * weekDays || hop % weekDays === 0);
+  const last = weeksIn(goal.days) * weekDays;
+  const lands = (hop: number) => hop >= last || (!far(scene) && hop % weekDays === 0);
+  const whole = landed.filter(({ hop }) => lands(hop));
   return { landed: whole, framed: [] };
 }
 

@@ -1,6 +1,7 @@
 // What the engines' tests of cycle share: the scene vectors with a start, a move made by touch on
 // the parts the widget reports — a hop of several hours a tap an hour, a hop of the peg, round a
-// wheel or over a page's dates, a tap of «+7» a week where the scene has it and a tap a day —, and
+// wheel or over a page's dates, a tap of «+7» a week where the scene has it and a tap a day, or the
+// handle's one call for more taps than a child would make —, and
 // the plays of the vectors, split into shares, as every kind's are in `drawing/play.engines.ts`:
 // each vector played at once with reduced motion, and the sample again with its motion. Beside
 // them, what the tests of a wheel and of a page read of the frame — the parts' labels, the peg and
@@ -8,7 +9,7 @@
 
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { isObject } from "../../cores/json.ts";
-import { buttonPart } from "../../kinds/cycle/dial.ts";
+import { buttonPart, hourButtonPart, hourMinutes } from "../../kinds/cycle/dial.ts";
 import {
   conformance,
   parts as partsOf,
@@ -97,7 +98,7 @@ export async function aDayInAHop(page: Tab, scene: unknown): Promise<void> {
 }
 
 type Move =
-  | { hop: { clock: string; by: number } }
+  | { hop: { clock: string; by: number; minutes?: number } }
   | { hop: { by: number } }
   | { suppose: { clock: string; by: number; hour: "kept" } }
   | { choose: string };
@@ -117,7 +118,8 @@ const weekly = (scene: unknown): boolean =>
   scene.operations.hop.week === true;
 
 /**
- * The parts a move's taps land on, in turn: a clock's button, the way it turns, a tap a hop; the
+ * The parts a move's taps land on, in turn: a clock's button, of the move's hop where it turns by
+ * both, the way it turns, a tap a hop; the
  * peg's «+7» for each week on where the scene has it, then «+1» or «−1» a day a tap; or the clock or
  * the day to choose. No tap supposes: the tutor's handle does.
  */
@@ -127,7 +129,10 @@ export function tapsOf(move: Move, scene?: unknown): string[] {
   const { hop } = move;
   const days = Math.abs(hop.by);
   const way = hop.by < 0 ? "back" : "on";
-  if ("clock" in hop) return Array.from({ length: days }, () => buttonPart(hop.clock, way));
+  if ("clock" in hop) {
+    const part = hop.minutes === hourMinutes ? hourButtonPart : buttonPart;
+    return Array.from({ length: days }, () => part(hop.clock, way));
+  }
   const weeks = hop.by > 0 && weekly(scene) ? Math.floor(days / 7) : 0;
   return [
     ...Array.from({ length: weeks }, () => "week"),
@@ -135,15 +140,23 @@ export function tapsOf(move: Move, scene?: unknown): string[] {
   ];
 }
 
+/** The most taps a move is made by: a year's 365 are the handle's, as a fork's option makes them. */
+const MOST_TAPS = 24;
+
+/** Whether a move is a hop the handle makes at once, in place of so many taps. */
+const atOnce = (move: Move, scene?: unknown): move is Extract<Move, { hop: unknown }> =>
+  "hop" in move && tapsOf(move, scene).length > MOST_TAPS;
+
 /** How many moves and versions a move is made by: a tap each, or the handle's one. */
 export const taps = (move: Move, scene?: unknown): number =>
-  "suppose" in move ? 1 : tapsOf(move, scene).length;
+  "suppose" in move || atOnce(move, scene) ? 1 : tapsOf(move, scene).length;
 
-/** A move as it is made: a tap on each part it names in turn, or the tutor's supposition. */
+/** A move as it is made: a tap on each part it names in turn, or the tutor's call at once. */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("suppose" in move) {
     return byHandle(page, "suppose", { clock: move.suppose.clock, by: move.suppose.by });
   }
+  if (atOnce(move, vector.scene)) return byHandle(page, "hop", move.hop);
   const at = await partsOf(page);
   for (const id of tapsOf(move, vector.scene)) await click(page, at.get(id));
 }

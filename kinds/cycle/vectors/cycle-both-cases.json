@@ -1,0 +1,359 @@
+{
+  "description": "The moves of a clock that turns by an hour and by five minutes, with no goal: five hours and an hour of fives from its start by each, either way, and no further, whichever goes first; the minutes of the hop named in the move, one of the two; back at its start one state.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "1:15"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 5,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 12,
+              "60": 5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 5
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -10,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 12,
+              "60": -5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "refused": "too-far"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -24,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -12,
+              "60": -5
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 5
+          }
+        },
+        "refused": "too-far"
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 12,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -5,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 12,
+              "60": -5
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 3,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -7,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -7,
+              "60": 3
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -3,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -7,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 7,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 30
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": "60"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 0,
+            "minutes": 60
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 13,
+            "minutes": 60
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 145,
+            "minutes": 5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "Q",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "refused": "no-clock"
+      },
+      {
+        "move": {
+          "suppose": {
+            "clock": "A",
+            "by": -8,
+            "hour": "kept"
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "A"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

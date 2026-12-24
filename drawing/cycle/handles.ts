@@ -1,5 +1,6 @@
 // The handles of cycle beside the shell's, all of the class solve: the taps of the panel — a clock
-// of a dial that turns hopped by whole hours or by five minutes, the peg of a wheel, a page or a
+// of a dial that turns hopped by whole hours or by five minutes, or by the one the call says where
+// it turns by both, the peg of a wheel, a page or a
 // strip hopped by whole days, a clock or a day chosen — as the learner makes them, a hop of any
 // count but 0 as a fork's option makes it; a clock supposed turned with its hour kept, a fork's
 // option alone; and the solver's showings, the way the goal counts and the answer, both read off
@@ -9,7 +10,7 @@
 // highlight shows a part.
 
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
-import { clockPart } from "../../kinds/cycle/dial.js";
+import { clockPart, type HopMinutes } from "../../kinds/cycle/dial.js";
 import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
 import { keptHour } from "../../kinds/cycle/scene.js";
 import type { Arguments, Handle } from "../../shell/widget.js";
@@ -72,9 +73,9 @@ export const cycleHandles: readonly CycleHandle[] = [
   // by its ID, the hops or the days a whole number.
   formHandle("hop", (args): Move => {
     const by = args.by as number;
-    return args.clock === undefined
-      ? { hop: { by } }
-      : { hop: { clock: args.clock as string, by } };
+    if (args.clock === undefined) return { hop: { by } };
+    const minutes = args.minutes === undefined ? {} : { minutes: args.minutes as HopMinutes };
+    return { hop: { clock: args.clock as string, by, ...minutes } };
   }),
   chooseHandle(),
   formHandle("suppose", (args) => ({

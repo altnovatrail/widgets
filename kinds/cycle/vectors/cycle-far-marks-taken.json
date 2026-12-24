@@ -1,0 +1,81 @@
+{
+  "description": "Marks of dates reached beside a day that holds something: one whole weeks on, by the day of the sheet, and two by one day.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "tue",
+      "start": "tue",
+      "sheets": [
+        {
+          "at": "tue",
+          "tag": "5 March"
+        }
+      ],
+      "marks": [
+        {
+          "days": 28,
+          "tag": "2 April"
+        },
+        {
+          "days": 3,
+          "tag": "8 March"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "after": {
+        "days": 61
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/marks/0/days",
+        "message": "a day beside which no sheet and no other mark stands"
+      }
+    ]
+  }
+}

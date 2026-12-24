@@ -1,0 +1,89 @@
+{
+  "description": "Marks of dates reached with every error at its place: no days on, more than a year of them, and a tag too long.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "tue",
+      "start": "tue",
+      "sheets": [
+        {
+          "at": "tue",
+          "tag": "5 March"
+        }
+      ],
+      "marks": [
+        {
+          "days": 0,
+          "tag": "5 March"
+        },
+        {
+          "days": 366,
+          "tag": "a tag of too many"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "after": {
+        "days": 61
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/wheel/marks/0/days",
+        "message": "days on from today or back, not none"
+      },
+      {
+        "path": "/wheel/marks/1/tag",
+        "message": "a text of 1 to 12 characters"
+      },
+      {
+        "path": "/wheel/marks/1/days",
+        "message": "a whole number from -365 to 365"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R284.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R285.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5917,12 +5917,12 @@
 
 ## Minutes, months, a count past twenty days and how many of a day of `cycle`
 
-**R258. A clock of `cycle` turns by whole hours or, with `"minutes": 5` in the scene's `hop`, by five minutes: a hop is a number of the long hand, the short hand goes with it, and past 12 the hour goes on; one clock turns so, two hours from its start either way or as many whole hours as `within` says. The goals count minutes in fives, `later` and `earlier` by `minutes` in place of `hours`, and `how-long` between clocks not whole hours apart is keyed `[h, m]` by `values`, whole hours staying a number by `value`. An operation `suppose`, `{"hour": "kept"}`, lets a fork's option lay the long hand moved and the hour left, a state that meets no goal. A goal of the wheel counts up to 31 days; past 20 the peg goes 31, and the panel folds the whole weeks, one cell and no number round the wheel for each. A wheel gives its seven `days` or, in their place, the twelve `months`, with goals of 1 to 20 `months` and a peg that goes 20. A month's page asks `how-many` of a day it has. The schema is 1.9.**
+**R258. A clock of `cycle` turns by whole hours or, with `"minutes": 5` in the scene's `hop`, by five minutes: a hop is a number of the long hand, the short hand goes with it, and past 12 the hour goes on; one clock turns so, two hours from its start either way or as many whole hours as `within` says. The goals count minutes in fives, `later` and `earlier` by `minutes` in place of `hours`, and `how-long` between clocks not whole hours apart is keyed `[h, m]` by `values`, whole hours staying a number by `value`. An operation `suppose`, `{"hour": "kept"}`, lets a fork's option lay the long hand moved and the hour left, a state that meets no goal. Where a goal of the wheel counts more than 20 days and up to 31, the peg goes 31, and the panel folds the whole weeks, one cell and no number round the wheel for each; the sheet of a day at the foot of such a wheel stands right under it. A wheel gives its seven `days` or, in their place, the twelve `months`, with goals of 1 to 20 `months` and a peg that goes 20. A month's page asks `how-many` of a day it has.**
 
 - **The state counts hops**, not minutes, as it counts a clock's hours: step 4 of the lesson's key is `{"hops": {"A": 5}, "chosen": null}`.
 - **The numbers of the hops** are the minutes so far, and stand for the long hand's first turn alone.
 - **The supposition** is laid from the clock's start, lets a clock chosen go, is tried by no solver, taken away by the next move, and refused `same-hour` where the turn passes no o'clock.
-- **A move past the reach** is `too-far` and one past a whole turn, or past 31 days, `not-a-move`: a move the schema takes and the scene does not is told by its reason.
+- **A move past the reach** is `too-far` and one past a whole turn, or past a year of days, `not-a-move`: a move the schema takes and the scene does not is told by its reason.
 - **A wheel of the months** has no dates, no week hopped at once and no sheet asked; a sheet beside a month shows its name as the tag, and its date. Its pills are narrower, its gaps' frames stand past them, and a ring of numbers holds a year.
 - **The Russian words** of the panel call the peg «прищепка», as the lessons do.
 
@@ -6442,3 +6442,30 @@
 - a stick taken away by a tap — «Сам» asks how many squares are left, which a scene with its sticks left out asks already.
 
 — *Consequence:* `kinds/dots/` — the plane figure, the squares, the supposition, the digits, the scene, the kind, the schema, the handles and the vectors `lengths-3-*`, `area-3-*`, `matchsticks-3-*`, `dots-plane-inner-*`, `dots-plane-run-*`, `dots-squares-*`, `dots-suppose-*`, `dots-across-*`; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`.
+
+## An hour and five minutes on one clock, and dates across months, of `cycle`
+
+**R284. A clock of `cycle` turns by an hour and by five minutes in one scene, `"minutes": [60, 5]` in its `hop`: a button for each way of each, a move that names its minutes, and a state that counts the two apart, `{"hops": {"A": {"60": -2, "5": -7}}}`. The hours go five from the start either way, or as many as `within` says, and the fives an hour. A goal is met by the whole hours of its count and the fives past them, and by no other split. A goal of the wheel of days counts up to 365 days; past 31 the peg goes 365, and the panel lays all the whole weeks in one cell, "8 × 7". `marks` of the wheel, one or two, stand by the days that lie so many days from today, as "5 April", and are parts a step may hide.**
+
+- **The list is `[60, 5]` exactly**, for one clock alone; a single number stays the hop it was, so no scene, key or state of the versions before changes.
+- **The goal's split** is whole hours and then fives, both the goal's way: 2 h 35 min back is 2 hours and 7 fives back, and 3 hours back with 5 fives on shows the same time and meets nothing.
+- **A supposition** keeps the whole hours gone and moves the long hand alone, so the fork is a child who took the hours off rightly and then forgot that the minutes pass an hour too.
+- **The day of a mark is the kind's to find**, from its count of days; a day with a sheet, or with another mark, takes none, and a wheel of the months has none.
+- **A day to choose stands beside no peg that goes past 31 days**; with no peg it is chosen after any count.
+
+— *Why:* the lesson of clock times of grade 3 takes a duration of more than two hours off in two steps, the hours and then the minutes, and the child who does it by fives alone makes 31 taps and learns to count, not to split. Two counts in the state let a step of the lesson expect the hours alone, `{"60": -2, "5": 0}`, and tell a child who went 2 hours too far from one who forgot the minutes. The solver's shortest way to 2 h 35 min back would be 3 hours back and 25 minutes on, which is no step of the lesson, so the goal names the split and the way follows it. Five hours either way hold every count of the lesson and its tasks and cost 275 states. The lesson of the calendar counts from date to date, two months and a hundred days on: a cell a week is there a strip of 8 to 52 cells that says the number of weeks matters, where one cell says that it does not. A mark told by its day could stand by a wrong one and give a lesson a false picture with no error; told by its count it cannot. A sheet at the foot along the radius put the date and the buttons below the part of a phone's panel that is in sight beside a statement.
+
+— *Rejected:*
+- one count of minutes in the state, both buttons adding to it — "2 hours back" and "24 fives back" would be one state, and no step of the lesson could ask the first;
+- any list of hops, as `[60, 15, 5]` — no brief asks a quarter, and each hop more multiplies the states;
+- the goal met wherever the clock shows its time — the shortest way goes past the time and back, against the technique;
+- a scene with `"minutes": 5` and a longer `within` — 31 taps, and a ring of numbers three times round;
+- the hour's hop as a separate operation — a second reach, refusal and handle for the same hands;
+- a year for every wheel of days — the panels of grades 1 and 2 would change, and a choice beside the peg would pass the limit of states, 5 848 of 5 000;
+- the limit of states raised for that choice — no scene of the lesson has both;
+- a mark by the ID of its day — see the false picture above;
+- the mark as a second sheet — a sheet is a date torn off, from which the count starts, drawn as paper, and a mark is where it comes;
+- the weeks of a month's count in one cell too — the lesson of grade 2 lays them one by one, on purpose;
+- single minutes and a page of two months — no scene of the two lessons needs them (Д121, Д122).
+
+— *Consequence:* `kinds/cycle/dial.ts`; `kinds/cycle/scene.ts`; `kinds/cycle/kind.ts`; `kinds/cycle/wheel.ts`; `kinds/cycle/wheelScene.ts`; `kinds/cycle/wheelPlay.ts`; `kinds/cycle/pagePlay.ts`; `kinds/cycle/parts.ts`; `kinds/cycle/schema.ts`; `kinds/cycle/cycle.schema.json`; `kinds/cycle/cycle.handles.json`; the vectors `cycle-both-…`, `cycle-far-…`, `clocks-cycle-…` and `calendar-cycle-…` of `kinds/cycle/vectors/`; `drawing/cycle/layout.ts`; `drawing/cycle/showing.ts`; `drawing/cycle/shown.ts`; `drawing/cycle/gesture.ts`; `drawing/cycle/wheel.ts`; `drawing/cycle/wheelShowing.ts`; `drawing/cycle/daysShown.ts`; `drawing/cycle/text.ts`; `drawing/cycle/handles.ts`; `drawing/cycle/cycleDrawing.ts`; `drawing/cycle/sample.ts`; `drawing/cycle/style.css`; `drawing/cycle/play.engines.ts`; their tests; `docs/architecture.md`.
