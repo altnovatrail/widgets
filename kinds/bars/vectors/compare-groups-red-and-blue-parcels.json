@@ -6,13 +6,15 @@
         {
           "id": "blue",
           "label": "Blue",
-          "units": 1
+          "units": 1,
+          "color": "blue"
         },
         {
           "id": "red",
           "label": "Red",
           "units": 3,
-          "more": 40
+          "more": 40,
+          "color": "red"
         }
       ],
       "braces": [
