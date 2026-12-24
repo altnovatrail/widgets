@@ -1,0 +1,150 @@
+{
+  "description": "A task of the first step: 5 litres in the jug of 9 with one of 4 beside it, the big jug filled and poured into the small one, 2 moves. Both jugs filled and one poured on into the other is a longer way that never fits.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "four",
+        "capacity": 4
+      },
+      {
+        "id": "nine",
+        "capacity": 9
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "amount": {
+        "litres": 5,
+        "in": "nine"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "four": 0,
+        "nine": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "nine"
+        },
+        "state": {
+          "holds": {
+            "four": 0,
+            "nine": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "four": 4,
+            "nine": 5
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "four"
+        },
+        "state": {
+          "holds": {
+            "four": 4,
+            "nine": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "nine"
+        },
+        "state": {
+          "holds": {
+            "four": 4,
+            "nine": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "four",
+            "to": "nine"
+          }
+        },
+        "refused": "full"
+      },
+      {
+        "move": {
+          "empty": "four"
+        },
+        "state": {
+          "holds": {
+            "four": 0,
+            "nine": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "four": 4,
+            "nine": 5
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": "nine"
+        },
+        {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "four": 4,
+          "nine": 5
+        }
+      }
+    ]
+  }
+}

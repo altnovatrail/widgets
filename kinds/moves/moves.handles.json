@@ -1,0 +1,211 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "fill",
+      "description": "Fill a jug to the top at the tap, as the learner does by a tap on the tap and then on the jug: the log gains a line. Refused for a jug that is full, for one the scene has not, and on a scene that does not play fill. The learner can undo it.",
+      "inputSchema": {
+        "description": "The jug to fill.",
+        "type": "object",
+        "properties": {
+          "jug": {
+            "description": "The jug, by its ID, as \"big\"; its part is \"jug-big\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["jug"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "empty",
+      "description": "Empty a jug into the sink, as the learner does by a tap on the jug and then on the sink: the log gains a line. Refused for a jug that holds nothing, for one the scene has not, and on a scene that does not play empty. The learner can undo it.",
+      "inputSchema": {
+        "description": "The jug to empty.",
+        "type": "object",
+        "properties": {
+          "jug": {
+            "description": "The jug, by its ID, as \"big\"; its part is \"jug-big\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["jug"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "pour",
+      "description": "Pour one jug into another until the first is empty or the other is full, as the learner does by a tap on the one and then on the other: the log gains a line. Refused out of a jug that holds nothing, into one that is full or the same, for one the scene has not, and on a scene that does not play pour. The learner can undo it.",
+      "inputSchema": {
+        "description": "From which jug into which.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The jug poured from, by its ID, as \"big\"; its part is \"jug-big\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          },
+          "to": {
+            "description": "The jug poured into, by its ID, as \"small\"; its part is \"jug-small\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["from", "to"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "lay",
+      "description": "Lay one of the two ways the scene tells, whole, into its own log beside the other's, so that their moves are counted against each other; the jugs are left as the way leaves them. Refused for a way laid already, for one the scene does not tell, and on a scene without ways. The learner can undo it.",
+      "inputSchema": {
+        "description": "The way to lay.",
+        "type": "object",
+        "properties": {
+          "way": {
+            "description": "The way, by its ID, as \"big-first\"; its part is \"way-big-first\".",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 12
+          }
+        },
+        "required": ["way"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "minute",
+      "description": "Run minutes on the road, as the learner does by a tap on the button, one a tap: both movers go, and the log gains a line a minute; several at once as a fork's option plays them, taken back whole by one undo. Refused past the meeting, past the road's end and past an hour, and on a scene that does not play minute. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many minutes to run.",
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "description": "How many, one after another; one where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_next",
+      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, or the minute and how far apart the two are then. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, and once the learner has left the moves told.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_minute",
+      "description": "Show what one minute does to the distance between the two, in green, under the road: what each goes, added where they go towards or away from each other, taken away where one follows the other. It stays until clear, your next reply or the next change of the state. Refused on a scene without a road, once the two have met, where the road runs no further, and in a minute the two pass each other in, which brings them together and apart again.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    }
+  ]
+}

@@ -28,6 +28,8 @@ import { line } from "../kinds/line/index.ts";
 import { registry as lineRegistry } from "../kinds/line/registry.ts";
 import { logic } from "../kinds/logic/index.ts";
 import { version as logicVersion } from "../kinds/logic/schema.ts";
+import { moves as movesRules } from "../kinds/moves/index.ts";
+import { version as movesVersion } from "../kinds/moves/schema.ts";
 import { solids } from "../kinds/solids/index.ts";
 import { version as solidsVersion } from "../kinds/solids/schema.ts";
 import { sums } from "../kinds/sums/index.ts";
@@ -1316,6 +1318,7 @@ const kinds: Readonly<Record<string, { rules: Kind<any, Json, Json>; version: st
   expr: { rules: expr, version: exprVersion },
   line: { rules: line, version: lineRegistry.version },
   logic: { rules: logic, version: logicVersion },
+  moves: { rules: movesRules, version: movesVersion },
   solids: { rules: solids, version: solidsVersion },
   sums: { rules: sums, version: sumsVersion },
   tree: { rules: tree, version: treeVersion },
@@ -1873,5 +1876,172 @@ describe("the solver a handle asks", () => {
     const before = lesson.drawing().cleared;
     await lesson.send({ jsonrpc: "2.0", method: "mode", params: { mode: "child" } });
     expect(lesson.drawing().cleared).toBe(before);
+  });
+});
+
+describe("the trail of a kind that writes its moves", () => {
+  // The counter on a ring of four, so that a way may come back to where it began.
+  const ring: Kind<Counter, Count, Add> = {
+    ...counter,
+    play: (_scene, state, { add }) => ({ ok: true, state: { count: (state.count + add) % 4 } }),
+  };
+  const ringKind = { ...callingKind, rules: ring, trail: true };
+  async function ringed(params: Partial<InitParams> = {}) {
+    const h = harness(ringKind, counterParts);
+    await h.send(init({ mode: "grown_up", ...params }));
+    return h;
+  }
+  type Ringed = Harness<Counter, Count, Add>;
+  const added = (h: Ringed) => h.drawing().view?.trail?.moves.map(({ move }) => (move as Add).add);
+
+  test("is each move made with the state it left, and none for a kind that does not ask", async () => {
+    const h = await ringed();
+    expect(h.drawing().view?.trail).toEqual({ from: { count: 0 }, moves: [] });
+    h.drawing().surface.play({ add: 1 });
+    await call(h, "add", { by: 2 }, 1);
+    expect(h.drawing().view?.trail).toEqual({
+      from: { count: 0 },
+      moves: [
+        { move: { add: 1 }, state: { count: 1 } },
+        { move: { add: 2 }, state: { count: 3 } },
+      ],
+    });
+    const plain = await calling();
+    plain.drawing().surface.play({ add: 1 });
+    expect(plain.drawing().view).not.toHaveProperty("trail");
+  });
+
+  test("gives its last move back with an undo, whoever undoes", async () => {
+    const h = await ringed();
+    const { surface } = h.drawing();
+    for (const add of [1, 2, 2]) surface.play({ add });
+    expect(surface.undo()).toBe(true);
+    expect(added(h)).toEqual([1, 2]);
+    await call(h, "undo", {}, 4);
+    expect(added(h)).toEqual([1]);
+    // The learner's undo takes the tutor's whole reply back: its undo with the move after it.
+    await call(h, "add", { by: 1 }, 4);
+    expect(added(h)).toEqual([1, 1]);
+    expect(surface.undo()).toBe(true);
+    expect(added(h)).toEqual([1, 2]);
+    expect(h.drawing().view?.version).toBe(7);
+  });
+
+  test("is emptied by a reset, a way that came back to where it began too, and an undo brings it back", async () => {
+    const h = await ringed();
+    const { surface } = h.drawing();
+    surface.play({ add: 2 });
+    surface.play({ add: 2 });
+    expect(h.drawing().view?.state).toEqual({ count: 0 });
+    expect(surface.reset()).toBe(true);
+    expect(added(h)).toEqual([]);
+    expect(surface.reset()).toBe(false);
+    expect(surface.undo()).toBe(true);
+    expect(added(h)).toEqual([2, 2]);
+  });
+
+  test("keeps nothing of a call that is refused", async () => {
+    const kind = {
+      ...ringKind,
+      handles: [
+        handle("half", "solve", (_args, hand) => {
+          hand.play({ add: 1 });
+          return { ok: false, reason: "no-more" };
+        }),
+      ],
+    };
+    const half = harness(kind, counterParts);
+    await half.send(init({ mode: "grown_up" }));
+    expect(outcome(await call(half, "half"))).toMatchObject({
+      outcome: "refused",
+      reason: "no-more",
+    });
+    expect(added(half)).toEqual([]);
+  });
+
+  test("brings back the learner's own moves where the tutor's came to the same state by as many", async () => {
+    const h = await ringed();
+    const { surface } = h.drawing();
+    for (const add of [1, 2]) surface.play({ add });
+    for (const [name, args] of [
+      ["undo", {}],
+      ["undo", {}],
+      ["add", { by: 2 }],
+      ["add", { by: 1 }],
+    ] as const) {
+      await call(h, name, args, 2);
+    }
+    expect(added(h)).toEqual([2, 1]);
+    expect(surface.undo()).toBe(true);
+    expect(added(h)).toEqual([1, 2]);
+  });
+
+  test("is what a handle of the tutor's reads, and nothing for a kind that does not ask", async () => {
+    const tells = handle("tell", "solve", (_args, hand) => ({
+      ok: true,
+      value: hand.trail === undefined ? null : hand.trail.moves.length,
+    }));
+    const value = async (kind: typeof callingKind) => {
+      const h = harness({ ...kind, handles: [...counterHandles, tells] }, counterParts);
+      await h.send(init({ mode: "grown_up" }));
+      h.drawing().surface.play({ add: 1 });
+      return outcome(await call(h, "tell", {}, 1));
+    };
+    expect(await value(ringKind)).toMatchObject({ value: 1 });
+    expect(await value(callingKind)).toMatchObject({ value: null });
+  });
+
+  test("starts anew at the state a widget is resumed at", async () => {
+    const h = await ringed({ resume: { state: { count: 3 }, version: 5 } });
+    expect(h.drawing().view?.trail).toEqual({ from: { count: 3 }, moves: [] });
+    h.drawing().surface.play({ add: 2 });
+    expect(h.drawing().view?.trail).toEqual({
+      from: { count: 3 },
+      moves: [{ move: { add: 2 }, state: { count: 1 } }],
+    });
+  });
+
+  test("is in a lesson the moves of the step's view and of its fork's option, the learner's after them", async () => {
+    const message = init({
+      segment: {
+        scenes: { four: { most: 4 } },
+        steps: [
+          { scene: "four", moves: [] },
+          {
+            scene: "four",
+            moves: [{ add: 1 }, { add: 1 }],
+            fork: [{ option: 0, move: { add: 2 } }],
+          },
+        ],
+      },
+    } as Partial<InitParams>);
+    const { scene: _, ...rest } = message.params;
+    const h = harness(ringKind, counterParts);
+    await h.send({ ...message, params: rest });
+    const view = (step: number, option?: number) =>
+      h.send({
+        jsonrpc: "2.0",
+        method: "view",
+        params: option === undefined ? { step } : { step, option },
+      });
+    // Resumed at the very state a step lays, a widget has the step's moves.
+    const again = harness(ringKind, counterParts);
+    const resume = { state: { count: 2 }, version: 4, view: { step: 1 } };
+    await again.send({ ...message, params: { ...rest, resume } });
+    expect(added(again)).toEqual([1, 1]);
+    const { surface } = h.drawing();
+    // The learner comes to the state of the step's view by a move of its own: the view changes no
+    // version, and the moves are the step's.
+    surface.play({ add: 2 });
+    expect(added(h)).toEqual([2]);
+    await view(1);
+    expect(h.drawing().view?.version).toBe(1);
+    expect(added(h)).toEqual([1, 1]);
+    surface.play({ add: 1 });
+    expect(added(h)).toEqual([1, 1, 1]);
+    surface.reset();
+    expect(added(h)).toEqual([1, 1]);
+    await view(1, 0);
+    expect(added(h)).toEqual([1, 1, 2]);
   });
 });

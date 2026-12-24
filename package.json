@@ -159,6 +159,17 @@
     "./kinds/logic/logic.schema.json": "./kinds/logic/logic.schema.json",
     "./kinds/logic/logic.handles.json": "./kinds/logic/logic.handles.json",
     "./kinds/logic/vectors/*": "./kinds/logic/vectors/*",
+    "./kinds/moves": {
+      "types": "./lib/kinds/moves/index.d.ts",
+      "default": "./lib/kinds/moves/index.js"
+    },
+    "./kinds/moves/parts": {
+      "types": "./lib/kinds/moves/parts.d.ts",
+      "default": "./lib/kinds/moves/parts.js"
+    },
+    "./kinds/moves/moves.schema.json": "./kinds/moves/moves.schema.json",
+    "./kinds/moves/moves.handles.json": "./kinds/moves/moves.handles.json",
+    "./kinds/moves/vectors/*": "./kinds/moves/vectors/*",
     "./kinds/solids": {
       "types": "./lib/kinds/solids/index.d.ts",
       "default": "./lib/kinds/solids/index.js"

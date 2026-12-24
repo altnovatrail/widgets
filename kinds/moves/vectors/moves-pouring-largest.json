@@ -1,0 +1,227 @@
+{
+  "description": "The largest scene of the kind: three jugs of the most litres a tap fills, of 20, 20 and 19, a log of 12 lines and names as long as the schema lets them. Its state graph is among the largest the kind reads.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "the-largest",
+        "capacity": 20,
+        "label": "Большая"
+      },
+      {
+        "id": "second",
+        "capacity": 20,
+        "label": "Вторая"
+      },
+      {
+        "id": "third",
+        "capacity": 19,
+        "label": "Меньшая"
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "log": 12,
+    "goal": {
+      "amount": {
+        "litres": 18,
+        "in": "third"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "the-largest": 0,
+        "second": 0,
+        "third": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "the-largest"
+        },
+        "state": {
+          "holds": {
+            "the-largest": 20,
+            "second": 0,
+            "third": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "the-largest",
+            "to": "third"
+          }
+        },
+        "state": {
+          "holds": {
+            "the-largest": 1,
+            "second": 0,
+            "third": 19
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "third"
+        },
+        "state": {
+          "holds": {
+            "the-largest": 1,
+            "second": 0,
+            "third": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "the-largest",
+            "to": "third"
+          }
+        },
+        "state": {
+          "holds": {
+            "the-largest": 0,
+            "second": 0,
+            "third": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "the-largest"
+        },
+        "state": {
+          "holds": {
+            "the-largest": 20,
+            "second": 0,
+            "third": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "the-largest",
+            "to": "third"
+          }
+        },
+        "state": {
+          "holds": {
+            "the-largest": 2,
+            "second": 0,
+            "third": 19
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "third"
+        },
+        "state": {
+          "holds": {
+            "the-largest": 0,
+            "second": 0,
+            "third": 19
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "third",
+            "to": "the-largest"
+          }
+        },
+        "state": {
+          "holds": {
+            "the-largest": 19,
+            "second": 0,
+            "third": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "third"
+        },
+        "state": {
+          "holds": {
+            "the-largest": 19,
+            "second": 0,
+            "third": 19
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "third",
+            "to": "the-largest"
+          }
+        },
+        "state": {
+          "holds": {
+            "the-largest": 20,
+            "second": 0,
+            "third": 18
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": "third"
+        },
+        {
+          "pour": {
+            "from": "third",
+            "to": "the-largest"
+          }
+        },
+        {
+          "fill": "third"
+        },
+        {
+          "pour": {
+            "from": "third",
+            "to": "the-largest"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "the-largest": 20,
+          "second": 0,
+          "third": 18
+        }
+      }
+    ]
+  }
+}

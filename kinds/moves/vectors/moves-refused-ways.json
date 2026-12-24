@@ -1,0 +1,70 @@
+{
+  "description": "Refused: two ways beside moves, a goal and a log, and on three jugs.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 3
+      },
+      {
+        "id": "big",
+        "capacity": 8
+      },
+      {
+        "id": "cup",
+        "capacity": 2
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "amount": {
+        "litres": 2
+      }
+    },
+    "log": 6,
+    "ways": [
+      {
+        "id": "one",
+        "label": "One",
+        "moves": [
+          {
+            "fill": "big"
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "label": "Two",
+        "moves": [
+          {
+            "fill": "small"
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "no moves beside two ways"
+      },
+      {
+        "path": "/goal",
+        "message": "no goal beside two ways"
+      },
+      {
+        "path": "/log",
+        "message": "no log beside two ways"
+      },
+      {
+        "path": "/ways",
+        "message": "two ways only of 2 jugs"
+      }
+    ]
+  }
+}

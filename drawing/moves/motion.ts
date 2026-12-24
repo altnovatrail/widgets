@@ -1,0 +1,75 @@
+// How the panel of moves goes from one state to the next over the time of a move, with no DOM: the
+// water flows from what the jugs held to what they hold, through every line of a way laid whole; the
+// two go along the road through every minute run. A line is written as the move that leads to it
+// begins, so the log grows as the picture moves. A change that takes a move back is laid at once.
+import type { Line } from "../../kinds/moves/jugs.js";
+import { laidOf, lineOf, minuteOf, type State } from "../../kinds/moves/kind.js";
+import type { Scene } from "../../kinds/moves/scene.js";
+import { eased } from "../panel.js";
+import { type Seen, waterOf } from "./rows.js";
+
+/** How long one move of water, one line of a way and one minute take, and the most of all, in ms. */
+export const MOVE_MS = 450;
+export const LINE_MS = 350;
+export const MINUTE_MS = 600;
+export const MOST_MS = 3000;
+
+export interface Motion {
+  /** What the picture goes through, one after another: the lines of the jugs, or the minutes. */
+  readonly path: readonly Line[];
+  /** The way laid, whose log fills; none for the scene's own log. */
+  readonly way: string | null;
+  readonly ms: number;
+}
+
+/** What the picture shows at a moment of a motion. */
+export interface Moment {
+  /** What each jug holds, or the minute alone; parts of a whole while it goes. */
+  readonly at: Line;
+  readonly way: string | null;
+  /** How many of the last lines are not written yet. */
+  readonly back: number;
+}
+
+const motionOf = (path: readonly Line[], way: string | null, each: number): Motion => ({
+  path,
+  way,
+  ms: Math.min(MOST_MS, (path.length - 1) * each),
+});
+
+/** The motion from a state to the one a move leads to; none where the change takes a move back. */
+export function motion(
+  scene: Scene,
+  before: Pick<Seen, "state" | "trail">,
+  after: Pick<Seen, "state" | "trail">,
+): Motion | undefined {
+  const [from, to]: readonly [State, State] = [before.state, after.state];
+  if (scene.mode === "road") {
+    const [m, n] = [minuteOf(scene, from), minuteOf(scene, to)];
+    if (n <= m) return undefined;
+    const path = Array.from({ length: n - m + 1 }, (_, i): Line => [m + i]);
+    return motionOf(path, null, MINUTE_MS);
+  }
+  if (scene.ways !== null) {
+    const was = laidOf(scene, from);
+    const way = laidOf(scene, to).find((id) => !was.includes(id));
+    const told = scene.ways.find(({ id }) => id === way);
+    return told === undefined ? undefined : motionOf(told.lines, told.id, LINE_MS);
+  }
+  if (waterOf(after.trail).length <= waterOf(before.trail).length) return undefined;
+  return motionOf([lineOf(scene, from), lineOf(scene, to)], null, MOVE_MS);
+}
+
+/** What a motion shows once a share of its time, 0 to 1, has run. */
+export function momentAt({ path, way }: Motion, share: number, road: boolean): Moment {
+  const steps = path.length - 1;
+  const gone = Math.min(1, Math.max(0, share)) * steps;
+  const step = Math.min(steps - 1, Math.floor(gone));
+  const part = road ? gone - step : eased(gone - step);
+  const [from, to] = [path[step] as Line, path[step + 1] as Line];
+  return {
+    at: from.map((n, i) => n + ((to[i] as number) - n) * part),
+    way,
+    back: steps - step - 1,
+  };
+}

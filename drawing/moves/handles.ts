@@ -1,0 +1,43 @@
+// The handles of moves beside the shell's, all of the class solve: the taps of the panel — a jug
+// filled, emptied or poured into another, a way laid whole, minutes run, any count as a fork's
+// option runs them — as the learner makes them; and the showings, the next move, the answer and what
+// a minute does to the gap, read off the scene and, for an amount and a meeting, off the solver.
+// The kind has no handle of the class show of its own: the shell's highlight shows a part.
+import type { Move, State } from "../../kinds/moves/kind.js";
+import file from "../../kinds/moves/moves.handles.json" with { type: "json" };
+import type { Scene } from "../../kinds/moves/scene.js";
+import type { Handle } from "../../shell/widget.js";
+import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
+import { answerShown, minuteShown, nextShown, type Showing } from "./showings.js";
+
+/** A handle of moves, which acts with a panel that lays the solver's showings. */
+export type MovesHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
+
+/** The handle of a name, as the file of moves' handles lists it. */
+export const spec = specIn("moves", file);
+
+/** The handles of moves beside the shell's, in the order of their file. */
+export const movesHandles: readonly MovesHandle[] = [
+  // Their schemas hold each argument to its type: an ID by the kind's pattern, a count of minutes
+  // within the kind's limits.
+  moveHandle(spec("fill"), (args): Move => ({ fill: args.jug as string })),
+  moveHandle(spec("empty"), (args): Move => ({ empty: args.jug as string })),
+  moveHandle(
+    spec("pour"),
+    (args): Move => ({ pour: { from: args.from as string, to: args.to as string } }),
+  ),
+  moveHandle(spec("lay"), (args): Move => ({ lay: args.way as string })),
+  moveHandle(
+    spec("minute"),
+    (args): Move => ({ minute: typeof args.minutes === "number" ? args.minutes : 1 }),
+  ),
+  sceneHandle(spec("show_next"), (scene: Scene, _args, state: State, solver, trail) =>
+    nextShown({ scene, state, trail }, solver),
+  ),
+  sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State, solver, trail) =>
+    answerShown({ scene, state, trail }, solver),
+  ),
+  sceneHandle(spec("show_minute"), (scene: Scene, _args, state: State) =>
+    minuteShown(scene, state),
+  ),
+];

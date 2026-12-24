@@ -1,0 +1,44 @@
+{
+  "description": "A road to look at, with the two at their places, no minute to run and no goal.",
+  "scene": {
+    "road": {
+      "length": 100,
+      "movers": [
+        {
+          "id": "horse",
+          "picture": "horse",
+          "at": 20,
+          "speed": 100,
+          "goes": "right"
+        },
+        {
+          "id": "snail",
+          "picture": "snail",
+          "at": 80,
+          "speed": 1,
+          "goes": "right"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R274.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R276.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6220,3 +6220,42 @@
 - cards to 1000 in every kind: the other kinds' cards are drawn and counted to 100 at sizes of their own.
 
 — *Consequence:* `kinds/line/figure.ts`, `kinds/line/braces.ts` and `kinds/line/worth.ts`, new, with their tests; `kinds/line/posts.ts`, `kinds/line/things.ts`, `kinds/line/pattern.ts`, `kinds/line/suppose.ts`, `kinds/line/round.ts`, `kinds/line/line.ts`, `kinds/line/kind.ts`, `kinds/line/parts.ts`, `kinds/line/schema.ts`, `kinds/line/registry.ts`, `kinds/line/line.schema.json`, `kinds/line/line.handles.json` and the vectors `patterns-3-*`, `posts-and-gaps-3-*` and `remainders-3-*`; `drawing/line/figure.ts` and `drawing/line/braces.ts`, new, with their tests; the layout, the box, the picture, the showings, the words, the sample and the look of `drawing/line/`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The log of moves, and the kind `moves`
+
+**R274. A kind whose drawing writes the moves made says so by `trail` of `WidgetKind`, and the shell then gives each view the trail: the state the way began at and each move with the state it left, a lesson's step's and its fork's option's first. The state never holds it.**
+- An undo brings back the moves of the state it brings back, a tutor's reply taken back whole with its own; a reset empties the trail to the ground's.
+- For such a kind a way that came back to the state it left is a change, since its lines stand: reset is offered there, and the tutor's reply that made it is a step of the learner's undo. For every other kind nothing changes.
+- A step's view that lays the state already shown keeps the version, as it did, and gives the step's moves in place of the learner's.
+- A widget resumed begins its trail at the state it was resumed at, or, where that is the very state the step lays, with the step's moves: the protocol brings back a state and a version, and no moves.
+- A handle reads the trail too, by its hand: on moves told, the next one is found by those made, not by the state, which the list may pass twice.
+
+— *Why:* a log is how the state was reached, not what it is. The shell alone sees every move, whoever made it, and every undo, so it alone can keep the two together.
+
+— *Rejected:*
+- the log in the state — the graph of jugs, 22 states for 3 and 8 litres, becomes a tree of paths with no end, the check would compare how a child came to the answer, and no state could repeat;
+- the drawing gathering the log from the views it is shown — it sees a state and not whose move, a step or an undo brought it, and would guess;
+- the trail given to every kind — none reads it, and a reset offered where the state is the ground's would do nothing a learner sees;
+- the moves sent to the host and brought back by `init` — a change of the widget protocol, for a log a child writes again in a few taps.
+
+— *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `shell/lesson.test.ts`; `drawing/handles.ts`; `drawing/moves/rows.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+**R275. The kind `moves` is one kind of two modes, `jugs` and `road`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. The limits are 5,000 states and 10 million units of work.**
+- **The parts of the log are places**, `log.0` at the top, not the numbers of the lines, so a lesson's hint names one before anything is written.
+- **The goal `after`** plays the moves told and no others towards its answer; the learner may leave the way, and the panel says so.
+- **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
+- **A late start** may be from one place: `meet` asks a minute after the start, so two who set out together at different times are a scene, and a scene whose two never stand together at a whole minute is one that proves unreachable.
+
+— *Why:* both modes are a few whole numbers changed by a named move and read by one log, so they share the log, the shell's trail, the search and the handles' showings. The map of the lessons of grade 3 asks that a child see the loop, which a move refused would hide. A tap on the source and a tap on where the water goes say a pour as it is said in words, and leave no target that moves.
+
+— *Rejected:*
+- two kinds, jugs and a road — the log, its parts and its showings twice;
+- a mode of `bars` or of `line` — the rows of `bars` hold things moved one by one, and the jumper of `line` is one, with no gap to a second;
+- the move that comes back to a line refused, or taken back by itself — the child would not see why the way was no way;
+- a drag from jug to jug — a finger's drag on the panel is the host's scroll on a phone, and a second way to make a move;
+- the options and `choose` in the kind — the number is asked by the tutor's panel, a single choice beside the sheet;
+- the learner playing both ways of a fork by hand — fourteen moves for a comparison of two counts;
+- a goal of its own for catching up — the same question of the two at one place, and the scene says who goes which way;
+- the minutes of a road counted by the kind for a meeting between two whole minutes — no task of the topic asks a part of a minute.
+
+— *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-3.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `package.json`; `scripts/bundle.test.ts`; `scripts/graphs.test.ts`; `scripts/package.test.ts`; `scripts/release.test.ts`; `shell/shell.test.ts`; `README.md`; `docs/architecture.md`.

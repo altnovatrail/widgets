@@ -1,0 +1,257 @@
+{
+  "description": "A task with three jugs and no tap: 9 litres in the jug of 9, two empty ones of 5 and 4 litres, 3 litres wanted. The water only moves between the jugs, so every line of the log adds up to 9.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "nine",
+        "capacity": 9,
+        "holds": 9
+      },
+      {
+        "id": "five",
+        "capacity": 5
+      },
+      {
+        "id": "four",
+        "capacity": 4
+      }
+    ],
+    "moves": ["pour"],
+    "goal": {
+      "amount": {
+        "litres": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "nine": 9,
+        "five": 0,
+        "four": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pour": {
+            "from": "nine",
+            "to": "five"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 4,
+            "five": 5,
+            "four": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "five",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 4,
+            "five": 1,
+            "four": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "four",
+            "to": "nine"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 8,
+            "five": 1,
+            "four": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "five",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 8,
+            "five": 0,
+            "four": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "nine",
+            "to": "five"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 3,
+            "five": 5,
+            "four": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "five",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 3,
+            "five": 2,
+            "four": 4
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 5,
+            "five": 0,
+            "four": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "four",
+            "to": "five"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 5,
+            "five": 4,
+            "four": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 1,
+            "five": 4,
+            "four": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "four",
+            "to": "five"
+          }
+        },
+        "state": {
+          "holds": {
+            "nine": 1,
+            "five": 5,
+            "four": 3
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "nine"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "empty": "nine"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        },
+        {
+          "pour": {
+            "from": "four",
+            "to": "five"
+          }
+        },
+        {
+          "pour": {
+            "from": "nine",
+            "to": "four"
+          }
+        },
+        {
+          "pour": {
+            "from": "four",
+            "to": "five"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "nine": 1,
+          "five": 5,
+          "four": 3
+        }
+      }
+    ]
+  }
+}

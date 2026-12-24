@@ -1,0 +1,740 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.0/moves.schema.json",
+  "title": "A scene of the widget kind moves",
+  "description": "A puzzle of moves with a log, a line for each move. A scene of one of two modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\" and the button \"minute\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\"; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, a move and a state of the kind, and the form of a scene's key.",
+  "type": "object",
+  "properties": {
+    "jugs": {
+      "description": "The jugs from the left, each with an ID of its own, drawn to one scale. No jug has a mark, so only empty and full are sure.",
+      "type": "array",
+      "items": {
+        "description": "A jug.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The jug's ID, its part \"jug-<id>\".",
+            "$ref": "#/$defs/id"
+          },
+          "capacity": {
+            "description": "How many litres it takes.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "holds": {
+            "description": "How many litres it holds at first, at most what it takes; none where left out.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "label": {
+            "description": "A letter or a short name of the jug on the panel, in the lesson's language, as a task names it; its litres name it where left out. Two jugs of the same litres are told apart in the log by the first two letters of their labels at most.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          }
+        },
+        "required": [
+          "id",
+          "capacity"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 3
+    },
+    "tap": {
+      "description": "Whether a tap to fill a jug at and a sink to empty one into stand beside the jugs; none where left out, and all the water stays in the jugs.",
+      "type": "boolean"
+    },
+    "ways": {
+      "description": "Two ways told side by side, each with a log of its own, on two jugs: the move lay lays one whole from the scene as given, so that a fork's options are played and their moves counted. The scene then plays no other move and has no goal.",
+      "type": "array",
+      "items": {
+        "description": "A way.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The way's ID, its part \"way-<id>\".",
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "description": "The title over the way's log, in the lesson's language.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "moves": {
+            "description": "The way's moves, from the scene as given.",
+            "type": "array",
+            "items": {
+              "description": "A move, which must move some water where it is played.",
+              "$ref": "#/$defs/water"
+            },
+            "minItems": 1,
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "moves"
+        ],
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "road": {
+      "description": "The road and the two on it.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "description": "The road's length in metres, drawn whole: no mover passes its ends.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "movers": {
+          "description": "The two, the first drawn over the road's middle line and the second under it, each with an ID of its own.",
+          "type": "array",
+          "items": {
+            "description": "A mover.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The mover's ID, its part \"mover-<id>\".",
+                "$ref": "#/$defs/id",
+                "not": {
+                  "description": "The column of the gap.",
+                  "const": "gap"
+                }
+              },
+              "picture": {
+                "description": "Its picture, one of the line's set, turned the way it goes where it is seen from the side.",
+                "enum": [
+                  "turtle",
+                  "snail",
+                  "hedgehog",
+                  "mouse",
+                  "horse",
+                  "elephant",
+                  "dog",
+                  "cat",
+                  "rabbit",
+                  "fox",
+                  "girl",
+                  "boy",
+                  "bicycle",
+                  "scooter",
+                  "car",
+                  "bus",
+                  "lorry",
+                  "tractor"
+                ]
+              },
+              "name": {
+                "description": "Its name in the lesson's language; its picture's where left out.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "at": {
+                "description": "Where it stands at first, in metres from the road's left end, on the road.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "speed": {
+                "description": "How many metres it goes each minute.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "goes": {
+                "description": "Which way it goes.",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "waits": {
+                "description": "How many minutes it stands before it sets out; none where left out.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "id",
+              "picture",
+              "at",
+              "speed",
+              "goes"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "length",
+        "movers"
+      ],
+      "unevaluatedProperties": false
+    },
+    "moves": {
+      "description": "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. None where left out, a scene only to look at and mark with the pen.",
+      "type": "array",
+      "items": {
+        "description": "A move.",
+        "enum": [
+          "fill",
+          "empty",
+          "pour",
+          "minute"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "log": {
+      "description": "How many lines the log keeps room for beside its first, the state before any move; once more moves are made the earliest lines go. 6 where left out, or as many as the moves the goal tells.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "goal": {
+      "description": "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "So many litres in one jug.",
+          "type": "object",
+          "properties": {
+            "litres": {
+              "description": "How many litres.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "in": {
+              "description": "The jug they are asked in; any jug where left out.",
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "litres"
+          ],
+          "unevaluatedProperties": false
+        },
+        "after": {
+          "description": "What a jug holds after the moves told.",
+          "type": "object",
+          "properties": {
+            "moves": {
+              "description": "The moves told, from the scene as given.",
+              "type": "array",
+              "items": {
+                "description": "A move, which must move some water where it is played.",
+                "$ref": "#/$defs/water"
+              },
+              "minItems": 1,
+              "maxItems": 12
+            },
+            "of": {
+              "description": "The jug asked.",
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "moves",
+            "of"
+          ],
+          "unevaluatedProperties": false
+        },
+        "meet": {
+          "description": "The two meet, or one catches up.",
+          "const": true
+        },
+        "apart": {
+          "description": "How far apart the two are.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "At which minute, one the road runs to.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "unevaluatedProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "description": "A scene of jugs.",
+      "properties": {
+        "jugs": {
+          "description": "The member jugs."
+        },
+        "moves": {
+          "description": "The moves of the mode.",
+          "items": {
+            "description": "A move of the mode.",
+            "enum": [
+              "fill",
+              "empty",
+              "pour"
+            ]
+          }
+        },
+        "goal": {
+          "description": "The goal of the mode.",
+          "propertyNames": {
+            "description": "A goal of the mode.",
+            "enum": [
+              "amount",
+              "after"
+            ]
+          }
+        }
+      },
+      "required": [
+        "jugs"
+      ],
+      "not": {
+        "description": "A scene that gives road.",
+        "anyOf": [
+          {
+            "description": "A scene that gives road.",
+            "properties": {
+              "road": {
+                "description": "The member road."
+              }
+            },
+            "required": [
+              "road"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A scene of a road.",
+      "properties": {
+        "road": {
+          "description": "The member road."
+        },
+        "moves": {
+          "description": "The moves of the mode.",
+          "items": {
+            "description": "A move of the mode.",
+            "enum": [
+              "minute"
+            ]
+          }
+        },
+        "goal": {
+          "description": "The goal of the mode.",
+          "propertyNames": {
+            "description": "A goal of the mode.",
+            "enum": [
+              "meet",
+              "apart"
+            ]
+          }
+        }
+      },
+      "required": [
+        "road"
+      ],
+      "not": {
+        "description": "A scene that gives jugs or tap or ways.",
+        "anyOf": [
+          {
+            "description": "A scene that gives jugs.",
+            "properties": {
+              "jugs": {
+                "description": "The member jugs."
+              }
+            },
+            "required": [
+              "jugs"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives ways.",
+            "properties": {
+              "ways": {
+                "description": "The member ways."
+              }
+            },
+            "required": [
+              "ways"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "description": "Two ways take the place of the learner's moves, the goal and the one log.",
+      "not": {
+        "description": "The ways.",
+        "properties": {
+          "ways": {
+            "description": "The member ways."
+          }
+        },
+        "required": [
+          "ways"
+        ],
+        "anyOf": [
+          {
+            "description": "With moves.",
+            "properties": {
+              "moves": {
+                "description": "The member moves."
+              }
+            },
+            "required": [
+              "moves"
+            ]
+          },
+          {
+            "description": "With goal.",
+            "properties": {
+              "goal": {
+                "description": "The member goal."
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "With log.",
+            "properties": {
+              "log": {
+                "description": "The member log."
+              }
+            },
+            "required": [
+              "log"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "The goal amount, whose key is moves the learner makes, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal amount.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "amount": {
+                "description": "amount."
+              }
+            },
+            "required": [
+              "amount"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "The goal meet, whose key is minutes the learner runs, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal meet.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "meet": {
+                "description": "meet."
+              }
+            },
+            "required": [
+              "meet"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "fill only beside a tap.",
+      "if": {
+        "description": "A scene that plays fill.",
+        "properties": {
+          "moves": {
+            "description": "With fill.",
+            "contains": {
+              "description": "fill.",
+              "const": "fill"
+            }
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      },
+      "then": {
+        "description": "The tap.",
+        "properties": {
+          "tap": {
+            "description": "It stands there.",
+            "const": true
+          }
+        },
+        "required": [
+          "tap"
+        ]
+      }
+    },
+    {
+      "description": "empty only beside a tap.",
+      "if": {
+        "description": "A scene that plays empty.",
+        "properties": {
+          "moves": {
+            "description": "With empty.",
+            "contains": {
+              "description": "empty.",
+              "const": "empty"
+            }
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      },
+      "then": {
+        "description": "The tap.",
+        "properties": {
+          "tap": {
+            "description": "It stands there.",
+            "const": true
+          }
+        },
+        "required": [
+          "tap"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "id": {
+      "description": "An ID: kebab-case, from a letter, at most 12 characters.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 12
+    },
+    "water": {
+      "description": "A move of water.",
+      "oneOf": [
+        {
+          "description": "A jug filled to the top at the tap.",
+          "type": "object",
+          "properties": {
+            "fill": {
+              "description": "The jug, by its ID.",
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "fill"
+          ]
+        },
+        {
+          "description": "A jug emptied into the sink.",
+          "type": "object",
+          "properties": {
+            "empty": {
+              "description": "The jug, by its ID.",
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "empty"
+          ]
+        },
+        {
+          "description": "A jug poured into another until the first is empty or the other full.",
+          "type": "object",
+          "properties": {
+            "pour": {
+              "description": "From which jug into which.",
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "The jug poured from, by its ID.",
+                  "$ref": "#/$defs/id"
+                },
+                "to": {
+                  "description": "The jug poured into, by its ID.",
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "pour"
+          ]
+        }
+      ]
+    },
+    "move": {
+      "description": "A move of water, a way laid whole, or minutes run.",
+      "oneOf": [
+        {
+          "description": "A move of water.",
+          "$ref": "#/$defs/water"
+        },
+        {
+          "description": "A way the scene tells, laid whole from the scene as given into its log.",
+          "type": "object",
+          "properties": {
+            "lay": {
+              "description": "The way, by its ID.",
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "lay"
+          ]
+        },
+        {
+          "description": "Minutes run one after another, one by a tap; several at once as a fork's option plays them, taken back whole by one undo.",
+          "type": "object",
+          "properties": {
+            "minute": {
+              "description": "How many minutes.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "minute"
+          ]
+        }
+      ]
+    },
+    "state": {
+      "description": "A state: numbers alone, never the log, which the panel writes from the moves made.",
+      "type": "object",
+      "properties": {
+        "holds": {
+          "description": "On jugs, how many litres each holds, by its ID.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A jug.",
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "description": "Its litres.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "minProperties": 2,
+          "maxProperties": 3
+        },
+        "laid": {
+          "description": "On two ways told, those laid, in the order laid; the jugs stand as the last leaves them.",
+          "type": "array",
+          "items": {
+            "description": "A way.",
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "minute": {
+          "description": "On a road, how many minutes have run.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        }
+      }
+    },
+    "key": {
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
+      "oneOf": [
+        {
+          "description": "What the goal asks, a whole number.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "description": "No state of the scene's state graph meets the goal.",
+          "const": "unreachable"
+        }
+      ]
+    }
+  }
+}

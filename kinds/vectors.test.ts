@@ -19,6 +19,7 @@ import { dots } from "./dots/index.ts";
 import { expr } from "./expr/index.ts";
 import { line } from "./line/index.ts";
 import { logic } from "./logic/index.ts";
+import { moves } from "./moves/index.ts";
 import { solids } from "./solids/index.ts";
 import { sums } from "./sums/index.ts";
 import { tree } from "./tree/index.ts";
@@ -36,6 +37,7 @@ const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   expr,
   line,
   logic,
+  moves,
   solids,
   sums,
   tree,

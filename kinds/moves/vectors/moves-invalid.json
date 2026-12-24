@@ -1,0 +1,51 @@
+{
+  "description": "A scene of both modes at once is refused.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 3
+      },
+      {
+        "id": "big",
+        "capacity": 8
+      }
+    ],
+    "tap": true,
+    "moves": ["minute"],
+    "goal": {
+      "meet": true
+    },
+    "road": {
+      "length": 84,
+      "movers": [
+        {
+          "id": "dog",
+          "picture": "dog",
+          "at": 0,
+          "speed": 7,
+          "goes": "right"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "at": 84,
+          "speed": 5,
+          "goes": "left"
+        }
+      ]
+    },
+    "log": 7
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "one mode, jugs or road"
+      }
+    ]
+  }
+}

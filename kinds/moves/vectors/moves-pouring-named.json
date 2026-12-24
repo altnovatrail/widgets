@@ -1,0 +1,171 @@
+{
+  "description": "A task with three named jugs and no tap: jug A holds its 7 litres, B and C are empty, and 5 litres are wanted in A.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "a",
+        "capacity": 7,
+        "holds": 7,
+        "label": "A"
+      },
+      {
+        "id": "b",
+        "capacity": 4,
+        "label": "B"
+      },
+      {
+        "id": "c",
+        "capacity": 3,
+        "label": "C"
+      }
+    ],
+    "moves": ["pour"],
+    "goal": {
+      "amount": {
+        "litres": 5,
+        "in": "a"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "a": 7,
+        "b": 0,
+        "c": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pour": {
+            "from": "a",
+            "to": "b"
+          }
+        },
+        "state": {
+          "holds": {
+            "a": 3,
+            "b": 4,
+            "c": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "b",
+            "to": "c"
+          }
+        },
+        "state": {
+          "holds": {
+            "a": 3,
+            "b": 1,
+            "c": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "c",
+            "to": "a"
+          }
+        },
+        "state": {
+          "holds": {
+            "a": 6,
+            "b": 1,
+            "c": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "b",
+            "to": "c"
+          }
+        },
+        "state": {
+          "holds": {
+            "a": 6,
+            "b": 0,
+            "c": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "a",
+            "to": "b"
+          }
+        },
+        "state": {
+          "holds": {
+            "a": 2,
+            "b": 4,
+            "c": 1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "pour": {
+            "from": "a",
+            "to": "c"
+          }
+        },
+        {
+          "pour": {
+            "from": "c",
+            "to": "b"
+          }
+        },
+        {
+          "pour": {
+            "from": "a",
+            "to": "c"
+          }
+        },
+        {
+          "pour": {
+            "from": "c",
+            "to": "b"
+          }
+        },
+        {
+          "pour": {
+            "from": "b",
+            "to": "a"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "a": 5,
+          "b": 0,
+          "c": 2
+        }
+      }
+    ]
+  }
+}

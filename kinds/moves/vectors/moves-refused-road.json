@@ -1,0 +1,43 @@
+{
+  "description": "Refused: a mover past the road's end and one named as the gap.",
+  "scene": {
+    "road": {
+      "length": 50,
+      "movers": [
+        {
+          "id": "dog",
+          "picture": "dog",
+          "at": 60,
+          "speed": 7,
+          "goes": "right"
+        },
+        {
+          "id": "gap",
+          "picture": "cat",
+          "at": 50,
+          "speed": 5,
+          "goes": "left"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/road/movers/0/at",
+        "message": "a whole number from 0 to 50"
+      },
+      {
+        "path": "/road/movers/1/id",
+        "message": "an ID of its own"
+      }
+    ]
+  }
+}

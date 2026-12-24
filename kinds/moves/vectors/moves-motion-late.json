@@ -1,0 +1,116 @@
+{
+  "description": "A task of a late start: a boy goes 60 metres a minute, and a girl on a bicycle sets out after him 4 minutes later, 100 metres a minute. The gap grows to 240 metres, then loses 40 a minute, and she catches up at minute 10.",
+  "scene": {
+    "road": {
+      "length": 640,
+      "movers": [
+        {
+          "id": "boy",
+          "picture": "boy",
+          "at": 0,
+          "speed": 60,
+          "goes": "right"
+        },
+        {
+          "id": "bicycle",
+          "picture": "bicycle",
+          "at": 0,
+          "speed": 100,
+          "goes": "right",
+          "waits": 4
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 10,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 4
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 5
+        },
+        "state": {
+          "minute": 10
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 10
+      }
+    ]
+  }
+}

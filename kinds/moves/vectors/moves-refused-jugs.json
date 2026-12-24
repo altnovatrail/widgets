@@ -1,0 +1,45 @@
+{
+  "description": "Refused: an ID twice, a jug that holds more than it takes and a move at a tap that is not there.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 3
+      },
+      {
+        "id": "small",
+        "capacity": 8
+      },
+      {
+        "id": "cup",
+        "capacity": 2,
+        "holds": 5
+      }
+    ],
+    "moves": ["fill", "pour"],
+    "goal": {
+      "amount": {
+        "litres": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/jugs/1/id",
+        "message": "an ID of its own"
+      },
+      {
+        "path": "/jugs/2/holds",
+        "message": "a whole number from 0 to 2"
+      },
+      {
+        "path": "/moves",
+        "message": "fill and empty only beside a tap"
+      }
+    ]
+  }
+}

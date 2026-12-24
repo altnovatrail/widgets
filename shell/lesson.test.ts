@@ -202,6 +202,12 @@ describe("a step's view", () => {
       name: "square",
       state: { marks: { A1: red, A2: red, B1: red, B2: red } },
     });
+    // The moves to it come beside it, from the scene's own state: the step's, then the option's.
+    const { from, moves } = w.lay(1, 1)?.trail ?? { from: undefined, moves: [] };
+    expect(from).toEqual({ marks: { A1: red } });
+    expect(moves.map(({ move }) => move)).toEqual([fold("v1"), fold("h1")]);
+    expect(moves.at(-1)?.state).toEqual(w.lay(1, 1)?.state);
+    expect(w.lay(1)?.trail.moves).toHaveLength(1);
     expect(w.lay(1, 2)).toBeUndefined();
     expect(w.lay(0, 0)).toBeUndefined();
     expect(w.lay(4)).toBeUndefined();

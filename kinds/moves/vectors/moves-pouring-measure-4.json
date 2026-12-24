@@ -1,0 +1,159 @@
+{
+  "description": "A task: exactly 4 litres with jugs of 3 and 5 litres and a tap, in 6 moves at the fewest.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "three",
+        "capacity": 3
+      },
+      {
+        "id": "five",
+        "capacity": 5
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "goal": {
+      "amount": {
+        "litres": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "three": 0,
+        "five": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "five"
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "five": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "five",
+            "to": "three"
+          }
+        },
+        "state": {
+          "holds": {
+            "three": 3,
+            "five": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "three"
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "five": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "five",
+            "to": "three"
+          }
+        },
+        "state": {
+          "holds": {
+            "three": 2,
+            "five": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "five"
+        },
+        "state": {
+          "holds": {
+            "three": 2,
+            "five": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "five",
+            "to": "three"
+          }
+        },
+        "state": {
+          "holds": {
+            "three": 3,
+            "five": 4
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "fill": "five"
+        },
+        {
+          "pour": {
+            "from": "five",
+            "to": "three"
+          }
+        },
+        {
+          "empty": "three"
+        },
+        {
+          "pour": {
+            "from": "five",
+            "to": "three"
+          }
+        },
+        {
+          "fill": "five"
+        },
+        {
+          "pour": {
+            "from": "five",
+            "to": "three"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "three": 3,
+          "five": 4
+        }
+      }
+    ]
+  }
+}

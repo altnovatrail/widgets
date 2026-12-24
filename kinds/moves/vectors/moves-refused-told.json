@@ -1,0 +1,44 @@
+{
+  "description": "Refused: a told move that moves no water, and a log too short for the moves told.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "small",
+        "capacity": 3
+      },
+      {
+        "id": "big",
+        "capacity": 8
+      }
+    ],
+    "tap": true,
+    "goal": {
+      "after": {
+        "moves": [
+          {
+            "fill": "big"
+          },
+          {
+            "pour": {
+              "from": "small",
+              "to": "big"
+            }
+          }
+        ],
+        "of": "big"
+      }
+    },
+    "log": 1
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/after/moves/1",
+        "message": "a move out of a jug that holds some water"
+      }
+    ]
+  }
+}
