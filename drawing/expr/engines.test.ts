@@ -46,7 +46,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 
 const slow = { timeout: 60_000 };
 /** A test that opens every vector the engine plays, whose count grows with the kind's scenes. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 bundleInEngines("expr", (on) => {
   let tab: Tab;

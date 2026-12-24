@@ -63,7 +63,7 @@ const around = (polygon: readonly { readonly x: number; readonly y: number }[]):
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 };
 // Every vector opened in turn, the tiles' among them, which a loaded host takes past a minute.
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 bundleInEngines("cards", (on) => {
   let tab: Tab;

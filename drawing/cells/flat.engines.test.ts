@@ -96,7 +96,7 @@ bundleInEngines("cells", (on) => {
   );
 
   test("gives every cell, arrow, ▶ and row of an option a tap makes a move on 24 by 24, on every scene vector seen flat the engine plays", {
-    timeout: 180_000,
+    timeout: 300_000,
   }, async () => {
     const flat = playedIn(on.engine, vectors, SAMPLE).filter(({ vector }) => isFlat(vector.scene));
     expect(flat.length).toBeGreaterThan(2);

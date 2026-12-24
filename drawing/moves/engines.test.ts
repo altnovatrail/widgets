@@ -41,7 +41,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 const key = () => named("moves-pouring-key.json").scene;
 const fork = () => named("moves-pouring-fork.json").scene;

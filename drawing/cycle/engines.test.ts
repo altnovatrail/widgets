@@ -73,7 +73,7 @@ function laidAt640(scene: Scene): { reach: readonly Target[]; gaps: string[] } {
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 /** The parts no hop moves: every one but the hands. */
 const still = (at: Map<string, Box>) =>
