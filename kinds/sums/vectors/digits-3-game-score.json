@@ -1,0 +1,178 @@
+{
+  "description": "The largest number of three places from five cards, 3, 8, 5, 1 and 6: 865. The largest cards taken from the first place; the tens and the ones the other way round, 856, put right by moving a card.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [3, 8, 5, 1, 6],
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 6,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 5,
+            "place-1": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 8,
+            "place-2": 6,
+            "place-1": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 865,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [],
+          "left": [8]
+        },
+        {
+          "place": "place-2",
+          "lost": [8],
+          "left": [6]
+        },
+        {
+          "place": "place-1",
+          "lost": [8, 6],
+          "left": [5]
+        }
+      ]
+    }
+  }
+}

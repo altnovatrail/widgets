@@ -1,0 +1,188 @@
+{
+  "description": "The smallest number of three places from the cards 9, 0, 7 and 4: 407. The 0 refused in the first place, first-zero, and laid in the tens; the number with the 0 left out, 479, put right.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [9, 0, 7, 4],
+    "goal": {
+      "smallest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 0
+          }
+        },
+        "refused": "first-zero"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4,
+            "place-2": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4,
+            "place-2": 0,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4,
+            "place-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4,
+            "place-2": 7,
+            "place-1": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4,
+            "place-2": 0,
+            "place-1": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 4,
+            "place-2": 0,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 407,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [0],
+          "left": [4]
+        },
+        {
+          "place": "place-2",
+          "lost": [],
+          "left": [0]
+        },
+        {
+          "place": "place-1",
+          "lost": [0, 4],
+          "left": [7]
+        }
+      ]
+    }
+  }
+}

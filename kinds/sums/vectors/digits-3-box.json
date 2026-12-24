@@ -1,0 +1,303 @@
+{
+  "description": "The last stage of grade 3's lesson of digits: the riddle's cards again, no card chosen alone, 5 laid first. Its wrong numbers: 527, which is odd; 592, a smaller card left for the tens; the tens empty beside the 2, and the ones empty beside the 7. Then 572, the one even card kept for the ones, and the 2 laid first with no even card left.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [7, 2, 9, 5],
+    "choose": false,
+    "goal": {
+      "smallest": "even"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 2,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 9,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 9,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 7,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 7,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 5,
+            "place-2": 7,
+            "place-1": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 2,
+            "place-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 2,
+            "place-2": 5,
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 572,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-3",
+          "lost": [2],
+          "left": [5]
+        },
+        {
+          "place": "place-2",
+          "lost": [2, 5],
+          "left": [7]
+        },
+        {
+          "place": "place-1",
+          "lost": [],
+          "left": [2]
+        }
+      ]
+    }
+  }
+}

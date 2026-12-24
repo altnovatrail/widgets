@@ -3003,7 +3003,7 @@ A number laid from digit cards, the largest or the smallest the cards make, the 
 - **The supposition** lays a digit in a place, a 0 first among them, and the rest of the goal's number round it and round what the child laid; where the cards leave no number that keeps the conditions, the one that breaks them, the place that breaks ringed: a 0 first, else the ones of the other parity. With no goal it lays the digit alone, a 0 first ringed. On the fork, the smallest odd number of 6, 0, 9 and 5: 6 lays 605, 0 lays 059 with its first place ringed, 5 lays 509, the key.
 - **The search** lists the next place of the goal with its digit from the first, the choices, and from the start the suppositions of the first place: 55 states for four places beside ten cards.
 - **The showings**: `show_steps` lays the goal's number from the first place, each step of no rule and no ring; `show_answer` all of it. With no goal neither lays anything.
-- **Its scene vectors**: `digits-3-key`, 104, a 0 tried first and refused; `digits-3-fork`, 509 with its three suppositions; `sums-number-twins`, one digit on two cards; `sums-number-four`, four places; `sums-number-look`, a number with no goal; `sums-number-invalid` and `sums-refused-number`, what the kind refuses.
+- **Its scene vectors**, of grade 3's lesson of digits, by spec's brief `draft/lesson-3-digits/`: `digits-3-riddle`, the smallest even number of 7, 2, 9 and 5, 572, and `digits-3-box`, the same with no choice of a card, for Шкатулка; `digits-3-key`, 104, a 0 tried first and refused; `digits-3-fork`, 509 with its three suppositions; each wrong state a step names among their sequences; its four tasks of Сам, `digits-3-game-score`, 865, `-tree-house`, 407, `-toy-street`, 847, and `-toy-car`, 601 with two cards alike. Of the kind: `sums-number-twins`, one digit on two cards; `sums-number-four`, four places; `sums-number-look`, a number with no goal; `sums-number-invalid` and `sums-refused-number`, what the kind refuses.
 
 ### 3.175. The drawing of the number of digit cards of `sums`
 
@@ -3013,7 +3013,7 @@ What the panel of `sums` lays of a number, with no DOM, in `numberFigure` of `dr
 - **The marks** round a place keep off its neighbours', as round a column's cell.
 - **The labels**: "The hundreds place: empty", «Место под сотни: 5»; the panel "A number made of digit cards.", «Число из карточек цифр.»; a 0 tapped into the first place says "A number does not start with 0.", «Число не начинается с 0.», on the panel's line, whose room is kept where the box holds a 0.
 - **Numbers of three and four digits** on any figure's tag are written in the type its pill holds, `fitted`, and on a card in a smaller figure, `drawing/line/thing.ts`; a brick and a circle hold 1000 at their own type.
-- **Its tests**: `drawing/sums/number.test.ts` and the tests every vector of a figure passes; the engines' sample plays `digits-3-key`.
+- **Its tests**: `drawing/sums/number.test.ts` and the tests every vector of a figure passes; the engines' sample plays `digits-3-key`; `template/sums-digits-3.engines.test.ts` plays the lesson on the test host — its stages by view, the cards hidden on the key's first step and no place moved as they come, its hints, the states its steps expect by way of each wrong one, the fork's suppositions — and its tasks of Сам at a phone's width.
 
 ### 3.176. A block of cubes and a net of `solids`
 
