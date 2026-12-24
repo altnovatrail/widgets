@@ -140,10 +140,32 @@ describe("the parts", () => {
     });
     const l = layout(cross, PANEL);
     const said = partsOf(l, cross, {}, "ru");
-    expect(said.find((p) => p.id === "line-row")?.label).toBe("Горизонталь: круги 2, 3, 4");
-    expect(said.find((p) => p.id === "line-column")?.label).toBe("Вертикаль: круги 1, 3, 5");
-    expect(said.find((p) => p.id === "sum-column")?.label).toBe("Вертикаль: сумма 6");
-    expect(said.find((p) => p.id === "slot-1")?.label).toBe("Круг 1: 1");
+    expect(said.find((p) => p.id === "line-row")?.label).toBe("Ряд: левый, средний, правый кружки");
+    expect(said.find((p) => p.id === "line-column")?.label).toBe(
+      "Столбец: верхний, средний, нижний кружки",
+    );
+    expect(said.find((p) => p.id === "sum-column")?.label).toBe("Столбец: сумма 6");
+    expect(said.filter((p) => p.id.startsWith("slot-")).map((p) => p.label)).toEqual([
+      "Верхний кружок: 1",
+      "Левый кружок: пусто",
+      "Средний кружок: 2",
+      "Правый кружок: пусто",
+      "Нижний кружок: 3",
+    ]);
+    const en = partsOf(l, cross, {}, "en");
+    expect(en.find((p) => p.id === "slot-3")?.label).toBe("Middle circle: 2");
+    expect(en.find((p) => p.id === "line-row")?.label).toBe("Row: left, middle, right circles");
+  });
+
+  test("a cross of nine circles counts them, as a triangle does", () => {
+    const tiles = named("number-puzzles-3-two-lines-of-tiles");
+    const l = layout(tiles, PANEL);
+    const en = partsOf(l, tiles, sums.start(tiles), "en");
+    expect(en.find((p) => p.id === "slot-2")?.label).toBe("Circle 2: ?");
+    expect(en.find((p) => p.id === "line-column")?.label).toBe("Column: circles 1, 2, 5, 8, 9");
+    const ru = partsOf(l, tiles, sums.start(tiles), "ru");
+    expect(ru.find((p) => p.id === "slot-2")?.label).toBe("Кружок 2: ?");
+    expect(ru.find((p) => p.id === "line-row")?.label).toBe("Ряд: кружки 3, 4, 5, 6, 7");
   });
 
   test("a grid's boxes are squares by their outlines, its lines rows, columns and diagonals", () => {

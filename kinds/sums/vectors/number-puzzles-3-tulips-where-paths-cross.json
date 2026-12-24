@@ -1,0 +1,342 @@
+{
+  "description": "The fourth task of the lesson's own of grade 3's number figures, the twin of number-puzzles-tulips-where-paths-cross: the lesson's cross with the cards 12, 14, 18, 22 and 24, each to use once, each line 54: 90 against 108, so 18 in the middle. The whole cross filled; then 12 in the middle, with which one line works, 18 and 24, and the other does not.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": [null, null, "?", null, null],
+      "sum": 54
+    },
+    "box": [12, 14, 18, 22, 24],
+    "once": true,
+    "goal": {
+      "value": "slot-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 12,
+            "slot-3": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 24
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 12,
+            "slot-3": 18,
+            "slot-5": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 12,
+            "slot-2": 14,
+            "slot-3": 18,
+            "slot-5": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 22
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 12,
+            "slot-2": 14,
+            "slot-3": 18,
+            "slot-4": 22,
+            "slot-5": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 18,
+            "slot-3": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 24
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 18,
+            "slot-3": 12,
+            "slot-4": 24
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 18,
+            "slot-4": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-2": 12,
+            "slot-3": 18,
+            "slot-4": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "at": "slot-3",
+      "steps": [
+        {
+          "place": "slot-1",
+          "lost": [18],
+          "left": [12, 14, 22, 24],
+          "tried": [
+            {
+              "place": "slot-2",
+              "lost": [18],
+              "left": [12, 14, 22, 24],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-3",
+              "lost": [18],
+              "left": [12, 14, 22, 24],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [12, 14, 18, 22, 24],
+              "left": [],
+              "by": ["line-row", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-2",
+          "lost": [18],
+          "left": [12, 14, 22, 24],
+          "tried": [
+            {
+              "place": "slot-3",
+              "lost": [18],
+              "left": [12, 14, 22, 24],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [18],
+              "left": [12, 14, 22, 24],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [12, 14, 18, 22, 24],
+              "left": [],
+              "by": ["line-column", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [12],
+          "left": [14, 18, 22, 24],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [12, 14, 22],
+              "left": [24],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [12, 14, 22, 24],
+              "left": [],
+              "by": ["line-row", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [14],
+          "left": [18, 22, 24],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [12, 14, 24],
+              "left": [22],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [12, 14, 22, 24],
+              "left": [],
+              "by": ["line-row", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [22],
+          "left": [18, 24],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [12, 22, 24],
+              "left": [14],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [12, 14, 22, 24],
+              "left": [],
+              "by": ["line-row", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [24],
+          "left": [18],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [14, 22, 24],
+              "left": [12],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [12, 14, 22, 24],
+              "left": [],
+              "by": ["line-row", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-4",
+          "lost": [18],
+          "left": [12, 14, 22, 24],
+          "by": ["line-row"]
+        },
+        {
+          "place": "slot-5",
+          "lost": [18],
+          "left": [12, 14, 22, 24],
+          "by": ["line-column"]
+        }
+      ]
+    }
+  }
+}

@@ -28,6 +28,7 @@ import {
   columnLabel,
   type Language,
   lineLabel,
+  type Named,
   placeLabel as numberPlaceLabel,
   said,
   tagLabel,
@@ -142,6 +143,14 @@ const corners = ({ x, y, width, height }: Box): Point[] => [
   { x, y: y + height },
 ];
 
+/** How the places of the scene's magic figure are named: a cross of five circles by where they stand. */
+const namedOf = ({ magic }: Scene): Named =>
+  magic?.shape === "grid"
+    ? "boxes"
+    : magic?.shape === "cross" && magic.size === 1
+      ? "cross"
+      : "circles";
+
 /** A place's label, by its part and what the scene gives it. */
 function placeLabel(
   part: Extract<Part, { of: "brick" | "slot" | "cell" | "carry" | "place" }>,
@@ -153,7 +162,7 @@ function placeLabel(
     case "brick":
       return brickLabel(part.row, part.place, holds, lang);
     case "slot":
-      return circleLabel(part.slot, holds, lang, scene.magic?.shape === "grid");
+      return circleLabel(part.slot, holds, lang, namedOf(scene));
     case "place":
       return numberPlaceLabel(part.column, holds, lang);
     case "cell":
@@ -217,7 +226,7 @@ export function partsOf(
         return [
           {
             id: part.id,
-            label: lineLabel(part.line, circles, lang, l.form === "grid"),
+            label: lineLabel(part.line, circles, lang, namedOf(scene)),
             look: "",
             box: line.box,
             outline: [line.outline],
