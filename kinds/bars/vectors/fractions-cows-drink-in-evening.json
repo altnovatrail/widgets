@@ -1,0 +1,116 @@
+{
+  "description": "A full tank of 120 litres: the cows drink a third in the morning and a quarter of what is left in the evening. The bar opens uncut with the 120 under it; cut into 3 and what is left into 4, one part crossed out of each, it shows the \"?\" over the evening's part, 20.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "water",
+          "label": "The full tank",
+          "into": [
+            {
+              "parts": 3
+            },
+            {
+              "parts": 4
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "water",
+          "number": 120
+        },
+        {
+          "taken": "water",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "water": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "water",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "water": [0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "water",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "water": [1]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "water",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "water": [1, 0]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "water",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "water": [1, 1]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "water": 120
+      }
+    }
+  }
+}

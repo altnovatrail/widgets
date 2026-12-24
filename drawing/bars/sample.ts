@@ -42,12 +42,12 @@ export const SAMPLE: readonly string[] = [
   "bars-rows-kinds.json",
   "bars-to-reach-shells.json",
   "compare-groups-2-fork.json",
-  "compare-groups-3-fork.json",
   "compare-groups-3-more.json",
   "compare-groups-fewest-toys.json",
   "compare-groups-lollipop-jars.json",
   "equal-groups-3-trays.json",
   "fractions-3-three-cuts.json",
+  "fractions-boats-more-blue.json",
   "legs-and-ears-2-notebook.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
@@ -136,6 +136,7 @@ function laidStrips(scene: StripsScene, found: Set<string>): void {
   for (const strip of scene.strips) {
     found.add(`a strip ${strip.form}`);
     if (strip.form === "units" && strip.more > 0) found.add("a strip with a part more");
+    if (strip.form === "units" && strip.color !== null) found.add("units of a colour");
   }
   for (const { over, number } of scene.braces) {
     found.add(`a brace over ${over.of}`);

@@ -18,6 +18,7 @@ import {
   maxThin,
   minCutParts,
   reservedStrips,
+  stripColors,
 } from "./strips.js";
 
 type Schema = { readonly [keyword: string]: Json };
@@ -80,6 +81,11 @@ const bar: Schema = {
       label: label("The name written over the strip."),
       units: whole("How many equal units.", 1, maxPieces),
       more: whole("The number of the part beside the units.", 1, maxNumber),
+      color: {
+        description:
+          "The colour of the units, where the things they stand for are named by theirs.",
+        enum: [...stripColors],
+      },
       into: cuts,
       by: whole("The size of a piece; what is left over is less than one.", 1, maxNumber),
     },
@@ -93,6 +99,7 @@ const bar: Schema = {
     form("A whole cut into equal parts.", ["into"]),
     form("Pieces of a size.", ["by"]),
   ],
+  dependentRequired: { color: ["units"] },
 };
 
 const brace: Schema = {

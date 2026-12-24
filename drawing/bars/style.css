@@ -31,6 +31,7 @@
   --tint-4: #e7a5cf;
   --tint-5: #d9c46a;
   --tint-6: #b9a6ea;
+  --tint-red: #f29a8e;
   --added: #f6d58a;
   --moved: #a9d3f5;
   --violet: #6844d4;
@@ -57,6 +58,7 @@
   --tint-4: #9a4f83;
   --tint-5: #8a7a2a;
   --tint-6: #6a56a8;
+  --tint-red: #a8483f;
   --added: #7a5a1e;
   --moved: #2f5a80;
   --violet: #a98cff;
@@ -281,6 +283,15 @@ body {
 }
 .strip-unit {
   fill: var(--tint-2);
+}
+.strip-unit.red {
+  fill: var(--tint-red);
+}
+.strip-unit.green {
+  fill: var(--tint-3);
+}
+.strip-unit.yellow {
+  fill: var(--tint-5);
 }
 .strip-more {
   fill: var(--tint-1);

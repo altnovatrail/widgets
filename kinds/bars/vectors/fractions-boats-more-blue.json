@@ -1,0 +1,52 @@
+{
+  "description": "A quarter of the boats are red and the rest blue: a strip of 1 unit and one of 3, the 12 over how many more boats are blue and the \"?\" by both, 24.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "red",
+          "label": "Red boats",
+          "units": 1,
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "label": "Blue boats",
+          "units": 3,
+          "color": "blue"
+        }
+      ],
+      "braces": [
+        {
+          "more": "blue",
+          "than": "red",
+          "number": 12
+        },
+        {
+          "all": true,
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "unit": 6,
+      "bars": {
+        "red": 6,
+        "blue": 18
+      }
+    }
+  }
+}

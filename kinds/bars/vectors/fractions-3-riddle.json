@@ -1,0 +1,90 @@
+{
+  "description": "The riddle of the lesson fractions, grade 3: 32 sheets of paper as one bar, and who takes the most to guess, of a quarter, a third of what is left and a half of what is still left. Nothing asks and nothing is judged: the scene has no brace and no goal, the answers are words, and a tap only chooses.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "paper",
+          "label": "32 sheets",
+          "more": 32
+        }
+      ],
+      "options": [
+        {
+          "id": "maya",
+          "label": "Maya"
+        },
+        {
+          "id": "theo",
+          "label": "Theo"
+        },
+        {
+          "id": "ines",
+          "label": "Ines"
+        },
+        {
+          "id": "same",
+          "label": "All the same"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ines"
+        },
+        "state": {
+          "chosen": "ines"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": "same"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "same"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "paper",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "ana"
+        },
+        "refused": "no-option"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

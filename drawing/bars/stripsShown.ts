@@ -5,7 +5,7 @@
 
 import { optionPart } from "../../kinds/bars/parts.js";
 import type { Option } from "../../kinds/bars/scene.js";
-import { askedAt } from "../../kinds/bars/strips.js";
+import { askedAt, type StripColor } from "../../kinds/bars/strips.js";
 import type { StripsMove, StripsScene, StripsState } from "../../kinds/bars/stripsKind.js";
 import { bracePart, numberPart, UNDO_CUT } from "../../kinds/bars/stripsParts.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -85,12 +85,12 @@ const inset = (box: Box, by: number): Box => ({
 const boxed = (look: string, { x, y, width, height }: Box, r = 0): Drawn =>
   rect(look, x, y, width, height, r);
 
-/** A part: its ground, a stroke across it where it is taken, and its number. */
-function pieceFigures(piece: LaidPiece): Drawn[] {
+/** A part: its ground, a unit's in the colour its strip names, a stroke across it where it is taken, and its number. */
+function pieceFigures(piece: LaidPiece, color: StripColor | null): Drawn[] {
   const { box, number } = piece;
   const cross = inset(box, Math.min(5, box.width / 4));
   return [
-    boxed(FILL[piece.is], box),
+    boxed(piece.is === "unit" && color !== null ? `strip-unit ${color}` : FILL[piece.is], box),
     ...(piece.is === "taken"
       ? [bar("strip-cross", cross.x, cross.y + cross.height, cross.x + cross.width, cross.y, 2.5)]
       : []),
@@ -207,7 +207,9 @@ export function stripsFigures(
         ? []
         : [words("strip-name", name.x, name.y, name.size, strip.label as string)]),
       boxed("strip-whole", box),
-      ...pieces.flatMap(pieceFigures),
+      ...pieces.flatMap((piece) =>
+        pieceFigures(piece, strip.form === "units" ? strip.color : null),
+      ),
       boxed("strip-edge", box),
     ]),
     ...bracesOf(l, asked, answer).flatMap((brace) =>

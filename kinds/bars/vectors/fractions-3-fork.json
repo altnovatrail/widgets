@@ -1,55 +1,31 @@
 {
-  "description": "The fork of the lesson fractions, grade 3: a quarter of the cards is gone and 12 are left, how many were there at first? The strip stands cut in four with one part crossed out. 16 supposed leaves the 12; 15, a quarter of the 12 put back, and 48, four times the 12, do not, the brace of the 12 ringed.",
+  "description": "The first step of the fork of the lesson fractions, grade 3: a quarter of the stickers is given away and 12 are left, how many in one part? The bar stands in 4 equal units, the 12 over the last 3. A part of 3, a quarter of the 12, and a part of 12 break the brace; a part of 4 fits. Nothing asks: the scene has no \"?\" and no goal, for the next step asks the whole.",
   "scene": {
     "strips": {
       "bars": [
         {
-          "id": "cards",
-          "label": "Cards",
-          "into": [
-            {
-              "parts": 4
-            }
-          ]
+          "id": "stickers",
+          "label": "Maya’s stickers",
+          "units": 4
         }
       ],
       "braces": [
         {
-          "over": "cards",
-          "number": "?"
-        },
-        {
-          "left": "cards",
+          "over": "stickers",
+          "from": 2,
+          "to": 4,
           "number": 12
-        }
-      ],
-      "options": [
-        {
-          "id": "16",
-          "label": "16"
-        },
-        {
-          "id": "15",
-          "label": "15"
-        },
-        {
-          "id": "48",
-          "label": "48"
         }
       ]
     },
     "operations": {
       "suppose": {}
-    },
-    "goal": {
-      "value": {}
     }
   },
   "seed": "0",
   "start": {
     "state": {
-      "supposed": null,
-      "chosen": null
+      "supposed": null
     },
     "goal": false
   },
@@ -58,74 +34,61 @@
       {
         "move": {
           "suppose": {
-            "asked": 16
+            "unit": 3
           }
         },
         "state": {
           "supposed": {
-            "asked": 16
-          },
-          "chosen": null
+            "unit": 3
+          }
         },
         "goal": false
       },
       {
         "move": {
           "suppose": {
-            "asked": 15
+            "unit": 12
           }
         },
         "state": {
           "supposed": {
-            "asked": 15
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "suppose": {
-            "asked": 48
+            "unit": 12
           }
         },
-        "state": {
-          "supposed": {
-            "asked": 48
-          },
-          "chosen": null
-        },
         "goal": false
       },
-      {
-        "move": {
-          "choose": "16"
-        },
-        "state": {
-          "supposed": null,
-          "chosen": "16"
-        },
-        "goal": true
-      }
-    ],
-    [
       {
         "move": {
           "suppose": {
             "unit": 4
           }
         },
+        "state": {
+          "supposed": {
+            "unit": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 16
+          }
+        },
         "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "refused": "op-not-in-scene"
       }
     ]
   ],
   "proof": {
-    "key": 16,
-    "asks": "value",
-    "witness": {
-      "bars": {
-        "cards": 16
-      }
-    }
+    "undecided": "no-goal"
   }
 }

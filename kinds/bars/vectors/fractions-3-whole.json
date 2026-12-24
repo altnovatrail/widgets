@@ -1,0 +1,114 @@
+{
+  "description": "The second step of the fork of the lesson fractions, grade 3: the same bar of 4 equal units with the 12 over the last 3, now with a \"?\" under all of it: 16. 15 is the trap of the 12 and a quarter of the 12, 4 is one part, 48 four parts of 12.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "stickers",
+          "label": "Maya’s stickers",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "over": "stickers",
+          "from": 2,
+          "to": 4,
+          "number": 12
+        },
+        {
+          "over": "stickers",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "chosen": "48"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 4
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "unit": 4,
+      "bars": {
+        "stickers": 16
+      }
+    }
+  }
+}

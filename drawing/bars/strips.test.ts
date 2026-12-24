@@ -145,6 +145,18 @@ describe("the panel of strips", () => {
     }
   });
 
+  test("draws the units of a strip in the colour its things are named by", () => {
+    const looks = (scene: StripsScene) =>
+      stripsFigures(laid(scene, {}, 298), scene, undefined)
+        .map((one) => one.look)
+        .filter((look) => look.startsWith("strip-unit") || look === "strip-more");
+    const boats = namedStrips("fractions-boats-more-blue");
+    expect(looks(boats)).toEqual(["strip-unit red", ...Array(3).fill("strip-unit blue")]);
+    const more = sceneOf({ bars: [{ id: "a", units: 1, more: 5, color: "green" }], unit: 9 });
+    expect(looks(more)).toEqual(["strip-unit green", "strip-more"]);
+    expect(looks(namedStrips("fractions-3-whole"))).toEqual(Array(4).fill("strip-unit"));
+  });
+
   test("draws the greater amount longer, however little is left over of the other", () => {
     const scene = sceneOf({
       bars: [

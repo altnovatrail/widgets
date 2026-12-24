@@ -1,0 +1,236 @@
+{
+  "description": "The first two steps of the key of the lesson fractions, grade 3: of 90 buttons Maya takes a third. The bar is cut into 3 and one part crossed out, which meets the goal with no option chosen; 60 are left. 30 is the part she takes, 87 is 3 buttons taken away.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "buttons",
+          "label": "90 buttons",
+          "into": [
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "buttons",
+          "number": 90
+        },
+        {
+          "left": "buttons",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "30",
+          "label": "30"
+        },
+        {
+          "id": "60",
+          "label": "60"
+        },
+        {
+          "id": "87",
+          "label": "87"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "buttons": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "buttons": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "buttons": [1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "30"
+        },
+        "state": {
+          "cuts": {
+            "buttons": [1]
+          },
+          "chosen": "30"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "87"
+        },
+        "state": {
+          "cuts": {
+            "buttons": [1]
+          },
+          "chosen": "87"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "60"
+        },
+        "state": {
+          "cuts": {
+            "buttons": [1]
+          },
+          "chosen": "60"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "buttons": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "refused": "all-cut"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "buttons",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "buttons": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "buttons": [3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "buttons",
+            "count": -2
+          }
+        },
+        "state": {
+          "cuts": {
+            "buttons": [1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "buttons",
+            "count": 1
+          }
+        },
+        "refused": "all-cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "buttons": 90
+      }
+    }
+  }
+}

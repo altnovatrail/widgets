@@ -42,6 +42,11 @@ export interface Cut {
   readonly taken: number;
 }
 
+/** The colours units may be drawn in, where a statement names the things by theirs. */
+export const stripColors = ["red", "blue", "green", "yellow"] as const;
+
+export type StripColor = (typeof stripColors)[number];
+
 /**
  * A strip: units equal to every other strip's and a part of its own number beside them, either 0
  * where there is none; or a whole cut into parts; or one cut into pieces of a size.
@@ -50,7 +55,13 @@ export type Strip = {
   readonly id: string;
   readonly label: string | null;
 } & (
-  | { readonly form: "units"; readonly units: number; readonly more: number }
+  | {
+      readonly form: "units";
+      readonly units: number;
+      readonly more: number;
+      /** The colour of its units; null where the scene names none. */
+      readonly color: StripColor | null;
+    }
   | { readonly form: "into"; readonly cuts: readonly Cut[] }
   | { readonly form: "by"; readonly size: number }
 );
@@ -128,7 +139,7 @@ function readCuts(value: unknown, path: string, errors: SceneError[]): Cut[] | u
 
 function readStrip(value: unknown, path: string, errors: SceneError[]): Strip | undefined {
   const forms = ["units", "more", "into", "by"];
-  const members = object(value, path, errors, ["id"], ["label", ...forms]);
+  const members = object(value, path, errors, ["id"], ["label", "color", ...forms]);
   if (members === undefined) return undefined;
   const before = errors.length;
   const { id } = members;
@@ -152,6 +163,12 @@ function readStrip(value: unknown, path: string, errors: SceneError[]): Strip | 
     return undefined;
   }
   const head = { id: id as string, label: label ?? null };
+  const color = stripColors.find((one) => one === members.color) ?? null;
+  if (members.color !== undefined && members.units === undefined) {
+    errors.push({ path: pointer(path, "color"), message: "a colour of units alone" });
+  } else if (members.color !== undefined && color === null) {
+    errors.push({ path: pointer(path, "color"), message: `one of ${stripColors.join(", ")}` });
+  }
   if (whole) {
     const cuts = readCuts(members.into, pointer(path, "into"), errors);
     return cuts === undefined || errors.length > before
@@ -171,7 +188,7 @@ function readStrip(value: unknown, path: string, errors: SceneError[]): Strip | 
       ? 0
       : integer(members.more, pointer(path, "more"), errors, 1, maxNumber);
   if (count === undefined || more === undefined || errors.length > before) return undefined;
-  return { ...head, form: "units", units: count, more };
+  return { ...head, form: "units", units: count, more, color };
 }
 
 function readStrips(value: unknown, errors: SceneError[]): Strip[] | undefined {

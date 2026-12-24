@@ -119,6 +119,23 @@ describe("a scene of strips is refused", () => {
       /one of the three/,
     ],
     [
+      "with a colour the panel has none of",
+      withStrips(shells, {
+        bars: [
+          { id: "ben", units: 1, color: "pink" },
+          { id: "mia", units: 4 },
+        ],
+      }),
+      "/strips/bars/0/color",
+      /one of red, blue, green, yellow/,
+    ],
+    [
+      "with a colour on a strip of no units",
+      withStrips(buns, { bars: [{ id: "buns", by: 5, color: "red" }] }),
+      "/strips/bars/0/color",
+      /units alone/,
+    ],
+    [
       "with a cut that takes every part",
       withStrips(beads, { bars: [{ id: "beads", into: [{ parts: 2, taken: 2 }] }] }),
       "/strips/bars/0/into/0/taken",

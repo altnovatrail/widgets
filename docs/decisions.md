@@ -6350,6 +6350,7 @@
 - A scene holds `strips` in place of `bars`: up to four strips to one scale, of equal units with a part more, of a whole cut into parts of which some are taken, or cut into pieces of a size; braces tell a number or ask it. A move, a state and a part of one mode are none of the other's.
 - The scene writes only the numbers its statement tells. The unit and the wholes are found from them, and a scene whose numbers leave one open or disagree is refused.
 - Into how many parts a whole is cut, and how many of them go, the scene says; the learner makes the cut and crosses the parts out, in that order.
+- A strip of units may name their colour, where the statement names the things by it: red boats on a blue strip would say the wrong word. Every other strip's colour is what its parts are.
 - A number supposed keeps the strips' lengths and rings the first brace told that it breaks; a unit supposed leaves the "?" asking. It is a fork's option's, with no tap.
 - The goal `pieces` counts the pieces of a size, what is left over as one more where the scene says so.
 - A number written in the units is not judged: a lesson's step compares the state.

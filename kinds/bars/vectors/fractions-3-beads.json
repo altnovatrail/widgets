@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson fractions, grade 3: 42 beads, Mia takes a half, Leo a third of what is left. The strip is cut in two and one part crossed out, what is left cut in three and one part of it crossed out; 14 are left, 21 are what Mia left, and 7 is the trap of Leo's part. A cut waits for a part to be taken, a part taken is given back by a tap, and nothing is taken past the parts there are.",
+  "description": "A whole cut by two numbers, of 42 beads: Mia takes a half, Leo a third of what is left. The strip is cut in two and one part crossed out, what is left cut in three and one part of it crossed out; 14 are left, 21 are what Mia left, and 7 is the trap of Leo's part. A cut waits for a part to be taken, a part taken is given back by a tap, and nothing is taken past the parts there are.",
   "scene": {
     "strips": {
       "bars": [
