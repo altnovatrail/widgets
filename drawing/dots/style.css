@@ -1,7 +1,8 @@
 /* The panel of dots: the lines of a drawing, 2 CSS px in the ink, with no frame, no dot and no
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
-   marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; the hairlines of the row of options, and its sums; the line of copies, each a small
+   marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; a figure on
+   squared paper, its halves joined and its squares counted; the hairlines of the row of options, and its sums; the line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
    and the places left it shows of sticks; the marks over them — the number among the options chosen,
@@ -160,6 +161,98 @@ body {
   stroke-width: 9px;
   stroke-linecap: round;
 }
+/* A length told of a run of sides together: a thin line beside them, a stroke at each end. */
+.run {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+/* The sides an option of a fork counts, a band of violet under each. */
+.side-counted {
+  fill: none;
+  stroke: var(--violet);
+  stroke-opacity: 0.5;
+  stroke-width: 9px;
+  stroke-linecap: round;
+}
+/* Squared paper: the sheet's lines thin over the figure's pale fill, its outline in the ink; a half
+   joined tinted in violet, and the square two make in the tray, cut as its halves lie; the letter of
+   a figure, on a disc that clears the lines under it; and a count, each square tinted with its
+   number, a half left out dashed, an option's in violet and the tutor's in the solver's green, with
+   the box round a slanting side, half of which the figure takes. */
+.figure-fill {
+  fill: var(--plane);
+}
+.sheet {
+  fill: none;
+  stroke: var(--track);
+  stroke-opacity: 0.55;
+  stroke-width: 1px;
+}
+.figure-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.letter-room {
+  fill: var(--stage);
+}
+.letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.halved {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 4;
+  stroke-linejoin: round;
+}
+.tray {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1.5px;
+}
+.half-joined,
+.made-square,
+.count {
+  fill: var(--violet-tint);
+}
+.made-square {
+  stroke: var(--violet);
+  stroke-width: 1.5px;
+}
+.half-joined {
+  stroke: var(--violet);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+.made-cut {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+.counted {
+  fill: var(--violet);
+  font-weight: 700;
+}
+.count-out {
+  fill: var(--stage);
+  fill-opacity: 0.75;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+.count.shown {
+  fill: var(--green);
+  fill-opacity: 0.18;
+}
+.counted.shown {
+  fill: var(--green);
+}
 .lady-head {
   fill: var(--lady-head);
 }
@@ -295,6 +388,16 @@ body {
   fill: var(--violet-tint);
   stroke: var(--violet);
   stroke-width: 2.5px;
+}
+/* The sticks an option of a fork moves, each in violet where it would lie, and a ghost where it lay. */
+.stick.supposed,
+.stick-head.supposed {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.empty-place.supposed {
+  stroke: var(--violet);
+  stroke-width: 2px;
 }
 /* A sum of the row of options, in the ink. */
 .sum {

@@ -17,11 +17,12 @@ import { type Drawing, drawingOf, type Point } from "./pieces.js";
 export const maxPlaces = 2 * maxPegs * (maxPegs - 1);
 
 /**
- * The fewest and the most squares of the row a goal asks: the most are those the widest lattice
- * holds side by side.
+ * The fewest and the most squares of the row a goal asks: the most are those whose sticks a box
+ * holds the number of, 100, more than any lattice shows, as the row drawn is the start of a longer
+ * one that a child counts on to.
  */
 export const minRow = 1;
-export const maxRow = maxPegs - 1;
+export const maxRow = 33;
 
 /** A point's steps across or down in a place's name: from 0 to the last point of the largest lattice. */
 const steps = "(0|[1-9]|1[0-2])";

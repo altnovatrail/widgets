@@ -7,43 +7,52 @@
 // text, a stick on each place that holds one, the stick the learner lifted and the empty places of
 // its number dashed, and each symbol by what it reads as; on a plane figure, the sides walked and
 // the ladybird, the lengths the learner wrote, the side chosen to write on and the steps pushed out,
-// and each side by its length; and,
+// and each side by its length; on squared paper, the halves joined and the squares they make; how an
+// option of a fork reads the picture, the sides it counts, the squares it numbers or the sticks it
+// moves; and,
 // while the tutor shows the solver's work,
 // what that showing tells of it: the figures shown, the answer framed or ringed, the sticks
 // shared, the squares shaded and the places a move puts a stick on or takes it from.
 
 import { bandPart, type Laid, sidePart } from "../../kinds/dots/bands.js";
 import { type Copy, copiesPart } from "../../kinds/dots/copies.js";
+import { type Digits, readsAs } from "../../kinds/dots/digits.js";
 import {
   checks,
   chosenOf,
+  joinedOf,
   keptOf,
   laidPlaces,
   pickedOf,
   pushedOf,
   type Scene,
   type State,
+  supposedOf,
   symbolsAt,
   tallyAt,
   walkedOf,
   writtenOf,
 } from "../../kinds/dots/kind.js";
-import { edgePart, PLANE_PART, type Way } from "../../kinds/dots/plane.js";
+import { edgePart, PLANE_PART, runPart, type Way } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
+import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
 import type { Tallied } from "../../kinds/dots/sticks.js";
+import { type Supposed, supposedSticks } from "../../kinds/dots/suppose.js";
 import { type Drawn, path } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
-import { lengthWords, planeLaid } from "./plane.js";
+import { type LaidPlane, lengthWords, planeLaid } from "./plane.js";
 import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
+import { squaresLaid } from "./squares.js";
 import { placeFigures, tallyWords } from "./sticks.js";
 import { textFigures } from "./symbols.js";
 import {
   checkedLook,
   copyLabel,
   edgeLook,
+  joinedLook,
   keptLook,
   type Language,
   placeLook,
@@ -52,6 +61,8 @@ import {
   shownLook,
   sideLook,
   spotLook,
+  squareLook,
+  supposedLook,
   symbolLook,
 } from "./text.js";
 
@@ -74,6 +85,29 @@ export interface Held {
   /** The lengths written on a plane figure's sides, one for each side, null where none is. */
   readonly written: readonly (number | null)[];
   readonly pushed: readonly Way[];
+  /** The halves of squares joined, by their cells. */
+  readonly joined: readonly string[];
+  /** How an option reads the picture; null where none is supposed. */
+  readonly supposed: Supposed | null;
+}
+
+/**
+ * Each symbol of a text at a state, or, where an option's sticks are supposed moved, as they would
+ * lie then.
+ */
+function textOf(scene: Scene, state: State): Held["text"] {
+  const supposed = supposedOf(scene, state);
+  if (supposed === null || !("sticks" in supposed)) return symbolsAt(scene, state);
+  const digits = scene.digits as Digits;
+  // The kind reads a supposition of sticks only where each of them moves.
+  const lying = supposedSticks(digits, supposed.sticks) as Exclude<
+    ReturnType<typeof supposedSticks>,
+    string
+  >;
+  return digits.symbols.map((symbol, i) => {
+    const held = lying[i] as readonly string[];
+    return { held, reads: readsAs(symbol, held) };
+  });
 }
 
 export const heldOf = (scene: Scene, state: State): Held => ({
@@ -82,12 +116,21 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   checked: checks(scene, state),
   laid: laidPlaces(scene, state),
   tally: tallyAt(scene, state),
-  text: symbolsAt(scene, state),
+  text: textOf(scene, state),
   chosen: chosenOf(scene, state),
   walked: walkedOf(scene, state),
   written: writtenOf(scene, state),
   pushed: pushedOf(scene, state),
+  joined: joinedOf(scene, state),
+  supposed: supposedOf(scene, state),
 });
+
+/**
+ * What the panel lays of a state under the tutor's showing: an option's reading is let go while one
+ * stands, as two counts on one square, or two lots of sticks moved, read as neither.
+ */
+export const heldUnder = (scene: Scene, state: State, showing: Showing | undefined): Held =>
+  heldOf(scene, showing === undefined ? state : { ...state, supposed: null });
 
 export interface StateLaid {
   /**
@@ -104,10 +147,14 @@ export interface StateLaid {
   readonly lifted: string | undefined;
   /**
    * Over a plane figure, the lengths written on its sides, the places for them and the "?" still
-   * asked, the steps pushed out and the ladybird.
+   * asked, the steps pushed out and the ladybird; over a figure on squared paper, the halves joined,
+   * the squares made and an option's count.
    */
   readonly lengths: readonly Drawn[];
-  /** The side of a plane figure the learner chose to write a length on next; none while undefined. */
+  /**
+   * The side of a plane figure the learner chose to write a length on next, or the half of a square
+   * chosen to be joined; none while undefined.
+   */
   readonly side: string | undefined;
   /** The line of copies; null where the scene keeps none. */
   readonly copies: CopiesLaid | null;
@@ -136,22 +183,26 @@ function sticksLaid(l: Layout, held: Held, lifted: string | undefined): Drawn[] 
     ];
   }
   const lying = held.text.map((symbol) => symbol.held);
-  return l.text === null ? [] : textFigures(l.text, lying, lifted);
+  return l.text === null ? [] : textFigures(l.text, lying, lifted, held.supposed !== null);
 }
 
 /**
- * What a state lays over the layout, with the stick of a text the learner lifted or the side of a
- * plane figure chosen: none where no tap moves a stick or writes a length at this width, so a panel
+ * What a state lays over the layout, with the stick of a text the learner lifted, the side of a
+ * plane figure or the half of a square chosen: none where no tap acts on it at this width, so a panel
  * narrowed under one shows none it cannot act on.
  */
 export function stateLaid(l: Layout, held: Held, chosen?: string): StateLaid {
   const copies = copiesLaid(l, held.kept);
   const lifted = l.moves ? chosen : undefined;
-  const side = l.plane?.taps.has("write") === true ? chosen : undefined;
+  const side =
+    l.plane?.taps.has("write") === true || l.squares?.joins === true ? chosen : undefined;
+  const { supposed } = held;
+  const counted = supposed !== null && "sides" in supposed ? supposed.sides : [];
+  const halves = supposed !== null && "halves" in supposed ? supposed.halves : null;
   const number = l.plane?.edges.find((edge) => edgePart(edge.number) === side)?.number;
-  const plane = l.plane === null ? null : planeLaid(l.plane, { ...held, chosen: number });
+  const plane = l.plane === null ? null : planeLaid(l.plane, { ...held, counted, chosen: number });
   return {
-    lengths: plane?.over ?? [],
+    lengths: plane?.over ?? (l.squares === null ? [] : squaresLaid(l.squares, held.joined, halves)),
     side,
     shaded: [
       ...l.pieces
@@ -185,7 +236,7 @@ export function sized(l: Layout, scene: Scene, state: State, showing?: Showing):
  */
 function toldLooks(
   told: ShownLaid | undefined,
-  unit: string | null,
+  plane: LaidPlane | null,
   lang: Language,
 ): Map<string, string> {
   const w = said(lang);
@@ -196,10 +247,39 @@ function toldLooks(
   for (const place of told.showing.left) says.set(place, w.leaves);
   for (const place of told.showing.put) says.set(place, w.goes);
   for (const { side, length } of told.showing.lengths) {
-    says.set(edgePart(side), `${w.answer}: ${lengthWords(length, unit)}`);
+    if (plane?.edges[side - 1]?.label.width === 0) continue;
+    says.set(edgePart(side), `${w.answer}: ${lengthWords(length, plane?.unit ?? null)}`);
   }
   if (told.showing.pushed.length > 0) says.set(PLANE_PART, planeLook(told.showing.pushed, lang));
+  if (told.showing.squared !== null) says.set(figurePart(1), w.answer);
+  for (const figure of told.showing.areas) says.set(figurePart(figure), w.answer);
   return says;
+}
+
+/**
+ * What the parts of a figure on squared paper show: each cell that it is whole or a half, a half
+ * joined or chosen, the tray how many squares it holds, and the figure how an option takes its halves.
+ */
+function squaresLooks(
+  l: Layout,
+  held: Held,
+  chosen: string | undefined,
+  lang: Language,
+): [string, string][] {
+  if (l.squares === null) return [];
+  const { supposed } = held;
+  return [
+    ...l.squares.cells.map((cell): [string, string] => [
+      cell.id,
+      squareLook(cell.of, held.joined.includes(cell.id), chosen === cell.id, lang),
+    ]),
+    ...(l.squares.tray === null
+      ? []
+      : [[JOINED_PART, joinedLook(held.joined.length / 2, lang)] as [string, string]]),
+    ...(supposed !== null && "halves" in supposed
+      ? [[figurePart(1), supposedLook(supposed.halves, lang)] as [string, string]]
+      : []),
+  ];
 }
 
 /**
@@ -266,6 +346,11 @@ export function shownParts(
             return [edgePart(edge.number), look];
           }),
         ]),
+    ...(l.plane?.runs ?? []).map((run): [string, string] => [
+      runPart(run.number),
+      lengthWords(run.length, l.plane?.unit ?? null),
+    ]),
+    ...squaresLooks(l, held, laid.side, lang),
     ...held.checked.flatMap((laid): [string, string][] => [
       [bandPart(laid.band), checkedLook(laid, lang)],
       ...laid.sides.map((side, i): [string, string] => {
@@ -274,7 +359,12 @@ export function shownParts(
       }),
     ]),
   ]);
-  for (const [id, says] of toldLooks(told, l.plane?.unit ?? null, lang)) {
+  const counted = held.supposed !== null && "sides" in held.supposed ? held.supposed.sides : [];
+  const more = [
+    ...counted.map((id) => [id, w.counted] as const),
+    ...toldLooks(told, l.plane, lang),
+  ];
+  for (const [id, says] of more) {
     const look = looks.get(id);
     looks.set(id, look === undefined || look === "" ? says : `${look}; ${says}`);
   }

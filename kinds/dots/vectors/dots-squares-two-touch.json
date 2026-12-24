@@ -1,0 +1,27 @@
+{
+  "description": "Two figures that share a side are no two figures apart: refused.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 4,
+      "figures": [
+        { "label": "A", "corners": [[0, 0], [2, 0], [2, 2], [0, 2]] },
+        { "label": "B", "corners": [[2, 0], [5, 0], [5, 2], [2, 2]] }
+      ]
+    },
+    "operations": { "choose": {} },
+    "box": [2, 3],
+    "goal": { "area": { "more": 2, "than": 1 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/squares/figures",
+        "message": "figures apart: the two touch, cross or lie one in the other"
+      }
+    ]
+  }
+}

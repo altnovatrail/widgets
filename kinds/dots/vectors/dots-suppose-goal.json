@@ -1,0 +1,19 @@
+{
+  "description": "On a text an option lays the sticks it moves, so the operation suppose needs the goal of one stick moved across it.",
+  "scene": {
+    "text": "5+3=7",
+    "operations": { "suppose": {}, "lay": {} },
+    "goal": { "reach": { "text": "5+3=9" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "the goal of one stick moved across the text, whose sticks it moves"
+      }
+    ]
+  }
+}

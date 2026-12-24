@@ -15,11 +15,15 @@
 // squares does not read, a text to reach that is the scene's own or of other symbols, an ID or a
 // sum that two sums of a box have, a box of which one stick moved makes no thing or two, a box that
 // lacks the count or stands beside a count past its greatest number, two corners of a plane figure
-// at one place, a corner a straight side passes, sides that touch or cross, other than a side for
-// each corner, a second "?", ticks no other side has or two lengths for one set of ticks, lengths
-// that do not fit the figure or tell no perimeter or no "?", sides to write whose lengths the
+// or of a figure on squared paper at one place, two such figures not apart or without a letter each,
+// an area of a figure the sheet lacks or of the smaller of two over the larger, a corner a straight side passes, sides that touch or
+// cross, an inner side that is none or none beside a push, other than a side for each corner, a
+// second "?", ticks no other side has or beside "equal", or two lengths for one set of equal sides,
+// lengths that do not fit the figure or tell no perimeter or no "?", sides to write whose lengths the
 // figure does not tell or the box lacks, a staircase that pushes out to no rectangle, a sheet
-// whose cells make no one shape beside its perimeter — may still match it.
+// whose cells make no one shape beside its perimeter, a corner off the squared paper, an area that is
+// no whole number of squares, a figure whose halves a join or a supposition does not take — may
+// still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -44,8 +48,10 @@ import {
   shapes,
 } from "./pieces.js";
 import {
+  maxInner,
   maxLength,
   maxPlaneCorners,
+  maxRuns,
   maxTicks,
   maxTotal,
   minLength,
@@ -54,10 +60,20 @@ import {
   ways,
 } from "./plane.js";
 import { counts, maxBox, maxNumber, minBox, minNumber, operationNames } from "./scene.js";
+import {
+  halvesAs,
+  labelPattern,
+  maxCells,
+  maxFigureCorners,
+  maxFigures,
+  maxHalves,
+  minCells,
+} from "./squares.js";
 import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
+import { maxSupposed } from "./suppose.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.8";
+export const version = "1.9";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -71,17 +87,26 @@ const ref = (description: string, name: string): Schema => ({
   $ref: `#/$defs/${name}`,
 });
 
+/** An object of $defs at its place, where it takes no other member. */
+const closed = (description: string, name: string): Schema => ({
+  ...ref(description, name),
+  unevaluatedProperties: false,
+});
+
 const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
   pick: "A tap on a piece shades it, and on a shaded one lets it go; no parameters.",
   keep: "A tap on the empty copy keeps the pieces shaded as a copy and lets them go, and a tap on a copy lets it go; the scene plays pick; no parameters.",
   check:
     "A move lays the sides and the square corners of the bands it names, in place of any laid before, and lets go the very bands laid; the scene has bands, and no goal of triangles; no parameters.",
   lay: "A tap on an empty place lays a stick there, which stays; the scene has empty places, or a text, whose every place with no stick is one; no parameters.",
-  move: "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side; the scene has a text; no parameters.",
+  move: "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side, or, with across, of any digit, plus or minus; the scene has a text.",
   walk: "A ladybird stands at the first corner of a plane figure, and a tap on the side that leads on from her, in the order of the sides, takes her along it to its far corner, till she is back where she began; a side walked stays so; the scene has a plane figure; no parameters.",
   write:
     "A tap on a side of a plane figure and then on a length of the box writes it on the side, in place of the one written there, and the very length written there again lets it go; beside walk, only once the ladybird has gone all round; the scene has a plane figure with a side whose length is not given, and a box, and plays no choose; no parameters.",
   push: "A tap on a step of a staircase, or a move, pushes its steps of one way out to the sides of its box, where they lie end to end as a rectangle's sides, and the same again brings them back; beside walk or write the sides take those taps, and the push is a move alone; the scene has a plane figure whose every side runs across or down; no parameters.",
+  join: "A tap on a half of a square and then on another joins the two into a square, and they stay joined; the scene has a figure on squared paper of halves in an even count, few enough to keep in mind; no parameters.",
+  suppose:
+    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, how it takes the halves of a figure on squared paper, or the sticks of a text it moves, where the goal is one stick moved across the text and no tap moves one; no parameters.",
   choose:
     "A tap on a thing among the options chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
 };
@@ -206,7 +231,7 @@ const sidesWithout = (description: string, side: Schema): Schema => ({
   plane: {
     description: "A plane figure.",
     properties: {
-      ...named("member", "corners", "unit"),
+      ...named("member", "corners", "unit", "inner", "equal", "runs"),
       sides: {
         description: "Its sides, none such.",
         not: { description: "Such a side among them.", contains: { description, ...side } },
@@ -329,31 +354,135 @@ const latticeMembers: Schema = {
   },
 };
 
+/** A list of a figure's corners, each [x, y], no farther than the greatest given. */
+const cornersOf = (description: string, most: number, mostCorners: number): Schema => ({
+  description,
+  type: "array",
+  items: corner(most),
+  minItems: minPlaneCorners,
+  maxItems: mostCorners,
+  uniqueItems: true,
+});
+
+/** A corner's place, [x, y]. */
+const corner = (most: number): Schema => ({
+  description: "A corner: x to the right, then y down.",
+  type: "array",
+  items: { description: "A coordinate.", type: "integer", minimum: 0, maximum: most },
+  minItems: 2,
+  maxItems: 2,
+});
+
+/** A figure on squared paper. */
+const squaresMember: Schema = {
+  description:
+    'Squared paper with a figure drawn on it, or two apart, in place of every other way to draw: a sheet of cells and each figure by its corners, where the sheet\'s lines cross. A figure is the part "figure-<n>" by its number from 1, and every cell of the sheet the part "cell-<x>.<y>" by its top left point, one the figure takes half of by a side from corner to corner standing for that half. The squares its halves are joined into are the part "joined", where the scene plays join.',
+  type: "object",
+  properties: {
+    across: {
+      description: "How many cells the sheet is across.",
+      type: "integer",
+      minimum: minCells,
+      maximum: maxCells,
+    },
+    down: {
+      description: "How many cells the sheet is down.",
+      type: "integer",
+      minimum: minCells,
+      maximum: maxCells,
+    },
+    figures: {
+      description:
+        "The figures: one, or two that share no cell and touch nowhere, each with a letter of its own.",
+      type: "array",
+      items: {
+        description: "A figure.",
+        type: "object",
+        properties: {
+          corners: cornersOf(
+            "The corners in order round the figure, either way, each on the sheet and at a place of its own, the figure turning at each: x cells from the left, then y from the top. No side touches or crosses another but at a shared corner.",
+            maxCells,
+            maxFigureCorners,
+          ),
+          label: {
+            description:
+              'Its letter, one capital in the script of the lesson\'s language, written in it, as "A" or "Б"; none where left out.',
+            type: "string",
+            pattern: labelPattern,
+          },
+        },
+        required: ["corners"],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxFigures,
+    },
+  },
+  required: ["across", "down", "figures"],
+  unevaluatedProperties: false,
+};
+
+/** A side of a plane figure by its number. */
+const sideNumber = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: 1,
+  maximum: maxPlaneCorners,
+});
+
 /** A plane figure with the lengths of its sides. */
 const planeMember: Schema = {
   description:
     'A plane figure in place of every other way to draw: a polygon of whole corners, each side a part "side-<n>" with what the picture writes on it, its length, a "?" or nothing, and the ticks that mark equal sides. The figure is the part "plane". The picture is no measure: the corners lay it out, and a side\'s length is what the scene writes.',
   type: "object",
   properties: {
-    corners: {
+    corners: cornersOf(
+      "The corners in order round the figure, either way, each at a place of its own, the figure turning at each, but at one where an inner side ends and parts a straight side in two. A side is numbered from 1, the first from the first corner to the second. No side touches or crosses another but at a shared corner.",
+      maxCoordinate,
+      maxPlaneCorners,
+    ),
+    inner: {
       description:
-        "The corners in order round the figure, either way, each at a place of its own, the figure turning at each. A side is numbered from 1, the first from the first corner to the second. No side touches or crosses another but at a shared corner.",
+        'The sides inside a figure made of several joined at their sides, each its two ends: a corner of the figure, or an end another inner side has too, all of it inside the figure and meeting the other sides at its ends alone. Each is a part "inner-<n>", drawn as the sides of the edge are, in no walk and no perimeter and with no length written. None where left out.',
       type: "array",
       items: {
-        description: "A corner: x to the right, then y down.",
+        description: "An inner side: its two ends.",
         type: "array",
-        items: {
-          description: "A coordinate.",
-          type: "integer",
-          minimum: 0,
-          maximum: maxCoordinate,
-        },
+        items: corner(maxCoordinate),
         minItems: 2,
         maxItems: 2,
+        uniqueItems: true,
       },
-      minItems: minPlaneCorners,
-      maxItems: maxPlaneCorners,
-      uniqueItems: true,
+      minItems: 1,
+      maxItems: maxInner,
+    },
+    runs: {
+      description:
+        'Runs of sides whose length the picture tells together, beside them, as "36 cm" along the top of three squares in a row: each two sides or more along one straight line, no side in two of them. Equal sides of a run share its length. Each is a part "run-<n>". None where left out.',
+      type: "array",
+      items: {
+        description: "A run: its first side and its last by their numbers, and their length.",
+        type: "object",
+        properties: {
+          from: sideNumber("The first side."),
+          to: sideNumber("The last side."),
+          length: {
+            description: "How long they are together.",
+            type: "integer",
+            minimum: minLength,
+            maximum: maxLength,
+          },
+        },
+        required: ["from", "to", "length"],
+        unevaluatedProperties: false,
+      },
+      minItems: 1,
+      maxItems: maxRuns,
+    },
+    equal: {
+      description:
+        "Only true: every side is equal, as the statement says it, and the picture ticks none, since ticks on the sides of the edge alone would tell them from the inner ones. None where left out.",
+      const: true,
     },
     sides: {
       description:
@@ -393,6 +522,114 @@ const planeMember: Schema = {
   unevaluatedProperties: false,
 };
 
+/** The member that says a stick of a text goes from any symbol to any other. */
+const across: Schema = {
+  across: {
+    description:
+      "Only true: a stick goes from any digit or sign to any other, so that a minus given a stick is a plus and a plus with one taken a minus; an equals keeps its two, and no symbol gives its last. The operation move and the goal of one stick moved both say it, or neither does. A stick stays within its number where left out.",
+    const: true,
+  },
+};
+
+/** The move and the goal of one stick moved as members named in a condition, across the text or not. */
+const acrossSaid = (which: "move" | "move-one", said: boolean): Schema => {
+  const form: Schema = said ? { required: ["across"] } : lacks("member", "across");
+  const one: Schema = {
+    [which]: {
+      description: `One stick moved, ${said ? "across the text" : "within one number"}.`,
+      properties: named("member", "across"),
+      unevaluatedProperties: false,
+      ...form,
+    },
+  };
+  return which === "move"
+    ? playing("move", { properties: { ...named("operation", ...operationNames), ...one } })
+    : {
+        goal: {
+          description: "The goal, one stick moved.",
+          properties: one,
+          required: ["move-one"],
+          unevaluatedProperties: false,
+        },
+      };
+};
+
+/** What squared paper, a supposition and a stick that goes across the text need of a scene. */
+const additions: readonly Schema[] = [
+  never("A figure on squared paper has no pieces.", "The operation pick on squared paper.", {
+    ...named("member", "squares"),
+    ...playing("pick"),
+  }),
+  never("A figure on squared paper has no pieces to count.", "A count on squared paper.", {
+    ...named("member", "squares"),
+    ...asking("count"),
+  }),
+  needs("join", "The operation join needs a figure on squared paper, whose halves it joins.", {
+    scene: lacks("member", "squares"),
+  }),
+  ...(["area", "pairs"] as const).map((goal) =>
+    never(
+      "The squares of a figure are asked of squared paper.",
+      `The goal ${goal} on a scene with no squared paper.`,
+      asking(goal),
+      lacks("member", "squares"),
+    ),
+  ),
+  never(
+    "Every half joined is the goal of the operation join.",
+    "The goal pairs on a scene that plays no join.",
+    asking("pairs"),
+    { allOf: [playsNo("join")] },
+  ),
+  needs(
+    "suppose",
+    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper or a text.",
+    {
+      scene: {
+        allOf: [
+          { description: "No plane figure.", ...lacks("member", "plane") },
+          { description: "No squared paper.", ...lacks("member", "squares") },
+          { description: "No text.", ...lacks("member", "text") },
+        ],
+      },
+    },
+  ),
+  never(
+    "A supposition moves the sticks of a text whose goal is one stick moved across it.",
+    "The operation suppose on a text of another goal, or of none.",
+    { ...named("member", "text"), ...playing("suppose") },
+    {
+      not: {
+        description: "One stick moved across the text.",
+        properties: acrossSaid("move-one", true),
+        required: ["goal"],
+      },
+    },
+  ),
+  ...(["move", "lay"] as const).map((operation) =>
+    never(
+      "A supposition lays the sticks of a text where they would lie: no tap moves them beside it.",
+      `The operation suppose beside ${operation}.`,
+      playing("suppose", { required: ["suppose", operation] }),
+    ),
+  ),
+  ...([true, false] as const).map((said) =>
+    never(
+      "The operation move and the goal of one stick moved both go across the text, or neither does.",
+      `Only the ${said ? "move" : "goal"} goes across.`,
+      { ...acrossSaid("move", said), ...acrossSaid("move-one", !said) },
+    ),
+  ),
+];
+
+/** A figure on squared paper by its number. */
+const figureNumber = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: 1,
+  maximum: maxFigures,
+});
+
 /** The kind's scene schema, assembled from its parts. */
 export function dotsSchema(): Schema {
   return {
@@ -400,7 +637,7 @@ export function dotsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind dots",
     description:
-      'A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part "piece-<n>", a number of the box "box-<n>", a copy kept "copy:<n>.<n>" by its pieces, a band "band-<id>" and its side "band-<id>:<n>", a stick or an empty place its name, "<x>.<y>-<x>.<y>", and a cell among sticks "cell-<x>.<y>". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part "piece-<n>", a number of the box "box-<n>", a copy kept "copy:<n>.<n>" by its pieces, a band "band-<id>" and its side "band-<id>:<n>", a stick or an empty place its name, "<x>.<y>-<x>.<y>", and a cell among sticks "cell-<x>.<y>". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       points: {
@@ -481,8 +718,9 @@ export function dotsSchema(): Schema {
       },
       ...latticeMembers,
       plane: planeMember,
+      squares: squaresMember,
       text: ref(
-        "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across; an equals's upper and lower.",
+        "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across, and its upright too where a stick goes across the text; an equals's upper and lower.",
         "text",
       ),
       box: {
@@ -526,14 +764,19 @@ export function dotsSchema(): Schema {
         properties: Object.fromEntries(
           operationNames.map((name) => [
             name,
-            { description: operations[name], type: "object", unevaluatedProperties: false },
+            {
+              description: operations[name],
+              type: "object",
+              ...(name === "move" ? { properties: across } : {}),
+              unevaluatedProperties: false,
+            },
           ]),
         ),
         unevaluatedProperties: false,
       },
       goal: {
         description:
-          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach. On a plane figure, its perimeter, the length of its side asked, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter.",
+          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach. On a plane figure, its perimeter, the length of its side asked, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined.",
         type: "object",
         properties: {
           count: {
@@ -552,7 +795,7 @@ export function dotsSchema(): Schema {
               },
               row: {
                 description:
-                  "With a count of sticks: how many squares side by side the row has whose sticks are counted, 3 for each square and 1 more, in place of the sticks that lie. The scene's sticks are such a row, of one square or more and of no more than asked.",
+                  "With a count of sticks: how many squares side by side the row has whose sticks are counted, 3 for each square and 1 more, in place of the sticks that lie; a lattice shows no more than 12 of them. The scene's sticks are such a row, of one square or more and of no more than asked.",
                 type: "integer",
                 minimum: minRow,
                 maximum: maxRow,
@@ -586,8 +829,9 @@ export function dotsSchema(): Schema {
           },
           "move-one": {
             description:
-              "Which thing of the box one stick moved makes, of the text as given: a number of a text of digits alone, a sum that is true of a sum. The stick moves within one number, as the operation move has it. Every stick is tried in every empty place of every symbol: the box holds one thing so made and no more, and a stick moved within one number makes it. A state meets the goal where that thing is chosen. No members.",
+              "Which thing of the box one stick moved makes, of the text as given: a number of a text of digits alone, a sum that is true of a sum. The stick moves within one number, or anywhere with across, as the operation move has it. Every stick is tried in every empty place of every symbol: the box holds one thing so made and no more, and a stick moved so makes it. A state meets the goal where that thing is chosen.",
             type: "object",
+            properties: across,
             unevaluatedProperties: false,
           },
           perimeter: {
@@ -616,6 +860,25 @@ export function dotsSchema(): Schema {
             type: "object",
             unevaluatedProperties: false,
           },
+          area: {
+            description:
+              "How many squares a figure on squared paper takes: its whole squares, and its halves two by two; of a slanting side of another slope, what its corners tell. With no member, of the one figure; with of, of one of two; with more and than, how many more the one takes than the other. It is a whole number from 1. A state meets it where the number chosen is it.",
+            type: "object",
+            properties: {
+              of: figureNumber("The figure whose area is asked."),
+              more: figureNumber("The larger figure of the two compared."),
+              than: figureNumber("The smaller figure of the two."),
+            },
+            dependentRequired: { more: ["than"], than: ["more"] },
+            maxProperties: 2,
+            unevaluatedProperties: false,
+          },
+          pairs: {
+            description:
+              "Every half of the figure's squares joined, two by two, whichever two: a state meets it once none is left. The key is how many squares they make. The scene plays join. No members.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
           rectangle: {
             description:
               "The rectangle a staircase's steps make: a state meets it once the steps of both ways lie pushed out. The key is how many ways are pushed, 2. The figure has a step of each way, and the scene plays push and neither walk nor write, which take the taps on its sides. No members.",
@@ -628,7 +891,7 @@ export function dotsSchema(): Schema {
             type: "object",
             properties: {
               text: ref(
-                "The text to reach: a digit for each digit of the scene's text and each sign as it is, and not the scene's own.",
+                "The text to reach: a digit for each digit of the scene's text and each sign as it is, but a plus for a minus or a minus for a plus where a stick goes across, and not the scene's own.",
                 "text",
               ),
             },
@@ -678,6 +941,11 @@ export function dotsSchema(): Schema {
         description: "A plane figure.",
         properties: named("member", "plane"),
         required: ["plane"],
+      },
+      {
+        description: "A figure on squared paper.",
+        properties: named("member", "squares"),
+        required: ["squares"],
       },
     ],
     allOf: [
@@ -760,6 +1028,7 @@ export function dotsSchema(): Schema {
           { ...asking("rectangle"), ...playing(operation) },
         ),
       ),
+      ...additions,
       never("A plane figure has no pieces to count.", "A count on a plane figure.", {
         ...named("member", "plane"),
         ...asking("count"),
@@ -1042,9 +1311,59 @@ export function dotsSchema(): Schema {
         maxItems: maxPieces,
         uniqueItems: true,
       },
+      side: {
+        description:
+          'A side of a plane figure by its part: "side-<n>" on the edge, "inner-<n>" inside it.',
+        type: "string",
+        pattern: "^(side-([1-9]|1[0-2])|inner-[1-8])$",
+      },
+      cell: {
+        description: 'A cell of a sheet of squared paper, by its part: "cell-3.0".',
+        type: "string",
+        pattern: "^cell-([0-9]|1[01])\\.([0-9]|1[01])$",
+      },
+      stick: {
+        description: "A stick of a text lifted from one place and put on another.",
+        type: "object",
+        properties: {
+          from: symbolPlace("The place the stick is lifted from."),
+          to: symbolPlace("The place it is put on."),
+        },
+        required: ["from", "to"],
+      },
+      supposed: {
+        description:
+          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, how it takes the halves of a figure on squared paper, or the sticks of a text it moves, one after another from the text as given.",
+        type: "object",
+        properties: {
+          sides: {
+            description:
+              "The sides counted, each once; in a state those of the edge in order and then the inner ones.",
+            type: "array",
+            items: ref("A side.", "side"),
+            minItems: 1,
+            maxItems: maxPlaneCorners + maxInner,
+            uniqueItems: true,
+          },
+          halves: {
+            description:
+              "Each half counted as a whole square, none of them counted, or two by two as one square.",
+            enum: [...halvesAs],
+          },
+          sticks: {
+            description: "The sticks moved, in order.",
+            type: "array",
+            items: closed("A stick moved.", "stick"),
+            minItems: 1,
+            maxItems: maxSupposed,
+          },
+        },
+        minProperties: 1,
+        maxProperties: 1,
+      },
       move: {
         description:
-          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one; or a staircase's steps pushed out.",
+          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one; a staircase's steps pushed out; two halves of squares joined; or a reading of the picture supposed.",
         oneOf: [
           {
             description: "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -1100,20 +1419,9 @@ export function dotsSchema(): Schema {
           },
           {
             description:
-              "A stick of a text lifted and put on a place with no stick of the same number.",
+              "A stick of a text lifted and put on a place with no stick, of the same number or, where a stick goes across, of any digit, plus or minus.",
             type: "object",
-            properties: {
-              move: {
-                description: "The stick's two places.",
-                type: "object",
-                properties: {
-                  from: symbolPlace("The place the stick is lifted from."),
-                  to: symbolPlace("The place it is put on."),
-                },
-                required: ["from", "to"],
-                unevaluatedProperties: false,
-              },
-            },
+            properties: { move: closed("The stick's two places.", "stick") },
             required: ["move"],
           },
           {
@@ -1169,6 +1477,28 @@ export function dotsSchema(): Schema {
               },
             },
             required: ["push"],
+          },
+          {
+            description: "A tap on a half of a square and then on another: the two are joined.",
+            type: "object",
+            properties: {
+              join: {
+                description: "The two halves, by their cells' parts.",
+                type: "array",
+                items: ref("A half.", "cell"),
+                minItems: 2,
+                maxItems: 2,
+                uniqueItems: true,
+              },
+            },
+            required: ["join"],
+          },
+          {
+            description:
+              "How an option reads the picture laid over it, in place of any laid before, and the very one laid let go.",
+            type: "object",
+            properties: { suppose: closed("The reading.", "supposed") },
+            required: ["suppose"],
           },
           {
             description: "A tap on a thing of the box: it is chosen, and the one chosen let go.",
@@ -1278,6 +1608,20 @@ export function dotsSchema(): Schema {
             items: { description: "A way.", enum: [...ways] },
             maxItems: ways.length,
             uniqueItems: true,
+          },
+          joined: {
+            description:
+              "On a scene that plays join, the halves joined, by their cells' parts in rows from the top left, an even count, with no word of which two were joined; empty where none is.",
+            type: "array",
+            items: ref("A half joined.", "cell"),
+            maxItems: maxHalves,
+            uniqueItems: true,
+          },
+          supposed: {
+            description:
+              "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
+            anyOf: [ref("The reading.", "supposed"), { description: "None.", type: "null" }],
+            unevaluatedProperties: false,
           },
           chosen: {
             description:

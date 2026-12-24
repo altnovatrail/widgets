@@ -8,6 +8,7 @@
 // panel, each ID once, every outline held to the test host's reading and every target a finger's
 // size.
 import { describe, expect, test } from "vitest";
+import { dots } from "../../kinds/dots/index.ts";
 import type { State } from "../../kinds/dots/kind.ts";
 import { overlap as polygonsOverlap } from "../../template/outline.ts";
 import type { Box } from "../frame.ts";
@@ -402,5 +403,70 @@ describe("every scene vector of digits", () => {
     }
     // The kind's cases, a sum of seven symbols, are laid smaller on a phone.
     expect(layout(textNamed("dots-digits-cases"), PANEL).moves).toBe(false);
+  });
+});
+
+describe("a stick that goes across the text", () => {
+  const key = textNamed("matchsticks-3-key");
+  const l = layout(key, PANEL);
+  const start = dots.start(key);
+  const on = (list: readonly Target[], id: string) => list.find((t) => t.id === id) as Target;
+
+  test("goes by a tap on a stick and one on the whole square of a minus, whose stick is its last", () => {
+    expect(on(targetsAt(l, key, start), "s2")).toMatchObject({ refused: "last-stick" });
+    expect(on(targetsAt(l, key, start), "s4")).toMatchObject({ refused: "equals-stays" });
+    const list = targetsAt(l, key, start, "s1:upper-left");
+    expect(on(list, "s2:upright").move).toEqual({
+      move: { from: "s1:upper-left", to: "s2:upright" },
+    });
+    // An empty place of another number takes it too.
+    expect(on(list, "s5:middle").move).toBeDefined();
+  });
+
+  test("is lifted off a plus by its upright alone, which leaves a minus", () => {
+    const made = dots.play(
+      key,
+      start,
+      { move: { from: "s1:upper-left", to: "s2:upright" } },
+      { version: 0, seed: "0" },
+    );
+    if (!made.ok) throw new Error(made.reason);
+    expect(on(targetsAt(l, key, made.state), "s2:upright").lift).toBe("s2:upright");
+    const said = tapSaid(
+      on(targetsAt(l, key, start, "s1:upper-left"), "s2:upright"),
+      partsAt(l, key, made.state),
+      undefined,
+      "en",
+    );
+    expect(said).toMatch(/Sign 2.*; Digit 1, reads 3/);
+  });
+
+  test("dashes every empty place it may go to, a minus's too", () => {
+    const lying = lyingOf(key, start);
+    const dashed = textFigures(textOf(l), lying, "s1:upper-left").filter((figure) =>
+      figure.look.includes("place"),
+    );
+    const own = textFigures(textOf(layout(five, PANEL)), lyingOf(five, dots.start(five)), "s1:top");
+    expect(dashed.length).toBeGreaterThan(own.filter((f) => f.look.includes("place")).length);
+  });
+
+  test("is laid by an option where it would lie, over a ghost where it lay", () => {
+    const riddle = textNamed("matchsticks-3-fork");
+    const sticks = [{ from: "s1:lower-left", to: "s1:middle" }];
+    const played = dots.play(
+      riddle,
+      dots.start(riddle),
+      { suppose: { sticks } },
+      {
+        version: 0,
+        seed: "0",
+      },
+    );
+    if (!played.ok) throw new Error(played.reason);
+    const panel = layout(riddle, PANEL);
+    const laid = stateLaid(panel, heldOf(riddle, played.state));
+    expect(laid.sticks.some((figure) => figure.look.endsWith(" supposed"))).toBe(true);
+    const parts = partsAt(panel, riddle, played.state);
+    expect(parts.find((part) => part.id === "s1")?.look).toBe("reads 9");
   });
 });

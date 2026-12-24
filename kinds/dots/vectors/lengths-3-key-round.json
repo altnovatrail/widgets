@@ -1,0 +1,44 @@
+{
+  "description": "The step of the lesson's Key that walks round the edge of the three squares joined: the ladybird goes along eight sides and never along the two inside.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4], [8, 4], [8, 8], [4, 8], [0, 8], [0, 4]],
+      "inner": [[[4, 4], [4, 8]], [[0, 4], [4, 4]]],
+      "sides": [{ "length": 5 }, {}, {}, {}, {}, {}, {}, {}],
+      "equal": true,
+      "unit": "m"
+    },
+    "operations": { "walk": {} },
+    "goal": { "round": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "walked": [] }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "walk": 1 }, "state": { "walked": [1] }, "goal": false },
+      { "move": { "walk": 2 }, "state": { "walked": [1, 2] }, "goal": false },
+      { "move": { "walk": 3 }, "state": { "walked": [1, 2, 3] }, "goal": false },
+      { "move": { "walk": 4 }, "state": { "walked": [1, 2, 3, 4] }, "goal": false },
+      { "move": { "walk": 5 }, "state": { "walked": [1, 2, 3, 4, 5] }, "goal": false },
+      { "move": { "walk": 6 }, "state": { "walked": [1, 2, 3, 4, 5, 6] }, "goal": false },
+      { "move": { "walk": 7 }, "state": { "walked": [1, 2, 3, 4, 5, 6, 7] }, "goal": false },
+      { "move": { "walk": 8 }, "state": { "walked": [1, 2, 3, 4, 5, 6, 7, 8] }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "path": [
+        { "walk": 1 },
+        { "walk": 2 },
+        { "walk": 3 },
+        { "walk": 4 },
+        { "walk": 5 },
+        { "walk": 6 },
+        { "walk": 7 },
+        { "walk": 8 }
+      ]
+    },
+    "ends": [{ "walked": [1, 2, 3, 4, 5, 6, 7, 8] }]
+  }
+}

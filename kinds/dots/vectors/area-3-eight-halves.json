@@ -1,0 +1,76 @@
+{
+  "description": "The most halves a scene joins: a turned square of eight halves, whose every set of halves joined two by two is a state, 128 of them, whichever two were joined.",
+  "scene": {
+    "squares": {
+      "across": 4,
+      "down": 4,
+      "figures": [{ "corners": [[2, 0], [4, 2], [2, 4], [0, 2]] }]
+    },
+    "operations": { "join": {} },
+    "goal": { "pairs": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "joined": [] }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "join": ["cell-1.0", "cell-2.0"] },
+        "state": { "joined": ["cell-1.0", "cell-2.0"] },
+        "goal": false
+      },
+      {
+        "move": { "join": ["cell-0.1", "cell-3.1"] },
+        "state": { "joined": ["cell-1.0", "cell-2.0", "cell-0.1", "cell-3.1"] },
+        "goal": false
+      },
+      {
+        "move": { "join": ["cell-0.2", "cell-3.2"] },
+        "state": {
+          "joined": ["cell-1.0", "cell-2.0", "cell-0.1", "cell-3.1", "cell-0.2", "cell-3.2"]
+        },
+        "goal": false
+      },
+      {
+        "move": { "join": ["cell-1.3", "cell-2.3"] },
+        "state": {
+          "joined": [
+            "cell-1.0",
+            "cell-2.0",
+            "cell-0.1",
+            "cell-3.1",
+            "cell-0.2",
+            "cell-3.2",
+            "cell-1.3",
+            "cell-2.3"
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        { "join": ["cell-1.0", "cell-2.0"] },
+        { "join": ["cell-0.1", "cell-3.1"] },
+        { "join": ["cell-0.2", "cell-3.2"] },
+        { "join": ["cell-1.3", "cell-2.3"] }
+      ]
+    },
+    "ends": [
+      {
+        "joined": [
+          "cell-1.0",
+          "cell-2.0",
+          "cell-0.1",
+          "cell-3.1",
+          "cell-0.2",
+          "cell-3.2",
+          "cell-1.3",
+          "cell-2.3"
+        ]
+      }
+    ]
+  }
+}

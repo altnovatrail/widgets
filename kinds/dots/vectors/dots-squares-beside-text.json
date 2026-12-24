@@ -1,0 +1,22 @@
+{
+  "description": "A figure on squared paper stands alone: beside a text it is refused.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 7,
+      "figures": [
+        {
+          "corners": [[1, 4], [3, 4], [3, 1], [5, 3], [5, 4], [7, 4], [5, 6], [3, 6]]
+        }
+      ]
+    },
+    "text": "5+3=8",
+    "operations": { "join": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/text", "message": "no member beside a figure on squared paper" }]
+  }
+}

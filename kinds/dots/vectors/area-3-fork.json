@@ -1,0 +1,50 @@
+{
+  "description": "The Fork of the lesson area of grade 3: a slanted figure of 7 whole squares and 4 halves takes 9; each option is laid as it takes the halves, two by two, each as a whole one, 11, or none, 7.",
+  "scene": {
+    "squares": {
+      "across": 8,
+      "down": 4,
+      "figures": [{ "corners": [[3, 1], [6, 1], [7, 2], [6, 3], [1, 3]] }]
+    },
+    "box": [9, 11, 7],
+    "operations": { "suppose": {}, "choose": {} },
+    "goal": { "area": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "supposed": null, "chosen": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "suppose": { "halves": "as-wholes" } },
+        "state": { "supposed": { "halves": "as-wholes" }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "halves": "left-out" } },
+        "state": { "supposed": { "halves": "left-out" }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "halves": "in-twos" } },
+        "state": { "supposed": { "halves": "in-twos" }, "chosen": null },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "halves": "in-twos" } },
+        "state": { "supposed": null, "chosen": null },
+        "goal": false
+      },
+      { "move": { "choose": 9 }, "state": { "supposed": null, "chosen": 9 }, "goal": true }
+    ],
+    [
+      { "move": { "suppose": { "halves": "halves" } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "sides": ["side-1"] } }, "refused": "not-a-move" },
+      { "move": { "suppose": {} }, "refused": "not-a-move" }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": { "figures": [{ "figure": 1, "twice": 18, "wholes": 7, "halves": 4 }] }
+  }
+}

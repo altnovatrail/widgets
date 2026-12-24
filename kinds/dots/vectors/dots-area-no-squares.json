@@ -1,0 +1,18 @@
+{
+  "description": "The area counts the squares of a figure on squared paper: on a drawing of lines it is refused.",
+  "scene": {
+    "points": { "A": [0, 0], "B": [4, 0], "C": [0, 4] },
+    "lines": [["A", "B"], ["B", "C"], ["A", "C"]],
+    "operations": { "choose": {} },
+    "box": [8, 9],
+    "goal": { "area": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/area", "message": "a figure on squared paper, whose squares it counts" }
+    ]
+  }
+}

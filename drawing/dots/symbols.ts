@@ -1,7 +1,8 @@
 // Where the panel of dots lays a text of digits and signs, in CSS pixels, from the scene and the
 // width alone: the symbols side by side in one line, centred, each digit the seven places of a
 // digital clock on a block one step wide and two high, each sign narrower, its sticks shorter, on
-// the digits' middle line; every place with its stick and the band a tap and a mark are read
+// the digits' middle line, a minus as a plus with no upright stick where a stick goes across the
+// text; every place with its stick and the band a tap and a mark are read
 // against — a digit's bands as a lattice's, their corners cut where two meet, a sign's sharing its
 // square or its line —; the step the largest whole four the panel's room holds, and the device's
 // most. Which places hold a stick at a state, which stick is lifted and which empty places are then
@@ -76,6 +77,8 @@ export interface LaidText {
   readonly symbols: readonly LaidSymbol[];
   /** Every place, symbol by symbol, each digit's top to bottom, the left first. */
   readonly spots: readonly LaidSpot[];
+  /** Whether a stick goes from any symbol to any other. */
+  readonly across: boolean;
   /** Where the text's room ends. */
   readonly bottom: number;
 }
@@ -141,11 +144,12 @@ function spotOf(
 /**
  * The places of a sign within its square of `t` about a centre: a plus's two sticks cross there,
  * its square cut along its diagonals, the left and right triangles the stick across, the top and
- * bottom the upright; a minus's stick across holds a band's width; an equals's two sticks lie a
+ * bottom the upright, and so does a minus with a place for that stick; any other minus's stick
+ * across holds a band's width; an equals's two sticks lie a
  * quarter of the square from the middle, each band reaching from the middle line out.
  */
 function signSpans(
-  char: string,
+  { char, places }: Pick<TextSymbol, "char" | "places">,
   c: Point,
   t: number,
   half: number,
@@ -162,7 +166,7 @@ function signSpans(
     { x: c.x + h, y: y1 },
     { x: c.x - h, y: y1 },
   ];
-  if (char === "+") {
+  if (places.includes("upright")) {
     const [l, r, top, bottom] = [c.x - h, c.x + h, c.y - h, c.y + h];
     return [
       {
@@ -228,7 +232,7 @@ export function layText(
     const held = sticks[index] ?? [];
     const spots =
       symbol.number === null
-        ? signSpans(symbol.char, { x: left + t / 2, y: y0 + step }, t, half).map((s) =>
+        ? signSpans(symbol, { x: left + t / 2, y: y0 + step }, t, half).map((s) =>
             spotOf(symbol, index, s.place, held, s.span, s.outline),
           )
         : symbol.places.map((place) => {
@@ -259,6 +263,7 @@ export function layText(
     box: { x: (width - span) / 2, y: top, width: span, height },
     symbols,
     spots: symbols.flatMap((symbol) => symbol.spots),
+    across: digits.across,
     bottom: top + height,
   };
 }
@@ -279,18 +284,30 @@ export const undoes = (scene: Pick<Scene, "digits" | "plays">): boolean =>
 const lies = (lying: Lying, spot: LaidSpot): boolean =>
   (lying[spot.symbol] ?? []).includes(spot.place);
 
-/** The number a lifted stick is of; null where none is lifted, or it is of no place laid. */
-function liftedNumber(t: LaidText, lifted: string | undefined): number | null {
-  const spot = t.spots.find((s) => s.part === lifted);
-  return spot === undefined ? null : (t.symbols[spot.symbol]?.number ?? null);
+/**
+ * Whether a stick lifted may go to a place, by the symbols of the two: of one number, or, where a
+ * stick goes across the text, of any but an equals; to none while none is lifted.
+ */
+function goesTo(t: LaidText, lifted: string | undefined, spot: LaidSpot): boolean {
+  const from = t.spots.find((s) => s.part === lifted);
+  if (from === undefined) return false;
+  const to = t.symbols[spot.symbol] as LaidSymbol;
+  if (t.across) return to.char !== "=";
+  const number = t.symbols[from.symbol]?.number ?? null;
+  return number !== null && to.number === number;
 }
 
 /**
  * The figures of a text at a state: the stick lifted on a violet disc; a stick on each place that
- * holds one; and, while a stick is lifted, every empty place of its number dashed.
+ * holds one; and, while a stick is lifted, every empty place it may go to dashed. Where an option's
+ * sticks are supposed moved, those lie in the look of a supposition, and a ghost where each lay.
  */
-export function textFigures(t: LaidText, lying: Lying, lifted: string | undefined): Drawn[] {
-  const number = liftedNumber(t, lifted);
+export function textFigures(
+  t: LaidText,
+  lying: Lying,
+  lifted: string | undefined,
+  supposed = false,
+): Drawn[] {
   const disc = t.spots
     .filter((spot) => spot.part === lifted && lies(lying, spot))
     .map((spot) =>
@@ -302,9 +319,12 @@ export function textFigures(t: LaidText, lying: Lying, lifted: string | undefine
       ),
     );
   const sticks = t.spots.flatMap((spot) => {
-    if (lies(lying, spot)) return placeFigures(t, spot, true);
-    const dashed = number !== null && t.symbols[spot.symbol]?.number === number;
-    return dashed ? placeFigures(t, spot, false) : [];
+    const holds = lies(lying, spot);
+    const figures = placeFigures(t, spot, holds);
+    if (supposed && holds !== spot.given) {
+      return figures.map((one) => ({ ...one, look: `${one.look} supposed` }));
+    }
+    return holds || goesTo(t, lifted, spot) ? figures : [];
   });
   return [...disc, ...sticks];
 }
@@ -316,7 +336,31 @@ export interface TextTarget {
   readonly shape: readonly Point[];
   readonly move?: Move;
   readonly lift?: string;
+  readonly refused?: string;
 }
+
+/**
+ * What a tap on a plus or a minus does where a stick goes across the text. The sign is one target,
+ * its whole square: a plus gives its upright stick, which leaves a minus, as the stick across alone
+ * would leave no sign; a minus takes the stick lifted, which makes a plus, and gives none, since its
+ * stick is its last.
+ */
+function signTarget(t: LaidText, symbol: LaidSymbol, lying: Lying, lifted: string | undefined) {
+  const [across, upright] = symbol.spots as readonly [LaidSpot, LaidSpot];
+  const square = { box: symbol.box, shape: cornersOf(symbol.box) };
+  const empty = [upright, across].find((spot) => !lies(lying, spot));
+  if (empty === undefined) return { id: upright.part, ...square, lift: upright.part };
+  return lifted !== undefined && goesTo(t, lifted, empty)
+    ? { id: empty.part, ...square, move: { move: { from: lifted, to: empty.part } } }
+    : { id: symbol.id, ...square, refused: "last-stick" };
+}
+
+const cornersOf = ({ x, y, width, height }: Box): Point[] => [
+  { x, y },
+  { x: x + width, y },
+  { x: x + width, y: y + height },
+  { x, y: y + height },
+];
 
 /**
  * What a tap may land on in a text, in the keys' order: every stick of a digit, symbol by symbol,
@@ -324,8 +368,10 @@ export interface TextTarget {
  * another lifting that one instead; then, while a stick is lifted, every empty place of its number
  * in the same order, a tap on which moves the stick there. The empty places come after every
  * stick, so a stick lifted or put back leaves each stick at its place in the keys' order, and the
- * cursor on the stick it lifted. A sign's sticks take no tap: none of them moves. None where the
- * scene plays no move, or a band is shorter than a finger.
+ * cursor on the stick it lifted. A sign's sticks take no tap: none of them moves. Where a stick goes
+ * across the text the empty places are every digit's, and each sign is a target after them: a plus
+ * or a minus as signTarget says, an equals saying that its sticks stay. None where the scene plays
+ * no move, or a band is shorter than a finger.
  */
 export function textTargets(
   scene: Pick<Scene, "plays">,
@@ -334,7 +380,6 @@ export function textTargets(
   lifted: string | undefined,
 ): TextTarget[] {
   if (t === null || !movesOn(scene, t)) return [];
-  const number = liftedNumber(t, lifted);
   const digits = t.spots.filter((spot) => (t.symbols[spot.symbol]?.number ?? null) !== null);
   const at = (spot: LaidSpot) => ({
     id: spot.part,
@@ -342,14 +387,18 @@ export function textTargets(
     shape: spot.outline[0] as readonly Point[],
   });
   const sticks = digits.filter((spot) => lies(lying, spot));
-  const empty = digits.filter(
-    (spot) => !lies(lying, spot) && number !== null && t.symbols[spot.symbol]?.number === number,
-  );
+  const empty = digits.filter((spot) => !lies(lying, spot) && goesTo(t, lifted, spot));
+  const signs = t.across ? t.symbols.filter((symbol) => symbol.number === null) : [];
   return [
     ...sticks.map((spot) => ({ ...at(spot), lift: spot.part })),
     ...empty.map((spot) => ({
       ...at(spot),
       move: { move: { from: lifted as string, to: spot.part } },
     })),
+    ...signs.map((symbol) =>
+      symbol.char === "="
+        ? { id: symbol.id, box: symbol.box, shape: cornersOf(symbol.box), refused: "equals-stays" }
+        : signTarget(t, symbol, lying, lifted),
+    ),
   ];
 }

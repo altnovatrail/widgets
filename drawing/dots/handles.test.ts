@@ -66,6 +66,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("walk" in move) return { name: "walk", args: { side: move.walk } };
   if ("write" in move) return { name: "write", args: move.write as unknown as Json };
   if ("push" in move) return { name: "push", args: { steps: move.push } };
+  if ("join" in move) return { name: "join", args: { halves: move.join as unknown as Json } };
+  if ("suppose" in move) return { name: "suppose", args: move.suppose as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
   return { name: "", args: {} };
 }
@@ -208,7 +210,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are ten moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are twelve moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -219,6 +221,8 @@ describe("the arguments of the handles of dots", () => {
       ["walk", "solve"],
       ["write", "solve"],
       ["push", "solve"],
+      ["join", "solve"],
+      ["suppose", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
       ["show_shared", "solve"],
@@ -458,6 +462,8 @@ describe("the handles of dots through the shell", () => {
       walk: { side: 1 },
       write: { side: 1, length: 9 },
       push: { steps: "across" },
+      join: { halves: ["cell-0.0", "cell-1.0"] },
+      suppose: { halves: "in-twos" },
       choose: { thing: 3 },
       show_figures: { size: 1 },
       show_squares: { square: 1 },

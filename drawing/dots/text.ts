@@ -2,7 +2,8 @@
 // and the log of calls — a piece by its number, a point by its name, a stretch of a line by its two
 // points, a band by its colour and its side by its number, a stick, an empty place and a cell of
 // a lattice of sticks, a symbol of a text and a place of it, a plane figure and its side by its
-// number, the row of options and its things, the line of
+// number, one inside it among them, a cell of a sheet of squared paper and the tray of the squares
+// made, the row of options and its things, the line of
 // copies, its empty copy and a copy by its pieces, the line of figures the tutor shows — and what a
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
 // the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
@@ -81,6 +82,24 @@ const words = {
     walkedRound: "The ladybird has gone all the way round.",
     walkFirst: "First walk the ladybird all the way round.",
     noStep: "Tap a step going across or a step going down.",
+    inner: "Side inside",
+    run: "Sides",
+    insideSide: "This side has gone inside: it is not on the edge.",
+    counted: "counted",
+    whole: "whole square",
+    half: "half a square",
+    part: "part of a square",
+    joined: "joined",
+    tray: "Squares made of halves",
+    made: "squares made",
+    squaresPanel: "A figure on squared paper.",
+    noHalf: "That square is not a half. Tap half a square.",
+    joinedAlready: "That half is joined already.",
+    lastStick: "Leave this stick: it is the last one here.",
+    equalsStays: "The equals sign keeps both its sticks.",
+    "as-wholes": "each half counted as a whole square",
+    "left-out": "halves not counted",
+    "in-twos": "two halves counted as one square",
   },
   ru: {
     piece: "Кусок",
@@ -145,6 +164,24 @@ const words = {
     walkedRound: "Божья коровка уже обошла весь край.",
     walkFirst: "Сначала проведи божью коровку по всему краю.",
     noStep: "Коснись ступеньки, которая идёт вбок или вниз.",
+    inner: "Сторона внутри",
+    run: "Стороны",
+    insideSide: "Эта сторона ушла внутрь: на краю её нет.",
+    counted: "посчитана",
+    whole: "целый квадратик",
+    half: "половинка",
+    part: "часть квадратика",
+    joined: "сложена",
+    tray: "Квадратики из половинок",
+    made: "квадратиков",
+    squaresPanel: "Фигура на клетчатой бумаге.",
+    noHalf: "Это не половинка. Коснись половинки квадратика.",
+    joinedAlready: "Эта половинка уже сложена.",
+    lastStick: "Эту палочку не трогай: она здесь последняя.",
+    equalsStays: "У знака «равно» обе палочки остаются на месте.",
+    "as-wholes": "каждая половинка посчитана как целый квадратик",
+    "left-out": "половинки не посчитаны",
+    "in-twos": "две половинки посчитаны как один квадратик",
   },
 } as const;
 
@@ -153,7 +190,9 @@ const words = {
  * shaded, or of pieces kept already, a stick laid where one lies, a length tapped with no side
  * chosen, and a length on a side whose length is given; a side walked that does not lead on from the
  * ladybird, or once she has gone all round, and a length before she has; a long or a tall side
- * tapped for a step; any other in general words.
+ * tapped for a step, and a side inside the figure for one of its edge; a square that is no half, and
+ * a half joined already; the last stick of a symbol and a stick of an equals; any other in general
+ * words.
  */
 export function refusal(reason: string, lang: Language): string {
   const w = words[lang];
@@ -165,6 +204,11 @@ export function refusal(reason: string, lang: Language): string {
   if (reason === "walked-round") return w.walkedRound;
   if (reason === "walk-first") return w.walkFirst;
   if (reason === "no-step") return w.noStep;
+  if (reason === "inside") return w.insideSide;
+  if (reason === "no-half") return w.noHalf;
+  if (reason === "joined") return w.joinedAlready;
+  if (reason === "last-stick") return w.lastStick;
+  if (reason === "equals-stays") return w.equalsStays;
   return reason === "kept" ? w.keptAlready : w.refused;
 }
 
@@ -294,6 +338,39 @@ export function sideLook(side: Side, ringed: boolean, lang: Language): string {
 
 /** A side of a plane figure, by its number from the first corner: "Side 2". */
 export const edgeLabel = (side: number, lang: Language): string => `${words[lang].edge} ${side}`;
+
+/** A side inside a plane figure, by its number: "Side inside 1". */
+export const innerLabel = (side: number, lang: Language): string => `${words[lang].inner} ${side}`;
+
+/** A run of sides told one length together, by its first side and its last: "Sides 1–3". */
+export const runLabel = (sides: readonly number[], lang: Language): string =>
+  `${words[lang].run} ${sides[0]}–${sides[sides.length - 1]}`;
+
+/** What a cell of squared paper shows of the figure: "half a square; joined", nothing outside it. */
+export function squareLook(
+  of: "whole" | "half" | "rest" | "none",
+  joined: boolean,
+  chosen: boolean,
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (of === "none") return "";
+  return [
+    of === "whole" ? w.whole : of === "half" ? w.half : w.part,
+    ...(joined ? [w.joined] : []),
+    ...(chosen ? [w.chosen] : []),
+  ].join("; ");
+}
+
+/** What the tray shows: how many squares the halves joined make, "squares made: 2". */
+export const joinedLook = (count: number, lang: Language): string =>
+  `${words[lang].made}: ${count}`;
+
+/** What a figure shows of how its halves are counted. */
+export const supposedLook = (
+  halves: "as-wholes" | "left-out" | "in-twos",
+  lang: Language,
+): string => words[lang][halves];
 
 /**
  * What a side of a plane figure shows: the length the picture gives it, "9 cm", or "asked" for its

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R283.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R284.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6418,3 +6418,27 @@
 - a third or any other part as the learner's move — no task of the topic's lesson asks it, and the button would need a number;
 - the state as the shapes and the total — two ways to one row would be one state, but a row off could no longer be put back;
 - the goal `values` for the lesson's first steps — nothing is written there, so it says nothing of the new row.
+
+## What the third year's lessons ask of `dots`
+
+**R283. `dots` tells a figure made of equal ones by its inner sides, counts an area on squared paper from the figure's corners, and moves a stick across a text; a fork's option lays how it reads the picture by one move, `suppose`, which answers nothing.**
+- **An inner side is a part and no side of the edge**: marked by a hint, in no walk and no perimeter. `equal` says in the scene that every side is one length, and a length told of several sides is a `run`.
+- **An area is a member of its own, `squares`**, each figure by its corners, the area worked out from them and not from the squares counted. Two halves joined are a set of halves, stay joined, and number eight at most.
+- **A symbol stays a symbol.** Where a stick goes across the text a digit, a plus or a minus keeps its last stick and an equals both of its own: a tap that would take one is refused in words.
+- **`across` stands on the operation and on the goal**, on both or on neither, so every scene written before keeps its rules and its key.
+- **A row of squares asked goes to 33**, 100 sticks, past what any lattice draws.
+
+— *Why:* three equal squares joined are judged by what is no longer on the edge, so the picture has to show the sides inside and a hint to mark them, and ticks on the edge alone would give them away. The corners give every area exactly, the half of a box of 1 by 3 too, where counting whole squares and halves gives none. Which two halves make a square changes nothing, and pairs in the state make 764 states of eight halves and 9,496 of ten, past the limit; sets make 128 of eight. A stick taken from a 1 or a minus whose last it is would leave a gap that reads as nothing or joins the digits beside it into another number. An option of a fork plays one move, and an option two sticks away, a figure's sides counted twice or a half counted whole are no moves of the learner's: laid as a supposition they show the option's thought and touch neither the state the learner builds nor the solver.
+
+— *Rejected:*
+- a figure's inner sides as `sides` with a flag — the walk, the perimeter and the ways across and down would each have to leave them out;
+- ticks on inner sides — a mark on each of the sixteen sides of a plus of five squares, which says no more than that they are equal;
+- the area on `paper`, its cells the pieces — a piece is a set of the drawing's lines, a half has no cell there, and its goal counts shapes;
+- the halves joined told by their pairs, or a pair parted by a tap — more states, and the bar's undo does it;
+- a half joined on the place of the other half — a child counts the squares made, which the tray shows apart;
+- a symbol that may vanish — `11` less a stick of a 1 reads as nothing a sum can hold;
+- a stick across the text by default — the keys of the tasks of digits of the second year are read with a stick that stays within its number;
+- the option played as two moves of the learner's, or as the text it makes — a step plays one move for an option, and the text says nothing of the sticks;
+- a stick taken away by a tap — «Сам» asks how many squares are left, which a scene with its sticks left out asks already.
+
+— *Consequence:* `kinds/dots/` — the plane figure, the squares, the supposition, the digits, the scene, the kind, the schema, the handles and the vectors `lengths-3-*`, `area-3-*`, `matchsticks-3-*`, `dots-plane-inner-*`, `dots-plane-run-*`, `dots-squares-*`, `dots-suppose-*`, `dots-across-*`; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`.

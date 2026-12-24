@@ -630,3 +630,113 @@ describe("a row of options of numbers to 100", () => {
     }
   });
 });
+
+describe("a plane figure made of several joined at their sides", () => {
+  const key = named("lengths-3-key");
+  const l = layout(key, PANEL);
+
+  test("draws its sides inside as the others, each a part whose tap says that it is not on the edge", () => {
+    expect(l.plane?.inner).toHaveLength(2);
+    const parts = panelParts(l, "ru");
+    expect(parts.find((part) => part.id === "inner-1")?.label).toBe("Сторона внутри 1");
+    const inner = targets(key, l, null, [], undefined, []).find((t) => t.id === "inner-1");
+    expect(inner?.refused).toBe("inside");
+    for (const lang of ["en", "ru"] as const) {
+      expect(refusal("inside", lang)).not.toBe("");
+    }
+    const writes = sceneOf({
+      plane: {
+        ...(jsonOf("lengths-3-key").plane as object),
+      },
+      box: [5, 6],
+      operations: { write: {} },
+      goal: { perimeter: {} },
+    });
+    const wide = layout(writes, 640);
+    expect(wide.plane?.taps.has("write")).toBe(true);
+    expect(targets(writes, wide, null, [], undefined, []).map((t) => t.id)).toContain("inner-2");
+  });
+
+  test("lays a length of several sides past those sides' own, with a stroke at each end", () => {
+    const run = named("lengths-3-run");
+    for (const width of widths) {
+      const laid = layout(run, width);
+      const [top] = laid.plane?.runs ?? [];
+      const sides = laid.plane?.edges.slice(0, 3) ?? [];
+      expect(top?.sides).toEqual([1, 2, 3]);
+      for (const side of sides) {
+        expect(meet(top?.box as Box, side.label), `${width}`).toBe(false);
+      }
+      expect(panelParts(laid, "en").find((part) => part.id === "run-1")?.label).toBe("Sides 1–3");
+    }
+    const start = dots.start(run);
+    const laid = layout(run, PANEL);
+    const parts = shownParts(laid, heldOf(run, start), stateLaid(laid, heldOf(run, start)), "en");
+    expect(parts.find((part) => part.id === "run-1")?.look).toBe("36 cm");
+  });
+
+  test("keeps the line beside a run of slanting sides within the panel", () => {
+    const slope = sceneOf({
+      plane: {
+        corners: [
+          [0, 0],
+          [8, 0],
+          [4, 8],
+          [2, 4],
+        ],
+        inner: [
+          [
+            [2, 4],
+            [8, 0],
+          ],
+        ],
+        sides: [{ length: 5 }, { length: 5 }, { length: 2 }, { length: 3 }],
+        runs: [{ from: 3, to: 4, length: 5 }],
+        unit: "cm",
+      },
+      operations: {},
+    });
+    for (const width of [240, ...widths]) {
+      const laid = layout(slope, width);
+      const panel = { x: 0, y: 0, width, height: laid.height };
+      const run = laid.plane?.runs[0]?.box as Box;
+      expect(within(run, panel), `${width}`).toBe(true);
+    }
+  });
+
+  test("lays a band under each side an option counts, and says so", () => {
+    const fork = named("lengths-3-fork");
+    const laid = layout(fork, PANEL);
+    const state = play(fork, dots.start(fork), { suppose: { sides: ["side-1", "inner-1"] } });
+    const held = heldOf(fork, state);
+    const drawn = stateLaid(laid, held);
+    const figures = [...drawn.shaded, ...drawn.sticks, ...drawn.lengths];
+    expect(figures.filter((figure) => figure.look === "side-counted")).toHaveLength(2);
+    const parts = shownParts(laid, held, drawn, "en");
+    expect(parts.find((part) => part.id === "inner-1")?.look).toBe(said("en").counted);
+    // A side counted keeps the words of its length.
+    expect(parts.find((part) => part.id === "side-1")?.look).toBe(`asked; ${said("en").counted}`);
+    expect(movedParts({ move: { suppose: { sides: ["side-1", "inner-1"] } } })).toEqual([
+      "side-1",
+      "inner-1",
+    ]);
+  });
+
+  test("leaves out the lengths of equal sides that no clear place holds, on the figure and in words", () => {
+    const plus = named("lengths-3-plus");
+    const laid = layout(plus, PANEL);
+    const bare = laid.plane?.edges.filter((edge) => edge.label.width === 0) ?? [];
+    expect(bare.length).toBeGreaterThan(0);
+    const start = dots.start(plus);
+    const showing = answerOf(plus, start, unasked);
+    if (typeof showing === "string") throw new Error(showing);
+    const held = heldOf(plus, start);
+    const state = stateLaid(laid, held);
+    const told = shownLaid(laid, state.height, showing);
+    const parts = shownParts(laid, held, state, "en", told);
+    const id = `side-${bare[0]?.number}`;
+    expect(parts.find((part) => part.id === id)?.look).toBe("");
+    const written = told.over.filter((figure) => figure.look === "told");
+    expect(written).toHaveLength(showing.lengths.length - bare.length);
+  });
+});

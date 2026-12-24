@@ -1,0 +1,67 @@
+{
+  "description": "The Fork of the lesson lengths of grade 3: two equal squares in a row go round in 42 cm, so a side is a sixth of it, 7 cm; each option is laid as the sides it counts, the six of the edge, all seven, or the four of one square.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [8, 4], [4, 4], [0, 4]],
+      "inner": [[[4, 0], [4, 4]]],
+      "sides": [{ "length": "?" }, {}, {}, {}, {}, {}],
+      "equal": true,
+      "unit": "cm"
+    },
+    "operations": { "suppose": {} },
+    "goal": { "side-length": { "perimeter": 42 } }
+  },
+  "seed": "0",
+  "start": { "state": { "supposed": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": { "sides": ["side-1", "side-2", "side-3", "side-4", "side-5", "side-6"] }
+        },
+        "state": {
+          "supposed": { "sides": ["side-1", "side-2", "side-3", "side-4", "side-5", "side-6"] }
+        },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "sides": ["inner-1", "side-6", "side-5", "side-1"] } },
+        "state": { "supposed": { "sides": ["side-1", "side-5", "side-6", "inner-1"] } },
+        "goal": false
+      },
+      {
+        "move": { "suppose": { "sides": ["side-1", "side-5", "side-6", "inner-1"] } },
+        "state": { "supposed": null },
+        "goal": false
+      }
+    ],
+    [
+      { "move": { "suppose": { "sides": ["side-7"] } }, "refused": "no-side" },
+      { "move": { "suppose": { "sides": ["side-1", "side-1"] } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "sides": [] } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "halves": "in-twos" } }, "refused": "not-a-move" },
+      {
+        "move": { "suppose": { "sides": ["side-1"], "halves": "in-twos" } },
+        "refused": "not-a-move"
+      },
+      { "move": { "suppose": ["side-1"] }, "refused": "not-a-move" },
+      { "move": { "join": ["cell-0.0", "cell-1.0"] }, "refused": "op-not-in-scene" }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "side": 1,
+      "sides": [7, 7, 7, 7, 7, 7],
+      "steps": [
+        { "side": 1, "length": 7, "by": "perimeter", "from": [], "among": 6 },
+        { "side": 2, "length": 7, "by": "equal", "from": [1] },
+        { "side": 3, "length": 7, "by": "equal", "from": [1] },
+        { "side": 4, "length": 7, "by": "equal", "from": [1] },
+        { "side": 5, "length": 7, "by": "equal", "from": [1] },
+        { "side": 6, "length": 7, "by": "equal", "from": [1] }
+      ]
+    }
+  }
+}

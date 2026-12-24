@@ -5,18 +5,29 @@
 // worked out here, as a child does it, by three rules taken in turn until none tells more: a side
 // of ticks takes its twin's length; on a figure whose every side runs across or down, the one side
 // of a way across, or up and down, whose length is not told is what the sides going the other way
-// add up to less the rest; and, where the scene gives the perimeter, the one side left is the
-// perimeter less the others. The perimeter is the sides' sum, or on such a figure twice the sides
+// add up to less the rest; and, where the scene gives the perimeter, the one side left, or each of
+// the equal sides left alike, is its share of the perimeter less the others. The perimeter is the sides' sum, or on such a figure twice the sides
 // that go right, or left, and twice those that go down, or up, as a staircase's steps pushed out to
-// its long and tall sides show it. The module finds no answer beside what a goal asks.
+// its long and tall sides show it. A figure made of several joined at their sides says so by its inner
+// sides, each between two corners within it: a part to mark, in no walk and no perimeter, and with
+// no length of its own. A run of sides along one straight line may have one length told of it whole,
+// which its equal sides share. Where the scene says every side is equal the picture ticks none, as ticks on
+// the sides of the edge alone would tell them from those inside. The module finds no answer beside
+// what a goal asks.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { meet, sidesOf } from "./bands.js";
-import { maxCoordinate, type Place, turn, twiceArea } from "./pieces.js";
+import { inside, maxCoordinate, type Place, turn, twiceArea } from "./pieces.js";
 
 /** The fewest and the most corners of a plane figure. */
 export const minPlaneCorners = 3;
 export const maxPlaneCorners = 12;
+
+/** The most inner sides: four squares in a square have four, and five in a row or a plus four too. */
+export const maxInner = 8;
+
+/** The most runs of sides with one length: one along each side of a figure's box. */
+export const maxRuns = 4;
 
 /** The least and the greatest length the scene writes on a side: the numbers of a second year. */
 export const minLength = 1;
@@ -54,10 +65,33 @@ export interface PlaneSide {
   readonly ticks: number;
 }
 
+/** A side of two of the figures the plane figure is made of, inside it. */
+export interface InnerSide {
+  /** Its number from 1, in the scene's order. */
+  readonly number: number;
+  readonly from: Place;
+  readonly to: Place;
+}
+
+/** Sides one after another along one straight line, of which the picture tells the length together. */
+export interface Run {
+  /** Its number from 1, in the scene's order. */
+  readonly number: number;
+  /** Its sides, by their numbers, in their order. */
+  readonly sides: readonly number[];
+  readonly length: number;
+}
+
 export interface Plane {
   /** The corners in the scene's order round the figure. */
   readonly corners: readonly Place[];
   readonly sides: readonly PlaneSide[];
+  /** The sides inside the figure, where it is made of several joined; none on any other. */
+  readonly inner: readonly InnerSide[];
+  /** The runs of sides with a length told of each together. */
+  readonly runs: readonly Run[];
+  /** Whether the scene says that every side is equal, with no tick to show it. */
+  readonly equal: boolean;
   /** The unit written after each length; null where the scene writes none. */
   readonly unit: string | null;
   /** Whether every side runs across or down: the sides of each way then add up alike both ways. */
@@ -69,6 +103,18 @@ export interface Plane {
 /** The part of the figure, and of a side of it by its number. */
 export const PLANE_PART = "plane";
 export const edgePart = (side: number): string => `side-${side}`;
+
+/** The part of an inner side by its number. */
+export const innerPart = (side: number): string => `inner-${side}`;
+
+/** The part of a run of sides by its number. */
+export const runPart = (run: number): string => `run-${run}`;
+
+/** Every side's part, those of the edge from the first corner and then the inner ones. */
+export const sideParts = (plane: Pick<Plane, "sides" | "inner">): string[] => [
+  ...plane.sides.map((side) => edgePart(side.number)),
+  ...plane.inner.map((side) => innerPart(side.number)),
+];
 
 /** Whether a side's length is given as a number. */
 export const isGiven = (side: PlaneSide): boolean => typeof side.length === "number";
@@ -83,43 +129,143 @@ export function wayOf(side: Pick<PlaneSide, "from" | "to">): Way | null {
 const forward = (side: Pick<PlaneSide, "from" | "to">): boolean =>
   side.to.x > side.from.x || side.to.y > side.from.y;
 
-function readCorners(value: unknown, errors: SceneError[]): Place[] | undefined {
-  const items = array(value, "/plane/corners", errors, minPlaneCorners, maxPlaneCorners);
+/** Whether two corners stand at one place. */
+const samePlace = (a: Place, b: Place): boolean => a.x === b.x && a.y === b.y;
+
+/** A corner's place, [x, y], each no more than the greatest given. */
+export function readPlace(
+  value: unknown,
+  at: string,
+  errors: SceneError[],
+  most: { readonly x: number; readonly y: number } = { x: maxCoordinate, y: maxCoordinate },
+): Place | undefined {
+  const pair = array(value, at, errors, 2, 2);
+  if (pair === undefined) return undefined;
+  const x = integer(pair[0], pointer(at, 0), errors, 0, most.x);
+  const y = integer(pair[1], pointer(at, 1), errors, 0, most.y);
+  return x === undefined || y === undefined ? undefined : { x, y };
+}
+
+/** The corners of a figure in their order round it, each at a place of its own. */
+export function readCorners(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  mostCorners: number = maxPlaneCorners,
+  most?: { readonly x: number; readonly y: number },
+): Place[] | undefined {
+  const items = array(value, path, errors, minPlaneCorners, mostCorners);
   if (items === undefined) return undefined;
   const corners: Place[] = [];
   for (const [i, item] of items.entries()) {
-    const at = pointer("/plane/corners", i);
-    const pair = array(item, at, errors, 2, 2);
-    if (pair === undefined) return undefined;
-    const x = integer(pair[0], pointer(at, 0), errors, 0, maxCoordinate);
-    const y = integer(pair[1], pointer(at, 1), errors, 0, maxCoordinate);
-    if (x === undefined || y === undefined) return undefined;
-    if (corners.some((c) => c.x === x && c.y === y)) {
+    const at = pointer(path, i);
+    const place = readPlace(item, at, errors, most);
+    if (place === undefined) return undefined;
+    if (corners.some((c) => samePlace(c, place))) {
       errors.push({ path: at, message: "a corner at a place of its own" });
       return undefined;
     }
-    corners.push({ x, y });
+    corners.push(place);
   }
   return corners;
 }
 
+/** The inner sides as the scene writes them, each its two ends. */
+function readInner(value: unknown, errors: SceneError[]): InnerSide[] | undefined {
+  const items = array(value, "/plane/inner", errors, 1, maxInner);
+  if (items === undefined) return undefined;
+  const inner: InnerSide[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer("/plane/inner", i);
+    const ends = array(item, at, errors, 2, 2);
+    const from = ends && readPlace(ends[0], pointer(at, 0), errors);
+    const to = ends && readPlace(ends[1], pointer(at, 1), errors);
+    if (from === undefined || to === undefined) return undefined;
+    if (samePlace(from, to)) {
+      errors.push({ path: at, message: "a side between two places" });
+      return undefined;
+    }
+    inner.push({ number: i + 1, from, to });
+  }
+  return inner;
+}
+
+/**
+ * What keeps inner sides from being sides of the figures the plane figure is made of: each runs
+ * inside it from a corner, or from an end it shares with another inner side, and meets every other
+ * side at such an end alone.
+ */
+function checkInner(
+  corners: readonly Place[],
+  inner: readonly InnerSide[],
+  errors: SceneError[],
+): void {
+  const isEnd = (side: InnerSide, p: Place) => samePlace(side.from, p) || samePlace(side.to, p);
+  // Whether two stretches share more than an end of both.
+  const crosses = (a: InnerSide, [c, d]: readonly [Place, Place]): boolean => {
+    const shared = [c, d].filter((p) => isEnd(a, p));
+    if (shared.length !== 1) return shared.length === 2 || meet(a.from, a.to, c, d);
+    // Two stretches of one shared end meet again only where they lie along one line the same way.
+    const at = shared[0] as Place;
+    const [p, q] = [samePlace(a.from, at) ? a.to : a.from, samePlace(c, at) ? d : c];
+    const along = (p.x - at.x) * (q.x - at.x) + (p.y - at.y) * (q.y - at.y);
+    return turn(p, at, q) === 0 && along > 0;
+  };
+  // Twice every place, so that a middle is whole.
+  const twice = corners.map(({ x, y }) => ({ x: 2 * x, y: 2 * y }));
+  for (const side of inner) {
+    const at = pointer("/plane/inner", side.number - 1);
+    const others = inner.filter((one) => one !== side);
+    const loose = [side.from, side.to].find(
+      (p) => !corners.some((c) => samePlace(c, p)) && !others.some((one) => isEnd(one, p)),
+    );
+    const cut =
+      sidesOf(corners).some((one) => crosses(side, one)) ||
+      others.some((one) => crosses(side, [one.from, one.to]));
+    const middle = { x: side.from.x + side.to.x, y: side.from.y + side.to.y };
+    const message =
+      loose !== undefined
+        ? "a side between corners of the figure, or an end another inner side has too"
+        : cut
+          ? "a side that meets the others at its ends alone"
+          : !inside(middle, twice)
+            ? "a side inside the figure"
+            : undefined;
+    if (message !== undefined) {
+      errors.push({ path: at, message });
+      return;
+    }
+  }
+}
+
 /**
  * Each corner a turn and the figure one polygon that touches itself nowhere: a corner a straight
- * side passes is no corner, and two sides meet at their shared corner alone.
+ * side passes is no corner, but where an inner side ends at it and parts it in two, and two sides
+ * meet at their shared corner alone.
  */
-function checkOutline(corners: readonly Place[], errors: SceneError[]): void {
+export function checkOutline(
+  corners: readonly Place[],
+  path: string,
+  errors: SceneError[],
+  inner: readonly InnerSide[] = [],
+): void {
+  const before = errors.length;
   const n = corners.length;
   corners.forEach((corner, i) => {
     const before = corners[(i + n - 1) % n] as Place;
     const after = corners[(i + 1) % n] as Place;
-    if (turn(before, corner, after) === 0) {
+    const parts = inner.some(({ from, to }) => samePlace(from, corner) || samePlace(to, corner));
+    // Two sides one over the other turn nowhere either: they run back from the corner.
+    const back =
+      (after.x - corner.x) * (before.x - corner.x) + (after.y - corner.y) * (before.y - corner.y);
+    if (turn(before, corner, after) === 0 && (!parts || back > 0)) {
       errors.push({
-        path: pointer("/plane/corners", i),
+        path: pointer(path, i),
         message: "a corner the figure turns at: a straight side passes it",
       });
     }
   });
-  if (errors.length > 0) return;
+  if (errors.length > before) return;
   const sides = sidesOf(corners);
   for (let i = 0; i < n; i++) {
     for (let j = i + 2; j < n; j++) {
@@ -128,7 +274,7 @@ function checkOutline(corners: readonly Place[], errors: SceneError[]): void {
       const [c, d] = sides[j] as readonly [Place, Place];
       if (meet(a, b, c, d)) {
         errors.push({
-          path: "/plane/corners",
+          path,
           message: `a figure whose sides meet at their corners alone: sides ${i + 1} and ${j + 1} touch or cross`,
         });
         return;
@@ -164,6 +310,7 @@ function readSide(
 function readSides(
   value: unknown,
   corners: readonly Place[],
+  equal: boolean,
   errors: SceneError[],
 ): PlaneSide[] | undefined {
   const items = array(value, "/plane/sides", errors, minPlaneCorners, maxPlaneCorners);
@@ -176,6 +323,13 @@ function readSides(
   for (const [i, item] of items.entries()) {
     const read = readSide(item, pointer("/plane/sides", i), errors);
     if (read === undefined) return undefined;
+    if (equal && read.ticks > 0) {
+      errors.push({
+        path: pointer(pointer("/plane/sides", i), "ticks"),
+        message: 'no ticks beside "equal": every side is equal without them',
+      });
+      return undefined;
+    }
     const from = corners[i] as Place;
     const to = corners[(i + 1) % corners.length] as Place;
     if (read.length === "?" && sides.some((side) => side.length === "?")) {
@@ -187,7 +341,7 @@ function readSides(
     }
     sides.push({ number: i + 1, from, to, ...read });
   }
-  for (const side of sides.filter((one) => one.ticks > 0)) {
+  for (const side of equal ? sides : sides.filter((one) => one.ticks > 0)) {
     const at = pointer("/plane/sides", side.number - 1);
     const twins = sides.filter((one) => one.ticks === side.ticks);
     if (twins.length < 2) {
@@ -198,7 +352,7 @@ function readSides(
     if (isGiven(side) && first !== undefined && first.length !== side.length) {
       errors.push({
         path: pointer(at, "length"),
-        message: `the length of the sides of its ticks, ${first.length}`,
+        message: `the length of the sides ${equal ? "equal to it" : "of its ticks"}, ${first.length}`,
       });
       return undefined;
     }
@@ -207,16 +361,73 @@ function readSides(
 }
 
 /**
+ * The runs as the scene writes them, each its first and its last side and their length together:
+ * two sides or more, one after another along one straight line, no side in two runs.
+ */
+function readRuns(
+  value: unknown,
+  sides: readonly PlaneSide[],
+  errors: SceneError[],
+): Run[] | undefined {
+  const items = array(value, "/plane/runs", errors, 1, maxRuns);
+  if (items === undefined) return undefined;
+  const runs: Run[] = [];
+  for (const [i, item] of items.entries()) {
+    const at = pointer("/plane/runs", i);
+    const members = object(item, at, errors, ["from", "to", "length"]);
+    if (members === undefined) return undefined;
+    const from = integer(members.from, pointer(at, "from"), errors, 1, sides.length);
+    const to = integer(members.to, pointer(at, "to"), errors, 1, sides.length);
+    const length = integer(members.length, pointer(at, "length"), errors, minLength, maxLength);
+    if (from === undefined || to === undefined || length === undefined) return undefined;
+    const along = sides.filter(({ number }) => number >= from && number <= to);
+    const [first, last] = [along[0], along[along.length - 1]];
+    // A straight side parted by the ends of inner sides turns nowhere, so its parts are a run.
+    const straight =
+      first !== undefined &&
+      last !== undefined &&
+      // Sides all round the figure end where they begin, which is no line.
+      !samePlace(first.from, last.to) &&
+      along.every((side) => turn(first.from, last.to, side.to) === 0);
+    const message = !straight
+      ? "sides one after another along one straight line, the first before the last"
+      : along.length < 2
+        ? "two sides or more: the length of one is its own"
+        : runs.some((run) => run.sides.some((side) => side >= from && side <= to))
+          ? "sides of no other run"
+          : undefined;
+    if (message !== undefined) {
+      errors.push({ path: at, message });
+      return undefined;
+    }
+    runs.push({ number: i + 1, sides: along.map((side) => side.number), length });
+  }
+  return runs;
+}
+
+/**
  * A plane figure read from a scene; undefined with its errors added where the schema refuses it
  * or cannot say what is wrong: two corners at one place, a corner a straight side passes, sides
- * that touch or cross, other than one side for each corner, a second "?", ticks no other side has,
- * two lengths for one set of ticks, and lengths that do not fit the figure.
+ * that touch or cross, an inner side that is none, other than one side for each corner, a second
+ * "?", ticks no other side has or beside "equal", two lengths for one set of equal sides, and
+ * lengths that do not fit the figure.
  */
 export function readPlane(value: unknown, errors: SceneError[]): Plane | undefined {
   const before = errors.length;
-  const members = object(value, "/plane", errors, ["corners", "sides"], ["unit"]);
+  const members = object(
+    value,
+    "/plane",
+    errors,
+    ["corners", "sides"],
+    ["unit", "inner", "equal", "runs"],
+  );
   if (members === undefined) return undefined;
-  const corners = readCorners(members.corners, errors);
+  const corners = readCorners(members.corners, "/plane/corners", errors);
+  const inner = Object.hasOwn(members, "inner") ? readInner(members.inner, errors) : [];
+  const equal = Object.hasOwn(members, "equal");
+  if (equal && members.equal !== true) {
+    errors.push({ path: "/plane/equal", message: "true, or left out" });
+  }
   const unit = Object.hasOwn(members, "unit")
     ? string(
         members.unit,
@@ -226,14 +437,20 @@ export function readPlane(value: unknown, errors: SceneError[]): Plane | undefin
         "a unit of 1 to 4 letters",
       )
     : null;
-  if (corners === undefined || unit === undefined) return undefined;
-  checkOutline(corners, errors);
+  if (corners === undefined || inner === undefined || unit === undefined) return undefined;
+  checkOutline(corners, "/plane/corners", errors, inner);
   if (errors.length > before) return undefined;
-  const sides = readSides(members.sides, corners, errors);
-  if (sides === undefined) return undefined;
+  checkInner(corners, inner, errors);
+  if (errors.length > before) return undefined;
+  const sides = readSides(members.sides, corners, equal, errors);
+  const runs =
+    sides === undefined || !Object.hasOwn(members, "runs")
+      ? []
+      : readRuns(members.runs, sides, errors);
+  if (sides === undefined || runs === undefined) return undefined;
   const square = sides.every((side) => wayOf(side) !== null);
   const asked = sides.find((side) => side.length === "?")?.number ?? null;
-  const plane: Plane = { corners, sides, unit, square, asked };
+  const plane: Plane = { corners, sides, inner, runs, equal, unit, square, asked };
   const read = told(plane, null);
   if (typeof read === "string") {
     errors.push({ path: "/plane/sides", message: read });
@@ -242,12 +459,16 @@ export function readPlane(value: unknown, errors: SceneError[]): Plane | undefin
   return plane;
 }
 
-/** A length worked out: the side, its length, the rule that told it and the sides it read. */
+/**
+ * A length worked out: the side, its length, the rule that told it and the sides it read; and,
+ * where the perimeter or a run told it as one of several equal sides, how many share what is left.
+ */
 export interface Step {
   readonly side: number;
   readonly length: number;
-  readonly by: "ticks" | Way | "perimeter";
+  readonly by: "ticks" | "equal" | "run" | Way | "perimeter";
   readonly from: readonly number[];
+  readonly among?: number;
 }
 
 /** What the lengths given tell: each side's length, null where it is not told, and the steps. */
@@ -259,9 +480,33 @@ export interface Told {
 const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
 
 /**
+ * What a list of sides comes to: the lengths told, and for the sides of a run not all told, where the
+ * list holds them all, the run's; null where those do not tell it.
+ */
+function lengthOf(
+  plane: Plane,
+  lengths: readonly (number | null)[],
+  sides: readonly PlaneSide[],
+): number | null {
+  const numbers = sides.map((side) => side.number);
+  const open = (side: number) => (lengths[side - 1] ?? null) === null;
+  const runs = plane.runs.filter(
+    (run) => run.sides.some(open) && run.sides.every((side) => numbers.includes(side)),
+  );
+  const rest = numbers.filter((side) => !runs.some((run) => run.sides.includes(side)));
+  if (rest.some(open)) return null;
+  return sum([...rest.map((side) => lengths[side - 1] as number), ...runs.map((r) => r.length)]);
+}
+
+/** Whether two sides are equal, by the ticks they share or as the scene says every side is. */
+const areEqual = (plane: Plane, a: PlaneSide, b: PlaneSide): boolean =>
+  plane.equal || (a.ticks > 0 && a.ticks === b.ticks);
+
+/**
  * Every length the lengths given tell, with the perimeter where the scene gives it; or why they do
- * not fit the figure: a length worked out of 0 or less, a way whose sides told add up otherwise
- * one way than the other, or sides that add up to another perimeter than the one given.
+ * not fit the figure: a length worked out of 0 or less, equal sides that share no whole number
+ * each, a way whose sides told add up otherwise one way than the other, or sides that add up to
+ * another perimeter than the one given.
  */
 export function told(plane: Plane, total: number | null): Told | string {
   const { sides } = plane;
@@ -269,55 +514,90 @@ export function told(plane: Plane, total: number | null): Told | string {
     isGiven(side) ? (side.length as number) : null,
   );
   const steps: Step[] = [];
-  const set = (side: PlaneSide, length: number, by: Step["by"], from: readonly number[]) => {
+  const set = (
+    side: PlaneSide,
+    length: number,
+    by: Step["by"],
+    from: readonly number[],
+    among = 1,
+  ) => {
     lengths[side.number - 1] = length;
-    steps.push({ side: side.number, length, by, from });
+    steps.push({ side: side.number, length, by, from, ...(among > 1 ? { among } : {}) });
   };
   const known = (side: PlaneSide) => lengths[side.number - 1] ?? null;
   for (let changed = true; changed; ) {
     changed = false;
     for (const side of sides) {
-      const twin = sides.find(
-        (one) => one.ticks > 0 && one.ticks === side.ticks && known(one) !== null,
-      );
-      if (known(side) === null && side.ticks > 0 && twin !== undefined) {
-        set(side, known(twin) as number, "ticks", [twin.number]);
+      const twin = sides.find((one) => areEqual(plane, one, side) && known(one) !== null);
+      if (known(side) === null && twin !== undefined) {
+        set(side, known(twin) as number, plane.equal ? "equal" : "ticks", [twin.number]);
         changed = true;
       }
     }
+    for (const run of plane.runs) {
+      const along = sides.filter((side) => run.sides.includes(side.number));
+      const open = along.filter((side) => known(side) === null);
+      const side = open[0];
+      if (side === undefined || !open.every((one) => one === side || areEqual(plane, one, side))) {
+        continue;
+      }
+      const told = along.filter((one) => !open.includes(one));
+      const left = run.length - sum(told.map((one) => known(one) as number));
+      if (left <= 0) return `a run its sides fit: side ${side.number} would be ${left}`;
+      if (left % open.length !== 0) {
+        return `a run its sides fit: ${open.length} equal sides would share ${left}`;
+      }
+      const from = told.map((one) => one.number);
+      set(side, left / open.length, "run", from, open.length);
+      changed = true;
+    }
     for (const way of plane.square ? ways : []) {
       const along = sides.filter((side) => wayOf(side) === way);
-      const open = along.filter((side) => known(side) === null);
-      if (open.length !== 1) continue;
-      const side = open[0] as PlaneSide;
-      const others = along.filter((one) => one !== side);
-      const back = sum(
-        others.filter((one) => forward(one) !== forward(side)).map((one) => known(one) as number),
+      const others = (side: PlaneSide) => along.filter((one) => one !== side);
+      const going = (side: PlaneSide, same: boolean) =>
+        lengthOf(
+          plane,
+          lengths,
+          others(side).filter((one) => (forward(one) === forward(side)) === same),
+        );
+      // The one side of the way not told, or, beside runs, one the others of the way tell with them.
+      const side = along.find(
+        (one) => known(one) === null && going(one, true) !== null && going(one, false) !== null,
       );
-      const on = sum(
-        others.filter((one) => forward(one) === forward(side)).map((one) => known(one) as number),
-      );
-      if (back - on <= 0)
-        return `lengths that fit the figure: side ${side.number} would be ${back - on}`;
+      if (side === undefined) continue;
+      const long = (going(side, false) as number) - (going(side, true) as number);
+      if (long <= 0) return `lengths that fit the figure: side ${side.number} would be ${long}`;
       set(
         side,
-        back - on,
+        long,
         way,
-        others.map((one) => one.number),
+        others(side).map((one) => one.number),
       );
       changed = true;
     }
-    const open = sides.filter((side) => known(side) === null);
-    if (total !== null && open.length === 1) {
-      const side = open[0] as PlaneSide;
-      const rest = sum(lengths.filter((n): n is number => n !== null));
-      if (total - rest <= 0)
-        return `a perimeter the sides fit: side ${side.number} would be ${total - rest}`;
+    // A run stands for its sides by the length told of it, so the sides left are those of none.
+    const inRun = (side: PlaneSide) => plane.runs.some((run) => run.sides.includes(side.number));
+    const open = sides.filter((side) => known(side) === null && !inRun(side));
+    const side = open[0];
+    const others = sides.filter((one) => !open.includes(one));
+    const rest = lengthOf(plane, lengths, others);
+    if (
+      total !== null &&
+      side !== undefined &&
+      rest !== null &&
+      open.every((one) => one === side || areEqual(plane, one, side))
+    ) {
+      const left = total - rest;
+      if (left <= 0) return `a perimeter the sides fit: side ${side.number} would be ${left}`;
+      if (left % open.length !== 0) {
+        return `a perimeter the sides fit: ${open.length} equal sides would share ${left}`;
+      }
       set(
         side,
-        total - rest,
+        left / open.length,
         "perimeter",
-        sides.filter((one) => one !== side).map((one) => one.number),
+        others.map((one) => one.number),
+        open.length,
       );
       changed = true;
     }
@@ -326,28 +606,37 @@ export function told(plane: Plane, total: number | null): Told | string {
   for (const side of sides) {
     const twin = sides.find(
       (one) =>
-        side.ticks > 0 &&
-        one.ticks === side.ticks &&
+        areEqual(plane, one, side) &&
         known(one) !== null &&
         known(side) !== null &&
         known(one) !== known(side),
     );
     if (twin !== undefined) {
       const [a, b] = twin.number < side.number ? [twin, side] : [side, twin];
-      return `lengths that fit the figure: sides ${a.number} and ${b.number} share their ticks and would be ${known(a)} and ${known(b)}`;
+      return `lengths that fit the figure: sides ${a.number} and ${b.number} ${plane.equal ? "are equal" : "share their ticks"} and would be ${known(a)} and ${known(b)}`;
+    }
+  }
+  for (const run of plane.runs) {
+    const along = run.sides.map((side) => lengths[side - 1] ?? null);
+    if (along.every((n) => n !== null) && sum(along as number[]) !== run.length) {
+      return `a run its sides fit: sides ${run.sides[0]} to ${run.sides[run.sides.length - 1]} add up to ${sum(along as number[])}`;
     }
   }
   for (const way of plane.square ? ways : []) {
     const along = sides.filter((side) => wayOf(side) === way);
-    if (along.some((side) => known(side) === null)) continue;
-    const there = sum(along.filter(forward).map((side) => known(side) as number));
-    const back = sum(along.filter((side) => !forward(side)).map((side) => known(side) as number));
-    if (there !== back) {
+    const there = lengthOf(plane, lengths, along.filter(forward));
+    const back = lengthOf(
+      plane,
+      lengths,
+      along.filter((side) => !forward(side)),
+    );
+    if (there !== null && back !== null && there !== back) {
       return `lengths that fit the figure: the sides ${way === "across" ? "going right add up to" : "going down add up to"} ${there}, the others ${back}`;
     }
   }
-  if (total !== null && lengths.every((n) => n !== null) && sum(lengths as number[]) !== total) {
-    return `a perimeter the sides fit: they add up to ${sum(lengths as number[])}`;
+  const round = lengthOf(plane, lengths, sides);
+  if (total !== null && round !== null && round !== total) {
+    return `a perimeter the sides fit: they add up to ${round}`;
   }
   return { lengths, steps };
 }
@@ -364,15 +653,15 @@ export function perimeterOf(
   | { readonly value: number; readonly across: number | null; readonly down: number | null }
   | undefined {
   const { lengths } = read;
-  const all = lengths.every((n) => n !== null);
   if (!plane.square) {
-    return all ? { value: sum(lengths as number[]), across: null, down: null } : undefined;
+    const round = lengthOf(plane, lengths, plane.sides);
+    return round === null ? undefined : { value: round, across: null, down: null };
   }
   const twice = (way: Way): number | null => {
     const along = plane.sides.filter((side) => wayOf(side) === way);
     for (const one of [along.filter(forward), along.filter((side) => !forward(side))]) {
-      const known = one.map((side) => lengths[side.number - 1] ?? null);
-      if (known.every((n) => n !== null)) return 2 * sum(known as number[]);
+      const known = lengthOf(plane, lengths, one);
+      if (known !== null) return 2 * known;
     }
     return null;
   };

@@ -7,15 +7,19 @@
 // middle, shortened at each end as far as the corner's angle asks for two sides that meet there to
 // share no area, which a finger taps, where every band is a finger's length: to walk along the side,
 // to choose it for a length, whose place stands dashed beside it, or to push a staircase's steps of
-// its way. What a state lays on the figure — the trail and the ladybird, the lengths written, the
-// steps pushed to the sides of the figure's box they face, with a ghost where each stood — is worked
+// its way. A side inside a figure made of several is drawn as those of the edge are, so that the
+// picture does not tell the one from the other, and is a part with such a band too. What a state lays on the figure — the trail and the ladybird, the lengths written, the
+// steps pushed to the sides of the figure's box they face, with a ghost where each stood, the sides an
+// option counts — is worked
 // out here too, and so is what the tutor shows on it. Nothing here names the DOM.
 
 import type { Scene } from "../../kinds/dots/kind.js";
 import type { Place } from "../../kinds/dots/pieces.js";
 import {
+  edgePart,
   type Facing,
   facingsOf,
+  innerPart,
   minLength,
   type Plane,
   pushedSide,
@@ -46,6 +50,8 @@ const LADYBIRD: Readonly<Record<Device, number>> = { phone: 14, ipad: 17 };
 const LABEL_GAP = 18;
 /** The room round a length's words in the dashed place a learner writes one in. */
 const PLACE = { x: 6, y: 5 } as const;
+/** How far a run's words stand off its line, and how long the stroke at each end of the line is. */
+const RUN = { words: 6, end: 10 } as const;
 /** The room a tick takes across and along its side. */
 const TICK = 10;
 const TICK_GAP = 4;
@@ -74,6 +80,29 @@ export interface LaidEdge {
   readonly box: Box;
 }
 
+/** A side inside the figure as it is laid. */
+export interface LaidInner {
+  readonly number: number;
+  readonly from: Point;
+  readonly to: Point;
+  /** Its band, how long that runs along the side, and the box round it, as an edge's are. */
+  readonly band: readonly Point[];
+  readonly reach: number;
+  readonly box: Box;
+}
+
+/** A run of sides told one length together: the line beside it from end to end, and its words' room. */
+export interface LaidRun {
+  readonly number: number;
+  readonly sides: readonly number[];
+  readonly length: number;
+  readonly from: Point;
+  readonly to: Point;
+  readonly label: Box;
+  /** The box round the line and its words. */
+  readonly box: Box;
+}
+
 /** What a tap on a side does: she walks along it, it is chosen for a length, its way's steps go out. */
 export type Tapped = "walk" | "write" | "push";
 
@@ -82,6 +111,8 @@ export interface LaidPlane {
   /** The box round the figure's corners. */
   readonly box: Box;
   readonly edges: readonly LaidEdge[];
+  readonly inner: readonly LaidInner[];
+  readonly runs: readonly LaidRun[];
   /** The type of the lengths' words, and the unit written after each. */
   readonly size: number;
   readonly unit: string | null;
@@ -154,6 +185,8 @@ function rooms(
   });
 }
 
+type Size = { readonly width: number; readonly height: number };
+
 /** What stands on the figure along one way: a place of its own times the scale, and the room round it. */
 interface Span {
   readonly at: number;
@@ -189,17 +222,40 @@ export function layPlane(
   const round = boxAround(plane.corners, 0);
   const turns = clockwise(plane.corners) ? 1 : -1;
   const room = rooms(scene, plane, size);
-  // Each length's middle from its side's middle: outward, by the room it takes that way.
-  const offs = plane.sides.map((side, i): Point => {
+  // On a figure clockwise on the screen its inside lies to the right of a side walked forward.
+  const outOf = (side: { readonly from: Place; readonly to: Place }): Point => {
     const long = Math.hypot(side.to.x - side.from.x, side.to.y - side.from.y);
-    // On a figure clockwise on the screen its inside lies to the right of a side walked forward.
-    const out = {
+    return {
       x: (turns * (side.to.y - side.from.y)) / long,
       y: (-turns * (side.to.x - side.from.x)) / long,
     };
-    const { width: w, height: h } = room[i] ?? { width: 0, height: 0 };
-    const off = LABEL_GAP + (Math.abs(out.x) * w) / 2 + (Math.abs(out.y) * h) / 2;
+  };
+  const offBy = (out: Point, gap: number, taken: Size): Point => {
+    const off = gap + (Math.abs(out.x) * taken.width) / 2 + (Math.abs(out.y) * taken.height) / 2;
     return { x: out.x * off, y: out.y * off };
+  };
+  // Each length's middle from its side's middle: outward, by the room it takes that way.
+  const offs = plane.sides.map((side, i) =>
+    offBy(outOf(side), LABEL_GAP, room[i] ?? { width: 0, height: 0 }),
+  );
+  // A run's length stands past its line, so farther out than a side's.
+  const runs = plane.runs.map((run) => {
+    const from = (plane.sides[(run.sides[0] as number) - 1] as Plane["sides"][number]).from;
+    const last = run.sides[run.sides.length - 1] as number;
+    const to = (plane.sides[last - 1] as Plane["sides"][number]).to;
+    const out = outOf({ from, to });
+    const taken = {
+      width: wordsWidth(lengthWords(run.length, plane.unit), size),
+      height: size,
+    };
+    // Where its sides have lengths of their own, the line stands past them.
+    const own = run.sides.map((side) => {
+      const { width, height } = room[side - 1] ?? { width: 0, height: 0 };
+      return Math.abs(out.x) * width + Math.abs(out.y) * height;
+    });
+    const line =
+      LABEL_GAP + Math.max(...own.map((deep) => (deep > 0 ? deep + RUN.words + RUN.end / 2 : 0)));
+    return { run, from, to, out, taken, line, off: offBy(out, line + RUN.words, taken) };
   });
   const pad = Math.max(half + 1, ladybird ?? 0);
   const spans = (way: "x" | "y"): Span[] => [
@@ -211,6 +267,21 @@ export function layPlane(
       const reach = (way === "x" ? taken.width : taken.height) / 2;
       return [{ at: (side.from[way] + side.to[way]) / 2, before: reach - off, after: reach + off }];
     }),
+    ...runs.map(({ from, to, taken, off }): Span => {
+      const reach = (way === "x" ? taken.width : taken.height) / 2;
+      const at = (from[way] + to[way]) / 2;
+      return { at, before: reach - off[way], after: reach + off[way] };
+    }),
+    // The line beside a run ends past its corners, on a slanting side past the words too.
+    ...runs.flatMap(({ from, to, out, line }) =>
+      [from, to].map(
+        (end): Span => ({
+          at: end[way],
+          before: RUN.end / 2 + 1 - out[way] * line,
+          after: RUN.end / 2 + 1 + out[way] * line,
+        }),
+      ),
+    ),
   ];
   const [across, down] = [spans("x"), spans("y")];
   // A panel too narrow for any figure still lays one, a pixel wide, so that no side has no length.
@@ -230,54 +301,90 @@ export function layPlane(
   const under = top - first(down);
   const at = (p: Place): Point => ({ x: left + p.x * scale, y: under + p.y * scale });
   const corners = plane.corners.map(at);
-  const insets = corners.map((corner, i) =>
-    insetAt(
-      corner,
-      corners[(i + corners.length - 1) % corners.length] as Point,
-      corners[(i + 1) % corners.length] as Point,
-      half,
-    ),
-  );
+  // Every side, the inner ones too, by its two ends: those that meet at an end share no area there.
+  const all = [...plane.sides, ...plane.inner];
+  const inset = (end: Place, far: Place): number =>
+    Math.max(
+      ...all.flatMap((side) => {
+        const other = isAt(side.from, end) ? side.to : isAt(side.to, end) ? side.from : null;
+        return other === null || isAt(other, far)
+          ? []
+          : [insetAt(at(end), at(far), at(other), half)];
+      }),
+    );
+  const strip = (side: { readonly from: Place; readonly to: Place }) =>
+    stripOf(
+      at(side.from),
+      at(side.to),
+      inset(side.from, side.to),
+      inset(side.to, side.from),
+      s.target,
+    );
   // The tutor shows the steps pushed on a staircase whose scene plays no push too.
   const steps = pushes(plane) ? stepsOf(plane) : plane.sides.map(() => null);
+  const laidRuns = runs.map(({ run, from, to, out, taken, line, off }): LaidRun => {
+    const [a, b] = [at(from), at(to)];
+    const beside = (p: Point) => ({ x: p.x + out.x * line, y: p.y + out.y * line });
+    const middle = { x: (a.x + b.x) / 2 + off.x, y: (a.y + b.y) / 2 + off.y };
+    const label = boxAround([middle], 0);
+    const words: Box = {
+      x: label.x - taken.width / 2,
+      y: label.y - taken.height / 2,
+      ...taken,
+    };
+    const corners = [
+      beside(a),
+      beside(b),
+      { x: words.x, y: words.y },
+      { x: words.x + words.width, y: words.y + words.height },
+    ];
+    return {
+      number: run.number,
+      sides: run.sides,
+      length: run.length,
+      from: beside(a),
+      to: beside(b),
+      label: words,
+      box: boxAround(corners, RUN.end / 2),
+    };
+  });
   const labels = labelled(
     plane.sides.map((side, i) => ({
       from: at(side.from),
       to: at(side.to),
       off: offs[i] as Point,
       room: room[i] ?? null,
+      // Equal sides say one length, so of those the picture gives none the tutor shows what fits.
+      spare: plane.equal && side.length === null && !scene.plays.has("write"),
     })),
+    plane.inner.map((side) => ({ from: at(side.from), to: at(side.to) })),
+    laidRuns.map((run) => run.box),
     { x: s.edge, y: top, width: width - 2 * s.edge, height: last(down) - first(down) },
   );
-  const edges = plane.sides.map((side, i): LaidEdge => {
-    const from = at(side.from);
-    const to = at(side.to);
-    const long = Math.hypot(to.x - from.x, to.y - from.y);
-    const along = { x: (to.x - from.x) / long, y: (to.y - from.y) / long };
-    // A side too short for both insets keeps a sliver at its middle, which no finger taps.
-    const [before, after] = [insets[i] as number, insets[(i + 1) % insets.length] as number];
-    const kept = Math.max(long / 8, long - before - after);
-    const start = Math.min(before, (long - kept) / 2);
-    const strip = band(
-      { x: from.x + along.x * start, y: from.y + along.y * start },
-      { x: from.x + along.x * (start + kept), y: from.y + along.y * (start + kept) },
-      s.target,
-    );
-    return {
+  const edges = plane.sides.map(
+    (side, i): LaidEdge => ({
       number: side.number,
       length: side.length,
       ticks: side.ticks,
       step: steps[i] ?? null,
-      from,
-      to,
+      from: at(side.from),
+      to: at(side.to),
       label: labels[i] as Box,
-      band: strip,
-      reach: kept,
-      box: boxAround(strip, 0),
-    };
-  });
+      ...strip(side),
+    }),
+  );
+  const inner = plane.inner.map(
+    (side): LaidInner => ({
+      number: side.number,
+      from: at(side.from),
+      to: at(side.to),
+      ...strip(side),
+    }),
+  );
   const figures: Drawn[] = [
     path("plane", outlineOf(corners)),
+    ...inner.map((side) => path("line", line(side.from, side.to))),
+    ...laidRuns.flatMap((run) => runFigures(run, size, plane.unit)),
     ...edges.flatMap((edge): Drawn[] => [
       ...(edge.ticks > 0 ? [path("tick", ticksOf(edge, edge.ticks))] : []),
       ...(typeof edge.length === "number"
@@ -300,13 +407,15 @@ export function layPlane(
         const was = line(edge.from, edge.to);
         return { was, now, moved: was !== now };
       });
-  const holds = edges.every((edge) => edge.reach >= s.target);
+  const holds = [...edges, ...inner].every((side) => side.reach >= s.target);
   const plays = (["walk", "write"] as const).filter((name) => scene.plays.has(name));
   const taps: readonly Tapped[] = plays.length === 0 && scene.plays.has("push") ? ["push"] : plays;
   return {
     corners,
     box: boxAround(corners, 0),
     edges,
+    inner,
+    runs: laidRuns,
     size,
     unit: plane.unit,
     taps: new Set(holds ? taps : []),
@@ -318,12 +427,40 @@ export function layPlane(
   };
 }
 
+const isAt = (a: Place, b: Place): boolean => a.x === b.x && a.y === b.y;
+
+/**
+ * The band along the middle of a side, as far from each of its ends as the insets there ask, with
+ * how long it runs and the box round it. A side too short for both insets keeps a sliver at its
+ * middle, which no finger taps.
+ */
+function stripOf(
+  from: Point,
+  to: Point,
+  before: number,
+  after: number,
+  width: number,
+): Pick<LaidEdge, "band" | "reach" | "box"> {
+  const long = Math.hypot(to.x - from.x, to.y - from.y);
+  const along = { x: (to.x - from.x) / long, y: (to.y - from.y) / long };
+  const kept = Math.max(long / 8, long - before - after);
+  const start = Math.min(before, (long - kept) / 2);
+  const strip = band(
+    { x: from.x + along.x * start, y: from.y + along.y * start },
+    { x: from.x + along.x * (start + kept), y: from.y + along.y * (start + kept) },
+    width,
+  );
+  return { band: strip, reach: kept, box: boxAround(strip, 0) };
+}
+
 /** A side as its length is laid beside it: how far off its middle, and the room it takes, if any. */
 interface Sided {
   readonly from: Point;
   readonly to: Point;
   readonly off: Point;
   readonly room: { readonly width: number; readonly height: number } | null;
+  /** Whether its length may go unwritten, where no place of it is clear. */
+  readonly spare: boolean;
 }
 
 /** Where a length is tried along its side, off its middle by these parts of the side. */
@@ -332,11 +469,17 @@ const ALONG = [0, 1 / 8, -1 / 8, 1 / 4, -1 / 4, 3 / 8, -3 / 8] as const;
 /**
  * The room of each side's length: outward from its middle; where a ring along another side or a
  * length laid before it would cross it there, as in the notch of an inner corner, along the side as
- * far as it asks, then inside the figure; and at its middle where the figure is too small for any.
+ * far as it asks, then inside the figure; and at its middle where the figure is too small for any,
+ * or, for a length that may go unwritten, no room.
  */
-function labelled(sides: readonly Sided[], within: Box): Box[] {
+function labelled(
+  sides: readonly Sided[],
+  inner: readonly { readonly from: Point; readonly to: Point }[],
+  taken: readonly Box[],
+  within: Box,
+): Box[] {
   const laid: Box[] = [];
-  for (const { from, to, off, room } of sides) {
+  for (const { from, to, off, room, spare } of sides) {
     const { width, height } = room ?? { width: 0, height: 0 };
     const tried = ([1, -1] as const).flatMap((way) =>
       ALONG.map((part): Box => {
@@ -347,12 +490,22 @@ function labelled(sides: readonly Sided[], within: Box): Box[] {
     );
     const clear = (box: Box) =>
       holdsBox(within, box) &&
-      sides.every((side) => clearOf(box, side)) &&
-      laid.every((other) => other.width === 0 || !overlap(box, other));
-    laid.push((room === null ? undefined : tried.find(clear)) ?? (tried[0] as Box));
+      [...sides, ...inner].every((side) => clearOf(box, side)) &&
+      [...taken, ...laid].every((other) => other.width === 0 || !overlap(spaced(box), other));
+    const [first] = tried as [Box];
+    const none = spare ? { ...first, width: 0, height: 0 } : first;
+    laid.push((room === null ? undefined : tried.find(clear)) ?? none);
   }
   return laid;
 }
+
+/** A box with a word's space on every side, so that two lengths side by side read as two. */
+const spaced = (box: Box): Box => ({
+  x: box.x - 5,
+  y: box.y - 2,
+  width: box.width + 10,
+  height: box.height + 4,
+});
 
 /** Whether a box lies within another, but for the arithmetic's last digits. */
 const holdsBox = (outer: Box, box: Box): boolean =>
@@ -416,6 +569,23 @@ const lengthAt = (
   return words(look, x + width / 2, y + height / 2, size, lengthWords(length, unit));
 };
 
+/** A run's length beside its sides: a line from end to end with a stroke across each, and the words. */
+function runFigures(run: LaidRun, size: number, unit: string | null): Drawn[] {
+  const { from, to, label } = run;
+  const long = Math.hypot(to.x - from.x, to.y - from.y);
+  const half = {
+    x: ((to.x - from.x) / long) * (RUN.end / 2),
+    y: ((to.y - from.y) / long) * (RUN.end / 2),
+  };
+  const end = (p: Point) =>
+    line({ x: p.x - half.y, y: p.y + half.x }, { x: p.x + half.y, y: p.y - half.x });
+  const at = { x: label.x + label.width / 2, y: label.y + label.height / 2 };
+  return [
+    path("run", [line(from, to), end(from), end(to)].join(" ")),
+    words("length", at.x, at.y, size, lengthWords(run.length, unit)),
+  ];
+}
+
 /**
  * How far from a corner the bands of its two sides start, each half a width across, so that they
  * share no area: the half width over the tangent of half its angle, where their ends meet.
@@ -455,6 +625,8 @@ export interface PlaneHeld {
   readonly walked: readonly number[];
   readonly written: readonly (number | null)[];
   readonly pushed: readonly Way[];
+  /** The sides an option counts, by their parts; none where none is supposed. */
+  readonly counted?: readonly string[];
   readonly chosen?: number | undefined;
 }
 
@@ -464,7 +636,7 @@ const placeAt = (look: string, { label }: LaidEdge): Drawn =>
 
 /**
  * What a state lays on the figure: under its outline, the rectangle its steps make once both ways
- * are pushed, and the trail along the sides walked; over it, the steps of each way pushed out, a
+ * are pushed, the trail along the sides walked and the sides an option counts; over it, the steps of each way pushed out, a
  * ghost where each stood; on a side the picture asks or leaves blank, the length the learner wrote
  * there, the "?" while none is, and, on a scene that plays write, the length's place; and the
  * ladybird at the corner she has come to, turned to the side that leads on.
@@ -480,6 +652,12 @@ export function planeLaid(
     under: [
       ...(whole ? [rect("made", box.x, box.y, box.width, box.height)] : []),
       ...walked.map((edge) => path("trail", line(edge.from, edge.to))),
+      ...[
+        ...laid.edges.map((edge) => ({ ...edge, id: edgePart(edge.number) })),
+        ...laid.inner.map((side) => ({ ...side, id: innerPart(side.number) })),
+      ]
+        .filter((side) => held.counted?.includes(side.id))
+        .map((side) => path("side-counted", line(side.from, side.to))),
     ],
     over: [
       ...pushedFigures(laid, held.pushed),
@@ -563,7 +741,7 @@ export function planeShown(
     ...pushedFigures(laid, pushed, " shown"),
     ...lengths.flatMap(({ side, length }): Drawn[] => {
       const edge = laid.edges[side - 1];
-      if (edge === undefined) return [];
+      if (edge === undefined || edge.label.width === 0) return [];
       return [placeAt("told-room", edge), lengthAt("told", edge, laid.size, length, laid.unit)];
     }),
   ];

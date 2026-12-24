@@ -1,7 +1,8 @@
 // Where the panel of dots lays a drawing of lines, in CSS pixels, from the scene and the width
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
-// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure plane.ts's; past a
+// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure plane.ts's, a figure on
+// squared paper squares.ts's; past a
 // hairline, the row of options of numbers, laid as line's box is, or of sums, each in a cell as wide as its
 // words; and under it the room of the line of copies, where the scene keeps them. A lesson's step
 // may hide the box or its things: a thing hidden leaves its cell empty, and the box hidden whole,
@@ -15,8 +16,9 @@ import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
 import { BOX_PART, boxHidden, pointPart, stretchPart } from "../../kinds/dots/parts.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
-import { edgePart, PLANE_PART } from "../../kinds/dots/plane.js";
+import { edgePart, innerPart, PLANE_PART, runPart } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
+import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -36,17 +38,20 @@ import { wordsWidth } from "../line/words.js";
 import { band, innerSquare, withinCorners } from "./geometry.js";
 import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
 import { type LaidPlane, layPlane } from "./plane.js";
+import { type LaidSquares, laySquares } from "./squares.js";
 import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
 import { type LaidText, layText, movesOn, TEXT_MOST } from "./symbols.js";
 import {
   bandLabel,
   cellLabel,
   edgeLabel,
+  innerLabel,
   itemLabel,
   type Language,
   pieceLabel,
   placeLabel,
   pointLabel,
+  runLabel,
   said,
   sideLabel,
   spotLabel,
@@ -209,6 +214,8 @@ export interface Layout {
   readonly moves: boolean;
   /** The plane figure of a scene of lengths, its sides and their words; null on any other scene. */
   readonly plane: LaidPlane | null;
+  /** The figure on squared paper, its cells and the tray of the squares made; null on any other scene. */
+  readonly squares: LaidSquares | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
@@ -369,18 +376,19 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   );
   const plane = layPlane(scene, on, { edge: EDGE, target: TARGET }, width, s.top);
   if (plane !== null) figures.push(...plane.figures);
+  const squares = laySquares(scene, on, { room: s.room, edge: EDGE, target: TARGET }, width, s.top);
+  if (squares !== null) figures.push(...squares.figures);
   let bottom =
     lattice?.bottom ??
     sticks?.bottom ??
     text?.bottom ??
     plane?.bottom ??
+    squares?.bottom ??
     (drawn === null ? 0 : drawn.y + drawn.height);
   // The room between the drawing and what lies under it, and under the last section: the box
   // keeps its own.
-  const under =
-    drawn === null && lattice === null && sticks === null && text === null && plane === null
-      ? 0
-      : s.gap;
+  const draws = [drawn, lattice, sticks, text, plane, squares].some((one) => one !== null);
+  const under = draws ? s.gap : 0;
   let after = s.top;
   let box: BoxLaid | null = null;
   const items: LaidItem[] = [];
@@ -465,6 +473,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     text,
     moves: movesOn(scene, text),
     plane,
+    squares,
     box,
     items,
     sums,
@@ -506,7 +515,9 @@ export interface PanelPart {
  * with its shape as its outline, and its sides, each with its band; each stick and empty place by
  * its name, with its band as its outline, and each cell of the lattice; each symbol of a text, and
  * each of its places with its band; the plane figure with its shape as its outline, and each of
- * its sides with the band a finger taps it in; the row of options and its things. The line of copies and its places are
+ * its sides, those of the edge and then those inside it, with the band a finger taps it in, and each
+ * run of sides with its length; each figure on squared paper with its shape, each cell of its sheet, one the figure takes half of with that
+ * half as its outline, and the tray of the squares made; the row of options and its things. The line of copies and its places are
  * copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
@@ -580,6 +591,36 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
             box: edge.box,
             outline: [edge.band],
           })),
+          ...l.plane.inner.map((side) => ({
+            id: innerPart(side.number),
+            label: innerLabel(side.number, lang),
+            box: side.box,
+            outline: [side.band],
+          })),
+          ...l.plane.runs.map((run) => ({
+            id: runPart(run.number),
+            label: runLabel(run.sides, lang),
+            box: run.box,
+          })),
+        ]),
+    ...(l.squares === null
+      ? []
+      : [
+          ...l.squares.shapes.map((shape) => ({
+            id: figurePart(shape.number),
+            label: `${said(lang).figure} ${shape.number}`,
+            box: shape.box,
+            outline: [shape.corners],
+          })),
+          ...l.squares.cells.map((cell) => ({
+            id: cell.id,
+            label: cellLabel(cell.id, lang),
+            box: cell.box,
+            ...(cell.half === undefined ? {} : { outline: [cell.half] }),
+          })),
+          ...(l.squares.tray === null
+            ? []
+            : [{ id: JOINED_PART, label: said(lang).tray, box: l.squares.tray.box }]),
         ]),
     ...(l.box === null ? [] : [{ id: BOX_PART, label: said(lang).options, box: l.box.box }]),
     ...l.items.map((item) => ({

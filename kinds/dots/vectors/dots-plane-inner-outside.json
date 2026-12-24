@@ -1,0 +1,25 @@
+{
+  "description": "An inner side runs inside the figure: one from corner to corner over the open corner of an L is refused.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4], [8, 4], [8, 8], [0, 8]],
+      "inner": [[[4, 0], [8, 4]]],
+      "sides": [
+        { "length": 4 },
+        { "length": 4 },
+        { "length": 4 },
+        { "length": 4 },
+        { "length": 8 },
+        { "length": 8 }
+      ]
+    },
+    "operations": { "walk": {} },
+    "goal": { "perimeter": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/plane/inner/0", "message": "a side inside the figure" }]
+  }
+}

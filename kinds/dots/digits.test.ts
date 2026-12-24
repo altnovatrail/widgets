@@ -729,7 +729,7 @@ describe("a scene of digits", () => {
       { path: "/goal/reach", message: text },
     ]);
     const one =
-      'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle"';
+      'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle", "area", "pairs"';
     expect(errorsOf({ text: "8", goal: {} })).toEqual([{ path: "/goal", message: one }]);
     expect(errorsOf({ ...zero, goal: { ...moveOne, reach: { text: "6" } } })).toEqual([
       { path: "/goal", message: one },
@@ -941,5 +941,61 @@ describe("the schema of digits", () => {
     ] as Json[]) {
       expect(keyValid(key), JSON.stringify(key)).toBe(false);
     }
+  });
+});
+
+describe("a stick that goes across the text", () => {
+  const across = { move: { across: true } };
+  const key = { text: "9-4=7", operations: across, goal: { reach: { text: "3+4=7" } } };
+  const scene = read(key);
+  const start = dots.start(scene);
+
+  test("goes from a digit to a minus, which it makes a plus, and back", () => {
+    const made = play(scene, start, move("s1:upper-left", "s2:upright"));
+    expect(symbolsAt(scene, made).map((symbol) => symbol.reads)).toEqual(["3", "+", "4", "=", "7"]);
+    expect(dots.meets(scene, made)).toBe(true);
+    expect(dots.meets(scene, play(scene, made, move("s2:upright", "s1:upper-left")))).toBe(false);
+  });
+
+  test("never leaves a symbol without a stick, nor an equals with one", () => {
+    expect(refusal(scene, start, move("s4:upper", "s2:upright"))).toBe("equals-stays");
+    expect(refusal(scene, start, move("s2:across", "s1:lower-left"))).toBe("last-stick");
+    expect(refusal(scene, start, move("s1:top", "s4:upper"))).toBe("taken");
+    // A stick turned within the minus is still in it, though it reads as no sign.
+    const turned = play(scene, start, move("s2:across", "s2:upright"));
+    expect(symbolsAt(scene, turned)[1]?.reads).toBeNull();
+  });
+
+  test("is read by the solver over the whole text, in the fewest moves", () => {
+    expect(proofJson(prove(dots, key, "0"))).toMatchObject({ key: 1 });
+    const two = { ...key, text: "0-2=7", goal: { reach: { text: "5+2=7" } } };
+    expect(proofJson(prove(dots, two, "0"))).toMatchObject({ key: 2 });
+  });
+
+  test("reaches a text whose plus is a minus, and none whose equals is another symbol", () => {
+    const reach = (value: string) => ({ ...key, goal: { reach: { text: value } } });
+    expect(errorsOf(reach("3+4=7"))).toEqual([]);
+    expect(errorsOf(reach("3+4+7")).map((e) => e.path)).toEqual(["/goal/reach/text"]);
+    expect(errorsOf(reach("93+4=7"))).toHaveLength(1);
+  });
+
+  test("makes the sums of the options, one of them true, by any one stick", () => {
+    const fix = {
+      text: "5+3=3",
+      box: sums("6-3=3", "5+3=8"),
+      operations: { ...across, choose: {} },
+      goal: { "move-one": { across: true } },
+    };
+    expect(proofJson(prove(dots, fix, "0"))).toMatchObject({
+      key: ["box-s1"],
+      witness: { move: { from: "s2:upright", to: "s1:lower-left" } },
+    });
+    const within = { ...fix, operations: { move: {}, choose: {} }, goal: moveOne };
+    expect(errorsOf(within)).toHaveLength(1);
+    const said = { ...fix, goal: { "move-one": { across: "yes" } } };
+    expect(errorsOf(said).map((e) => e.message)).toContain("true, or left out");
+    expect(
+      errorsOf({ ...fix, operations: { ...fix.operations, move: { across: false } } }),
+    ).not.toEqual([]);
   });
 });

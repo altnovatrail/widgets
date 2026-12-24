@@ -1,9 +1,11 @@
 // What the engines' tests of dots share: the scene vectors with a start that the panel draws, a
 // move made by touch on the parts the widget reports, and the plays of the vectors, split into
-// shares, as every kind's are in `drawing/play.engines.ts`; a check of several bands and a stick
-// laid on a text, which a fork's option plays and no tap makes, and a staircase's steps pushed on a
-// scene whose sides take other taps, by their handles; a stick of a text moved, and a length written
-// on a side, by two taps. The panel has no motion, so each vector is played once, at once.
+// shares, as every kind's are in `drawing/play.engines.ts`; a check of several bands, a stick
+// laid on a text and a picture read another way, which a fork's option plays and no tap makes, the
+// stick across of a sign moved, which no tap lifts, and a staircase's steps pushed on a scene whose
+// sides take other taps, by their handles; any other stick of a text moved, two halves of squares
+// joined and a length written on a side, by two taps. The panel has no motion, so each vector is
+// played once, at once.
 
 import { bandPart } from "../../kinds/dots/bands.ts";
 import { copyPart, newCopyPart } from "../../kinds/dots/copies.ts";
@@ -32,6 +34,13 @@ type Move =
   | { walk: number }
   | { write: { side: number; length: number } }
   | { push: "across" | "down" }
+  | { join: [string, string] }
+  | {
+      suppose:
+        | { sides: string[] }
+        | { halves: string }
+        | { sticks: { from: string; to: string }[] };
+    }
   | { choose: number | string };
 export type Vector = Played<unknown, Move>;
 
@@ -43,10 +52,10 @@ export const named = namedIn(vectors);
 
 /**
  * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
- * sticks by its name, a stick of a text lifted, a side walked or a length is written on, the figure
- * whose steps are pushed, a thing among the options.
+ * sticks by its name, a stick of a text lifted, a half of a square to join, a side walked or a
+ * length is written on, the figure whose steps are pushed, a thing among the options.
  */
-export function partOf(move: Move): string {
+export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("pick" in move) return piecePart(move.pick);
   if ("keep" in move) return newCopyPart;
   if ("check" in move) return bandPart(move.check[0] as string);
@@ -55,6 +64,7 @@ export function partOf(move: Move): string {
   if ("walk" in move) return edgePart(move.walk);
   if ("write" in move) return edgePart(move.write.side);
   if ("push" in move) return PLANE_PART;
+  if ("join" in move) return move.join[0];
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
 }
 
@@ -73,15 +83,19 @@ function stepPushed(scene: unknown, way: "across" | "down"): string | undefined 
 
 /**
  * A move as the learner makes it: one tap on the part it names, within its outline where it has
- * one; steps pushed, on a step of their way; a check of several bands, a stick laid on a text and a
- * push no tap makes, by its handle; a stick of a
- * text moved by a tap that lifts it and one on the empty place it goes to, and a length written by
- * a tap on its side and one on its number, which no part moves between.
+ * one; steps pushed, on a step of their way; a check of several bands, a stick laid on a text, an
+ * option's reading and a push no tap makes, by its handle, and so the stick across of a sign, whose
+ * square is one target that gives its upright stick alone; any other stick of a text moved by a tap
+ * that lifts it and one on the empty place it goes to, two halves joined by one on each, and a
+ * length written by a tap on its side and one on its number, which no part moves between.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("check" in move && move.check.length > 1)
     return byHandle(page, "check", { bands: move.check });
+  if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
   if ("lay" in move && move.lay.startsWith("s")) return byHandle(page, "lay", { at: move.lay });
+  if ("move" in move && move.move.from.endsWith(":across"))
+    return byHandle(page, "move", move.move);
   const parts = await partsOf(page);
   if ("push" in move) {
     const step = stepPushed(vector.scene, move.push);
@@ -89,6 +103,7 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
     return click(page, parts.get(step));
   }
   await click(page, parts.get(partOf(move)));
+  if ("join" in move) await click(page, parts.get(move.join[1]));
   if ("move" in move) await click(page, parts.get(move.move.to));
   if ("write" in move) await click(page, parts.get(boxPart(move.write.length)));
 }

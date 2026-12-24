@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.8/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.9/dots.schema.json",
   "title": "A scene of the widget kind dots",
-  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "points": {
@@ -195,7 +195,7 @@
       "type": "object",
       "properties": {
         "corners": {
-          "description": "The corners in order round the figure, either way, each at a place of its own, the figure turning at each. A side is numbered from 1, the first from the first corner to the second. No side touches or crosses another but at a shared corner.",
+          "description": "The corners in order round the figure, either way, each at a place of its own, the figure turning at each, but at one where an inner side ends and parts a straight side in two. A side is numbered from 1, the first from the first corner to the second. No side touches or crosses another but at a shared corner.",
           "type": "array",
           "items": {
             "description": "A corner: x to the right, then y down.",
@@ -212,6 +212,71 @@
           "minItems": 3,
           "maxItems": 12,
           "uniqueItems": true
+        },
+        "inner": {
+          "description": "The sides inside a figure made of several joined at their sides, each its two ends: a corner of the figure, or an end another inner side has too, all of it inside the figure and meeting the other sides at its ends alone. Each is a part \"inner-<n>\", drawn as the sides of the edge are, in no walk and no perimeter and with no length written. None where left out.",
+          "type": "array",
+          "items": {
+            "description": "An inner side: its two ends.",
+            "type": "array",
+            "items": {
+              "description": "A corner: x to the right, then y down.",
+              "type": "array",
+              "items": {
+                "description": "A coordinate.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "runs": {
+          "description": "Runs of sides whose length the picture tells together, beside them, as \"36 cm\" along the top of three squares in a row: each two sides or more along one straight line, no side in two of them. Equal sides of a run share its length. Each is a part \"run-<n>\". None where left out.",
+          "type": "array",
+          "items": {
+            "description": "A run: its first side and its last by their numbers, and their length.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The first side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "to": {
+                "description": "The last side.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "length": {
+                "description": "How long they are together.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "length"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "equal": {
+          "description": "Only true: every side is equal, as the statement says it, and the picture ticks none, since ticks on the sides of the edge alone would tell them from the inner ones. None where left out.",
+          "const": true
         },
         "sides": {
           "description": "The sides in order, one for each corner: what the picture writes on each. At most one \"?\". Sides of one count of ticks are equal, two or more of them, and given no two lengths.",
@@ -259,8 +324,72 @@
       ],
       "unevaluatedProperties": false
     },
+    "squares": {
+      "description": "Squared paper with a figure drawn on it, or two apart, in place of every other way to draw: a sheet of cells and each figure by its corners, where the sheet's lines cross. A figure is the part \"figure-<n>\" by its number from 1, and every cell of the sheet the part \"cell-<x>.<y>\" by its top left point, one the figure takes half of by a side from corner to corner standing for that half. The squares its halves are joined into are the part \"joined\", where the scene plays join.",
+      "type": "object",
+      "properties": {
+        "across": {
+          "description": "How many cells the sheet is across.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "down": {
+          "description": "How many cells the sheet is down.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "figures": {
+          "description": "The figures: one, or two that share no cell and touch nowhere, each with a letter of its own.",
+          "type": "array",
+          "items": {
+            "description": "A figure.",
+            "type": "object",
+            "properties": {
+              "corners": {
+                "description": "The corners in order round the figure, either way, each on the sheet and at a place of its own, the figure turning at each: x cells from the left, then y from the top. No side touches or crosses another but at a shared corner.",
+                "type": "array",
+                "items": {
+                  "description": "A corner: x to the right, then y down.",
+                  "type": "array",
+                  "items": {
+                    "description": "A coordinate.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 16,
+                "uniqueItems": true
+              },
+              "label": {
+                "description": "Its letter, one capital in the script of the lesson's language, written in it, as \"A\" or \"Б\"; none where left out.",
+                "type": "string",
+                "pattern": "^\\p{Lu}$"
+              }
+            },
+            "required": [
+              "corners"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "across",
+        "down",
+        "figures"
+      ],
+      "unevaluatedProperties": false
+    },
     "text": {
-      "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across; an equals's upper and lower.",
+      "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across, and its upright too where a stick goes across the text; an equals's upper and lower.",
       "$ref": "#/$defs/text"
     },
     "box": {
@@ -330,8 +459,14 @@
           "unevaluatedProperties": false
         },
         "move": {
-          "description": "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side; the scene has a text; no parameters.",
+          "description": "A stick of a digit is lifted and put on a place with no stick of the same number, the digits that stand side by side, or, with across, of any digit, plus or minus; the scene has a text.",
           "type": "object",
+          "properties": {
+            "across": {
+              "description": "Only true: a stick goes from any digit or sign to any other, so that a minus given a stick is a plus and a plus with one taken a minus; an equals keeps its two, and no symbol gives its last. The operation move and the goal of one stick moved both say it, or neither does. A stick stays within its number where left out.",
+              "const": true
+            }
+          },
           "unevaluatedProperties": false
         },
         "walk": {
@@ -349,6 +484,16 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "join": {
+          "description": "A tap on a half of a square and then on another joins the two into a square, and they stay joined; the scene has a figure on squared paper of halves in an even count, few enough to keep in mind; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "suppose": {
+          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, how it takes the halves of a figure on squared paper, or the sticks of a text it moves, where the goal is one stick moved across the text and no tap moves one; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "choose": {
           "description": "A tap on a thing among the options chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
           "type": "object",
@@ -358,7 +503,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach. On a plane figure, its perimeter, the length of its side asked, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter.",
+      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach. On a plane figure, its perimeter, the length of its side asked, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined.",
       "type": "object",
       "properties": {
         "count": {
@@ -379,10 +524,10 @@
               "const": "bands"
             },
             "row": {
-              "description": "With a count of sticks: how many squares side by side the row has whose sticks are counted, 3 for each square and 1 more, in place of the sticks that lie. The scene's sticks are such a row, of one square or more and of no more than asked.",
+              "description": "With a count of sticks: how many squares side by side the row has whose sticks are counted, 3 for each square and 1 more, in place of the sticks that lie; a lattice shows no more than 12 of them. The scene's sticks are such a row, of one square or more and of no more than asked.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 12
+              "maximum": 33
             },
             "sizes": {
               "description": "With a count of figures of a drawing of lines or of a sheet of paper: the figures counted are only those made of so many pieces, each number once, as a lesson's step asks the small pieces alone, or the figures of one piece and of two. The key is how many such figures there are, and a state meets the goal where the copies kept are those figures and nothing else. The drawing holds a figure of each size given.",
@@ -415,8 +560,14 @@
           "unevaluatedProperties": false
         },
         "move-one": {
-          "description": "Which thing of the box one stick moved makes, of the text as given: a number of a text of digits alone, a sum that is true of a sum. The stick moves within one number, as the operation move has it. Every stick is tried in every empty place of every symbol: the box holds one thing so made and no more, and a stick moved within one number makes it. A state meets the goal where that thing is chosen. No members.",
+          "description": "Which thing of the box one stick moved makes, of the text as given: a number of a text of digits alone, a sum that is true of a sum. The stick moves within one number, or anywhere with across, as the operation move has it. Every stick is tried in every empty place of every symbol: the box holds one thing so made and no more, and a stick moved so makes it. A state meets the goal where that thing is chosen.",
           "type": "object",
+          "properties": {
+            "across": {
+              "description": "Only true: a stick goes from any digit or sign to any other, so that a minus given a stick is a plus and a plus with one taken a minus; an equals keeps its two, and no symbol gives its last. The operation move and the goal of one stick moved both say it, or neither does. A stick stays within its number where left out.",
+              "const": true
+            }
+          },
           "unevaluatedProperties": false
         },
         "perimeter": {
@@ -442,6 +593,45 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "area": {
+          "description": "How many squares a figure on squared paper takes: its whole squares, and its halves two by two; of a slanting side of another slope, what its corners tell. With no member, of the one figure; with of, of one of two; with more and than, how many more the one takes than the other. It is a whole number from 1. A state meets it where the number chosen is it.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "The figure whose area is asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "more": {
+              "description": "The larger figure of the two compared.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "than": {
+              "description": "The smaller figure of the two.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            }
+          },
+          "dependentRequired": {
+            "more": [
+              "than"
+            ],
+            "than": [
+              "more"
+            ]
+          },
+          "maxProperties": 2,
+          "unevaluatedProperties": false
+        },
+        "pairs": {
+          "description": "Every half of the figure's squares joined, two by two, whichever two: a state meets it once none is left. The key is how many squares they make. The scene plays join. No members.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "rectangle": {
           "description": "The rectangle a staircase's steps make: a state meets it once the steps of both ways lie pushed out. The key is how many ways are pushed, 2. The figure has a step of each way, and the scene plays push and neither walk nor write, which take the taps on its sides. No members.",
           "type": "object",
@@ -452,7 +642,7 @@
           "type": "object",
           "properties": {
             "text": {
-              "description": "The text to reach: a digit for each digit of the scene's text and each sign as it is, and not the scene's own.",
+              "description": "The text to reach: a digit for each digit of the scene's text and each sign as it is, but a plus for a minus or a minus for a plus where a stick goes across, and not the scene's own.",
               "$ref": "#/$defs/text"
             }
           },
@@ -542,6 +732,17 @@
       },
       "required": [
         "plane"
+      ]
+    },
+    {
+      "description": "A figure on squared paper.",
+      "properties": {
+        "squares": {
+          "description": "The member squares."
+        }
+      },
+      "required": [
+        "squares"
       ]
     }
   ],
@@ -717,6 +918,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -764,6 +971,12 @@
               },
               "push": {
                 "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
               },
               "choose": {
                 "description": "The operation choose."
@@ -826,6 +1039,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -873,6 +1092,12 @@
               },
               "push": {
                 "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
               },
               "choose": {
                 "description": "The operation choose."
@@ -932,6 +1157,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -989,6 +1220,12 @@
               },
               "push": {
                 "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
               },
               "choose": {
                 "description": "The operation choose."
@@ -1048,6 +1285,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1096,6 +1339,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1113,6 +1362,15 @@
               },
               "unit": {
                 "description": "The member unit."
+              },
+              "inner": {
+                "description": "The member inner."
+              },
+              "equal": {
+                "description": "The member equal."
+              },
+              "runs": {
+                "description": "The member runs."
               },
               "sides": {
                 "description": "Its sides, none such.",
@@ -1176,6 +1434,12 @@
               },
               "push": {
                 "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
               },
               "choose": {
                 "description": "The operation choose."
@@ -1257,6 +1521,12 @@
                     "push": {
                       "description": "The operation push."
                     },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
                     "choose": {
                       "description": "The operation choose."
                     }
@@ -1329,6 +1599,12 @@
                     "push": {
                       "description": "The operation push."
                     },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
                     "choose": {
                       "description": "The operation choose."
                     }
@@ -1391,6 +1667,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1451,6 +1733,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1464,6 +1752,775 @@
         "required": [
           "goal",
           "operations"
+        ]
+      }
+    },
+    {
+      "description": "A figure on squared paper has no pieces.",
+      "not": {
+        "description": "The operation pick on squared paper.",
+        "properties": {
+          "squares": {
+            "description": "The member squares."
+          },
+          "operations": {
+            "description": "The operations, pick among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "pick"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "squares",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A figure on squared paper has no pieces to count.",
+      "not": {
+        "description": "A count on squared paper.",
+        "properties": {
+          "squares": {
+            "description": "The member squares."
+          },
+          "goal": {
+            "description": "The goal, count.",
+            "properties": {
+              "count": {
+                "description": "The member count."
+              }
+            },
+            "required": [
+              "count"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "squares",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The operation join needs a figure on squared paper, whose halves it joins.",
+      "not": {
+        "description": "The operation join without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, join among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "join"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member squares.",
+          "properties": {
+            "squares": {
+              "description": "The member squares."
+            }
+          },
+          "required": [
+            "squares"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The squares of a figure are asked of squared paper.",
+      "not": {
+        "description": "The goal area on a scene with no squared paper.",
+        "properties": {
+          "goal": {
+            "description": "The goal, area.",
+            "properties": {
+              "area": {
+                "description": "The member area."
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member squares.",
+          "properties": {
+            "squares": {
+              "description": "The member squares."
+            }
+          },
+          "required": [
+            "squares"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The squares of a figure are asked of squared paper.",
+      "not": {
+        "description": "The goal pairs on a scene with no squared paper.",
+        "properties": {
+          "goal": {
+            "description": "The goal, pairs.",
+            "properties": {
+              "pairs": {
+                "description": "The member pairs."
+              }
+            },
+            "required": [
+              "pairs"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member squares.",
+          "properties": {
+            "squares": {
+              "description": "The member squares."
+            }
+          },
+          "required": [
+            "squares"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Every half joined is the goal of the operation join.",
+      "not": {
+        "description": "The goal pairs on a scene that plays no join.",
+        "properties": {
+          "goal": {
+            "description": "The goal, pairs.",
+            "properties": {
+              "pairs": {
+                "description": "The member pairs."
+              }
+            },
+            "required": [
+              "pairs"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No operation join.",
+            "not": {
+              "description": "The operation join.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, join among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "join"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper or a text.",
+      "not": {
+        "description": "The operation suppose without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, suppose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "suppose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "allOf": [
+          {
+            "description": "No plane figure.",
+            "not": {
+              "description": "The member plane.",
+              "properties": {
+                "plane": {
+                  "description": "The member plane."
+                }
+              },
+              "required": [
+                "plane"
+              ]
+            }
+          },
+          {
+            "description": "No squared paper.",
+            "not": {
+              "description": "The member squares.",
+              "properties": {
+                "squares": {
+                  "description": "The member squares."
+                }
+              },
+              "required": [
+                "squares"
+              ]
+            }
+          },
+          {
+            "description": "No text.",
+            "not": {
+              "description": "The member text.",
+              "properties": {
+                "text": {
+                  "description": "The member text."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "A supposition moves the sticks of a text whose goal is one stick moved across it.",
+      "not": {
+        "description": "The operation suppose on a text of another goal, or of none.",
+        "properties": {
+          "text": {
+            "description": "The member text."
+          },
+          "operations": {
+            "description": "The operations, suppose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "suppose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "text",
+          "operations"
+        ],
+        "not": {
+          "description": "One stick moved across the text.",
+          "properties": {
+            "goal": {
+              "description": "The goal, one stick moved.",
+              "properties": {
+                "move-one": {
+                  "description": "One stick moved, across the text.",
+                  "properties": {
+                    "across": {
+                      "description": "The member across."
+                    }
+                  },
+                  "unevaluatedProperties": false,
+                  "required": [
+                    "across"
+                  ]
+                }
+              },
+              "required": [
+                "move-one"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "goal"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A supposition lays the sticks of a text where they would lie: no tap moves them beside it.",
+      "not": {
+        "description": "The operation suppose beside move.",
+        "properties": {
+          "operations": {
+            "description": "The operations, suppose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "suppose",
+              "move"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A supposition lays the sticks of a text where they would lie: no tap moves them beside it.",
+      "not": {
+        "description": "The operation suppose beside lay.",
+        "properties": {
+          "operations": {
+            "description": "The operations, suppose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "suppose",
+              "lay"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The operation move and the goal of one stick moved both go across the text, or neither does.",
+      "not": {
+        "description": "Only the move goes across.",
+        "properties": {
+          "operations": {
+            "description": "The operations, move among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "One stick moved, across the text.",
+                "properties": {
+                  "across": {
+                    "description": "The member across."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "across"
+                ]
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "move"
+            ],
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal, one stick moved.",
+            "properties": {
+              "move-one": {
+                "description": "One stick moved, within one number.",
+                "properties": {
+                  "across": {
+                    "description": "The member across."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "not": {
+                  "description": "The member across.",
+                  "properties": {
+                    "across": {
+                      "description": "The member across."
+                    }
+                  },
+                  "required": [
+                    "across"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "move-one"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The operation move and the goal of one stick moved both go across the text, or neither does.",
+      "not": {
+        "description": "Only the goal goes across.",
+        "properties": {
+          "operations": {
+            "description": "The operations, move among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "One stick moved, within one number.",
+                "properties": {
+                  "across": {
+                    "description": "The member across."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "not": {
+                  "description": "The member across.",
+                  "properties": {
+                    "across": {
+                      "description": "The member across."
+                    }
+                  },
+                  "required": [
+                    "across"
+                  ]
+                }
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "move"
+            ],
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal, one stick moved.",
+            "properties": {
+              "move-one": {
+                "description": "One stick moved, across the text.",
+                "properties": {
+                  "across": {
+                    "description": "The member across."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "across"
+                ]
+              }
+            },
+            "required": [
+              "move-one"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
         ]
       }
     },
@@ -1519,6 +2576,15 @@
               },
               "unit": {
                 "description": "The member unit."
+              },
+              "inner": {
+                "description": "The member inner."
+              },
+              "equal": {
+                "description": "The member equal."
+              },
+              "runs": {
+                "description": "The member runs."
               },
               "sides": {
                 "description": "Its sides, none such.",
@@ -1671,6 +2737,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1732,6 +2804,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1779,6 +2857,12 @@
               },
               "push": {
                 "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
               },
               "choose": {
                 "description": "The operation choose."
@@ -1857,6 +2941,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -1914,6 +3004,12 @@
               },
               "push": {
                 "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
               },
               "choose": {
                 "description": "The operation choose."
@@ -2576,6 +3672,12 @@
                     "push": {
                       "description": "The operation push."
                     },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
                     "choose": {
                       "description": "The operation choose."
                     }
@@ -2622,6 +3724,12 @@
                     },
                     "push": {
                       "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
                     },
                     "choose": {
                       "description": "The operation choose."
@@ -2957,6 +4065,12 @@
               "push": {
                 "description": "The operation push."
               },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
               "choose": {
                 "description": "The operation choose."
               }
@@ -3102,8 +4216,74 @@
       "maxItems": 24,
       "uniqueItems": true
     },
+    "side": {
+      "description": "A side of a plane figure by its part: \"side-<n>\" on the edge, \"inner-<n>\" inside it.",
+      "type": "string",
+      "pattern": "^(side-([1-9]|1[0-2])|inner-[1-8])$"
+    },
+    "cell": {
+      "description": "A cell of a sheet of squared paper, by its part: \"cell-3.0\".",
+      "type": "string",
+      "pattern": "^cell-([0-9]|1[01])\\.([0-9]|1[01])$"
+    },
+    "stick": {
+      "description": "A stick of a text lifted from one place and put on another.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The place the stick is lifted from.",
+          "$ref": "#/$defs/symbolPlace"
+        },
+        "to": {
+          "description": "The place it is put on.",
+          "$ref": "#/$defs/symbolPlace"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "supposed": {
+      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, how it takes the halves of a figure on squared paper, or the sticks of a text it moves, one after another from the text as given.",
+      "type": "object",
+      "properties": {
+        "sides": {
+          "description": "The sides counted, each once; in a state those of the edge in order and then the inner ones.",
+          "type": "array",
+          "items": {
+            "description": "A side.",
+            "$ref": "#/$defs/side"
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "halves": {
+          "description": "Each half counted as a whole square, none of them counted, or two by two as one square.",
+          "enum": [
+            "as-wholes",
+            "left-out",
+            "in-twos"
+          ]
+        },
+        "sticks": {
+          "description": "The sticks moved, in order.",
+          "type": "array",
+          "items": {
+            "description": "A stick moved.",
+            "$ref": "#/$defs/stick",
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 3
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1
+    },
     "move": {
-      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one; or a staircase's steps pushed out.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one; a staircase's steps pushed out; two halves of squares joined; or a reading of the picture supposed.",
       "oneOf": [
         {
           "description": "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -3188,26 +4368,12 @@
           ]
         },
         {
-          "description": "A stick of a text lifted and put on a place with no stick of the same number.",
+          "description": "A stick of a text lifted and put on a place with no stick, of the same number or, where a stick goes across, of any digit, plus or minus.",
           "type": "object",
           "properties": {
             "move": {
               "description": "The stick's two places.",
-              "type": "object",
-              "properties": {
-                "from": {
-                  "description": "The place the stick is lifted from.",
-                  "$ref": "#/$defs/symbolPlace"
-                },
-                "to": {
-                  "description": "The place it is put on.",
-                  "$ref": "#/$defs/symbolPlace"
-                }
-              },
-              "required": [
-                "from",
-                "to"
-              ],
+              "$ref": "#/$defs/stick",
               "unevaluatedProperties": false
             }
           },
@@ -3276,6 +4442,40 @@
           },
           "required": [
             "push"
+          ]
+        },
+        {
+          "description": "A tap on a half of a square and then on another: the two are joined.",
+          "type": "object",
+          "properties": {
+            "join": {
+              "description": "The two halves, by their cells' parts.",
+              "type": "array",
+              "items": {
+                "description": "A half.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "join"
+          ]
+        },
+        {
+          "description": "How an option reads the picture laid over it, in place of any laid before, and the very one laid let go.",
+          "type": "object",
+          "properties": {
+            "suppose": {
+              "description": "The reading.",
+              "$ref": "#/$defs/supposed",
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "suppose"
           ]
         },
         {
@@ -3427,6 +4627,30 @@
           },
           "maxItems": 2,
           "uniqueItems": true
+        },
+        "joined": {
+          "description": "On a scene that plays join, the halves joined, by their cells' parts in rows from the top left, an even count, with no word of which two were joined; empty where none is.",
+          "type": "array",
+          "items": {
+            "description": "A half joined.",
+            "$ref": "#/$defs/cell"
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "supposed": {
+          "description": "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
+          "anyOf": [
+            {
+              "description": "The reading.",
+              "$ref": "#/$defs/supposed"
+            },
+            {
+              "description": "None.",
+              "type": "null"
+            }
+          ],
+          "unevaluatedProperties": false
         },
         "chosen": {
           "description": "On a scene that plays choose, the thing chosen, a number or a sum by its ID, or null where none is.",
