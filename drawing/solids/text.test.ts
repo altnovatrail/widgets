@@ -156,7 +156,9 @@ describe("the panel's words", () => {
     expect(shapeLabel(shape, "en")).toBe(
       "Shape of 6 squares: row 1, place 2; row 2, places 1 and 3",
     );
-    expect(shapeLabel(shape, "ru")).toBe("Фигура из 6 клеток: ряд 1, место 2; ряд 2, места 1 и 3");
+    expect(shapeLabel(shape, "ru")).toBe(
+      "Фигура из 6 квадратов: ряд 1, место 2; ряд 2, места 1 и 3",
+    );
     const painted = { top: "orange", front: "red", right: "green" } as const;
     expect(paintedLabel(painted, "en")).toBe(
       "Cube: top face orange, front face red, right face green",

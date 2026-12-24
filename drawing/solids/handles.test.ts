@@ -242,7 +242,7 @@ describe("the handles of solids through the shell", () => {
     await refused("views-3-key", "lift", "bad-arguments", { layer: 1 });
     await refused("views-3-key", "lift", "no-layer", { layer: 3 });
     await refused("views-3-box", "lift", "not-to-lift", { layer: 2 });
-    await refused("nets-3-key", "fold", "not-joined", { square: "moon" });
+    await refused("nets-3-key", "fold", "not-joined", { square: "umbrella" });
     await refused("views-3-key", "show_count", "no-building");
     await refused("nets-3-key", "show_makers", "no-building", { from: "front" });
     await refused("solids-lesson-fork", "show_makers", "no-side");

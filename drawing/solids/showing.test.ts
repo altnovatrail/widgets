@@ -136,15 +136,15 @@ describe("what the state shows", () => {
 
   test("a square folded by the face it stands on, and the cube so far", () => {
     const start = on("nets-3-key");
-    expect(start.part("net-apple")).toMatchObject({ label: "Apple", look: "bottom" });
-    expect(start.part("net-sun").look).toBe("");
-    const now = on("nets-3-key", { folded: ["star", "sun", "cloud"] });
-    expect(["star", "sun", "cloud"].map((id) => now.part(`net-${id}`).look)).toEqual([
+    expect(start.part("net-house")).toMatchObject({ label: "House", look: "bottom" });
+    expect(start.part("net-cat").look).toBe("");
+    const now = on("nets-3-key", { folded: ["rocket", "owl", "boat"] });
+    expect(["rocket", "owl", "boat"].map((id) => now.part(`net-${id}`).look)).toEqual([
       "back",
-      "right",
       "top",
+      "left",
     ]);
-    expect(now.part("folded").look).toContain("top: Cloud");
+    expect(now.part("folded").look).toContain("top: Owl");
     const twice = on("nets-3-no-net", { folded: ["a", "b", "c", "e", "f"] });
     const looks = ["a", "b", "c", "e", "f"].map((id) => twice.part(`net-${id}`).look);
     expect(looks.filter((look) => look.includes(","))).toHaveLength(2);

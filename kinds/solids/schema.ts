@@ -243,7 +243,7 @@ export function solidsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, or the shape of the box that folds into a cube. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, or the shape of the box that folds into a cube. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
@@ -701,7 +701,7 @@ export function solidsSchema(): Schema {
       },
       goal: {
         description:
-          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan and of layers lifted is the fewest moves to them.",
+          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted and of squares folded is the fewest moves to them.",
         oneOf: [
           { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
           { description: "The side of a view.", $ref: "#/$defs/side-goal" },
@@ -718,6 +718,7 @@ export function solidsSchema(): Schema {
           { description: "The most cubes two views allow.", $ref: "#/$defs/most-goal" },
           { description: "The shape that folds.", $ref: "#/$defs/net-goal" },
           { description: "The cube a net makes.", $ref: "#/$defs/cube-goal" },
+          { description: "The squares folded.", $ref: "#/$defs/folded-goal" },
         ],
         unevaluatedProperties: false,
       },
@@ -795,6 +796,7 @@ export function solidsSchema(): Schema {
       needs("missing", ["block"], "The cubes missing are a block's."),
       needs("lifted", ["block"], "The layers lifted are a block's."),
       needs("cube", ["net"], "The cube asked is made of the net."),
+      needs("folded", ["net"], "The squares folded are a net's."),
       {
         description: "The dots out of sight ask every die in view.",
         not: {
@@ -844,7 +846,7 @@ export function solidsSchema(): Schema {
         "net",
         "A net in place of a building, alone, and a goal of it where the scene gives one.",
         ["building", "views", "room", "plan", "dice", "block"],
-        ...["opposite", "cube"],
+        ...["opposite", "cube", "folded"],
       ),
       {
         ...goalOf("Shapes of six squares among the options alone, one of them a net.", "net"),
@@ -1033,6 +1035,23 @@ export function solidsSchema(): Schema {
         "Which cube of the box the net makes with its colours outside, turned any way, its mirror image another cube: met where it is chosen.",
         "The cube asked.",
       ),
+      "folded-goal": {
+        description:
+          "These squares of the net folded up from its bottom and no other, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",
+        type: "object",
+        properties: {
+          folded: {
+            description:
+              "The squares asked, by their faces' IDs, in reading order, each folded from one that stands.",
+            type: "array",
+            items: id("A square."),
+            minItems: 1,
+            maxItems: squaresInNet - 1,
+            uniqueItems: true,
+          },
+        },
+        required: ["folded"],
+      },
       "seen-goal": {
         description:
           "How many dots the faces of the dice in sight have in all: met where the card of that number is chosen.",
@@ -1354,7 +1373,7 @@ export function solidsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled or to the layers lifted; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted or to the squares folded; or unreachable, where no moves reach it.",
         oneOf: [
           // The search core's whole number and its unreachable.
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,

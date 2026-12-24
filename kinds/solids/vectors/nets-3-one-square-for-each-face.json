@@ -1,0 +1,110 @@
+{
+  "description": "The task nets-one-square-for-each-face: which of five shapes covers a cube with no square double, E. Five squares in a row, A, go round onto the first; the two flaps of B, on one side of the row, land on one face; the four squares round a corner in C cannot bend there; the two top squares of D land together.",
+  "scene": {
+    "box": [
+      {
+        "id": "a",
+        "net": ["#####", "..#.."]
+      },
+      {
+        "id": "b",
+        "net": ["####", ".##."]
+      },
+      {
+        "id": "c",
+        "net": ["##.", "###", "..#"]
+      },
+      {
+        "id": "d",
+        "net": ["#.#", "###", ".#."]
+      },
+      {
+        "id": "e",
+        "net": ["..#.", "####", "..#."]
+      }
+    ],
+    "goal": {
+      "net": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "b",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "c",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "d",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "e",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-e"],
+    "asks": "parts",
+    "witness": {
+      "over": {
+        "a": [1, 5],
+        "b": [5, 6],
+        "c": [3, 4],
+        "d": [1, 2]
+      }
+    }
+  }
+}

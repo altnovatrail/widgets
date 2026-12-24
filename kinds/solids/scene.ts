@@ -12,7 +12,7 @@
 // picture shows the building from a side or from above, which side a view is seen from, which
 // building gives every view the scene lays — a scene of that goal lays no building, its views
 // standing for it —, how many cubes there are, the plan filled, how many cubes make the row a
-// wall, the layers of a block lifted, or the dots across from a face, in sight or out of it. The reading refuses what the schema
+// wall, the layers of a block lifted, the squares of a net folded, or the dots across from a face, in sight or out of it. The reading refuses what the schema
 // cannot say — rows of unlike lengths, more cubes than the kind's limit, an ID given twice, two
 // things alike, a view given from a side that is not the building's from it, a floor the
 // statement's ground does not tell, a wall the row cannot become, a die that shows two faces alike
@@ -60,10 +60,13 @@ import {
   colorOf,
   cornerText,
   doubled,
+  type FoldedGoal,
+  foldedError,
   foldingOf,
   makes,
   type Net,
   type Painted,
+  readFolded,
   readNet,
   readPainted,
   readShape,
@@ -175,7 +178,7 @@ export type Thing =
  * the dots across from a face in sight, or the square of a net across from another; the dots on
  * the faces in sight, or on those out of sight; how many cubes of a block are left, or missing to
  * the full box, or which of its layers are lifted; the most cubes two views allow; which shape folds into a cube, and which cube a net
- * makes.
+ * makes, or which of its squares are folded.
  */
 export type Goal =
   | { readonly view: From }
@@ -189,14 +192,15 @@ export type Goal =
   | LiftedGoal
   | { readonly most: true }
   | { readonly net: true }
-  | { readonly cube: true };
+  | { readonly cube: true }
+  | FoldedGoal;
 
 /** The goals of dice, which a scene of dice alone asks. */
 const diceGoals = ["opposite", "seen", "hidden"] as const;
 
 /** The goals of a block of cubes and of a net, which a scene of one alone asks. */
 const blockGoals = ["left", "count", "missing", "lifted"] as const;
-const netGoals = ["opposite", "cube"] as const;
+const netGoals = ["opposite", "cube", "folded"] as const;
 
 /** The goals of a scene that lays views and no building, which the views stand for. */
 const viewsGoals = ["building", "most"] as const;
@@ -261,7 +265,7 @@ export interface Scene {
   readonly wall: Wall | null;
   /**
    * The thing of the box that answers the goal, the number where the goal asks one, and what shows
-   * it; null with no goal, and with the goals of the plan and of layers lifted, which no thing answers.
+   * it; null with no goal, and with the goals of the plan, of layers lifted and of squares folded, which no thing answers.
    */
   readonly answer: {
     readonly thing: string;
@@ -673,7 +677,7 @@ function readAllWords(value: unknown, errors: SceneError[]): Scene["words"] {
 function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
   const names = [
     ...["view", "side", "building", "count", "plan", "complete", ...diceGoals],
-    ...["left", "missing", "lifted", "most", "net", "cube"],
+    ...["left", "missing", "lifted", "most", "net", "cube", "folded"],
   ];
   const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
@@ -696,6 +700,7 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     const lifted = readLevels(g.lifted, "/goal/lifted", errors, maxHigh);
     return lifted === undefined ? undefined : { lifted };
   }
+  if (g.folded !== undefined) return readFolded(g.folded, errors);
   if (g[name as string] !== true) {
     errors.push({ path: pointer("/goal", name as string), message: "true" });
     return undefined;
@@ -964,7 +969,13 @@ function aloneErrors(
 
 /** What a goal of a block or of a net asks of a scene that lays none. */
 function placeErrors(goal: Goal | null): SceneError[] {
-  const needs = { left: "block", missing: "block", lifted: "block", cube: "net" } as const;
+  const needs = {
+    left: "block",
+    missing: "block",
+    lifted: "block",
+    cube: "net",
+    folded: "net",
+  } as const;
   return Object.entries(needs).flatMap(([name, member]) =>
     goal !== null && name in goal
       ? [{ path: "", message: `the member "${member}" is missing: the goal ${name} asks of it` }]
@@ -1163,6 +1174,9 @@ export function readScene(input: unknown): Read<Scene> {
   let wall: Wall | null = null;
   if (goal !== null && "lifted" in goal && block !== null) {
     const lacks = liftedError(goal, block);
+    if (lacks !== null) return { ok: false, errors: [lacks] };
+  } else if (goal !== null && "folded" in goal && net !== null) {
+    const lacks = foldedError(goal, net);
     if (lacks !== null) return { ok: false, errors: [lacks] };
   } else if (goal !== null && alone !== null) {
     const found =

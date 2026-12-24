@@ -3,7 +3,9 @@
 // face its place on the page rolls it to: above the bottom the back, below it the front, at its
 // sides the left and the right, a square further on over the top. A shape is a net where its
 // squares land on six faces; where two land on one it is none. Three faces round a corner go one
-// way alone, so the cube a net makes with its colours outside is told from its mirror image.
+// way alone, so the cube a net makes with its colours outside is told from its mirror image. The
+// cube a learner folds turns the squares up from the table, what they show inside: it is the mirror
+// image of the one with its pictures outside, and what is across from a square is the same in both.
 import { array, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { type Color, colors, type Picture, pictures } from "../line/things.js";
@@ -344,6 +346,35 @@ export function isFolded(net: Net, value: unknown): value is readonly string[] {
     JSON.stringify(kept) === JSON.stringify(value) &&
     kept.every((id) => foldRefusal(net, kept, id) === null)
   );
+}
+
+/** What a step of a lesson asks of a net's squares: these folded up from the bottom and no other. */
+export type FoldedGoal = { readonly folded: readonly string[] };
+
+/** Faces of a net, by their IDs; what the net makes of them is for its own check. */
+export function readFolded(value: unknown, errors: SceneError[]): FoldedGoal | undefined {
+  const path = "/goal/folded";
+  const before = errors.length;
+  const folded = (array(value, path, errors, 1, squaresInNet - 1) ?? []).map(
+    (id, i) => readName(id, pointer(path, i), errors) ?? "",
+  );
+  return errors.length > before ? undefined : { folded };
+}
+
+/** What a goal of squares folded lacks in its net, or null: a bottom, and folds that lead to it. */
+export function foldedError({ folded }: FoldedGoal, net: Net): SceneError | null {
+  if (net.bottom === null) {
+    return {
+      path: "/net",
+      message: 'the member "bottom" is missing: the goal folded folds from it',
+    };
+  }
+  return isFolded(net, folded)
+    ? null
+    : {
+        path: "/goal/folded",
+        message: "faces of the net in reading order, each folded from one that stands",
+      };
 }
 
 /** The square across from another once the net is folded. */

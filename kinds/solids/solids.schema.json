@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://altnovatrail.github.io/widgets/kinds/solids/1.5/solids.schema.json",
   "title": "A scene of the widget kind solids",
-  "description": "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, or the shape of the box that folds into a cube. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, or the shape of the box that folds into a cube. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "building": {
@@ -1212,7 +1212,7 @@
       "const": true
     },
     "goal": {
-      "description": "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan and of layers lifted is the fewest moves to them.",
+      "description": "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted and of squares folded is the fewest moves to them.",
       "oneOf": [
         {
           "description": "The picture of a side.",
@@ -1273,6 +1273,10 @@
         {
           "description": "The cube a net makes.",
           "$ref": "#/$defs/cube-goal"
+        },
+        {
+          "description": "The squares folded.",
+          "$ref": "#/$defs/folded-goal"
         }
       ],
       "unevaluatedProperties": false
@@ -1757,6 +1761,38 @@
       }
     },
     {
+      "description": "The squares folded are a net's.",
+      "not": {
+        "description": "The goal folded with no net.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "$ref": "#/$defs/folded-goal",
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member net.",
+          "anyOf": [
+            {
+              "description": "The member net.",
+              "properties": {
+                "net": {
+                  "description": "The member net."
+                }
+              },
+              "required": [
+                "net"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "description": "The dots out of sight ask every die in view.",
       "not": {
         "description": "The goal of the dots out of sight beside a die seen from above alone.",
@@ -2074,6 +2110,10 @@
             {
               "description": "The goal cube.",
               "$ref": "#/$defs/cube-goal"
+            },
+            {
+              "description": "The goal folded.",
+              "$ref": "#/$defs/folded-goal"
             }
           ]
         }
@@ -2610,6 +2650,26 @@
         "cube"
       ]
     },
+    "folded-goal": {
+      "description": "These squares of the net folded up from its bottom and no other, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",
+      "type": "object",
+      "properties": {
+        "folded": {
+          "description": "The squares asked, by their faces' IDs, in reading order, each folded from one that stands.",
+          "type": "array",
+          "items": {
+            "description": "A square.",
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "folded"
+      ]
+    },
     "seen-goal": {
       "description": "How many dots the faces of the dice in sight have in all: met where the card of that number is chosen.",
       "type": "object",
@@ -3058,7 +3118,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled or to the layers lifted; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted or to the squares folded; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",

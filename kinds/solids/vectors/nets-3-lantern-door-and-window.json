@@ -1,0 +1,136 @@
+{
+  "description": "The task nets-lantern-door-and-window: a paper lantern of six colours, blue toward the door. Blue, pink, green and red go round it in a row, so green is across from blue. Pink and yellow, joined to blue, the traps opposite-for-next, red, the end of the row, judged-by-look, and purple, wrong-part, meet nothing.",
+  "scene": {
+    "net": {
+      "rows": ["#...", "####", ".#.."],
+      "faces": [
+        {
+          "id": "yellow",
+          "color": "yellow"
+        },
+        {
+          "id": "blue",
+          "color": "blue"
+        },
+        {
+          "id": "pink",
+          "color": "pink"
+        },
+        {
+          "id": "green",
+          "color": "green"
+        },
+        {
+          "id": "red",
+          "color": "red"
+        },
+        {
+          "id": "purple",
+          "color": "purple"
+        }
+      ]
+    },
+    "box": [
+      {
+        "face": "pink"
+      },
+      {
+        "face": "red"
+      },
+      {
+        "face": "yellow"
+      },
+      {
+        "face": "green"
+      },
+      {
+        "face": "purple"
+      }
+    ],
+    "goal": {
+      "opposite": "blue"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "pink"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "pink",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "red"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "red",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "yellow"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "yellow",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "purple"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "purple",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "green"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "green",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-green"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "yellow": "top",
+        "blue": "front",
+        "pink": "right",
+        "green": "back",
+        "red": "left",
+        "purple": "bottom"
+      }
+    }
+  }
+}

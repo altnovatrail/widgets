@@ -16,7 +16,16 @@ import type { Goal } from "../../kinds/solids/scene.js";
  */
 const goalName = (goal: Goal, net: boolean): string => {
   const own = ["view", "side", "building", "count", "plan", "complete"];
-  const more = ["left", "missing", "lifted", "most", "net", "cube", ...(net ? ["opposite"] : [])];
+  const more = [
+    "left",
+    "missing",
+    "lifted",
+    "folded",
+    "most",
+    "net",
+    "cube",
+    ...(net ? ["opposite"] : []),
+  ];
   const name = [...own, ...more].find((k) => k in goal);
   return name === "opposite" ? "opposite on a net" : (name ?? "of dice");
 };
@@ -33,6 +42,7 @@ export const SAMPLE: readonly string[] = [
   "cubes-and-dice-long-low-wall.json",
   "cubes-and-dice-two-dice-on-top.json",
   "nets-3-fork.json",
+  "nets-3-key-walls.json",
   "nets-3-no-net.json",
   "nets-3-which-cube.json",
   "nets-3-which-shape.json",

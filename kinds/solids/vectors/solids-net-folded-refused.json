@@ -1,0 +1,66 @@
+{
+  "description": "A goal of squares folded that no folds lead to: the owl hangs from the boat, which lies flat.",
+  "scene": {
+    "net": {
+      "rows": ["..#.", "####", ".#.."],
+      "faces": [
+        {
+          "id": "rocket",
+          "picture": "rocket"
+        },
+        {
+          "id": "owl",
+          "picture": "owl"
+        },
+        {
+          "id": "boat",
+          "picture": "boat"
+        },
+        {
+          "id": "house",
+          "picture": "house"
+        },
+        {
+          "id": "cat",
+          "picture": "cat"
+        },
+        {
+          "id": "umbrella",
+          "picture": "umbrella"
+        }
+      ],
+      "bottom": "house"
+    },
+    "box": [
+      {
+        "face": "boat"
+      },
+      {
+        "face": "umbrella"
+      },
+      {
+        "face": "house"
+      },
+      {
+        "face": "owl"
+      },
+      {
+        "face": "cat"
+      }
+    ],
+    "goal": {
+      "folded": ["owl", "cat"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/folded",
+        "message": "faces of the net in reading order, each folded from one that stands"
+      }
+    ]
+  }
+}

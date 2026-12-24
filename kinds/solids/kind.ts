@@ -14,7 +14,7 @@
 // the scene with no search, or the plan filled; a state meets it where the thing that answers is
 // chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall
 // where the cubes added make it, for the plan where each square holds its tower's height, and for
-// layers lifted where those alone are, whatever is chosen. The
+// layers lifted or squares folded where those alone are, whatever is chosen. The
 // state graph is every way of painting the grids, filling the plan, adding cubes, supposing
 // dots, taking cuts, lifting layers and folding squares, with the thing chosen and, where the scene names a view to look at, the eye — five times
 // the states, which is why a scene looks only where it names one —, which the search core still
@@ -504,6 +504,7 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       if (goal === null || !isState(scene, state)) return false;
       if ("plan" in goal) return JSON.stringify(state.filled) === JSON.stringify(heightsOf(scene));
       if ("lifted" in goal) return JSON.stringify(state.lifted) === JSON.stringify(goal.lifted);
+      if ("folded" in goal) return JSON.stringify(state.folded) === JSON.stringify(goal.folded);
       if (answer === null) return false;
       if (state.chosen === answer.thing) return true;
       if ("complete" in goal) {

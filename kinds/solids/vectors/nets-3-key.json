@@ -1,55 +1,55 @@
 {
-  "description": "The key of the lesson nets of grade 3: a net with a bend, a picture on each square, laid on the apple. The star, the sun are folded up beside it, the cloud over the top, the moon and the tulip from it: the tulip closes the front, across from the star. The moon cannot be folded before the cloud, nor the apple at all, which lies on the table. The square the star touches, the apple, and the sun, across a corner from it, meet nothing.",
+  "description": "The key of the lesson nets of grade 3: a net with a bend, a picture on each square, laid on the house. The rocket, the boat and the cat stand up round it; the owl folds over the top from the boat and the umbrella closes the front, across from the rocket. The owl and the umbrella cannot be folded before the boat, nor the house at all, which lies on the table. The house and the walls beside the rocket meet nothing, nor does the lid.",
   "scene": {
     "net": {
-      "rows": ["#...", "####", "..#."],
+      "rows": ["..#.", "####", ".#.."],
       "faces": [
         {
-          "id": "star",
-          "picture": "star"
+          "id": "rocket",
+          "picture": "rocket"
         },
         {
-          "id": "apple",
-          "picture": "apple"
+          "id": "owl",
+          "picture": "owl"
         },
         {
-          "id": "sun",
-          "picture": "sun"
+          "id": "boat",
+          "picture": "boat"
         },
         {
-          "id": "cloud",
-          "picture": "cloud"
+          "id": "house",
+          "picture": "house"
         },
         {
-          "id": "moon",
-          "picture": "moon"
+          "id": "cat",
+          "picture": "cat"
         },
         {
-          "id": "tulip",
-          "picture": "tulip"
+          "id": "umbrella",
+          "picture": "umbrella"
         }
       ],
-      "bottom": "apple"
+      "bottom": "house"
     },
     "box": [
       {
-        "face": "apple"
+        "face": "boat"
       },
       {
-        "face": "sun"
+        "face": "umbrella"
       },
       {
-        "face": "cloud"
+        "face": "house"
       },
       {
-        "face": "moon"
+        "face": "owl"
       },
       {
-        "face": "tulip"
+        "face": "cat"
       }
     ],
     "goal": {
-      "opposite": "star"
+      "opposite": "rocket"
     }
   },
   "seed": "0",
@@ -66,13 +66,19 @@
     [
       {
         "move": {
-          "fold": "moon"
+          "fold": "owl"
         },
         "refused": "not-joined"
       },
       {
         "move": {
-          "fold": "apple"
+          "fold": "umbrella"
+        },
+        "refused": "not-joined"
+      },
+      {
+        "move": {
+          "fold": "house"
         },
         "refused": "bottom"
       },
@@ -84,101 +90,137 @@
       },
       {
         "move": {
-          "fold": "star"
+          "fold": "rocket"
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "folded": ["star"]
+          "folded": ["rocket"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "sun"
+          "fold": "boat"
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "folded": ["star", "sun"]
+          "folded": ["rocket", "boat"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "cloud"
+          "fold": "cat"
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "folded": ["star", "sun", "cloud"]
+          "folded": ["rocket", "boat", "cat"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "moon"
+          "fold": "owl"
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "folded": ["star", "sun", "cloud", "moon"]
+          "folded": ["rocket", "owl", "boat", "cat"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "tulip"
+          "fold": "umbrella"
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "folded": ["star", "sun", "cloud", "moon", "tulip"]
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "apple"
+          "choose": "house"
         },
         "state": {
           "painted": {},
-          "chosen": "apple",
+          "chosen": "house",
           "eye": null,
-          "folded": ["star", "sun", "cloud", "moon", "tulip"]
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "tulip"
+          "choose": "boat"
         },
         "state": {
           "painted": {},
-          "chosen": "tulip",
+          "chosen": "boat",
           "eye": null,
-          "folded": ["star", "sun", "cloud", "moon", "tulip"]
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cat"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "cat",
+          "eye": null,
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "owl"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "owl",
+          "eye": null,
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "umbrella"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "umbrella",
+          "eye": null,
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": ["box-tulip"],
+    "key": ["box-umbrella"],
     "asks": "parts",
     "witness": {
       "faces": {
-        "star": "back",
-        "apple": "bottom",
-        "sun": "right",
-        "cloud": "top",
-        "moon": "left",
-        "tulip": "front"
+        "rocket": "back",
+        "owl": "top",
+        "boat": "left",
+        "house": "bottom",
+        "cat": "right",
+        "umbrella": "front"
       }
     }
   }

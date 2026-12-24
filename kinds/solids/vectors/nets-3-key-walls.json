@@ -1,0 +1,263 @@
+{
+  "description": "The first step of the key of the lesson nets of grade 3, a goal of its own: the three squares that share a side with the house folded, and no other. The owl or the umbrella folded beside them, or both, leaves the goal, and laid flat again comes back to it; what is chosen changes nothing.",
+  "scene": {
+    "net": {
+      "rows": ["..#.", "####", ".#.."],
+      "faces": [
+        {
+          "id": "rocket",
+          "picture": "rocket"
+        },
+        {
+          "id": "owl",
+          "picture": "owl"
+        },
+        {
+          "id": "boat",
+          "picture": "boat"
+        },
+        {
+          "id": "house",
+          "picture": "house"
+        },
+        {
+          "id": "cat",
+          "picture": "cat"
+        },
+        {
+          "id": "umbrella",
+          "picture": "umbrella"
+        }
+      ],
+      "bottom": "house"
+    },
+    "box": [
+      {
+        "face": "boat"
+      },
+      {
+        "face": "umbrella"
+      },
+      {
+        "face": "house"
+      },
+      {
+        "face": "owl"
+      },
+      {
+        "face": "cat"
+      }
+    ],
+    "goal": {
+      "folded": ["rocket", "boat", "cat"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "boat"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["boat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "rocket"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "boat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "cat"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "boat", "cat"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fold": "owl"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "owl", "boat", "cat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "umbrella"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "owl", "boat", "cat", "umbrella"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "owl"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "boat", "cat", "umbrella"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "umbrella"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "boat", "cat"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "umbrella"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "umbrella",
+          "eye": null,
+          "folded": ["rocket", "boat", "cat"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fold": "boat"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "umbrella",
+          "eye": null,
+          "folded": ["rocket", "cat"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": "cat"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["cat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "boat"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["boat", "cat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "owl"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["owl", "boat", "cat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "owl"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["boat", "cat"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "rocket"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["rocket", "boat", "cat"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "fold": "rocket"
+        },
+        {
+          "fold": "boat"
+        },
+        {
+          "fold": "cat"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "folded": ["rocket", "boat", "cat"]
+      }
+    ]
+  }
+}

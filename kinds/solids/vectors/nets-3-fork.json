@@ -1,49 +1,55 @@
 {
-  "description": "The fork of the lesson nets of grade 3, on the net of its key: the star's square is folded with the square a pupil takes for the one across from it. The apple, which the star's touches, is the bottom and meets it at an edge; the sun, folded with it, stands at its side; the tulip, once the sun and the cloud are folded, stands across from it. The sun unfolded lays down the cloud and the tulip that hang from it.",
+  "description": "The fork of the lesson nets of grade 3: a net laid on the dog, the snowman and the tent standing, and one square more folded by each option. The flag, across a corner from the snowman, stands at the back beside it; the cake, which shares its side, goes over the top; the robot, on round the bend, stands across from it. Then a picture is chosen: the robot meets the goal, the four that touch the snowman do not. The tent laid flat takes the robot with it.",
   "scene": {
     "net": {
-      "rows": ["#...", "####", "..#."],
+      "rows": [".#..", ".###", "##.."],
       "faces": [
         {
-          "id": "star",
-          "picture": "star"
+          "id": "flag",
+          "picture": "flag"
         },
         {
-          "id": "apple",
-          "picture": "apple"
+          "id": "dog",
+          "picture": "dog"
         },
         {
-          "id": "sun",
-          "picture": "sun"
+          "id": "snowman",
+          "picture": "snowman"
         },
         {
-          "id": "cloud",
-          "picture": "cloud"
+          "id": "cake",
+          "picture": "cake"
         },
         {
-          "id": "moon",
-          "picture": "moon"
+          "id": "robot",
+          "picture": "robot"
         },
         {
-          "id": "tulip",
-          "picture": "tulip"
+          "id": "tent",
+          "picture": "tent"
         }
       ],
-      "bottom": "apple"
+      "bottom": "dog"
     },
     "box": [
       {
-        "face": "apple"
+        "face": "flag"
       },
       {
-        "face": "sun"
+        "face": "cake"
       },
       {
-        "face": "tulip"
+        "face": "dog"
+      },
+      {
+        "face": "robot"
+      },
+      {
+        "face": "tent"
       }
     ],
     "goal": {
-      "opposite": "star"
+      "opposite": "snowman"
     }
   },
   "seed": "0",
@@ -60,113 +66,201 @@
     [
       {
         "move": {
-          "fold": "star"
+          "fold": "snowman"
         },
         "state": {
           "painted": {},
           "chosen": null,
           "eye": null,
-          "folded": ["star"]
+          "folded": ["snowman"]
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "apple"
+          "fold": "tent"
         },
         "state": {
           "painted": {},
-          "chosen": "apple",
+          "chosen": null,
           "eye": null,
-          "folded": ["star"]
+          "folded": ["snowman", "tent"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "sun"
+          "fold": "flag"
         },
         "state": {
           "painted": {},
-          "chosen": "apple",
+          "chosen": null,
           "eye": null,
-          "folded": ["star", "sun"]
+          "folded": ["flag", "snowman", "tent"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": "snowman"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman"]
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "sun"
+          "fold": "tent"
         },
         "state": {
           "painted": {},
-          "chosen": "sun",
+          "chosen": null,
           "eye": null,
-          "folded": ["star", "sun"]
+          "folded": ["snowman", "tent"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "cloud"
+          "fold": "robot"
         },
         "state": {
           "painted": {},
-          "chosen": "sun",
+          "chosen": null,
           "eye": null,
-          "folded": ["star", "sun", "cloud"]
+          "folded": ["snowman", "robot", "tent"]
         },
         "goal": false
       },
       {
         "move": {
-          "fold": "tulip"
+          "choose": "flag"
         },
         "state": {
           "painted": {},
-          "chosen": "sun",
+          "chosen": "flag",
           "eye": null,
-          "folded": ["star", "sun", "cloud", "tulip"]
+          "folded": ["snowman", "robot", "tent"]
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "tulip"
+          "choose": "cake"
         },
         "state": {
           "painted": {},
-          "chosen": "tulip",
+          "chosen": "cake",
           "eye": null,
-          "folded": ["star", "sun", "cloud", "tulip"]
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dog"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "dog",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "tent",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "robot"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "robot",
+          "eye": null,
+          "folded": ["snowman", "robot", "tent"]
         },
         "goal": true
       },
       {
         "move": {
-          "fold": "sun"
+          "fold": "tent"
         },
         "state": {
           "painted": {},
-          "chosen": "tulip",
+          "chosen": "robot",
           "eye": null,
-          "folded": ["star"]
+          "folded": ["snowman"]
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fold": "snowman"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "tent"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "tent"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "cake"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["snowman", "cake", "tent"]
+        },
+        "goal": false
       }
     ]
   ],
   "proof": {
-    "key": ["box-tulip"],
+    "key": ["box-robot"],
     "asks": "parts",
     "witness": {
       "faces": {
-        "star": "back",
-        "apple": "bottom",
-        "sun": "right",
-        "cloud": "top",
-        "moon": "left",
-        "tulip": "front"
+        "flag": "back",
+        "dog": "bottom",
+        "snowman": "right",
+        "cake": "top",
+        "robot": "left",
+        "tent": "front"
       }
     }
   }

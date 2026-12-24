@@ -1,0 +1,128 @@
+{
+  "description": "The riddle of the lesson nets of grade 3: six squares like stairs, a picture on each, and which is across from the fox. The net names no bottom, so it lies alone and nothing folds. The balloon, which the fox touches, meets nothing; the bear does.",
+  "scene": {
+    "net": {
+      "rows": ["..##", ".##.", "##.."],
+      "faces": [
+        {
+          "id": "cherries",
+          "picture": "cherries"
+        },
+        {
+          "id": "aeroplane",
+          "picture": "aeroplane"
+        },
+        {
+          "id": "fir-tree",
+          "picture": "fir-tree"
+        },
+        {
+          "id": "bear",
+          "picture": "bear"
+        },
+        {
+          "id": "fox",
+          "picture": "fox"
+        },
+        {
+          "id": "balloon",
+          "picture": "balloon"
+        }
+      ]
+    },
+    "box": [
+      {
+        "face": "balloon"
+      },
+      {
+        "face": "aeroplane"
+      },
+      {
+        "face": "bear"
+      },
+      {
+        "face": "fir-tree"
+      }
+    ],
+    "goal": {
+      "opposite": "fox"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "bear"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "balloon"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "balloon",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "aeroplane"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "aeroplane",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "fir-tree"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "fir-tree",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bear"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "bear",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-bear"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "cherries": "top",
+        "aeroplane": "right",
+        "fir-tree": "left",
+        "bear": "front",
+        "fox": "back",
+        "balloon": "bottom"
+      }
+    }
+  }
+}

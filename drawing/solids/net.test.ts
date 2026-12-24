@@ -117,7 +117,7 @@ describe("the cube beside the sheet", () => {
   });
 
   test("stands beside the sheet at 390 px, a net of five columns too", () => {
-    for (const file of ["nets-3-key", "nets-3-fork", "nets-3-row-of-four", "solids-net-cases"]) {
+    for (const file of ["nets-3-key", "nets-3-fork", "nets-3-box", "solids-net-cases"]) {
       const scene = named(file);
       const l = layout(scene, 298, "ru");
       if (l.net === null || l.net.fold === null) continue;

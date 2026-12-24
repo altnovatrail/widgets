@@ -1,12 +1,13 @@
 // A net folded by its squares' places: the faces each lands on, on nets and on shapes that are
 // none; that eleven shapes of six squares and no other fold into a cube, turned or mirrored alike;
 // the square across from another; the three colours round a corner, against a cube turned by hand;
-// the squares folded and unfolded by the moves, and how many states they make; and what the
-// reading refuses.
+// the squares folded and unfolded by the moves, and how many states they make; the squares folded as
+// a goal, on the states the steps of a lesson wait for; and what the reading refuses.
 import { describe, expect, test } from "vitest";
-import { stateGraph } from "../../cores/search.ts";
+import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { type Color, colors } from "../line/things.ts";
 import { solids } from "./index.ts";
+import type { State } from "./kind.ts";
 import {
   acrossFrom,
   cornerText,
@@ -199,6 +200,55 @@ describe("a net", () => {
     const graph = stateGraph(solids, { net: pictured("apple"), box }, "0");
     expect(graph.ok && graph.graph.nodes.length).toBe(12 * 7);
   }, 60_000);
+});
+
+describe("the squares folded as a goal", () => {
+  const net = {
+    rows: ["..#.", "####", ".#.."],
+    faces: ["rocket", "owl", "boat", "house", "cat", "umbrella"].map((id) => ({ id, picture: id })),
+    bottom: "house",
+  };
+  const box = [{ face: "umbrella" }, { face: "owl" }];
+  const asks = (folded: unknown, of: object = net) => ({ net: of, box, goal: { folded } });
+  const walls = ["rocket", "boat", "cat"];
+  const closed = ["rocket", "owl", "boat", "cat", "umbrella"];
+
+  test("is met by those squares alone, whatever is chosen, in the fewest folds", () => {
+    for (const folded of [walls, closed]) {
+      const scene = read(asks(folded));
+      expect(scene.answer).toBeNull();
+      expect(proofJson(prove(solids, asks(folded), "0"))).toMatchObject({ key: folded.length });
+      const graph = stateGraph(solids, asks(folded), "0");
+      if (!graph.ok) throw new Error("no graph");
+      const states = graph.graph.nodes.map((node) => node.state as State);
+      // Three walls each folded or not, two squares more from one of them, beside three choices.
+      expect(states).toHaveLength(20 * 3);
+      const met = states.filter((state) => solids.meets(scene, state));
+      expect(met.map((state) => state.folded)).toEqual([folded, folded, folded]);
+      expect(new Set(met.map((state) => state.chosen))).toEqual(new Set([null, "owl", "umbrella"]));
+    }
+  });
+
+  test("is no goal where no folds lead, with no bottom or with no net", () => {
+    const lacks = [
+      "/goal/folded: faces of the net in reading order, each folded from one that stands",
+    ];
+    expect(errorsOf(asks(["boat", "owl"]))).toEqual(lacks);
+    expect(errorsOf(asks(["owl", "cat"]))).toEqual(lacks);
+    expect(errorsOf(asks(["house"]))).toEqual(lacks);
+    expect(errorsOf(asks(["leaf"]))).toEqual(lacks);
+    expect(errorsOf(asks(["cat", "cat"]))).toEqual(lacks);
+    expect(errorsOf(asks(["Cat"]))).toHaveLength(1);
+    expect(errorsOf(asks([]))).toHaveLength(1);
+    expect(errorsOf(asks([...closed, "house"]))).toHaveLength(1);
+    const { bottom: _, ...flat } = net;
+    expect(errorsOf(asks(walls, flat))).toEqual([
+      '/net: the member "bottom" is missing: the goal folded folds from it',
+    ]);
+    expect(
+      errorsOf({ building: { rows: [[1]] }, box: [{ number: 1 }], goal: { folded: walls } }),
+    ).toEqual([': the member "net" is missing: the goal folded asks of it']);
+  });
 });
 
 describe("the reading of a net", () => {

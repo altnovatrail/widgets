@@ -40,7 +40,11 @@ describe("the answer", () => {
 
   test("outlines on a net the square asked and the one across from it", () => {
     const shows = answerShown(named("nets-3-key"));
-    expect(shows).toEqual({ ...none, things: ["box-tulip"], makers: ["net-star", "net-tulip"] });
+    expect(shows).toEqual({
+      ...none,
+      things: ["box-umbrella"],
+      makers: ["net-rocket", "net-umbrella"],
+    });
     const scene = named("nets-3-key");
     const now = shown(
       scene,
@@ -53,7 +57,7 @@ describe("the answer", () => {
     const outlined = now.figures.flatMap((f) => (f.look === "maker" && f.el === "rect" ? [f] : []));
     expect(outlined).toHaveLength(2);
     expect(
-      within(outlined[0] as never, now.parts.find((p) => p.id === "net-star")?.box as never),
+      within(outlined[0] as never, now.parts.find((p) => p.id === "net-rocket")?.box as never),
     ).toBe(true);
   });
 
@@ -104,6 +108,26 @@ describe("the answer", () => {
       expect(now.figures.filter((f) => f.look === "maker")).toHaveLength(
         layer?.outline?.length ?? 0,
       );
+      expect(now.parts).toEqual(shown(scene, state, l, "en", null).parts);
+    }
+  });
+
+  test("outlines the squares to fold, which no thing answers, folded or not", () => {
+    const scene = named("nets-3-key-walls");
+    const shows = answerShown(scene) as Showing;
+    const walls = ["net-rocket", "net-boat", "net-cat"];
+    expect(shows).toEqual({ ...none, makers: walls });
+    const l = layout(scene, 640, "en");
+    for (const folded of [[], ["rocket", "boat", "cat"]]) {
+      const state = { ...solids.start(scene), folded };
+      const now = shown(scene, state, l, "en", null, shows);
+      const outlined = now.figures.flatMap((f) =>
+        f.look === "maker" && f.el === "rect" ? [f] : [],
+      );
+      expect(outlined).toHaveLength(3);
+      for (const [i, id] of walls.entries()) {
+        expect(outlined[i]).toMatchObject(now.parts.find((p) => p.id === id)?.box as object);
+      }
       expect(now.parts).toEqual(shown(scene, state, l, "en", null).parts);
     }
   });

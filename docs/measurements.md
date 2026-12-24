@@ -1206,8 +1206,8 @@ The showings:
 | `views-3-fork`, two tunnels, three cards | 16 | 9,660 | 9.7 |
 | `views-3-by-layers`, two layers, four cards | 20 | 13,926 | 11.9 |
 | `views-3-most-cubes` | 5 | 2,048 | 0.5 |
-| `nets-3-key`, five squares to choose | 72 | 106,854 | 472.1 |
-| `nets-3-fork`, three squares to choose | 48 | 58,176 | 82.7 |
+| `nets-3-key`, five squares to choose | 120 | 179,674 | 78.3 |
+| `nets-3-fork`, five squares to choose | 108 | 161,040 | 83.6 |
 | `nets-3-which-cube` | 6 | 3,065 | 0.5 |
 | `solids-block-cases` | 32 | 21,980 | 4.3 |
 | `solids-net-cases` | 12 | 9,612 | 4.0 |

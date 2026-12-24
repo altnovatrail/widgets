@@ -1,0 +1,136 @@
+{
+  "description": "The task nets-never-with-the-shell: the picture never seen together with the shell is the one across from it, the turtle, past two bends. The crab, joined to it, the trap opposite-for-next, the whale, the farthest on the paper, judged-by-look, and the octopus and the snail, wrong-part, meet nothing.",
+  "scene": {
+    "net": {
+      "rows": ["##..", ".###", "...#"],
+      "faces": [
+        {
+          "id": "shell",
+          "picture": "shell"
+        },
+        {
+          "id": "crab",
+          "picture": "crab"
+        },
+        {
+          "id": "octopus",
+          "picture": "octopus"
+        },
+        {
+          "id": "turtle",
+          "picture": "turtle"
+        },
+        {
+          "id": "snail",
+          "picture": "snail"
+        },
+        {
+          "id": "whale",
+          "picture": "whale"
+        }
+      ]
+    },
+    "box": [
+      {
+        "face": "octopus"
+      },
+      {
+        "face": "turtle"
+      },
+      {
+        "face": "whale"
+      },
+      {
+        "face": "crab"
+      },
+      {
+        "face": "snail"
+      }
+    ],
+    "goal": {
+      "opposite": "shell"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "octopus"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "octopus",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "whale"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "whale",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "crab"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "crab",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "snail"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "snail",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "turtle"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "turtle",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-turtle"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "shell": "top",
+        "crab": "right",
+        "octopus": "front",
+        "turtle": "bottom",
+        "snail": "back",
+        "whale": "left"
+      }
+    }
+  }
+}
