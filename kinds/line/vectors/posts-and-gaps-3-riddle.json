@@ -1,0 +1,125 @@
+{
+  "description": "The riddle of grade 3's lesson of posts and gaps: ten lanterns in a row, 32 metres from the second to the sixth; how far is the fourth from the tenth, under the brace with the \"?\"? Four gaps are 32, one is 8, and six gaps 48. Neither run starts at the first lantern, and the two overlap. The guess is a tap on a card: 56 counts the seven lanterns, 40 leaves a gap out and 8 is one gap.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "lantern": {
+          "picture": "lantern"
+        },
+        "n8": {
+          "card": 8
+        },
+        "n40": {
+          "card": 40
+        },
+        "n48": {
+          "card": 48
+        },
+        "n56": {
+          "card": 56
+        }
+      },
+      "holds": [
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern",
+        "lantern"
+      ],
+      "box": ["n8", "n40", "n48", "n56"],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 2,
+            "to": 6,
+            "worth": 32
+          },
+          {
+            "from": 4,
+            "to": 10,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "worth": {
+        "from": 4,
+        "to": 10
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n56"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n56"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n48"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n48"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "n8"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n40"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n40"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "each": 8,
+      "gaps": 6
+    }
+  }
+}

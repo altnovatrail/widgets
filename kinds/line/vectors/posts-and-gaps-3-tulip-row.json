@@ -1,0 +1,76 @@
+{
+  "description": "The third task of the stage solved alone in grade 3's lesson of posts and gaps, the twin of posts-and-gaps-tulip-row-dog-to-hen: twelve in a row, the cat second, the dog sixth, the hen last and tulips on the rest; 120 centimetres from the cat to the dog, four gaps, and from the dog to the hen six gaps of 30, 180. The two runs meet at the dog.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "numbers": "none",
+      "things": {
+        "tulip": {
+          "picture": "tulip"
+        },
+        "cat": {
+          "picture": "cat"
+        },
+        "dog": {
+          "picture": "dog"
+        },
+        "hen": {
+          "picture": "hen"
+        }
+      },
+      "holds": [
+        "tulip",
+        "cat",
+        "tulip",
+        "tulip",
+        "tulip",
+        "dog",
+        "tulip",
+        "tulip",
+        "tulip",
+        "tulip",
+        "tulip",
+        "hen"
+      ],
+      "braces": {
+        "unit": "cm",
+        "runs": [
+          {
+            "from": 2,
+            "to": 6,
+            "worth": 120
+          },
+          {
+            "from": 6,
+            "to": 12,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 6,
+        "to": 12
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 180,
+    "asks": "value",
+    "witness": {
+      "each": 30,
+      "gaps": 6
+    }
+  }
+}

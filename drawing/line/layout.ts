@@ -92,7 +92,8 @@ export interface Layout {
   readonly post: number;
   /**
    * Whether the frame of a gap runs from the middle of one place to the middle of the next, with the
-   * room for a hop over it kept over the things: a row of figures of squares that are no parts.
+   * room for a hop over it kept over the things: a row of figures of squares that are no parts, or
+   * of things under braces.
    */
   readonly strides?: true;
   /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
@@ -197,8 +198,8 @@ export const ABOVE = 18;
 export const RAISED = 56;
 export const HAIR = 5;
 /**
- * The room a row of figures keeps over a hop's top, for half its stroke: a host draws a hop over a
- * gap as half a circle on the top of the gap's frame, as wide as the frame.
+ * The room a row of figures or one under braces keeps over a hop's top, for half its stroke: a host
+ * draws a hop over a gap as half a circle on the top of the gap's frame, as wide as the frame.
  */
 export const HOP_OVER = 4;
 /** A thing on a round ring is at most this share of the ring's radius: on a phone's sheet, 200 across. */
@@ -414,10 +415,12 @@ const holdsFigures = (line: Line): boolean =>
 
 /**
  * Whether a row's gaps are framed from the middle of one place to the middle of the next: a row of
- * figures, whose steps from stage to stage a child hops, and between two of which only a few pixels
- * lie. Where their squares are parts, those are what a finger takes, and the gaps stay between them.
+ * figures, whose steps from stage to stage a child hops, and a row under braces, whose gaps a child
+ * hops to count them; between two things of either only a few pixels lie. Where a figure's squares
+ * are parts, those are what a finger takes, and the gaps stay between them.
  */
-const strides = (line: Line): boolean => holdsFigures(line) && !line.squares;
+const strides = (line: Line): boolean =>
+  !line.squares && (holdsFigures(line) || line.braces !== null);
 
 /** The room over a row of things in slots of a width, from their tops, for the marks' rings and hops. */
 const overThings = (line: Line, slot: number): number =>
@@ -626,7 +629,7 @@ export function layout(
     const y = (spots[0] as Spot).at.y;
     const post = postReach(line, pitch, 0) + UNDER_BRACE.counts;
     const room = holds && !raised ? UNDER_BRACE.rings : post;
-    // Over a row of figures the hops go under the braces, whatever else the scene plays there.
+    // The hops over a row's gaps go under its braces, whatever else the scene plays there.
     const hops = holds && strides(line) ? overThings(line, pitch) : 0;
     const reach = (thing ?? 0) / 2 + Math.max(room, hops);
     const xOf = (place: number) => (spots[place - line.first] as Spot).at.x;
@@ -1221,7 +1224,9 @@ export function gapFrame(l: Layout, index: number): Frame {
     return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
   }
   const d = sub(b.at, a.at);
-  if (l.strides) return turnedFrame(add(a.at, d, 0.5), unit(d), length(d), l.thing);
+  if (l.strides) {
+    return turnedFrame(add(a.at, d, 0.5), unit(d), length(d), Math.max(TARGET, l.thing));
+  }
   if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
   const normal = unit(add(a.normal, b.normal));
   const mid = add(add(a.at, d, 0.5), normal, l.post / 2);

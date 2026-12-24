@@ -1,0 +1,130 @@
+{
+  "description": "The second step of the fork of grade 3's lesson of posts and gaps: the fork's own log, sawn by the step's view into eight pieces, seven cuts, and the minutes to tap among the options: 28. The scene has no goal, as what one cut takes, 4 minutes, is the child's to find and the log would tell it; posts-and-gaps-3-fork-minutes proves the 28.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "log",
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n21": {
+          "card": 21
+        },
+        "n24": {
+          "card": 24
+        },
+        "n28": {
+          "card": 28
+        },
+        "n32": {
+          "card": 32
+        }
+      },
+      "box": ["n4", "n21", "n24", "n28", "n32"],
+      "shown": []
+    },
+    "operations": {
+      "cut": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

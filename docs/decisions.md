@@ -6223,7 +6223,7 @@
 **R273. A row of `line` that grows is drawn by its scene: a thing may be a figure of squares written in cells, `"#"` there before and `"+"` added, its number its count of squares, and a step may itself change by one number, read off four numbers in a row; `pattern` asks `stage`, the place of a number. What several gaps come to is the line's member `braces`, runs of gaps each with its worth or a "?", and the goal `worth` asks another run's. Parts go to six things, and cards, `at`, `length`, `nth` and the jumps of `lands` to 1000. The schema is 1.29.**
 - **The squares of a figure are parts** only where the scene says so, `"squares": true`, and only of figures so small that a square takes a finger on a phone's panel.
 - **A white square**, `"o"`, is drawn and never counted, nor a part: a statement of white and blue tiles that asks the blue shows both.
-- **A gap of a row of figures** is framed from the middle of one place to the middle of the next, the room for a host's hop kept over the row on every scene, unless the squares are parts; a hint on it is the hop.
+- **A gap of a row of figures, or of things under braces,** is framed from the middle of one place to the middle of the next, a target high at least, the room for a host's hop kept over the row on every scene, unless the squares are parts; a hint on it is the hop.
 - **Three numbers never tell a step that changes**, and four that are also each the two before together are refused.
 - **Braces stand beside no spacing**: what one gap comes to is what the child works out, so nothing the drawing or its counters say may tell it: the line then has no counter `length`. Worths that disagree are refused.
 - **A fork over a row that keeps a step** supposes a place, `suppose {at}`, as one over a part does; the numbers on the way are laid by the line's own cards.
@@ -6238,6 +6238,7 @@
 - a figure as a picture of the set: its squares would be no parts and its count unknown to the solver;
 - a member of the scene that asks for the room over the hops: a scene without it would let a hop off the stage, and the steps of one row could differ;
 - a gap of figures with an outline over their tops, for a flat hop: its target would lie over the figures and not on them;
+- every row of things framed so: on a row no step hops, its gaps would take the touches of its things, and the stage would grow for nothing;
 - the count told by a colour the goal names: the rule of a row reads one number of each thing;
 - a figure of dots beside squares: no lesson asks it, and the cards in dots serve a count at a glance;
 - the count of squares written by the scene beside the figure: two homes for one number, which may disagree;
@@ -6251,7 +6252,7 @@
 - the thing itself as a key, `["shell"]`: a key names parts of the panel, and a thing is none;
 - the twelve prints laid in lines of six by the scene: an iPad has room for one line, and two would tell the part there too.
 
-— *Consequence:* `kinds/line/figure.ts`, `kinds/line/braces.ts` and `kinds/line/worth.ts`, new, with their tests; `kinds/line/posts.ts`, `kinds/line/things.ts`, `kinds/line/pattern.ts`, `kinds/line/suppose.ts`, `kinds/line/round.ts`, `kinds/line/line.ts`, `kinds/line/kind.ts`, `kinds/line/parts.ts`, `kinds/line/schema.ts`, `kinds/line/registry.ts`, `kinds/line/line.schema.json`, `kinds/line/line.handles.json` and the vectors `patterns-3-*`, `posts-and-gaps-3-*` and `remainders-3-*`; `drawing/line/figure.ts` and `drawing/line/braces.ts`, new, with their tests; `kinds/line/onward.ts`, new; `template/line-patterns-3.engines.test.ts` and `template/line-remainders-3.engines.test.ts`; the layout, the box, the picture, the showings, the words, the sample and the look of `drawing/line/`; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/line/figure.ts`, `kinds/line/braces.ts` and `kinds/line/worth.ts`, new, with their tests; `kinds/line/posts.ts`, `kinds/line/things.ts`, `kinds/line/pattern.ts`, `kinds/line/suppose.ts`, `kinds/line/round.ts`, `kinds/line/line.ts`, `kinds/line/kind.ts`, `kinds/line/parts.ts`, `kinds/line/schema.ts`, `kinds/line/registry.ts`, `kinds/line/line.schema.json`, `kinds/line/line.handles.json` and the vectors `patterns-3-*`, `posts-and-gaps-3-*` and `remainders-3-*`; `drawing/line/figure.ts` and `drawing/line/braces.ts`, new, with their tests; `kinds/line/onward.ts`, new; `template/line-patterns-3.engines.test.ts`, `template/line-posts-and-gaps-3.engines.test.ts` and `template/line-remainders-3.engines.test.ts`; the layout, the box, the picture, the showings, the words, the sample and the look of `drawing/line/`; `docs/architecture.md`; `run/DEBT.md`.
 
 ## The log of moves, and the kind `moves`
 

@@ -1,0 +1,77 @@
+{
+  "description": "The last task of the stage solved alone in grade 3's lesson of posts and gaps, the twin of posts-and-gaps-round-lake-house-tent-boat: twelve round a lake, the house fourth, the tent sixth, the boat ninth and trees on the rest; 300 metres from the house past the tent to the boat, five gaps of 60, and on round to the house seven gaps, the one that closes the ring among them, 420.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "closed": true,
+      "numbers": "none",
+      "things": {
+        "tree": {
+          "picture": "tree"
+        },
+        "house": {
+          "picture": "house"
+        },
+        "tent": {
+          "picture": "tent"
+        },
+        "boat": {
+          "picture": "boat"
+        }
+      },
+      "holds": [
+        "tree",
+        "tree",
+        "tree",
+        "house",
+        "tree",
+        "tent",
+        "tree",
+        "tree",
+        "boat",
+        "tree",
+        "tree",
+        "tree"
+      ],
+      "braces": {
+        "unit": "m",
+        "runs": [
+          {
+            "from": 4,
+            "to": 9,
+            "worth": 300
+          },
+          {
+            "from": 9,
+            "to": 4,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 9,
+        "to": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 420,
+    "asks": "value",
+    "witness": {
+      "each": 60,
+      "gaps": 7
+    }
+  }
+}

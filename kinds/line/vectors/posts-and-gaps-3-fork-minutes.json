@@ -1,0 +1,188 @@
+{
+  "description": "The minutes of the fork of grade 3's lesson of posts and gaps, proved apart on its log: 3 cuts take 12 minutes, so one takes 4, and eight pieces 7 cuts, 28. No step of the lesson shows this scene, whose log tells what a cut takes: 24 is 12 minutes twice, 32 gives 4 minutes to each piece, 21 shares the 12 over four pieces and 4 is one cut.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "log",
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n21": {
+          "card": 21
+        },
+        "n24": {
+          "card": 24
+        },
+        "n28": {
+          "card": 28
+        },
+        "n32": {
+          "card": 32
+        }
+      },
+      "box": ["n4", "n21", "n24", "n28", "n32"],
+      "shown": [],
+      "each": {
+        "cut": 4,
+        "unit": "min"
+      }
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 8
+        },
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        },
+        {
+          "cut": {
+            "at": 6
+          }
+        },
+        {
+          "cut": {
+            "at": 7
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3, 4, 5, 6, 7]
+      }
+    ]
+  }
+}

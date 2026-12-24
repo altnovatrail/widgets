@@ -1,5 +1,5 @@
 {
-  "description": "The key of grade 3's lesson of posts and gaps: twelve trees in a row, 36 metres from the first to the fifth by the brace over them; how far is the first from the twelfth, under the brace with the \"?\"? Four gaps are 36, one is 9, and eleven gaps 99. The card 108, twelve nines, counts the trees.",
+  "description": "The key of grade 3's lesson of posts and gaps: twelve trees in a row, 36 metres from the first to the fifth by the brace over them; how far is the first from the twelfth, under the brace with the \"?\"? Four gaps are 36, one is 9, and eleven gaps 99. All four steps of the key stand on it, their marks on the gaps and on the cards, so it plays no move: 4 is the gaps told, 9 one gap, 11 the gaps asked and 12 the trees; 90 is ten gaps, and 108, twelve nines, gives the metres to the trees.",
   "scene": {
     "line": {
       "places": 12,
@@ -8,16 +8,25 @@
         "tree": {
           "picture": "tree"
         },
-        "c90": {
+        "n4": {
+          "card": 4
+        },
+        "n9": {
+          "card": 9
+        },
+        "n11": {
+          "card": 11
+        },
+        "n12": {
+          "card": 12
+        },
+        "n90": {
           "card": 90
         },
-        "c96": {
-          "card": 96
-        },
-        "c99": {
+        "n99": {
           "card": 99
         },
-        "c108": {
+        "n108": {
           "card": 108
         }
       },
@@ -35,7 +44,7 @@
         "tree",
         "tree"
       ],
-      "box": ["c90", "c96", "c99", "c108"],
+      "box": ["n4", "n9", "n11", "n12", "n90", "n99", "n108"],
       "braces": {
         "unit": "m",
         "runs": [
@@ -52,9 +61,7 @@
         ]
       }
     },
-    "operations": {
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "worth": {
         "from": 1,
@@ -65,35 +72,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "choose": "c108"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c108"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "c99"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c99"
-        },
-        "goal": true
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 99,
     "asks": "value",

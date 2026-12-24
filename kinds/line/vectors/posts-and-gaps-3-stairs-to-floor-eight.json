@@ -1,0 +1,83 @@
+{
+  "description": "The second task of the stage solved alone in grade 3's lesson of posts and gaps, the twin of posts-and-gaps-stairs-to-floor-eight: the floors of a house as eight cards, 18 stairs from floor 1 to floor 3, the brace with no unit, as the word is longer than a brace takes; from floor 1 to floor 8, seven climbs of 9, 63.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "numbers": "none",
+      "things": {
+        "floor-1": {
+          "card": 1
+        },
+        "floor-2": {
+          "card": 2
+        },
+        "floor-3": {
+          "card": 3
+        },
+        "floor-4": {
+          "card": 4
+        },
+        "floor-5": {
+          "card": 5
+        },
+        "floor-6": {
+          "card": 6
+        },
+        "floor-7": {
+          "card": 7
+        },
+        "floor-8": {
+          "card": 8
+        }
+      },
+      "holds": [
+        "floor-1",
+        "floor-2",
+        "floor-3",
+        "floor-4",
+        "floor-5",
+        "floor-6",
+        "floor-7",
+        "floor-8"
+      ],
+      "braces": {
+        "runs": [
+          {
+            "from": 1,
+            "to": 3,
+            "worth": 18
+          },
+          {
+            "from": 1,
+            "to": 8,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 8
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 63,
+    "asks": "value",
+    "witness": {
+      "each": 9,
+      "gaps": 7
+    }
+  }
+}
