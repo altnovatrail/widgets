@@ -133,6 +133,22 @@ describe("a block", () => {
     }
   });
 
+  test("keeps room for the layers that lift alone, so its cubes are larger", () => {
+    const size = [4, 3, 3];
+    const [none, top, all] = [undefined, [3], true].map((lift) =>
+      block(lift === undefined ? { size } : { size, lift }),
+    ) as [Block, Block, Block];
+    expect(blockUnits(none).height).toBe(4.5);
+    expect(blockUnits(top).height).toBe(6.5);
+    expect(blockUnits(all).height).toBe(8.5);
+    expect(blockEdge(top, SIZES.phone, 282)).toBe(SIZES.phone.cube);
+    expect(blockEdge(all, SIZES.phone, 282)).toBeLessThan(SIZES.phone.cube);
+    const laid = lay(top, { taken: [], lifted: [3] });
+    expect(laid.box).toEqual(lay(top).box);
+    // The layer lifted reaches the room's top and no further.
+    expect(Math.min(...laid.layers.map((l) => l.box.y))).toBeCloseTo(laid.box.y);
+  });
+
   test("stands in a glass box, whose front lies over its cubes", () => {
     const boxed = named("views-3-box-to-fill").block as Block;
     const looks = lay(boxed).figures.map((f) => f.look);

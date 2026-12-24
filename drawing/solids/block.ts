@@ -17,7 +17,6 @@ import {
   cutPart,
   layerPart,
   liftOf,
-  liftsOf,
   raised,
   standing,
 } from "../../kinds/solids/block.js";
@@ -90,7 +89,7 @@ export interface BlockOptions {
 
 /** How large the block is drawn, in cubes' edges, with every layer lifted that lifts. */
 export function blockUnits(block: Block): { readonly width: number; readonly height: number } {
-  const lifts = liftsOf(block).length * liftOf(block);
+  const lifts = block.lifts.length * liftOf(block);
   return {
     width: block.long + DEPTH * block.wide,
     height: block.high + lifts + DEPTH * block.wide,

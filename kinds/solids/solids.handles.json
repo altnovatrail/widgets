@@ -221,7 +221,7 @@
     },
     {
       "name": "lift",
-      "description": "Lift a layer of the block, with every layer over it, off the one below, so that the layer below is seen from above, or lay it back where it is lifted already, as the learner would by a tap on its cubes. Only where the scene's block lifts its layers; refused elsewhere, on the first layer, which lies on the table, and past the block's top. The learner can undo it.",
+      "description": "Lift a layer of the block, with every layer over it, off the one below, so that the layer below is seen from above, or lay it back where it is lifted already, as the learner would by a tap on its cubes. Only a layer the scene's block lifts, every one above the first or those it names; refused elsewhere, on the first layer, which lies on the table, and past the block's top. The learner can undo it.",
       "inputSchema": {
         "description": "The layer.",
         "type": "object",
@@ -259,7 +259,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the thing among the options that answers ringed — a picture, a side, a building or a card of a number —; where the question asks the view from a side or from above, that view painted faded in the solver's colour in each grid of that side the scene gives to paint or asks with \"?\"; where it asks the dots across from a face, those dots laid in the solver's colour on the flat face asked; where it asks the square of a net across from another, those two outlined on the net; and where it asks the plan filled, each square's number written in the solver's colour, over what the learner wrote there. It chooses, paints and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
+      "description": "Show the answer of the scene's question, read off the scene: the thing among the options that answers ringed — a picture, a side, a building or a card of a number —; where the question asks the view from a side or from above, that view painted faded in the solver's colour in each grid of that side the scene gives to paint or asks with \"?\"; where it asks the dots across from a face, those dots laid in the solver's colour on the flat face asked; where it asks the square of a net across from another, those two outlined on the net; where it asks layers of a block lifted, those layers outlined on the block, no option ringed and none lifted; and where it asks the plan filled, each square's number written in the solver's colour, over what the learner wrote there. It chooses, paints and writes nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no question.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

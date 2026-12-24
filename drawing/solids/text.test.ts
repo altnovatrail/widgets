@@ -127,7 +127,7 @@ describe("the panel's words", () => {
     expect(blockCubeLabel(4, 1, 2, "ru")).toBe("Кубик: место 4, ряд сзади 1, слой 2");
     expect(cutLabel("the tunnel", "en")).toBe("The tunnel");
     expect(cutLabel(null, "ru")).toBe("Вырез");
-    expect(panelLabel({ block: {}, net: null }, "ru")).toBe("Брусок из кубиков.");
+    expect(panelLabel({ block: {}, net: null }, "ru")).toBe("Блок из кубиков.");
     expect(panelLabel({ block: null, net: {} }, "en")).toBe("A shape to fold into a cube.");
     expect(panelLabel({ block: null, net: null }, "en")).toBe("A building of cubes.");
   });

@@ -11,7 +11,6 @@
 // mark. A look and a supposition are no tap. The arrows move a cursor along the targets, in order,
 // and Enter or Space taps there. Where the panel lays the plan, keeps its room or lays a wall, why
 // a tap wrote nothing stands on a line under it, and so does why a square does not fold. Nothing here names the DOM.
-import { liftsOf } from "../../kinds/solids/block.js";
 import type { Move, State } from "../../kinds/solids/kind.js";
 import { planMost, type Scene } from "../../kinds/solids/scene.js";
 import type { Box, Point } from "../frame.js";
@@ -91,7 +90,7 @@ function blockTargets(l: Layout, now: BlockNow): Target[] {
   const frame = l.block;
   if (frame === null) return [];
   const laid = layBlock(frame.block, now, frame.options, frame.at);
-  const lifts = liftsOf(frame.block);
+  const { lifts } = frame.block;
   const own = [
     ...laid.cuts.map(({ id, box, faces, cut }) => ({ id, box: grown(box), faces, take: cut })),
     ...laid.layers.flatMap(({ id, box, faces, level }) =>

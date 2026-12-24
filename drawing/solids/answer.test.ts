@@ -92,6 +92,22 @@ describe("the answer", () => {
     });
   });
 
+  test("outlines the layers to lift, which no thing answers, lifted or not", () => {
+    const scene = named("views-3-key-lift");
+    const shows = answerShown(scene) as Showing;
+    expect(shows).toEqual({ ...none, makers: ["layer-2"] });
+    const l = layout(scene, 640, "en");
+    for (const lifted of [[], [2]]) {
+      const state = { ...solids.start(scene), lifted };
+      const now = shown(scene, state, l, "en", null, shows);
+      const layer = now.parts.find((p) => p.id === "layer-2");
+      expect(now.figures.filter((f) => f.look === "maker")).toHaveLength(
+        layer?.outline?.length ?? 0,
+      );
+      expect(now.parts).toEqual(shown(scene, state, l, "en", null).parts);
+    }
+  });
+
   test("is refused with no goal", () => {
     expect(answerShown(named("solids-lesson-fork"))).toBe("no-goal");
     expect(answerShown(named("solids-dice-fork"))).toBe("no-goal");

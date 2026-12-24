@@ -211,7 +211,7 @@ describe("a block's targets", () => {
     };
     expect(ids("views-3-key")).toEqual(["layer-2"]);
     for (const state of states)
-      expect(ids("views-3-fork", state)).toEqual(["cut-front", "cut-side"]);
+      expect(ids("views-3-fork", state)).toEqual(["cut-front", "cut-side", "layer-3"]);
     expect(ids("solids-block-cases")).toEqual([
       "cut-gate",
       "cut-steps",

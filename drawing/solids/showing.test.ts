@@ -130,8 +130,8 @@ describe("what the state shows", () => {
     expect(on("views-3-key").part("layer-2").label).toBe("Layer 2 from the table, 8 cubes");
     const cut = on("views-3-fork", { taken: ["front", "side"] });
     expect(cut.part("layer-2").label).toBe("Layer 2 from the table, 6 cubes");
-    expect(cut.part("cut-front").label).toBe("The tunnel to the back");
-    expect(cut.part("arrow").label).toBe("Front");
+    expect(cut.part("cut-front").label).toBe("The first tunnel");
+    expect(on("solids-block-cases").part("arrow").label).toBe("Front");
   });
 
   test("a square folded by the face it stands on, and the cube so far", () => {

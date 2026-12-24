@@ -1,0 +1,104 @@
+{
+  "description": "The riddle of the lesson views of grade 3: Leo's block, 5 wide, 2 deep and 3 high, with one tunnel right through its middle layer from the front to the back: layers of 10, 8 and 10 cubes, 28 left. 23 are the cubes in sight, 29 takes the tunnel's front cube alone, 30 is the whole block. No layer lifts, as nothing is opened before the guess.",
+  "scene": {
+    "block": {
+      "size": [5, 2, 3],
+      "out": [
+        {
+          "tunnel": "front",
+          "at": [3, 2]
+        }
+      ]
+    },
+    "box": [
+      {
+        "number": 23
+      },
+      {
+        "number": 28
+      },
+      {
+        "number": 29
+      },
+      {
+        "number": 30
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "23"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "23",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "29"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "29",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "30"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "30",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "28"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "28",
+          "eye": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "lift": 3
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "whole": 30,
+      "layers": [10, 8, 10]
+    }
+  }
+}

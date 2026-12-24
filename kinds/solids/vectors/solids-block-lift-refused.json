@@ -1,0 +1,28 @@
+{
+  "description": "A step that asks the middle layer of a block lifted, where the scene lifts the top one alone.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 3],
+      "lift": [3]
+    },
+    "box": [
+      {
+        "number": 36
+      }
+    ],
+    "goal": {
+      "lifted": [2]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/lifted",
+        "message": "levels of the block that lift"
+      }
+    ]
+  }
+}

@@ -12,7 +12,7 @@
 // picture shows the building from a side or from above, which side a view is seen from, which
 // building gives every view the scene lays — a scene of that goal lays no building, its views
 // standing for it —, how many cubes there are, the plan filled, how many cubes make the row a
-// wall, or the dots across from a face, in sight or out of it. The reading refuses what the schema
+// wall, the layers of a block lifted, or the dots across from a face, in sight or out of it. The reading refuses what the schema
 // cannot say — rows of unlike lengths, more cubes than the kind's limit, an ID given twice, two
 // things alike, a view given from a side that is not the building's from it, a floor the
 // statement's ground does not tell, a wall the row cannot become, a die that shows two faces alike
@@ -21,7 +21,17 @@
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern } from "../line/things.js";
-import { type Block, type Blocked, type BlockGoal, blockedOf, readBlock } from "./block.js";
+import {
+  type Block,
+  type Blocked,
+  type BlockGoal,
+  blockedOf,
+  type LiftedGoal,
+  liftedError,
+  maxHigh,
+  readBlock,
+  readLevels,
+} from "./block.js";
 import {
   type Counted,
   cardOf,
@@ -164,7 +174,7 @@ export type Thing =
  * cubes there are; the plan filled; how many cubes make the row a wall, given or a building beside;
  * the dots across from a face in sight, or the square of a net across from another; the dots on
  * the faces in sight, or on those out of sight; how many cubes of a block are left, or missing to
- * the full box; the most cubes two views allow; which shape folds into a cube, and which cube a net
+ * the full box, or which of its layers are lifted; the most cubes two views allow; which shape folds into a cube, and which cube a net
  * makes.
  */
 export type Goal =
@@ -176,6 +186,7 @@ export type Goal =
   | { readonly complete: Wall | { readonly to: string } }
   | DiceGoal
   | BlockGoal
+  | LiftedGoal
   | { readonly most: true }
   | { readonly net: true }
   | { readonly cube: true };
@@ -184,7 +195,7 @@ export type Goal =
 const diceGoals = ["opposite", "seen", "hidden"] as const;
 
 /** The goals of a block of cubes and of a net, which a scene of one alone asks. */
-const blockGoals = ["left", "count", "missing"] as const;
+const blockGoals = ["left", "count", "missing", "lifted"] as const;
 const netGoals = ["opposite", "cube"] as const;
 
 /** The goals of a scene that lays views and no building, which the views stand for. */
@@ -250,7 +261,7 @@ export interface Scene {
   readonly wall: Wall | null;
   /**
    * The thing of the box that answers the goal, the number where the goal asks one, and what shows
-   * it; null with no goal, and with the goal of the plan, which no thing answers.
+   * it; null with no goal, and with the goals of the plan and of layers lifted, which no thing answers.
    */
   readonly answer: {
     readonly thing: string;
@@ -662,7 +673,7 @@ function readAllWords(value: unknown, errors: SceneError[]): Scene["words"] {
 function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
   const names = [
     ...["view", "side", "building", "count", "plan", "complete", ...diceGoals],
-    ...["left", "missing", "most", "net", "cube"],
+    ...["left", "missing", "lifted", "most", "net", "cube"],
   ];
   const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
@@ -681,6 +692,10 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     return id === undefined ? undefined : ({ [named]: id } as Goal);
   }
   if (g.complete !== undefined) return readComplete(g.complete, errors);
+  if (g.lifted !== undefined) {
+    const lifted = readLevels(g.lifted, "/goal/lifted", errors, maxHigh);
+    return lifted === undefined ? undefined : { lifted };
+  }
   if (g[name as string] !== true) {
     errors.push({ path: pointer("/goal", name as string), message: "true" });
     return undefined;
@@ -949,7 +964,7 @@ function aloneErrors(
 
 /** What a goal of a block or of a net asks of a scene that lays none. */
 function placeErrors(goal: Goal | null): SceneError[] {
-  const needs = { left: "block", missing: "block", cube: "net" } as const;
+  const needs = { left: "block", missing: "block", lifted: "block", cube: "net" } as const;
   return Object.entries(needs).flatMap(([name, member]) =>
     goal !== null && name in goal
       ? [{ path: "", message: `the member "${member}" is missing: the goal ${name} asks of it` }]
@@ -1146,7 +1161,10 @@ export function readScene(input: unknown): Read<Scene> {
   if (errors.length > 0 || rows === undefined) return { ok: false, errors };
   let answer: Scene["answer"] = null;
   let wall: Wall | null = null;
-  if (goal !== null && alone !== null) {
+  if (goal !== null && "lifted" in goal && block !== null) {
+    const lacks = liftedError(goal, block);
+    if (lacks !== null) return { ok: false, errors: [lacks] };
+  } else if (goal !== null && alone !== null) {
     const found =
       block !== null
         ? blockedOf(goal as BlockGoal, block, cardsOf(box))

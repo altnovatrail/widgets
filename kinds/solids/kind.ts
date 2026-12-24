@@ -13,7 +13,8 @@
 // another, the shape that folds into a cube or the cube a net makes, read off
 // the scene with no search, or the plan filled; a state meets it where the thing that answers is
 // chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall
-// where the cubes added make it, and for the plan where each square holds its tower's height. The
+// where the cubes added make it, for the plan where each square holds its tower's height, and for
+// layers lifted where those alone are, whatever is chosen. The
 // state graph is every way of painting the grids, filling the plan, adding cubes, supposing
 // dots, taking cuts, lifting layers and folding squares, with the thing chosen and, where the scene names a view to look at, the eye — five times
 // the states, which is why a scene looks only where it names one —, which the search core still
@@ -25,7 +26,6 @@
 // graph small, a learner's painting in another order lying outside it.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
-import { liftsOf } from "./block.js";
 import { addsOf, floorOf, towersOf } from "./count.js";
 import { breaksOf, facePart, maxDots } from "./dice.js";
 import { foldedNext, foldRefusal, isFolded } from "./net.js";
@@ -216,8 +216,7 @@ const needsOf = (scene: Scene) =>
 
 /** The cuts a learner takes out of the scene's block, by their IDs, and the levels that lift. */
 const cutsOf = (scene: Scene): readonly string[] => (scene.block?.cuts ?? []).map((cut) => cut.id);
-const levelsOf = (scene: Scene): readonly number[] =>
-  scene.block === null ? [] : liftsOf(scene.block);
+const levelsOf = (scene: Scene): readonly number[] => scene.block?.lifts ?? [];
 
 /** Whether the scene lays a net on its bottom, for a learner to fold. */
 const folds = (scene: Scene): boolean => scene.net !== null && scene.net.bottom !== null;
@@ -403,14 +402,15 @@ function take(scene: Scene, state: State, cut: string): Played<State> {
 
 /**
  * A layer lifted off the one below, with every layer over it, or laid back. It refuses a scene
- * whose layers do not lift, op-not-in-scene; the layer on the table, on-table; and a level past the
- * block, no-layer.
+ * whose layers do not lift, op-not-in-scene; the layer on the table, on-table; a level past the
+ * block, no-layer; and one the scene does not name among those that lift, not-to-lift.
  */
 function lift(scene: Scene, state: State, level: number): Played<State> {
   const levels = levelsOf(scene);
   if (levels.length === 0) return refuse("op-not-in-scene");
   if (level === 1) return refuse("on-table");
-  if (!levels.includes(level)) return refuse("no-layer");
+  if (level < 1 || level > (scene.block?.high ?? 0)) return refuse("no-layer");
+  if (!levels.includes(level)) return refuse("not-to-lift");
   return { ok: true, state: { ...state, lifted: toggled(levels, state.lifted ?? [], level) } };
 }
 
@@ -503,6 +503,7 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       const { answer, goal } = scene;
       if (goal === null || !isState(scene, state)) return false;
       if ("plan" in goal) return JSON.stringify(state.filled) === JSON.stringify(heightsOf(scene));
+      if ("lifted" in goal) return JSON.stringify(state.lifted) === JSON.stringify(goal.lifted);
       if (answer === null) return false;
       if (state.chosen === answer.thing) return true;
       if ("complete" in goal) {

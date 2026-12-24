@@ -1,5 +1,5 @@
 {
-  "description": "The key of the lesson views of grade 3: a block 4 long, 3 wide and 2 high without its 4 upper corners. A whole layer has 4 times 3, 12 cubes; the top one is lifted off, 12 less 4, 8 cubes, and laid back; 12 and 8, 20 cubes. 16, both layers without corners, and 24, the whole block, meet nothing. The layer on the table does not lift, nor does a third, which the block lacks, and a cut is taken on no scene that names none.",
+  "description": "The key of the lesson views of grade 3: Vera's block, 4 wide, 3 deep and 2 high, without the 4 corner cubes of its top layer. A whole layer has 3 rows of 4, 12 cubes; the top one is lifted off, 12 less 4, 8 cubes, and laid back; 12 and 8, 20 cubes. 14 are the cubes in sight before the lift, 16 are two layers without corners, 24 the whole block. The layer on the table does not lift, nor does a third, which the block lacks, and a cut is taken on no scene that names none.",
   "scene": {
     "block": {
       "size": [4, 3, 2],
@@ -12,16 +12,13 @@
     },
     "box": [
       {
+        "number": 14
+      },
+      {
         "number": 16
       },
       {
-        "number": 18
-      },
-      {
         "number": 20
-      },
-      {
-        "number": 22
       },
       {
         "number": 24
@@ -68,6 +65,18 @@
         "state": {
           "painted": {},
           "chosen": null,
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "14",
           "eye": null,
           "lifted": [2]
         },

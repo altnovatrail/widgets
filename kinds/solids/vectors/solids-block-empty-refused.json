@@ -29,7 +29,7 @@
       },
       {
         "path": "/block/lift",
-        "message": "a cube in every layer to lift"
+        "message": "a cube in every layer to lift, and in the one below it"
       }
     ]
   }

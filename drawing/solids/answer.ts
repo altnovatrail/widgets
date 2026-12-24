@@ -6,6 +6,7 @@
 // show faded. What the showings of the count lay is counting.ts's. A showing is the scene's, so it
 // shows whatever the state; it lies over what the learner painted, wrote or chose, so the drawing
 // lets it go once it lays another version.
+import { layerPart } from "../../kinds/solids/block.js";
 import { towersOf } from "../../kinds/solids/count.js";
 import { netPart } from "../../kinds/solids/net.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
@@ -17,7 +18,7 @@ import { markBox as panelMarkBox } from "./showing.js";
 /**
  * What a showing lays: the things of the box ringed, by their parts; for each view by its ID, the
  * squares of the answer painted faded in its grid, "<column>-<level>"; the towers outlined, by
- * their parts, as the makers of a view, or the squares of a net across from each other; the towers faded, which the view does not show; the
+ * their parts, as the makers of a view, or the squares of a net across from each other, or the layers of a block to lift; the towers faded, which the view does not show; the
  * number of each square of the plan, by its tower's part; the dots of a flat face, by its ID; the
  * cubes brought out beside their building, by their parts; and the number each cube is counted
  * as, by its part.
@@ -58,13 +59,14 @@ export const none: Showing = {
  * The answer of the scene's goal: the thing of the box that answers ringed; on a goal of a view,
  * the view painted in each grid of its side to paint or asked with "?"; on a goal of the dots
  * across from a face, those dots on the flat face asked, or, on a net, that square and the one
- * across from it outlined; and on the goal of the plan, which no
- * thing answers, each tower's height on its square. Refused where the scene has no goal.
+ * across from it outlined; and on the goals no thing answers, each tower's height on its square of
+ * the plan, or the layers to lift outlined. Refused where the scene has no goal.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" {
   const { goal, rows, answer } = scene;
   if (goal === null) return "no-goal";
-  // The goal of the plan alone has no thing that answers it: its answer is its squares written.
+  if ("lifted" in goal) return { ...none, makers: goal.lifted.map(layerPart) };
+  // The goal of the plan has no thing that answers it either: its answer is its squares written.
   if (answer === null) return { ...none, plan: rows === null ? {} : towersOf(rows) };
   const squares: Record<string, readonly string[]> = {};
   if ("view" in goal && rows !== null) {

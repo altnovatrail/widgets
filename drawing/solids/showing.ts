@@ -102,8 +102,17 @@ function partsOfTower(rows: Rows, t: LaidTower, lang: Language, wall: boolean): 
   return parts;
 }
 
-/** The block as the state has it: its layers, its cubes in sight and its cuts, then its arrow. */
-function shownBlock(scene: Scene, state: State, l: Layout, lang: Language): Shown {
+/**
+ * The block as the state has it, its layers a showing outlines: its layers, its cubes in sight and
+ * its cuts, then its arrow.
+ */
+function shownBlock(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  outlined: readonly string[],
+): Shown {
   const frame = l.block;
   if (frame === null) return { figures: [], parts: [] };
   const w = said(lang);
@@ -134,7 +143,8 @@ function shownBlock(scene: Scene, state: State, l: Layout, lang: Language): Show
     ...arrowPart(scene, laid, lang),
   ];
   const caption = captionUnder(frame.laid.box, frame.caption, l.sizes).figures;
-  return { figures: [...laid.figures, ...caption], parts };
+  const outlines = makersOutlined(laid.layers, outlined);
+  return { figures: [...laid.figures, ...outlines, ...caption], parts };
 }
 
 /** The net as the state has it, its squares a showing outlines, and the cube beside it. */
@@ -198,7 +208,7 @@ const arrowPart = (
  * and its squares, the eye's view; the plan and its squares; each die and its
  * faces in sight, the flat faces; the row of options and its things. A showing of the solver's,
  * where one is laid, fades the towers a view does not show, outlines the towers that make it over
- * the building, or their squares on the plan given, paints the squares of an answer faded over
+ * the building, or their squares on the plan given, or a block's layers to lift, paints the squares of an answer faded over
  * their grid, writes the plan's numbers and lays a flat face's dots, brings the hidden cubes out
  * at their building's left and numbers the cubes counted. No showing adds a part or moves one.
  */
@@ -215,7 +225,7 @@ export function shown(
   const figures: Figure[] = [];
   const parts: ShownPart[] = [];
   for (const own of [
-    shownBlock(scene, state, l, lang),
+    shownBlock(scene, state, l, lang, showing?.makers ?? []),
     shownNet(state, l, lang, showing?.makers ?? []),
   ]) {
     figures.push(...own.figures);
@@ -229,7 +239,7 @@ export function shown(
     const faded = new Set(showing?.faded ?? []);
     const laid = layBuilding(b.rows, { ...b.options, eye: state.eye ?? "front", faded }, b.at);
     figures.push(...laid.figures);
-    figures.push(...makersOutlined(laid, showing?.makers ?? []));
+    figures.push(...makersOutlined(laid.towers, showing?.makers ?? []));
     figures.push(...counted(laid));
     for (const list of towerParts(b.rows, laid, lang).values()) parts.push(...list);
     parts.push(...arrowPart(scene, laid, lang));
@@ -384,9 +394,12 @@ function planParts(laid: LaidPlan, square: string | null, chosen = ""): ShownPar
   ];
 }
 
-/** The outline of each tower that makes a view, along its faces in sight, where any is in sight. */
-const makersOutlined = (laid: LaidBuilding, makers: readonly string[]): Drawn[] =>
-  laid.towers
+/** The outline of each tower that makes a view, or layer to lift, along its faces in sight, where any is. */
+const makersOutlined = (
+  among: readonly { readonly id: string; readonly faces: readonly (readonly Point[])[] }[],
+  makers: readonly string[],
+): Drawn[] =>
+  among
     .filter((t) => makers.includes(t.id))
     .flatMap((t) => t.faces.map((face) => polygon("maker", face)));
 

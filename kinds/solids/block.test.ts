@@ -4,7 +4,7 @@
 // and what the reading refuses.
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
-import { type Block, liftOf, liftsOf, raised, standing } from "./block.ts";
+import { type Block, liftOf, raised, standing } from "./block.ts";
 import { solids } from "./index.ts";
 import type { State } from "./kind.ts";
 import { parts } from "./parts.ts";
@@ -76,8 +76,9 @@ describe("the cuts of a block", () => {
 describe("the layers of a block", () => {
   test("rise by the block's depth as drawn, those over a lifted one with it", () => {
     const block = blockOf({ size: [4, 3, 3], lift: true });
-    expect(liftsOf(block)).toEqual([2, 3]);
-    expect(liftsOf(blockOf({ size: [4, 3, 3] }))).toEqual([]);
+    expect(block.lifts).toEqual([2, 3]);
+    expect(blockOf({ size: [4, 3, 3] }).lifts).toEqual([]);
+    expect(blockOf({ size: [4, 3, 3], lift: [3] }).lifts).toEqual([3]);
     expect(liftOf(block)).toBe(2);
     const levels = (lifted: number[]) => [
       ...new Set(raised(block, block.cubes, lifted).map((c) => c.z)),
@@ -150,6 +151,34 @@ describe("the goals of a block", () => {
     expect(solids.meets(scene, { ...all, chosen: "29" })).toBe(false);
   });
 
+  test("ask layers lifted, met by those alone whatever is chosen, in the fewest moves", () => {
+    const lifted = (levels: number[], block: object = key.block) => ({
+      ...key,
+      block,
+      goal: { lifted: levels },
+    });
+    expect(proofJson(prove(solids, lifted([2]), "0"))).toMatchObject({ key: 1 });
+    const scene = read(lifted([2]));
+    const start = solids.start(scene);
+    expect(scene.answer).toBeNull();
+    expect(solids.meets(scene, start)).toBe(false);
+    expect(solids.meets(scene, { ...start, chosen: "20" })).toBe(false);
+    expect(solids.meets(scene, { ...start, lifted: [2] })).toBe(true);
+    expect(solids.meets(scene, { ...start, chosen: "24", lifted: [2] })).toBe(true);
+    const three = { size: [4, 3, 3], lift: true };
+    expect(proofJson(prove(solids, lifted([2, 3], three), "0"))).toMatchObject({ key: 2 });
+    const both = read(lifted([3], three));
+    expect(solids.meets(both, { ...solids.start(both), lifted: [2, 3] })).toBe(false);
+    const lacks = ["/goal/lifted: levels of the block that lift"];
+    expect(errorsOf(lifted([3]))).toEqual(lacks);
+    expect(errorsOf(lifted([2], { ...three, lift: [3] }))).toEqual(lacks);
+    expect(errorsOf(lifted([2], { size: [4, 3, 3] }))).toEqual(lacks);
+    expect(errorsOf(lifted([]))).toHaveLength(1);
+    expect(errorsOf({ building: { rows: [[1]] }, box: key.box, goal: { lifted: [2] } })).toEqual([
+      ': the member "block" is missing: the goal lifted asks of it',
+    ]);
+  });
+
   test("leave a graph of every cut and every layer beside every card", () => {
     const states = (scene: unknown) => {
       const r = stateGraph(solids, scene, "0");
@@ -198,6 +227,17 @@ describe("the moves of a block", () => {
     expect(solids.play(scene, without as State, { lift: 2 }, at)).toMatchObject({ ok: false });
   });
 
+  test("lift the levels the scene names alone", () => {
+    const top = read({ block: { size: [4, 3, 3], lift: [3] } });
+    const lift = (level: number) => solids.play(top, solids.start(top), { lift: level }, at);
+    expect(lift(3)).toMatchObject({ ok: true, state: { lifted: [3] } });
+    expect(lift(2)).toEqual({ ok: false, reason: "not-to-lift" });
+    expect(lift(1)).toEqual({ ok: false, reason: "on-table" });
+    expect(lift(4)).toEqual({ ok: false, reason: "no-layer" });
+    const r = stateGraph(solids, { block: { size: [4, 3, 3], lift: [3] } }, "0");
+    expect(r.ok && r.graph.nodes.length).toBe(2);
+  });
+
   test("refuse a value of another form", () => {
     const start = solids.start(scene);
     for (const move of [{ lift: "2" }, { lift: 2.5 }, { take: 1 }, { fold: 2 }]) {
@@ -235,9 +275,34 @@ describe("the reading of a block", () => {
       "/block/lift: a layer above the first",
     ]);
     expect(errorsOf({ block: { size: [2, 2, 1], lift: 1, glass: false } })).toEqual([
-      "/block/lift: true",
       "/block/glass: true",
+      "/block/lift: true, or the levels that lift",
     ]);
+    const lift = (levels: unknown, high = 3) =>
+      errorsOf({ block: { size: [2, 2, high], lift: levels } });
+    expect(lift([2])).toEqual([]);
+    expect(lift([2, 3])).toEqual([]);
+    expect(lift([1])).toEqual(["/block/lift/0: a whole number from 2 to 3"]);
+    expect(lift([4])).toEqual(["/block/lift/0: a whole number from 2 to 3"]);
+    expect(lift([3, 2])).toEqual(["/block/lift: levels from the table up, each once"]);
+    expect(lift([3, 3])).toEqual(["/block/lift: levels from the table up, each once"]);
+    expect(lift([])).toHaveLength(1);
+    expect(lift([2], 1)).toEqual(["/block/lift: a layer above the first"]);
+    // A layer that does not lift may be empty; one to lift, and the one it bares, may not.
+    const holds = [
+      [2, 2],
+      [2, 2],
+    ];
+    const empty = ["/block/lift: a cube in every layer to lift, and in the one below it"];
+    expect(errorsOf({ block: { size: [2, 2, 3], holds, lift: [2] } })).toEqual([]);
+    expect(errorsOf({ block: { size: [2, 2, 3], holds, lift: [3] } })).toContain(empty[0]);
+    const corners = [{ id: "a", corners: "top" }];
+    expect(errorsOf({ block: { size: [2, 2, 3], cuts: corners, lift: [2] } })).toEqual([]);
+    const middle = [
+      { id: "a", tunnel: "front", at: [1, 2] },
+      { id: "b", tunnel: "front", at: [2, 2] },
+    ];
+    expect(errorsOf({ block: { size: [2, 2, 3], cuts: middle, lift: [3] } })).toEqual(empty);
     expect(errorsOf({ block: { size: [2, 2, 1], glass: true } })).toEqual([
       '/block: the member "holds" is missing: the glass box holds its cubes',
     ]);
@@ -287,6 +352,19 @@ describe("the reading of a block", () => {
     };
     expect(errorsOf({ block: unseen })).not.toEqual([]);
     expect(errorsOf({ block: { ...unseen, lift: true } })).toEqual([]);
+    // Tops on the second level, behind the third: bared by the third lifted alone, not the second.
+    const back = {
+      size: [3, 3, 3],
+      holds: [
+        [2, 2, 2],
+        [3, 3, 3],
+        [3, 3, 3],
+      ],
+    };
+    const hidden = ["/block/holds: no tower whose top cube is out of sight"];
+    expect(errorsOf({ block: back })).toEqual(hidden);
+    expect(errorsOf({ block: { ...back, lift: [2] } })).toEqual(hidden);
+    expect(errorsOf({ block: { ...back, lift: [3] } })).toEqual([]);
     expect(
       errorsOf({
         block: {
@@ -357,7 +435,7 @@ describe("the reading of a block", () => {
       ),
     ).toEqual([]);
     expect(goal({ size }, "building")).toEqual([
-      "/goal: a goal of a block of cubes: left, count, missing",
+      "/goal: a goal of a block of cubes: left, count, missing, lifted",
     ]);
   });
 });
