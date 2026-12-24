@@ -1,8 +1,9 @@
 // The kind moves: a state of a few whole numbers, a move that changes them by one named rule, and a
 // log with a line for every move. In the mode jugs a learner fills a jug at the tap, empties one
 // into the sink or pours one into another; or lays a way the scene tells, whole, into a log of its
-// own beside another's. In the mode road a learner runs a minute, and both movers go. A state holds
-// the numbers alone, never the log: a move that comes back to a line of before is taken, and the
+// own beside another's. In the mode road a learner runs a minute, and both movers go; or, on a road
+// that only asks a riddle, chooses a number of its row, a guess nothing judges. A state holds the
+// numbers alone, never the log: a move that comes back to a line of before is taken, and the
 // drawing says the line is there already. Undo is the shell's.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
@@ -14,16 +15,21 @@ export type { JugScene, RoadScene, Scene } from "./scene.js";
 
 /**
  * On jugs, what each holds by its ID, and on two ways those laid, in the order laid; on a road, how
- * many minutes have run.
+ * many minutes have run; on a road with a riddle's row, the number chosen alone, null for none.
  */
 export type State = {
   readonly holds?: { readonly [jug: string]: number };
   readonly laid?: readonly string[];
   readonly minute?: number;
+  readonly chosen?: number | null;
 };
 
-/** A move of water; a way of the scene laid whole, by its ID; or so many minutes run. */
-export type Move = Water | { readonly lay: string } | { readonly minute: number };
+/**
+ * A move of water; a way of the scene laid whole, by its ID; so many minutes run; or a number of the
+ * riddle's row chosen, the one chosen let go.
+ */
+export type Move =
+  Water | { readonly lay: string } | { readonly minute: number } | { readonly choose: number };
 
 const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 
@@ -53,6 +59,12 @@ export function minuteOf(scene: RoadScene, state: State): number {
   return typeof run(scene.road, 0, minute) === "string" ? 0 : minute;
 }
 
+/** The number a state holds chosen; one no number of the row counts as none. */
+export function chosenOf(scene: RoadScene, state: State): number | null {
+  const chosen: unknown = isObject(state) ? state.chosen : undefined;
+  return typeof chosen === "number" && scene.box?.includes(chosen) === true ? chosen : null;
+}
+
 /** A state of jugs from what each holds: a member for the ways laid where the scene tells ways. */
 const stateOf = (scene: JugScene, line: Line, laid: readonly string[]): State => ({
   holds: Object.fromEntries(scene.jugs.map(({ id }, i) => [id, line[i] as number])),
@@ -79,7 +91,15 @@ function pourWater(scene: JugScene, state: State, move: Record<string, unknown>)
     : { ok: true, state: stateOf(scene, line, laidOf(scene, state)) };
 }
 
+function choose(scene: RoadScene, state: State, n: unknown): Played<State> {
+  if (typeof n !== "number") return refuse("not-a-move");
+  if (scene.box === null) return refuse("op-not-in-scene");
+  if (!scene.box.includes(n)) return refuse("no-number");
+  return { ok: true, state: { chosen: chosenOf(scene, state) === n ? null : n } };
+}
+
 function runRoad(scene: RoadScene, state: State, move: Record<string, unknown>): Played<State> {
+  if (Object.hasOwn(move, "choose")) return choose(scene, state, move.choose);
   const { minute } = move;
   if (typeof minute !== "number" || !Number.isInteger(minute) || minute < 1) {
     return refuse("not-a-move");
@@ -115,6 +135,7 @@ export function waterFrom(scene: JugScene, state: State): readonly Water[] {
 
 function moves(scene: Scene, state: State): readonly Move[] {
   if (scene.mode === "road") {
+    if (scene.box !== null) return scene.box.map((n) => ({ choose: n }));
     const runs = typeof run(scene.road, minuteOf(scene, state), 1) === "number";
     return scene.minute && runs ? [{ minute: 1 }] : [];
   }
@@ -158,15 +179,18 @@ function asks(scene: Scene): Ask<State> {
  * move the scene does not play, op-not-in-scene. On jugs: a jug the scene has not, no-jug; a jug
  * poured into itself, same-jug; out of a jug that holds nothing, empty; into one with no room, full;
  * a way the scene does not tell, no-way, or laid already, laid. On a road: past the meeting, met;
- * past the road's end, road-ends; past the last minute it counts, too-long.
+ * past the road's end, road-ends; past the last minute it counts, too-long; a number the riddle's
+ * row has not, no-number.
  */
 export function movesKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
     limit,
     workLimit,
     read: (input: unknown): Read<Scene> => readScene(input),
-    start: (scene: Scene): State =>
-      scene.mode === "road" ? { minute: 0 } : stateOf(scene, startLine(scene.jugs), []),
+    start: (scene: Scene): State => {
+      if (scene.mode === "jugs") return stateOf(scene, startLine(scene.jugs), []);
+      return scene.box === null ? { minute: 0 } : { chosen: null };
+    },
     // Nothing here is random, so the kind reads nothing of the version or the seed.
     play,
     moves,

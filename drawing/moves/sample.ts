@@ -19,7 +19,9 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "moves-jugs-look.json",
   "moves-motion-before.json",
+  "moves-motion-bus-lorry-still-apart.json",
   "moves-motion-late.json",
+  "moves-motion-riddle.json",
   "moves-pouring-followed.json",
   "moves-pouring-fork.json",
   "moves-pouring-named.json",
@@ -50,6 +52,8 @@ function jugsLaid(scene: JugScene, found: Set<string>): void {
 
 function roadLaid(scene: RoadScene, found: Set<string>): void {
   found.add("a road");
+  if (scene.unit === "km") found.add("kilometres and hours");
+  if (scene.box !== null) found.add("a riddle's row");
   for (const { name, picture, goes, waits } of scene.road.movers) {
     if (name !== null) found.add("a mover's name");
     if (waits > 0) found.add("a late start");
@@ -60,7 +64,7 @@ function roadLaid(scene: RoadScene, found: Set<string>): void {
 /**
  * What a vector draws and plays, each thing a few words: the jugs, by their count, with the tap,
  * names and water at first, or two ways; the road, its pictures turned over or not, its names and
- * a late start; the goal by its name; a scene with nothing to tap; and each move it plays to a
+ * a late start, kilometres and hours, a riddle's row; the goal by its name; a scene with nothing to tap; and each move it plays to a
  * state. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {

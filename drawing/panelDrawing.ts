@@ -276,6 +276,14 @@ export abstract class PanelDrawing<
     return false;
   }
 
+  /**
+   * Where the undo and reset stand on the panel, their right end at their middle height, for a kind
+   * that lays them beside a button of its own and has the room there; null, for a bar over the panel.
+   */
+  protected undoAt(_l: Layout): Point | null {
+    return null;
+  }
+
   /** What a kind lays under the panel, after the line a screen reader hears. */
   protected below(): readonly HTMLElement[] {
     return [];
@@ -617,7 +625,7 @@ export abstract class PanelDrawing<
     }
     if (this.#bar !== undefined) this.#bar.hidden = !refuses;
     this.#keepRoom(refuses ? this.barWords(view.scene) : []);
-    this.#layUndo(view.hosted !== true && this.undoes(view.scene), svg);
+    this.#layUndo(view.hosted !== true && this.undoes(view.scene), svg, l);
     this.#root?.toggleAttribute("data-host-moves", !this.#learnerMoves);
     svg.setAttribute("role", taps ? "application" : "img");
     svg.setAttribute("aria-label", taps ? `${laid.label} ${laid.keys}` : laid.label);
@@ -653,9 +661,10 @@ export abstract class PanelDrawing<
    * The learner's undo and reset over a scene the kind lays them over, line's buttons and words,
    * made the first time one comes and hidden over any other. Where the host takes every touch they
    * are hidden, their room kept, so that the panel stands where it stood when the moves become the
-   * learner's; on a child's task they take no room.
+   * learner's; on a child's task they take no room. On the panel they are unseen while the camera
+   * frames a part of it, for they stand by the whole of it.
    */
-  #layUndo(undoes: boolean, svg: SVGSVGElement): void {
+  #layUndo(undoes: boolean, svg: SVGSVGElement, l: Layout): void {
     if (undoes && this.#undo === undefined) {
       const element = this.doc.createElement("div");
       element.className = "bar";
@@ -678,7 +687,15 @@ export abstract class PanelDrawing<
     const bar = this.#undo;
     if (bar === undefined) return;
     bar.element.hidden = !undoes;
-    bar.element.toggleAttribute("data-host-moves", !this.#learnerMoves);
+    const at = this.undoAt(l);
+    const near = (this.#framed?.width ?? l.width) < l.width;
+    const unseen = !this.#learnerMoves || (at !== null && near);
+    bar.element.toggleAttribute("data-host-moves", unseen);
+    bar.element.classList.toggle("on-panel", at !== null);
+    if (at !== null) {
+      bar.element.style.setProperty("right", `${l.width - at.x}px`);
+      bar.element.style.setProperty("top", `${at.y}px`);
+    }
     const words = text(this.lang);
     if (bar.undo.textContent !== words.undo) bar.undo.textContent = words.undo;
     if (bar.reset.textContent !== words.reset) bar.reset.textContent = words.reset;

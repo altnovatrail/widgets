@@ -42,6 +42,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("empty" in move) return { name: "empty", args: { jug: move.empty } };
   if ("pour" in move) return { name: "pour", args: move.pour };
   if ("lay" in move) return { name: "lay", args: { way: move.lay } };
+  if ("choose" in move) return { name: "choose", args: { number: move.choose } };
   return { name: "minute", args: { minutes: move.minute } };
 }
 
@@ -54,6 +55,7 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["minute", { minutes: 60 }],
     ["pour", { from: "big", to: "small" }],
     ["lay", { way: "small-first" }],
+    ["choose", { number: 90 }],
   ];
   for (const [handle, args] of taken) expect(handles.fits(handle, args), handle).toBe(true);
   const past: [string, Json][] = [
@@ -133,6 +135,7 @@ describe("the handles of moves through the shell", () => {
       ["moves-pouring-key", ["log.0", "level-small"]],
       ["moves-pouring-fork", ["way-small-first"]],
       ["moves-motion-key", ["gap", "log.0.gap", "mover-dog"]],
+      ["moves-motion-riddle", ["gap", "number-6"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
@@ -153,6 +156,7 @@ describe("the handles of moves through the shell", () => {
       empty: { jug: "five" },
       pour: { from: "five", to: "three" },
       lay: { way: "one" },
+      choose: { number: 6 },
     };
     for (const handle of movesHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

@@ -200,8 +200,26 @@ bundleInEngines("moves", (on) => {
     await tapOn("minute");
     expect(await said()).toBe("They are together already.");
     expect(await call("undo", {}, 7, 1)).toMatchObject({ result: { outcome: "done" } });
-    expect(await lines()).toBe(7);
+    expect(await lines()).toBe(4);
   });
+
+  test(
+    "keeps the undo beside the button under a camera that shows it all, unseen under a nearer one",
+    slow,
+    async () => {
+      await open(road());
+      const undo = (await frame()).locator(".bar button.undo");
+      await call("camera", { parts: ["mover-dog", "mover-cat"] }, 0, 1);
+      await settled(tab);
+      expect(await undo.isVisible()).toBe(true);
+      await call("camera", { parts: ["mover-dog"] }, 0, 2);
+      await settled(tab);
+      expect(await undo.isVisible()).toBe(false);
+      await call("clear", {}, 0, 3);
+      await settled(tab);
+      expect(await undo.isVisible()).toBe(true);
+    },
+  );
 
   test("shows the next move, the answer and what a minute does, gone at clear", slow, async () => {
     await open(key());
@@ -219,7 +237,7 @@ bundleInEngines("moves", (on) => {
     await call("show_minute", {}, 0, 1);
     await settled(tab);
     expect(await (await frame()).locator("text.minute-said").textContent()).toBe(
-      "Closer by 7 + 5 = 12 m a minute",
+      "Closer by 7 + 5 = 12 m each minute",
     );
   });
 

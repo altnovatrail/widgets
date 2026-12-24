@@ -3,13 +3,15 @@
 // it takes make it on one scale, what it takes written over its rim and what it holds under it. On
 // a road: a lane for each of the two, the line of the road between them with the gap on it, each
 // one's name and pace beyond its lane, a line for the tutor's words on a minute, and the button that
-// runs one. Then the log, or the logs of two ways side by side. The room is the scene's alone, so
-// nothing moves as the log fills but the two on their road. What a state lays on it is shown.ts's.
+// runs one, the undo and reset beside it; or, for a riddle's guess, a row of numbers and no log. Then
+// the log, or the logs of two ways side by side. The room is the scene's alone, so nothing moves as
+// the log fills but the two on their road. What a state lays on it is shown.ts's.
 import { wayLines } from "../../kinds/moves/parts.js";
 import { placeAt, type Road } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
 import { type Device, device } from "../cards/picture.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
+import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
 import { type LaidLog, type LogSizes, layLog } from "./logLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -36,7 +38,9 @@ export interface Sizes {
   };
   /**
    * The road: a mover's picture, the band between the lanes that holds the gap, a line of a mover's
-   * name and pace and its type, the gap's type, and the button's height, width and type.
+   * name and pace and its type, the gap's type, the button's height, width and type and the least
+   * width beside the undo and reset, the room these take and stand from it, and the numbers of a
+   * riddle's row.
    */
   readonly road: {
     readonly picture: number;
@@ -47,6 +51,10 @@ export interface Sizes {
     readonly button: number;
     readonly buttonWidth: number;
     readonly buttonSize: number;
+    readonly buttonLeast: number;
+    readonly undo: number;
+    readonly undoGap: number;
+    readonly pills: PillSizes;
   };
   readonly log: LogSizes;
 }
@@ -62,7 +70,8 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
     road: {
       ...{ picture: 44, band: 30, line: 20, size: 13, gapSize: 16 },
-      ...{ button: 36, buttonWidth: 160, buttonSize: 15 },
+      ...{ button: 36, buttonWidth: 160, buttonLeast: 96, buttonSize: 15, undo: 180, undoGap: 8 },
+      pills: { above: 4, height: 40, least: 48, pad: 12, size: 18, gap: 8 },
     },
     log: {
       ...{
@@ -89,7 +98,8 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
     road: {
       ...{ picture: 60, band: 38, line: 26, size: 16, gapSize: 20 },
-      ...{ button: 44, buttonWidth: 200, buttonSize: 17 },
+      ...{ button: 44, buttonWidth: 200, buttonLeast: 96, buttonSize: 17, undo: 200, undoGap: 12 },
+      pills: { above: 8, height: 48, least: 60, pad: 16, size: 22, gap: 12 },
     },
     log: {
       ...{
@@ -147,6 +157,19 @@ export interface LaidRoad {
   /** The line for the tutor's words on what a minute does. */
   readonly note: Box;
   readonly button: Box | null;
+  /**
+   * The right end of the undo and reset beside the button, at their middle height; null with no
+   * button, or on a panel too narrow for the three, where they are a bar over it.
+   */
+  readonly undo: Point | null;
+  /** The numbers of a riddle's row. */
+  readonly options: readonly LaidPill<Numbered>[];
+}
+
+/** A number of a riddle's row, with its label. */
+export interface Numbered {
+  readonly number: number;
+  readonly label: string;
 }
 
 export interface Layout {
@@ -196,7 +219,11 @@ function layJugs(scene: JugScene, width: number, s: Sizes): { laid: LaidJugs; bo
   return { laid: { tap, sink, jugs }, bottom: floor + j.holds };
 }
 
-/** The road from a top: a lane, the line between the two, the other lane, then the words and the button. */
+/**
+ * The road from a top: a lane, the line between the two, the other lane, then the words and the
+ * button with the undo and reset beside it, the button in the middle where they leave it room, alone
+ * on a panel too narrow for them; or a riddle's row of numbers.
+ */
 function layRoad(
   scene: RoadScene,
   width: number,
@@ -218,10 +245,25 @@ function layRoad(
   const note = across(under + r.line, r.line);
   let bottom = note.y + note.height;
   let button: Box | null = null;
+  let undo: Point | null = null;
   if (scene.minute && !hosted) {
-    button = { x: (width - r.buttonWidth) / 2, y: bottom, width: r.buttonWidth, height: r.button };
+    const right = width - s.edge;
+    const free = right - r.undo - r.undoGap;
+    const beside = free - s.edge >= r.buttonLeast;
+    const own = beside ? Math.min(r.buttonWidth, free - s.edge) : r.buttonWidth;
+    const middle = (width - own) / 2;
+    button = {
+      x: beside ? Math.min(middle, free - own) : middle,
+      y: bottom,
+      width: own,
+      height: r.button,
+    };
+    if (beside) undo = { x: right, y: bottom + r.button / 2 };
     bottom += r.button;
   }
+  const box = scene.box?.map((number) => ({ number, label: String(number) })) ?? null;
+  const { laid: options, bottom: foot } = pillsUnder(box, width, s.edge, bottom, r.pills);
+  bottom = foot;
   return {
     laid: {
       from: s.edge + r.picture / 2,
@@ -233,6 +275,8 @@ function layRoad(
       ],
       note,
       button,
+      undo,
+      options,
     },
     bottom,
   };
@@ -246,7 +290,7 @@ export function middleAt(l: LaidRoad, road: Road, lane: 0 | 1, minute: number): 
   return l.from + ((l.to - l.from) * place) / road.length;
 }
 
-/** The logs under a top: the scene's own, centred, or the two ways' side by side. */
+/** The logs under a top: the scene's own, centred, or the two ways' side by side; none under a riddle's row. */
 function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] {
   const room = width - 2 * s.edge;
   if (scene.mode === "jugs" && scene.ways !== null) {
@@ -262,6 +306,7 @@ function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] 
       ),
     );
   }
+  if (scene.mode === "road" && scene.box !== null) return [];
   const own = Math.min(room, s.log.widest);
   return [layLog(scene, null, { x: (width - own) / 2, y: top, width: own }, scene.log + 1, s.log)];
 }
@@ -275,9 +320,9 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
   const s = SIZES[on];
   const jugs = scene.mode === "jugs" ? layJugs(scene, width, s) : null;
   const road = scene.mode === "road" ? layRoad(scene, width, s, hosted) : null;
-  const top = (jugs?.bottom ?? road?.bottom ?? 0) + s.above;
-  const logs = layLogs(scene, width, top, s);
-  const bottom = Math.max(...logs.map(({ box }) => box.y + box.height));
+  const picture = jugs?.bottom ?? road?.bottom ?? 0;
+  const logs = layLogs(scene, width, picture + s.above, s);
+  const bottom = Math.max(picture, ...logs.map(({ box }) => box.y + box.height));
   return {
     device: on,
     width,

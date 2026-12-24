@@ -21,6 +21,16 @@ describe("a tap", () => {
     expect(act(key, "jug-small", "jug-big", "en")).toEqual({ move: pour("big", "small") });
   });
 
+  test("on a number of a riddle's row chooses it, and on the button of a road runs a minute", () => {
+    const riddle = named("moves-motion-riddle");
+    expect(act(riddle, "number-12", undefined, "en")).toEqual({ move: { choose: 12 } });
+    expect(act(named("moves-motion-key"), "minute", undefined, "en")).toEqual({
+      move: { minute: 1 },
+    });
+    expect(movedParts({ move: { choose: 12 } })).toEqual(["number-12"]);
+    expect([undoes(riddle), barWords(riddle, "en")]).toEqual([false, []]);
+  });
+
   test("on the first chooses it and says what to tap next, and on it again lets it go", () => {
     expect(act(key, "tap", undefined, "en")).toEqual({
       choose: "tap",
@@ -124,11 +134,16 @@ describe("what the panel says", () => {
 
   test("of a refusal is why, in both languages, for every code a tap may bring", () => {
     for (const lang of ["en", "ru"] as const) {
-      const words = ["empty", "full", "met", "road-ends", "too-long"].map((r) => refused(r, lang));
+      const words = ["empty", "full", "met", "road-ends", "too-long"].map((r) =>
+        refused(key, r, lang),
+      );
       expect(new Set(words).size).toBe(5);
       expect(words).not.toContain("");
     }
-    expect(refused("no-jug", "en")).toBe("");
+    expect(refused(key, "no-jug", "en")).toBe("");
+    const hours = named("moves-motion-bus-lorry-still-apart");
+    expect(refused(hours, "too-long", "en")).toBe("That is 60 hours already.");
+    expect(refused(hours, "too-long", "ru")).toBe("Прошло уже 60 часов.");
   });
 
   test("keeps the room of its words on every scene a tap may be refused on", {
@@ -147,7 +162,9 @@ describe("what the panel says", () => {
     const [car] = (named("moves-motion-before") as RoadScene).road.movers;
     expect(moverName(car, "ru")).toBe("Машина");
     const [, bicycle] = (named("moves-motion-late") as RoadScene).road.movers;
-    expect(paceSaid(bicycle, "ru")).toBe("Велосипед: 100 м в минуту, ждёт 4 мин →");
-    expect(paceSaid(bicycle, "en")).toBe("Bicycle: 100 m a minute, waits 4 min →");
+    expect(paceSaid(bicycle, "m", "ru")).toBe("Велосипед: 100 м в минуту, ждёт 4 мин →");
+    expect(paceSaid(bicycle, "m", "en")).toBe("Bicycle: 100 m each minute, waits 4 min →");
+    expect(paceSaid(bicycle, "km", "en")).toBe("Bicycle: 100 km each hour, waits 4 h →");
+    expect(paceSaid(bicycle, "km", "ru")).toBe("Велосипед: 100 км в час, ждёт 4 ч →");
   });
 });

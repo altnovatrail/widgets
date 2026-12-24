@@ -5,7 +5,7 @@
 // stands between two states, and the lines not reached yet are not written.
 import type { Water } from "../../kinds/moves/jugs.js";
 import { signOf } from "../../kinds/moves/jugs.js";
-import { laidOf, lineOf, minuteOf, type State } from "../../kinds/moves/kind.js";
+import { chosenOf, laidOf, lineOf, minuteOf, type State } from "../../kinds/moves/kind.js";
 import {
   GAP,
   jugPart,
@@ -16,6 +16,7 @@ import {
   moverPart,
   numberHidden,
   numberPart,
+  optionPart,
   parts as partsOfKind,
   SINK,
   TAP,
@@ -26,7 +27,7 @@ import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
-import type { Aimed, StagePart } from "../panel.js";
+import { type Aimed, chosenRing, type StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import { type LaidJug, type LaidRoad, type Layout, middleAt, SIZES, TARGET } from "./layout.js";
 import { cellBox, type LaidLog, signBoxes } from "./logLayout.js";
@@ -49,12 +50,13 @@ import {
   cellsSaid,
   jugLabel,
   type Language,
+  lengthSaid,
   litres,
-  metres,
   minuteSaid,
   moverName,
   moveSaid,
   paceSaid,
+  roadSaid,
   said,
   takesSaid,
 } from "./text.js";
@@ -169,7 +171,7 @@ function headItems(scene: Scene, log: LaidLog, l: Layout, lang: Language): Item[
       "log-head",
       at(log.index.x, log.index.width - 2),
       s.small,
-      scene.mode === "jugs" ? w.number : w.minute,
+      scene.mode === "jugs" ? w.number : roadSaid(scene.unit, lang).time,
     ),
   ];
   if (scene.mode === "jugs") {
@@ -303,7 +305,7 @@ function moverBox(scene: RoadScene, l: Layout, road: LaidRoad, lane: 0 | 1, minu
 /** The gap's number: in the middle of the two, kept within the road. */
 function gapBox(scene: RoadScene, l: Layout, road: LaidRoad, minute: number): Box {
   const { gapSize } = SIZES[l.device].road;
-  const width = 3.6 * gapSize;
+  const width = (scene.unit === "km" ? 4.2 : 3.6) * gapSize;
   const [a, b] = [middleAt(road, scene.road, 0, minute), middleAt(road, scene.road, 1, minute)];
   const x = Math.min(
     Math.max((a + b) / 2 - width / 2, road.band.x),
@@ -313,7 +315,10 @@ function gapBox(scene: RoadScene, l: Layout, road: LaidRoad, minute: number): Bo
   return { x, y: road.band.y + (road.band.height - height) / 2, width, height };
 }
 
-/** The road with the two on it, the gap between them, their paces and the button of a minute. */
+/**
+ * The road with the two on it, the gap between them, their paces and the button of a minute, or the
+ * numbers of a riddle's row, the one chosen ringed.
+ */
 function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[] {
   const { road } = l;
   if (road === null) return [];
@@ -336,21 +341,27 @@ function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[
   for (const lane of lanes) {
     const mover = scene.road.movers[lane];
     items.push(moverAt(moverBox(scene, l, road, lane, minute), mover.picture, mover.goes));
-    items.push(roomed("pace", road.lanes[lane].line, s.size, paceSaid(mover, lang)));
+    items.push(roomed("pace", road.lanes[lane].line, s.size, paceSaid(mover, scene.unit, lang)));
   }
   const pill = gapBox(scene, l, road, minute);
   const hides = over.hidden.has(GAP);
   items.push(rect("gap-pill", pill.x, pill.y, pill.width, pill.height, pill.height / 2));
-  const number = hides ? ASKED : metres(gapAt(scene.road, now), lang);
+  const number = hides ? ASKED : lengthSaid(gapAt(scene.road, now), scene.unit, lang);
   items.push(roomed(hides ? "gap asked" : "gap", pill, s.gapSize, number));
   if (over.showing?.minute === true) {
-    const words = minuteSaid(minuteOn(scene.road, now), lang);
+    const words = minuteSaid(minuteOn(scene.road, now), scene.unit, lang);
     items.push(roomed("minute-said", road.note, s.size, words));
   }
   if (road.button !== null) {
     const { x, y, width, height } = road.button;
     items.push(rect("button", x, y, width, height, height / 2));
-    items.push(roomed("button-face", road.button, s.buttonSize, said(lang).button));
+    items.push(roomed("button-face", road.button, s.buttonSize, roadSaid(scene.unit, lang).button));
+  }
+  const chosen = chosenOf(scene, state);
+  for (const { option, box, size } of road.options) {
+    items.push(rect("option", box.x, box.y, box.width, box.height, box.height / 2));
+    items.push(roomed("option-face", box, size, option.label));
+    if (option.number === chosen) items.push(chosenRing(box, box.height / 2));
   }
   return items;
 }
@@ -399,7 +410,7 @@ function logParts(seen: Seen, log: LaidLog, over: Over): Map<string, Told> {
   const { lang } = over;
   const w = said(lang);
   const rows = logRows(seen, log, over);
-  const unit = scene.mode === "jugs" ? "L" : "m";
+  const unit = scene.mode === "jugs" ? "L" : scene.unit;
   const name = (id: string): string => {
     if (scene.mode === "jugs") {
       const jug = scene.jugs.find((j) => j.id === id);
@@ -464,13 +475,19 @@ function pictured(seen: Seen, l: Layout, over: Over): Map<string, Told> {
       const mover = scene.road.movers[lane];
       parts.set(moverPart(mover.id), {
         label: moverName(mover, lang),
-        look: metres(gone(mover, minute), lang),
+        look: lengthSaid(gone(mover, minute), scene.unit, lang),
         box: moverBox(scene, l, road, lane, minute),
       });
     }
-    const gap = metres(gapAt(scene.road, minute), lang);
+    const gap = lengthSaid(gapAt(scene.road, minute), scene.unit, lang);
     parts.set(GAP, { label: w.gap, look: gap, box: gapBox(scene, l, road, minute) });
-    if (road.button !== null) parts.set(MINUTE, { label: w.button, look: "", box: road.button });
+    const { button } = roadSaid(scene.unit, lang);
+    if (road.button !== null) parts.set(MINUTE, { label: button, look: "", box: road.button });
+    const held = chosenOf(scene, state);
+    for (const { option, box } of road.options) {
+      const look = option.number === held ? w.chosen : "";
+      parts.set(optionPart(option.number), { label: option.label, look, box });
+    }
   }
   return parts;
 }
@@ -506,12 +523,16 @@ const widened = (b: Box): Box => {
 
 /**
  * What a tap acts on, from the left and then down: the tap where the scene fills, each jug where it
- * plays any move of water, the sink where it empties; a way not laid yet; the button of a minute.
+ * plays any move of water, the sink where it empties; a way not laid yet; the button of a minute, or
+ * each number of a riddle's row.
  */
 export function targetsOf(scene: Scene, state: State, l: Layout): Aimed[] {
   if (scene.mode === "road") {
     const button = l.road?.button ?? null;
-    return button === null ? [] : [{ id: MINUTE, box: button }];
+    return [
+      ...(button === null ? [] : [{ id: MINUTE, box: button }]),
+      ...(l.road?.options ?? []).map(({ option, box }) => ({ id: optionPart(option.number), box })),
+    ];
   }
   const { jugs } = l;
   const { moves } = scene;

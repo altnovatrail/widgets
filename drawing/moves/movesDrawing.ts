@@ -15,7 +15,8 @@ import { MINUTE } from "../../kinds/moves/parts.js";
 import type { Scene } from "../../kinds/moves/scene.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Stamp } from "../cells/flatThings.js";
-import { chosenRing, hiddenOf, markBox, type StagePart } from "../panel.js";
+import type { Point } from "../frame.js";
+import { chosenRing, cursorSaid, hiddenOf, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { allMarks } from "../solver.js";
 import { act, barWords, movedParts, movedSaid, refused, type Target, undoes } from "./gesture.js";
@@ -23,7 +24,7 @@ import { type Layout, layout } from "./layout.js";
 import { type Motion, momentAt, motion } from "./motion.js";
 import { joined, type Showing, toldLesson } from "./showings.js";
 import { type Item, type Over, partsOf, showingMarks, shownItems, targetsOf } from "./shown.js";
-import { said } from "./text.js";
+import { roadSaid, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -62,6 +63,11 @@ export class MovesDrawing extends ShowingPanelDrawing<
 
   protected override undoes(scene: Scene): boolean {
     return undoes(scene);
+  }
+
+  // On a road beside the button of a minute, which they take back.
+  protected override undoAt(l: Layout): Point | null {
+    return l.road?.undo ?? null;
   }
 
   protected override refuses(scene: Scene): boolean {
@@ -128,16 +134,22 @@ export class MovesDrawing extends ShowingPanelDrawing<
     if (this.chosen !== undefined) this.owed = true;
     this.chosen = undefined;
     if (taken.ok) this.#told(target);
-    else this.refuse(refused(taken.reason, this.lang));
+    else this.refuse(refused(view.scene, taken.reason, this.lang));
     this.lay();
   }
 
   // What the panel says of the move just made, on the line under it too where the eye needs it.
   #told(target: Target): void {
     const [now, l] = [this.view, this.layout];
-    const log = l?.logs.find(({ box }) => box === target.box) ?? l?.logs[0];
-    if (now === undefined || l === undefined || log === undefined) return;
-    const told = movedSaid(now, log, this.shown(now, l), this.lang);
+    if (now === undefined || l === undefined) return;
+    const parts = this.shown(now, l);
+    const log = l.logs.find(({ box }) => box === target.box) ?? l.logs[0];
+    // A riddle's road keeps no log: the number chosen or let go is said.
+    if (log === undefined) {
+      this.tell(cursorSaid(parts.find(({ id }) => id === target.id)), false);
+      return;
+    }
+    const told = movedSaid(now, log, parts, this.lang);
     this.tell(told.words, told.seen);
   }
 
@@ -156,17 +168,22 @@ export class MovesDrawing extends ShowingPanelDrawing<
       ...allMarks(movedParts, toldLesson(view), undefined, this.highlights, cursor),
     ];
     const chosen = this.chosen === undefined ? undefined : boxes.get(this.chosen);
-    const label =
-      scene.mode === "road" ? words.road : scene.ways === null ? words.jugs : words.ways;
     return {
-      label,
-      keys: words.keys,
+      ...this.#named(scene),
+      keys: scene.mode === "road" && scene.box !== null ? words.numberKeys : words.keys,
       figures: [
         ...shownItems(view, l, over).map((item) => this.#laid(item)),
         ...(chosen === undefined ? [] : [this.figure(chosenRing(chosen, CHOSEN_CORNER))]),
         ...this.marked(marks, boxes, (mark, box) => markBox(mark, box, l)),
       ],
     };
+  }
+
+  /** What the panel is, for a screen reader. */
+  #named(scene: Scene): { readonly label: string } {
+    const words = said(this.lang);
+    if (scene.mode === "jugs") return { label: scene.ways === null ? words.jugs : words.ways };
+    return { label: scene.box === null ? roadSaid(scene.unit, this.lang).road : words.riddle };
   }
 
   #laid(item: Item): SVGElement {

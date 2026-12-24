@@ -5,7 +5,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import { limit, moves, workLimit } from "./index.ts";
 import { flow, type Jug, linesOf, signOf, type Water } from "./jugs.ts";
-import { laidOf, lineOf, type Move, minuteOf, type State, waterFrom } from "./kind.ts";
+import { chosenOf, laidOf, lineOf, type Move, minuteOf, type State, waterFrom } from "./kind.ts";
 import handles from "./moves.handles.json" with { type: "json" };
 import schema from "./moves.schema.json" with { type: "json" };
 import { columns, parts, wayLines } from "./parts.ts";
@@ -79,6 +79,8 @@ const key84 = {
   moves: ["minute"],
   goal: { meet: true },
 };
+// The road of a riddle: after how many minutes they meet, a guess among four numbers.
+const riddle = { road: key84.road, box: [4, 6, 12, 90] };
 const roadWith = (...two: object[]) => ({ ...key84, road: { length: 84, movers: two } });
 
 describe("the scene", () => {
@@ -233,6 +235,31 @@ describe("the scene", () => {
       "/ways/1/id",
     ]);
     expect(errorsOf({ ...ways, ways: [one, without(two as object, "label")] })).toHaveLength(1);
+  });
+
+  test("reads a road told in metres where it says nothing, or in kilometres", () => {
+    expect(roadOf(key84)).toMatchObject({ unit: "m", box: null });
+    const far = roadOf({ ...key84, road: { ...key84.road, unit: "km" } });
+    expect(far.unit).toBe("km");
+    expect(far.road).toEqual(roadOf(key84).road);
+    expect(errorsOf({ ...key84, road: { ...key84.road, unit: "mile" } })).toEqual([
+      { path: "/road/unit", message: "one of m, km" },
+    ]);
+  });
+
+  test("reads a riddle's row of numbers in the order shown, beside no minute, log or goal", () => {
+    expect(roadOf({ ...riddle, box: [90, 4] })).toMatchObject({
+      ...{ box: [90, 4], minute: false, goal: null },
+    });
+    const paths = (more: object) => errorsOf({ ...riddle, ...more }).map((e) => e.path);
+    expect(paths({ moves: ["minute"], log: 3, goal: { meet: true } })).toEqual([
+      ...["/moves", "/log", "/goal"],
+    ]);
+    expect(paths({ box: [4] })).toEqual(["/box"]);
+    expect(paths({ box: [1, 2, 3, 4, 5, 6, 7] })).toEqual(["/box"]);
+    expect(paths({ box: [4, 4] })).toEqual(["/box/1"]);
+    expect(paths({ box: [4, 1001, "6"] })).toEqual(["/box/1", "/box/2"]);
+    expect(errorsOf({ ...key, box: [4, 6] }).map((e) => e.path)).toEqual(["/box"]);
   });
 
   test("refuses a road with a mover off it, a goal it does not run to and members of no road", () => {
@@ -419,6 +446,24 @@ describe("the road", () => {
     const scene = roadOf({ ...key84, goal: { apart: { at: 2 } } });
     expect([1, 2, 3].map((minute) => moves.meets(scene, { minute }))).toEqual([false, true, false]);
   });
+
+  test("takes a guess of a riddle's row, moved by another tap and let go by the same", () => {
+    const scene = roadOf(riddle);
+    const start = moves.start(scene);
+    expect(start).toEqual({ chosen: null });
+    expect(moves.moves(scene, start)).toEqual([4, 6, 12, 90].map((choose) => ({ choose })));
+    expect(play(scene, start, { choose: 6 })).toEqual({ chosen: 6 });
+    expect(play(scene, start, { choose: 6 }, { choose: 4 })).toEqual({ chosen: 4 });
+    expect(play(scene, start, { choose: 6 }, { choose: 6 })).toEqual({ chosen: null });
+    expect(refusal(scene, start, { choose: 5 })).toBe("no-number");
+    expect(refusal(scene, start, { choose: "6" })).toBe("not-a-move");
+    expect(refusal(scene, start, { minute: 1 })).toBe("op-not-in-scene");
+    expect(refusal(roadOf(key84), { minute: 0 }, { choose: 6 })).toBe("op-not-in-scene");
+    expect(moves.hasGoal(scene) || moves.meets(scene, { chosen: 4 })).toBe(false);
+    expect(chosenOf(scene, { chosen: 5 })).toBeNull();
+    expect(chosenOf(scene, null as never)).toBeNull();
+    expect(chosenOf(roadOf(key84), { chosen: 6 })).toBeNull();
+  });
 });
 
 describe("the parts", () => {
@@ -449,6 +494,12 @@ describe("the parts", () => {
       ...["log.1", "log.1.dog", "log.1.cat", "log.1.gap"],
     ]);
     expect(wayLines(read(key84))).toBe(0);
+  });
+
+  test("of a riddle's road are the numbers of its row in place of the button and the log", () => {
+    expect(parts(read(riddle)).map((p) => p.id)).toEqual([
+      ...["mover-dog", "mover-cat", "gap", "number-4", "number-6", "number-12", "number-90"],
+    ]);
   });
 
   test("leave out the numbers a step hides: of a jug, of a line, of the gap", () => {
@@ -559,6 +610,14 @@ describe("the schema", () => {
     ["a told move of two kinds", asked([{ fill: "big", empty: "big" }]), false, false],
     ["thirteen moves told", asked(Array(13).fill({ fill: "big" })), false, false],
     ["a log of 13", { ...key, log: 13 }, false, false],
+    ["a riddle's row", riddle, true, true],
+    ["a road in kilometres", { ...key84, road: { ...key84.road, unit: "km" } }, true, true],
+    ["a riddle's row beside the minutes", { ...riddle, moves: ["minute"] }, false, false],
+    ["a riddle's row beside a log", { ...riddle, log: 3 }, false, false],
+    ["a riddle's row beside a goal", { ...riddle, goal: { apart: { at: 2 } } }, false, false],
+    ["a riddle's row on jugs", { ...without(key, "goal"), box: [4, 6] }, false, false],
+    ["a riddle's row of one number", { ...riddle, box: [4] }, false, false],
+    ["a number twice in a riddle's row", { ...riddle, box: [4, 4] }, false, false],
     ["one mover", { road: { length: 9, movers: [dog] } }, false, false],
     [
       "a mover named as the gap",
@@ -587,7 +646,7 @@ describe("the schema", () => {
   });
 
   test("takes the kind's moves, states and keys, and refuses others", () => {
-    for (const input of [key, none, ways, key84]) {
+    for (const input of [key, none, ways, key84, riddle]) {
       const scene = read(input);
       expect(stateValid(moves.start(scene))).toBe(true);
       for (const move of moves.moves(scene, moves.start(scene))) {
@@ -602,6 +661,8 @@ describe("the schema", () => {
       { minute: 61 },
       { fill: "big", empty: "big" },
       { pour: { from: "a" } },
+      { choose: 1001 },
+      { choose: 6, minute: 1 },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
@@ -636,4 +697,6 @@ test("the handles name an ID and count minutes as the kind's schema does", () =>
     minimum: minutes?.properties?.minute?.minimum,
     maximum: minutes?.properties?.minute?.maximum,
   });
+  const { minimum, maximum } = schema.properties.box.items;
+  expect(props("choose").number).toMatchObject({ minimum, maximum });
 });

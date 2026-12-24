@@ -6266,25 +6266,33 @@
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `shell/lesson.test.ts`; `drawing/handles.ts`; `drawing/moves/rows.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
-**R275. The kind `moves` is one kind of two modes, `jugs` and `road`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. The limits are 5,000 states and 10 million units of work.**
+**R275. The kind `moves` is one kind of two modes, `jugs` and `road`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
 - **The parts of the log are places**, `log.0` at the top, not the numbers of the lines, so a lesson's hint names one before anything is written.
 - **The goal `after`** plays the moves told and no others towards its answer; the learner may leave the way, and the panel says so.
 - **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
 - **A late start** may be from one place: `meet` asks a minute after the start, so two who set out together at different times are a scene, and a scene whose two never stand together at a whole minute is one that proves unreachable.
+- **`unit` changes the words alone**: the rules, the state and the move say `minute` on either road, so a goal, a vector and a handle read alike.
+- **A place on the panel for undo and reset** is `undoAt` of `PanelDrawing`, null for a bar over the panel; a camera that frames a part leaves them unseen, for they stand by the whole.
 
-— *Why:* both modes are a few whole numbers changed by a named move and read by one log, so they share the log, the shell's trail, the search and the handles' showings. The map of the lessons of grade 3 asks that a child see the loop, which a move refused would hide. A tap on the source and a tap on where the water goes say a pour as it is said in words, and leave no target that moves.
+— *Why:* both modes are a few whole numbers changed by a named move and read by one log, so they share the log, the shell's trail, the search and the handles' showings. The map of the lessons of grade 3 asks that a child see the loop, which a move refused would hide. A tap on the source and a tap on where the water goes say a pour as it is said in words, and leave no target that moves. The lesson of motion opens with a guess among four numbers over a road no one has walked yet, and its steps before the button comes are the same road, so the guess belongs to the scene and not to a sheet beside it. Its task of a bus and a lorry goes 40 kilometres in an hour, which in metres and minutes no child would believe. A phone's sheet holds the road, the button and a log of four lines only without a bar's 44 CSS px over them.
 
 — *Rejected:*
 - two kinds, jugs and a road — the log, its parts and its showings twice;
 - a mode of `bars` or of `line` — the rows of `bars` hold things moved one by one, and the jumper of `line` is one, with no gap to a second;
 - the move that comes back to a line refused, or taken back by itself — the child would not see why the way was no way;
 - a drag from jug to jug — a finger's drag on the panel is the host's scroll on a phone, and a second way to make a move;
-- the options and `choose` in the kind — the number is asked by the tutor's panel, a single choice beside the sheet;
+- options for a question with a key — the number a goal asks is asked by the tutor's panel, a single choice beside the sheet;
+- a riddle's row beside a goal or a log — the log says the answer of the guess, and a guess would be judged;
+- the name `options` for the row — in a scene it says there is a key among them;
+- a riddle's row beside jugs — no lesson asks it;
+- a unit for the length and another for the time — two members a scene may set against each other, and no task asks kilometres in a minute;
+- a state of `hour` beside `minute` — two names of one count in every goal, vector and handle;
+- the bar over a road's panel — it pushes the log off a phone's sheet;
 - the learner playing both ways of a fork by hand — fourteen moves for a comparison of two counts;
 - a goal of its own for catching up — the same question of the two at one place, and the scene says who goes which way;
 - the minutes of a road counted by the kind for a meeting between two whole minutes — no task of the topic asks a part of a minute.
 
-— *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-3.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `package.json`; `scripts/bundle.test.ts`; `scripts/graphs.test.ts`; `scripts/package.test.ts`; `scripts/release.test.ts`; `shell/shell.test.ts`; `README.md`; `docs/architecture.md`.
+— *Consequence:* `kinds/moves/`; `drawing/moves/`; `drawing/panelDrawing.ts`; `drawing/undo.css`; `template/moves-3.engines.test.ts`; `template/moves-motion-3.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `package.json`; `scripts/bundle.test.ts`; `scripts/graphs.test.ts`; `scripts/package.test.ts`; `scripts/release.test.ts`; `shell/shell.test.ts`; `README.md`; `docs/architecture.md`.
 
 ## A walker that turns of `cells`
 

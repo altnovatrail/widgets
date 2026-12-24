@@ -1,0 +1,102 @@
+{
+  "description": "The riddle of grade 3's lesson on motion: a girl and her brother 360 metres apart walk towards each other, 60 and 30 metres a minute, and a row of numbers to guess after how many minutes they meet, 4, 6, 12 and 90. A tap chooses one, another moves the choice, the same lets it go; nothing is judged, no minute runs and the scene has no goal.",
+  "scene": {
+    "road": {
+      "length": 360,
+      "movers": [
+        {
+          "id": "girl",
+          "picture": "girl",
+          "at": 0,
+          "speed": 60,
+          "goes": "right"
+        },
+        {
+          "id": "boy",
+          "picture": "boy",
+          "at": 360,
+          "speed": 30,
+          "goes": "left"
+        }
+      ]
+    },
+    "box": [4, 6, 12, 90]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 90
+        },
+        "state": {
+          "chosen": 90
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 5
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 6,
+          "minute": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

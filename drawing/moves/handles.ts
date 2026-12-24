@@ -1,6 +1,6 @@
 // The handles of moves beside the shell's, all of the class solve: the taps of the panel — a jug
 // filled, emptied or poured into another, a way laid whole, minutes run, any count as a fork's
-// option runs them — as the learner makes them; and the showings, the next move, the answer and what
+// option runs them, a number of a riddle's row chosen — as the learner makes them; and the showings, the next move, the answer and what
 // a minute does to the gap, read off the scene and, for an amount and a meeting, off the solver.
 // The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import type { Move, State } from "../../kinds/moves/kind.js";
@@ -31,6 +31,7 @@ export const movesHandles: readonly MovesHandle[] = [
     spec("minute"),
     (args): Move => ({ minute: typeof args.minutes === "number" ? args.minutes : 1 }),
   ),
+  moveHandle(spec("choose"), (args): Move => ({ choose: args.number as number })),
   sceneHandle(spec("show_next"), (scene: Scene, _args, state: State, solver, trail) =>
     nextShown({ scene, state, trail }, solver),
   ),

@@ -1,0 +1,73 @@
+{
+  "description": "A task of two who go apart, 10 metres between them at first: a fox and a bear, 5 and 4 metres a minute, are 73 metres apart after 7 minutes, on a road that runs on past both.",
+  "scene": {
+    "road": {
+      "length": 90,
+      "movers": [
+        {
+          "id": "fox",
+          "picture": "fox",
+          "at": 40,
+          "speed": 5,
+          "goes": "left"
+        },
+        {
+          "id": "bear",
+          "picture": "bear",
+          "at": 50,
+          "speed": 4,
+          "goes": "right"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": {
+      "apart": {
+        "at": 7
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 7
+        },
+        "state": {
+          "minute": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "road-ends"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 73,
+    "asks": "value",
+    "witness": {
+      "minute": 7
+    }
+  }
+}

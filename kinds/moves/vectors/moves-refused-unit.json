@@ -1,0 +1,41 @@
+{
+  "description": "Refused: a road in no unit of the kind, a row of one number.",
+  "scene": {
+    "road": {
+      "length": 84,
+      "movers": [
+        {
+          "id": "dog",
+          "picture": "dog",
+          "at": 0,
+          "speed": 7,
+          "goes": "right"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "at": 84,
+          "speed": 5,
+          "goes": "left"
+        }
+      ],
+      "unit": "mile"
+    },
+    "box": [4]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/road/unit",
+        "message": "one of m, km"
+      },
+      {
+        "path": "/box",
+        "message": "an array of 2 to 6 items"
+      }
+    ]
+  }
+}

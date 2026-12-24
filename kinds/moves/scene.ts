@@ -2,12 +2,22 @@
 // in one of two modes: jugs with no marks and the moves of water between them, or two movers on a
 // road and the minutes they go. The reading plays every way a scene tells by the mode's rules, and
 // refuses one with a move that moves no water, or a minute the road does not reach; which way is
-// the shortest it leaves to the solver.
+// the shortest it leaves to the solver. A road a riddle asks a guess of lays a row of numbers to
+// choose among, in place of minutes, of a log and of a goal.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture } from "../line/things.js";
 import { type Jug, type Line, linesOf, signOf, type Water } from "./jugs.js";
-import { type Mover, maxMinutes, type Road, run, ways as sides, type Way } from "./road.js";
+import {
+  type Mover,
+  maxMinutes,
+  type Road,
+  run,
+  ways as sides,
+  type Unit,
+  units,
+  type Way,
+} from "./road.js";
 
 /** The jugs of a scene, and the most litres one takes. */
 export const minJugs = 2;
@@ -29,14 +39,19 @@ export const minLog = 1;
 export const maxLog = 12;
 export const usualLog = 6;
 
-/** The longest road, in metres, and the most metres a mover goes each minute. */
+/** The longest road, in its metres or kilometres, and the most of them a mover goes each minute or hour. */
 export const maxLength = 1000;
 export const maxSpeed = 200;
+
+/** The numbers of a riddle's row: the fewest, the most, and the greatest of them. */
+export const minBox = 2;
+export const maxBox = 6;
+export const maxNumber = 1000;
 
 /** The pictures of the line's set a mover may be: those that go along a road. */
 export const movers = [
   ...["turtle", "snail", "hedgehog", "mouse", "horse", "elephant", "dog", "cat", "rabbit", "fox"],
-  ...["girl", "boy", "bicycle", "scooter", "car", "bus", "lorry", "tractor"],
+  ...["girl", "boy", "bicycle", "scooter", "car", "bus", "lorry", "tractor", "bear", "frog"],
 ] as const satisfies readonly Picture[];
 export type MoverPicture = (typeof movers)[number];
 
@@ -88,6 +103,12 @@ export interface JugScene {
 export interface RoadScene {
   readonly mode: "road";
   readonly road: Road<MoverPicture>;
+  readonly unit: Unit;
+  /**
+   * The numbers a tap chooses a guess among, in the order laid, in place of the button of a minute,
+   * the log and the goal.
+   */
+  readonly box: readonly number[] | null;
   /** Whether a tap runs a minute. */
   readonly minute: boolean;
   readonly log: number;
@@ -424,18 +445,51 @@ function readMover(
     : { id, picture, name, at: place, speed, goes, waits };
 }
 
-function readRoad(value: unknown, errors: SceneError[]): Road<MoverPicture> | undefined {
-  const members = object(value, "/road", errors, ["length", "movers"]);
+function readRoad(
+  value: unknown,
+  errors: SceneError[],
+): { readonly road: Road<MoverPicture>; readonly unit: Unit } | undefined {
+  const members = object(value, "/road", errors, ["length", "movers"], ["unit"]);
   if (members === undefined) return undefined;
+  const unit = string(
+    members.unit ?? "m",
+    "/road/unit",
+    errors,
+    units,
+    `one of ${units.join(", ")}`,
+  ) as Unit | undefined;
   const length = integer(members.length, "/road/length", errors, 1, maxLength);
   const items = array(members.movers, "/road/movers", errors, 2, 2) ?? [];
   const taken = new Set<string>([GAP]);
   const [a, b] = items.map((item, i) =>
     readMover(item, pointer("/road/movers", i), errors, taken, length ?? maxLength),
   );
-  return length === undefined || a === undefined || b === undefined
+  return length === undefined || a === undefined || b === undefined || unit === undefined
     ? undefined
-    : { length, movers: [a, b] };
+    : { road: { length, movers: [a, b] }, unit };
+}
+
+/** The row of numbers of a riddle, each once, beside no move, no log and no goal. */
+function readBox(
+  input: { readonly [member: string]: unknown },
+  errors: SceneError[],
+): readonly number[] | undefined {
+  const items = array(input.box, "/box", errors, minBox, maxBox);
+  for (const name of ["moves", "log", "goal"]) {
+    if (input[name] !== undefined) {
+      errors.push({ path: `/${name}`, message: `no ${name} beside a row of numbers to guess` });
+    }
+  }
+  const before = errors.length;
+  const box = new Set<number>();
+  for (const [i, item] of (items ?? []).entries()) {
+    const at = pointer("/box", i);
+    const n = integer(item, at, errors, 0, maxNumber);
+    if (n === undefined) continue;
+    if (box.has(n)) errors.push({ path: at, message: "a number named once" });
+    box.add(n);
+  }
+  return items === undefined || errors.length > before ? undefined : [...box];
 }
 
 function readRoadGoal(
@@ -468,22 +522,27 @@ function readRoadScene(
   input: { readonly [member: string]: unknown },
   errors: SceneError[],
 ): RoadScene | undefined {
-  object(input, "", errors, ["road"], ["moves", "log", "goal"]);
-  const road = readRoad(input.road, errors);
+  object(input, "", errors, ["road"], ["box", "moves", "log", "goal"]);
+  const laid = readRoad(input.road, errors);
+  const box = optional(input.box, () => readBox(input, errors));
   const moves = readMoves(input.moves, errors, roadMoves);
   const plays = moves !== undefined && moves.length > 0;
-  const goal = optional(input.goal, (v) => readRoadGoal(v, errors, road, plays));
+  const goal = optional(input.goal, (v) => readRoadGoal(v, errors, laid?.road, plays));
   const log = readLog(input.log, errors, 0);
-  return road === undefined || moves === undefined || goal === undefined || log === undefined
+  return laid === undefined ||
+    box === undefined ||
+    moves === undefined ||
+    goal === undefined ||
+    log === undefined
     ? undefined
-    : { mode: "road", road, minute: plays, log, goal };
+    : { mode: "road", ...laid, box, minute: plays, log, goal };
 }
 
 /**
  * A scene of moves as its schema has it, or every error it names. Beyond the schema it refuses two
  * jugs, two ways or two movers of one ID, two jugs the log could not tell apart, a jug that holds more than it takes, a move or a goal on a
  * jug the scene has not, a told move that moves no water, a log too short for the moves told, a mover
- * off the road and a goal at a minute the road does not run to.
+ * off the road, a goal at a minute the road does not run to and a number twice in a riddle's row.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];

@@ -1,0 +1,68 @@
+{
+  "description": "A task on a road told in kilometres and hours: a bus and a lorry leave two towns 420 kilometres apart towards each other, 40 and 50 kilometres an hour, and are 60 kilometres apart after 4 hours, not met yet. The next hour runs them past each other.",
+  "scene": {
+    "road": {
+      "length": 420,
+      "movers": [
+        {
+          "id": "bus",
+          "picture": "bus",
+          "at": 0,
+          "speed": 40,
+          "goes": "right"
+        },
+        {
+          "id": "lorry",
+          "picture": "lorry",
+          "at": 420,
+          "speed": 50,
+          "goes": "left"
+        }
+      ],
+      "unit": "km"
+    },
+    "moves": ["minute"],
+    "log": 1,
+    "goal": {
+      "apart": {
+        "at": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 4
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 5
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "minute": 4
+    }
+  }
+}

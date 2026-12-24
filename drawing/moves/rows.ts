@@ -28,7 +28,8 @@ export type Seen = Pick<View<Scene, State, Move>, "scene" | "state"> & {
   readonly trail?: Trail<State, Move> | undefined;
 };
 
-const isWater = (move: Move): move is Water => !("lay" in move) && !("minute" in move);
+const isWater = (move: Move): move is Water =>
+  !("lay" in move) && !("minute" in move) && !("choose" in move);
 
 const sameWater = (a: Water, b: Water): boolean => JSON.stringify(a) === JSON.stringify(b);
 

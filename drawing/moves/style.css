@@ -1,7 +1,7 @@
 /* The panel of moves: the jugs, glass with walls and a lip, their water, what each takes over it and
    holds under it, the tap and the sink; the road's two edges with a point where each stood every
-   minute, the arrow of the gap with its number, the two and their paces, the button of a minute; the
-   log, a white table of hairlines with its lines' numbers, a move by the signs of the jugs it goes
+   minute, the arrow of the gap with its number, the two and their paces, the button of a minute with
+   the undo and reset beside it, or the pills of a riddle's numbers; the log, a white table of hairlines with its lines' numbers, a move by the signs of the jugs it goes
    between, a line it held already tinted, a number not known yet asked in blue; the part chosen
    ringed; the solver's showings in green; the marks over them — a lesson's parts and its next tap,
    the tutor's highlights and the keys' cursor —; the undo and reset, the line under the panel that
@@ -78,6 +78,7 @@ body {
    keys' cursor is its own mark, so the panel shows no outline of focus, a click's either, which
    Chromium draws round an SVG it focuses by the pointer. */
 .moves {
+  position: relative;
   display: block;
 }
 .moves svg {
@@ -157,12 +158,14 @@ body {
   fill: var(--green);
   font-weight: 700;
 }
-.button {
+.button,
+.option {
   fill: var(--surface);
   stroke: var(--hair);
   stroke-width: 1.5px;
 }
-.button-face {
+.button-face,
+.option-face {
   fill: var(--ink);
   font-weight: 600;
 }

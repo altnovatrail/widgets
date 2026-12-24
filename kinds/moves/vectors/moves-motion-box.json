@@ -1,0 +1,99 @@
+{
+  "description": "The box of grade 3's lesson on motion, the riddle's road again: the gap of 360 metres loses 60 and 30 a minute, and the two meet at minute 4.",
+  "scene": {
+    "road": {
+      "length": 360,
+      "movers": [
+        {
+          "id": "girl",
+          "picture": "girl",
+          "at": 0,
+          "speed": 60,
+          "goes": "right"
+        },
+        {
+          "id": "boy",
+          "picture": "boy",
+          "at": 360,
+          "speed": 30,
+          "goes": "left"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 3,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 4
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 3
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 4
+      }
+    ]
+  }
+}

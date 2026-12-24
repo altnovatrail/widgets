@@ -125,6 +125,41 @@ describe("the road", () => {
     expect(layout(named("moves-road-look"), 298).road?.button).toBeNull();
   });
 
+  test.each(WIDTHS)("stands the undo and reset beside the button, none over it, at %i", (width) => {
+    const { edge, road: sizes } = SIZES[width > 480 ? "ipad" : "phone"];
+    const laid = layout(scene, width).road;
+    const [button, undo] = [laid?.button as Box, laid?.undo];
+    expect(undo).toEqual({ x: width - edge, y: button.y + button.height / 2 });
+    expect(button.x).toBeGreaterThanOrEqual(edge);
+    expect(width - edge - sizes.undo - (button.x + button.width)).toBeGreaterThanOrEqual(
+      sizes.undoGap,
+    );
+    expect(button.width).toBeGreaterThan(100);
+    expect(layout(scene, width, true).road?.undo).toBeNull();
+  });
+
+  test("leaves the button its whole width on a panel too narrow for the undo and reset beside it", () => {
+    for (const width of [228, 268]) {
+      const laid = layout(scene, width).road;
+      expect(laid?.undo).toBeNull();
+      expect(laid?.button?.width).toBe(SIZES.phone.road.buttonWidth);
+      expect(laid?.button?.x).toBe((width - SIZES.phone.road.buttonWidth) / 2);
+    }
+  });
+
+  test("lays a riddle's numbers under it in one row, in place of the button and the log", () => {
+    for (const width of WIDTHS) {
+      const l = layout(named("moves-motion-riddle"), width);
+      expect(l.logs).toEqual([]);
+      const boxes = l.road?.options.map(({ box }) => box) ?? [];
+      expect(new Set(boxes.map(({ y }) => y)).size).toBe(1);
+      for (const box of boxes) {
+        expect(box.y).toBeGreaterThanOrEqual((l.road?.note.y ?? 0) + (l.road?.note.height ?? 0));
+        expect(box.y + box.height).toBeLessThan(l.height);
+      }
+    }
+  });
+
   test("turns a picture seen from the side the way its mover goes, and no face", () => {
     const box = { x: 0, y: 0, width: 44, height: 44 };
     expect(turnedOver("turtle", "right")).toBe(true);

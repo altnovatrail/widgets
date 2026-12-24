@@ -118,26 +118,30 @@ describe("what a minute does", () => {
       ...{ id: "ab"[i] as string, picture: "dog", name: null, at, speed, goes, waits },
     })) as never,
   });
-  const says = (r: Road, minute = 0) => minuteSaid(minuteOn(r, minute), "en");
+  const says = (r: Road, minute = 0) => minuteSaid(minuteOn(r, minute), "m", "en");
 
   test("adds the paces of two that go against each other, together or apart", () => {
-    expect(says(two([0, 7, "right"], [84, 5, "left"]))).toBe("Closer by 7 + 5 = 12 m a minute");
-    expect(says(two([100, 4, "left"], [100, 5, "right"]))).toBe("Farther by 4 + 5 = 9 m a minute");
+    expect(says(two([0, 7, "right"], [84, 5, "left"]))).toBe("Closer by 7 + 5 = 12 m each minute");
+    expect(says(two([100, 4, "left"], [100, 5, "right"]))).toBe(
+      "Farther by 4 + 5 = 9 m each minute",
+    );
     // In the order of the lanes, whichever stands on the left.
-    expect(says(two([84, 5, "left"], [0, 7, "right"]))).toBe("Closer by 5 + 7 = 12 m a minute");
+    expect(says(two([84, 5, "left"], [0, 7, "right"]))).toBe("Closer by 5 + 7 = 12 m each minute");
   });
 
   test("takes the paces from each other where one follows the other", () => {
-    expect(says(two([0, 9, "right"], [56, 5, "right"]))).toBe("Closer by 9 − 5 = 4 m a minute");
-    expect(says(two([0, 5, "right"], [56, 9, "right"]))).toBe("Farther by 9 − 5 = 4 m a minute");
+    expect(says(two([0, 9, "right"], [56, 5, "right"]))).toBe("Closer by 9 − 5 = 4 m each minute");
+    expect(says(two([0, 5, "right"], [56, 9, "right"]))).toBe("Farther by 9 − 5 = 4 m each minute");
     expect(says(two([0, 5, "right"], [56, 5, "right"]))).toBe("As far: 5 − 5 = 0 m");
   });
 
   test("counts one that waits as standing", () => {
     const late = two([0, 60, "right"], [0, 100, "right", 4]);
-    expect(says(late)).toBe("Farther by 60 m a minute");
-    expect(says(late, 4)).toBe("Closer by 100 − 60 = 40 m a minute");
-    expect(minuteSaid(minuteOn(late, 4), "ru")).toBe("Ближе на 100 − 60 = 40 м за минуту");
+    expect(says(late)).toBe("Farther by 60 m each minute");
+    expect(says(late, 4)).toBe("Closer by 100 − 60 = 40 m each minute");
+    expect(minuteSaid(minuteOn(late, 4), "m", "ru")).toBe("Ближе на 100 − 60 = 40 м за минуту");
+    expect(minuteSaid(minuteOn(late, 4), "km", "en")).toBe("Closer by 100 − 60 = 40 km each hour");
+    expect(minuteSaid(minuteOn(late, 4), "km", "ru")).toBe("Ближе на 100 − 60 = 40 км за час");
   });
 
   test("is refused where the road runs no further, and where the two pass each other", () => {

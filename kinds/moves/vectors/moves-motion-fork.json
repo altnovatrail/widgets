@@ -1,5 +1,5 @@
 {
-  "description": "The fork of a lesson on motion: a dog 56 metres behind a rabbit, both going right, 9 and 5 metres a minute. The gap loses only what the dog gains, 4 metres a minute, so it catches up at minute 14; at minute 4, the answer of the two paces added, 40 metres are still between them.",
+  "description": "The fork of grade 3's lesson on motion: a dog 56 metres behind a rabbit, both going right, 9 and 5 metres a minute. The gap loses only what the dog gains, 4 metres a minute, so it catches up at minute 14; at minute 4, the answer of the two paces added, 40 metres are still between them, after one minute 52, and at minute 13 the last 4.",
   "scene": {
     "road": {
       "length": 130,
@@ -21,7 +21,7 @@
       ]
     },
     "moves": ["minute"],
-    "log": 4,
+    "log": 3,
     "goal": {
       "meet": true
     }
@@ -41,6 +41,39 @@
         },
         "state": {
           "minute": 4
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 2
+        },
+        "state": {
+          "minute": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 13
+        },
+        "state": {
+          "minute": 13
         },
         "goal": false
       }

@@ -1,11 +1,12 @@
 // The words of the panel of moves in the text language: the panel's name in each mode and what its
-// keys do; what the panel writes — litres, metres, a mover's pace, the button of a minute, the heads
+// keys do; what the panel writes — litres, metres or kilometres, a mover's pace, the button of a
+// minute or an hour, the heads
 // of the log, what a minute does to the gap —; the parts' labels for a screen reader and the log of
 // calls; what the panel says as a tap chooses where the water comes from, as a line comes that the
 // log held already, and as a move leaves the moves told; and why the rules refused a tap. A
 // language it lacks falls back to English.
 import type { Line, Water } from "../../kinds/moves/jugs.js";
-import type { Mover, Way } from "../../kinds/moves/road.js";
+import type { Mover, Unit, Way } from "../../kinds/moves/road.js";
 import type { JugScene, MoverPicture } from "../../kinds/moves/scene.js";
 import { type Language, thingName } from "../line/text.js";
 
@@ -15,18 +16,17 @@ const words = {
   en: {
     jugs: "Jugs of water and a log of the moves.",
     ways: "Two ways to pour, side by side.",
-    road: "Two on a road and a log of the minutes.",
     keys: "Arrows move along what a tap acts on; Enter or Space taps there.",
     tap: "tap",
     sink: "sink",
     gap: "between them",
-    button: "+1 minute",
+    riddle: "Two on a road and numbers to choose among.",
+    numberKeys: "Arrows move among the numbers; Enter or Space chooses one.",
     log: "log of the moves",
     chosen: "chosen",
     answer: "answer",
     next: "next",
     move: "move",
-    minute: "min",
     line: "line",
     number: "#",
     fillWhich: "Which jug to fill? Tap it.",
@@ -41,18 +41,17 @@ const words = {
   ru: {
     jugs: "Кувшины с водой и запись ходов.",
     ways: "Два способа переливать, рядом.",
-    road: "Двое на дороге и запись по минутам.",
     keys: "Стрелки ведут по тому, чего можно коснуться; Enter или пробел касается.",
     tap: "кран",
     sink: "раковина",
     gap: "между ними",
-    button: "+1 минута",
+    riddle: "Двое на дороге и числа на выбор.",
+    numberKeys: "Стрелки ведут по числам; Enter или пробел выбирает число.",
     log: "запись ходов",
     chosen: "выбрано",
     answer: "ответ",
     next: "дальше",
     move: "ход",
-    minute: "мин",
     line: "строка",
     number: "№",
     fillWhich: "Какой кувшин наполнить? Нажми на него.",
@@ -69,6 +68,65 @@ const words = {
 /** The panel's words that are no part's label, in a language. */
 export const said = (lang: Language) => words[lang];
 
+/** What a road is told in, in words: its length, its time and the hour that ends the count. */
+interface Told {
+  readonly road: string;
+  readonly length: string;
+  /** A pace's time and a change's, after the metres. */
+  readonly pace: string;
+  readonly change: string;
+  readonly button: string;
+  /** The head of the log's column of times, and a time waited. */
+  readonly time: string;
+  readonly tooLong: string;
+}
+
+const told: Readonly<Record<Language, Readonly<Record<Unit, Told>>>> = {
+  en: {
+    m: {
+      road: "Two on a road and a log of the minutes.",
+      length: "m",
+      pace: "each minute",
+      change: "each minute",
+      button: "+1 minute",
+      time: "min",
+      tooLong: "That is a whole hour already.",
+    },
+    km: {
+      road: "Two on a road and a log of the hours.",
+      length: "km",
+      pace: "each hour",
+      change: "each hour",
+      button: "+1 hour",
+      time: "h",
+      tooLong: "That is 60 hours already.",
+    },
+  },
+  ru: {
+    m: {
+      road: "Двое на дороге и запись по минутам.",
+      length: "м",
+      pace: "в минуту",
+      change: "за минуту",
+      button: "+1 минута",
+      time: "мин",
+      tooLong: "Прошёл уже целый час.",
+    },
+    km: {
+      road: "Двое на дороге и запись по часам.",
+      length: "км",
+      pace: "в час",
+      change: "за час",
+      button: "+1 час",
+      time: "ч",
+      tooLong: "Прошло уже 60 часов.",
+    },
+  },
+};
+
+/** The words of a road by what it is told in. */
+export const roadSaid = (unit: Unit, lang: Language): Told => told[lang][unit];
+
 /** Why the rules refused a tap, by their code; nothing for a code no tap brings. */
 const refusals: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
   en: {
@@ -76,18 +134,18 @@ const refusals: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
     full: "This jug is full.",
     met: "They are together already.",
     "road-ends": "The road ends here.",
-    "too-long": "That is a whole hour already.",
   },
   ru: {
     empty: "Этот кувшин пустой.",
     full: "Этот кувшин полный.",
     met: "Они уже вместе.",
     "road-ends": "Дорога здесь кончается.",
-    "too-long": "Прошёл уже целый час.",
   },
 };
 
-export const refusalSaid = (reason: string, lang: Language): string => refusals[lang][reason] ?? "";
+/** What the line under the panel says of a refusal: of a road by what it is told in. */
+export const refusalSaid = (reason: string, lang: Language, unit: Unit = "m"): string =>
+  reason === "too-long" ? roadSaid(unit, lang).tooLong : (refusals[lang][reason] ?? "");
 
 /** That the line just written stands in the log already, by its number. */
 export const repeatedSaid = (line: number, lang: Language): string =>
@@ -116,14 +174,15 @@ export const jugWords = (scene: JugScene, lang: Language): readonly string[] => 
 };
 
 /** The words a tap on the button of a minute may bring. */
-export const roadWords = (lang: Language): readonly string[] =>
-  ["met", "road-ends", "too-long"].map((reason) => refusalSaid(reason, lang));
+export const roadWords = (unit: Unit, lang: Language): readonly string[] =>
+  ["met", "road-ends", "too-long"].map((reason) => refusalSaid(reason, lang, unit));
 
 /** An amount of water: "5 L", «5 л». */
 export const litres = (n: number, lang: Language): string => (lang === "ru" ? `${n} л` : `${n} L`);
 
-/** A length: "72 m", «72 м». */
-export const metres = (n: number, lang: Language): string => (lang === "ru" ? `${n} м` : `${n} m`);
+/** A length on a road: "72 m", «72 м», "420 km". */
+export const lengthSaid = (n: number, unit: Unit, lang: Language): string =>
+  `${n} ${roadSaid(unit, lang).length}`;
 
 /** What a jug takes, after its name where the scene gives one: "A · 7 L". */
 export const takesSaid = (jug: JugScene["jugs"][number], lang: Language): string =>
@@ -145,11 +204,11 @@ export function moverName(mover: Mover<MoverPicture>, lang: Language): string {
 
 const arrows: Readonly<Record<Way, string>> = { left: "←", right: "→" };
 
-/** A mover's name, pace and side, and how much later it sets out: "Dog: 7 m a minute →". */
-export function paceSaid(mover: Mover<MoverPicture>, lang: Language): string {
-  const pace = lang === "ru" ? "в минуту" : "a minute";
-  const late = lang === "ru" ? `, ждёт ${mover.waits} мин` : `, waits ${mover.waits} min`;
-  const main = `${moverName(mover, lang)}: ${metres(mover.speed, lang)} ${pace}`;
+/** A mover's name, pace and side, and how much later it sets out: "Dog: 7 m each minute →". */
+export function paceSaid(mover: Mover<MoverPicture>, unit: Unit, lang: Language): string {
+  const { pace, time } = roadSaid(unit, lang);
+  const late = `, ${lang === "ru" ? "ждёт" : "waits"} ${mover.waits} ${time}`;
+  const main = `${moverName(mover, lang)}: ${lengthSaid(mover.speed, unit, lang)} ${pace}`;
   return `${main}${mover.waits === 0 ? "" : late} ${arrows[mover.goes]}`;
 }
 
@@ -162,15 +221,15 @@ export interface Minute {
   readonly joined: "+" | "−";
 }
 
-/** What a minute does, in the words the tutor's showing writes: "Closer by 7 + 5 = 12 m". */
-export function minuteSaid({ by, how, paces, joined }: Minute, lang: Language): string {
+/** What a minute does, in the words the tutor's showing writes: "Closer by 7 + 5 = 12 m each minute". */
+export function minuteSaid({ by, how, paces, joined }: Minute, unit: Unit, lang: Language): string {
   const starts = {
     en: { closer: "Closer by", farther: "Farther by", same: "As far:" },
     ru: { closer: "Ближе на", farther: "Дальше на", same: "Так же далеко:" },
   }[lang][how];
   const sum = paces.length > 1 ? `${paces.join(` ${joined} `)} = ` : "";
-  const each = lang === "ru" ? "за минуту" : "a minute";
-  return `${starts} ${sum}${metres(by, lang)}${how === "same" ? "" : ` ${each}`}`;
+  const { change } = roadSaid(unit, lang);
+  return `${starts} ${sum}${lengthSaid(by, unit, lang)}${how === "same" ? "" : ` ${change}`}`;
 }
 
 /** A move of water for a screen reader: "tap to 8 L jug", «кувшин 8 л → кувшин 3 л». */
@@ -186,5 +245,5 @@ export function moveSaid(scene: JugScene, move: Water, lang: Language): string {
 }
 
 /** The numbers of a line for a screen reader, each with its unit. */
-export const cellsSaid = (cells: Line, unit: "L" | "m", lang: Language): string =>
-  cells.map((n) => (unit === "L" ? litres(n, lang) : metres(n, lang))).join(", ");
+export const cellsSaid = (cells: Line, unit: "L" | Unit, lang: Language): string =>
+  cells.map((n) => (unit === "L" ? litres(n, lang) : lengthSaid(n, unit, lang))).join(", ");

@@ -138,15 +138,14 @@ describe.each(engines())("the lessons on moves in %s", (engine) => {
       expect(await drawn(line)).toBe(3);
       expect(await shows(2, 1, [{ handle: "show_minute" }], ["text.minute-said"])).toEqual([1]);
       expect(await (await widgetFrame(tab())).locator("text.minute-said").textContent()).toBe(
-        "Closer by 9 − 5 = 4 m a minute",
+        "Closer by 9 − 5 = 4 m each minute",
       );
       await reply({ version: 2, batch: 2 }, [{ handle: "clear" }]);
       expect(await drawn("text.minute-said")).toBe(0);
       await view({ step: 2 });
-      // The log keeps four lines beside the start's: the four of the first option, and the last of
-      // the fourteen.
+      // The log keeps three lines beside the first: the last of either option's.
       await view({ step: 2, option: 0 });
-      expect(await drawn(line)).toBe(5);
+      expect(await drawn(line)).toBe(4);
       await view({ step: 2, option: 1 });
       const scene = sceneOf(rules, chase);
       const at = (n: number) => ({ minute: n });

@@ -1,6 +1,8 @@
 // The rules of two movers on one straight road: each goes the same whole number of metres every
 // minute, one way, from where it stands as the scene is given, and one may set out some minutes late.
-// The minute alone is the state: where each stands and how far apart they are follow from it.
+// The minute alone is the state: where each stands and how far apart they are follow from it. A long
+// road is told in kilometres and hours: its rules are the same, a kilometre for each metre and an
+// hour for each minute, and only the words differ.
 
 /** The way a mover goes along the road, drawn from left to right. */
 export const ways = ["left", "right"] as const;
@@ -19,6 +21,10 @@ export interface Mover<Picture extends string = string> {
   /** The minutes it stands before it sets out. */
   readonly waits: number;
 }
+
+/** What a road is measured in: metres and minutes, or kilometres and hours. */
+export const units = ["m", "km"] as const;
+export type Unit = (typeof units)[number];
 
 export interface Road<Picture extends string = string> {
   /** The road's length, in metres. */

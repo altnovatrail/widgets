@@ -3,11 +3,19 @@
 // the sink empties it, a jug and then another pours the one into the other; the jug first and the tap
 // after it fill it too, for water comes from the tap alone. The part tapped first stays chosen, and
 // tapped again it is let go. On two ways a tap on a log not filled yet lays its way whole; on a road
-// a tap on the button runs a minute. What the panel says after a tap is what to tap next, why the
+// a tap on the button runs a minute, and one on a number of a riddle's row chooses it. What the panel says after a tap is what to tap next, why the
 // rules took no move, that the log had the line already, or the line the move wrote.
 import type { Water } from "../../kinds/moves/jugs.js";
 import type { Move } from "../../kinds/moves/kind.js";
-import { jugPart, linePart, MINUTE, SINK, TAP, wayPart } from "../../kinds/moves/parts.js";
+import {
+  jugPart,
+  linePart,
+  MINUTE,
+  optionPart,
+  SINK,
+  TAP,
+  wayPart,
+} from "../../kinds/moves/parts.js";
 import type { Scene } from "../../kinds/moves/scene.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import type { LaidLog } from "./logLayout.js";
@@ -35,7 +43,10 @@ const jugOf = (scene: Scene, part: string): string | undefined =>
 
 /** What a tap on a part does with a part chosen before it or none. */
 export function act(scene: Scene, part: string, chosen: string | undefined, lang: Language): Act {
-  if (scene.mode === "road") return { move: { minute: 1 } };
+  if (scene.mode === "road") {
+    const n = scene.box?.find((number) => optionPart(number) === part);
+    return { move: n === undefined ? { minute: 1 } : { choose: n } };
+  }
   const way = scene.ways?.find(({ id }) => wayPart(id) === part);
   if (way !== undefined) return { move: { lay: way.id } };
   const w = said(lang);
@@ -63,6 +74,7 @@ export function act(scene: Scene, part: string, chosen: string | undefined, lang
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
   if ("minute" in move) return [MINUTE];
+  if ("choose" in move) return [optionPart(move.choose)];
   if ("lay" in move) return [wayPart(move.lay)];
   return waterParts(move as Water);
 }
@@ -100,9 +112,10 @@ export const undoes = (scene: Scene): boolean =>
 
 /** The words a tap on a scene may bring to the line under the panel; none on two ways. */
 export function barWords(scene: Scene, lang: Language): readonly string[] {
-  if (scene.mode === "road") return scene.minute ? roadWords(lang) : [];
+  if (scene.mode === "road") return scene.minute ? roadWords(scene.unit, lang) : [];
   return scene.moves.length > 0 ? jugWords(scene, lang) : [];
 }
 
 /** Why the rules refused a move. */
-export const refused = (reason: string, lang: Language): string => refusalSaid(reason, lang);
+export const refused = (scene: Scene, reason: string, lang: Language): string =>
+  refusalSaid(reason, lang, scene.mode === "road" ? scene.unit : undefined);

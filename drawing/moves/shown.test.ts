@@ -139,7 +139,7 @@ describe("a road", () => {
   test("lays the paces, the gap, a point for each minute and the button", () => {
     const seen = seenOf(road, [{ minute: 2 }]);
     const all = items(seen);
-    expect(textsOf(all, "pace")).toEqual(["Dog: 7 m a minute →", "Cat: 5 m a minute ←"]);
+    expect(textsOf(all, "pace")).toEqual(["Dog: 7 m each minute →", "Cat: 5 m each minute ←"]);
     expect(textsOf(all, "gap")).toEqual(["60 m"]);
     expect(looks(all, "step")).toBe(6);
     expect(textsOf(all, "button-face")).toEqual(["+1 minute"]);
@@ -153,8 +153,8 @@ describe("a road", () => {
 
   test("shows the last lines once they are more than its room, by their minutes", () => {
     const seen = seenOf(named("moves-motion-fork"), [{ minute: 14 }]);
-    expect(textsOf(items(seen), "log-n")).toEqual(["10", "11", "12", "13", "14"]);
-    expect(lookOf(seen, "log.4")?.label).toBe("line 14");
+    expect(textsOf(items(seen), "log-n")).toEqual(["11", "12", "13", "14"]);
+    expect(lookOf(seen, "log.3")?.label).toBe("line 14");
   });
 
   test("asks the gap a step hides, and says what a minute does at the tutor's showing", () => {
@@ -162,8 +162,38 @@ describe("a road", () => {
     expect(textsOf(items(seenOf(road), { hidden }), "gap")).toEqual(["?"]);
     const showing: Showing = { ...NOTHING, minute: true };
     expect(textsOf(items(seenOf(road), { showing }), "minute-said")).toEqual([
-      "Closer by 7 + 5 = 12 m a minute",
+      "Closer by 7 + 5 = 12 m each minute",
     ]);
+  });
+
+  test("told in kilometres says them and hours wherever it says metres and minutes", () => {
+    const far = named("moves-motion-bus-lorry-still-apart");
+    const seen = seenOf(far, [{ minute: 4 }]);
+    const over = { lang: "ru", showing: { ...NOTHING, minute: true } } as const;
+    const all = items(seen, over);
+    expect(textsOf(all, "pace")).toEqual(["Автобус: 40 км в час →", "Грузовик: 50 км в час ←"]);
+    expect(textsOf(all, "gap")).toEqual(["60 км"]);
+    expect(textsOf(all, "button-face")).toEqual(["+1 час"]);
+    expect(textsOf(all, "log-head")).toEqual(["ч"]);
+    expect(lookOf(seen, "minute")).toMatchObject({ label: "+1 hour" });
+    expect(lookOf(seen, "log.1")?.look).toBe("160 km, 200 km, 60 km");
+    const first = { ...seen, state: moves.start(far) };
+    expect(textsOf(items(first, over), "minute-said")).toEqual(["Ближе на 40 + 50 = 90 км за час"]);
+  });
+
+  test("of a riddle lays its numbers, the one chosen ringed and said, and no log", () => {
+    const riddle = named("moves-motion-riddle");
+    const seen = seenOf(riddle, [{ choose: 6 }]);
+    const all = items(seen);
+    expect(textsOf(all, "option-face")).toEqual(["4", "6", "12", "90"]);
+    expect([looks(all, "option-chosen"), looks(all, "log"), looks(all, "button")]).toEqual([
+      1, 0, 0,
+    ]);
+    expect(lookOf(seen, "number-6")).toMatchObject({ label: "6", look: "chosen" });
+    expect(lookOf(seen, "number-4")?.look).toBe("");
+    expect(looks(items(seenOf(riddle)), "option-chosen")).toBe(0);
+    const ids = targetsOf(riddle, seen.state, layout(riddle, 298)).map(({ id }) => id);
+    expect(ids).toEqual(["number-4", "number-6", "number-12", "number-90"]);
   });
 
   test("stands between two minutes at a moment, the lines not reached yet not written", () => {
@@ -227,7 +257,7 @@ describe("the answer", () => {
     const start = seenOf(road);
     const path = Array.from({ length: 7 }, () => ({ minute: 1 }));
     const met = shownOf(start, solverOf(road, path));
-    expect(answered(start, layout(road, 298), met)).toEqual(["log.7"]);
+    expect(answered(start, layout(road, 298), met)).toEqual(["log.3"]);
     const apart = named("moves-motion-apart");
     const seen = seenOf(apart, [{ minute: 2 }]);
     const showing = shownOf(seen);

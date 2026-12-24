@@ -2,9 +2,10 @@
 // mark of the pen and a lesson's step name. Of jugs: the tap, each jug with the number of litres
 // under it, the sink. Of a road: each mover, the gap between them and the button of a minute. Of
 // both the log, its lines counted from the top, the first the state before any move, and in each
-// line its numbers; or, where the scene tells two ways, the log of each. They follow the scene
-// alone, never the state or the layout. A lesson's step may hide a number, so that a child finds
-// it: of a jug, of the gap, of a line, or a line's every number.
+// line its numbers; or, where the scene tells two ways, the log of each. Of a road with a riddle's
+// row the numbers of the row stand in place of the button and the log. They follow the scene alone,
+// never the state or the layout. A lesson's step may hide a number, so that a child finds it: of a
+// jug, of the gap, of a line, or a line's every number.
 import { GAP, type Scene } from "./scene.js";
 
 export type Part =
@@ -12,6 +13,7 @@ export type Part =
   | { readonly id: string; readonly of: "jug" | "level"; readonly jug: string }
   | { readonly id: string; readonly of: "mover"; readonly mover: string }
   | { readonly id: string; readonly of: "way"; readonly way: string }
+  | { readonly id: string; readonly of: "option"; readonly number: number }
   | {
       readonly id: string;
       readonly of: "line";
@@ -35,6 +37,8 @@ export const jugPart = (id: string): string => `jug-${id}`;
 export const levelPart = (id: string): string => `level-${id}`;
 export const moverPart = (id: string): string => `mover-${id}`;
 export const wayPart = (id: string): string => `way-${id}`;
+/** A number of a riddle's row. */
+export const optionPart = (n: number): string => `number-${n}`;
 /** A line of the log, or of a way's, counted from 0 at the top. */
 export const linePart = (line: number, way: string | null = null): string =>
   `${way === null ? LOG : wayPart(way)}.${line}`;
@@ -60,6 +64,7 @@ const pictured = (scene: Scene): Part[] => {
     return [
       ...scene.road.movers.map(({ id }): Part => ({ id: moverPart(id), of: "mover", mover: id })),
       { id: GAP, of: "gap" },
+      ...(scene.box ?? []).map((n): Part => ({ id: optionPart(n), of: "option", number: n })),
       ...(scene.minute ? [{ id: MINUTE, of: "minute" } as const] : []),
     ];
   }
@@ -80,6 +85,7 @@ function logged(scene: Scene): Part[] {
       ),
     ]);
   }
+  if (scene.mode === "road" && scene.box !== null) return [];
   const all: Part[] = [{ id: LOG, of: "log" }];
   for (let line = 0; line <= scene.log; line++) {
     all.push({ id: linePart(line), of: "line", line, way: null });

@@ -6,18 +6,21 @@
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
-import { maxMinutes, ways } from "./road.js";
+import { maxMinutes, units, ways } from "./road.js";
 import {
   GAP,
   jugGoals,
+  maxBox,
   maxCapacity,
   maxJugs,
   maxLabel,
   maxLength,
   maxLog,
+  maxNumber,
   maxSpeed,
   maxTitle,
   maxTold,
+  minBox,
   minJugs,
   minLog,
   movers,
@@ -29,7 +32,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.0";
+export const version = "1.1";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -124,7 +127,7 @@ export function movesSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind moves",
     description:
-      'A puzzle of moves with a log, a line for each move. A scene of one of two modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute. Of jugs the tap is the part "tap", the sink "sink", a jug "jug-big" and the number under it "level-big"; of a road a mover is "mover-dog", the gap "gap" and the button "minute". The log is "log", its lines "log.0", the state before any move, "log.1", …, and a number in one "log.1.big" or "log.1.gap"; a way is "way-first" and its lines "way-first.0", …. Under $defs, a move of water, a move and a state of the kind, and the form of a scene\'s key.',
+      'A puzzle of moves with a log, a line for each move. A scene of one of two modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. Of jugs the tap is the part "tap", the sink "sink", a jug "jug-big" and the number under it "level-big"; of a road a mover is "mover-dog", the gap "gap", the button "minute" and a number of the row "number-6". The log is "log", its lines "log.0", the state before any move, "log.1", …, and a number in one "log.1.big" or "log.1.gap"; a way is "way-first" and its lines "way-first.0", …. Under $defs, a move of water, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       jugs: {
@@ -176,10 +179,15 @@ export function movesSchema(): Schema {
         "The road and the two on it.",
         {
           length: whole(
-            "The road's length in metres, drawn whole: no mover passes its ends.",
+            "The road's length in its unit, drawn whole: no mover passes its ends.",
             1,
             maxLength,
           ),
+          unit: {
+            description:
+              "What the road is told in: m, metres and minutes, where left out; km, kilometres and hours — a pace is then so many kilometres each hour, and every minute of the scene, of a move and of a state is an hour.",
+            enum: [...units],
+          },
           movers: {
             description:
               "The two, the first drawn over the road's middle line and the second under it, each with an ID of its own.",
@@ -201,11 +209,15 @@ export function movesSchema(): Schema {
                   maxLabel,
                 ),
                 at: whole(
-                  "Where it stands at first, in metres from the road's left end, on the road.",
+                  "Where it stands at first, in the road's unit from its left end, on the road.",
                   0,
                   maxLength,
                 ),
-                speed: whole("How many metres it goes each minute.", 1, maxSpeed),
+                speed: whole(
+                  "How many metres it goes each minute, or kilometres each hour.",
+                  1,
+                  maxSpeed,
+                ),
                 goes: { description: "Which way it goes.", enum: [...ways] },
                 waits: whole(
                   "How many minutes it stands before it sets out; none where left out.",
@@ -221,6 +233,15 @@ export function movesSchema(): Schema {
         },
         ["length", "movers"],
       ),
+      box: {
+        description:
+          "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute, keeps no log and has no goal.",
+        type: "array",
+        items: whole("A number of the row.", 0, maxNumber),
+        minItems: minBox,
+        maxItems: maxBox,
+        uniqueItems: true,
+      },
       moves: {
         description:
           "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. None where left out, a scene only to look at and mark with the pen.",
@@ -269,7 +290,7 @@ export function movesSchema(): Schema {
       },
     },
     oneOf: [
-      mode("A scene of jugs.", "jugs", waterMoves, jugGoals, ["road"]),
+      mode("A scene of jugs.", "jugs", waterMoves, jugGoals, ["road", "box"]),
       mode("A scene of a road.", "road", roadMoves, roadGoals, ["jugs", "tap", "ways"]),
     ],
     allOf: [
@@ -278,6 +299,14 @@ export function movesSchema(): Schema {
         not: {
           description: "Two ways beside moves, a goal or a log.",
           ...having("The ways.", ["ways"]),
+          anyOf: ["moves", "goal", "log"].map((name) => having(`With ${name}.`, [name])),
+        },
+      },
+      {
+        description: "A riddle's row takes the place of the minutes, the goal and the log.",
+        not: {
+          description: "A row beside moves, a goal or a log.",
+          ...having("The row.", ["box"]),
           anyOf: ["moves", "goal", "log"].map((name) => having(`With ${name}.`, [name])),
         },
       },
@@ -362,7 +391,8 @@ export function movesSchema(): Schema {
         ],
       },
       move: {
-        description: "A move of water, a way laid whole, or minutes run.",
+        description:
+          "A move of water, a way laid whole, minutes run, or a number of the row chosen.",
         oneOf: [
           ref("A move of water.", "water"),
           {
@@ -377,6 +407,12 @@ export function movesSchema(): Schema {
             type: "object",
             properties: { minute: whole("How many minutes.", 1, maxMinutes) },
             required: ["minute"],
+          },
+          {
+            description: "A number of a riddle's row chosen; the one chosen is let go.",
+            type: "object",
+            properties: { choose: whole("The number.", 0, maxNumber) },
+            required: ["choose"],
           },
         ],
       },
@@ -402,6 +438,12 @@ export function movesSchema(): Schema {
             uniqueItems: true,
           },
           minute: whole("On a road, how many minutes have run.", 0, maxMinutes),
+          chosen: {
+            description: "On a road with a riddle's row, the number chosen, or null for none.",
+            type: ["integer", "null"],
+            minimum: 0,
+            maximum: maxNumber,
+          },
         },
       },
       key: searchKeySchema,

@@ -161,7 +161,7 @@
     },
     {
       "name": "minute",
-      "description": "Run minutes on the road, as the learner does by a tap on the button, one a tap: both movers go, and the log gains a line a minute; several at once as a fork's option plays them, taken back whole by one undo. Refused past the meeting, past the road's end and past an hour, and on a scene that does not play minute. The learner can undo it.",
+      "description": "Run minutes on the road, as the learner does by a tap on the button, one a tap: both movers go, and the log gains a line a minute; on a road told in kilometres each is an hour; several at once as a fork's option plays them, taken back whole by one undo. Refused past the meeting, past the road's end and past an hour, and on a scene that does not play minute. The learner can undo it.",
       "inputSchema": {
         "description": "How many minutes to run.",
         "type": "object",
@@ -173,6 +173,25 @@
             "maximum": 60
           }
         },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "choose",
+      "description": "Choose a number of a riddle's row under the road, as the learner does by a tap on it: a guess, which nothing judges. The one chosen before is let go, and the same again lets it go. Refused for a number the row has not, and on a scene without a row. The learner can undo it.",
+      "inputSchema": {
+        "description": "The number to choose.",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "A number of the row: its part is \"number-<number>\".",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": ["number"],
         "unevaluatedProperties": false
       },
       "class": "solve"

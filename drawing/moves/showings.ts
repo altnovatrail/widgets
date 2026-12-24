@@ -34,9 +34,14 @@ export function waterParts(move: Water): readonly [string, string] {
   return [jugPart(move.pour.from), jugPart(move.pour.to)];
 }
 
-/** The parts of a move; a minute's its button and, where none is laid, the gap it changes. */
-const partsOfMove = (move: Move): readonly string[] =>
-  "minute" in move ? [MINUTE, GAP] : "lay" in move ? [] : waterParts(move);
+/**
+ * The parts of a move toward a goal; a minute's its button and, where none is laid, the gap it
+ * changes. No goal stands beside two ways or a riddle's row, so a move there has none.
+ */
+function partsOfMove(move: Move): readonly string[] {
+  if ("minute" in move) return [MINUTE, GAP];
+  return "lay" in move || "choose" in move ? [] : waterParts(move);
+}
 
 /** The moves told still to make, where the learner keeps to them; undefined off them. */
 function toldPath(seen: Seen): Answer | undefined {
