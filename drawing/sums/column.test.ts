@@ -222,6 +222,19 @@ describe("the marks round a column's parts", () => {
       }
     }
   });
+
+  test("a hint on both carry places: each ring keeps off the other place", () => {
+    for (const width of [PANEL, 640]) {
+      const l = layout(hundreds, width);
+      const ring = (id: string): Box => {
+        const shape = markShape({ id, kind: "highlight" }, { id, box: boxOf(l, id) }, l);
+        if ("polygon" in shape) throw new Error("a carry's mark is a rectangle");
+        return shape.rect;
+      };
+      expect(right(ring("carry-3"))).toBeLessThan(boxOf(l, "carry-2").x);
+      expect(ring("carry-2").x).toBeGreaterThan(right(boxOf(l, "carry-3")));
+    }
+  });
 });
 
 describe("what a state lays on a column", () => {

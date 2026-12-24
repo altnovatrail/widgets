@@ -1,5 +1,5 @@
 {
-  "description": "The key's last step on the same column: every place filled, 177 + 76 = 253, both tens carried.",
+  "description": "The key's last step on the same column: every place filled, 177 + 76 = 253, both tens carried. Its wrong states, from the ones filled: 4 on the \"?\", with the hundred and without; 1 there and 5 over the hundreds; the 5 alone.",
   "scene": {
     "column": {
       "sign": "+",
@@ -79,6 +79,180 @@
           "fill": {
             "at": "cell-3-2",
             "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 5,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "carry-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
           }
         },
         "state": {

@@ -1,0 +1,122 @@
+{
+  "description": "A digit hidden in the hundreds, 374 + ?62 = 836: the tens make 13 and send a hundred on, so 4. The 5, the hundred forgotten, put first and changed for the 4.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[3, 7, 4], ["?", 6, 2]],
+      "result": [8, 3, 6]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-2-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "cell-2-3": 5
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "cell-2-3": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "filled": {},
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "filled": {},
+          "chosen": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "at": "cell-2-3",
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-2"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [1],
+          "left": [0],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-2-3",
+          "lost": [1, 2, 3, 5, 6, 7, 8, 9],
+          "left": [4],
+          "by": ["column-3"]
+        }
+      ]
+    }
+  }
+}

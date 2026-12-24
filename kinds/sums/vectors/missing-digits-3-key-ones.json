@@ -1,5 +1,5 @@
 {
-  "description": "The key's step of the ones on the same column: the letter A and the ten carried, 7 in each place of A and a small 1 over the tens.",
+  "description": "The key's step of the ones on the same column: the letter A and the ten carried, 7 in each place of A and a small 1 over the tens. Its wrong states: 3, 9, 6 and 8 under the letter, with the ten and without; 1 under it and 7 over the tens; the ones right with a digit on the \"?\" and the hundred beside them, taken out.",
   "scene": {
     "column": {
       "sign": "+",
@@ -79,6 +79,295 @@
           "fill": {
             "at": "cell-2-2",
             "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-1-1": 3,
+            "cell-2-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 3,
+            "cell-1-1": 3,
+            "cell-2-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 9,
+            "cell-1-1": 9,
+            "cell-2-2": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 9,
+            "cell-1-1": 9,
+            "cell-2-2": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-1-1": 6,
+            "cell-2-2": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 6,
+            "cell-1-1": 6,
+            "cell-2-2": 6
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 8,
+            "cell-1-1": 8,
+            "cell-2-2": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 8,
+            "cell-1-1": 8,
+            "cell-2-2": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 1,
+            "cell-1-1": 1,
+            "cell-2-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 7,
+            "cell-1-2": 1,
+            "cell-1-1": 1,
+            "cell-2-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 7,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-3-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": {
+            "at": "carry-3",
+            "number": 1
           }
         },
         "state": {

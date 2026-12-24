@@ -956,3 +956,61 @@ describe("the schema of a column", () => {
     expect(keyValid([1, 7, 3])).toBe(true);
   });
 });
+
+describe("the wrong states of grade 3's lesson of missing digits", () => {
+  // 1AA + A6 = 2?3: the ones filled are 7 under the letter and a ten; the whole, 5 and a hundred too.
+  const key = {
+    column: {
+      sign: "+",
+      operands: [
+        [1, "A", "A"],
+        ["A", 6],
+      ],
+      result: [2, "?", 3],
+    },
+    box: digits,
+    choose: false,
+  };
+  const whole = read({ ...key, goal: { fill: true } });
+  const ones = read({ ...key, goal: { fill: "column-1" } });
+  const letter = (n: number, ten?: number) => [
+    fill("cell-1-1", n),
+    ...(ten === undefined ? [] : [fill("carry-2", ten)]),
+  ];
+  const filled = letter(7, 1);
+  // The "?" over the ones filled, with the hundred carried and without it.
+  const asked = digits.flatMap((n) => [
+    [...filled, fill("cell-3-2", n)],
+    [...filled, fill("cell-3-2", n), fill("carry-3", 1)],
+  ]);
+  const laid = (scene: Scene, moves: readonly Move[]) => play(scene, sums.start(scene), ...moves);
+
+  test("the ones filled are one state, whatever the order, and each wrong one another, kept as read", () => {
+    const right = laid(ones, filled);
+    expect(laid(ones, [fill("carry-2", 1), fill("cell-2-2", 7)])).toEqual(right);
+    expect(sums.meets(ones, right)).toBe(true);
+    const wrong = [
+      [],
+      [fill("cell-1-1", 7), take("cell-2-2", 7)],
+      letter(7),
+      [fill("carry-2", 1)],
+      letter(1, 7),
+      ...[3, 6, 8, 9].flatMap((n) => [letter(n), letter(n, 1)]),
+    ].map((moves) => laid(ones, moves));
+    for (const state of wrong) expect(sums.meets(ones, state), JSON.stringify(state)).toBe(false);
+    // The ones right with more beside them meet the step's goal, and are other states than its own.
+    const more = [...asked, [...filled, fill("carry-3", 1)]].map((moves) => laid(ones, moves));
+    for (const state of more) expect(sums.meets(ones, state), JSON.stringify(state)).toBe(true);
+    for (const state of [...wrong, ...more]) {
+      expect(state).not.toEqual(right);
+      expect(new Map(Object.entries(state.filled ?? {})).size).toBe(filledOf(ones, state).size);
+    }
+  });
+
+  test("the whole is met by one of the digits on the question mark, with the hundred beside it", () => {
+    const met = [...asked, [...filled, fill("cell-3-2", 1), fill("carry-3", 5)]]
+      .map((moves) => laid(whole, moves))
+      .filter((state) => sums.meets(whole, state));
+    expect(met).toEqual([laid(whole, [...filled, fill("carry-3", 1), fill("cell-3-2", 5)])]);
+  });
+});

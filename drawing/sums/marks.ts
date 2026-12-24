@@ -58,13 +58,13 @@ const OUT: Readonly<Record<string, number>> = {
 };
 
 /**
- * A card's cells and a wall's bricks touch their neighbours, and a column and its cells, a number's places, a grid's
+ * A card's cells and a wall's bricks touch their neighbours, and a column, its cells and its carry places, a number's places, a grid's
  * lines and its boxes lie a few pixels from theirs: their marks are drawn this much further in.
  */
 const TOUCHING = 4;
 
 /** The parts whose marks are drawn further in. */
-const CLOSE = /^((brick|box|cell|column|place)-|line-(row|column|diagonal)-\d)/;
+const CLOSE = /^((brick|box|cell|carry|column|place)-|line-(row|column|diagonal)-\d)/;
 
 /** Whether a part's marks are drawn further in: a box of a grid is a slot with an outline. */
 const isClose = (part: Pick<StagePart, "id" | "outline">): boolean =>
