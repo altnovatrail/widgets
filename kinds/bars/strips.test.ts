@@ -599,13 +599,16 @@ describe("the parts of a scene of strips", () => {
     expect(offered(scene)).toEqual(["option-15", "option-28"]);
   });
 
-  test("lose what a step hides: an option, a number, a button, and undo with the last button", () => {
+  test("lose what a step hides: an option, a number, a brace, a button, and undo with the last button", () => {
     const less = (...gone: string[]) => ids().filter((id) => !gone.includes(id));
     expect(ids(["option-15"])).toEqual(less("option-15"));
     expect(ids(["number-10"])).toEqual(less("number-10"));
     expect(ids(["cut-buns"])).toEqual(less("cut-buns"));
     expect(ids(["cut-buns", "cut-cards"])).toEqual(less("cut-buns", "cut-cards", "undo"));
-    expect(ids(["ben", "brace-1", "undo"])).toEqual(ids());
+    expect(ids(["brace-2"])).toEqual(less("brace-2"));
+    const braces = ["brace-1", "brace-2", "brace-3", "brace-4"];
+    expect(ids(braces)).toEqual(less(...braces));
+    expect(ids(["ben", "ben-1", "brace-5", "undo"])).toEqual(ids());
   });
 });
 

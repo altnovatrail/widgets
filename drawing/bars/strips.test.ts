@@ -134,6 +134,17 @@ describe("the panel of strips", () => {
     expect(scaleOf(namedStrips("strips-most"), 240)(80)).toBeCloseTo(20);
   });
 
+  test("leaves a name clear of a ring round a part of its strip, past a brace or right under it", () => {
+    for (const width of WIDTHS) {
+      const { strips, braces } = laid(namedStrips("compare-groups-3-key"), {}, width);
+      const [ben, mia] = strips;
+      const foot = (one: typeof ben) => (one?.name?.y ?? 0) + (one?.name?.size ?? 0) / 2;
+      // The ring round a wrong part, the widest, runs a little over 6 past the part's box.
+      expect((ben?.box.y ?? 0) - foot(ben)).toBeGreaterThanOrEqual(6.5);
+      expect(foot(mia)).toBeLessThanOrEqual(braces[0]?.box.y ?? 0);
+    }
+  });
+
   test("draws the greater amount longer, however little is left over of the other", () => {
     const scene = sceneOf({
       bars: [
@@ -270,6 +281,42 @@ describe("what a step hides of strips", () => {
     expect(bare.buttons).toEqual([]);
   });
 
+  test("is a brace too, over a strip, under one or by all of them, its room kept among parts shown", () => {
+    const key = namedStrips("compare-groups-3-key");
+    const box = namedStrips("compare-groups-3-box");
+    for (const width of WIDTHS) {
+      for (const [scene, hidden] of [
+        [key, "brace-1"],
+        [key, "brace-2"],
+        [box, "brace-1"],
+      ] as const) {
+        const [all, l] = [laid(scene, {}, width), laid(scene, {}, width, [hidden])];
+        expect(ids(l, scene)).toEqual(ids(all, scene).filter((id) => id !== hidden));
+        const boxes = new Map(shown(all, scene, {}).map((part) => [part.id, part.box]));
+        for (const part of shown(l, scene, {})) expect(part.box).toEqual(boxes.get(part.id));
+        expect(l.height).toBe(all.height);
+        const drawn = (at: StripsLayout) => stripsFigures(at, scene, undefined).length;
+        expect(drawn(l)).toBe(drawn(all) - 2);
+      }
+    }
+  });
+
+  test("ends the panel above a brace hidden under its last strip, with nothing shown below", () => {
+    const key = namedStrips("compare-groups-3-key");
+    const numbers = [8, 11, 29, 33].map((n) => `number-${n}`);
+    const [asked, none] = [
+      laid(key, {}, 298, numbers),
+      laid(key, {}, 298, [...numbers, "brace-2"]),
+    ];
+    const foot = (l: StripsLayout) =>
+      Math.max(...shown(l, key, {}).map(({ box }) => box.y + box.height));
+    expect(none.height).toBeLessThan(asked.height);
+    for (const l of [asked, none]) {
+      expect(l.height).toBeGreaterThan(foot(l));
+      expect(l.height).toBeLessThan(foot(l) + 14);
+    }
+  });
+
   test("is every button and number where the host takes every touch, with their room", () => {
     const hosted = stripsLayout(scene, {}, 298, { ...en, hosted: true });
     expect(hosted.numbers).toEqual([]);
@@ -285,6 +332,42 @@ describe("the braces and the answer", () => {
         (part) => [part.id, part.look],
       ),
     );
+
+  test('show the answer on what a step lays of it alone, and at a "?" that the answer brings', () => {
+    const answer = (name: string, hidden: string[]) => {
+      const scene = namedStrips(name);
+      const ids = shown(laid(scene, {}, 298, hidden), scene, {}).map((part) => part.id);
+      return stripsAnswer(scene, {}, ids);
+    };
+    const [more, framed] = ["compare-groups-3-more", ["option-36"]];
+    expect(answer(more, [])).toEqual({ number: 36, framed });
+    expect(answer(more, ["brace-2"])).toEqual({ number: null, framed });
+    expect(answer(more, ["option-36"])).toEqual({ number: 36, framed: [] });
+    expect(answer("compare-groups-3-key", ["brace-1"])).toEqual({ number: 44, framed: [] });
+    expect(answer("compare-groups-3-key", ["brace-2"])).toBe("no-answer");
+    expect(answer("fractions-3-beads", [])).toMatchObject({ number: 14 });
+  });
+
+  test("ring a brace the step shows, where a number supposed breaks one it hides too", () => {
+    const scene = sceneOf(
+      {
+        bars: [
+          { id: "a", units: 1 },
+          { id: "b", units: 3 },
+        ],
+        braces: [
+          { all: true, number: 40 },
+          { over: "b", number: 30 },
+        ],
+      },
+      { suppose: {} },
+    );
+    const state = reached(scene, { suppose: { unit: 9 } });
+    const broken = (hidden: string[]) =>
+      laid(scene, state, 298, hidden).braces.flatMap((b) => (b.broken ? [b.at] : []));
+    expect([broken([]), broken(["brace-1"]), broken(["brace-2"])]).toEqual([[0], [1], [0]]);
+    expect(broken(["brace-1", "brace-2"])).toEqual([]);
+  });
 
   test("say a number supposed, what it makes and the one it breaks", () => {
     const scene = namedStrips("equal-groups-3-fork");
@@ -413,7 +496,7 @@ describe("the braces and the answer", () => {
 
   test('show the answer at the "?" and ring its option, or say why not', () => {
     const scene = namedStrips("compare-groups-3-more");
-    const showing = stripsAnswer(scene);
+    const showing = stripsAnswer(scene, {}, []);
     if (typeof showing === "string") throw new Error(showing);
     expect(showing).toEqual({ number: 36, framed: ["option-36"] });
     const l = laid(scene, {}, 298);
@@ -429,9 +512,9 @@ describe("the braces and the answer", () => {
       "highlight",
       "cursor",
     ]);
-    expect(stripsAnswer(namedStrips("strips-told"))).toBe("no-goal");
-    expect(stripsAnswer(namedStrips("strips-pieces-even"))).toBe("no-answer");
-    expect(stripsAnswer(namedStrips("equal-groups-3-bags"))).toEqual({
+    expect(stripsAnswer(namedStrips("strips-told"), {}, [])).toBe("no-goal");
+    expect(stripsAnswer(namedStrips("strips-pieces-even"), {}, [])).toBe("no-answer");
+    expect(stripsAnswer(namedStrips("equal-groups-3-bags"), {}, [])).toEqual({
       number: null,
       framed: ["option-8"],
     });

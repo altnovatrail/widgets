@@ -634,6 +634,9 @@ describe("the handles of bars through the shell", () => {
     const refusal = { outcome: "refused", reason: "bad-arguments" };
     const beads = await step("fractions-3-beads", ["cut-beads"]);
     expect(await beads.call("cut", { bar: "beads", count: 1 }, 0)).toMatchObject(refusal);
+    // The answer has no place left on a step that hides the "?", with no option beside it.
+    const key = await step("compare-groups-3-key", ["brace-2"]);
+    expect(await key.call("show_answer", {}, 0)).toMatchObject({ reason: "no-answer" });
     const more = await step("compare-groups-3-more", ["number-9"]);
     expect(await more.call("write", { number: 9 }, 0)).toMatchObject(refusal);
     expect(await more.call("write", { number: 27 }, 0)).toMatchObject({ outcome: "done" });

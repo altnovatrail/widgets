@@ -1,16 +1,16 @@
 {
-  "description": "The fork of the lesson compare-groups, grade 3: Mia has four times as many cards as Ben, 60 together. 12 supposed in a part makes the 60, five parts of it; 28 and 32, four more in place of four times, and 15 and 60, the 60 in four parts, break the brace by both strips.",
+  "description": "Step 1 of the fork of the lesson compare-groups, grade 3: Eva has 4 times as many cards as Raj, and the 60 is both together. No brace asks and the scene has no goal, so that a number supposed tells no answer. 15 in a part, 60 shared by Eva's 4 parts, makes 75, and 28, for Eva with just 4 more, makes 140: each breaks the brace of the 60; 12, 60 shared by all 5 parts, fits.",
   "scene": {
     "strips": {
       "bars": [
         {
-          "id": "ben",
-          "label": "Ben",
+          "id": "raj",
+          "label": "Raj",
           "units": 1
         },
         {
-          "id": "mia",
-          "label": "Mia",
+          "id": "eva",
+          "label": "Eva",
           "units": 4
         }
       ],
@@ -18,39 +18,17 @@
         {
           "all": true,
           "number": 60
-        },
-        {
-          "over": "mia",
-          "number": "?"
-        }
-      ],
-      "options": [
-        {
-          "id": "48",
-          "label": "12 and 48"
-        },
-        {
-          "id": "32",
-          "label": "28 and 32"
-        },
-        {
-          "id": "60",
-          "label": "15 and 60"
         }
       ]
     },
     "operations": {
       "suppose": {}
-    },
-    "goal": {
-      "value": {}
     }
   },
   "seed": "0",
   "start": {
     "state": {
-      "supposed": null,
-      "chosen": null
+      "supposed": null
     },
     "goal": false
   },
@@ -59,14 +37,13 @@
       {
         "move": {
           "suppose": {
-            "unit": 12
+            "unit": 15
           }
         },
         "state": {
           "supposed": {
-            "unit": 12
-          },
-          "chosen": null
+            "unit": 15
+          }
         },
         "goal": false
       },
@@ -79,46 +56,48 @@
         "state": {
           "supposed": {
             "unit": 28
-          },
-          "chosen": null
+          }
         },
         "goal": false
       },
       {
         "move": {
           "suppose": {
-            "unit": 15
+            "unit": 12
           }
         },
         "state": {
           "supposed": {
-            "unit": 15
-          },
-          "chosen": null
+            "unit": 12
+          }
         },
         "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 48
+          }
+        },
+        "refused": "not-in-scene"
       },
       {
         "move": {
           "choose": "48"
         },
-        "state": {
-          "supposed": null,
-          "chosen": "48"
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": 12
         },
-        "goal": true
+        "refused": "op-not-in-scene"
       }
     ]
   ],
   "proof": {
-    "key": 48,
-    "asks": "value",
-    "witness": {
-      "unit": 12,
-      "bars": {
-        "ben": 12,
-        "mia": 48
-      }
-    }
+    "undecided": "no-goal"
   }
 }

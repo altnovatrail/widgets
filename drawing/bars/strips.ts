@@ -23,9 +23,11 @@ import {
   writtenOf,
 } from "../../kinds/bars/stripsKind.js";
 import {
+  bracePart,
   cutButton,
   cutPiece,
   cutStrips,
+  hiddenBraces,
   hiddenCuts,
   hiddenNumbers,
   morePart,
@@ -81,6 +83,12 @@ export const STRIP_SIZES: Readonly<Record<Device, Sizes>> = {
     pill: { above: 14, height: 44, least: 56, pad: 14, size: 18, gap: 12 },
   },
 };
+
+/**
+ * The room between a strip's name and the strip where no brace stands between them, past the room of
+ * the name: a ring round a part of the strip then clears the foot of the name.
+ */
+const UNDER_NAME = 4;
 
 /** The least width of a target, a finger's. */
 export const LEAST = 24;
@@ -430,7 +438,8 @@ export function stripsLayout(
   const on = device(width);
   const s = STRIP_SIZES[on];
   const supposed = supposedIn(scene, state);
-  const now = supposed === null ? null : tried(scene, supposed);
+  const noBrace = hiddenBraces(scene, hidden);
+  const now = supposed === null ? null : tried(scene, supposed, (i) => noBrace.has(bracePart(i)));
   const beside = scene.braces.findIndex(({ over }) => over.of === "all");
   const besideRoom =
     beside === -1
@@ -462,7 +471,7 @@ export function stripsLayout(
   const braces: LaidBrace[] = [];
   const buttons: LaidCut[] = [];
   let y = s.top;
-  // The foot of what is shown: a hidden button's room at the panel's foot is given back.
+  // The foot of what is shown: the room of a hidden button or brace at the panel's foot is given back.
   let foot = y;
   scene.strips.forEach((strip, at) => {
     if (at > 0) y += s.between;
@@ -487,7 +496,7 @@ export function stripsLayout(
     const [upper, lower] = [lanesOf(inward(over)), lanesOf(inward(under))];
     const name =
       strip.label === null ? null : { x: s.edge, y: y + s.name.room / 2 - 1, size: s.name.size };
-    if (name !== null) y += s.name.room;
+    if (name !== null) y += s.name.room + (upper.count === 0 ? UNDER_NAME : 0);
     y += upper.count * s.brace.room;
     const top = y;
     const laid = drawn(strip, top);
@@ -525,8 +534,11 @@ export function stripsLayout(
         stands: now !== null || stands(scene, state, brace.over),
       });
     }
+    const lanesShown = under
+      .filter(({ at: i }) => !noBrace.has(bracePart(i)))
+      .map(({ at: i }) => (lower.laneOf.get(i) as number) + 1);
+    foot = y + Math.max(0, ...lanesShown) * s.brace.room;
     y += lower.count * s.brace.room;
-    foot = y;
     if (!cutHere.includes(strip.id) || strip.form === "units") return;
     y += s.button.above;
     const { faces, face, done } = cutFace(scene, state, strip, lang);
@@ -571,7 +583,9 @@ export function stripsLayout(
       stands: true,
     });
   }
-  braces.sort((a, b) => a.at - b.at);
+  const bracesShown = braces
+    .filter(({ at }) => !noBrace.has(bracePart(at)))
+    .sort((a, b) => a.at - b.at);
 
   const cards =
     hosted || scene.numbers === null ? null : scene.numbers.map((n) => ({ n, label: String(n) }));
@@ -593,7 +607,7 @@ export function stripsLayout(
     height: Math.max(foot, ...feet) + s.top,
     device: on,
     strips,
-    braces,
+    braces: bracesShown,
     buttons,
     numbers,
     options,

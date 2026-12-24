@@ -1,0 +1,59 @@
+{
+  "description": "A task of Сам of the lesson compare-groups, grade 3: staircase B has 5 equal parts and A one, B 20 steps more, so a part is 5 and both together are 30. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "a",
+          "label": "A",
+          "units": 1
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "units": 5
+        }
+      ],
+      "braces": [
+        {
+          "more": "b",
+          "than": "a",
+          "number": 20
+        },
+        {
+          "all": true,
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "30"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "unit": 5,
+      "bars": {
+        "a": 5,
+        "b": 25
+      }
+    }
+  }
+}

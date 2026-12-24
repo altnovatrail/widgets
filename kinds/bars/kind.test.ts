@@ -7,7 +7,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./bars.handles.json" with { type: "json" };
 import { countsOf, standing } from "./counts.ts";
-import { things as bars, limit, workLimit } from "./index.ts";
+import { things as bars, bars as bothModes, limit, workLimit } from "./index.ts";
 import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
 import { maxOptions, maxParts, thingPart } from "./scene.ts";
 import { barsSchema, schemaId, version } from "./schema.ts";
@@ -1123,20 +1123,24 @@ describe("the tasks of the topic", () => {
     "compare-groups-stones-for-a-path": "9",
     "compare-groups-lemon-box-given": "15",
     "compare-groups-strawberry-boxes-even": "12",
+    // Grade 3, on strips, whose task lays its options beside the sheet too.
+    "compare-groups-seeds-of-kofi-and-ilse": "8",
+    "compare-groups-steps-of-two-staircases": "30",
+    "compare-groups-red-and-blue-parcels": "280",
+    "compare-groups-points-of-three-players": "60",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
     const file = new URL(`./vectors/${task}.json`, import.meta.url);
     const vector = JSON.parse(readFileSync(file, "utf8")) as { scene: unknown; proof: Json };
-    const proof = proofJson(prove(bars, vector.scene, "0"));
+    const proof = proofJson(prove(bothModes, vector.scene, "0"));
     expect(proof).toEqual(vector.proof);
     const proved = (proof as { readonly key?: unknown }).key as number | readonly string[];
     // A number is written in figures; a group is the label its statement names it by.
-    const scene = read(vector.scene);
     const written =
       typeof proved === "number"
         ? String(proved)
-        : scene.groups.find((group) => group.id === proved[0])?.label;
+        : read(vector.scene).groups.find((group) => group.id === proved[0])?.label;
     expect(written).toBe(key);
   });
 

@@ -156,10 +156,14 @@ const toldOf = (scene: Pick<StripsRead, "strips" | "braces">): (Told | null)[] =
 
 const isTold = (one: Told | null): one is Told => one !== null;
 
-/** What a number supposed makes of the scene, its strips as long as they are. */
+/**
+ * What a number supposed makes of the scene, its strips as long as they are. Of the braces it breaks
+ * the first named is one a step does not hide, `hides` by its place, where there is one.
+ */
 export function tried(
   scene: Pick<StripsRead, "strips" | "braces" | "unit">,
   supposed: Supposed,
+  hides: (brace: number) => boolean = () => false,
 ): Tried {
   const told = toldOf(scene);
   const forms = scene.braces.map(({ over }) => formOf(scene.strips, over));
@@ -174,7 +178,8 @@ export function tried(
   const braces = forms.map((form) => comesTo(form, found) as Fraction);
   const wholes = scene.strips.map((strip) => comesTo(wholeForm(strip), found) as Fraction);
   const breaks = (number: Fraction, i: number) => compare(braces[i] as Fraction, number) !== 0;
-  let broken = told.findIndex((one, i) => one !== null && breaks(one.number, i));
+  const all = told.flatMap((one, i) => (one !== null && breaks(one.number, i) ? [i] : []));
+  let broken = all.find((i) => !hides(i)) ?? all[0] ?? -1;
   // A "?" that the numbers told leave nothing open is broken itself.
   if (broken === -1 && "asked" in supposed && breaks(fraction(supposed.asked), asked)) {
     broken = asked;

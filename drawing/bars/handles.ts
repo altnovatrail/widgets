@@ -10,7 +10,7 @@ import type { Move, Scene, State } from "../../kinds/bars/kind.js";
 import { type AnyMove, type AnyScene, type AnyState, isStrips } from "../../kinds/bars/modes.js";
 import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
 import { headsGroup } from "../../kinds/bars/scene.js";
-import type { StripsScene } from "../../kinds/bars/stripsKind.js";
+import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.js";
 import { cutButton, numberPart } from "../../kinds/bars/stripsParts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
 import { type AnyShowing, type BarsHandle, showCount, spec } from "./show.js";
@@ -65,6 +65,17 @@ const eachMode =
     isStrips(scene) ? strips(scene, args) : things(scene, args);
 
 const never = (): boolean => false;
+
+/** Shows the answer of the scene's goal: on strips, on the parts the lesson's step does not hide. */
+const showAnswer: BarsHandle = {
+  ...spec("show_answer"),
+  run: (args, hand) =>
+    sceneHandle(spec("show_answer"), (scene: AnyScene, _args, state: AnyState) =>
+      isStrips(scene)
+        ? stripsAnswer(scene, state as StripsState, hand.parts)
+        : answerShown(scene, state as State),
+    ).run(args, hand),
+};
 
 /** Deals rounds or packs boxes as the learner's button does. */
 const rounds = (name: "deal" | "pack", button: string): BarsHandle =>
@@ -159,11 +170,7 @@ export const barsHandles: readonly BarsHandle[] = [
   sceneHandle(spec("show_steps"), (scene: AnyScene): AnyShowing | string =>
     isStrips(scene) ? "no-steps" : stepsShown(scene),
   ),
-  sceneHandle(
-    spec("show_answer"),
-    (scene: AnyScene, _args, state: AnyState): AnyShowing | string =>
-      isStrips(scene) ? stripsAnswer(scene) : answerShown(scene, state as State),
-  ),
+  showAnswer,
   sceneHandle(spec("show_pairs"), (scene: AnyScene, args, state: AnyState): AnyShowing | string =>
     isStrips(scene)
       ? "no-rows"

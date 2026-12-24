@@ -21,6 +21,7 @@ import {
   type LaidCut,
   type LaidPiece,
   type StripsLayout,
+  stands,
 } from "./strips.js";
 import { movedParts } from "./stripsGesture.js";
 import {
@@ -43,12 +44,25 @@ export interface StripsShowing {
   readonly framed: readonly string[];
 }
 
-/** The answer of a scene's goal as the panel shows it; refused with no goal, `no-goal`. */
-export function stripsAnswer(scene: StripsScene): StripsShowing | string {
+/**
+ * The answer of a scene's goal as the panel shows it, on the option and at the "?" that are among
+ * the panel's parts, or on both before it has any; refused with no goal, `no-goal`, and where a step
+ * hides the two, `no-answer`. A "?" over parts not cut yet is no part, and the answer brings it.
+ */
+export function stripsAnswer(
+  scene: StripsScene,
+  state: StripsState,
+  shown: readonly string[],
+): StripsShowing | string {
   const { goal, answer, answering } = scene;
   if (goal === null) return "no-goal";
-  const framed = answering === null ? [] : [optionPart(answering)];
-  const number = goal.asks === "value" ? answer : null;
+  const lays = (id: string) => shown.length === 0 || shown.includes(id);
+  const option = answering === null ? null : optionPart(answering);
+  const framed = option !== null && lays(option) ? [option] : [];
+  const at = askedAt(scene);
+  const over = scene.braces[at]?.over;
+  const hidden = over !== undefined && stands(scene, state, over) && !lays(bracePart(at));
+  const number = goal.asks === "value" && !hidden ? answer : null;
   return number === null && framed.length === 0 ? "no-answer" : { number, framed };
 }
 

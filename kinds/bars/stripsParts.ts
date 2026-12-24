@@ -6,7 +6,8 @@
 // "undo"; a number to write, "number-9"; an option, "option-36". They follow the scene alone. The
 // parts of a cut not made yet, the parts cut again since and a brace over what no cut shows yet are
 // parts the panel lays none of at that state. A step may hide an option or a number to write, every
-// one of either once each is named, and the button that cuts a strip, "undo" once each strip's is.
+// one of either once each is named, a brace, and the button that cuts a strip, "undo" once each
+// strip's is.
 import { hiddenSection } from "../hidden.js";
 import type { Strip } from "./strips.js";
 import { piecesIn, type StripsScene } from "./stripsKind.js";
@@ -43,6 +44,17 @@ export const hiddenNumbers = (
 ): ReadonlySet<string> =>
   hiddenSection(null, (scene.numbers ?? []).map(numberPart), hidden).members;
 
+/** The braces a step hides, by their parts: a brace over what the learner is to find tells it. */
+export const hiddenBraces = (
+  scene: Pick<StripsScene, "braces">,
+  hidden: readonly string[],
+): ReadonlySet<string> =>
+  hiddenSection(
+    null,
+    scene.braces.map((_, i) => bracePart(i)),
+    hidden,
+  ).members;
+
 /** The buttons of cuts a step hides, by their parts, "undo" among them where every one goes. */
 export function hiddenCuts(scene: StripsScene, hidden: readonly string[]): ReadonlySet<string> {
   const { whole, members } = hiddenSection(null, cutStrips(scene).map(cutButton), hidden);
@@ -75,6 +87,7 @@ export function stripsParts(scene: StripsScene, hidden: readonly string[]): Stri
   const gone = new Set([
     ...hiddenCuts(scene, hidden),
     ...hiddenNumbers(scene, hidden),
+    ...hiddenBraces(scene, hidden),
     ...hiddenSection(
       null,
       options.map(({ id }) => id),

@@ -1,0 +1,100 @@
+{
+  "description": "The riddle of the lesson compare-groups, grade 3: a big and a little dragon eat 48 pancakes together, the big one 3 times as many as the little one and 8 more. The guess is a tap on an option, let go by the same tap; the answer is 38, 30 the big one's equal parts without the 8, 40 all four of them, 36 three parts of 48 shared by 4 with the 8 forgotten.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "little",
+          "label": "Little dragon",
+          "units": 1
+        },
+        {
+          "id": "big",
+          "label": "Big dragon",
+          "units": 3,
+          "more": 8
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 48
+        },
+        {
+          "over": "big",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "30",
+          "label": "30"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        },
+        {
+          "id": "38",
+          "label": "38"
+        },
+        {
+          "id": "40",
+          "label": "40"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": "36"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "38"
+        },
+        "state": {
+          "chosen": "38"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "38"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 38,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "little": 10,
+        "big": 38
+      }
+    }
+  }
+}

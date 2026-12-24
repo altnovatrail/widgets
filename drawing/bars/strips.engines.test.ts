@@ -29,7 +29,7 @@ import { stripsTargets } from "./stripsGesture.ts";
 
 const slow = { timeout: 60_000 };
 // A test that opens every vector of strips in turn takes longer with each new one.
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 /** The width of the widget's panel on a phone, in CSS pixels. */
 const PHONE = 298;

@@ -6331,6 +6331,7 @@
 - A number supposed keeps the strips' lengths and rings the first brace told that it breaks; a unit supposed leaves the "?" asking. It is a fork's option's, with no tap.
 - The goal `pieces` counts the pieces of a size, what is left over as one more where the scene says so.
 - A number written in the units is not judged: a lesson's step compares the state.
+- A lesson's step hides a brace by its part, its room kept among parts shown.
 - What a phone cannot draw apart is refused as the scene is read: 12 parts of a strip, a part under a 24th of the longest.
 
 — *Why:* grade 3 counts to 1000, and a thing apiece no longer fits a phone; the strip is what the child then draws in the notebook. Named parts keep a scene of three cuts at 36 states, 288 beside seven options, where a free choice of 2 to 5 parts makes 1 999 and 15 992, past the kind's 5 000. Numbers worked out from what is told cannot part from the picture, and a brace that breaks shows where a guess fails with no word said.
@@ -6343,6 +6344,7 @@
 - the number a unit supposed makes written at the "?" — a fork's right option would say the answer a step before the child is asked for it;
 - every brace broken ringed — one is enough to see that the guess is wrong, and the first is the one to look at;
 - the count of bags as the "?" of a brace — a brace stands over buns, and 8 bags are no amount of them;
+- a scene of its own, without the brace, for a step that asks which parts it covers — its numbers would leave the unit open, and a scene that hides nothing would tell the answer;
 - a part under a finger's width as a target of its own — on a phone a 24th of a strip is 12 px, so any part left takes the tap for the next.
 
 — *Consequence:* `kinds/bars/` — `strips.ts`, `amounts.ts`, `stripsKind.ts`, `stripsParts.ts`, `stripsSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `schema.ts`, the files of the schema and of the handles, the vectors `equal-groups-3-*`, `compare-groups-3-*`, `fractions-3-*` and `strips-*`; `drawing/bars/` — `strips.ts`, `stripsText.ts`, `stripsShown.ts`, `stripsGesture.ts`, `stripsDrawing.ts`, `modesDrawing.ts`, `handles.ts`, `show.ts`, `main.ts`, `style.css`; `docs/architecture.md`; `run/DEBT.md`.
