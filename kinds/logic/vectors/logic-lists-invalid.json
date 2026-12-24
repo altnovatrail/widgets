@@ -1,0 +1,98 @@
+{
+  "description": "A second list the kind cannot read: with no table drawn, a pair given and slots to fill.",
+  "scene": {
+    "who": [
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas"
+      },
+      {
+        "id": "omid",
+        "name": "Omid"
+      }
+    ],
+    "what": [
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "second": [
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "rita-yellow",
+        "who": "rita",
+        "has": "yellow"
+      },
+      {
+        "id": "turtle-green",
+        "thing": "turtle",
+        "with": "green"
+      },
+      {
+        "id": "lukas-cat",
+        "who": "lukas",
+        "has": "cat"
+      }
+    ],
+    "table": false,
+    "box": ["parrot", "cat", "turtle"],
+    "given": {
+      "rita": "parrot"
+    },
+    "operations": {
+      "fill": {
+        "into": "who"
+      }
+    },
+    "goal": {
+      "match": {
+        "with": "white"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/table",
+        "message": "true beside a second list, which the table shows"
+      },
+      {
+        "path": "/given",
+        "message": "no pair given beside a second list: a clue says it"
+      },
+      {
+        "path": "/operations/fill",
+        "message": "no slots beside a second list: a name has a thing of each"
+      }
+    ]
+  }
+}

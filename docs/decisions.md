@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R280.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R281.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2792,7 +2792,7 @@
 
 ## The fork's supposition of `logic`
 
-**R125. A fork's option on `logic` is the move `suppose {pairs}`, on a table and a row alike, where `operations.suppose`, `{}`, allows it: one or more pairs of a name with a thing or a place, kept under `supposed` in place of those before, refused as `no-pairs`, `no-member`, `given` or `twice`; it changes nothing else and is no move the search lists, so a scene that allows it has no goal, and the fork's answer stands on a second scene with the goal, as `line`'s queue does; such a scene still needs clues some match fits. What it gives the panel is the layer's, `supposition` of `kinds/logic/suppose.ts`: the clues in the statement's order held against the pairs supposed and given, the first broken ringing each of its names' places or cells; else the core of constraints' derivation over the members no pair holds, its first variables the names neither given nor supposed, where a name left with none is ringed on the members it had that the first clue of the statement that took one refuses, and the bar names it; else each name left with one member laid as derived. The schema is 1.2.**
+**R125. A fork's option on `logic` is the move `suppose {pairs}`, on a table and a row alike, where `operations.suppose`, `{}`, allows it: one or more pairs of a name with a thing or a place, kept under `supposed` in place of those before, refused as `no-pairs`, `no-member`, `given` or `twice`; it changes nothing else and is no move the search lists, so a scene that allows it has no goal, and the fork's answer stands on a second scene with the goal, as `line`'s queue does; such a scene still needs clues some match fits. What it gives the panel is the layer's, `supposition` of `kinds/logic/suppose.ts`: the clues in the statement's order held against the pairs supposed and given, the first broken ringing each of its names' places or cells; else the core of constraints' derivation over the members no pair holds, its first variables the names neither given nor supposed, where a name left with none is ringed on the members it had that the first clue of the statement that took one refuses, or, where other names hold every member a clue gives it, on those, or on the one member a clue gives it where another refuses it, and the bar names it; else each name left with one member laid as derived. The schema is 1.2.**
 
 - **Two scenes.** The lesson's Развилка is `logic-lesson-fork`, its options suppositions, and its answer `logic-lesson-fork-answer`, who lives in house 3, Teo, circled; the circle and a hint lay on the second.
 - **Clues that fit.** With no goal the answer's search does not run, so the reading asks the core whether some match fits the clues: a fork whose clues none fits would ring one clue whatever its options suppose.
@@ -6342,3 +6342,25 @@
 - the whole chain's type shrunk for its longest number — the signs and two digits stay readable at their size.
 
 — *Consequence:* `kinds/expr/chain.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/expr.handles.json`; `kinds/expr/vectors/expr-*.json`; `drawing/expr/text.ts`; `drawing/expr/layout.ts`; `drawing/expr/showing.ts`; `drawing/expr/answer.ts`; `drawing/expr/sample.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.
+
+## Two lists of `logic`, each with its table
+
+**R280. A second list of things of `logic` is the member `second` of the scene beside `what`, schema 1.11: each name has one thing of each list, the panel draws both tables side by side with the names once, and a clue may join two things and name nobody, `{"thing": "turtle", "with": "green"}` or `"not-with"`. The goal asks also what of the other list goes `with` a thing, told even where its owner is not. Ticks and crosses stay a lesson's taps, with no state; a scene of two lists gives no pair and fills no slot. The blue of the kind carries a triangle, not a cross.**
+
+- **One row, two tables.** A clue of two things is carried along a name's row from one table into the other, so the row is one part through both, on a phone too: 29 CSS px to a cell with four names, over the 24 a tap needs.
+- **What goes with a thing** is a variable of its own for the core: the fruit in the green bowl is told while whose bowl it is stays open. The witness is the names' derivation, as the two tables take it, and ends with a step of the thing by the clue and "the two tables".
+- **The names of a list are held apart at once**, one constraint for a list: the last empty cell of a column is a step, not a try. On one list the constraint stays one for each two names, whose steps the lessons in production show.
+- **A supposition rings where it breaks**, in either table: the members the clue refuses, the one a clue gives where another refuses it, or, where others hold all a clue gives, those — the child sees the star on Sara's green notebook, or Arjun's moon taken. The rule is one for one list and two.
+
+— *Why:* spec's brief of grade 3's lesson who has what gives each child two things and a clue that names no child, and asks the names once, the ring in the other table and a question by a colour. In its tasks a blue column stands at the head of a table, where the bead's white cross reads as a cross already put.
+
+— *Rejected:*
+- one table under the other on a phone — the names twice, a panel higher than the sheet in sight, a name's row broken in two;
+- a third table, things by things, as adults' puzzles have — a third place to keep, and the brief carries the clue by the names' rows;
+- ticks and crosses in the state — two tables of four are 43,681 states of free pairs, past the kind's 5,000, and the canvas already keeps a lesson's marks;
+- a clue of two things as a clue of a hidden name — the statement names no child, and the step's line would;
+- the witness of what goes with a thing the core's own derivation always — it tries where the tables show it, and no child fills a column of a question;
+- things of the lists as pairs of a list of lists, `"what": [[…], […]]` — every scene and reader of one list would change its form;
+- blue's triangle in every kind — a cross on a bead is read as a mark only where crosses are put.
+
+— *Consequence:* `kinds/logic/scene.ts`; `kinds/logic/match.ts`; `kinds/logic/suppose.ts`; `kinds/logic/kind.ts`; `kinds/logic/parts.ts`; `kinds/logic/schema.ts`; `kinds/logic/logic.schema.json`; `kinds/logic/logic.handles.json`; the vectors `who-has-what-3-…`, `logic-lists-…`, `who-has-what-park-toy-bags`, `-fruit-green-bowl`, `-cherry-cake-candle`, `-book-about-horses` and `-bus-garage-colour`; `drawing/logic/layout.ts`, `showing.ts`, `told.ts`, `text.ts`, `picture.ts`, `sample.ts`; `drawing/line/thing.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.

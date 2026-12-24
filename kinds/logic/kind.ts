@@ -5,7 +5,7 @@
 // learner taps a slot of the line of pairs and then a member of the box, which goes in the slot,
 // so that a name gets a thing or a place. A fork's option supposes pairs, suppose, on a scene with
 // no goal, and the panel lays what suppose.ts gives of them. The goal asks whose a thing is or
-// what a name has, who is at a place or a name's place: its answer is the core of constraints',
+// what a name has, who is at a place or a name's place, or on two lists what goes with a thing: its answer is the core of constraints',
 // read off the scene with no search, with the derivation by steps that a hint and a walkthrough
 // show, or "It cannot be told" where two matches that fit the clues answer apart. A state meets
 // it where the item chosen is the answer, or where every name has its thing or place and every
@@ -13,7 +13,7 @@
 // how many, cases.ts finds its answer, and a supposition is a case of the table.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read, SceneError } from "../../cores/kind.js";
-import { clueHeld } from "../line/clues.js";
+import { type Clue, clueHeld } from "../line/clues.js";
 import { UNTOLD } from "../line/things.js";
 import {
   caseIn,
@@ -24,7 +24,14 @@ import {
   worldJson,
 } from "./cases.js";
 import { type Answer, answerOf, fits, matchOf, pairsOf, stepJson } from "./match.js";
-import { boxPart, type Group, readScene, type Scene as SceneRead, type WordId } from "./scene.js";
+import {
+  boxPart,
+  type Filled,
+  isJoined,
+  readScene,
+  type Scene as SceneRead,
+  type WordId,
+} from "./scene.js";
 import { type Pairs, pairsSupposed, supposedOf } from "./suppose.js";
 import type { Truth, TruthQuestion } from "./truth.js";
 
@@ -64,7 +71,7 @@ const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 const isWord = (scene: Scene, id: string): boolean => scene.words.has(id as WordId);
 
 /** The IDs of a group's members. */
-const idsOf = (scene: Scene, group: Group): string[] => scene[group].map((m) => m.id);
+const idsOf = (scene: Scene, group: Filled): string[] => scene[group].map((m) => m.id);
 
 /** Whether a member of either group is in a pair the scene gives. */
 function isGiven(scene: Scene, id: string): boolean {
@@ -72,7 +79,7 @@ function isGiven(scene: Scene, id: string): boolean {
 }
 
 /** The name and the thing of a slot's member and a member of the box, the slot's group given. */
-function pairOf(into: Group, at: string, member: string): readonly [string, string] {
+function pairOf(into: Filled, at: string, member: string): readonly [string, string] {
   return into === "what" ? [member, at] : [at, member];
 }
 
@@ -204,7 +211,8 @@ function meets(scene: Scene, state: State): boolean {
   const index = (name: string) => scene.what.findIndex((m) => m.id === pairs.get(name));
   return (
     scene.who.every((name) => pairs.has(name.id)) &&
-    scene.clues.every((clue) => clueHeld(clue, index)[0])
+    // A scene that plays fill has one list, and no clue of two things.
+    scene.clues.every((clue) => isJoined(clue) || clueHeld(clue as Clue, index)[0])
   );
 }
 

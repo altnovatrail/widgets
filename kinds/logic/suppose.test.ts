@@ -110,10 +110,8 @@ describe("what a supposition gives", () => {
       derived: [],
       breaks: {
         clue: "zuri-kite",
-        rings: [
-          ["zuri", "drum"],
-          ["zuri", "robot"],
-        ],
+        // The kite the clue gives Zuri, which Remy holds.
+        rings: [["zuri", "kite"]],
         stranded: "zuri",
       },
     });

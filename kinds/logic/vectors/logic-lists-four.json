@@ -1,0 +1,211 @@
+{
+  "description": "Two lists of four, the clues of the task who-has-what-beach-green-bucket of olympiad-tasks-3 on things the set of pictures has: the shell is in the yellow bucket, the boat not in the green one, Eva finds the boat, Nadia the rock or the boat, Sven's bucket is red. The green bucket is Nadia's.",
+  "scene": {
+    "who": [
+      {
+        "id": "eva",
+        "name": "Eva"
+      },
+      {
+        "id": "juan",
+        "name": "Juan"
+      },
+      {
+        "id": "nadia",
+        "name": "Nadia"
+      },
+      {
+        "id": "sven",
+        "name": "Sven"
+      }
+    ],
+    "what": [
+      {
+        "id": "shell",
+        "picture": "shell"
+      },
+      {
+        "id": "rock",
+        "picture": "rock"
+      },
+      {
+        "id": "boat",
+        "picture": "boat"
+      },
+      {
+        "id": "crab",
+        "picture": "crab"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      }
+    ],
+    "clues": [
+      {
+        "id": "shell-yellow",
+        "thing": "shell",
+        "with": "yellow"
+      },
+      {
+        "id": "boat-not-green",
+        "thing": "boat",
+        "not-with": "green"
+      },
+      {
+        "id": "eva-boat",
+        "who": "eva",
+        "has": "boat"
+      },
+      {
+        "id": "nadia-rock-boat",
+        "who": "nadia",
+        "one-of": ["rock", "boat"]
+      },
+      {
+        "id": "sven-red",
+        "who": "sven",
+        "has": "red"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["eva", "sven", "juan", "nadia", "untold"],
+    "goal": {
+      "match": {
+        "whose": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "juan"
+        },
+        "state": {
+          "chosen": "juan"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nadia"
+        },
+        "state": {
+          "chosen": "nadia"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-nadia"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "eva",
+          "lost": ["shell", "rock", "crab"],
+          "left": ["boat"],
+          "by": ["eva-boat"]
+        },
+        {
+          "name": "juan",
+          "lost": ["boat"],
+          "left": ["shell", "rock", "crab"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "nadia",
+          "lost": ["shell", "boat", "crab"],
+          "left": ["rock"],
+          "by": ["nadia-rock-boat", "one-each"]
+        },
+        {
+          "name": "juan",
+          "lost": ["rock"],
+          "left": ["shell", "crab"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "sven",
+          "lost": ["rock", "boat"],
+          "left": ["shell", "crab"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "eva",
+          "lost": ["green", "yellow"],
+          "left": ["red", "blue"],
+          "by": ["shell-yellow", "boat-not-green"]
+        },
+        {
+          "name": "nadia",
+          "lost": ["yellow"],
+          "left": ["red", "blue", "green"],
+          "by": ["shell-yellow"]
+        },
+        {
+          "name": "sven",
+          "lost": ["blue", "green", "yellow"],
+          "left": ["red"],
+          "by": ["sven-red"]
+        },
+        {
+          "name": "sven",
+          "lost": ["shell"],
+          "left": ["crab"],
+          "by": ["shell-yellow"]
+        },
+        {
+          "name": "juan",
+          "lost": ["crab"],
+          "left": ["shell"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "eva",
+          "lost": ["red"],
+          "left": ["blue"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "juan",
+          "lost": ["red", "blue", "green"],
+          "left": ["yellow"],
+          "by": ["shell-yellow"]
+        },
+        {
+          "name": "nadia",
+          "lost": ["red", "blue"],
+          "left": ["green"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

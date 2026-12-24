@@ -46,8 +46,11 @@ export type Mark =
   | "triangle"
   | "none";
 
+/** The mark of each colour. */
+export type Marks = Readonly<Record<Color, Mark>>;
+
 /** The mark each colour of the line carries, in the colour's own mark's paint, `m-<colour>`. */
-export const MARKS: Readonly<Record<Color, Mark>> = {
+export const MARKS: Marks = {
   red: "dot",
   orange: "bar across",
   yellow: "bar upright",
@@ -59,8 +62,13 @@ export const MARKS: Readonly<Record<Color, Mark>> = {
 };
 
 /** The figures of a colour's mark about a point, at a scale of a bead's. */
-export const colourMark = (color: Color, cx: number, cy: number, k: number): Drawn[] =>
-  markFigures(MARKS[color], `m-${color}`, cx, cy, k);
+export const colourMark = (
+  color: Color,
+  cx: number,
+  cy: number,
+  k: number,
+  marks: Marks = MARKS,
+): Drawn[] => markFigures(marks[color], `m-${color}`, cx, cy, k);
 
 /** The figures of a mark about a point, at a scale of a bead's, in a look. */
 export function markFigures(mark: Mark, look: string, cx: number, cy: number, k: number): Drawn[] {
@@ -114,7 +122,8 @@ export const beadFigures = (body: Paint, mark: readonly Drawn[]): Drawn[] => [
 ];
 
 /** A bead: a ball of its colour with a shine, and its colour's mark. */
-const bead = (color: Color): Drawn[] => beadFigures(color, colourMark(color, 50, 50, 1));
+const bead = (color: Color, marks: Marks): Drawn[] =>
+  beadFigures(color, colourMark(color, 50, 50, 1, marks));
 
 /** Each shape's figure, and where its colour's mark lies on it and at what scale. */
 const SHAPES: Readonly<
@@ -140,10 +149,10 @@ const SHAPES: Readonly<
 };
 
 /** A shape: its figure in its colour, and its colour's mark on it. */
-function shape(kind: Shape, color: Color): Drawn[] {
+function shape(kind: Shape, color: Color, marks: Marks): Drawn[] {
   const { figure, mark } = SHAPES[kind];
   const [cx, cy, k] = mark as [number, number, number];
-  return [figure(paint(color)), ...colourMark(color, cx, cy, k)];
+  return [figure(paint(color)), ...colourMark(color, cx, cy, k, marks)];
 }
 
 /**
@@ -224,10 +233,10 @@ export function heldFigures(held: Held, things: ReadonlyMap<string, Thing>): Dra
   return thingFigures(thing);
 }
 
-/** The figures of a thing. */
-export function thingFigures(thing: Thing): Drawn[] {
-  if ("bead" in thing) return bead(thing.bead);
-  if ("shape" in thing) return shape(thing.shape, thing.color);
+/** The figures of a thing, its colour carrying the line's mark or another a kind gives it. */
+export function thingFigures(thing: Thing, marks: Marks = MARKS): Drawn[] {
+  if ("bead" in thing) return bead(thing.bead, marks);
+  if ("shape" in thing) return shape(thing.shape, thing.color, marks);
   if ("card" in thing) return card(thing.card, thing.dots);
   if ("figure" in thing) return figureFigures(thing);
   return [...PICTURES[thing.picture]];

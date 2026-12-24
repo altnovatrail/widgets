@@ -1,7 +1,8 @@
 // The parts of a scene of logic, each with its ID, which the widget's parts carry and a handle, a
 // mark and a lesson's step name: on a row each place by its number, "3"; in a table each name and
 // each thing at the head of its row or column, "head:kit" and "head:drum", each row, "row:kit",
-// each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's; each slot
+// each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's, on two lists a
+// row through both tables and the second's columns after the first's; each slot
 // of the group the scene fills, by the member it stands for, "slot:drum", that of a member the
 // scene gives among them, where the scene plays fill; the row of options, "box", and each item,
 // "box-remy", "box-untold". On tellers: the rule's words, "rule"; each teller, "teller:a", and its
@@ -14,7 +15,7 @@
 // item is hidden goes whole. No other part of logic hides.
 import { cellId, columnId, rowId } from "../cards/parts.js";
 import { hiddenSection } from "../hidden.js";
-import { boxPart, type Scene } from "./scene.js";
+import { boxPart, type Scene, thingsOf } from "./scene.js";
 import { casesOf, type Truth } from "./truth.js";
 
 export type Part = {
@@ -60,18 +61,19 @@ export const BOX_PART = "box";
  * out; any other name hides nothing.
  */
 export function parts(
-  scene: Pick<Scene, "who" | "what" | "row" | "table" | "fill" | "box" | "truth">,
+  scene: Pick<Scene, "who" | "what" | "second" | "row" | "table" | "fill" | "box" | "truth">,
   hidden: readonly string[] = [],
 ): Part[] {
   const out: Part[] = [];
   if (scene.row !== null) out.push(...scene.what.map((p): Part => ({ id: p.id, of: "place" })));
   if (scene.truth !== null) out.push(...truthParts(scene.truth, scene.table));
   else if (scene.table) {
-    for (const m of [...scene.who, ...scene.what]) out.push({ id: headPart(m.id), of: "head" });
+    const things = thingsOf(scene);
+    for (const m of [...scene.who, ...things]) out.push({ id: headPart(m.id), of: "head" });
     for (const name of scene.who) out.push({ id: rowId(name.id), of: "row" });
-    for (const thing of scene.what) out.push({ id: columnId(thing.id), of: "column" });
+    for (const thing of things) out.push({ id: columnId(thing.id), of: "column" });
     for (const name of scene.who) {
-      for (const thing of scene.what) out.push({ id: cellId(name.id, thing.id), of: "cell" });
+      for (const thing of things) out.push({ id: cellId(name.id, thing.id), of: "cell" });
     }
   }
   if (scene.fill !== null) {

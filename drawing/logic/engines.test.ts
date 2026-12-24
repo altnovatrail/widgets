@@ -49,7 +49,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 
 const slow = { timeout: 60_000 };
 /** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 180_000 };
+const everyVector = { timeout: 300_000 };
 
 /** A text of the panel that names its room, as the stage holds it. */
 type Roomed = {
@@ -282,6 +282,47 @@ bundleInEngines("logic", (on) => {
       ]);
       expect(await frame.locator("rect.mark.break").count()).toBe(0);
       expect(await frame.locator("text.bar-said").count()).toBe(0);
+    },
+  );
+
+  test(
+    "on two lists at a phone's width lays both tables clear of each other, a tap's size every cell, and names the child left with nothing under the table it is in",
+    slow,
+    async () => {
+      await open(named("who-has-what-3-fork.json").scene);
+      const wide = await width("298px");
+      try {
+        for (const file of ["who-has-what-3-fork.json", "logic-lists-four.json"]) {
+          await open(named(file).scene);
+          await width("298px");
+          await settled(tab);
+          for (const [id, box] of await parts()) {
+            if (!id.startsWith("cell:")) continue;
+            expect(Math.min(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(24);
+          }
+        }
+        await open(named("who-has-what-3-fork.json").scene);
+        await width("298px");
+        await settled(tab);
+        const frame = await widgetFrame(tab);
+        const at = await parts();
+        const bar = frame.locator("text.bar-said");
+        for (const [thing, said, cell] of [
+          ["star", "Nothing is left for Sara.", "cell:sara:green"],
+          ["moon", "Nothing is left for Arjun.", "cell:arjun:moon"],
+        ] as const) {
+          await byHandle(tab, "suppose", { pairs: { sara: thing } });
+          await expect.poll(() => bar.allTextContents()).toEqual([said]);
+          const ring = (await frame.locator("rect.mark.break").boundingBox()) as Box;
+          const ringed = at.get(cell) as Box;
+          expect(ring.x + ring.width / 2).toBeCloseTo(ringed.x + ringed.width / 2, 0);
+          for (const w of await roomed()) {
+            expect(w.width, w.text ?? "").toBeLessThanOrEqual(w.room + 0.5);
+          }
+        }
+      } finally {
+        await width(wide);
+      }
     },
   );
 

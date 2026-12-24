@@ -1,0 +1,160 @@
+{
+  "description": "The task who-has-what-park-toy-bags of olympiad-tasks-3 with its options in order: Asha, Finn and Ravi bring a toy each in a bag each; the kite is in the red bag, Asha's bag is yellow, Finn brings the football. Ravi brings the kite.",
+  "scene": {
+    "who": [
+      {
+        "id": "asha",
+        "name": "Asha"
+      },
+      {
+        "id": "finn",
+        "name": "Finn"
+      },
+      {
+        "id": "ravi",
+        "name": "Ravi"
+      }
+    ],
+    "what": [
+      {
+        "id": "football",
+        "picture": "football"
+      },
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "yo-yo",
+        "picture": "yo-yo"
+      }
+    ],
+    "second": [
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "red",
+        "bead": "red"
+      }
+    ],
+    "clues": [
+      {
+        "id": "kite-red",
+        "thing": "kite",
+        "with": "red"
+      },
+      {
+        "id": "asha-yellow",
+        "who": "asha",
+        "has": "yellow"
+      },
+      {
+        "id": "finn-football",
+        "who": "finn",
+        "has": "football"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nothing"
+    },
+    "box": ["kite", "yo-yo", "football", "untold", "none"],
+    "goal": {
+      "match": {
+        "what": "ravi"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "yo-yo"
+        },
+        "state": {
+          "chosen": "yo-yo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "kite"
+        },
+        "state": {
+          "chosen": "kite"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-kite"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "finn",
+          "lost": ["kite", "yo-yo"],
+          "left": ["football"],
+          "by": ["finn-football"]
+        },
+        {
+          "name": "asha",
+          "lost": ["football"],
+          "left": ["kite", "yo-yo"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ravi",
+          "lost": ["football"],
+          "left": ["kite", "yo-yo"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "asha",
+          "lost": ["blue", "red"],
+          "left": ["yellow"],
+          "by": ["asha-yellow"]
+        },
+        {
+          "name": "asha",
+          "lost": ["kite"],
+          "left": ["yo-yo"],
+          "by": ["kite-red"]
+        },
+        {
+          "name": "ravi",
+          "lost": ["yo-yo"],
+          "left": ["kite"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "finn",
+          "lost": ["yellow", "red"],
+          "left": ["blue"],
+          "by": ["kite-red", "one-each"]
+        },
+        {
+          "name": "ravi",
+          "lost": ["yellow", "blue"],
+          "left": ["red"],
+          "by": ["kite-red"]
+        }
+      ]
+    }
+  }
+}

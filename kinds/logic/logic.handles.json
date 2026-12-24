@@ -123,7 +123,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. On names and things, that names have these things or stand on these places: one or more pairs; the panel lays them faded, then the pairs the clues force from them, faded too; it rings the places or the cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with nothing, and says which name is left with none. On tellers, a case of their table: the prize in one of them, or a sentence true or false; the panel lays a tick or a cross for each sentence, counts them, and rings the rule or the first sentence that breaks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a name, a thing, a place or a case the scene lacks, on a member of a pair the scene gives, and on one thing or place for two names. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option. On names and things, that names have these things or stand on these places: one or more pairs; the panel lays them faded, then the pairs the clues force from them, faded too; it rings the places or the cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with nothing, and says which name is left with none; on two lists that may be in the other table. On tellers, a case of their table: the prize in one of them, or a sentence true or false; the panel lays a tick or a cross for each sentence, counts them, and rings the rule or the first sentence that breaks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a name, a thing, a place or a case the scene lacks, on a member of a pair the scene gives, and on one thing or place for two names. The learner can undo it.",
       "inputSchema": {
         "description": "What is supposed: the pairs, or the case, one of the two.",
         "type": "object",
@@ -138,7 +138,7 @@
               "maxLength": 12
             },
             "additionalProperties": {
-              "description": "Its thing, by the ID the scene gives it, or its place of the row, by its number, \"1\" to \"4\".",
+              "description": "Its thing, of either list, by the ID the scene gives it, or its place of the row, by its number, \"1\" to \"4\".",
               "type": "string",
               "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[1-4])$",
               "maxLength": 12
@@ -159,7 +159,7 @@
     },
     {
       "name": "show_step",
-      "description": "Show one step of the derivation of the answer, as a child reasons from the clues, by its number from 1: in the table a cross where the name loses a thing and a tick where one thing is left to it; with no table, in the slots under a row's places or of the things, the name crossed under each place or thing it loses and laid under the one left to it, in the solver's green. A try is one step: the pair tried crossed, and in a table the try's own steps faded. On tellers a step is a case of their table, by its row, whatever the answer: its true sentences ticked, its false ones crossed, what breaks ringed. A line under the panel says why — the clue by its number, never its words, a try and the name it leaves with nothing, or what a case breaks. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, no step has that number, or, on names and things, the answer cannot be told or has no derivation or nothing is laid to mark it in.",
+      "description": "Show one step of the derivation of the answer, by its number from 1: in the table a cross where the name loses a thing and a tick where one thing is left to it; with no table, in the slots under a row's places or of the things, the name crossed under each it loses and laid under the one left. A try is one step: the pair tried crossed, and in a table the try's own steps faded. Of what goes with a thing, the last step frames the two heads and crosses those lost. On tellers a step is a case of their table, by its row, whatever the answer: its true sentences ticked, its false ones crossed, what breaks ringed. A line under the panel says why — the clue by its number, never its words, a try and the name it leaves with nothing, or what a case breaks. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, no step has that number, or, on names and things, the answer cannot be told or has no derivation or nothing is laid to mark it in.",
       "inputSchema": {
         "description": "The step.",
         "type": "object",
@@ -178,7 +178,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the item among the options that answers framed, and the match as far as the clues decide it — in the table a tick in the cell of each pair and a cross in each cell a name has lost, and each pair in its slot, in the solver's green. Where the clues cannot tell, \"It cannot be told\" framed, one match that fits laid faded and each pair of another ringed where it differs. On tellers, every case of the table laid, the head of each that breaks crossed, and beside each teller what every case that fits agrees on. A slot or a cell already right is left as it is. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
+      "description": "Show the answer of the scene's question, read off the scene: the item among the options that answers framed, and the match as far as the clues decide it — in the table a tick in the cell of each pair and a cross in each cell a name has lost, and each pair in its slot, in the solver's green; of what goes with a thing, the heads of the two framed too. Where the clues cannot tell, \"It cannot be told\" framed, one match that fits laid faded and each pair of another ringed where it differs. On tellers, every case of the table laid, the head of each that breaks crossed, and beside each teller what every case that fits agrees on. A slot or a cell already right is left as it is. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

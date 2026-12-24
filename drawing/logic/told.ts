@@ -5,15 +5,27 @@
 // the witness laid faded and each pair of the second ringed where it differs. A step of the
 // derivation the key's witness holds: in the table a cross where the name loses a thing and a tick
 // where one is left to it, a try's own steps faded; on a row with no table, the name crossed under
-// each place it loses and laid under the one left to it; and the line that says why. On tellers a
+// each place it loses and laid under the one left to it; and the line that says why. Of a goal on
+// what goes with a thing, the heads of the two framed and, in its last step, those it loses
+// crossed. On tellers a
 // step is a case of the table and the answer all of them, laid by tellersShown.ts. A showing is
 // the scene's, so it shows past the kind's limits; it covers what the learner put in a slot, so
 // the panel lets it go once it lays another version.
 import type { Step } from "../../cores/constraints.js";
+import { GIVEN } from "../../kinds/line/clues.js";
 import { UNTOLD } from "../../kinds/line/things.js";
 import type { Scene } from "../../kinds/logic/kind.js";
-import { matchOf } from "../../kinds/logic/match.js";
-import { boxPart } from "../../kinds/logic/scene.js";
+import {
+  clueAt,
+  type Match,
+  matchOf,
+  subjectOf,
+  TABLES,
+  valuesOf,
+  variablesOf,
+} from "../../kinds/logic/match.js";
+import { headPart } from "../../kinds/logic/parts.js";
+import { boxPart, thingsOf } from "../../kinds/logic/scene.js";
 import type { Pair } from "../../kinds/logic/suppose.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { SceneShowings } from "../handles.js";
@@ -45,6 +57,8 @@ export interface Showing {
   readonly pairs: readonly Marked[];
   readonly box: readonly string[];
   readonly rings: readonly Pair[];
+  /** Of what goes with a thing, the things at whose heads the pair stands and those it is not. */
+  readonly heads?: { readonly framed: readonly string[]; readonly crossed: readonly string[] };
   readonly step?: StepSaid;
   /** On a scene of tellers, the cases shown, in place of pairs. */
   readonly truth?: TruthShown;
@@ -62,7 +76,8 @@ const idsOf = (members: readonly { readonly id: string }[]): readonly string[] =
 /**
  * The answer of the scene's goal. Told: its item of the box framed, and the match as far as the
  * clues decide it, which may be less than the whole — each name with one member left ticked there,
- * and crossed on every member it has lost. Untold: the option framed, the first match of the two
+ * and crossed on every member it has lost; of what goes with a thing, the two things' heads framed
+ * too. Untold: the option framed, the first match of the two
  * that answer apart ticked faded, and each pair of the second ringed where the two differ.
  * On tellers, every case tried, with the option that answers framed. Refused where the scene has no
  * goal.
@@ -74,32 +89,39 @@ export function answerShown(scene: Scene): Showing | "no-goal" {
   }
   const { answer } = scene;
   if (answer === null) return "no-goal";
-  const names = idsOf(scene.who);
-  const members = idsOf(scene.what);
+  const variables = variablesOf(scene);
+  const members = idsOf(thingsOf(scene));
   if ("untold" in answer) {
     const [first, second] = answer.untold;
     const pairOf = (solution: readonly number[], i: number): Pair => [
-      names[i] as string,
+      (variables[i] as { name: string }).name,
       members[solution[i] as number] as string,
     ];
     return {
-      pairs: names.map((_, i) => {
+      pairs: variables.map((_, i) => {
         const [name, member] = pairOf(first, i);
         return { name, member, mark: "tick", faded: true };
       }),
       box: [UNTOLD],
-      rings: names.flatMap((_, i) => (first[i] === second[i] ? [] : [pairOf(second, i)])),
+      rings: variables.flatMap((_, i) => (first[i] === second[i] ? [] : [pairOf(second, i)])),
     };
   }
   const left = decidedBy(matchOf(scene).problem, answer.steps);
-  const pairs = names.flatMap((name, i) => {
+  const lists = valuesOf(scene);
+  const pairs = variables.flatMap(({ name, list }, i) => {
     const values = left[i] as readonly number[];
-    return members.flatMap((member, value): Marked[] => {
+    return (lists[list] as readonly number[]).flatMap((value): Marked[] => {
+      const member = members[value] as string;
       if (!values.includes(value)) return [{ name, member, mark: "cross", faded: false }];
       return values.length === 1 ? [{ name, member, mark: "tick", faded: false }] : [];
     });
   });
-  return { pairs, box: [answer.told], rings: [] };
+  const { question } = scene;
+  const heads =
+    question !== null && "with" in question
+      ? { heads: { framed: [question.with, answer.told], crossed: [] } }
+      : {};
+  return { pairs, box: [answer.told], rings: [], ...heads };
 }
 
 /** Whether the panel lays a table or a row of places, or slots of things, to mark a step in. */
@@ -111,7 +133,9 @@ const marksSteps = (scene: Scene): boolean =>
  * crossed on each member it lost and ticked on the one left to it; and why — the clues by their
  * places in the statement's order, never their words, or a try and the name it leaves with
  * nothing. A try is one step, as the witness has it: the pair tried crossed, and its own steps
- * marked faded, a cross over a tick where a later step of the try takes it back. On tellers a step
+ * marked faded, a cross over a tick where a later step of the try takes it back. The last step of a
+ * goal on what goes with a thing marks no cell: the heads of the things it loses are crossed, and
+ * those of the thing and of the one left to it framed. On tellers a step
  * is a case of the table, by its row, whatever the answer. Refused where
  * the scene has no goal; where the answer has no derivation — untold, whose witness is two
  * matches —; where the panel lays nothing to mark a step in; and where no step is numbered n.
@@ -130,11 +154,19 @@ export function stepShown(
   if (!marksSteps(scene)) return "nothing-to-mark";
   const step = answer.steps[n - 1];
   if (step === undefined) return "no-step";
-  const names = idsOf(scene.who);
-  const members = idsOf(scene.what);
+  const members = idsOf(thingsOf(scene));
   const marked = new Map<string, Marked>();
+  const heads = { framed: [] as string[], crossed: [] as string[] };
   const mark = (of: Step, faded: boolean) => {
-    const name = names[of.variable] as string;
+    const subject = subjectOf(scene, of.variable);
+    if ("thing" in subject) {
+      if (faded) return;
+      const [lost, left] = [of.lost, of.left].map((v) => v.map((i) => members[i] as string));
+      heads.crossed.push(...(lost ?? []));
+      heads.framed.push(subject.thing, ...(left?.length === 1 ? left : []));
+      return;
+    }
+    const name = (scene.who[subject.name] as { id: string }).id;
     const pairs = [
       ...of.lost.map((value) => ({ value, mark: "cross" as const })),
       ...(of.left.length === 1 ? [{ value: of.left[0] as number, mark: "tick" as const }] : []),
@@ -149,17 +181,32 @@ export function stepShown(
     if ("tried" in of) for (const inner of of.tried) mark(inner, true);
   };
   mark(step, false);
-  const match = matchOf(scene);
   const stranded = "tried" in step ? strandedBy(step.tried) : undefined;
   return {
     pairs: [...marked.values()],
     box: [],
     rings: [],
+    ...(heads.framed.length > 0 ? { heads } : {}),
     step:
       "by" in step
-        ? { n, by: reasonsOf(step.by, match.clues, scene.clues) }
-        : { n, stuck: (scene.who[stranded ?? step.variable] as { name: string }).name },
+        ? { n, by: whyOf(scene, matchOf(scene), step.by) }
+        : { n, stuck: strandedName(scene, stranded ?? step.variable) },
   };
+}
+
+/** The name a step's variable is of, as the scene gives it, or the thing its last step is of. */
+function strandedName(scene: Scene, variable: number): string {
+  const subject = subjectOf(scene, variable);
+  return "thing" in subject ? subject.thing : (scene.who[subject.name] as { name: string }).name;
+}
+
+/**
+ * Why a step takes values, as the panel says it. The two tables together stand under GIVEN, whose
+ * words the panel has its own of on two lists, where no pair is given.
+ */
+function whyOf(scene: Scene, match: Match, by: readonly number[]) {
+  const clues = by.map((index) => clueAt(match, index)).map((id) => (id === TABLES ? GIVEN : id));
+  return reasonsOf([...clues.keys()], clues, scene.clues);
 }
 
 /** What a showing lays over the panel. */
@@ -251,6 +298,10 @@ export function toldLaid(
     if ((placed.get(holds.member) ?? slot.of) !== slot.of) covered.add(slot.of);
   }
   const ringed = new Set(showing.rings.flatMap((pair) => pairParts(scene, l, pair)));
+  for (const id of showing.heads?.crossed ?? []) {
+    const head = l.table?.things.find((thing) => thing.id === id);
+    if (head !== undefined) figures.push(cross("cross shown", head.box));
+  }
   return {
     figures,
     stamps,
@@ -258,6 +309,7 @@ export function toldLaid(
     covered,
     marks: [
       ...showing.box.map((id) => ({ id: boxPart(id), kind: "answer" })),
+      ...(showing.heads?.framed ?? []).map((id) => ({ id: headPart(id), kind: "answer" })),
       ...[...ringed].map((id) => ({ id, kind: "other" })),
     ],
     line: showing.step === undefined ? null : stepSaid(scene, showing.step, lang),

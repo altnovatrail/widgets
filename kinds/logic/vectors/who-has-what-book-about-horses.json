@@ -1,0 +1,144 @@
+{
+  "description": "The task who-has-what-book-about-horses of olympiad-tasks-3 with its options in order: Hamid, Ida, Leo and Zoe read a book each with a bookmark each; the book about horses has the yellow bookmark, the one about bees the red, Hamid reads about ships, Leo's bookmark is red or yellow, Zoe does not read about stars. Who reads about horses, Leo or Zoe, cannot be told.",
+  "scene": {
+    "who": [
+      {
+        "id": "hamid",
+        "name": "Hamid"
+      },
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "leo",
+        "name": "Leo"
+      },
+      {
+        "id": "zoe",
+        "name": "Zoe"
+      }
+    ],
+    "what": [
+      {
+        "id": "horse",
+        "picture": "horse"
+      },
+      {
+        "id": "ship",
+        "picture": "ship"
+      },
+      {
+        "id": "star",
+        "picture": "star"
+      },
+      {
+        "id": "bee",
+        "picture": "bee"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      }
+    ],
+    "clues": [
+      {
+        "id": "horse-yellow",
+        "thing": "horse",
+        "with": "yellow"
+      },
+      {
+        "id": "bee-red",
+        "thing": "bee",
+        "with": "red"
+      },
+      {
+        "id": "hamid-ship",
+        "who": "hamid",
+        "has": "ship"
+      },
+      {
+        "id": "leo-red-yellow",
+        "who": "leo",
+        "one-of": ["red", "yellow"]
+      },
+      {
+        "id": "zoe-no-star",
+        "who": "zoe",
+        "not": "star"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["hamid", "leo", "ida", "zoe", "untold"],
+    "goal": {
+      "match": {
+        "whose": "horse"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "leo"
+        },
+        "state": {
+          "chosen": "leo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "matches": [
+        {
+          "hamid": ["ship", "blue"],
+          "ida": ["star", "green"],
+          "leo": ["horse", "yellow"],
+          "zoe": ["bee", "red"]
+        },
+        {
+          "hamid": ["ship", "blue"],
+          "ida": ["star", "green"],
+          "leo": ["bee", "red"],
+          "zoe": ["horse", "yellow"]
+        }
+      ]
+    }
+  }
+}

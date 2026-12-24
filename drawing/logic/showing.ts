@@ -15,15 +15,17 @@ import { cellId } from "../../kinds/cards/parts.js";
 import { caseIn, type Tried, tryCase } from "../../kinds/logic/cases.js";
 import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kinds/logic/kind.js";
 import { headPart, saysPart, tellerPart } from "../../kinds/logic/parts.js";
-import { boxPart } from "../../kinds/logic/scene.js";
-import { type Supposition, supposedOf, supposition } from "../../kinds/logic/suppose.js";
+import { boxPart, listsOf } from "../../kinds/logic/scene.js";
+import { type Pair, type Supposition, supposedOf, supposition } from "../../kinds/logic/suppose.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
+import { wordsWidth } from "../line/words.js";
 import type { StagePart } from "../panel.js";
 import { allMarks, type Mark } from "../solver.js";
 import {
+  type Bar,
   heldBy,
   inSlot,
   type LaidSlot,
@@ -76,24 +78,21 @@ const LOOKS: Readonly<Record<How, string>> = {
  * speaks against: a name it places or leaves with nothing stands where it says alone, and a member
  * it gives a name is that name's alone.
  */
-function pairsBy(
-  scene: Scene,
-  held: Held,
-): readonly (readonly [How, ReadonlyMap<string, string>])[] {
-  const supposed = new Map(held.supposed?.laid ?? []);
-  const derived = new Map(held.supposed?.derived ?? []);
-  const names = new Set([...supposed.keys(), ...derived.keys()]);
+function pairsBy(scene: Scene, held: Held): readonly (readonly [How, readonly Pair[]])[] {
+  const supposed = held.supposed?.laid ?? [];
+  const derived = held.supposed?.derived ?? [];
+  const names = new Set([...supposed, ...derived].map(([name]) => name));
   const stranded = held.supposed?.breaks?.stranded ?? null;
   if (stranded !== null) names.add(stranded);
-  const members = new Set([...supposed.values(), ...derived.values()]);
+  const members = new Set([...supposed, ...derived].map(([, member]) => member));
   const filled = [...held.filled].filter(
     ([name, member]) => !names.has(name) && !members.has(member),
   );
   return [
-    ["given", scene.given],
+    ["given", [...scene.given]],
     ["supposed", supposed],
     ["derived", derived],
-    ["filled", new Map(filled)],
+    ["filled", filled],
   ];
 }
 
@@ -157,15 +156,35 @@ export function stateLaid(
       if (cell !== undefined) figures.push(tick(`tick ${LOOKS[how]}`, cell.box));
     }
   }
-  const stranded = held.supposed?.breaks?.stranded ?? null;
-  if (stranded !== null && l.bar !== null) {
-    written.push({
-      look: "bar-said",
-      ...l.bar,
-      text: strandedSaid(scene, memberWords(scene, stranded, lang), lang),
-    });
+  const breaks = held.supposed?.breaks ?? null;
+  if (breaks !== null && breaks.stranded !== null && l.bar !== null) {
+    const text = strandedSaid(scene, memberWords(scene, breaks.stranded, lang), lang);
+    const bar = scene.second.length === 0 ? l.bar : underTable(scene, l, l.bar, text, breaks);
+    written.push({ look: "bar-said", ...bar, text });
   }
   return { figures, stamps, written };
+}
+
+/**
+ * Where the bar's line stands on two lists: in the middle of the table in which the name has
+ * nothing, as near as the panel's sides let the words stand, with the room it has there.
+ */
+function underTable(
+  scene: Scene,
+  l: Layout,
+  bar: Bar,
+  text: string,
+  breaks: NonNullable<Supposition["breaks"]>,
+): Bar {
+  const list = listsOf(scene).find((things) => things.some((t) => t.id === breaks.rings[0]?.[1]));
+  const columns = (l.table?.columns ?? []).filter((c) => list?.some((t) => t.id === c.id));
+  const [first, last] = [columns[0]?.box, columns.at(-1)?.box];
+  if (first === undefined || last === undefined) return bar;
+  const half = Math.min(bar.room, wordsWidth(text, bar.size)) / 2;
+  const side = (l.width - bar.room) / 2;
+  const middle = (first.x + last.x + last.width) / 2;
+  const x = Math.min(l.width - side - half, Math.max(side + half, middle));
+  return { ...bar, at: { x, y: bar.at.y }, room: 2 * Math.min(x - side, l.width - side - x) };
 }
 
 /**

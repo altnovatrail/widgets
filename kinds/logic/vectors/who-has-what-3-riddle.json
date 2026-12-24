@@ -1,0 +1,161 @@
+{
+  "description": "The riddle of grade 3's lesson who-has-what, and Шкатулка again: Malik, Priya and Bruno have a ball and a cap each; the child with the football has the red cap, Priya's cap is not red, Bruno has no football. Whose the red cap is, Malik's, is told, though the other balls and caps are not. A tap on a name chooses it.",
+  "scene": {
+    "who": [
+      {
+        "id": "malik",
+        "name": "Malik"
+      },
+      {
+        "id": "priya",
+        "name": "Priya"
+      },
+      {
+        "id": "bruno",
+        "name": "Bruno"
+      }
+    ],
+    "what": [
+      {
+        "id": "football",
+        "picture": "football"
+      },
+      {
+        "id": "basketball",
+        "picture": "basketball"
+      },
+      {
+        "id": "tennis-ball",
+        "picture": "tennis-ball"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "football-red",
+        "thing": "football",
+        "with": "red"
+      },
+      {
+        "id": "priya-no-red",
+        "who": "priya",
+        "not": "red"
+      },
+      {
+        "id": "bruno-no-football",
+        "who": "bruno",
+        "not": "football"
+      }
+    ],
+    "table": true,
+    "box": ["malik", "priya", "bruno"],
+    "goal": {
+      "match": {
+        "whose": "red"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "bruno"
+        },
+        "state": {
+          "chosen": "bruno"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "malik"
+        },
+        "state": {
+          "chosen": "malik"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "malik"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "red"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-malik"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "bruno",
+          "lost": ["football"],
+          "left": ["basketball", "tennis-ball"],
+          "by": ["bruno-no-football"]
+        },
+        {
+          "name": "priya",
+          "lost": ["red"],
+          "left": ["green", "white"],
+          "by": ["priya-no-red"]
+        },
+        {
+          "name": "priya",
+          "lost": ["football"],
+          "left": ["basketball", "tennis-ball"],
+          "by": ["football-red"]
+        },
+        {
+          "name": "malik",
+          "lost": ["basketball", "tennis-ball"],
+          "left": ["football"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "malik",
+          "lost": ["green", "white"],
+          "left": ["red"],
+          "by": ["football-red"]
+        },
+        {
+          "name": "bruno",
+          "lost": ["red"],
+          "left": ["green", "white"],
+          "by": ["football-red"]
+        }
+      ]
+    }
+  }
+}

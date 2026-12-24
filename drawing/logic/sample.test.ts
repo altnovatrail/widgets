@@ -45,6 +45,20 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("reads two tables of two lists by the count of each, and what goes with a thing", () => {
+    expect(drawn(jsonOf("who-has-what-3-key"))).toEqual([
+      "two tables of up to three things",
+      "the row of options of things",
+      "goal with",
+    ]);
+    expect(drawn(jsonOf("logic-lists-four"))).toEqual([
+      "two tables of four things",
+      "the row of options of names",
+      "the option untold",
+      "goal whose",
+    ]);
+  });
+
   test("reads a row of places, its slots and a box of cards of numbers", () => {
     expect(drawn(jsonOf("logic-row-cases"))).toEqual([
       "a row of places",

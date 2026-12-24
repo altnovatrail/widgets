@@ -1,0 +1,107 @@
+{
+  "description": "Two lists whose members the kind refuses: a clue of two things of one list, of a thing neither has, one of several things of both lists, a clue of two things that names a child, and a goal of a thing the lists lack.",
+  "scene": {
+    "who": [
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas"
+      },
+      {
+        "id": "omid",
+        "name": "Omid"
+      }
+    ],
+    "what": [
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "second": [
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "one-list",
+        "thing": "cat",
+        "with": "parrot"
+      },
+      {
+        "id": "no-thing",
+        "thing": "dog",
+        "not-with": "green"
+      },
+      {
+        "id": "both",
+        "who": "rita",
+        "one-of": ["cat", "green"]
+      },
+      {
+        "id": "named",
+        "who": "rita",
+        "with": "green"
+      }
+    ],
+    "table": true,
+    "box": ["parrot", "cat", "turtle"],
+    "goal": {
+      "match": {
+        "with": "blue"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0/with",
+        "message": "the ID of a thing of the other list"
+      },
+      {
+        "path": "/clues/1/thing",
+        "message": "the ID of a thing of what or second"
+      },
+      {
+        "path": "/clues/2/one-of/1",
+        "message": "a thing of the list the clue's others are of"
+      },
+      {
+        "path": "/clues/3",
+        "message": "the member \"thing\" is missing"
+      },
+      {
+        "path": "/clues/3/who",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/match/with",
+        "message": "the ID of a thing of what or second"
+      }
+    ]
+  }
+}

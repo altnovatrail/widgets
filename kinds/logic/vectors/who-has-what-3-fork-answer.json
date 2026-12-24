@@ -1,0 +1,167 @@
+{
+  "description": "The answer of the fork of grade 3's lesson who-has-what: the same stickers and notebooks with the question, which sticker is on the purple notebook, the star.",
+  "scene": {
+    "who": [
+      {
+        "id": "sara",
+        "name": "Sara"
+      },
+      {
+        "id": "arjun",
+        "name": "Arjun"
+      },
+      {
+        "id": "tess",
+        "name": "Tess"
+      }
+    ],
+    "what": [
+      {
+        "id": "sun",
+        "picture": "sun"
+      },
+      {
+        "id": "moon",
+        "picture": "moon"
+      },
+      {
+        "id": "star",
+        "picture": "star"
+      }
+    ],
+    "second": [
+      {
+        "id": "orange",
+        "bead": "orange"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "purple",
+        "bead": "purple"
+      }
+    ],
+    "clues": [
+      {
+        "id": "star-not-green",
+        "thing": "star",
+        "not-with": "green"
+      },
+      {
+        "id": "sara-green",
+        "who": "sara",
+        "has": "green"
+      },
+      {
+        "id": "arjun-moon",
+        "who": "arjun",
+        "has": "moon"
+      },
+      {
+        "id": "arjun-no-purple",
+        "who": "arjun",
+        "not": "purple"
+      }
+    ],
+    "table": true,
+    "box": ["sun", "moon", "star"],
+    "goal": {
+      "match": {
+        "with": "purple"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "moon"
+        },
+        "state": {
+          "chosen": "moon"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "star"
+        },
+        "state": {
+          "chosen": "star"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-star"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "arjun",
+          "lost": ["sun", "star"],
+          "left": ["moon"],
+          "by": ["arjun-moon"]
+        },
+        {
+          "name": "sara",
+          "lost": ["moon"],
+          "left": ["sun", "star"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "tess",
+          "lost": ["moon"],
+          "left": ["sun", "star"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "sara",
+          "lost": ["orange", "purple"],
+          "left": ["green"],
+          "by": ["sara-green"]
+        },
+        {
+          "name": "sara",
+          "lost": ["star"],
+          "left": ["sun"],
+          "by": ["star-not-green"]
+        },
+        {
+          "name": "tess",
+          "lost": ["sun"],
+          "left": ["star"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "arjun",
+          "lost": ["green", "purple"],
+          "left": ["orange"],
+          "by": ["arjun-no-purple", "one-each"]
+        },
+        {
+          "name": "tess",
+          "lost": ["orange", "green"],
+          "left": ["purple"],
+          "by": ["star-not-green", "one-each"]
+        },
+        {
+          "thing": "purple",
+          "lost": ["sun", "moon"],
+          "left": ["star"],
+          "by": ["the tables"]
+        }
+      ]
+    }
+  }
+}

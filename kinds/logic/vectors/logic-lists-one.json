@@ -1,0 +1,62 @@
+{
+  "description": "A clue of two things and a goal of what goes with a thing on one list, which has no second for them.",
+  "scene": {
+    "who": [
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas"
+      },
+      {
+        "id": "omid",
+        "name": "Omid"
+      }
+    ],
+    "what": [
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "clues": [
+      {
+        "id": "cat-parrot",
+        "thing": "cat",
+        "with": "parrot"
+      }
+    ],
+    "table": true,
+    "box": ["cat"],
+    "goal": {
+      "match": {
+        "with": "cat"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0",
+        "message": "a clue of one form on a table: \"has\" or \"not\" a thing, or \"one-of\" several"
+      },
+      {
+        "path": "/goal/match",
+        "message": "what the goal asks of a table: \"whose\" a thing is, or \"what\" a name has"
+      }
+    ]
+  }
+}

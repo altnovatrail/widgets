@@ -19,15 +19,16 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/logic/vectors/`. */
 export const SAMPLE: readonly string[] = [
-  "logic-cases.json",
   "logic-lesson-fork.json",
   "logic-lesson-key.json",
   "logic-row-cases.json",
   "logic-six-clues.json",
+  "logic-lists-four.json",
   "logic-tellers-key.json",
   "logic-tellers-one-false.json",
   "logic-tellers-try.json",
   "logic-tellers-two.json",
+  "who-has-what-3-key.json",
   "who-has-what-castles-ravi.json",
   "who-has-what-creature-sela.json",
 ];
@@ -102,7 +103,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
     found.add(`tellers as ${scene.truth.look}`);
     if (scene.truth.prize !== null) found.add("a prize hidden");
     if (scene.table) found.add("a table of cases");
-  } else if (scene.table) found.add(`a table of ${wide} ${what}`);
+  } else if (scene.table) {
+    const tables = scene.second.length === 0 ? "a table" : "two tables";
+    found.add(`${tables} of ${wide} ${what}`);
+  }
   if (scene.who.some((name) => name.picture !== undefined)) found.add("a name with a picture");
   if (scene.given.size > 0) found.add("a pair given");
   if (scene.fill !== null) found.add(`slots under ${slotsUnder(scene)}`);

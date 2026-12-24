@@ -11,7 +11,7 @@ import { PAGE_WIDTH } from "../../template/host.ts";
 import { bounds } from "../line/shapes.ts";
 import { thingFigures } from "../line/thing.ts";
 import { layout } from "./layout.ts";
-import { cardPictured, cross, namePictured, thingPictured, tick } from "./picture.ts";
+import { cardPictured, cross, namePictured, TABLE_MARKS, thingPictured, tick } from "./picture.ts";
 import { heldOf, stateLaid, stateMarks } from "./showing.ts";
 import {
   creatureWords,
@@ -41,6 +41,17 @@ describe("a thing", () => {
       words: [],
     });
     expect(drum.figures.length).toBeGreaterThan(0);
+  });
+
+  test("carries its colour's mark, but for blue, whose cross would read as a table's", () => {
+    const blue = thingPictured({ signs: null }, { id: "blue", bead: "blue" });
+    expect(blue.figures).toEqual(thingFigures({ bead: "blue" }, TABLE_MARKS));
+    expect(blue.figures).not.toEqual(thingFigures({ bead: "blue" }));
+    const { blue: mark, ...others } = TABLE_MARKS;
+    expect(Object.values(others)).not.toContain(mark);
+    expect(Object.values(TABLE_MARKS)).not.toContain("cross");
+    const red = { id: "red", shape: "square", color: "red" } as const;
+    expect(thingPictured({ signs: null }, red).figures).toEqual(thingFigures(red));
   });
 
   test("of a row is its place's picture", () => {

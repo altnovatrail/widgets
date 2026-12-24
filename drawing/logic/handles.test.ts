@@ -86,6 +86,9 @@ describe("the arguments of the handles of logic", () => {
           expect(handles.fits("fill", { at: who.id, thing: what.id }), name).toBe(s.row === null);
           expect(handles.fits("suppose", { pairs: { [who.id]: what.id } }), name).toBe(true);
         }
+        for (const { id } of s.second) {
+          expect(handles.fits("suppose", { pairs: { [who.id]: id } }), name).toBe(true);
+        }
       }
       for (const { id } of s.truth === null ? [] : casesOf(s.truth)) {
         expect(handles.fits("suppose", { case: id }), name).toBe(true);

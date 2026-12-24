@@ -1,0 +1,154 @@
+{
+  "description": "The task who-has-what-fruit-green-bowl of olympiad-tasks-3 with its options in order: Mateo, Sana and Wren have a fruit and a bowl each; Sana has the apple, her bowl is not green, the pear is in the red bowl. The banana is in the green bowl, though whose it is cannot be told: the last step leaves the bowl one fruit where no name has one bowl.",
+  "scene": {
+    "who": [
+      {
+        "id": "mateo",
+        "name": "Mateo"
+      },
+      {
+        "id": "sana",
+        "name": "Sana"
+      },
+      {
+        "id": "wren",
+        "name": "Wren"
+      }
+    ],
+    "what": [
+      {
+        "id": "apple",
+        "picture": "apple"
+      },
+      {
+        "id": "pear",
+        "picture": "pear"
+      },
+      {
+        "id": "banana",
+        "picture": "banana"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      }
+    ],
+    "clues": [
+      {
+        "id": "sana-apple",
+        "who": "sana",
+        "has": "apple"
+      },
+      {
+        "id": "sana-no-green",
+        "who": "sana",
+        "not": "green"
+      },
+      {
+        "id": "pear-red",
+        "thing": "pear",
+        "with": "red"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "No fruit"
+    },
+    "box": ["pear", "banana", "apple", "none", "untold"],
+    "goal": {
+      "match": {
+        "with": "green"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "banana"
+        },
+        "state": {
+          "chosen": "banana"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-banana"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "sana",
+          "lost": ["pear", "banana"],
+          "left": ["apple"],
+          "by": ["sana-apple"]
+        },
+        {
+          "name": "mateo",
+          "lost": ["apple"],
+          "left": ["pear", "banana"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "wren",
+          "lost": ["apple"],
+          "left": ["pear", "banana"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "sana",
+          "lost": ["red", "green"],
+          "left": ["blue"],
+          "by": ["sana-no-green", "pear-red"]
+        },
+        {
+          "name": "mateo",
+          "lost": ["blue"],
+          "left": ["red", "green"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "wren",
+          "lost": ["blue"],
+          "left": ["red", "green"],
+          "by": ["one-each"]
+        },
+        {
+          "thing": "green",
+          "lost": ["apple", "pear"],
+          "left": ["banana"],
+          "by": ["pear-red", "the tables"]
+        }
+      ]
+    }
+  }
+}

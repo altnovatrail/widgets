@@ -9,7 +9,10 @@ import type { Teller, TellerLook } from "../../kinds/logic/truth.js";
 import { creature, type Shape } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, ellipse, path, rect } from "../line/shapes.js";
-import { thingFigures } from "../line/thing.js";
+import { MARKS, type Marks, thingFigures } from "../line/thing.js";
+
+/** The line's marks of colours, but for blue's cross: over a table it reads as a "no" put there. */
+export const TABLE_MARKS: Marks = { ...MARKS, blue: "triangle" };
 
 /** Figures of a square of 100 by 100, and the class of the look of the group that holds them. */
 export interface Pictured {
@@ -37,7 +40,8 @@ export function thingPictured(
   scene: Pick<Scene, "signs">,
   thing: Thing,
 ): Pictured & { readonly words: readonly string[] } {
-  if (!("signs" in thing)) return { look: "thing", figures: thingFigures(thing), words: [] };
+  if (!("signs" in thing))
+    return { look: "thing", figures: thingFigures(thing, TABLE_MARKS), words: [] };
   const drawn = creature({ signs: scene.signs ?? [] }, thing);
   return {
     look: `creature ${drawn.colour}`,

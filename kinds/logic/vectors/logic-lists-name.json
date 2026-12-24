@@ -1,0 +1,156 @@
+{
+  "description": "Two lists with a goal on a name: the box holds things of the second list, so what Omid has is a house, the green one.",
+  "scene": {
+    "who": [
+      {
+        "id": "rita",
+        "name": "Rita"
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas"
+      },
+      {
+        "id": "omid",
+        "name": "Omid"
+      }
+    ],
+    "what": [
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      },
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "turtle",
+        "picture": "turtle"
+      }
+    ],
+    "second": [
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "clues": [
+      {
+        "id": "rita-yellow",
+        "who": "rita",
+        "has": "yellow"
+      },
+      {
+        "id": "turtle-green",
+        "thing": "turtle",
+        "with": "green"
+      },
+      {
+        "id": "lukas-cat",
+        "who": "lukas",
+        "has": "cat"
+      }
+    ],
+    "table": true,
+    "box": ["green", "yellow", "white"],
+    "goal": {
+      "match": {
+        "what": "omid"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "white"
+        },
+        "state": {
+          "chosen": "white"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "green"
+        },
+        "state": {
+          "chosen": "green"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-green"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "lukas",
+          "lost": ["parrot", "turtle"],
+          "left": ["cat"],
+          "by": ["lukas-cat"]
+        },
+        {
+          "name": "rita",
+          "lost": ["cat"],
+          "left": ["parrot", "turtle"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "omid",
+          "lost": ["cat"],
+          "left": ["parrot", "turtle"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "rita",
+          "lost": ["green", "white"],
+          "left": ["yellow"],
+          "by": ["rita-yellow"]
+        },
+        {
+          "name": "rita",
+          "lost": ["turtle"],
+          "left": ["parrot"],
+          "by": ["turtle-green"]
+        },
+        {
+          "name": "omid",
+          "lost": ["parrot"],
+          "left": ["turtle"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lukas",
+          "lost": ["green", "yellow"],
+          "left": ["white"],
+          "by": ["turtle-green", "one-each"]
+        },
+        {
+          "name": "omid",
+          "lost": ["yellow", "white"],
+          "left": ["green"],
+          "by": ["turtle-green"]
+        }
+      ]
+    }
+  }
+}
