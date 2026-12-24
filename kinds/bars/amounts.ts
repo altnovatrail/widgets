@@ -100,7 +100,8 @@ const formOf = (strips: readonly Strip[], over: Over): Form => {
     return plus(wholeForm(strip(over.more)), wholeForm(strip(over.than)), -1);
   }
   if (over.of === "all") {
-    return strips.map(wholeForm).reduce((sum, form) => plus(sum, form, 1));
+    const [first, ...rest] = strips.map(wholeForm);
+    return rest.reduce((sum, form) => plus(sum, form, 1), first as Form);
   }
   const cut = strip(over.strip) as Extract<Strip, { readonly form: "into" }>;
   const at = over.of === "left" ? over.after : over.cut - 1;

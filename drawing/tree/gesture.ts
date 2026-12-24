@@ -133,7 +133,10 @@ export function reaching(
         { axis, side: 0, by: own[axis][0] - its[axis][1] },
         { axis, side: 1, by: its[axis][0] - own[axis][1] },
       ]);
-      const away = off.reduce((far, o) => (o.by > far.by ? o : far));
+      const away = off.reduce(
+        (far, o) => (o.by > far.by ? o : far),
+        off[0] as (typeof off)[number],
+      );
       // An edge two boxes share comes off a hundredth over or under nothing by the arithmetic.
       if (away.by < -0.01) {
         if (taps.has(id) && box.width > target.box.width) {

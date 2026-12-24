@@ -132,12 +132,15 @@ const forward = (side: Pick<PlaneSide, "from" | "to">): boolean =>
 /** Whether two corners stand at one place. */
 const samePlace = (a: Place, b: Place): boolean => a.x === b.x && a.y === b.y;
 
+/** The greatest place a corner may stand at. */
+const farthest = { x: maxCoordinate, y: maxCoordinate } as const;
+
 /** A corner's place, [x, y], each no more than the greatest given. */
 export function readPlace(
   value: unknown,
   at: string,
   errors: SceneError[],
-  most: { readonly x: number; readonly y: number } = { x: maxCoordinate, y: maxCoordinate },
+  most: { readonly x: number; readonly y: number } = farthest,
 ): Place | undefined {
   const pair = array(value, at, errors, 2, 2);
   if (pair === undefined) return undefined;

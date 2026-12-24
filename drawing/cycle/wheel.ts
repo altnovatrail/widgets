@@ -462,7 +462,8 @@ function wheelAt(scene: WheelScene, centre: Point, s: number) {
   const numbers = rings.flatMap((ring) =>
     gaps.map((g) => hopBox(centre, ring, g.angle, widest(scene), hopSize)),
   );
-  const lowest = gaps.map((g) => g.box).reduce((a, b) => (b.y > a.y ? b : a));
+  const boxes = gaps.map((g) => g.box);
+  const lowest = boxes.reduce((a, b) => (b.y > a.y ? b : a), boxes[0] as (typeof boxes)[number]);
   const sheets: LaidSheet[] = [];
   for (const each of wheel.sheets) {
     if (each.at === null) continue;

@@ -283,7 +283,7 @@ export function readPainted(
 /** A cube's corner in sight, its three colours in one order whichever way the cube is turned. */
 export function cornerText({ top, front, right }: Painted): string {
   const round = [top, front, right];
-  const first = round.indexOf([...round].sort()[0] as Color);
+  const first = round.indexOf([...round].sort((a, b) => (a < b ? -1 : 1))[0] as Color);
   return [...round.slice(first), ...round.slice(0, first)].join(" ");
 }
 
