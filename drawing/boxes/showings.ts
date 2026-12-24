@@ -67,14 +67,15 @@ const onTable = (scene: Scene, out: ReadonlyMap<Color, number>): string[] =>
   );
 
 /**
- * The boxes that stay short of what is wanted with every ball out: of a colour named, its box; of
- * k of any one colour, every box; of one of each, the box of each colour named the bag lacks.
+ * The boxes that stay short of what is wanted with every ball out: of k of any one colour, every
+ * box; else the box of each part of the wish that asks more balls of its colour than the bag has.
  */
 function shortBoxes(scene: Scene, want: Want): string[] {
-  const named = "each" in want ? want.each : want.of === null ? null : [want.of];
-  const need = "each" in want ? 1 : want.k;
+  const parts = "all" in want ? want.all : [want];
   return scene.balls
-    .filter(({ color, count }) => (named === null || named.includes(color)) && count < need)
+    .filter(({ color, count }) =>
+      parts.some(({ k, of }) => (of === null || of === color) && count < k),
+    )
     .map(({ color }) => boxPart(color));
 }
 

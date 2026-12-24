@@ -1,0 +1,172 @@
+{
+  "description": "The key's box played by the bag, 2 red and 2 blue wanted at once: the bag gives 6 red, a blue, 3 green, then the second blue, 11; the ninth ball, enough where red alone runs short, is not.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 6
+        },
+        {
+          "color": "blue",
+          "count": 4
+        },
+        {
+          "color": "green",
+          "count": 3
+        }
+      ]
+    },
+    "draw": {
+      "label": "Take one without looking"
+    },
+    "moves": ["draw"],
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 2,
+            "of": "red"
+          },
+          {
+            "k": 2,
+            "of": "blue"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": 9
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "blue": 1,
+            "green": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "blue": 1,
+            "green": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "blue": 2,
+            "green": 3
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "green"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "blue"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 6,
+          "blue": 2,
+          "green": 3
+        }
+      }
+    ]
+  }
+}

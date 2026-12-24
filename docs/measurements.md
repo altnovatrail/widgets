@@ -1001,7 +1001,7 @@ The first run gave every bag within the limits the same end, states and work, at
 | 4 colours of 12, 13 red, never | unreachable | 28,561 | 13,522,540 | 114.4 | 64.4 | 192.0 | 90.0 | 366.3 |
 | 9 colours of 2, 3 red, never | unreachable | 19,683 | 16,846,471 | 176.4 | 108.6 | 312.0 | 157.0 | 644.9 |
 
-- The course's bags take at most 175 states and 55,011 units of work, the three green bibs among fourteen, 2.3 ms on the stand-in for a phone; the largest bag a scene holds, 729 states and 237,658 units whatever its goal, at most 15 ms there.
+- The course's bags take at most 175 states and 55,011 units of work, the three green bibs among fourteen, 2.3 ms on the stand-in for a phone; the bag of three colours of eight, 729 states and 237,658 units whatever its goal, at most 15 ms there. The largest bag a scene holds, four colours of six, takes 2,401 states and 1,017,490 units, not timed: at the slowest unit below, 64 ms there.
 - A unit of work takes 27 to 63 ns on the stand-in over the games of 100,000 units and more, the slowest the bag of three colours of eight that never meets its goal, 15.0 ms in the first run and 6.9 ms in the second, where a small game's fixed cost weighs; over the games of a million units and more, 27 to 38 ns. At 63 ns a unit, the limit of 15,000,000 ends within 0.95 s on the stand-in; at the limit itself the bag of nine colours of two stops in 0.59 s there.
 - The largest game measured within the limit of work is six colours of four, 15,625 states, 0.34 s on the stand-in; the limit of 20,000 states stops four colours of twelve, 28,561 states, at 8,976,909 units, in 0.25 s there.
 - Every bag ends at the same states and work in Node and in each engine, which `scripts/games.engines.test.ts` holds.

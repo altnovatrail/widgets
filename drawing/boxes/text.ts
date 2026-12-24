@@ -1,6 +1,7 @@
 // The words of the panel of boxes in the text language: the panel's name and what its keys
 // do; the parts' labels for a screen reader and the log of calls — the bag by its look, "jar of
-// balls", so that it is never taken for a box on the table, a colour's row and each of its balls,
+// balls", so that it is never taken for a box on the table, and what the goal wants of it, a
+// colour's row and each of its balls,
 // a colour's box on the table and each of its slots, the button by the scene's words, an option by
 // its label — and what a part shows of a state: the balls still in the bag and in a row, a ball
 // taken, a box's balls, a slot empty or filled, the bag empty under the button, the option chosen;
@@ -8,7 +9,7 @@
 // the unluckiest handful, a part of the answer ringed.
 // A colour agrees in Russian with the noun it names. A language it lacks falls back to English.
 
-import type { Color, Look } from "../../kinds/boxes/scene.js";
+import type { Color, Look, Want } from "../../kinds/boxes/scene.js";
 import { colourName, gearColour, type Language } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -72,6 +73,38 @@ function colour(color: Color, lang: Language, feminine: boolean): string {
 /** A count of balls with its noun: "1 ball", "4 balls", "шаров: 4". */
 export const ballsSaid = (count: number, lang: Language): string =>
   lang === "ru" ? `шаров: ${count}` : `${count} ${count === 1 ? "ball" : "balls"}`;
+
+/** A colour of so many, in Russian in the genitive plural: «красных 2». */
+const many: Readonly<Record<Color, string>> = {
+  red: "красных",
+  orange: "оранжевых",
+  yellow: "жёлтых",
+  green: "зелёных",
+  blue: "синих",
+  purple: "фиолетовых",
+  pink: "розовых",
+  white: "белых",
+  brown: "коричневых",
+  black: "чёрных",
+  gray: "серых",
+};
+
+/**
+ * What the goal wants of the bag, every part of it, in the scene's words: "wanted: 2 red and 3
+ * blue", «нужно: красных 2 и синих 3»; k of any one colour "wanted: 2 of one colour".
+ */
+export function wantSaid(want: Want, lang: Language): string {
+  const ru = lang === "ru";
+  if (!("all" in want) && want.of === null) {
+    return ru ? `нужно: одного цвета ${want.k}` : `wanted: ${want.k} of one colour`;
+  }
+  const parts = "all" in want ? want.all : [{ k: want.k, of: want.of as Color }];
+  const said = parts.map(({ k, of }) => (ru ? `${many[of]} ${k}` : `${k} ${of}`));
+  const last = said.at(-1) as string;
+  const list =
+    said.length < 2 ? last : `${said.slice(0, -1).join(", ")} ${ru ? "и" : "and"} ${last}`;
+  return `${ru ? "нужно" : "wanted"}: ${list}`;
+}
 
 /** A colour's row in the bag: "red row", «красный ряд». */
 export const rowLabel = (color: Color, lang: Language): string =>

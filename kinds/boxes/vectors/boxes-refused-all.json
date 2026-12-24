@@ -1,0 +1,55 @@
+{
+  "description": "What the kind refuses of a wish of parts: two parts of one colour, a colour the bag lacks and a count of none.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 3
+        },
+        {
+          "color": "blue",
+          "count": 2
+        }
+      ]
+    },
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 2,
+            "of": "red"
+          },
+          {
+            "k": 1,
+            "of": "red"
+          },
+          {
+            "k": 0,
+            "of": "green"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/sure/all/1/of",
+        "message": "a colour no other part has"
+      },
+      {
+        "path": "/goal/sure/all/2/k",
+        "message": "a whole number from 1 to 12"
+      },
+      {
+        "path": "/goal/sure/all/2/of",
+        "message": "a colour of the bag"
+      }
+    ]
+  }
+}

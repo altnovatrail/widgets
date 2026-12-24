@@ -4,9 +4,10 @@ import { boxesKind } from "./kind.js";
 
 /**
  * The most states a scene's whole state graph may hold, at a build and on a device alike: the
- * value of line's. A bag has a state for each count out of each colour, at most 729 — three
- * colours of eight —, times one for each option and one for none where a tap chooses: five
- * options keep the largest bag within it, six pass it, and that scene does not decide.
+ * value of line's. A bag has a state for each count out of each colour, at most 2,401 — four
+ * colours of six —, so every bag decides where no tap chooses; where one does, times one for each
+ * option and one for none: three colours of eight, 729, keep within it with five options and pass
+ * it with six, four colours of six pass it with any, and a scene past it does not decide.
  */
 export const limit = 5_000;
 

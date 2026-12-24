@@ -76,6 +76,24 @@ describe("the worst luck", () => {
     expect(unluckyShown(anyTwo, {})).toMatchObject({ framed: ["box-red", "box-blue"] });
   });
 
+  test("of a wish of parts, the longer of its unlucky handfuls, or the one the table is on", () => {
+    const both = named("sure-to-get-3-key");
+    expect(unluckyShown(both, { out: {} })).toEqual({
+      ...NOTHING,
+      faded: [...slots("red", 1, 6), "box-blue.1", ...slots("green", 1, 3), "box-blue.2"],
+      framed: ["box-blue.2"],
+    });
+    expect(unluckyShown(both, { out: { red: 1, blue: 4, green: 3 } })).toMatchObject({
+      faded: ["box-red.2"],
+      framed: ["box-red.2"],
+    });
+    expect(unluckyShown(named("boxes-all-never"), { out: { red: 4 } })).toEqual({
+      ...NOTHING,
+      faded: ["box-blue.1"],
+      framed: ["box-blue"],
+    });
+  });
+
   test("is refused with no goal and on a table that holds what is wanted", () => {
     expect(unluckyShown(named("boxes-look"), {})).toBe("no-goal");
     expect(unluckyShown(key, { out: { blue: 1 } })).toBe("no-answer");
@@ -124,6 +142,21 @@ describe("the answer", () => {
     expect(answerShown(each, { out: { red: 2, blue: 1 } })).toMatchObject({
       numbered: ["box-red.1", "box-red.2", "box-blue.1"],
       framed: ["box-blue.1"],
+    });
+  });
+
+  test("of a wish of parts, the ball that helped its short part last, and no shorter handful", () => {
+    const bag = named("sure-to-get-3-key-sure");
+    const table = { out: { red: 6, blue: 2, green: 3 } };
+    expect(answerShown(bag, table)).toEqual({
+      faded: [],
+      numbered: [...slots("red", 1, 6), "box-blue.1", ...slots("green", 1, 3), "box-blue.2"],
+      framed: ["box-blue.2"],
+    });
+    expect(answerShown(bag, { out: { red: 1, blue: 4, green: 3 } })).toBe("other-handful");
+    const riddle = named("sure-to-get-3-riddle");
+    expect(answerShown(riddle, { chosen: null })).toMatchObject({
+      framed: ["box-pink.3", "option-10"],
     });
   });
 

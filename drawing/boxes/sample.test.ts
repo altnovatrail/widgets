@@ -32,6 +32,7 @@ describe("what a vector draws", () => {
       expect.arrayContaining(["a basket", "colour brown", "colour black", "colour gray"]),
     );
     expect([...things(vectorOf("boxes-unlucky-key"))]).toContain("goal unlucky");
+    expect([...things(vectorOf("sure-to-get-play-tent-poles"))]).toContain("the most colours");
   });
 
   test("names the taps played to a state, from the vector's start, and the bag emptied", () => {

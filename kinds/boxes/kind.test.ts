@@ -11,7 +11,7 @@ import schema from "./boxes.schema.json" with { type: "json" };
 import { boxes, limit, workLimit } from "./index.ts";
 import { chosenOf, holds, type Move, outOf, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
-import { colors, maxBalls, readWant } from "./scene.ts";
+import { type Color, colors, maxBalls, readWant } from "./scene.ts";
 import { boxesSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): Scene => {
@@ -64,6 +64,8 @@ const keyBag = {
 const without = (o: object, ...names: string[]) =>
   Object.fromEntries(Object.entries(o).filter(([name]) => !names.includes(name)));
 
+const ones = (...names: Color[]) => ({ all: names.map((of) => ({ k: 1, of })) });
+
 const want = (members: unknown, balls = key.bag.balls) => {
   const errors: { path: string; message: string }[] = [];
   const read = readWant(members, "/w", errors, balls as never);
@@ -99,14 +101,38 @@ describe("the scene", () => {
     ]);
   });
 
-  test("reads what a goal wants: k with an optional of, or each", () => {
+  test("reads what a goal wants: k with an optional of, each, or all its parts", () => {
     expect(want({ k: 2 })).toEqual({ k: 2, of: null });
     expect(want({ k: 1, of: "blue" })).toEqual({ k: 1, of: "blue" });
-    expect(want({ each: true })).toEqual({ each: ["red", "blue", "yellow"] });
-    expect(want({ each: ["yellow", "red"] })).toEqual({ each: ["yellow", "red"] });
-    const message = "each alone, or k with an optional of";
-    expect(want({ k: 1, each: true })).toEqual([{ path: "/w", message }]);
-    expect(want({ of: "red" })).toEqual([{ path: "/w", message }]);
+    expect(want({ each: true })).toEqual(ones("red", "blue", "yellow"));
+    expect(want({ each: ["yellow", "red"] })).toEqual(ones("yellow", "red"));
+    const both = [
+      { k: 2, of: "red" },
+      { k: 3, of: "blue" },
+    ];
+    expect(want({ all: both })).toEqual({ all: both });
+    const message = "each or all alone, or k with an optional of";
+    for (const other of [
+      { k: 1, each: true },
+      { k: 1, all: both },
+      { each: true, all: both },
+      { of: "red", all: both },
+      { of: "red" },
+      {},
+    ]) {
+      expect(want(other)).toEqual([{ path: "/w", message }]);
+    }
+    expect(want({ all: "red" })).toHaveLength(1);
+    expect(want({ all: both.slice(0, 1) })).toHaveLength(1);
+    expect(want({ all: [...both, { k: 1, of: "yellow" }, { k: 1, of: "red" }] })).toHaveLength(1);
+    expect(want({ all: [both[0], "blue"] })).toEqual([{ path: "/w/all/1", message: "an object" }]);
+    expect(want({ all: [both[0], { of: "blue" }] })).toHaveLength(1);
+    expect(want({ all: [both[0], { k: 1, of: "red" }] })).toEqual([
+      { path: "/w/all/1/of", message: "a colour no other part has" },
+    ]);
+    expect(want({ all: [both[0], { k: 1, of: "white" }] })).toEqual([
+      { path: "/w/all/1/of", message: "a colour of the bag" },
+    ]);
     expect(want({ each: false })).toEqual([
       { path: "/w/each", message: "true, or a list of colours of the bag" },
     ]);
@@ -320,6 +346,26 @@ describe("the goal unlucky", () => {
     expect(holding({ each: true }, { red: 4, blue: 3 })).toBe(false);
     expect(holding({ each: true }, { red: 1, blue: 1, yellow: 1 })).toBe(true);
     expect(holding({ each: ["red", "blue"] }, { red: 1, blue: 1 })).toBe(true);
+    const all = [
+      { k: 2, of: "red" },
+      { k: 2, of: "blue" },
+    ];
+    expect(holding({ all }, { red: 4, blue: 1, yellow: 2 })).toBe(false);
+    expect(holding({ all }, { red: 1, blue: 3, yellow: 2 })).toBe(false);
+    expect(holding({ all }, { red: 2, blue: 2 })).toBe(true);
+  });
+
+  test("of a wish of parts keeps the larger of its unlucky handfuls, each part's own", () => {
+    const bag = { look: "box", balls: [ball("red", 6), ball("blue", 4), ball("green", 3)] };
+    const asks = (unlucky: object) =>
+      proofJson(prove(boxes, { bag, moves: ["out"], goal: { unlucky } }, "0"));
+    const [red, blue] = [
+      { k: 2, of: "red" },
+      { k: 2, of: "blue" },
+    ];
+    expect(asks(red)).toMatchObject({ key: 8, ends: [{ out: { red: 1, blue: 4, green: 3 } }] });
+    expect(asks(blue)).toMatchObject({ key: 10, ends: [{ out: { red: 6, blue: 1, green: 3 } }] });
+    expect(asks({ all: [red, blue] })).toEqual(asks(blue));
   });
 
   test("is met where the table lacks it, its key the most balls out so, by the core of enumeration", () => {
@@ -460,7 +506,7 @@ describe("the kind's vectors of sure", () => {
   const sure = readdirSync(dir)
     .filter((file) => file.endsWith(".json"))
     .map((file) => [file, JSON.parse(readFileSync(new URL(file, dir), "utf8"))] as const)
-    .filter(([, vector]) => vector.scene.goal?.sure !== undefined);
+    .filter(([, vector]) => vector.scene.goal?.sure !== undefined && "key" in vector.proof);
 
   test("hold the twenty tasks of the topic, each its task's key", () => {
     const course = scenes().filter((bag) => bag.key !== undefined);
@@ -513,6 +559,43 @@ describe("the limits", () => {
     expect(proofJson(prove(boxes, bag, "0"))).toMatchObject({ key: 7, ends: [{ chosen: null }] });
   });
 
+  const four = {
+    bag: { look: "box", balls: ["red", "blue", "pink", "white"].map((c) => ball(c, 6)) },
+    moves: ["out"],
+  };
+  const parts = {
+    all: [
+      { k: 6, of: "red" },
+      { k: 6, of: "blue" },
+      { k: 6, of: "pink" },
+    ],
+  };
+
+  test("hold every bag of four colours where no tap chooses, by taps and by the bag's game", {
+    timeout: 60_000,
+  }, () => {
+    const graph = stateGraph(boxes, { ...four, goal: { unlucky: parts } }, "0");
+    expect(graph.ok && graph.graph.nodes.length).toBe(2_401);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 2);
+    expect(bagGraph(read({ ...four, goal: { sure: parts } }))?.nodes.length).toBe(2_401);
+    expect(proofJson(prove(boxes, { ...four, goal: { sure: parts } }, "0"))).toMatchObject({
+      key: 24,
+    });
+    // No bag of four colours within the balls it holds has more states than four of six.
+    let most = 0;
+    for (let a = 1; a <= 12; a++)
+      for (let b = 1; b <= 12; b++)
+        for (let c = 1; c <= 12; c++) {
+          const d = Math.min(12, maxBalls - a - b - c);
+          if (d > 0) most = Math.max(most, (a + 1) * (b + 1) * (c + 1) * (d + 1));
+        }
+    expect(most).toBe(2_401);
+    const chosen = { ...four, options: opts(1, 2), moves: ["out", "choose"] };
+    expect(proofJson(prove(boxes, { ...chosen, goal: { unlucky: parts } }, "0"))).toEqual({
+      undecided: "limit",
+    });
+  });
+
   test("leave the largest bag with six options undecided", () => {
     expect(729 * 7).toBeGreaterThan(limit);
     expect(proofJson(prove(boxes, largest(6), "0"))).toEqual({ undecided: "limit" });
@@ -539,6 +622,11 @@ describe("the schema", () => {
   const keyValid = ajv.compile({ $ref: `${id}#/$defs/key` });
 
   const goal = (unlucky: object) => ({ ...key, goal: { unlucky } });
+  const two = [
+    { k: 2, of: "red" },
+    { k: 3, of: "blue" },
+  ];
+  const all = (parts: unknown) => goal({ all: parts });
   const balls = (...items: object[]) => ({ ...key, bag: { look: "box", balls: items } });
 
   // A scene, whether the schema takes it, and whether the kind reads it. The kind refuses some
@@ -560,12 +648,31 @@ describe("the schema", () => {
     ["no bag", without(key, "bag"), false, false],
     ["a bag of no look", { ...key, bag: { look: "sack", balls: key.bag.balls } }, false, false],
     ["no balls", balls(), false, false],
+    ["four colours", balls(...["red", "blue", "pink", "white"].map((c) => ball(c, 1))), true, true],
     [
-      "four colours",
-      balls(...["red", "blue", "pink", "white"].map((c) => ball(c, 1))),
+      "five colours",
+      balls(...["red", "blue", "pink", "white", "gray"].map((c) => ball(c, 1))),
       false,
       false,
     ],
+    ["a wish of two parts", all(two), true, true],
+    ["a wish of three parts", all([...two, { k: 1, of: "yellow" }]), true, true],
+    ["a wish of one part", all(two.slice(1)), false, false],
+    ["a wish of four parts", all([...two, ...two]), false, false],
+    ["a part of any colour", all([{ k: 2 }, { k: 1, of: "red" }]), false, false],
+    [
+      "a part of no ball",
+      all([
+        { k: 0, of: "red" },
+        { k: 1, of: "blue" },
+      ]),
+      false,
+      false,
+    ],
+    ["parts and k", goal({ k: 1, all: two }), false, false],
+    ["parts and each", goal({ each: true, all: two }), false, false],
+    ["two parts of one colour", all([two[0], two[0]]), true, false],
+    ["a part of a colour the bag lacks", all([two[0], { k: 1, of: "pink" }]), true, false],
     ["13 of a colour", balls(ball("red", 13)), false, false],
     ["a colour of no name", balls(ball("violet", 1)), false, false],
     ["a ball with no count", balls({ color: "red" }), false, false],

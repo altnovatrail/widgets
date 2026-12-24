@@ -1,0 +1,367 @@
+{
+  "description": "The lesson's Ключ of grade 3: a box of 6 red, 4 blue and 3 green balls, 2 red and 2 blue wanted at once; the handful short of blue, 10, the most the table holds without the wish; 2 red and 2 blue, lucky, which holds it; the handful short of red, 8, which a second red ball ends.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 6
+        },
+        {
+          "color": "blue",
+          "count": 4
+        },
+        {
+          "color": "green",
+          "count": 3
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "all": [
+          {
+            "k": 2,
+            "of": "red"
+          },
+          {
+            "k": 2,
+            "of": "blue"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "green": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "green": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "red": 6,
+            "blue": 1,
+            "green": 3
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "blue": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "blue": 2
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "blue": 1,
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "blue": 2,
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "blue": 3,
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "blue"
+        },
+        "state": {
+          "out": {
+            "blue": 4,
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1,
+            "blue": 4,
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2,
+            "blue": 4,
+            "green": 3
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "red"
+        },
+        {
+          "out": "blue"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "red": 6,
+          "blue": 1,
+          "green": 3
+        }
+      }
+    ]
+  }
+}

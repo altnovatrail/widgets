@@ -1,0 +1,233 @@
+{
+  "description": "A task of grade 3's topic: a basket of 4 white and 7 red balls, 1 white and 2 red wanted at once; 7 red come first, so 8, and a lucky handful of 3 holds it.",
+  "scene": {
+    "bag": {
+      "look": "basket",
+      "balls": [
+        {
+          "color": "white",
+          "count": 4
+        },
+        {
+          "color": "red",
+          "count": 7
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 1,
+            "of": "white"
+          },
+          {
+            "k": 2,
+            "of": "red"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 4
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "red": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "white"
+        },
+        "state": {
+          "out": {
+            "white": 1,
+            "red": 7
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "white"
+        },
+        "state": {
+          "out": {
+            "white": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "white": 1,
+            "red": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "out": "red"
+        },
+        "state": {
+          "out": {
+            "white": 1,
+            "red": 2
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "red"
+        },
+        {
+          "move": {
+            "draw": 1
+          },
+          "answer": "white"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "white": 1,
+          "red": 7
+        }
+      }
+    ]
+  }
+}

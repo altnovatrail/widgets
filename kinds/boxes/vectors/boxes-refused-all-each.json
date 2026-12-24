@@ -1,0 +1,44 @@
+{
+  "description": "What the child wants given two ways at once, each beside all.",
+  "scene": {
+    "bag": {
+      "look": "box",
+      "balls": [
+        {
+          "color": "red",
+          "count": 3
+        },
+        {
+          "color": "blue",
+          "count": 2
+        }
+      ]
+    },
+    "goal": {
+      "sure": {
+        "all": [
+          {
+            "k": 2,
+            "of": "red"
+          },
+          {
+            "k": 1,
+            "of": "blue"
+          }
+        ],
+        "each": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/sure",
+        "message": "each or all alone, or k with an optional of"
+      }
+    ]
+  }
+}

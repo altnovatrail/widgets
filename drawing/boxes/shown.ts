@@ -21,6 +21,7 @@ import {
   rowLabel,
   said,
   slotLabel,
+  wantSaid,
 } from "./text.js";
 
 /** The balls out of each colour at a state, by its row's place in the scene. */
@@ -62,7 +63,8 @@ export function shownFigures(
 }
 
 /**
- * Every part the panel reports at a state, in the order of the kind's parts: the bag, each row with
+ * Every part the panel reports at a state, in the order of the kind's parts: the bag, with what the
+ * goal wants of it, each row with
  * its balls, each box with its slots, the button, the options.
  */
 export function partsOf(l: Layout, scene: Scene, state: State, lang: Language): StagePart[] {
@@ -107,8 +109,10 @@ export function partsOf(l: Layout, scene: Scene, state: State, lang: Language): 
             box: l.button.box,
           },
         ];
+  const inBag = ballsSaid(left, lang);
+  const holds = scene.goal === null ? inBag : `${inBag}, ${wantSaid(scene.goal.want, lang)}`;
   return [
-    { id: BAG, label: words.looks[scene.look], look: ballsSaid(left, lang), box: l.bag },
+    { id: BAG, label: words.looks[scene.look], look: holds, box: l.bag },
     ...rows,
     ...boxes,
     ...button,

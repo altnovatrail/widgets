@@ -1,0 +1,327 @@
+{
+  "description": "The lesson's Шкатулка of grade 3, the riddle's jar taken out of: 7 green and 2 pink, 9, the most without 1 green and 3 pink; every pink ball, 8, is the smaller handful; 1 green and 3 pink meet it no more.",
+  "scene": {
+    "bag": {
+      "look": "jar",
+      "balls": [
+        {
+          "color": "green",
+          "count": 7
+        },
+        {
+          "color": "pink",
+          "count": 8
+        }
+      ]
+    },
+    "moves": ["out"],
+    "goal": {
+      "unlucky": {
+        "all": [
+          {
+            "k": 1,
+            "of": "green"
+          },
+          {
+            "k": 3,
+            "of": "pink"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "out": {}
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 7
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "green": 7,
+            "pink": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "green": 7,
+            "pink": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 4
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 5
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 6
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 7
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "pink": 8
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "out": "green"
+        },
+        "state": {
+          "out": {
+            "green": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "green": 1,
+            "pink": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "green": 1,
+            "pink": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "out": "pink"
+        },
+        "state": {
+          "out": {
+            "green": 1,
+            "pink": 3
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "green"
+        },
+        {
+          "out": "pink"
+        },
+        {
+          "out": "pink"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "out": {
+          "green": 7,
+          "pink": 2
+        }
+      }
+    ]
+  }
+}
