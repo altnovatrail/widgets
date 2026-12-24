@@ -18,6 +18,7 @@ import {
 import { TARGET } from "./layout.ts";
 import {
   coinVectors,
+  NARROW,
   namedCoins,
   overlap,
   PANEL,
@@ -340,6 +341,69 @@ describe("the brief's sizes", () => {
     expect(balanced(8, 7)).toEqual([4, 4]);
     expect(balanced(7, 3)).toEqual([3, 2, 2]);
     expect(balanced(6, 6)).toEqual([6]);
+  });
+});
+
+describe("a panel narrower than the brief's phone", () => {
+  const sides = (l: CoinsLayout) => l.slots.map((s) => s.width);
+
+  test("holds the whole tray of eight in its frame, every slot alike, on Шкатулка of grade 3", () => {
+    for (const width of NARROW) {
+      const l = coinsLayout(namedCoins("coins-3-box"), width);
+      const edge = COIN_SIZES.phone.edge;
+      const at = String(width);
+      expect(l.slots, at).toHaveLength(8);
+      expect(l.tray?.x, at).toBeGreaterThanOrEqual(edge);
+      expect(right(l.tray as Box), at).toBeLessThanOrEqual(width - edge + 0.01);
+      for (const [i, s] of l.slots.entries()) {
+        expect(within(s, l.tray as Box), `${at} ${i}`).toBe(true);
+        expect(s.width, at).toBeCloseTo(l.slots[0]?.width as number);
+        expect(
+          l.slots.slice(i + 1).every((o) => !overlap(s, o)),
+          at,
+        ).toBe(true);
+      }
+      // A coin's number is some 0.4 of its side: 9 px and more on a sheet drawn back.
+      expect(l.slots[0]?.width, at).toBeGreaterThan(22);
+    }
+  });
+
+  test("shrinks the tray and the strip with the width, never by a jump, from the size of a phone's 298", () => {
+    const six = sceneOf({
+      coins: {
+        goods: [{ id: "kite", picture: "kite", price: 9 }],
+        strip: [50, 20, 10, 5, 2, 1],
+        tray: 8,
+      },
+      moves: ["take"],
+    });
+    const at = (width: number) => coinsLayout(six, width);
+    expect(sides(at(PANEL))).toEqual(Array(8).fill(32));
+    for (let width = PANEL; width > 200; width--) {
+      const [l, less] = [at(width), at(width - 1)];
+      for (const [a, b] of [
+        [l.slots[0], less.slots[0]],
+        [l.slots[7], less.slots[7]],
+        [l.strip[0]?.box, less.strip[0]?.box],
+        [l.strip[5]?.box, less.strip[5]?.box],
+      ] as [Box, Box][]) {
+        expect(a.width - b.width, String(width)).toBeGreaterThanOrEqual(-0.001);
+        expect(a.width - b.width, String(width)).toBeLessThan(0.2);
+        expect(Math.abs(a.x - b.x), String(width)).toBeLessThan(1.01);
+      }
+      expect(Math.abs(l.height - less.height), String(width)).toBeLessThan(0.5);
+      expect(within(less.strip[5]?.box as Box, { x: 4, y: 0, width: width - 9, height: 999 })).toBe(
+        true,
+      );
+    }
+  });
+
+  test("writes the money counted on as much smaller as its slot", () => {
+    const l = coinsLayout(namedCoins("tree-coins-change-tray"), 210);
+    const share = (l.slots[0]?.width as number) / 32;
+    expect(share).toBeLessThan(1);
+    expect(l.counts[0]?.height).toBeCloseTo(12 * share);
+    expect((l.options[0]?.box.y ?? l.height) > bottom(l.counts[0] as Box)).toBe(true);
   });
 });
 

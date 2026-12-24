@@ -2,6 +2,7 @@
 // ends on the same target is a tap there, and each target plays one move. In the mode of ways a
 // node laid and not grown with children to grow, anywhere in its cell, plays grow, where the scene
 // plays it; an option plays choose, which the rules let go at a second tap on the option chosen.
+// In either mode a target takes a finger a little past its box, where nothing else laid is in its way.
 // The root grown, a node grown, a leaf, a tick cell, a group of the choices and its things take no
 // tap: they are the pen's, or the state's. The move of a fork's option, grow-all, is no tap: a
 // lesson's fork plays it by its view. In the mode of coins a coin of a holder left, any of its
@@ -17,11 +18,12 @@
 import { coinAt, coinPart, HIDDEN, kindPart, TRAY, takenCount } from "../../kinds/tree/coins.js";
 import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
+import type { Box } from "../frame.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import type { CoinsLayout } from "./coinsLayout.js";
 import { takenPlaces } from "./coinsShown.js";
 import type { Layout } from "./layout.js";
-import { isCoins, type TreeLayout } from "./modes.js";
+import { isCoins, partsAt, type TreeLayout } from "./modes.js";
 import { targetsOf } from "./shown.js";
 
 /**
@@ -91,9 +93,80 @@ export function coinTargets(l: CoinsLayout, scene: Scene, state: State): readonl
   return [...holders, ...strip, ...options];
 }
 
-/** What a tap may land on at a state, in the keys' order, in the layout's mode. */
+/**
+ * The side a target's reach grows to where nothing else is laid in its way, CSS px: a phone draws a
+ * high sheet back to about three quarters, where 60 are the 44 a finger asks.
+ */
+export const FINGER = 60;
+
+/** The sides of a box, across and down. */
+const edgesOf = (b: Box) => ({ x: [b.x, b.x + b.width], y: [b.y, b.y + b.height] }) as const;
+
+/**
+ * Each target with its box grown about its middle toward a finger's side, up to halfway to another
+ * target and up to the edge of any other part, so that no two reach over one point and a touch on a
+ * part that takes no tap plays nothing. A part laid within another — a coin in its holder — is not
+ * in its way, nor is the other in the part's; but within another target, a holder that chooses, a
+ * coin keeps to its box, since the frame round it is the holder's.
+ */
+export function reaching(
+  aims: readonly Target[],
+  parts: readonly Pick<StagePart, "id" | "box">[],
+): readonly Target[] {
+  const taps = new Map(aims.map((t) => [t.id, t.box] as const));
+  const laid = [
+    ...[...taps].map(([id, box]) => ({ id, box })),
+    ...parts.filter(({ id }) => !taps.has(id)),
+  ];
+  return aims.map((target): Target => {
+    const own = edgesOf(target.box);
+    const grown = {
+      x: Math.max(0, FINGER - target.box.width) / 2,
+      y: Math.max(0, FINGER - target.box.height) / 2,
+    };
+    const room = { x: [grown.x, grown.x], y: [grown.y, grown.y] };
+    for (const { id, box } of laid) {
+      if (id === target.id) continue;
+      const its = edgesOf(box);
+      // How far the other lies off, before (0) or after (1) the target, along each axis.
+      const off = (["x", "y"] as const).flatMap((axis) => [
+        { axis, side: 0, by: own[axis][0] - its[axis][1] },
+        { axis, side: 1, by: its[axis][0] - own[axis][1] },
+      ]);
+      const away = off.reduce((far, o) => (o.by > far.by ? o : far));
+      // An edge two boxes share comes off a hundredth over or under nothing by the arithmetic.
+      if (away.by < -0.01) {
+        if (taps.has(id) && box.width > target.box.width) {
+          room.x = [0, 0];
+          room.y = [0, 0];
+        }
+        continue;
+      }
+      const least = Math.max(0, taps.has(id) ? away.by / 2 : away.by);
+      const [axis, side] = [room[away.axis], away.side];
+      axis[side] = Math.min(axis[side] as number, least);
+    }
+    const [left, right] = room.x as [number, number];
+    const [above, below] = room.y as [number, number];
+    const { x, y, width, height } = target.box;
+    return {
+      ...target,
+      box: {
+        x: x - left,
+        y: y - above,
+        width: left + width + right,
+        height: above + height + below,
+      },
+    };
+  });
+}
+
+/** What a tap may land on at a state, in the keys' order, in the layout's mode, as far as it reaches. */
 export const reachOf = (l: TreeLayout, scene: Scene, state: State): readonly Target[] =>
-  isCoins(l) ? coinTargets(l, scene, state) : targets(l, scene, state);
+  reaching(
+    isCoins(l) ? coinTargets(l, scene, state) : targets(l, scene, state),
+    partsAt(l, scene, state, "en"),
+  );
 
 /**
  * The parts a move acts on, by their IDs: a lesson's next tap marks them — the node a grow grows,
