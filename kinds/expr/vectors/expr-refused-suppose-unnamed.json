@@ -1,0 +1,21 @@
+{
+  "description": "A scene the schema takes and the kind refuses: a fork on a machine that gives out 140 with its numbers unnamed. Past numbers to 100 the scene names the few numbers its options suppose.",
+  "scene": {
+    "chain": {
+      "ops": ["÷4", "+40"],
+      "tiles": ["?", null, 140]
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/suppose",
+        "message": "the numbers supposed, each named, where the chain tells one past 100"
+      }
+    ]
+  }
+}

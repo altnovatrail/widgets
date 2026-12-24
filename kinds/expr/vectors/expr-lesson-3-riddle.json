@@ -1,0 +1,95 @@
+{
+  "description": "Загадка and Шкатулка of grade 3's lesson of rules, \"The first box takes away 50, the second multiplies by 5, and 300 came out\": a guess by a tap on a card — 70, the trap of undoing -50 first, 60, stopped at the middle tile, and 350, which skips ×5 —, then 110, which 60 times 5 brings to 300; a card chosen again is let go.",
+  "scene": {
+    "chain": {
+      "ops": ["-50", "×5"],
+      "tiles": ["?", null, 300]
+    },
+    "box": [60, 70, 110, 350],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 70
+        },
+        "state": {
+          "filled": {},
+          "chosen": 70
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "filled": {},
+          "chosen": 60
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 350
+        },
+        "state": {
+          "filled": {},
+          "chosen": 350
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 110
+        },
+        "state": {
+          "filled": {},
+          "chosen": 110
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 110
+        },
+        "state": {
+          "filled": {},
+          "chosen": 110
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 110
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 110,
+    "asks": "value",
+    "witness": {
+      "tiles": [110, 60, 300],
+      "ops": [-50, "×5"]
+    }
+  }
+}

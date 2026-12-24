@@ -1,7 +1,7 @@
 // The parts of a scene of expr, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: a tile by its order from the left, "tile-1"; a box by
 // its order, "op-1"; a box of the machine turned round under its box, "turn-op-1"; the row of options,
-// "box", and each of its cards, a number "box-15", an operation "box-add-3" or "box-take-3". The
+// "box", and each of its cards, a number "box-15", an operation "box-add-3", "box-take-3", "box-times-3" or "box-divide-3". The
 // box lays its number cards on a line and its operation cards on a line of their own under them,
 // each in the scene's order, and its parts follow that order. They follow the scene alone, never
 // the layout or the state, so a part keeps its ID on an iPad and on a phone. A scene of rule cards

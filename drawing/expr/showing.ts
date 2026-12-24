@@ -119,7 +119,7 @@ export function written(
       look,
       place.box.x + place.box.width / 2,
       place.box.y + place.box.height / 2,
-      typeof card === "number" ? c.font : writtenSize(c, opOf(card) as Op),
+      writtenSize(c, card, place.box.width),
       cardWritten(card, l.lang),
     );
   const out: Drawn[] = [];

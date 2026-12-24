@@ -1,0 +1,124 @@
+{
+  "description": "The greatest number and the greatest factor: \"? → ×10 → 1000 → -400 → 600 → ÷10 → 60\", every empty tile left to fill, three boxes on a line with 1000 in a phone's smallest tile.",
+  "scene": {
+    "chain": {
+      "ops": ["×10", "-400", "÷10"],
+      "tiles": ["?", null, null, 60]
+    },
+    "box": [100, 1000, 600, 200],
+    "goal": {
+      "run": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 100
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 100
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 200
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 100,
+            "tile-2": 200
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 1000
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 100,
+            "tile-2": 1000
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-3",
+            "card": 600
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 100,
+            "tile-2": 1000,
+            "tile-3": 600
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "tile-1",
+            "card": 100
+          }
+        },
+        {
+          "fill": {
+            "at": "tile-2",
+            "card": 1000
+          }
+        },
+        {
+          "fill": {
+            "at": "tile-3",
+            "card": 600
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "tile-1": 100,
+          "tile-2": 1000,
+          "tile-3": 600
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

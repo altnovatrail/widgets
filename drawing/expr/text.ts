@@ -4,7 +4,16 @@
 // says to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language
 // it lacks falls back to English.
 
-import { type Card, DOUBLE, type Op, type OpWord, opOf } from "../../kinds/expr/chain.js";
+import {
+  type Card,
+  DOUBLE,
+  factorOf,
+  isWord,
+  type Op,
+  type OpWord,
+  opOf,
+  TIMES,
+} from "../../kinds/expr/chain.js";
 
 export { type Language, language } from "../line/text.js";
 
@@ -19,6 +28,8 @@ const words = {
     empty: "empty",
     adds: "adds",
     takes: "takes away",
+    multiplies: "multiplies by",
+    divides: "divides by",
     doubles: "doubles",
     halves: "halves",
     double: "double",
@@ -43,6 +54,8 @@ const words = {
     empty: "пусто",
     adds: "прибавляет",
     takes: "отнимает",
+    multiplies: "умножает на",
+    divides: "делит на",
     doubles: "удваивает",
     halves: "делит пополам",
     double: "удвоить",
@@ -69,7 +82,7 @@ export const said = (lang: Language) => words[lang];
  * box that doubles or halves by its word in the language, "double", «удвоить».
  */
 export function opWritten(op: Op, lang: Language): string {
-  if (typeof op === "string") return words[lang][op];
+  if (typeof op === "string") return isWord(op) ? words[lang][op] : op;
   return op > 0 ? `+${op}` : `−${-op}`;
 }
 
@@ -77,16 +90,18 @@ export function opWritten(op: Op, lang: Language): string {
 export const boxWords = (): readonly string[] =>
   Object.values(words).flatMap((w) => [w.double, w.halve]);
 
-/** What an operation does, in words: "adds 5", "takes away 3", "doubles". */
+/** What an operation does, in words: "adds 5", "takes away 3", "multiplies by 3", "doubles". */
 export function opWords(op: Op, lang: Language): string {
   const w = words[lang];
-  if (typeof op === "string") return op === DOUBLE ? w.doubles : w.halves;
+  if (isWord(op)) return op === DOUBLE ? w.doubles : w.halves;
+  if (typeof op === "string") {
+    return `${op.startsWith(TIMES) ? w.multiplies : w.divides} ${factorOf(op)}`;
+  }
   return `${op > 0 ? w.adds : w.takes} ${Math.abs(op)}`;
 }
 
 /** Whether a card or an operation is a box's word, which the panel writes smaller than a sign. */
-export const isWordCard = (card: Card | Op): card is OpWord =>
-  typeof card === "string" && typeof opOf(card) === "string";
+export const isWordCard = (card: Card | Op): card is OpWord => isWord(card);
 
 /** A card's words: a number's digits, an operation's deed. */
 export const cardWords = (card: Card, lang: Language): string =>

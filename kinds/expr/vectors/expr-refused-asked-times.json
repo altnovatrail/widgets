@@ -1,0 +1,24 @@
+{
+  "description": "A scene the schema takes and the kind refuses: the box asked takes 3 to 21, and the row of options holds both \"+18\" and \"×7\", either of which would be its answer.",
+  "scene": {
+    "chain": {
+      "ops": ["?"],
+      "tiles": [3, 21]
+    },
+    "box": ["+18", "×7", "×6"],
+    "goal": {
+      "op": "op-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "one card at most that does what the box asked does"
+      }
+    ]
+  }
+}

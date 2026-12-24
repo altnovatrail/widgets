@@ -241,6 +241,17 @@ describe("boxes that double and halve", () => {
     goal: { op: "op-2" },
   });
 
+  test("turn round to a division under a box that multiplies, on the fork's room too", () => {
+    const three = read({
+      chain: { ops: ["÷4", "+40"], tiles: ["?", null, 60] },
+      suppose: [200, 80, 400],
+    });
+    const turned = shown(turnedShown(three));
+    expect(turned.turned).toEqual(["×4", -40]);
+    const drawn = laidTurned(three, layout(three, 298), turned);
+    expect(drawn.flatMap((d) => (d.el === "text" ? [d.text] : []))).toEqual(["×4", "−40"]);
+  });
+
   test("turn round to halve under double, written in the text language at a word's size", () => {
     const opposite = shown(turnedShown(doubled));
     expect(opposite.turned).toEqual([-6, "halve"]);

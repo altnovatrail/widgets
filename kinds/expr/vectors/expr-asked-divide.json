@@ -1,0 +1,78 @@
+{
+  "description": "A box asked that divides, between a box that multiplies and the tile out: 9 times 4 is 36, and 36 comes out as 6, by the card \"÷6\"; \"÷4\" and \"-20\" do something else.",
+  "scene": {
+    "chain": {
+      "ops": ["×4", "?"],
+      "tiles": [9, null, 6]
+    },
+    "box": ["÷4", "÷6", "-20", "×6"],
+    "goal": {
+      "op": "op-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "÷4"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "÷4"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "-20"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "-20"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "÷6"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "÷6"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-divide-6"],
+    "asks": "parts",
+    "witness": {
+      "tiles": [9, 36, 6],
+      "ops": ["×4", "÷6"]
+    }
+  }
+}

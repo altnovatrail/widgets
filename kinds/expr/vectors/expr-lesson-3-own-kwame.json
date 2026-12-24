@@ -1,0 +1,85 @@
+{
+  "description": "Сам of grade 3's lesson of rules, the twin of `rules-machine-kwame-leaf-on-box`: 7 goes in, ×6 makes 42, and a box hidden by a leaf brings it to 25. No card that multiplies or divides does so, so the key stays the step's signed number, -17.",
+  "scene": {
+    "chain": {
+      "ops": ["×6", "?"],
+      "tiles": [7, null, 25]
+    },
+    "box": ["-10", "-17", "-24", "-27", "+18"],
+    "goal": {
+      "op": "op-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "+18"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "+18"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "-17"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "-17"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "-24"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "-24"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "op-2",
+            "card": "-17"
+          }
+        },
+        "state": {
+          "filled": {
+            "op-2": "-17"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": -17,
+    "asks": "value",
+    "witness": {
+      "tiles": [7, 42, 25],
+      "ops": ["×6", -17]
+    }
+  }
+}

@@ -1,9 +1,9 @@
 {
-  "description": "A scene against the schema: a box that triples, a box that adds 51, past the step of 50, and a tile of 101, each refused at its place.",
+  "description": "A scene against the schema: a box that triples by a word, a box that adds 1001, past the step of 1000, a box that multiplies by 11, past the times table, and a tile of 1001, each refused at its place.",
   "scene": {
     "chain": {
-      "ops": ["triple", "+51"],
-      "tiles": [3, null, 101]
+      "ops": ["triple", "+1001", "×11"],
+      "tiles": [3, null, null, 1001]
     }
   },
   "seed": "0",
@@ -13,15 +13,19 @@
     "errors": [
       {
         "path": "/chain/ops/0",
-        "message": "an operation, \"+1\" to \"+50\" or \"-1\" to \"-50\", or \"double\" or \"halve\", or \"?\""
+        "message": "an operation, \"+1\" to \"+1000\" or \"-1\" to \"-1000\", \"×2\" to \"×10\" or \"÷2\" to \"÷10\", or \"double\" or \"halve\", or \"?\""
       },
       {
         "path": "/chain/ops/1",
-        "message": "an operation, \"+1\" to \"+50\" or \"-1\" to \"-50\", or \"double\" or \"halve\", or \"?\""
+        "message": "an operation, \"+1\" to \"+1000\" or \"-1\" to \"-1000\", \"×2\" to \"×10\" or \"÷2\" to \"÷10\", or \"double\" or \"halve\", or \"?\""
       },
       {
-        "path": "/chain/tiles/2",
-        "message": "a number from 0 to 100, \"?\" or null"
+        "path": "/chain/ops/2",
+        "message": "an operation, \"+1\" to \"+1000\" or \"-1\" to \"-1000\", \"×2\" to \"×10\" or \"÷2\" to \"÷10\", or \"double\" or \"halve\", or \"?\""
+      },
+      {
+        "path": "/chain/tiles/3",
+        "message": "a number from 0 to 1000, \"?\" or null"
       }
     ]
   }

@@ -1,0 +1,86 @@
+{
+  "description": "The machine turned round, one turned box given: \"÷10\" under \"×10\" and an empty box under \"÷4\", which \"×4\" undoes and \"÷4\" does not.",
+  "scene": {
+    "chain": {
+      "ops": ["×10", "÷4"],
+      "tiles": [12, null, 30]
+    },
+    "turned": ["÷10", null],
+    "box": ["÷4", "×4", "+90"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "÷4"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "÷4"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "×4"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "×4"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "÷4"
+          }
+        },
+        "refused": "given"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "×4"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "turn-op-2": "×4"
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

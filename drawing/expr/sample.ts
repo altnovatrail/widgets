@@ -5,6 +5,7 @@
 // is read from its scene and the taps it plays, so a new member of the scene counts here with no
 // change.
 import { isObject } from "../../cores/json.js";
+import { isFactor } from "../../kinds/expr/chain.js";
 import { expr } from "../../kinds/expr/index.js";
 import { type State, supposition } from "../../kinds/expr/kind.js";
 import { goalNames } from "../../kinds/expr/scene.js";
@@ -22,7 +23,7 @@ export const SAMPLE: readonly string[] = [
   "expr-lesson-fork.json",
   "expr-lesson-key.json",
   "expr-lesson-key-middle.json",
-  "expr-lesson-riddle.json",
+  "expr-lesson-3-riddle.json",
   "expr-turned-given.json",
   "rules-machine-hidden-box.json",
 ];
@@ -46,7 +47,8 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean =>
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 /**
- * What a vector draws and plays, each thing a few words: the chain by its count of boxes, a tile
+ * What a vector draws and plays, each thing a few words: the chain by its count of boxes, a box that
+ * multiplies or divides, a number of three digits on a tile and on a card, a tile
  * asked, a box asked and an empty tile; the turned row and a turned box given; the row of options of numbers,
  * operations or both; the goal; and each tap it plays to a state — a card put on a tile, on a box
  * asked or on a turned box, a card in place of another, a choice, a choice in place of another and
@@ -61,6 +63,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (!read.ok || read.scene.mode !== "chain") return found;
   const scene = read.scene;
   found.add(`a chain of ${plural(scene.ops.length, "box", "boxes")}`);
+  if (scene.ops.some(isFactor)) found.add("a box that multiplies or divides");
+  const long = (item: unknown) => typeof item === "number" && item > 99;
+  if (scene.tiles.some(long)) found.add("a tile of three digits");
+  if (scene.box.some(long)) found.add("a card of three digits");
   if (scene.tiles.includes("?")) found.add("a tile asked");
   if (scene.tiles.includes(null)) found.add("an empty tile");
   if (scene.ops.includes(null)) found.add("a box asked");

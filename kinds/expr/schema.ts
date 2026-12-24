@@ -2,25 +2,35 @@
 // the form of a scene's key, with the parts they share. It follows the conventions of the module
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
 // kind refuses for a reason a schema cannot say — tiles not one more than the boxes, given numbers
-// that do not tell every tile or disagree, a number in or out of a box past 0 to 100, a box that
-// would halve an odd number, a box asked that would do nothing or more than its step, a row of
-// options holding both the step and a box's word that do what the box asked does, a turned box given that is not the opposite of its
-// box or a turned row not as long as the chain, more places to fill than a chain fills, two "?", a
-// card given twice, a fork whose tile in is given or whose box is asked, a goal of a tile or a box
+// that do not tell every tile or disagree, a number in or out of a box past 0 to 1000, a division
+// that leaves something over, a box asked that would do nothing, a row of options holding two cards
+// that do what the box asked does, a turned box given that is not the opposite of its box or a
+// turned row not as long as the chain, more places to fill than a chain fills, two "?", a fork whose
+// tile in is given or whose box is asked, one that supposes a number that stops at a box or, on a
+// chain past numbers to 100, numbers it does not name, a goal of a tile or a box
 // that is not the one asked or whose answer the box lacks; of rule cards and of a walk, a thing the
 // scene does not name, two cards of one thing, a row past 20 things after the steps, a strip the
 // box lacks, a state named twice, an arrow to itself or to no state, a state the walk never
 // reaches, a stop the box lacks — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { idPattern } from "../line/things.js";
-import { maxNumber, maxStep, minNumber, opPattern, opWords } from "./chain.js";
+import {
+  factorPattern,
+  maxFactor,
+  maxNumber,
+  maxStep,
+  minFactor,
+  minNumber,
+  opPattern,
+  opWords,
+} from "./chain.js";
 import { maxCards, maxSteps, minCards } from "./rules.js";
-import { maxOps, maxToFill, minOps } from "./scene.js";
+import { maxOps, maxToFill, maxUnnamed, minOps } from "./scene.js";
 import { maxBox, maxPut, maxStart, maxTo, thingsSchema } from "./things.js";
 import { maxHops, maxStates, minStates } from "./walk.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.10";
+export const version = "1.11";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -107,6 +117,35 @@ const one = (member: string, description: string): Schema => ({
   required: [member],
 });
 
+// Whether a box of the chain, a turned box or a card is of a form.
+const writes = (description: string, item: Schema): Schema => {
+  const holds = (name: string): Schema => ({
+    [name]: { description: "Its items.", contains: item },
+  });
+  return {
+    description,
+    anyOf: [
+      {
+        description: "On a box of the chain.",
+        properties: {
+          chain: {
+            description: "The chain.",
+            properties: { ...holds("ops"), tiles: { description: "Its tiles." } },
+            required: ["ops"],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["chain"],
+      },
+      ...["turned", "box"].map((member) => ({
+        description: `On an item of ${member}.`,
+        properties: holds(member),
+        required: [member],
+      })),
+    ],
+  };
+};
+
 const steps = (description: string): Schema => ({
   description: `${description}, 1 to ${maxSteps}.`,
   type: "integer",
@@ -124,11 +163,11 @@ export function exprSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind expr",
     description:
-      'A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; whether a fork\'s option lays a number in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part "tile-<n>", a box "op-<n>", a turned box "turn-op-<n>", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork\'s option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part "tile-<n>", a box "op-<n>", a turned box "turn-op-<n>", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       chain: {
-        description: `The chain: its boxes, and its tiles, one more than the boxes, a tile before each box and one after the last. The numbers given and the known boxes tell every tile, every number in or out of a box from ${minNumber} to ${maxNumber} and every number a box halves even; one tile or box at most is asked, by "?".`,
+        description: `The chain: its boxes, and its tiles, one more than the boxes, a tile before each box and one after the last. The numbers given and the known boxes tell every tile, every number in or out of a box from ${minNumber} to ${maxNumber} and no division leaving something over; one tile or box at most is asked, by "?".`,
         type: "object",
         properties: {
           ops: {
@@ -179,7 +218,7 @@ export function exprSchema(): Schema {
         maxItems: maxOps,
       },
       box: {
-        description: `The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3", "box-double" and "box-halve" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part "box-<id>", at most ${maxPut} a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part "box-a" for the first strip, "box-b" for the second.`,
+        description: `The row of options, its items each once. Beside a chain, the cards a learner puts on a place or chooses, the numbers laid on a line and the operations on a line of their own under them, each in the order given, each its part, "box-15" for a number, "box-add-3" and "box-take-3" for "+3" and "-3", "box-times-3" and "box-divide-3" for "×3" and "÷3", "box-double" and "box-halve" for the boxes' words. Beside rule cards or a walk, things by their IDs, each its part "box-<id>", at most ${maxPut} a learner puts; beside rule cards, strips too, each the row a task's picture option draws, its part "box-a" for the first strip, "box-b" for the second.`,
         type: "array",
         items: {
           description: "A card, a thing or a strip.",
@@ -190,9 +229,18 @@ export function exprSchema(): Schema {
         uniqueItems: true,
       },
       suppose: {
-        description:
-          "Whether a fork's option may lay a number in the tile in and run it through the boxes, the move suppose, which no tap makes; the tile in is asked or empty, and every box known.",
-        type: "boolean",
+        description: `The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from ${minNumber} to ${maxNumber}; or true, on a chain of numbers to ${maxUnnamed}, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known.`,
+        anyOf: [
+          { description: "Whether the fork supposes the numbers of its range.", type: "boolean" },
+          {
+            description: "The numbers the fork supposes, each once.",
+            type: "array",
+            items: ref("A number.", "number"),
+            minItems: 1,
+            maxItems: maxBox,
+            uniqueItems: true,
+          },
+        ],
       },
       goal: {
         description:
@@ -356,6 +404,17 @@ export function exprSchema(): Schema {
       apart("chain", "things"),
       ...["rules", "walk"].flatMap((mode) => [apart(mode, "turned"), apart(mode, "suppose")]),
       goalApart("after", "chain"),
+      {
+        description:
+          'A double or a half is written one way in a scene, by its word or as "×2" and "÷2".',
+        not: {
+          description: "Both ways in one scene.",
+          allOf: [
+            writes("By its word.", { description: "A word.", enum: [...opWords] }),
+            writes("By its sign.", { description: "Its sign and 2.", enum: ["×2", "÷2"] }),
+          ],
+        },
+      },
     ],
     unevaluatedProperties: false,
     $defs: {
@@ -367,12 +426,17 @@ export function exprSchema(): Schema {
         maximum: maxNumber,
       },
       op: {
-        description: `An operation: "+1" to "+${maxStep}" adds, "-1" to "-${maxStep}" takes away, the sign always written; "${opWords[0]}" doubles and "${opWords[1]}" halves, the panel writing each in the interface's words.`,
+        description: `An operation: "+1" to "+${maxStep}" adds, "-1" to "-${maxStep}" takes away, the sign always written; "×${minFactor}" to "×${maxFactor}" multiplies and "÷${minFactor}" to "÷${maxFactor}" divides; "${opWords[0]}" doubles and "${opWords[1]}" halves, the panel writing each in the interface's words.`,
         anyOf: [
           {
             description: "A box that adds or takes away.",
             type: "string",
             pattern: opPattern.source,
+          },
+          {
+            description: "A box that multiplies or divides.",
+            type: "string",
+            pattern: factorPattern.source,
           },
           { description: "A box that doubles or halves.", enum: [...opWords] },
         ],
@@ -511,7 +575,7 @@ export function exprSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the number of the tile a goal names, or what the box asked does, its sign the operation's, -3 for \"-3\", read off the scene, or the part of its card where it multiplies, divides, doubles or halves; the length of a row or the count of a thing after the steps; the part of the row of options that holds the strip or the thing a row or a walk ends at; the fewest moves to the turned machine or every empty tile filled; or unreachable, where no moves reach it.",
         oneOf: [
           {
             description:
@@ -522,7 +586,7 @@ export function exprSchema(): Schema {
           },
           {
             description:
-              "The part of the row of options that holds the card of the box asked where it doubles or halves, or the strip or the thing a row or a walk ends at, the one ID of the key.",
+              "The part of the row of options that holds the card of the box asked where it multiplies, divides, doubles or halves, or the strip or the thing a row or a walk ends at, the one ID of the key.",
             type: "array",
             items: {
               description: 'A part of the box, "box-<id>" or "box-<letter>".',

@@ -1,0 +1,151 @@
+{
+  "description": "Ключ of grade 3's lesson of rules, its second step: the key's one scene with a goal of its own, the middle tile, met by 54 there and by 54 chosen. The states the step answers with words of their own meet it not: 26, 14 taken away again; 18, the next step's answer; and 162; and a card put on the tile in instead.",
+  "scene": {
+    "chain": {
+      "ops": ["×3", "-14"],
+      "tiles": ["?", null, 40]
+    },
+    "turned": [null, null],
+    "box": [18, 26, 54, 162, "+14", "÷3", "×3"],
+    "goal": {
+      "tile": "tile-2"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 26
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 26
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 18
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 162
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 162
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 54
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 54
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 54
+        },
+        "state": {
+          "filled": {},
+          "chosen": 54
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 54
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 54
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 54
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 54
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 54
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 54,
+    "asks": "value",
+    "witness": {
+      "tiles": [18, 54, 40],
+      "ops": ["×3", -14]
+    }
+  }
+}

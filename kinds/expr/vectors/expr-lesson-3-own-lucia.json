@@ -1,0 +1,102 @@
+{
+  "description": "Сам of grade 3's lesson of rules, the twin of `rules-machine-lucia-take-divide-add-back`: back through three boxes, \"-60, ÷4, +35, and 125 came out\", a chain of three digits in a phone's smallest tiles. 360 on the second tile, then 300, the 60 taken away again, meets nothing, 420 does.",
+  "scene": {
+    "chain": {
+      "ops": ["-60", "÷4", "+35"],
+      "tiles": ["?", null, null, 125]
+    },
+    "box": [300, 360, 380, 420, 560],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-2",
+            "card": 360
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-2": 360
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 300
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 300,
+            "tile-2": 360
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 420
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 420,
+            "tile-2": 360
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 560
+        },
+        "state": {
+          "filled": {},
+          "chosen": 560
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 420
+        },
+        "state": {
+          "filled": {},
+          "chosen": 420
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 420,
+    "asks": "value",
+    "witness": {
+      "tiles": [420, 360, 90, 125],
+      "ops": [-60, "÷4", 35]
+    }
+  }
+}

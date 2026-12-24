@@ -7,15 +7,7 @@ import shell from "../../shell/handles.json" with { type: "json" };
 import { apply, cardPart, type Op, opOf, opposite, opText, runOf, tell } from "./chain.ts";
 import handles from "./expr.handles.json" with { type: "json" };
 import { expr, limit, workLimit } from "./index.ts";
-import {
-  chosenOf,
-  filledOf,
-  type Move,
-  type Scene,
-  type State,
-  supposedMax,
-  supposition,
-} from "./kind.ts";
+import { chosenOf, filledOf, type Move, type Scene, type State, supposition } from "./kind.ts";
 import type { ChainScene } from "./scene.ts";
 import { exprSchema, schemaId, version } from "./schema.ts";
 
@@ -79,32 +71,45 @@ const doubled = {
   goal: { tile: "tile-1" },
 };
 
+// The key of grade 3's lesson: "×3, then -14, and 40 came out", the turned machine under it.
+const factored = {
+  chain: { ops: ["×3", "-14"], tiles: ["?", null, 40] },
+  turned: [null, null],
+  box: [18, 26, 54, 162, "+14", "÷3", "×3"],
+  goal: { tile: "tile-1" },
+};
+
+// Its fork: "÷4, then +40, and 60 came out", the numbers it supposes named.
+const named = { chain: { ops: ["÷4", "+40"], tiles: ["?", null, 60] }, suppose: [200, 80, 400] };
+
 // A scene with one member left out.
 const without = (scene: object, member: string) =>
   Object.fromEntries(Object.entries(scene).filter(([name]) => name !== member));
 
 describe("the chain", () => {
   test("reads an operation's text into its signed number and writes it back", () => {
-    expect(["+5", "-3", "+10", "-1", "+50", "-49", "double", "halve"].map(opOf)).toEqual([
-      5,
-      -3,
-      10,
-      -1,
-      50,
-      -49,
-      "double",
-      "halve",
-    ]);
-    for (const text of ["5", "+0", "-51", "+60", "+05", "−3", 3, null, "Double", "×2"]) {
+    const texts = ["+5", "-3", "+10", "-1", "+1000", "-49", "×2", "×10", "÷4", "double", "halve"];
+    const ops = [5, -3, 10, -1, 1000, -49, "×2", "×10", "÷4", "double", "halve"];
+    expect(texts.map(opOf)).toEqual(ops);
+    expect((ops as Op[]).map(opText)).toEqual(texts);
+    const none = [
+      "5",
+      "+0",
+      "-1001",
+      "+05",
+      "−3",
+      3,
+      null,
+      "Double",
+      "×1",
+      "×11",
+      "÷0",
+      "x3",
+      ":3",
+    ];
+    for (const text of none) {
       expect(opOf(text)).toBeUndefined();
     }
-    expect(([5, -3, 10, "double", "halve"] as Op[]).map(opText)).toEqual([
-      "+5",
-      "-3",
-      "+10",
-      "double",
-      "halve",
-    ]);
     expect([15, 0, 100, "+3", "-3", "+10", "+50", "double", "halve"].map(cardPart)).toEqual([
       "box-15",
       "box-0",
@@ -116,21 +121,44 @@ describe("the chain", () => {
       "box-double",
       "box-halve",
     ]);
+    expect(["×3", "÷10"].map(cardPart)).toEqual(["box-times-3", "box-divide-10"]);
   });
 
-  test("doubles and halves whole numbers to 100, and undoes each box by its opposite", () => {
+  test("multiplies and divides whole numbers to 1000, and undoes each box by its opposite", () => {
     expect([apply("double", 18), apply("halve", 36), apply(40, 60), apply(-6, 6)]).toEqual([
       36, 18, 100, 0,
     ]);
+    expect([apply("×3", 18), apply("÷4", 200), apply("×10", 100), apply("÷7", 0)]).toEqual([
+      54, 50, 1000, 0,
+    ]);
     for (const [op, n] of [
-      ["double", 51],
+      ["double", 501],
       ["halve", 25],
-      [41, 60],
+      ["×3", 334],
+      ["÷4", 90],
+      [41, 960],
       [-7, 6],
     ] as const) {
       expect(apply(op, n)).toBeUndefined();
     }
-    expect(([5, -3, "double", "halve"] as Op[]).map(opposite)).toEqual([-5, 3, "halve", "double"]);
+    const ops = [5, -3, "double", "halve", "×3", "÷10"] as Op[];
+    expect(ops.map(opposite)).toEqual([-5, 3, "halve", "double", "÷3", "×10"]);
+    expect(ops.map(opposite).map(opposite)).toEqual(ops);
+  });
+
+  test("tells a chain through boxes that multiply and divide, back from the end the last box first", () => {
+    expect(tell(["×3", -14], ["?", null, 40])).toEqual({
+      tiles: [18, 54, 40],
+      ops: ["×3", -14],
+    });
+    expect(tell([-60, "÷4", 35], ["?", null, null, 125])).toEqual({
+      tiles: [420, 360, 90, 125],
+      ops: [-60, "÷4", 35],
+    });
+    // 40 divided by 3 leaves a rest, and 150 times 10 passes 1000.
+    expect(tell(["×3"], ["?", 40])).toMatchObject({ at: "tiles" });
+    expect(tell(["÷3"], [40, "?"])).toMatchObject({ at: "tiles" });
+    expect(tell(["÷10"], ["?", 150])).toMatchObject({ at: "tiles" });
   });
 
   test("tells every tile from a number given, back from the tile out or forward from the tile in", () => {
@@ -173,7 +201,7 @@ describe("the chain", () => {
     });
   });
 
-  test("refuses a chain nothing tells, numbers that disagree or leave 0 to 100, a box past its step", () => {
+  test("refuses a chain nothing tells, numbers that disagree or leave 0 to 1000, a box that does nothing", () => {
     expect(tell([5], [null, "?"])).toEqual({
       at: "tiles",
       message: "a number given on each side of a box asked, or on the chain",
@@ -184,21 +212,20 @@ describe("the chain", () => {
       at: "tiles",
       message: "given numbers the boxes make of one another",
     });
-    expect(tell([-6], ["?", 98])).toMatchObject({ message: /whole and from 0 to 100/ });
-    expect(tell([-4], [3, null])).toMatchObject({ message: /from 0 to 100/ });
+    expect(tell([-6], ["?", 998])).toMatchObject({ message: /whole and from 0 to 1000/ });
+    expect(tell([-4], [3, null])).toMatchObject({ message: /from 0 to 1000/ });
     expect(tell([null], [4, 4])).toEqual({
       at: "ops",
-      message: "a box asked that adds or takes away 1 to 50",
+      message: "a box asked that adds or takes away 1 to 1000",
     });
-    expect(tell([null], [2, 53])).toMatchObject({ at: "ops" });
-    expect(tell([null], [2, 52])).toEqual({ tiles: [2, 52], ops: [50] });
-    // No whole number doubles to 15, a box halves no odd one, and none doubles past 100.
+    expect(tell([null], [0, 1000])).toEqual({ tiles: [0, 1000], ops: [1000] });
+    // No whole number doubles to 15, a box halves no odd one, and none doubles past 1000.
     expect(tell(["double"], ["?", 15])).toMatchObject({ at: "tiles" });
     expect(tell(["halve"], [15, null])).toMatchObject({ at: "tiles" });
-    expect(tell(["double"], [51, "?"])).toMatchObject({ at: "tiles" });
+    expect(tell(["double"], [501, "?"])).toMatchObject({ at: "tiles" });
   });
 
-  test("runs a fork's number through the boxes, ringing the box that leaves 0 to 100 or the tile out", () => {
+  test("runs a fork's number through the boxes, ringing the box that leaves 0 to 1000 or the tile out", () => {
     // The fork of the lesson: 3 takes 4 it does not have, 15 comes out at 17, not 13, 11 fits.
     expect(runOf([-4, 6], ["?", null, 13], 3)).toEqual({ tiles: [3, null, null], ring: "op-1" });
     expect(runOf([-4, 6], ["?", null, 13], 15)).toEqual({ tiles: [15, 11, 17], ring: "tile-3" });
@@ -206,8 +233,18 @@ describe("the chain", () => {
     // A middle tile given rings first, and the run goes on past it.
     expect(runOf([5, 5], [null, 9, 20], 5)).toEqual({ tiles: [5, 10, 15], ring: "tile-2" });
     expect(runOf([5, 5], [null, null, 20], 12)).toEqual({ tiles: [12, 17, 22], ring: "tile-3" });
-    expect(runOf([45, 5], [null, null, 100], 52)).toEqual({ tiles: [52, 97, null], ring: "op-2" });
-    // A box halves no odd number: the run breaks there.
+    expect(runOf([450, 5], [null, null, 900], 547)).toEqual({
+      tiles: [547, 997, null],
+      ring: "op-2",
+    });
+    // The fork of grade 3's lesson: 200 comes out at 90, 400 at 140, 80 fits.
+    const runs = [200, 400, 80].map((n) => runOf(["÷4", 40], ["?", null, 60], n));
+    expect(runs).toEqual([
+      { tiles: [200, 50, 90], ring: "tile-3" },
+      { tiles: [400, 100, 140], ring: "tile-3" },
+      { tiles: [80, 20, 60], ring: null },
+    ]);
+    // A box divides nothing that leaves something over: the run breaks there.
     expect(runOf([6, "halve"], ["?", null, 15], 13)).toEqual({
       tiles: [13, 19, null],
       ring: "op-2",
@@ -235,7 +272,7 @@ describe("the reading", () => {
     expect(read({ chain: { ops: ["+6"], tiles: [9, "?"] } })).toMatchObject({
       box: [],
       turned: null,
-      suppose: false,
+      suppose: null,
       goal: null,
     });
   });
@@ -250,43 +287,54 @@ describe("the reading", () => {
       "/chain/ops",
       "/chain/tiles",
     ]);
-    expect(errorsOf({ chain: { ops: ["5", "+51"], tiles: [101, -1, "x"] } })).toEqual([
+    expect(errorsOf({ chain: { ops: ["5", "+1001"], tiles: [1001, -1, "x"] } })).toEqual([
       {
         path: "/chain/ops/0",
-        message: 'an operation, "+1" to "+50" or "-1" to "-50", or "double" or "halve", or "?"',
+        message:
+          'an operation, "+1" to "+1000" or "-1" to "-1000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve", or "?"',
       },
       {
         path: "/chain/ops/1",
-        message: 'an operation, "+1" to "+50" or "-1" to "-50", or "double" or "halve", or "?"',
+        message:
+          'an operation, "+1" to "+1000" or "-1" to "-1000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve", or "?"',
       },
-      { path: "/chain/tiles/0", message: 'a number from 0 to 100, "?" or null' },
-      { path: "/chain/tiles/1", message: 'a number from 0 to 100, "?" or null' },
-      { path: "/chain/tiles/2", message: 'a number from 0 to 100, "?" or null' },
+      { path: "/chain/tiles/0", message: 'a number from 0 to 1000, "?" or null' },
+      { path: "/chain/tiles/1", message: 'a number from 0 to 1000, "?" or null' },
+      { path: "/chain/tiles/2", message: 'a number from 0 to 1000, "?" or null' },
     ]);
-    expect(errorsOf({ ...key, box: [101, "+0", "x"] })).toEqual([
+    expect(errorsOf({ ...key, box: [1001, "+0", "x"] })).toEqual([
       {
         path: "/box/0",
         message:
-          'a number from 0 to 100, or an operation, "+1" to "+50" or "-1" to "-50", or "double" or "halve"',
+          'a number from 0 to 1000, or an operation, "+1" to "+1000" or "-1" to "-1000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve"',
       },
     ]);
     expect(errorsOf({ ...key, box: [10, "triple"] })).toEqual([
       {
         path: "/box/1",
         message:
-          'a number from 0 to 100, or an operation, "+1" to "+50" or "-1" to "-50", or "double" or "halve"',
+          'a number from 0 to 1000, or an operation, "+1" to "+1000" or "-1" to "-1000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve"',
       },
     ]);
     expect(errorsOf({ ...key, box: [] })).toEqual([
       { path: "/box", message: "an array of 1 to 8 items" },
     ]);
     expect(errorsOf({ ...key, suppose: 1 })).toEqual([
-      { path: "/suppose", message: "true or false" },
+      { path: "/suppose", message: "true, false or the numbers supposed" },
+    ]);
+    expect(errorsOf({ ...key, suppose: [] })).toEqual([
+      { path: "/suppose", message: "an array of 1 to 8 items" },
+    ]);
+    expect(errorsOf({ ...key, suppose: [10, 1001, "9", 10] })).toEqual([
+      { path: "/suppose/1", message: "a number from 0 to 1000" },
+      { path: "/suppose/2", message: "a number from 0 to 1000" },
+      { path: "/suppose/3", message: "a number the fork supposes once" },
     ]);
     expect(errorsOf({ ...turnedKey, turned: [null, 3] })).toEqual([
       {
         path: "/turned/1",
-        message: 'an operation, "+1" to "+50" or "-1" to "-50", or "double" or "halve"',
+        message:
+          'an operation, "+1" to "+1000" or "-1" to "-1000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve"',
       },
     ]);
     expect(errorsOf({ ...turnedKey, turned: "-5" })).toEqual([
@@ -317,14 +365,14 @@ describe("the reading", () => {
         message: "a number given on each side of a box asked, or on the chain",
       },
     ]);
-    expect(errorsOf({ chain: { ops: ["+45", "+50"], tiles: [10, null, null] } })).toEqual([
-      { path: "/chain/tiles", message: "boxes that keep every number whole and from 0 to 100" },
+    expect(errorsOf({ chain: { ops: ["+450", "+550"], tiles: [10, null, null] } })).toEqual([
+      { path: "/chain/tiles", message: "boxes that keep every number whole and from 0 to 1000" },
     ]);
     expect(errorsOf({ chain: { ops: ["+5", "halve"], tiles: [10, null, null] } })).toEqual([
-      { path: "/chain/tiles", message: "boxes that keep every number whole and from 0 to 100" },
+      { path: "/chain/tiles", message: "boxes that keep every number whole and from 0 to 1000" },
     ]);
     expect(errorsOf({ chain: { ops: ["?"], tiles: [3, 3] } })).toEqual([
-      { path: "/chain/ops", message: "a box asked that adds or takes away 1 to 50" },
+      { path: "/chain/ops", message: "a box asked that adds or takes away 1 to 1000" },
     ]);
     expect(errorsOf({ ...doubled, turned: ["-6", "double"] })).toEqual([
       { path: "/turned/1", message: "the opposite of the box above it" },
@@ -337,6 +385,37 @@ describe("the reading", () => {
         goal: { op: "op-1" },
       }),
     ).toEqual([{ path: "/box", message: "one card at most that does what the box asked does" }]);
+    for (const box of [
+      ["+18", "×7"],
+      ["×7", "÷7", "+18"],
+    ]) {
+      expect(
+        errorsOf({ chain: { ops: ["?"], tiles: [3, 21] }, box, goal: { op: "op-1" } }),
+      ).toMatchObject([{ path: "/box" }]);
+    }
+    // Under the box asked, two cards that undo it, or one that undoes what no card does.
+    const under = { chain: { ops: ["?"], tiles: [21, 3] }, turned: [null], goal: { turned: true } };
+    for (const box of [
+      ["×7", "+18"],
+      ["-18", "×7"],
+    ]) {
+      expect(errorsOf({ ...under, box })).toEqual([
+        {
+          path: "/box",
+          message: "one card at most that does what the box asked does, and one that undoes it",
+        },
+      ]);
+    }
+    expect(errorsOf({ ...under, box: ["-18", "+18", "÷3"] })).toEqual([]);
+    // A double by its word beside a half by its sign, whichever the member that writes it.
+    const ways = 'a double or a half written one way, by its word or as "×2" and "÷2"';
+    const twice = { chain: { ops: ["double"], tiles: ["?", 40] } };
+    expect(errorsOf({ ...twice, box: ["÷2"] })).toEqual([{ path: "", message: ways }]);
+    expect(errorsOf({ ...twice, turned: ["÷2"] })).toMatchObject([{ path: "/turned/0" }]);
+    expect(errorsOf({ chain: { ops: ["×2"], tiles: ["?", 40] }, box: ["halve"] })).toEqual([
+      { path: "", message: ways },
+    ]);
+    expect(errorsOf({ ...twice, box: ["halve", "÷3"] })).toEqual([]);
     expect(errorsOf({ ...turnedKey, turned: ["+5", null] })).toEqual([
       { path: "/turned/0", message: "the opposite of the box above it" },
     ]);
@@ -377,6 +456,23 @@ describe("the reading", () => {
     expect(errorsOf({ chain: { ops: ["+5", "?"], tiles: [null, 6, 3] }, suppose: true })).toEqual([
       { path: "/suppose", message: fork },
     ]);
+    // A number that stops at a box, by a rest or past 1000, at its place; and a chain past numbers
+    // to 100 that leaves its fork's numbers unnamed.
+    const whole = "a number the boxes keep whole and from 0 to 1000";
+    expect(errorsOf({ ...named, suppose: [80, 90, 0] })).toEqual([
+      { path: "/suppose/1", message: whole },
+    ]);
+    const past = { chain: { ops: ["÷4", "+940"], tiles: ["?", null, 960] } };
+    expect(errorsOf({ ...past, suppose: [400, 80] })).toEqual([
+      { path: "/suppose/0", message: whole },
+    ]);
+    expect(errorsOf({ ...past, suppose: true })).toEqual([
+      {
+        path: "/suppose",
+        message: "the numbers supposed, each named, where the chain tells one past 100",
+      },
+    ]);
+    expect(errorsOf({ ...past, suppose: false })).toEqual([]);
   });
 });
 
@@ -513,7 +609,8 @@ describe("the moves", () => {
       supposed: null,
     });
     // A machine of numbers to 20 supposes 0 to 20, as grade 1's; one that tells 52, 0 to 60.
-    expect(supposedMax(scene as ChainScene)).toBe(20);
+    const range = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
+    expect((scene as ChainScene).suppose).toEqual(range(20));
     expect(refusal(scene, start, { suppose: { number: 21 } })).toBe("not-a-number");
     expect(play(scene, start, { suppose: { number: 20 } })).toEqual({
       filled: {},
@@ -525,12 +622,32 @@ describe("the moves", () => {
       chain: { ops: ["double", "+12"], tiles: ["?", null, 52] },
       suppose: true,
     });
-    expect(supposedMax(doubled as ChainScene)).toBe(60);
+    expect((doubled as ChainScene).suppose).toEqual(range(60));
     const at = expr.start(doubled);
     expect(play(doubled, at, { suppose: { number: 60 } })).toMatchObject({ supposed: 60 });
     expect(refusal(doubled, at, { suppose: { number: 61 } })).toBe("not-a-number");
     const top = read({ chain: { ops: ["double"], tiles: ["?", 96] }, suppose: true });
-    expect(supposedMax(top as ChainScene)).toBe(100);
+    expect((top as ChainScene).suppose).toEqual(range(100));
+  });
+
+  test("suppose the numbers the scene names, and no other", () => {
+    const scene = read(named);
+    const start = expr.start(scene);
+    expect(start).toEqual({ filled: {}, chosen: null, supposed: null });
+    const supposed = play(scene, start, { suppose: { number: 400 } });
+    expect(supposition(scene, supposed)).toEqual({
+      number: 400,
+      tiles: [400, 100, 140],
+      ring: "tile-3",
+    });
+    for (const number of [0, 100, 60, 1001]) {
+      expect(refusal(scene, start, { suppose: { number } })).toBe("not-a-number");
+    }
+    expect(expr.moves(scene, supposed)).toEqual([
+      { suppose: { number: 200 } },
+      { suppose: { number: 80 } },
+    ]);
+    expect(supposition(scene, { filled: {}, chosen: null, supposed: 100 })).toBeNull();
   });
 
   test("read a state from outside, a member of no place, card or kind counting as none", () => {
@@ -657,6 +774,39 @@ describe("the goals", () => {
     expect(proofJson(prove(expr, step, "0"))).toMatchObject({ key: -15, asks: "value" });
   });
 
+  test("of a box that multiplies or divides: its card's part, met by its card", () => {
+    const times = {
+      chain: { ops: ["?", "-9"], tiles: [3, 21, null] },
+      box: ["×7", "÷7", "+7"],
+      goal: { op: "op-1" },
+    };
+    const scene = read(times);
+    const start = expr.start(scene);
+    expect(expr.meets(scene, play(scene, start, { choose: "×7" }))).toBe(true);
+    expect(expr.meets(scene, play(scene, start, { choose: "÷7" }))).toBe(false);
+    expect(proofJson(prove(expr, times, "0"))).toEqual({
+      key: ["box-times-7"],
+      asks: "parts",
+      witness: { tiles: [3, 21, 12], ops: ["×7", -9] },
+    });
+    const divide = { chain: { ops: ["?"], tiles: [36, 6] }, box: ["÷6", "-6"], goal: times.goal };
+    expect(proofJson(prove(expr, divide, "0"))).toMatchObject({ key: ["box-divide-6"] });
+    // Under the box asked, the card that undoes it tells what the box does.
+    const under = {
+      chain: { ops: ["?"], tiles: [21, 3] },
+      turned: [null],
+      box: ["×7", "×3"],
+      goal: { turned: true },
+    };
+    const back = read(under) as ChainScene;
+    expect(back.told.ops).toEqual(["÷7"]);
+    const undo = play(back, expr.start(back), { fill: { at: "turn-op-1", card: "×7" } });
+    expect(expr.meets(back, undo)).toBe(true);
+    // With no card that multiplies so, the step, as before.
+    const step = { ...times, box: ["+18", "×6"] };
+    expect(proofJson(prove(expr, step, "0"))).toMatchObject({ key: 18, asks: "value" });
+  });
+
   test("of the turned machine through boxes that double: halve under double, the fewest fills", () => {
     const scene = read(doubled);
     const done = play(
@@ -756,7 +906,9 @@ describe("the limits", () => {
     expect(proofJson(prove(expr, wide, "0"))).toEqual({ undecided: "limit" });
   });
 
-  test("hold the map's key of grade 2, four places beside seven cards, numbers to 100 and words", () => {
+  test("hold the map's key of grade 2, four places beside seven cards, numbers to 100 and words", {
+    timeout: 30_000,
+  }, () => {
     // As the lesson of grade 1's key: 3,200 states, their work 93 hundredths of the limit, so a key
     // of eight cards passes it.
     const graph = stateGraph(expr, doubled, "0");
@@ -783,7 +935,39 @@ describe("the limits", () => {
     expect(proofJson(prove(expr, uma, "0"))).toMatchObject({ key: 24 });
   });
 
-  test("hold the lesson's key, its four places beside seven cards, and pass it with the 12 a card too", () => {
+  test("hold grade 3's key, numbers to 1000 and boxes that multiply, and a fork of numbers named", {
+    timeout: 30_000,
+  }, () => {
+    // As grade 2's key: 3,200 states, their work 91 hundredths of the limit, 94 with four digits.
+    const big = {
+      chain: { ops: ["×10", "-400"], tiles: ["?", null, 600] },
+      turned: [null, null],
+      box: [100, 1000, 600, 160, "+400", "÷10", "×10"],
+      goal: { turned: true },
+    };
+    for (const scene of [factored, big]) {
+      const graph = stateGraph(expr, scene, "0");
+      expect(graph.ok && graph.graph.nodes.length).toBe(5 * 5 * 4 * 4 * 8);
+      expect(graph.ok && graph.graph.work).toBeLessThan(workLimit * 0.95);
+    }
+    expect(proofJson(prove(expr, factored, "0"))).toMatchObject({ key: 18 });
+    const turned = { ...factored, goal: { turned: true } };
+    expect(proofJson(prove(expr, turned, "0"))).toMatchObject({ key: 2 });
+    // The fork's three numbers or none, alone, and eight of them beside five cards.
+    const alone = stateGraph(expr, named, "0");
+    expect(alone.ok && alone.graph.nodes.length).toBe(4);
+    const most = {
+      ...named,
+      suppose: [200, 80, 400, 4, 8, 12, 16, 20],
+      box: [80, 200, 400, 20, 9],
+    };
+    const beside = stateGraph(expr, most, "0");
+    expect(beside.ok && beside.graph.nodes.length).toBe(6 * 6 * 6 * 9);
+  });
+
+  test("hold the lesson's key, its four places beside seven cards, and pass it with the 12 a card too", {
+    timeout: 30_000,
+  }, () => {
     const graph = stateGraph(expr, lessonKey, "0");
     expect(graph.ok && graph.graph.nodes.length).toBe(5 * 5 * 4 * 4 * 8);
     expect(5 * 5 * 4 * 4 * 8).toBeLessThanOrEqual(limit);
@@ -844,8 +1028,47 @@ describe("the schema", () => {
     ["a box of nothing", { chain: { ops: ["+0"], tiles: [0, 0] } }, false, false],
     ["a box of eleven", { chain: { ops: ["-11"], tiles: [20, 9] } }, true, true],
     ["a box of fifty", { chain: { ops: ["+50"], tiles: [50, 100] } }, true, true],
-    ["a box of fifty-one", { chain: { ops: ["-51"], tiles: [60, 9] } }, false, false],
-    ["a tile of 101", { chain: { ops: ["+1"], tiles: [100, 101] } }, false, false],
+    ["a box of a thousand", { chain: { ops: ["-1000"], tiles: [1000, 0] } }, true, true],
+    ["a box of 1001", { chain: { ops: ["-1001"], tiles: [1001, 0] } }, false, false],
+    ["a tile of 1001", { chain: { ops: ["+1"], tiles: [1000, 1001] } }, false, false],
+    ["the key of grade 3", factored, true, true],
+    ["a fork that names its numbers", named, true, true],
+    ["a fork of no numbers", { ...named, suppose: [] }, false, false],
+    ["a fork that names one twice", { ...named, suppose: [80, 80] }, false, false],
+    ["a fork of nine", { ...named, suppose: [0, 4, 8, 12, 16, 20, 24, 28, 32] }, false, false],
+    ["a fork of a number that leaves a rest", { ...named, suppose: [90] }, true, false],
+    [
+      "a fork past 100 unnamed",
+      { chain: { ops: ["×3"], tiles: ["?", 300] }, suppose: true },
+      true,
+      false,
+    ],
+    ["a box times 11", { chain: { ops: ["×11"], tiles: [1, 11] } }, false, false],
+    ["a rest", { chain: { ops: ["÷3"], tiles: [40, "?"] } }, true, false],
+    [
+      "a double by its word and by its sign",
+      { chain: { ops: ["double", "×2"], tiles: [1, null, 4] } },
+      false,
+      false,
+    ],
+    [
+      "a double undone by ÷2",
+      { chain: { ops: ["double"], tiles: [1, 2] }, box: ["÷2"] },
+      false,
+      false,
+    ],
+    [
+      "a half by its sign beside a turned word",
+      { chain: { ops: ["halve", "+1"], tiles: [2, 1, 2] }, turned: ["double", null], box: ["÷2"] },
+      false,
+      false,
+    ],
+    [
+      "a double by its sign alone",
+      { chain: { ops: ["×2"], tiles: [1, 2] }, turned: ["÷2"], box: ["×3"] },
+      true,
+      true,
+    ],
     ["the map's key of grade 2", doubled, true, true],
     ["a box that triples", { chain: { ops: ["triple"], tiles: [3, 9] } }, false, false],
     [
@@ -890,7 +1113,9 @@ describe("the schema", () => {
       { fill: { at: "turn-op-2", card: "+3" } },
       { choose: "-5" },
       { choose: 0 },
-      { suppose: { number: 100 } },
+      { suppose: { number: 1000 } },
+      { choose: "×3" },
+      { fill: { at: "turn-op-1", card: "÷10" } },
       { fill: { at: "turn-op-2", card: "halve" } },
       { choose: "double" },
       { fill: { at: "tile-1", card: 100 } },
@@ -899,11 +1124,12 @@ describe("the schema", () => {
     }
     for (const move of [
       { fill: { at: "box-1", card: 10 } },
-      { fill: { at: "tile-1", card: 101 } },
+      { fill: { at: "tile-1", card: 1001 } },
       { fill: { at: "tile-1" } },
       { choose: "+0" },
-      { choose: "+51" },
-      { suppose: { number: 101 } },
+      { choose: "+1001" },
+      { choose: "×1" },
+      { suppose: { number: 1001 } },
       { suppose: 3 },
       { choose: 1, more: 1 },
       {},
@@ -922,16 +1148,25 @@ describe("the schema", () => {
     for (const state of [
       { filled: { "box-1": 3 }, chosen: null },
       { filled: { "tile-1": "x" }, chosen: null },
-      { filled: {}, chosen: null, supposed: 101 },
+      { filled: {}, chosen: null, supposed: 1001 },
       { filled: {} },
       { filled: {}, chosen: null, more: 1 },
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [10, -3, -50, 0, 2, "unreachable", ["box-double"]] as Json[]) {
+    for (const k of [
+      10,
+      -3,
+      -1000,
+      0,
+      "unreachable",
+      ["box-double"],
+      ["box-times-7"],
+      ["box-divide-10"],
+    ] as Json[]) {
       expect(keyValid(k)).toBe(true);
     }
-    for (const k of [-51, 1.5, "untold", ["box-10"]] as Json[]) {
+    for (const k of [-1001, 1.5, "untold", ["box-10"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

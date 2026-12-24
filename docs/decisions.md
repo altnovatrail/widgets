@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R279.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R280.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -5806,7 +5806,7 @@
 
 ## Numbers to 100 and boxes that double and halve of `expr`
 
-**R253. A box of `expr`'s chain adds or takes away 1 to 50, or doubles or halves, every tile from 0 to 100, schema 1.10: a box that doubles or halves is written by its word, `"double"` or `"halve"`, in the scene, on a turned box and as a card, its card's part `box-double` or `box-halve`, the opposite of each the other; the panel writes the word in the interface's language, "double" and «удвоить», "halve" and «пополам», a box that may hold a word as wide as the longest word of either language: every box of a chain of one or two boxes that writes a word, and of a machine turned round, whose turned boxes take any operation; of a chain of three that turns no machine the box of the word alone, a box of a sign and its number keeping the brief's width. A box asked stays a step, its key the signed number by `value`, but where the row of options holds the word's card and not the card of the step that does the same: then its key is the card's part by `parts`, and a row that holds both is refused. A machine of whole numbers halves no odd number: a chain that would is refused, and a supposition breaks at the box, ringed, as at a box that leaves 0 to 100. A fork supposes the numbers 0 to the ten at or above the greatest number its chain tells, 20 at least, and refuses another.**
+**R253. A box of `expr`'s chain adds, takes away, doubles or halves, schema 1.10: a box that doubles or halves is written by its word, `"double"` or `"halve"`, in the scene, on a turned box and as a card, its card's part `box-double` or `box-halve`, the opposite of each the other; the panel writes the word in the interface's language, "double" and «удвоить», "halve" and «пополам», a box that may hold a word as wide as the longest word of either language: every box of a chain of one or two boxes that writes a word, and of a machine turned round, whose turned boxes take any operation; of a chain of three that turns no machine the box of the word alone, a box of a sign and its number keeping the brief's width. A box asked stays a step, its key the signed number by `value`, but where the row of options holds the word's card and not the card of the step that does the same: then its key is the card's part by `parts`, and a row that holds both is refused. A machine of whole numbers halves no odd number: a chain that would is refused, and a supposition breaks at the box, ringed, as at a box that leaves the kind's numbers. A fork by `true`, on a chain of numbers to 100, supposes the numbers 0 to the ten at or above the greatest number its chain tells, 20 at least, and refuses another.**
 
 - **The limits** stay the kind's: the brief's Ключ, "+18, double, 60", four places beside seven cards, is 3,200 states at 93 hundredths of the limit of work, as grade 1's Ключ is 3,200; a card more passes it, as before. A fork of numbers to 20 keeps grade 1's graph, 1,408 states beside three cards; the brief's fork, 0 to 60, 62 states alone.
 
@@ -6324,3 +6324,21 @@
 - a part under a finger's width as a target of its own — on a phone a 24th of a strip is 12 px, so any part left takes the tap for the next.
 
 — *Consequence:* `kinds/bars/` — `strips.ts`, `amounts.ts`, `stripsKind.ts`, `stripsParts.ts`, `stripsSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `schema.ts`, the files of the schema and of the handles, the vectors `equal-groups-3-*`, `compare-groups-3-*`, `fractions-3-*` and `strips-*`; `drawing/bars/` — `strips.ts`, `stripsText.ts`, `stripsShown.ts`, `stripsGesture.ts`, `stripsDrawing.ts`, `modesDrawing.ts`, `handles.ts`, `show.ts`, `main.ts`, `style.css`; `docs/architecture.md`; `run/DEBT.md`.
+
+## Boxes that multiply and divide, numbers to 1000 and a fork's numbers named of `expr`
+
+**R279. A box of `expr`'s chain multiplies or divides by 2 to 10 too, `"×3"` and `"÷3"`, each the other's opposite, and every number is to 1000, a box that adds or takes away among them, schema 1.11. A division that leaves something over is refused. `"double"` and `"halve"` stay words, and a scene that writes one writes no `"×2"` or `"÷2"`. A box asked is what its one card does that takes the number before to the number after, else the step; in a machine turned round the card that undoes it tells it too, and cards that tell it two ways are refused. A fork names the numbers it supposes, 1 to 8, each run whole through the boxes at the build; `true` stays for a chain of numbers to 100. Digits that would touch a tile's or a box's sides are written smaller, and a row of options with a card of three digits has cells of 56 CSS px on a phone and 64 on an iPad.**
+
+— *Why:* spec's map and brief of the third year's lesson of rules build it on a machine back through × and ÷, its cards `box-times-3` and `box-divide-3`, its fork three numbers of up to 400. The lessons and tasks of grade 2 read the words and keep their scenes and keys. A supposed number is a state beside every way of filling the places, so 0 to 1000 passes the limit of states, where three numbers named are four states. A chain keeps a box's width whatever its number, so the digits give way, not the tiles.
+
+— *Rejected:*
+- "double" and "halve" turned into ×2 and ÷2 — a child of grade 2 reads the words, and the released scenes would change;
+- both ways in one scene, judged alike — two cards that do the same, and the turned machine shown by the tutor would write over a right card of the other way;
+- a factor of any size — the topic's tasks keep to the times table;
+- a rest as a number of its own — a tile holds one number, and dividing with a rest is another topic;
+- boxes to 500 — an asked box between any two numbers would then need a limit of its own;
+- a fork's named number that stops at a box, ringed as by `true` — the brief's option says what came out, and nothing would;
+- the range of `true` raised to 1000 with the limit — a graph of a thousand states on a scene that shows three;
+- the whole chain's type shrunk for its longest number — the signs and two digits stay readable at their size.
+
+— *Consequence:* `kinds/expr/chain.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/expr.handles.json`; `kinds/expr/vectors/expr-*.json`; `drawing/expr/text.ts`; `drawing/expr/layout.ts`; `drawing/expr/showing.ts`; `drawing/expr/answer.ts`; `drawing/expr/sample.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.
