@@ -418,9 +418,9 @@ describe("a tap on two circles", () => {
   const scene = () => named("circles-key-fill.json");
   const start = () => cards.start(scene());
 
-  test("chooses a slot, lets it go, writes a number in it and keeps it chosen", () => {
+  test("chooses a slot, writes a number in it and keeps it chosen, tapped again too", () => {
     expect(act(scene(), start(), undefined, "in-1")).toEqual({ gap: "in-1" });
-    expect(act(scene(), start(), "in-1", "in-1")).toEqual({ gap: null });
+    expect(act(scene(), start(), "in-1", "in-1")).toEqual({ gap: "in-1" });
     expect(act(scene(), start(), "in-1", "in-2")).toEqual({ gap: "in-2" });
     expect(act(scene(), start(), "in-1", "number-6")).toEqual({
       move: { fill: { at: "in-1", number: 6 } },

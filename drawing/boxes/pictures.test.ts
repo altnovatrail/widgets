@@ -1,7 +1,7 @@
 // The pictures of boxes: a ball of each of the eleven colours within its square, the line's eight
 // the line's beads, every colour's mark apart from the others' and standing out on its ball in
 // either theme; the ring of a ball taken; the bag's three looks; a box of every count within the
-// room at the brief's sizes, its colour's ball at its left end; and the button with its hidden ball.
+// room at the brief's sizes, its colour's tag at its left end; and the button with its hidden ball.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { colors, looks } from "../../kinds/boxes/scene.ts";
@@ -9,7 +9,7 @@ import { colors as lineColors } from "../../kinds/line/things.ts";
 import { contrast, themes } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { bounds, type Drawn, VIEW } from "../line/shapes.ts";
-import { PAINTS, thingFigures } from "../line/thing.ts";
+import { PAINTS, paint, thingFigures } from "../line/thing.ts";
 import {
   BALL_MARKS,
   BALL_PAINTS,
@@ -23,6 +23,7 @@ import {
   layButton,
   layTray,
   TRAY,
+  tagFigures,
 } from "./pictures.ts";
 
 const css = readFileSync(new URL("../things.css", import.meta.url), "utf8");
@@ -126,10 +127,10 @@ describe("a box on the table", () => {
     }
   });
 
-  test("lays its colour's ball small at its left end, before its first slot", () => {
+  test("lays its colour's tag at its left end, before its first slot", () => {
     for (const s of [TRAY.phone, TRAY.ipad]) {
       const tray = layTray("white", 3, { x: 10, y: 0 }, s, 640);
-      expect(tray.chip.figures).toEqual(ballFigures("white"));
+      expect(tray.chip.figures).toEqual(tagFigures("white"));
       expect(tray.chip.box.width).toBe(s.chip);
       expect(tray.chip.box.width).toBeLessThan(s.slot);
       expect(within(tray.chip.box, tray.box)).toBe(true);
@@ -142,6 +143,14 @@ describe("a box on the table", () => {
           rx: s.height / 2,
         },
       ]);
+    }
+  });
+
+  test("has a tag no child counts as a ball: a flat square of its colour, with its mark", () => {
+    for (const color of colors) {
+      const [body, ...mark] = tagFigures(color);
+      expect(body, color).toMatchObject({ el: "rect", look: paint(BALL_PAINTS[color]) });
+      expect(mark, color).toEqual(ballFigures(color).slice(2));
     }
   });
 

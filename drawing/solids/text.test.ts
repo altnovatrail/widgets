@@ -102,9 +102,9 @@ describe("the panel's words", () => {
       "Back row, place 2: none: tap a card among the options to write its number there.",
     );
     expect(tapSaid({ said: "height" }, "", null, "ru")).toBe(
-      "Башен выше 4 кубиков нет: выберите меньше.",
+      "Башен выше 4 кубиков нет: выбери меньше.",
     );
-    expect(tapSaid({ said: "card" }, "", null, "ru")).toBe("Коснитесь карточки от 1 до 4.");
+    expect(tapSaid({ said: "card" }, "", null, "ru")).toBe("Нажми на карточку от 1 до 4.");
     expect(tapSaid({ said: "height", most: 5 }, "", null, "en")).toBe(
       "No tower is over 5 cubes: pick a smaller card.",
     );
@@ -113,7 +113,7 @@ describe("the panel's words", () => {
       "A square of the plan first, then a card.",
     );
     expect(tapSaid({}, "", "full", "en")).toBe("That tower is as high as the wall already.");
-    expect(tapSaid({}, "", "not-a-move", "ru")).toBe("Так коснуться нельзя.");
+    expect(tapSaid({}, "", "not-a-move", "ru")).toBe("Так нажать нельзя.");
     expect(tapSaid({}, "", null, "en")).toBe("");
     expect(supposedWords(1, "ru")).toBe("предположение 1 точка");
     expect(cubesWords(2, "ru")).toBe("2 кубика");

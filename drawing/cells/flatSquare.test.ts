@@ -426,13 +426,13 @@ describe("what the panel says of a square's taps", () => {
       "?: tap a thing among the options to put it here.",
     );
     expect(flatTapSaid({ said: "fill-picked" }, "пусто", undefined, "ru")).toBe(
-      "пусто: коснитесь вещи среди вариантов, чтобы поставить её сюда.",
+      "пусто: нажми на вещь среди вариантов, чтобы поставить её сюда.",
     );
     expect(flatTapSaid({ said: "fill-first" }, "", undefined, "en")).toBe(
       "Tap a cell to fill first.",
     );
     expect(flatTapSaid({ said: "fill-first" }, "", undefined, "ru")).toBe(
-      "Сначала коснитесь клетки, которую заполнить.",
+      "Сначала нажми на клетку, которую надо заполнить.",
     );
     expect(flatWords("en").keys(false, false, true)).toContain("Escape lets the cell chosen go");
     expect(flatWords("ru").keys(false, false, true)).toContain("Escape снимает выбор клетки");

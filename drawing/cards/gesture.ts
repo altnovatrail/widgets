@@ -4,7 +4,8 @@
 // the gap. Where a tap lays tiles, a tap on a gap chooses it, a tile of the box tapped then lies in
 // it, and the gap chosen tapped again turns the tile in it, or, empty, is let go. Where a tap fills
 // two circles, a part or a circle's total is chosen alike, and a number of the box tapped then is
-// written there, or taken back where it is written there already. The arrows move a
+// written there, or taken back where it is written there already; the slot chosen tapped again stays
+// chosen. The arrows move a
 // cursor along what a tap acts on, in the scene's order, and Enter or Space taps there. Nothing
 // here names the DOM.
 
@@ -75,7 +76,7 @@ export function moveOf(scene: Scene, id: string): Move {
 /** What a tap, or Enter, on a target does. */
 export interface Acted {
   readonly move?: Move;
-  /** The gap chosen after it, by its ID, or null where none is; left out where it is let go. */
+  /** The gap or slot chosen after it, by its ID, or null where none is; left out where it is let go. */
   readonly gap?: string | null;
   /**
    * Whether the panel is to say to tap the gap first: a tile of the box tapped with none chosen,
@@ -90,12 +91,14 @@ export interface Acted {
  * the gap chosen, which stays chosen so that another tile takes its place — the tile lying there
  * already makes no move —, or with none chosen is
  * the choice of it where a tap chooses it; anything else makes its move, and lets the gap go. A
- * slot of two circles is chosen, or, chosen, let go; a number of their box is written in the slot
- * chosen, which stays chosen, the rules taking it back where it is written there already.
+ * slot of two circles is chosen, and, chosen, stays so: with none chosen a number does nothing there,
+ * so a child told after a wrong number to tap the part, then its number, must not lose the part by the
+ * first of the two taps. A number of their box is written in the slot chosen, which stays chosen, the
+ * rules taking it back where it is written there already.
  */
 export function act(scene: Scene, state: State, gap: string | undefined, id: string): Acted {
   const fill = scene.circles?.fill ?? null;
-  if (fill?.at.includes(id)) return { gap: gap === id ? null : id };
+  if (fill?.at.includes(id)) return { gap: id };
   const number = fill?.numbers.find((n) => numberId(n) === id);
   if (number !== undefined) {
     return gap === undefined ? { gapFirst: true } : { move: { fill: { at: gap, number } }, gap };

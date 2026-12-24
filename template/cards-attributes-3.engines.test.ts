@@ -120,7 +120,9 @@ describe.each(engines())("grade 3's lesson of signs on cards in %s", (engine) =>
       expect(await hint(["in-1-2"], 5, 4)).toEqual(done(5));
       await tapOn("number-24");
       expect(await words("p.bar-said")).toBe("Tap a part first.");
-      await tapOn("in-1", "number-24", "number-34", "number-22", "number-16", "number-14");
+      // A wrong number stands, and its part tapped again is ready for the next one, never let go.
+      await tapOn("in-1", "number-24", "in-1", "number-34", "number-22", "number-16");
+      await tapOn("in-1", "number-14");
       expect(await last()).toBe('{"chosen":[],"filled":{"in-1":14,"in-2":16}}');
 
       // Step 5: the total of the whole circle, on a scene of its own whose circles stand the same.

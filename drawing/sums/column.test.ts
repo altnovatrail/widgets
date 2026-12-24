@@ -330,7 +330,7 @@ describe("what the panel says of a tap on a column", () => {
       tapSaid(tap, of(id), parts, undefined, lang, 0, true);
     const first: Tap = { place: null, placeFirst: true };
     expect(said(first, "box-3", "en")).toBe("Tap a place first, then a digit.");
-    expect(said(first, "box-3", "ru")).toBe("Сначала коснитесь места, потом цифры.");
+    expect(said(first, "box-3", "ru")).toBe("Сначала нажми на место, потом на цифру.");
     const picked: Tap = { place: "carry-2", picked: true };
     expect(said(picked, "carry-2", "en")).toBe(
       "Carry over the tens: empty: tap a digit in the box to put it there.",

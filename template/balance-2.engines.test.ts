@@ -166,7 +166,7 @@ describe.each(engines())("the lesson of level balances in %s", (engine) => {
     async () => {
       await open({ scene: own, mode: "child", language: "ru" });
       await tapOn("b1-left-lorry");
-      expect(await said()).toBe("Начните с весов «?»: коснитесь вещи на их правой чаше.");
+      expect(await said()).toBe("Начни с весов «?»: нажми на вещь на их правой чаше.");
       await tapOn("asked-right-lorry", "b1-left-lorry", "asked-right-bus-1", "b1-right-bus-1");
       expect(await said()).toBe("На весах 1 их 2, а не одна вещь.");
       expect(await states()).toHaveLength(1);

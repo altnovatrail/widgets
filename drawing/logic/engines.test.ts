@@ -531,12 +531,12 @@ bundleInEngines("logic", (on) => {
         await tapOn("box-kit");
         await expect
           .poll(() => bar.textContent())
-          .toBe("Сначала коснитесь ячейки, потом имени или вещи.");
+          .toBe("Сначала нажми на ячейку, потом на имя или вещь.");
         expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
         await tapOn("slot:drum");
         await expect
           .poll(() => bar.textContent())
-          .toBe("Ячейка выбрана: коснитесь имени из вариантов.");
+          .toBe("Ячейка выбрана: нажми на имя среди вариантов.");
         expect((await bar.boundingBox())?.height).toBeCloseTo(kept, 0);
         const high = async () =>
           ((await tab.locator("#widget iframe").boundingBox()) as Box).height;

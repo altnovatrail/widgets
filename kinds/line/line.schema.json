@@ -60,7 +60,7 @@
           "unevaluatedProperties": false
         },
         "fill": {
-          "description": "Put a thing among the options on a place to fill, the \"?\" or an empty place, in place of the one put there before, never \"It cannot be told\"; the line has a box; no parameters.",
+          "description": "Put a thing among the options on a place to fill, the \"?\" or an empty place, in place of the one put there before, a name leaving the place it was put on, never \"It cannot be told\"; the line has a box; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },

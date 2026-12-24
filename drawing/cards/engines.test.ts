@@ -586,8 +586,8 @@ bundleInEngines("cards", (on) => {
         const bar = frame.locator("p.bar-said");
         expect((await bar.boundingBox())?.height).toBeCloseTo(22, 0);
         await click(tab, (await parts()).get("C"));
-        await expect.poll(() => bar.textContent()).toBe("Сначала коснись пропуска.");
-        expect(await status()).toBe("Сначала коснись пропуска.");
+        await expect.poll(() => bar.textContent()).toBe("Сначала нажми на пропуск.");
+        expect(await status()).toBe("Сначала нажми на пропуск.");
         expect(await states()).toHaveLength(0);
         await width("630px");
         await quiet(tab);

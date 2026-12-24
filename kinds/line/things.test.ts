@@ -238,6 +238,36 @@ describe("a fill", () => {
     expect(thingAt(notebook.line, line.start(notebook), 12)).toBe(ASKED);
   });
 
+  test("moves a name from the place it was put on, and lays a bead on as many as wanted", () => {
+    const queue = read({
+      line: {
+        places: 4,
+        first: 1,
+        things: {
+          leo: { picture: "boy", name: "Leo" },
+          sam: { picture: "boy", name: "Sam" },
+          eva: { picture: "girl", name: "Eva" },
+          nia: { picture: "girl", name: "Nia" },
+        },
+        holds: ["?", "?", "?", "?"],
+        box: ["leo", "sam", "eva", "nia"],
+      },
+      operations: { fill: {} },
+    });
+    const chain = play(queue, [fill(1, "leo"), fill(2, "sam"), fill(3, "eva")]);
+    const one = line.play(queue, chain, fill(2, "leo"), at);
+    expect(one).toEqual({ ok: true, state: { posts: [], filled: { "2": "leo", "3": "eva" } } });
+    expect(play(queue, [fill(2, "leo"), fill(3, "sam"), fill(4, "eva")], chain).filled).toEqual({
+      "2": "leo",
+      "3": "sam",
+      "4": "eva",
+    });
+    expect(play(notebook, [fill(9, "red"), fill(10, "red")]).filled).toEqual({
+      "9": "red",
+      "10": "red",
+    });
+  });
+
   test("leaves the state as it is where the thing is there already", () => {
     const state = play(notebook, [fill(9, "blue")]);
     const again = line.play(notebook, state, fill(9, "blue"), at);

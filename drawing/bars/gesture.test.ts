@@ -362,7 +362,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(pair, key, parted, [], "place", "en")).toBe(
       "Join two things in the same place.",
     );
-    expect(tapSaid(pair, key, parted, [], "place", "ru")).toBe("Соедините вещи на одном месте.");
+    expect(tapSaid(pair, key, parted, [], "place", "ru")).toBe("Соедини вещи на одном месте.");
     const stray: Target = { ...pair, move: { pair: { things: ["cupcakes-9", "guests-1"] } } };
     expect(tapSaid(stray, key, parted, [], undefined, "en")).toBe("");
   });

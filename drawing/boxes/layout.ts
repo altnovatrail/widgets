@@ -119,7 +119,7 @@ export interface Layout {
   readonly options: readonly LaidPill<Option>[];
   /** What no state changes: the bag, the hairline, the trays, the button and the pills. */
   readonly figures: readonly Drawn[];
-  /** The trays' small balls and the button's hidden ball, each in the square it is scaled to. */
+  /** The trays' tags and the button's hidden ball, each in the square it is scaled to. */
   readonly stamps: readonly Stamp[];
 }
 

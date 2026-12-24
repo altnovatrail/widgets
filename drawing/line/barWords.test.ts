@@ -29,7 +29,7 @@ describe("the words of a tap", () => {
 
   test("a gear chosen asks its way, let go says nothing, and a way with none chosen asks a gear", () => {
     expect(said(6, undefined)).toBe("Gear 7. Now tap the way it turns.");
-    expect(said(6, undefined, "ru")).toBe("Шестерня 7. Теперь нажмите, как она крутится.");
+    expect(said(6, undefined, "ru")).toBe("Шестерня 7. Теперь нажми, как она крутится.");
     expect(said(6, 7)).toBe("");
     expect(said(7, undefined)).toBe("Tap a gear first, then the way it turns.");
   });

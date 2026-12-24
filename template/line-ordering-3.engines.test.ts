@@ -112,14 +112,13 @@ describe.each(engines())("grade 3's lesson of ordering on line in %s", (engine) 
       expect(await reported()).toBe('{"posts":[],"chosen":"max"}');
 
       // Ключ, step 2: the option goes on no place; the chain where "Leo is not first" refuses it,
-      // then where every clue lets it stand.
+      // then where every clue lets it stand, each name leaving the place it had by the taps alone.
       await view({ step: 2 });
       expect(await reported()).toBe('{"posts":[],"filled":{}}');
       await tapOn("1", "box-untold");
       expect(await words(".bar .status")).toBe("Этот ответ не ставят на место.");
       await tapOn("1", "box-leo", "2", "box-sam", "3", "box-eva");
       expect(await reported()).toBe('{"posts":[],"filled":{"1":"leo","2":"sam","3":"eva"}}');
-      await view({ step: 2 });
       await tapOn("2", "box-leo", "3", "box-sam", "4", "box-eva");
       const laid = '{"posts":[],"filled":{"2":"leo","3":"sam","4":"eva"}}';
       expect(await reported()).toBe(laid);

@@ -1,5 +1,5 @@
 {
-  "description": "The second step of the key of grade 3's lesson of ordering, the key's own line with the step's own goal: Leo, Sam and Eva laid each on the place the clues leave it, 2, 3 and 4, and nothing on place 1, three moves. The states the step names wrong meet nothing: the chain on 1 to 3, which \"Leo is not first\" refuses, the chain back to front on 2 to 4 or on 1 to 3, and the whole line with Nia, which fits every clue and is a later step's.",
+  "description": "The second step of the key of grade 3's lesson of ordering, the key's own line with the step's own goal: Leo, Sam and Eva laid each on the place the clues leave it, 2, 3 and 4, and nothing on place 1, three moves. The states the step names wrong meet nothing: the chain on 1 to 3, which \"Leo is not first\" refuses and which is put right by laying the three again on 2 to 4, each name leaving the place it had, the chain back to front on 2 to 4 or on 1 to 3, and the whole line with Nia, which fits every clue and is a later step's.",
   "scene": {
     "line": {
       "places": 6,
@@ -183,6 +183,55 @@
           }
         },
         "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 2,
+            "thing": "leo"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "eva"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 3,
+            "thing": "sam"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 4,
+            "thing": "eva"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "2": "leo",
+            "3": "sam",
+            "4": "eva"
+          }
+        },
+        "goal": true
       }
     ],
     [

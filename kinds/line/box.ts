@@ -1,10 +1,11 @@
 // The row of options and its two operations: fill, which puts a thing of the box on a place the scene leaves
-// to fill — the "?" or an empty place — in place of the one put there before, and choose, a tap on a
-// thing of the box with no place chosen, the guess of a riddle. The state keeps the things put on
+// to fill — the "?" or an empty place — in place of the one put there before, a name leaving the place
+// it was put on, and choose, a tap on a thing of the box with no place chosen, the guess of a riddle. The state keeps the things put on
 // places under "filled", a map from a place's number to a thing's ID, so that one position is one
 // JSON whatever the order of the moves that made it, and the thing chosen under "chosen".
 import { isObject } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
+import { named } from "./clues.js";
 import { isPlace, type Line, type State } from "./line.js";
 import type { Operation } from "./operation.js";
 import { noOptions, readNone } from "./posts.js";
@@ -98,7 +99,7 @@ export const fill: Operation<true> = {
   name: "fill",
   schema: {
     options: noOptions(
-      'Put a thing among the options on a place to fill, the "?" or an empty place, in place of the one put there before, never "It cannot be told"; the line has a box; no parameters.',
+      'Put a thing among the options on a place to fill, the "?" or an empty place, in place of the one put there before, a name leaving the place it was put on, never "It cannot be told"; the line has a box; no parameters.',
     ),
     move: {
       description: "Put a thing of the box on a place.",
@@ -152,7 +153,12 @@ export const fill: Operation<true> = {
     if (filled.get(at) === thing) {
       return { ok: true, state };
     }
-    return { ok: true, state: { ...state, filled: filledJson(new Map(filled).set(at, thing)) } };
+    // A name is one person, who stands in one place: a child who moves a chain along lays each name
+    // again, and one left behind could not be taken off, as no tap empties a place.
+    const next = new Map(
+      named(line, thing) ? [...filled].filter(([, id]) => id !== thing) : filled,
+    );
+    return { ok: true, state: { ...state, filled: filledJson(next.set(at, thing)) } };
   },
 
   // Every place to fill in order, each thing of the box in its order but the one there already and

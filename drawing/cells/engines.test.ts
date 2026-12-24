@@ -860,7 +860,7 @@ bundleInEngines("cells", (on) => {
         await click(tab, at.get(first));
         await quiet();
         const status = await (await widgetFrame(tab)).locator(".status").textContent();
-        expect(status, name).toMatch(/^Коснись/);
+        expect(status, name).toMatch(/^Нажми/);
         expect(await laid(next[0]), name).toEqual(before);
         // The taps after the first go where the first found the sheet.
         for (const cell of next) await click(tab, at.get(cell));

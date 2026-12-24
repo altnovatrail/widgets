@@ -18,6 +18,7 @@
 // those shown. A row that writes no numbers and would lay its places closer than a target takes on
 // a narrow stage turns ten a line, each place where the row has it; one that goes on past its last
 // place turns whole copies of its part a line, so that no line cuts a copy. Nothing here names the DOM.
+import type { Run } from "../../kinds/line/braces.js";
 import type { Line } from "../../kinds/line/line.js";
 import { linesOf, omitted } from "../../kinds/line/lines.js";
 import type { Body } from "../../kinds/line/look.js";
@@ -362,11 +363,14 @@ function placeFigure(points: readonly Point[], width: number, height: number): P
   return turned.map((p) => ({ x: dx + (p.x - x0) * k, y: (p.y - y0) * k }));
 }
 
+/** The air between two numbers of places side by side. */
+const LABEL_GAP = 6;
+
 /** The room a place's number takes along the line, the largest number's. */
 export function labelRoom(line: Line, shape: Shape): number {
   if (shape === "upright") return LABEL + 4;
   const largest = line.numbers === "back" ? line.places : line.first + line.places - 1;
-  return String(largest).length * DIGIT + 6;
+  return String(largest).length * DIGIT + LABEL_GAP;
 }
 
 /**
@@ -380,11 +384,13 @@ export const shownNumber = (line: Line, place: number): number =>
  * Which places carry their number: the first, then every number a multiple of the least step that
  * keeps the numbers apart, and an open line's last, which takes the place of the one before it
  * where both would not fit; counted from the last place where the line is numbered from the back,
- * and none where it is numbered not at all.
+ * and none where it is numbered not at all. A line under braces numbers their ends first, by
+ * `bracedLabels`.
  */
 export function labels(line: Line, pitch: number, room: number): boolean[] {
   const n = line.places;
   if (line.numbers === "none") return Array.from({ length: n }, () => false);
+  if (line.braces !== null) return bracedLabels(line, line.braces.runs, pitch);
   if (line.numbers === "back") {
     return labels({ ...line, first: 1, numbers: "front" }, pitch, room).reverse();
   }
@@ -403,6 +409,34 @@ export function labels(line: Line, pitch: number, room: number): boolean[] {
     if (apart(last, shown.at(-1) as number)) shown.push(last);
   }
   return Array.from({ length: n }, (_, i) => shown.includes(i));
+}
+
+/**
+ * Which places of a line under braces carry their number: the ends of every brace first, since a
+ * statement tells a run by them, "from the 2nd lantern to the 6th", and a child who cannot find the
+ * 2 cannot start; then the line's first and an open line's last, then each number a multiple of the
+ * least step that keeps numbers of one digit apart. Each stands only where it is clear of those
+ * before it, by the width of the two numbers themselves, so that a narrow row of ten writes 1 to 9
+ * though two numbers of two digits would touch there.
+ */
+function bracedLabels(line: Line, runs: readonly Run[], pitch: number): boolean[] {
+  const n = line.places;
+  const digits = (i: number) => String(shownNumber(line, line.first + i)).length;
+  const shown = new Set<number>();
+  const clear = (a: number, b: number) => {
+    const off = Math.abs(a - b);
+    const places = line.closed ? Math.min(off, n - off) : off;
+    return places * pitch >= ((digits(a) + digits(b)) / 2) * DIGIT + LABEL_GAP;
+  };
+  const step = STEPS.find((k) => k * pitch >= DIGIT + LABEL_GAP) ?? n;
+  const rest = Array.from({ length: n }, (_, i) => i).filter(
+    (i) => shownNumber(line, line.first + i) % step === 0,
+  );
+  const ends = runs.flatMap((run) => [run.from - line.first, run.to - line.first]);
+  for (const i of [...ends, 0, ...(line.closed ? [] : [n - 1]), ...rest]) {
+    if ([...shown].every((other) => other !== i && clear(other, i))) shown.add(i);
+  }
+  return Array.from({ length: n }, (_, i) => shown.has(i));
 }
 
 /** The name a thing carries, a child's or an animal's in a queue; none where it has none. */

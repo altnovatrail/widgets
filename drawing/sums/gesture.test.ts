@@ -159,7 +159,7 @@ describe("a tap", () => {
     const parts = partsOf(layout(key, PANEL), key, sums.start(key), "en");
     expect(tapSaid(tap, card, parts, undefined, "en")).toBe("Tap a place first, then a card.");
     expect(tapSaid(tap, card, parts, undefined, "ru")).toBe(
-      "Сначала коснитесь места, потом карточки.",
+      "Сначала нажми на место, потом на карточку.",
     );
   });
 
@@ -302,7 +302,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(place, "brick-1-2"), place, parts, undefined, "en")).toBe("");
     const ru = partsOf(l, key, start, "ru");
     expect(tapSaid(tapOn(place, null), place, ru, undefined, "ru")).toBe(
-      "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда.",
+      "Ряд 1, кирпич 2: ?: нажми на карточку среди вариантов, чтобы поставить её сюда.",
     );
   });
 
@@ -315,7 +315,7 @@ describe("what the panel says after a tap", () => {
       "Row 1, brick 2: ?: tap a card among the options to put it there, or card 5 again to empty the place.",
     );
     expect(said("ru")).toBe(
-      "Ряд 1, кирпич 2: ?: коснитесь карточки среди вариантов, чтобы поставить её сюда, или ещё раз карточки 5, чтобы освободить место.",
+      "Ряд 1, кирпич 2: ?: нажми на карточку среди вариантов, чтобы поставить её сюда, или ещё раз на карточку 5, чтобы освободить место.",
     );
     const card = targetOf(reach, "box-5");
     const tap = tapOn(card, "brick-1-2", key.chooses, heldAt(key, state, "brick-1-2"));
@@ -340,7 +340,7 @@ describe("what the panel says after a tap", () => {
       return tapSaid(tapOn(cell, null, false), cell, parts, undefined, lang, 0, true);
     };
     expect(digit("en")).toMatch(/or digit 7 again to empty the place\.$/);
-    expect(digit("ru")).toMatch(/или ещё раз цифры 7, чтобы освободить место\.$/);
+    expect(digit("ru")).toMatch(/или ещё раз на цифру 7, чтобы освободить место\.$/);
   });
 
   test("the place a fill filled and the card a choice chose, as they stand", () => {
@@ -387,9 +387,7 @@ describe("what the panel says after a tap", () => {
     expect(tapSaid(tapOn(card, null), card, parts, "used", "en")).toBe(
       "That card is in a place already: choose a place first to move it there.",
     );
-    expect(tapSaid(tapOn(card, null), card, parts, "not-a-move", "ru")).toBe(
-      "Так коснуться нельзя.",
-    );
+    expect(tapSaid(tapOn(card, null), card, parts, "not-a-move", "ru")).toBe("Так нажать нельзя.");
   });
 
   test("on a target, the ring a throw landed in and the darts left, the option chosen, and that every dart is thrown", () => {
@@ -424,7 +422,7 @@ describe("what the panel says after a tap", () => {
       "Every dart is thrown: undo a throw to throw it again.",
     );
     expect(tapSaid(tapOn(ring, null), ring, ru, "no-dart", "ru")).toBe(
-      "Все дротики брошены: отмените бросок, чтобы бросить снова.",
+      "Все дротики брошены: отмени бросок, чтобы бросить снова.",
     );
     const option = targetOf(reach, "option-9");
     const chosen = targetParts(t, nadia, { ...state, chosen: 9 }, "en");
