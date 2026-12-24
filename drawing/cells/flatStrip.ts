@@ -18,6 +18,8 @@ import {
 import type { Direction } from "../../kinds/cells/path.js";
 import type { Sheet, State } from "../../kinds/cells/sheet.js";
 import {
+  type Arrow,
+  type Command,
   type Frame,
   type Item,
   placeOn,
@@ -30,7 +32,7 @@ import { type BoxLaid, boxHairs, boxLayout } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { inMiddle, type Stamp } from "./flatThings.js";
-import { arrowLabel, flatWords, framedLabel, type Language } from "./text.js";
+import { arrowLabel, flatWords, framedLabel, type Language, stripWords } from "./text.js";
 
 /** The strip a scene plays by its own operation, or undefined where it plays none. */
 export const stripOf = (scene: Scene): StripOptions | undefined =>
@@ -83,7 +85,7 @@ export interface StripLaid {
 const frameOf = (item: Item): Frame | undefined =>
   item !== null && typeof item === "object" ? item : undefined;
 
-const arrowsOf = (item: Item): readonly (Direction | null)[] =>
+const arrowsOf = (item: Item): readonly (Arrow | null)[] =>
   item === null || typeof item === "string" ? [item] : item.arrows;
 
 /** How many cells of an arrow an item takes along its line: a frame's arrows and its count's room. */
@@ -253,10 +255,43 @@ export function arrowFigure(arrow: Direction): Drawn {
   return path("sign", `M${points.join(" L")} Z`);
 }
 
-const arrowStamp = (arrow: Direction, cell: Box, side: number, look: string): Stamp => ({
+// A print of a shoe, its sole and its heel apart, with the middle of the print across at 0.
+const print = (x: number, y: number): string =>
+  [
+    `M${x - 11} ${y + 14} Q${x - 17} ${y - 18} ${x} ${y - 20} Q${x + 17} ${y - 18} ${x + 11} ${y + 14} Z`,
+    `M${x - 10} ${y + 21} L${x + 10} ${y + 21} Q${x + 10} ${y + 37} ${x} ${y + 37} Q${x - 10} ${y + 37} ${x - 10} ${y + 21} Z`,
+  ].join(" ");
+
+// An arrow bent back round the middle: half a ring from the right over the top, its head down at
+// the left, where a turn to the left goes.
+const BENT = [
+  ...["M89 72 L89 52 A37 37 0 0 0 52 15 A37 37 0 0 0 15 52 L15 54"],
+  ...["L3 54 L24 82 L45 54 L33 54 L33 52 A19 19 0 0 1 52 33 A19 19 0 0 1 71 52 L71 72 Z"],
+].join(" ");
+
+/**
+ * A command of a figure that turns, as one figure in the square of 100 by 100. A step is two
+ * prints of shoes and not an arrow, which on this strip would read as a side of the page; a turn
+ * is an arrow bent round the way the figure turns, a turn to the right the left one mirrored.
+ */
+export function commandFigure(command: Command): Drawn {
+  if (command === "step") return path("sign", `${print(29, 55)} ${print(71, 29)}`);
+  return path("sign", BENT);
+}
+
+/** The figures of an arrow or a command, with the transform of its square where it is mirrored. */
+const arrowFigures = (arrow: Arrow): Pick<Stamp, "figures" | "within"> => {
+  if (arrow === "step" || arrow === "turn-left") return { figures: [commandFigure(arrow)] };
+  if (arrow === "turn-right") {
+    return { figures: [commandFigure(arrow)], within: "translate(100 0) scale(-1 1)" };
+  }
+  return { figures: [arrowFigure(arrow)] };
+};
+
+const arrowStamp = (arrow: Arrow, cell: Box, side: number, look: string): Stamp => ({
   look,
   box: inMiddle(cell, side),
-  figures: [arrowFigure(arrow)],
+  ...arrowFigures(arrow),
 });
 
 const glyphSide = (cell: Box): number => Math.max(0, cell.width - 2 * ARROW_INSET);
@@ -363,9 +398,11 @@ export function stripStamps(
 /** Where the strip stands in a state: the cell of its figure, and whether ▶ has an arrow to play. */
 export interface StripAt {
   readonly cell: number;
+  /** The way its figure faces there, on a strip that says which way it starts. */
+  readonly faces?: Direction;
   readonly ready: boolean;
   /** The arrows put on the strip's empty ones, by their places. */
-  readonly put: ReadonlyMap<number, Direction>;
+  readonly put: ReadonlyMap<number, Arrow>;
 }
 
 /**
@@ -377,8 +414,16 @@ export function stripAt(sheet: Sheet, options: StripOptions, state: State): Stri
   const put = stripFilled(options, state);
   const walk = options.shown ? undefined : stripWalk(sheet, options, state);
   const at = walk === undefined ? undefined : placeOn(walk, state);
-  if (walk === undefined || at === undefined) return { cell: options.from, ready: false, put };
-  return { cell: walk.way[at] as number, ready: at < walk.arrows.length, put };
+  const facing = (faces: Direction | undefined) => (faces === undefined ? {} : { faces });
+  if (walk === undefined || at === undefined) {
+    return { cell: options.from, ...facing(options.faces?.[0]), ready: false, put };
+  }
+  return {
+    cell: walk.way[at] as number,
+    ...facing(walk.faces?.[at]),
+    ready: at < walk.arrows.length,
+    put,
+  };
 }
 
 /**
@@ -412,6 +457,8 @@ export function stripParts(
   lang: Language,
 ): readonly StagePart[] {
   const w = flatWords(lang);
+  const faced = options.faces !== undefined;
+  const own = stripWords(lang, faced);
   const arrows = laid.items.flatMap((item, i): StagePart[] => {
     const given = options.items[i] ?? null;
     const put = at.put.get(item.at);
@@ -419,7 +466,7 @@ export function stripParts(
     const framed = (frameOf(given)?.arrows ?? []).map(
       (arrow, k): StagePart => ({
         id: framedPart(item.at, k + 1),
-        label: framedLabel(item.at, k + 1, arrow, lang),
+        label: framedLabel(item.at, k + 1, arrow, lang, faced),
         look: "",
         box: item.cells[k] as Box,
       }),
@@ -435,7 +482,7 @@ export function stripParts(
     return [
       {
         id: arrowPart(item.at),
-        label: arrowLabel(item.at, given, lang),
+        label: arrowLabel(item.at, given, lang, faced),
         look: given === null ? written : "",
         box: item.box,
       },
@@ -457,7 +504,7 @@ export function stripParts(
           }),
         ];
   const play: StagePart[] = laid.plays
-    ? [{ id: PLAY_PART, label: w.play, look: at.ready ? "" : w.idle, box: laid.play }]
+    ? [{ id: PLAY_PART, label: own.play, look: at.ready ? "" : own.idle, box: laid.play }]
     : [];
   return [...arrows, ...play, ...box];
 }

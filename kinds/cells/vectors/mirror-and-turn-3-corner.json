@@ -1,0 +1,317 @@
+{
+  "description": "A sheet of 4 by 6 folded top onto bottom and left onto right, the packet's corner where the folds meet snipped off: the top left corner of C4. Opened, the four corners round the sheet's middle make one hole there. Pictures: A one corner, B the two of the last fold, C the four round the middle, the key, D the four corners of the sheet.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["h2", "v3"],
+        "unfold": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "C4": {
+              "sign": "corner"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "C4": {
+              "sign": "corner"
+            },
+            "C3": {
+              "sign": "corner",
+              "turned": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "C4": {
+              "sign": "corner"
+            },
+            "C3": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "B3": {
+              "sign": "corner",
+              "turned": 2
+            },
+            "B4": {
+              "sign": "corner",
+              "turned": 3
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 4,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "corner"
+            },
+            "A6": {
+              "sign": "corner",
+              "turned": 1
+            },
+            "D6": {
+              "sign": "corner",
+              "turned": 2
+            },
+            "D1": {
+              "sign": "corner",
+              "turned": 3
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h2",
+            "lay": "top"
+          },
+          {
+            "line": "v3",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C4",
+            "sign": "corner"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 1
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 2
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 2
+          },
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["B3", "B4", "C3"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["B3", "B4"]
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A1", "A6", "B3", "B4", "C3", "C4", "D1", "D6"]
+        }
+      ]
+    }
+  }
+}

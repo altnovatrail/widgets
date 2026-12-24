@@ -1,0 +1,42 @@
+{
+  "description": "A statement that leaves a line drawn unfolded, on paper that opens fold by fold, whose punch waits for every line drawn.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["v2", "h1"],
+        "unfold": true
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "B4"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as/punches/0",
+        "message": "a move of paper that opens fold by fold, which refuses fold-first"
+      }
+    ]
+  }
+}

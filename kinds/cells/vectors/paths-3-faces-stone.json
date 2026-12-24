@@ -1,0 +1,99 @@
+{
+  "description": "What a robot faces at the end may be a stone, which it could never step on: from C1 of a board of 3 by 3, facing up, a frame of a step and a turn to the right run twice takes it to B1 and to B2, facing down, before the rock on C2, the key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "C2": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C1",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": [
+          {
+            "repeat": 2,
+            "arrows": ["step", "turn-right"]
+          }
+        ]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "strip": {}
+        },
+        "state": {
+          "marks": {},
+          "strip_at": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-rock"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["C1", "B1"],
+      "faces": "down",
+      "ahead": "C2"
+    }
+  }
+}

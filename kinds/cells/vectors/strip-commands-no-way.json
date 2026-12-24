@@ -1,0 +1,30 @@
+{
+  "description": "Commands on a strip that says no way its figure faces are none of its arrows, and a goal of what it faces has nothing to ask.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C1",
+        "arrows": ["step", "up"]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/strip/arrows/0",
+        "message": "one of up, left, right, down"
+      }
+    ]
+  }
+}

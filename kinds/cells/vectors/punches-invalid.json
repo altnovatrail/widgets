@@ -75,7 +75,7 @@
       },
       {
         "path": "/options/0/sheet/punches/A1/sign",
-        "message": "one of sun, star, heart, diamond"
+        "message": "one of sun, star, heart, diamond, corner"
       },
       {
         "path": "/options/0/sheet/punches/A2/mirrored",

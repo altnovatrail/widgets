@@ -10,35 +10,34 @@
 // lines the paper folds along, drawn on the open sheet as a statement draws them, so that the folds
 // it asks are the only ones: a line drawn on a part laid over moves with it, and is folded along
 // where it lies now. A statement's order of the folds is not kept, since the state keeps no count
-// of them.
-import { array, isObject, object, pointer, string } from "../../cores/json.js";
+// of them — but on paper the scene says opens fold by fold, which keeps its folds and is played by
+// the rules of unfold.ts.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
+import { drawnNow, extentOf, folded, type PaperLine, sides, under } from "./folds.js";
 import { gridLines, linePattern } from "./line.js";
-import type { Operation } from "./operation.js";
+import type { Operation, Schema } from "./operation.js";
 import { cellAt, cellName, readCell, type Sheet, type State } from "./sheet.js";
-
-/** A line of the grid: vertical between the columns k and k + 1, or horizontal between the rows. */
-export interface PaperLine {
-  readonly name: string;
-  readonly vertical: boolean;
-  readonly k: number;
-}
+import {
+  isOpen,
+  type KeptMove,
+  keptMoves,
+  keptOf,
+  keptStart,
+  maxPunches,
+  playKept,
+} from "./unfold.js";
 
 export interface PaperOptions {
   /** The sheet's lines, by the order of the moves, read once with the scene. */
   readonly lines: readonly PaperLine[];
   /** The lines drawn on the open sheet, which alone the paper folds along, where the scene gives them. */
   readonly drawn?: readonly PaperLine[];
-}
-
-const sides = { vertical: ["left", "right"], horizontal: ["top", "bottom"] } as const;
-
-/** The rows and columns, from first to last and counted from 0, that the paper covers now. */
-interface Extent {
-  readonly r0: number;
-  readonly r1: number;
-  readonly c0: number;
-  readonly c1: number;
+  /**
+   * The most punches the paper takes, where the scene says it opens fold by fold; none where the
+   * punch opens it whole.
+   */
+  readonly unfold?: number;
 }
 
 function refuse(reason: string): Played<State> {
@@ -74,96 +73,10 @@ function placesOf(sheet: Sheet, state: State): number[] | "opened" | undefined {
   return places;
 }
 
-/** The rectangle the paper covers: the sheet keeps a cell that is no hole, so it is never empty. */
-function extentOf(sheet: Sheet, places: readonly number[]): Extent {
-  const paper = places.filter((place) => place !== -1);
-  const rows = paper.map((place) => Math.floor(place / sheet.cols));
-  const cols = paper.map((place) => place % sheet.cols);
-  return {
-    r0: Math.min(...rows),
-    r1: Math.max(...rows),
-    c0: Math.min(...cols),
-    c1: Math.max(...cols),
-  };
-}
-
-/**
- * The places that a fold along the line, laying the given side over the other, gives the cells;
- * or the rules' short reason to refuse it, read in the order of the move's parts, so that the
- * reason named is one a change of that part alone may cure: the line — outside the paper, or where
- * the scene draws lines, one that no drawn line lies along now —, then the side, not the line's,
- * then the two together, a part laid over that is wider than the other. A side or a width named
- * on a line no side of which folds would send the learner to the other side, refused again.
- */
-function folded(
-  sheet: Sheet,
-  places: readonly number[],
-  line: PaperLine,
-  lay: string,
-  drawn: ReadonlySet<string> | undefined,
-): number[] | string {
-  const e = extentOf(sheet, places);
-  const [first, last] = line.vertical ? [e.c0, e.c1] : [e.r0, e.r1];
-  if (line.k <= first || line.k > last) {
-    return "no-line";
-  }
-  if (drawn !== undefined && !drawn.has(line.name)) {
-    return "not-given";
-  }
-  const [before, after] = line.vertical ? sides.vertical : sides.horizontal;
-  if (lay !== before && lay !== after) {
-    return "no-side";
-  }
-  const near = line.k - first;
-  const far = last - line.k + 1;
-  if (lay === before ? near > far : far > near) {
-    return "overhang";
-  }
-  return places.map((place) => {
-    if (place === -1) {
-      return place;
-    }
-    const [row, col] = [Math.floor(place / sheet.cols), place % sheet.cols];
-    const at = line.vertical ? col : row;
-    if (lay === before ? at >= line.k : at < line.k) {
-      return place;
-    }
-    const mirrored = 2 * line.k - 1 - at;
-    return line.vertical ? row * sheet.cols + mirrored : mirrored * sheet.cols + col;
-  });
-}
-
-/**
- * The names of the lines the drawn lines lie along now, the paper folded as the places say. A fold
- * mirrors the part laid over, so two cells side by side across a drawn line lie side by side still,
- * across the line it lies along now, or on one place once the paper was folded along it, which
- * leaves it on the paper's edge. A pair with a hole tells nothing, and the next pair is read.
- */
-function drawnNow(
-  sheet: Sheet,
-  places: readonly number[],
-  drawn: readonly PaperLine[],
-): ReadonlySet<string> {
-  const now = new Set<string>();
-  for (const line of drawn) {
-    for (let i = 0; i < (line.vertical ? sheet.rows : sheet.cols); i++) {
-      const [a, b] = line.vertical
-        ? [i * sheet.cols + line.k - 1, i * sheet.cols + line.k]
-        : [(line.k - 1) * sheet.cols + i, line.k * sheet.cols + i];
-      const [pa, pb] = [places[a] as number, places[b] as number];
-      if (pa === -1 || pb === -1) {
-        continue;
-      }
-      const [ra, rb] = [Math.floor(pa / sheet.cols), Math.floor(pb / sheet.cols)];
-      if (pa !== pb) {
-        now.add(
-          ra === rb ? `v${Math.max(pa % sheet.cols, pb % sheet.cols)}` : `h${Math.max(ra, rb)}`,
-        );
-      }
-      break;
-    }
-  }
-  return now;
+/** Where the cells of paper that opens fold by fold lie while it still folds, before its punch. */
+function foldable(sheet: Sheet, state: State): readonly number[] | undefined {
+  const kept = keptOf(sheet, state);
+  return kept?.punches.length === 0 ? kept.places : undefined;
 }
 
 /**
@@ -176,15 +89,11 @@ export function foldLines(
   options: PaperOptions,
   state: State,
 ): ReadonlySet<string> | undefined {
-  const places = placesOf(sheet, state);
+  const places = options.unfold === undefined ? placesOf(sheet, state) : foldable(sheet, state);
   return options.drawn === undefined || !Array.isArray(places)
     ? undefined
     : drawnNow(sheet, places, options.drawn);
 }
-
-/** The cells that lie on the place: those a punch there goes through. */
-const under = (places: readonly number[], place: number): number[] =>
-  places.flatMap((at, cell) => (at === place ? [cell] : []));
 
 function foldedJson(sheet: Sheet, places: readonly number[]): Json {
   const json: Record<string, Json> = {};
@@ -196,6 +105,21 @@ function foldedJson(sheet: Sheet, places: readonly number[]): Json {
   return { folded: json };
 }
 
+/** A fold as a move and a state write it: its line and the part laid over. */
+const foldMembers = {
+  line: {
+    description:
+      'The line, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1.',
+    type: "string",
+    pattern: linePattern.source,
+  },
+  lay: {
+    description:
+      "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+    enum: [...sides.vertical, ...sides.horizontal],
+  },
+} satisfies Record<string, Schema>;
+
 const closed = (description: string, properties: Record<string, Json>): Json => ({
   description,
   type: "object",
@@ -204,14 +128,36 @@ const closed = (description: string, properties: Record<string, Json>): Json => 
   unevaluatedProperties: false,
 });
 
+/** A form of the state that holds just the members named. */
+const alone = (members: readonly string[], description: string): Schema => ({
+  description,
+  properties: Object.fromEntries(
+    members.map((member) => [member, { description: `The member ${member}.` }]),
+  ),
+  required: [...members],
+  maxProperties: members.length,
+});
+
 export const paper: Operation<PaperOptions> = {
   name: "paper",
   schema: {
     options: {
       description:
-        "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
+        "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet. Where the scene says it opens fold by fold, the punch leaves it folded, and each fold is opened by a move of its own, the last first.",
       type: "object",
       properties: {
+        unfold: {
+          description:
+            "Only true: the punch leaves the paper folded, and a move opens the last fold not opened yet, its holes copied across the line, until the sheet lies open. No fold is made after a punch, no punch once a fold is opened, and where the scene draws lines each is folded before the first punch. The state keeps the folds in their order.",
+          const: true,
+        },
+        punches: {
+          description:
+            "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
+          type: "integer",
+          minimum: 1,
+          maximum: maxPunches,
+        },
         lines: {
           description:
             "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
@@ -226,25 +172,18 @@ export const paper: Operation<PaperOptions> = {
           uniqueItems: true,
         },
       },
+      dependentRequired: { punches: ["unfold"] },
       unevaluatedProperties: false,
     },
     move: {
-      description: "A fold of the paper, or the punch.",
+      description: "A fold of the paper, the punch, or a fold opened.",
       type: "object",
       properties: {
-        fold: closed("A fold along a line of the grid within the paper.", {
-          line: {
-            description:
-              'The line, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1.',
-            type: "string",
-            pattern: linePattern.source,
-          },
-          lay: {
-            description:
-              "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
-            enum: [...sides.vertical, ...sides.horizontal],
-          },
-        }),
+        fold: closed("A fold along a line of the grid within the paper.", foldMembers),
+        unfold: closed(
+          "The last fold not opened yet opened, on paper that opens fold by fold, once it is punched.",
+          {},
+        ),
         punch: closed("A punch through every layer at a place of the paper, which opens it.", {
           cell: {
             description: "The place, by the name of the cell of the sheet it is.",
@@ -259,7 +198,8 @@ export const paper: Operation<PaperOptions> = {
     state: {
       member: "paper",
       schema: {
-        description: "The paper: where its cells lie while it is folded, or the cells punched.",
+        description:
+          "The paper: where its cells lie while it is folded, or the cells punched; on paper that opens fold by fold its folds, the places punched and how many folds are opened.",
         type: "object",
         properties: {
           folded: {
@@ -280,9 +220,32 @@ export const paper: Operation<PaperOptions> = {
             minItems: 1,
             uniqueItems: true,
           },
+          folds: {
+            description: "On paper that opens fold by fold, the folds made, in their order.",
+            type: "array",
+            items: closed("A fold made.", foldMembers),
+          },
+          punches: {
+            description:
+              "On paper that opens fold by fold, the places punched as it lay folded, in reading order; the holes of the sheet are the cells that lay there.",
+            type: "array",
+            items: { description: "A place punched.", $ref: "#/$defs/cell" },
+            maxItems: maxPunches,
+            uniqueItems: true,
+          },
+          opened: {
+            description:
+              "On paper that opens fold by fold, how many folds are opened, the last first.",
+            type: "integer",
+            minimum: 0,
+          },
         },
-        minProperties: 1,
-        maxProperties: 1,
+        oneOf: [
+          ["folded", "The paper folded."],
+          ["punched", "The paper punched and opened."],
+        ]
+          .map(([member, description]): Schema => alone([member as string], description as string))
+          .concat(alone(["folds", "punches", "opened"], "Paper that opens fold by fold.")),
         unevaluatedProperties: false,
       },
     },
@@ -294,14 +257,27 @@ export const paper: Operation<PaperOptions> = {
 
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["lines"]);
+    const o = object(value, path, errors, [], ["lines", "unfold", "punches"]);
     const lines = gridLines(sheet).map(({ name }) => ({
       name,
       vertical: name.startsWith("v"),
       k: Number(name.slice(1)),
     }));
+    const opens = o !== undefined && Object.hasOwn(o, "unfold");
+    if (opens && o.unfold !== true) {
+      errors.push({ path: pointer(path, "unfold"), message: "true, or left out" });
+    }
+    const most = o !== undefined && Object.hasOwn(o, "punches");
+    const punches = most ? integer(o.punches, pointer(path, "punches"), errors, 1, maxPunches) : 1;
+    if (most && !opens) {
+      errors.push({
+        path: pointer(path, "punches"),
+        message: "a count of punches on paper that opens at its first, not fold by fold",
+      });
+    }
+    const unfold = opens && punches !== undefined ? { unfold: punches } : {};
     if (o?.lines === undefined) {
-      return errors.length > before ? undefined : { lines };
+      return errors.length > before ? undefined : { lines, ...unfold };
     }
     const linesPath = pointer(path, "lines");
     const given: string[] = [];
@@ -320,20 +296,31 @@ export const paper: Operation<PaperOptions> = {
     });
     return errors.length > before
       ? undefined
-      : { lines, drawn: lines.filter((line) => given.includes(line.name)) };
+      : { lines, drawn: lines.filter((line) => given.includes(line.name)), ...unfold };
   },
 
-  start: (): Json => ({ folded: {} }),
+  start: (_sheet, options): Json => (options.unfold === undefined ? { folded: {} } : keptStart),
 
   play(sheet: Sheet, options: PaperOptions, state: State, move: Json): Played<State> {
     const errors: SceneError[] = [];
-    const o = object(move, "", errors, [], ["fold", "punch"]);
+    const o = object(move, "", errors, [], ["fold", "punch", "unfold"]);
     const named = o === undefined ? [] : Object.keys(o);
     const fold =
       o?.fold === undefined ? undefined : object(o.fold, "/fold", errors, ["line", "lay"]);
     const punch = o?.punch === undefined ? undefined : object(o.punch, "/punch", errors, ["cell"]);
-    if (errors.length > 0 || named.length !== 1) {
+    if (o?.unfold !== undefined) object(o.unfold, "/unfold", errors, []);
+    const { unfold } = options;
+    if (errors.length > 0 || named.length !== 1 || (unfold === undefined && o?.unfold)) {
       return refuse("not-a-move");
+    }
+    if (unfold !== undefined) {
+      const kept: KeptMove =
+        fold !== undefined
+          ? { fold: { line: String(fold.line), lay: String(fold.lay) } }
+          : punch !== undefined
+            ? { punch: readCell(sheet, punch.cell, "/punch/cell", errors) }
+            : { unfold: true };
+      return playKept(sheet, { ...options, punches: unfold }, state, kept);
     }
     const places = placesOf(sheet, state);
     if (places === undefined) {
@@ -374,15 +361,18 @@ export const paper: Operation<PaperOptions> = {
 
   // A folded state names only the cells off their own places, but every move lays out the whole
   // sheet: each cell left out counts as the pair of names that would write it, "A1":"A1",.
-  implied(sheet: Sheet, _options: PaperOptions, state: State) {
+  // Paper kept by its folds names none, and lays out every cell from them.
+  implied(sheet: Sheet, options: PaperOptions, state: State) {
     const paper = state.paper;
-    if (!isObject(paper) || !isObject(paper.folded)) {
+    const kept = options.unfold === undefined ? undefined : keptOf(sheet, state);
+    const named = kept !== undefined && !isOpen(kept) ? {} : isObject(paper) && paper.folded;
+    if (!isObject(named)) {
       return 0;
     }
     let implied = 0;
     for (let cell = 0; cell < sheet.rows * sheet.cols; cell++) {
       const name = cellName(sheet, cell);
-      if (!sheet.holes.has(cell) && !Object.hasOwn(paper.folded, name)) {
+      if (!sheet.holes.has(cell) && !Object.hasOwn(named, name)) {
         implied += 2 * name.length + 6;
       }
     }
@@ -390,6 +380,9 @@ export const paper: Operation<PaperOptions> = {
   },
 
   moves(sheet: Sheet, options: PaperOptions, state: State) {
+    if (options.unfold !== undefined) {
+      return keptMoves(sheet, { ...options, punches: options.unfold }, state);
+    }
     const places = placesOf(sheet, state);
     if (places === undefined || places === "opened") {
       return [];

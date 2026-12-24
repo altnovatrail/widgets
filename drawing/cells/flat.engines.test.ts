@@ -109,10 +109,11 @@ bundleInEngines("cells", (on) => {
       // A count from an end, a lay of one piece or part over another, a walk of an option's strip and a cell's candidates are
       // the moves no tap makes, and a strip only shown has no move at all: a scene that plays
       // these alone, as the mat of the lesson of cutting, has no target. The paper takes a tap at
-      // a state alone, and of the options that take no tap a picture alone is a target, refused.
+      // a state alone, but for the button that opens its folds, and of the options that take no tap a picture alone is a target, refused.
       const tapped = Object.entries(vector.scene.operations).filter(
         ([op, set]) =>
-          !["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) &&
+          (!["count_from", "lay_on", "walk_option", "candidates", "paper"].includes(op) ||
+            (set as { unfold?: boolean }).unfold === true) &&
           (set as { shown?: boolean }).shown !== true,
       );
       const refused = read.scene.options?.untapped === true;

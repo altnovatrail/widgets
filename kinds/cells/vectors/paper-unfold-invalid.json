@@ -1,0 +1,30 @@
+{
+  "description": "Paper the kind refuses: a count of punches on paper that opens at its first, and more than a scene's paper takes.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "punches": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/paper/punches",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/operations/paper/punches",
+        "message": "a count of punches on paper that opens at its first, not fold by fold"
+      }
+    ]
+  }
+}

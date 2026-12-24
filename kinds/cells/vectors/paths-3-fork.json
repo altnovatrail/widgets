@@ -1,0 +1,173 @@
+{
+  "description": "The fork of the lesson of paths of grade 3: a frame of two steps and a turn to the left, run six times, takes the robot, on D4 of a board of 5 by 5 facing up, round a square: four runs bring it home, facing up again, so it ends where two runs do, on B2 with the star. Three options set the program of one run, of two and of four, each walked by walk_option, the figure turning as it goes: one ends on B4, two on B2, four on D4. The goal is the program that ends where the six runs do, two.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5,
+      "things": {
+        "star": {
+          "picture": "star"
+        },
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "B2": "star",
+        "B4": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "walk_option": {}
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "D4",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": ["step", "step", "turn-left"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "D4",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-left"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "D4",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              {
+                "repeat": 4,
+                "arrows": ["step", "step", "turn-left"]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "star"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option_walked": null,
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "walk_option": {
+            "option": "a"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "a",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "b"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "b",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "walk_option": {
+            "option": "c"
+          }
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "c",
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option_walked": "c",
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "B4",
+          "way": ["D4", "C4"],
+          "faces": "left"
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "at": "B2",
+          "way": ["D4", "C4", "B4", "B3"],
+          "faces": "down"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "at": "D4",
+          "way": ["D4", "C4", "B4", "B3", "B2", "C2", "D2", "D3"],
+          "faces": "up"
+        }
+      ]
+    }
+  }
+}

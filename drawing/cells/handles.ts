@@ -150,6 +150,7 @@ export const cellsHandles: readonly CellsHandle[] = [
   })),
   move("paper_fold", (args) => ({ paper: { fold: args as { readonly [name: string]: Json } } })),
   move("paper_punch", (args) => ({ paper: { punch: args as { readonly [name: string]: Json } } })),
+  move("paper_unfold", () => ({ paper: { unfold: {} } })),
   // The strip's two moves, an arrow put and the next arrow done, are a handle each.
   shownOnly(
     "strip_fill",

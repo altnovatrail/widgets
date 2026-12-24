@@ -7,7 +7,8 @@
 // frame, "arrow-3-2", the runs of a frame where the strip lays them, "run-3-1", ▶, "strip-play", and the row of options of arrows, "box" and "box-<arrow>"; a
 // card's dots, bands, signs and letters, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; the
 // leaves of a pile, "leaf-<id>", the places of its row from the bottom, "place-1", and "It cannot
-// be told", "pile-untold"; the clear cards laid on the sheet, "card-2" the first; a task's
+// be told", "pile-untold"; the clear cards laid on the sheet, "card-2" the first; the button that
+// opens a fold of paper which opens fold by fold, "unfold"; a task's
 // options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
 // strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
@@ -25,6 +26,7 @@ import type { Scene } from "./kind.js";
 import { LAY_ON } from "./lay.js";
 import { optionPart } from "./options.js";
 import { OVERLAY, type OverlayOptions } from "./overlay.js";
+import type { PaperOptions } from "./paper.js";
 import type { PathOptions } from "./path.js";
 import type { Start } from "./piece.js";
 import { PILE, type PileOptions } from "./pile.js";
@@ -41,7 +43,7 @@ export type Part =
   | { readonly id: string; readonly of: "row" | "column" }
   | { readonly id: string; readonly of: "arrow" | "run" | "play" | "box" | "walker" | "piece" }
   | { readonly id: string; readonly of: "sign" | "mirror" | "turn" }
-  | { readonly id: string; readonly of: "leaf" | "place" | "untold" | "card" };
+  | { readonly id: string; readonly of: "leaf" | "place" | "untold" | "card" | "unfold" };
 
 /**
  * The part of a dot, a band, a sign or a letter of the card, by its place from 1: every mark but a
@@ -108,16 +110,21 @@ export const placePart = (at: number): string => `place-${at}`;
 /** The part of "It cannot be told". */
 export const UNTOLD_PART = "pile-untold";
 
+/** The part of the button that opens the last fold of paper which opens fold by fold. */
+export const UNFOLD_PART = "unfold";
+
 /** The part of a clear card laid on the sheet, by its number: 2 the first, the sheet card 1. */
 export const cardPart = (n: number): string => `card-${n}`;
 
 /**
  * The parts of a pile, its leaves in the scene's order, the places of its row and "It cannot be
- * told", and of the clear cards laid on the sheet, each card.
+ * told", of the clear cards laid on the sheet, each card, and the button that opens a fold of paper
+ * which opens fold by fold.
  */
 function layerParts(scene: Scene): Part[] {
   const pile = optionsOf(scene, PILE) as PileOptions | undefined;
   const cards = optionsOf(scene, OVERLAY) as OverlayOptions | undefined;
+  const paper = optionsOf(scene, "paper") as PaperOptions | undefined;
   return [
     ...(pile?.leaves ?? []).map((leaf): Part => ({ id: leafPart(leaf.id), of: "leaf" })),
     ...(pile?.row === true
@@ -125,6 +132,7 @@ function layerParts(scene: Scene): Part[] {
       : []),
     ...(pile?.untold === true ? [{ id: UNTOLD_PART, of: "untold" } as const] : []),
     ...(cards?.cards ?? []).map((_, i): Part => ({ id: cardPart(i + 2), of: "card" })),
+    ...(paper?.unfold === undefined ? [] : [{ id: UNFOLD_PART, of: "unfold" } as const]),
   ];
 }
 
@@ -294,7 +302,8 @@ function walkers(scene: Scene): readonly string[] {
  * card and any under a pile; the card's dots, bands and signs, its mirror and ⟳; the things; the sides a cut may part;
  * the frames of a square to fill, its rows and its columns, and the row of options of things; the strip's
  * items, each item's arrow before its frame's arrows, ▶ and the row of options of arrows; a pile's
- * leaves, the places of its row and "It cannot be told", and the clear cards; the options; the
+ * leaves, the places of its row and "It cannot be told", the clear cards, and the button that opens
+ * a fold of paper; the options; the
  * walkers; the pieces. The row of options, a thing of it, an option, a piece or "It
  * cannot be told" the step's hidden parts name is left out, as `hiddenParts` says; any other name hides nothing.
  */

@@ -48,10 +48,11 @@ import {
   targets,
   writes,
 } from "./flatGesture.js";
+import { unfoldFigures } from "./flatPaper.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
 import { pileWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
-import { arrowPart } from "./flatStrip.js";
+import { arrowPart, stripOf } from "./flatStrip.js";
 import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
 import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
@@ -152,7 +153,7 @@ export class FlatDrawing
 
   protected override buttons(scene: Scene): readonly string[] {
     return parts(scene).flatMap((part) =>
-      part.of === "play" || part.of === "turn" ? [part.id] : [],
+      part.of === "play" || part.of === "turn" || part.of === "unfold" ? [part.id] : [],
     );
   }
 
@@ -249,6 +250,7 @@ export class FlatDrawing
       refused,
       this.lang,
       (piece?.ways.length ?? 0) > 1,
+      stripOf(view.scene)?.faces !== undefined,
     );
     this.tell(words, flatTapRefused(next, refused));
     this.lay();
@@ -308,6 +310,7 @@ export class FlatDrawing
         ...shown.tints.map((drawn) => this.figure(drawn)),
         ...l.figures.slice(l.ground).map((drawn) => this.figure(drawn)),
         ...pileWords(l.pile, this.lang).map((drawn) => this.figure(drawn)),
+        ...unfoldFigures(scene, state, l.unfold, this.lang).map((drawn) => this.figure(drawn)),
         // the finger's way lies on the cells and the walls, under the things it passes.
         ...over.way.map((drawn) => this.figure(drawn)),
         // A pile's leaves, and what clear cards show, lie on the cells under the marks.
@@ -319,6 +322,7 @@ export class FlatDrawing
         ...shown.under.map((drawn) => this.figure(drawn)),
         ...over.stamps.map((stamp) => this.stamp(stamp)),
         ...over.figures.map((drawn) => this.figure(drawn)),
+        ...over.holes.map((stamp) => this.stamp(stamp)),
         ...shown.over.map((drawn) => this.figure(drawn)),
         ...shown.result.figures.map((drawn) => this.figure(drawn)),
         ...shown.result.stamps.map((stamp) => this.stamp(stamp)),

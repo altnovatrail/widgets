@@ -1,0 +1,41 @@
+{
+  "description": "The goal of what a figure faces on a strip of the page's arrows, whose figure faces no way.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "A1": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C1",
+        "figure": {
+          "picture": "robot"
+        },
+        "arrows": ["up"]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_faces",
+        "message": "the strip says no way its figure faces"
+      }
+    ]
+  }
+}

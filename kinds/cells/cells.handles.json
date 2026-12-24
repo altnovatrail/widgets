@@ -523,7 +523,7 @@
     },
     {
       "name": "paper_punch",
-      "description": "Punch through every layer of the folded paper at a cell and open the sheet, as the learner would. Only where the scene allows paper, once; refused off the paper or where only holes lie. The learner can undo it.",
+      "description": "Punch through every layer of the folded paper at a cell and open the sheet, as the learner would; on paper that opens fold by fold, which has the part unfold, the sheet stays folded, and paper_unfold opens it. Only where the scene allows paper, once, or as often as its paper takes a punch; refused off the paper or where only holes lie, and on paper that opens fold by fold while a line drawn is not folded, on a place punched and once a fold is opened. The learner can undo it.",
       "inputSchema": {
         "description": "Where to punch.",
         "type": "object",
@@ -540,8 +540,18 @@
       "class": "solve"
     },
     {
+      "name": "paper_unfold",
+      "description": "Open the last fold of the punched paper that is not opened yet, the holes copied across its line, as the learner's tap on the part unfold does. Only where the scene's paper opens fold by fold; refused before its punch and once the sheet lies open. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "strip_fill",
-      "description": "Put an arrow among the options on an empty arrow of the strip under the sheet, as the learner's two taps do, in place of the arrow put there before; the figure goes back to the cell it starts on, so the strip is walked again from its first arrow. Only where the scene's strip has arrows to write, parts arrow-<n> whose look says an arrow or empty; refused for a place the strip lacks, an arrow or a frame the scene gives, and an arrow the row of options lacks. The learner can undo it.",
+      "description": "Put an arrow among the options on an empty arrow of the strip under the sheet, as the learner's two taps do, in place of the arrow put there before; the figure goes back to the cell it starts on, so the strip is walked again from its first arrow. Only where the scene's strip has arrows to write, parts arrow-<n> whose look says an arrow or empty; refused for a place the strip lacks, an arrow or a frame the scene gives, and an arrow the row of options lacks. On a strip whose figure faces a way the arrows are commands: a step, or a turn to its left or right. The learner can undo it.",
       "inputSchema": {
         "description": "The place on the strip and the arrow put there.",
         "type": "object",
@@ -554,7 +564,7 @@
           },
           "arrow": {
             "description": "The arrow, one of those in the row of options, parts box-<arrow>.",
-            "enum": ["up", "left", "right", "down"]
+            "enum": ["up", "left", "right", "down", "step", "turn-left", "turn-right"]
           }
         },
         "required": ["at", "arrow"],
@@ -564,7 +574,7 @@
     },
     {
       "name": "strip",
-      "description": "Do the strip's next arrow, as the learner's tap on the part strip-play does: the figure goes one cell that way. Only where the scene has a strip; refused on a strip only shown, which has no strip-play, while an arrow of the strip is still empty, once every arrow is done, and where the next arrow leads off the sheet, onto a hole or a stone, or through a wall. The learner can undo it.",
+      "description": "Do the strip's next arrow, as the learner's tap on the part strip-play does: the figure goes one cell that way, or, on a strip whose figure faces a way, one cell the way it faces or a quarter turn where it stands. Only where the scene has a strip; refused on a strip only shown, which has no strip-play, while an arrow of the strip is still empty, once every arrow is done, and where the next arrow leads off the sheet, onto a hole or a stone, or through a wall. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -668,7 +678,7 @@
     },
     {
       "name": "show_way",
-      "description": "Show how the scene's goal finds its answer, on a sheet seen from above: a green ring with 1, 2, … in turn on the thing the statement starts from and on each cell a step leaves, on the two things the answer lies between, on the things counted before the n-th from an end, on the things whose row and column meet, or on each thing a goal counts; on a strip, on each cell its figure reaches, by its arrow's number. On a task's options of strips it tries one without playing it: the row of the option named — of the one that leads to the goal where none is — is ringed in dashes, the cells its figure reaches are numbered, and the cell a strip that misses the goal ends on is ringed in red. The answer is not marked: show_answer rings it. It chooses nothing, and stays until clear, your next reply or the next move. Refused with no goal, on a goal that asks no thing by where it lies and no strip's end, or that names no cell on the way, on an option the scene lacks, and on a sheet on the table.",
+      "description": "Show how the scene's goal finds its answer, on a sheet seen from above: a green ring with 1, 2, … in turn on the thing the statement starts from and on each cell a step leaves, on the two things the answer lies between, on the things counted before the n-th from an end, on the things whose row and column meet, or on each thing a goal counts; on a strip, on each cell its figure reaches, by its step's number. On a task's options of strips it tries one without playing it: the row of the option named — of the one that leads to the goal where none is — is ringed in dashes, the cells its figure reaches are numbered, and the cell a strip that misses the goal ends on is ringed in red. The answer is not marked: show_answer rings it. It chooses nothing, and stays until clear, your next reply or the next move. Refused with no goal, on a goal that asks no thing by where it lies and no strip's end, or that names no cell on the way, on an option the scene lacks, and on a sheet on the table.",
       "inputSchema": {
         "description": "The option whose strip to try, on a task's options of strips; nothing else.",
         "type": "object",
@@ -686,7 +696,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal of where a strip's figure lands, in that cell; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on options of cuts or of pictures of the card, round that of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its thing in the row of options, the filling faded in each empty cell the lines fix; on a pile, round the leaf the goal asks or \"It cannot be told\". It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
+      "description": "Show the answer the solver reads off the scene, on a sheet seen from above: a green ring in the cell of the thing the goal asks; on a goal that counts things, in the cell of each thing counted, so that the rings are the count; on a goal of where a strip's figure lands, in that cell, or of what it faces, ahead of it; on a task's options of strips, round the row of the option that leads to the goal; where the scene lays pieces, round each piece the goal asks, slot and letter; on options of cuts or of pictures of the card, round that of the option the goal asks; on a square of each thing once in every line, in the \"?\" and round its option, the filling faded in each empty cell; on a pile, round the leaf the goal asks or \"It cannot be told\". It chooses nothing, and stays until clear, your next reply or the next move. Refused where the scene has no goal, its goal asks no thing by where it lies, no strip's end and no piece, where the count is none, and on a sheet that lies on the table.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

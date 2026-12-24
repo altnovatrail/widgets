@@ -39,6 +39,7 @@ export const SAMPLE: readonly string[] = [
   "goal-some-cells.json",
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
+  "mirror-and-turn-3-corner.json",
   "mirror-and-turn-cells-quarter-back.json",
   "mirror-and-turn-cells-two-folds.json",
   "mirror-grid-56-d3-5.json",
@@ -50,8 +51,9 @@ export const SAMPLE: readonly string[] = [
   "paper-grid-56-d1-2.json",
   "path-enum-12-d3-5.json",
   "path-maze.json",
-  "paths-2-fork.json",
   "paths-2-key.json",
+  "paths-3-faces.json",
+  "paths-3-fork.json",
   "paths-fork.json",
   "paths-frog-toy-rooms.json",
   "paths-horse-walls-program.json",
@@ -171,6 +173,19 @@ const signed = (marks: unknown): boolean =>
 
 /** Whether a strip is only shown, laid with no ▶ in the room it keeps. */
 const shown = (strip: unknown): boolean => members(strip).shown === true;
+
+/** Whether a strip's figure faces a way, and its items are commands drawn as no arrow of the page is. */
+const faced = (strip: unknown): boolean => members(strip).faces !== undefined;
+
+/** Whether the scene's paper opens fold by fold, by the flat panel's button, which the table lacks. */
+const unfolds = (scene: Record<string, unknown>): boolean =>
+  members(members(scene.operations).paper).unfold === true;
+
+/** Whether a corner is snipped off a cell, in the punches of a goal or of an option's sheet. */
+const snipped = (punches: unknown): boolean =>
+  Object.values(isObject(punches) || Array.isArray(punches) ? punches : {}).some(
+    (punch) => members(punch).sign === "corner",
+  );
 
 /** Whether a strip holds a frame, drawn as a bracket round its arrows with its count. */
 const framed = (strip: unknown): boolean => {
@@ -311,6 +326,7 @@ export const isDrawn = (vector: { readonly scene: unknown }): boolean => {
   }
   return (
     options === undefined &&
+    !unfolds(scene) &&
     !operations.some((name) => FLAT_ALONE.operations.includes(name)) &&
     !named.some((name) => FLAT_ALONE.members.includes(name)) &&
     !signed(sheet.node_marks) &&
@@ -342,7 +358,8 @@ function moveThings(name: string, move: unknown, found: Set<string>): void {
  * holes, walls, marks — and what a mark of a cell, a node or a side carries; the place the eye
  * first stands in; each operation, and a piece chosen by a tap before its move, where the scene
  * has more than one piece or a piece beside paint, the path's end a piece; a frame of the strip,
- * and that the strip is only shown;
+ * that the strip is only shown and that its figure faces a way; paper that opens fold by fold; a
+ * corner snipped off, on the paper and in a picture;
  * each operation an option sets, a frame of an option's strip, and the members of the sheet an
  * option shows beyond its size; the goal; and the things of
  * each move the vector plays to a state. A scene seen flat draws that it is, and each of its
@@ -371,13 +388,18 @@ export function things(vector: Sampled): ReadonlySet<string> {
   for (const name of operations) found.add(`operation ${name}`);
   if (framed(members(scene.operations).strip)) found.add("strip frame");
   if (shown(members(scene.operations).strip)) found.add("strip shown");
+  if (faced(members(scene.operations).strip)) found.add("strip commands");
+  if (unfolds(scene)) found.add("paper unfold");
+  if (snipped(members(members(scene.goal).paper_as).punches)) found.add("corner snipped");
   if (members(members(scene.operations).strip).runs === true) found.add("strip runs");
   for (const option of optionsOf(scene) ?? []) {
+    if (snipped(members(option.sheet).punches)) found.add("option corner snipped");
     for (const [name, value] of Object.entries(members(option.sheet)))
       if (name !== "rows" && name !== "cols" && !empty(value)) found.add(`option sheet ${name}`);
     for (const [name, set] of Object.entries(members(option.operations))) {
       found.add(`option ${name}`);
       if (name === "strip" && framed(set)) found.add("option strip frame");
+      if (name === "strip" && faced(set)) found.add("option strip commands");
     }
   }
   const state = members(members(vector.start).state);

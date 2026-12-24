@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.39/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.40/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -880,7 +880,10 @@
                   "up",
                   "left",
                   "right",
-                  "down"
+                  "down",
+                  "step",
+                  "turn-left",
+                  "turn-right"
                 ]
               },
               "minItems": 1
@@ -900,6 +903,11 @@
           "required": [
             "thing"
           ],
+          "unevaluatedProperties": false
+        },
+        "strip_faces": {
+          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the next cell the way it then faces, thing-<id>. The scene allows the operation strip, which says the way its figure faces and gives every arrow; the figure can do them all, and a cell that holds a thing lies ahead of it, with no wall between.",
+          "type": "object",
           "unevaluatedProperties": false
         },
         "tangram_fill": {
@@ -934,7 +942,7 @@
           "unevaluatedProperties": false
         },
         "card_as": {
-          "description": "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it, or as the picture of a task's option it names shows it; one of the three. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key; a named option is the key, and a state meets the goal where the card lies as its picture shows, whichever option is chosen. The scene allows the operation card.",
+          "description": "The card lies as a turn the way clock hands go, or a mirror at an edge, shows it, or as the two show it one after the other, the mirror first and then the turn; or as the picture of a task's option it names shows it, which stands alone. Beside a task's options, each a picture of the card by the sheet it shows, the option that shows the card so laid is the key; a named option is the key, and a state meets the goal where the card lies as its picture shows, whichever option is chosen. The scene allows the operation card.",
           "type": "object",
           "properties": {
             "turn": {
@@ -960,7 +968,18 @@
             }
           },
           "minProperties": 1,
-          "maxProperties": 1,
+          "not": {
+            "description": "An option named beside a turn or a mirror.",
+            "properties": {
+              "option": {
+                "description": "The option named."
+              }
+            },
+            "required": [
+              "option"
+            ],
+            "minProperties": 2
+          },
           "unevaluatedProperties": false
         },
         "overlay_seen": {
@@ -985,9 +1004,13 @@
           "unevaluatedProperties": false
         },
         "paper_as": {
-          "description": "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper is punched through those cells, which one punch reaches. The scene allows the operation paper.",
+          "description": "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper lies open, punched through those cells: one punch reaches them where it opens at its first, and every punch of the statement where it opens fold by fold. The scene allows the operation paper.",
           "type": "object",
           "properties": {
+            "count": {
+              "description": "Only true: the key is how many holes the open sheet has, in place of the fewest moves; never beside a task's options.",
+              "const": true
+            },
             "folds": {
               "description": "The statement's folds, in its order, each a fold the operation paper takes.",
               "type": "array",
@@ -1030,12 +1053,13 @@
                     "$ref": "#/$defs/cell"
                   },
                   "sign": {
-                    "description": "The shape the punch cuts, a sign; round where left out.",
+                    "description": "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
                     "enum": [
                       "sun",
                       "star",
                       "heart",
-                      "diamond"
+                      "diamond",
+                      "corner"
                     ]
                   },
                   "turned": {
@@ -1795,9 +1819,19 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet.",
+          "description": "Fold the sheet over in layers along lines of its grid, each fold laying the part on one side over the other, no wider than it; then punch a place through every layer, which opens the sheet. Where the scene says it opens fold by fold, the punch leaves it folded, and each fold is opened by a move of its own, the last first.",
           "type": "object",
           "properties": {
+            "unfold": {
+              "description": "Only true: the punch leaves the paper folded, and a move opens the last fold not opened yet, its holes copied across the line, until the sheet lies open. No fold is made after a punch, no punch once a fold is opened, and where the scene draws lines each is folded before the first punch. The state keeps the folds in their order.",
+              "const": true
+            },
+            "punches": {
+              "description": "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
             "lines": {
               "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
               "type": "array",
@@ -1809,6 +1843,11 @@
               "minItems": 1,
               "uniqueItems": true
             }
+          },
+          "dependentRequired": {
+            "punches": [
+              "unfold"
+            ]
           },
           "unevaluatedProperties": false
         },
@@ -2053,7 +2092,7 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty. A strip only shown is done by no move.",
+          "description": "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. Where the strip says which way the figure faces, its arrows are the commands of a walker that turns instead: a step, one cell the way it faces, and a quarter turn to its left or right, which leaves it on its cell. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty. A strip only shown is done by no move.",
           "type": "object",
           "properties": {
             "from": {
@@ -2065,6 +2104,15 @@
               "$ref": "#/$defs/thing",
               "unevaluatedProperties": false
             },
+            "faces": {
+              "description": "The way the figure faces at the start, a side of the page, on a strip of commands: its arrows and its box are then step, turn-left and turn-right alone, and where it is left out up, left, right and down alone. Beside a figure, whose look the drawing gives the way it faces.",
+              "enum": [
+                "up",
+                "left",
+                "right",
+                "down"
+              ]
+            },
             "arrows": {
               "description": "The strip in the order it is done, 1 to 12 items, each an arrow, a frame or an empty arrow.",
               "type": "array",
@@ -2072,12 +2120,15 @@
                 "description": "An arrow, a frame of arrows, or an empty arrow.",
                 "oneOf": [
                   {
-                    "description": "An arrow: one cell that way.",
+                    "description": "An arrow: one cell that way, or a command: a step or a turn.",
                     "enum": [
                       "up",
                       "left",
                       "right",
-                      "down"
+                      "down",
+                      "step",
+                      "turn-left",
+                      "turn-right"
                     ]
                   },
                   {
@@ -2098,12 +2149,15 @@
                         "description": "The frame's arrows, 1 to 6.",
                         "type": "array",
                         "items": {
-                          "description": "An arrow: one cell that way.",
+                          "description": "An arrow, or a command.",
                           "enum": [
                             "up",
                             "left",
                             "right",
-                            "down"
+                            "down",
+                            "step",
+                            "turn-left",
+                            "turn-right"
                           ]
                         },
                         "minItems": 1,
@@ -2130,7 +2184,10 @@
                   "up",
                   "left",
                   "right",
-                  "down"
+                  "down",
+                  "step",
+                  "turn-left",
+                  "turn-right"
                 ]
               },
               "minItems": 1,
@@ -2150,7 +2207,138 @@
             "from",
             "arrows"
           ],
+          "dependentRequired": {
+            "faces": [
+              "figure"
+            ]
+          },
           "allOf": [
+            {
+              "description": "Commands on a strip whose figure faces a way, and the page's sides on any other.",
+              "if": {
+                "properties": {
+                  "faces": {
+                    "description": "A strip whose figure faces a way."
+                  }
+                },
+                "required": [
+                  "faces"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "arrows": {
+                    "description": "The strip's items.",
+                    "items": {
+                      "description": "An item with none of the arrows.",
+                      "not": {
+                        "anyOf": [
+                          {
+                            "description": "One of the arrows.",
+                            "enum": [
+                              "up",
+                              "left",
+                              "right",
+                              "down"
+                            ]
+                          },
+                          {
+                            "description": "A frame that holds one of them.",
+                            "type": "object",
+                            "properties": {
+                              "arrows": {
+                                "description": "The frame's arrows.",
+                                "contains": {
+                                  "description": "One of the arrows.",
+                                  "enum": [
+                                    "up",
+                                    "left",
+                                    "right",
+                                    "down"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "arrows"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "box": {
+                    "description": "The row of options.",
+                    "items": {
+                      "description": "An option with none of them.",
+                      "not": {
+                        "enum": [
+                          "up",
+                          "left",
+                          "right",
+                          "down"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "arrows": {
+                    "description": "The strip's items.",
+                    "items": {
+                      "description": "An item with none of the arrows.",
+                      "not": {
+                        "anyOf": [
+                          {
+                            "description": "One of the arrows.",
+                            "enum": [
+                              "step",
+                              "turn-left",
+                              "turn-right"
+                            ]
+                          },
+                          {
+                            "description": "A frame that holds one of them.",
+                            "type": "object",
+                            "properties": {
+                              "arrows": {
+                                "description": "The frame's arrows.",
+                                "contains": {
+                                  "description": "One of the arrows.",
+                                  "enum": [
+                                    "step",
+                                    "turn-left",
+                                    "turn-right"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "arrows"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "box": {
+                    "description": "The row of options.",
+                    "items": {
+                      "description": "An option with none of them.",
+                      "not": {
+                        "enum": [
+                          "step",
+                          "turn-left",
+                          "turn-right"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
             {
               "description": "The runs of a frame stand only on a strip with a frame.",
               "if": {
@@ -3969,12 +4157,13 @@
       "type": "object",
       "properties": {
         "sign": {
-          "description": "The shape the punch cuts, a sign; round where left out.",
+          "description": "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
           "enum": [
             "sun",
             "star",
             "heart",
-            "diamond"
+            "diamond",
+            "corner"
           ]
         },
         "turned": {
@@ -4073,7 +4262,7 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "A fold of the paper, or the punch.",
+          "description": "A fold of the paper, the punch, or a fold opened.",
           "type": "object",
           "properties": {
             "fold": {
@@ -4099,6 +4288,13 @@
                 "line",
                 "lay"
               ],
+              "unevaluatedProperties": false
+            },
+            "unfold": {
+              "description": "The last fold not opened yet opened, on paper that opens fold by fold, once it is punched.",
+              "type": "object",
+              "properties": {},
+              "required": [],
               "unevaluatedProperties": false
             },
             "punch": {
@@ -4255,7 +4451,7 @@
           "unevaluatedProperties": false
         },
         "strip": {
-          "description": "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, not while an arrow is empty, and never on a strip only shown. With fill, put an arrow on an empty one.",
+          "description": "With no member, do the next arrow of the strip: the figure goes one cell its way, or turns where it stands, never off the sheet, onto a hole or a stone or across a wall, not while an arrow is empty, and never on a strip only shown. With fill, put an arrow on an empty one.",
           "type": "object",
           "properties": {
             "fill": {
@@ -4274,7 +4470,10 @@
                     "up",
                     "left",
                     "right",
-                    "down"
+                    "down",
+                    "step",
+                    "turn-left",
+                    "turn-right"
                   ]
                 }
               },
@@ -4597,7 +4796,7 @@
           ]
         },
         "paper": {
-          "description": "The paper: where its cells lie while it is folded, or the cells punched.",
+          "description": "The paper: where its cells lie while it is folded, or the cells punched; on paper that opens fold by fold its folds, the places punched and how many folds are opened.",
           "type": "object",
           "properties": {
             "folded": {
@@ -4620,10 +4819,98 @@
               },
               "minItems": 1,
               "uniqueItems": true
+            },
+            "folds": {
+              "description": "On paper that opens fold by fold, the folds made, in their order.",
+              "type": "array",
+              "items": {
+                "description": "A fold made.",
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                    "type": "string",
+                    "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                  },
+                  "lay": {
+                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                    "enum": [
+                      "left",
+                      "right",
+                      "top",
+                      "bottom"
+                    ]
+                  }
+                },
+                "required": [
+                  "line",
+                  "lay"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "punches": {
+              "description": "On paper that opens fold by fold, the places punched as it lay folded, in reading order; the holes of the sheet are the cells that lay there.",
+              "type": "array",
+              "items": {
+                "description": "A place punched.",
+                "$ref": "#/$defs/cell"
+              },
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "opened": {
+              "description": "On paper that opens fold by fold, how many folds are opened, the last first.",
+              "type": "integer",
+              "minimum": 0
             }
           },
-          "minProperties": 1,
-          "maxProperties": 1,
+          "oneOf": [
+            {
+              "description": "The paper folded.",
+              "properties": {
+                "folded": {
+                  "description": "The member folded."
+                }
+              },
+              "required": [
+                "folded"
+              ],
+              "maxProperties": 1
+            },
+            {
+              "description": "The paper punched and opened.",
+              "properties": {
+                "punched": {
+                  "description": "The member punched."
+                }
+              },
+              "required": [
+                "punched"
+              ],
+              "maxProperties": 1
+            },
+            {
+              "description": "Paper that opens fold by fold.",
+              "properties": {
+                "folds": {
+                  "description": "The member folds."
+                },
+                "punches": {
+                  "description": "The member punches."
+                },
+                "opened": {
+                  "description": "The member opened."
+                }
+              },
+              "required": [
+                "folds",
+                "punches",
+                "opened"
+              ],
+              "maxProperties": 3
+            }
+          ],
           "unevaluatedProperties": false
         },
         "counter_at": {
@@ -4733,7 +5020,10 @@
               "up",
               "left",
               "right",
-              "down"
+              "down",
+              "step",
+              "turn-left",
+              "turn-right"
             ]
           }
         },

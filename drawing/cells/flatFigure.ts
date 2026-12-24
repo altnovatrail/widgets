@@ -6,7 +6,9 @@
 // glide to the next cell, their parts there from the start. A walker is drawn as the look the scene
 // gives it — a thing's, in the middle of a cell that holds none and in the corner of one that holds
 // a thing, so that the thing still shows —, and with none as the finger, the strip's, or as a disc
-// with the table's glyph, the piece's.
+// with the table's glyph, the piece's. A strip's figure that faces a way takes the middle of its cell
+// or a larger corner, a pointer at the side it faces and its look, never turned, against the other,
+// so that a robot still stands upright; a turn swings the pointer round it.
 // Its part is "figure"; where a scene has more than one walker, each has a part of its own. The finger's
 // way, the operation path, is the finger on its last cell over a band from the middle of each cell
 // to the next and a dot on its first, which the state draws under the things; the trail the piece
@@ -14,7 +16,7 @@
 // enter ringed.
 import type { Scene } from "../../kinds/cells/kind.js";
 import { FIGURE_PART, optionFigurePart, STEP_PART } from "../../kinds/cells/parts.js";
-import { type PathOptions, pathOf } from "../../kinds/cells/path.js";
+import { type Direction, type PathOptions, pathOf } from "../../kinds/cells/path.js";
 import type { Start } from "../../kinds/cells/piece.js";
 import {
   cellAt,
@@ -24,7 +26,7 @@ import {
   type State,
   sideBySide,
 } from "../../kinds/cells/sheet.js";
-import type { StripOptions } from "../../kinds/cells/strip.js";
+import { cellsGone, type StripOptions } from "../../kinds/cells/strip.js";
 import type { CellThing } from "../../kinds/cells/things.js";
 import { optionWalked, stopsBefore, WALK_OPTION, type WalkOption } from "../../kinds/cells/walk.js";
 import type { Box } from "../frame.js";
@@ -75,7 +77,7 @@ function trailOn(scene: Scene, state: State): readonly number[] | undefined {
 export interface OptionWalk {
   readonly id: string;
   readonly strip: StripOptions;
-  /** The cells by index, from the one the strip starts on. */
+  /** The cells by index, from the one the strip starts on, a turn's the cell it turns on. */
   readonly way: readonly number[];
   /** The cell the figure could not enter, once the walk is over. */
   readonly stop?: number;
@@ -128,6 +130,8 @@ export interface Glide {
   readonly to: number;
   /** Whether the way laid on the cells is the trail it leaves, which grows or shortens with it. */
   readonly trail: boolean;
+  /** The way it faced before, where it faces one: a turn leaves its cell and changes this alone. */
+  readonly faced?: Direction;
 }
 
 /** A glide under way: the share of it run, 0 to 1. */
@@ -148,7 +152,13 @@ export function glideOf(scene: Scene, before: State, state: State): Glide | unde
     const [was, is] = [stripAt(sheet, strip, before), stripAt(sheet, strip, state)];
     const same = [...was.put].join() === [...is.put].join();
     return same && Math.abs(Number(state.strip_at) - Number(before.strip_at)) === 1
-      ? { part: FIGURE_PART, from: was.cell, to: is.cell, trail: false }
+      ? {
+          part: FIGURE_PART,
+          from: was.cell,
+          to: is.cell,
+          trail: false,
+          ...(was.faces === undefined ? {} : { faced: was.faces }),
+        }
       : undefined;
   }
   const from = typeof before.step_at === "string" ? cellAt(sheet, before.step_at) : undefined;
@@ -197,7 +207,10 @@ export const STOP = { inset: 2, r: 6 } as const;
  * undefined where the scene keeps none.
  */
 export const wayOf = (scene: Scene, state: State, walked = 1): readonly number[] | undefined =>
-  pathWayOf(scene, state) ?? trailOn(scene, state) ?? optionWalk(scene, state, walked)?.way;
+  pathWayOf(scene, state) ?? trailOn(scene, state) ?? goneOf(optionWalk(scene, state, walked)?.way);
+
+const goneOf = (way: readonly number[] | undefined): readonly number[] | undefined =>
+  way === undefined ? undefined : cellsGone(way);
 
 /**
  * The member of the state that keeps the way a tap's move walks, and the cell it walks onto: the finger's
@@ -322,7 +335,12 @@ export interface Walker {
   readonly look?: CellThing;
   /** What it is with no look: the finger on a strip, the disc of a piece that steps. */
   readonly bare: "finger" | "piece";
+  /** The way it faces, where its strip says which way it starts. */
+  readonly faces?: Direction;
 }
+
+const withFaces = (faces: Direction | undefined): { readonly faces?: Direction } =>
+  faces === undefined ? {} : { faces };
 
 const withLook = (look: CellThing | undefined): { readonly look?: CellThing } =>
   look === undefined ? {} : { look };
@@ -349,6 +367,7 @@ function optionWalkers(
       part: alone && starts.size === 1 ? FIGURE_PART : optionFigurePart(id),
       cell: walked?.way[walked.way.length - 1] ?? strip.from,
       ...withLook((walked?.strip ?? strip).figure),
+      ...withFaces((walked?.strip ?? strip).faces?.[(walked?.way.length ?? 1) - 1]),
       bare: "finger",
     };
   });
@@ -369,10 +388,12 @@ export function walkersOf(scene: Scene, state: State, walked = 1): readonly Walk
   const alone = stepAlone(scene);
   const found: Walker[] = [];
   if (strip !== undefined && !alone) {
+    const at = stripAt(sheet, strip, state);
     found.push({
       part: FIGURE_PART,
-      cell: stripAt(sheet, strip, state).cell,
+      cell: at.cell,
       ...withLook(strip.figure),
+      ...withFaces(at.faces),
       bare: "finger",
     });
   }
@@ -412,14 +433,64 @@ const FINGER: readonly Drawn[] = [
 const PIECE: readonly Drawn[] = [circle("piece", 50, 50, 40), circle("piece-glyph", 50, 50, 16)];
 
 /**
+ * What a walker that faces a way takes: how far its square stands in from its cell's sides, in CSS
+ * px, the share of the cell it takes in the corner, over a thing, and the share of its square its
+ * look takes, the pointer in the rest.
+ */
+export const FACED = { inset: 2, corner: 0.72, look: 0.72 } as const;
+
+// The pointer in the square of 100 by 100 of a walker that faces up.
+const POINTER: readonly Drawn[] = [path("facing", "M50 2 L76 26 L24 26 Z")];
+
+/** The quarter turns from up of each way a walker faces, as clock hands go. */
+const QUARTERS: Readonly<Record<Direction, number>> = { up: 0, right: 1, down: 2, left: 3 };
+
+/** The angle a walker faces at, in degrees from up; between two ways, by the turn's short side. */
+function facedAngle(faces: Direction, before: Direction, share: number): number {
+  const from = QUARTERS[before] * 90;
+  const by = ((QUARTERS[faces] * 90 - from + 540) % 360) - 180;
+  return from + by * share;
+}
+
+/**
+ * The stamps of a walker that faces a way in its square: the pointer at the side it faces, turned
+ * about the square's middle, and its look upright in the square's rest, against the side behind it.
+ */
+function facedStamps(look: CellThing, box: Box, angle: number): readonly Stamp[] {
+  const side = box.width * FACED.look;
+  const back = (box.width - side) / 2;
+  const at = (angle * Math.PI) / 180;
+  const middle = inMiddle(box, side);
+  return [
+    {
+      look: "flat-figure",
+      box,
+      figures: POINTER,
+      ...(angle % 360 === 0 ? {} : { within: `rotate(${angle} 50 50)` }),
+    },
+    {
+      look: "thing flat-figure",
+      box: {
+        ...middle,
+        x: middle.x - Math.sin(at) * back,
+        y: middle.y + Math.cos(at) * back,
+      },
+      figures: cellThingFigures(look),
+    },
+  ];
+}
+
+/**
  * The square a walker takes in its cell: a thing's, in the middle, where the scene gives it a look
  * and the cell holds no thing, and the disc of a piece there too; else the cell's bottom right
- * corner, so that the thing shows.
+ * corner, so that the thing shows. One that faces a way takes more of either, for its pointer.
  */
 export function walkerBox(sheet: Sheet, walker: Walker, cell: Box, thing: number): Box {
   const free = !sheet.holds?.has(walker.cell);
+  const faced = walker.faces !== undefined;
+  if (free && faced) return inMiddle(cell, Math.max(1, cell.width - 2 * FACED.inset));
   if (free && (walker.look !== undefined || walker.bare === "piece")) return inMiddle(cell, thing);
-  const side = Math.round(cell.width * FINGER_SHARE);
+  const side = Math.round(cell.width * (faced ? FACED.corner : FINGER_SHARE));
   return {
     x: cell.x + cell.width - side - 1,
     y: cell.y + cell.height - side - 1,
@@ -444,19 +515,25 @@ export function walkerStamps(
   return walkers.flatMap((walker) => {
     const cell = cells[walker.cell];
     if (cell === undefined) return [];
-    const box = walkerBox(sheet, walker, cell, thing);
+    const own = walkerBox(sheet, walker, cell, thing);
     const left = gliding?.part === walker.part ? cells[gliding.from] : undefined;
+    const box =
+      gliding === undefined || left === undefined
+        ? own
+        : between(
+            walkerBox(sheet, { ...walker, cell: gliding.from }, left, thing),
+            own,
+            gliding.share,
+          );
+    if (walker.faces !== undefined && walker.look !== undefined) {
+      const before = left === undefined ? undefined : gliding?.faced;
+      const angle = facedAngle(walker.faces, before ?? walker.faces, gliding?.share ?? 1);
+      return facedStamps(walker.look, box, angle);
+    }
     return [
       {
         look: walker.look === undefined ? "flat-figure" : "thing flat-figure",
-        box:
-          gliding === undefined || left === undefined
-            ? box
-            : between(
-                walkerBox(sheet, { ...walker, cell: gliding.from }, left, thing),
-                box,
-                gliding.share,
-              ),
+        box,
         figures: walker.look === undefined ? bare(walker) : cellThingFigures(walker.look),
       },
     ];
@@ -465,7 +542,7 @@ export function walkerStamps(
 
 /**
  * The walkers' parts: each by its part, its label the name of its look, or of what it is with
- * none, its look the cell it stands on, its box the square it takes there.
+ * none, its look the cell it stands on and the way it faces, its box the square it takes there.
  */
 export function walkerParts(
   sheet: Sheet,
@@ -483,7 +560,10 @@ export function walkerParts(
       {
         id: walker.part,
         label: walker.look === undefined ? named : flatThingName(walker.look, lang),
-        look: cellName(sheet, walker.cell),
+        look: [
+          cellName(sheet, walker.cell),
+          ...(walker.faces === undefined ? [] : [w.facing(w.arrows[walker.faces])]),
+        ].join(", "),
         box: walkerBox(sheet, walker, cell, thing),
       },
     ];

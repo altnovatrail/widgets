@@ -1,5 +1,5 @@
 {
-  "description": "A card the kind refuses: a sheet of 2 by 3, which a quarter turn lays off itself, and a goal that asks a turn and a mirror at once.",
+  "description": "A card the kind refuses: a sheet of 2 by 3, which a quarter turn lays off itself, and a goal that asks a turn beside an option named.",
   "scene": {
     "sheet": {
       "rows": 2,
@@ -11,7 +11,7 @@
     "goal": {
       "card_as": {
         "turn": 2,
-        "mirror": "right"
+        "option": "a"
       }
     }
   },
@@ -26,7 +26,7 @@
       },
       {
         "path": "/goal/card_as",
-        "message": "a turn, a mirror or an option, one of the three"
+        "message": "a turn, a mirror, a mirror and then a turn, or an option alone"
       }
     ]
   }

@@ -1,0 +1,458 @@
+{
+  "description": "The key of the lesson of mirrors and turns of grade 3: a sheet of 4 rows by 6 columns folded top onto bottom along h2, then left onto right along v3, and a star punched through the four layers on C5, on no fold; the paper opens fold by fold. The first opening, of v3, lays a second star on C2, a mirror of the first; the second, of h2, the two over them, on B2 and B5, each upside down. Before the punch there is nothing to open, a line is left to fold, and the paper takes one punch; once open, nothing is left.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["h2", "v3"],
+        "unfold": true
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h2",
+            "lay": "top"
+          },
+          {
+            "line": "v3",
+            "lay": "left"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C5",
+            "sign": "star"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C5"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C5"],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C5"],
+            "opened": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C5"],
+            "opened": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "refused": "not-punched"
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C5"
+            }
+          }
+        },
+        "refused": "fold-first"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C5"
+            }
+          }
+        },
+        "refused": "fold-first"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A1"
+            }
+          }
+        },
+        "refused": "off-paper"
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C5"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C5"],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C6"
+            }
+          }
+        },
+        "refused": "no-more-punches"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "h3",
+              "lay": "bottom"
+            }
+          }
+        },
+        "refused": "no-more-folds"
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C5"],
+            "opened": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C6"
+            }
+          }
+        },
+        "refused": "no-more-punches"
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h2",
+                "lay": "top"
+              },
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": ["C5"],
+            "opened": 2
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "refused": "unfolded"
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C6"
+            }
+          }
+        },
+        "refused": "opened"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "h2",
+              "lay": "top"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "C5"
+            }
+          }
+        },
+        {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        {
+          "paper": {
+            "unfold": {}
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "folds": [
+            {
+              "line": "v3",
+              "lay": "left"
+            },
+            {
+              "line": "h2",
+              "lay": "top"
+            }
+          ],
+          "punches": ["C5"],
+          "opened": 2
+        }
+      }
+    ]
+  }
+}

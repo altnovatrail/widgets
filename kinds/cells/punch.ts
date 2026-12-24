@@ -13,17 +13,15 @@ import type { Goal, Schema } from "./operation.js";
 import { type PaperOptions, paper } from "./paper.js";
 import {
   cellName,
+  cutShapes,
   readCell,
   readSign,
   type Sheet,
   type SignMark,
   type State,
   signShown,
-  signs,
 } from "./sheet.js";
-
-/** The most punches of a statement, as a task punches at most two. */
-export const maxPunches = 4;
+import { type Fold, maxPunches } from "./unfold.js";
 
 export interface PaperAs {
   /** The holes of the open sheet, by the cell's index, each of its shape as the open sheet shows it. */
@@ -32,15 +30,22 @@ export interface PaperAs {
   readonly punches: number;
   /** The side the statement lays over at each line it folds along, by the line's name. */
   readonly lays: ReadonlyMap<string, string>;
+  /** The shape the statement's punch cuts at each place it punches, by the place's index. */
+  readonly cuts: ReadonlyMap<number, SignMark>;
+  /** Whether the scene's paper opens fold by fold, and so takes every punch of the statement. */
+  readonly opens: boolean;
+  /** Whether the goal asks how many holes the open sheet has. */
+  readonly count: boolean;
 }
 
 /**
  * A punch's shape on a cell of the open sheet, punched at the place. Every fold that laid the cell
  * over mirrored its layer and moved the cell's column, or its row, by an odd count, so the layer
  * lies mirrored left and right where the cell's column is an odd count from the place's, and top
- * and bottom where its row is; the two together are a half turn.
+ * and bottom where its row is; the two together are a half turn. A layer half opened lies on a place
+ * by the same rule, its own place now in the cell's stead.
  */
-function shapeAt(sheet: Sheet, cell: number, place: number, shape: SignMark): SignMark {
+export function shapeAt(sheet: Sheet, cell: number, place: number, shape: SignMark): SignMark {
   const across = (cell % sheet.cols) % 2 !== (place % sheet.cols) % 2;
   const down = Math.floor(cell / sheet.cols) % 2 !== Math.floor(place / sheet.cols) % 2;
   return laidMark({ turn: down ? 2 : 0, mirrored: across !== down }, shape);
@@ -114,22 +119,22 @@ function holesBy(
   value: unknown,
   path: string,
   errors: SceneError[],
-): Map<number, SignMark> | undefined {
+): Pick<PaperAs, "holes" | "cuts"> | undefined {
   const before = errors.length;
-  const places = new Set<number>();
+  const places = new Map<number, SignMark>();
   const holes = new Map<number, SignMark>();
   array(value, path, errors, 1, maxPunches)?.forEach((item, i) => {
     const at = pointer(path, i);
     const o = object(item, at, errors, ["cell"], ["sign", "turned", "mirrored"]);
     const place =
       o === undefined ? undefined : readCell(sheet, o.cell, pointer(at, "cell"), errors);
-    const shape = o === undefined ? undefined : readSign(o, at, errors);
+    const shape = o === undefined ? undefined : readSign(o, at, errors, false, cutShapes);
     if (place === undefined || shape === undefined) return;
     if (places.has(place)) {
       errors.push({ path: at, message: "a place punched twice" });
       return;
     }
-    places.add(place);
+    places.set(place, shape);
     const played = paper.play(sheet, options, folded, { punch: { cell: cellName(sheet, place) } });
     if (!played.ok) {
       errors.push({ path: at, message: `a place on the paper, where it refuses ${played.reason}` });
@@ -139,13 +144,58 @@ function holesBy(
       holes.set(cell, shapeAt(sheet, cell, place, shape));
     }
   });
-  return errors.length > before ? undefined : holes;
+  return errors.length > before ? undefined : { holes, cuts: places };
+}
+
+/**
+ * Whether paper that opens fold by fold plays the whole statement, its folds and then its punches,
+ * or undefined with the error of the first it refuses: a line drawn and not folded, or more punches
+ * than the scene's paper takes, would leave the goal met by no state.
+ */
+function keptPlays(
+  sheet: Sheet,
+  options: PaperOptions,
+  folds: readonly Fold[],
+  punches: readonly { readonly cell: string }[],
+  path: string,
+  errors: SceneError[],
+): true | undefined {
+  const taken = options.unfold ?? 1;
+  if (punches.length < taken) {
+    errors.push({
+      path: pointer(path, "punches"),
+      message: `${punches.length} of the ${taken} punches the scene's paper takes: one more would cut the holes of a fold on the open sheet`,
+    });
+    return undefined;
+  }
+  let state: State = { marks: {}, paper: paper.start?.(sheet, options) as Json };
+  const moves = [
+    ...folds.map(({ line, lay }) => ({ fold: { line, lay } })),
+    ...punches.map(({ cell }) => ({ punch: { cell } })),
+  ];
+  for (const [i, move] of moves.entries()) {
+    const played = paper.play(sheet, options, state, move);
+    if (!played.ok) {
+      const at =
+        i < folds.length
+          ? pointer(pointer(path, "folds"), i)
+          : pointer(pointer(path, "punches"), i - folds.length);
+      errors.push({
+        path: at,
+        message: `a move of paper that opens fold by fold, which refuses ${played.reason}`,
+      });
+      return undefined;
+    }
+    state = played.state;
+  }
+  return true;
 }
 
 const turnAndMirror: Record<string, Schema> = {
   sign: {
-    description: "The shape the punch cuts, a sign; round where left out.",
-    enum: [...signs],
+    description:
+      "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
+    enum: [...cutShapes],
   },
   turned: {
     description: "Quarter turns clockwise of the shape, after its mirror; upright where left out.",
@@ -172,9 +222,14 @@ export const paperAs: Goal<PaperAs> = {
   name: "paper_as",
   schema: {
     description:
-      "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper is punched through those cells, which one punch reaches. The scene allows the operation paper.",
+      "The paper folded as the statement folds it, by paper's own rules, punched through every layer where it punches, then opened: each hole of the open sheet of its punch's shape, mirrored as its layer lay. Beside a task's options, each a picture of the open sheet by the holes it shows, the option that shows those holes is the key; without options a state meets the goal where the paper lies open, punched through those cells: one punch reaches them where it opens at its first, and every punch of the statement where it opens fold by fold. The scene allows the operation paper.",
     type: "object",
     properties: {
+      count: {
+        description:
+          "Only true: the key is how many holes the open sheet has, in place of the fewest moves; never beside a task's options.",
+        const: true,
+      },
       folds: {
         description: "The statement's folds, in its order, each a fold the operation paper takes.",
         type: "array",
@@ -222,23 +277,43 @@ export const paperAs: Goal<PaperAs> = {
     unevaluatedProperties: false,
   },
 
-  read(value, sheet, path, errors, operations) {
+  read(value, sheet, path, errors, operations, shown) {
     const before = errors.length;
-    const o = object(value, path, errors, ["folds", "punches"]);
-    const options = operations.get("paper") as PaperOptions | undefined;
+    const o = object(value, path, errors, ["folds", "punches"], ["count"]);
+    const scene = operations.get("paper") as PaperOptions | undefined;
+    const counts = o !== undefined && Object.hasOwn(o, "count");
+    if (counts && (o.count !== true || shown !== undefined)) {
+      errors.push({
+        path: pointer(path, "count"),
+        message:
+          o.count === true
+            ? "a count of holes beside options, one of which is the key"
+            : "true, or left out",
+      });
+    }
+    // The statement is read as on paper that opens at its punch, whichever the scene's is.
+    const options: PaperOptions | undefined =
+      scene === undefined
+        ? undefined
+        : { lines: scene.lines, ...(scene.drawn === undefined ? {} : { drawn: scene.drawn }) };
     if (!operations.has("paper")) {
       errors.push({ path, message: "the scene allows no operation paper, so nothing is punched" });
     }
     if (o === undefined || options === undefined || errors.length > before) return undefined;
     const folded = foldedBy(sheet, options, o.folds, pointer(path, "folds"), errors);
     if (folded === undefined) return undefined;
-    const holes = holesBy(sheet, options, folded, o.punches, pointer(path, "punches"), errors);
-    if (holes === undefined) return undefined;
-    const folds = o.folds as readonly { readonly line: string; readonly lay: string }[];
+    const punched = holesBy(sheet, options, folded, o.punches, pointer(path, "punches"), errors);
+    if (punched === undefined) return undefined;
+    const folds = o.folds as readonly Fold[];
+    const punches = o.punches as readonly { readonly cell: string }[];
+    const opens = scene?.unfold !== undefined;
+    if (opens && !keptPlays(sheet, scene, folds, punches, path, errors)) return undefined;
     return {
-      holes,
-      punches: (o.punches as unknown[]).length,
+      ...punched,
+      punches: punches.length,
       lays: new Map(folds.map(({ line, lay }) => [line, lay])),
+      opens,
+      count: counts,
     };
   },
 
@@ -252,9 +327,14 @@ export const paperAs: Goal<PaperAs> = {
   },
 
   alone: (goal) =>
-    goal.punches > 1
+    goal.punches > 1 && !goal.opens
       ? "punches more than one, which only a task's options show: paper opens at its first punch"
       : undefined,
+
+  asks: (sheet, goal) =>
+    goal.count
+      ? { key: "max", measure: (state: State) => punchedOf(sheet, state)?.size ?? 0 }
+      : { key: "fewest" },
 
   fitsSheet(sheet, goal, shown) {
     const besides = besidesPunches(sheet, shown);

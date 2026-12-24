@@ -12,6 +12,11 @@
 // the cell it starts on; the state keeps the arrows put, and no arrow is done while one is empty.
 // A strip only shown is one a lesson's step lays for the pen: it is read, walked and asked by a goal
 // as any, and no move does an arrow of it.
+// A strip that says which way its figure faces is a program of a walker that turns: its items are a
+// step, one cell the way the figure faces, and a quarter turn to its left or to its right, which
+// changes the way and not the cell. Where the figure faces follows from the place on the strip, as
+// its cell does, so the state keeps neither. The arrows of the page and the turns never stand on
+// one strip: "right" would be a side of the page beside a turn to the walker's own right.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import type { Goal, Operation, Schema } from "./operation.js";
@@ -33,10 +38,26 @@ export const maxRepeat = 9;
 /** The most arrows of a strip once its frames are repeated: the most places on it but the first. */
 export const maxArrows = maxItems * maxFramed * maxRepeat;
 
+/** The items of a strip whose figure faces a way: a step that way, and a turn to its left or right. */
+export const commands = ["step", "turn-left", "turn-right"] as const;
+export type Command = (typeof commands)[number];
+
+/** An arrow of a strip: a side of the page, or a command of a figure that faces a way. */
+export type Arrow = Direction | Command;
+
+/** The four ways as clock hands go, by which a turn to the right is the next one. */
+const around: readonly Direction[] = ["up", "right", "down", "left"];
+
+/** The way a figure faces after an arrow: a turn's quarter to its left or right, else as it was. */
+export const turnedBy = (faces: Direction, arrow: Arrow): Direction =>
+  arrow === "turn-left" || arrow === "turn-right"
+    ? (around[(around.indexOf(faces) + (arrow === "turn-right" ? 1 : 3)) % 4] as Direction)
+    : faces;
+
 /** A frame of a strip: its arrows, done in order, so many times over. */
 export interface Frame {
   readonly repeat: number;
-  readonly arrows: readonly Direction[];
+  readonly arrows: readonly Arrow[];
 }
 
 /** Why the figure cannot do an arrow: off the sheet, onto a hole or a stone, or across a wall. */
@@ -46,17 +67,20 @@ export type Blocked = "off-sheet" | "hole" | "stone" | "wall";
 export const STRIP_FILLED = "strip_filled";
 
 /** An item of a strip as the scene draws it: an arrow, a frame, or null, an empty arrow to fill. */
-export type Item = Direction | Frame | null;
+export type Item = Arrow | Frame | null;
 
 /** The arrows of a strip as they are done, and how far the figure gets on them. */
 export interface Walk {
   /** The arrows in the order they are done, each frame's repeated. */
-  readonly arrows: readonly Direction[];
+  readonly arrows: readonly Arrow[];
   /**
    * The cells the figure stands on as the arrows are done, by index: the first the cell it starts
-   * on, and one more for each arrow it can do, up to the first it cannot.
+   * on, and one more for each arrow it can do, a turn's the cell it turns on, up to the first it
+   * cannot.
    */
   readonly way: readonly number[];
+  /** The way the figure faces at each place of the way, where the strip says the way it starts. */
+  readonly faces?: readonly Direction[];
   /** Why the arrow after the way's last cell cannot be done, where the way stops short. */
   readonly blocked?: Blocked;
 }
@@ -77,7 +101,7 @@ export interface StripOptions extends Walk {
    * The row of options, the arrows an empty arrow takes, in the order the box shows them: there where the
    * strip has an empty arrow, and only there.
    */
-  readonly box?: readonly Direction[];
+  readonly box?: readonly Arrow[];
   /**
    * Whether the strip is only shown, for the pen to mark its arrows: no move does an arrow, and a
    * drawing lays no button to play it.
@@ -94,9 +118,9 @@ function refuse(reason: string): Played<State> {
   return { ok: false, reason };
 }
 
-/** The cell an arrow from a cell leads to, or why it cannot be done. */
-function arrowTo(sheet: Sheet, from: number, arrow: Direction): number | Blocked {
-  const to = stepTo(sheet, from, arrow);
+/** The cell a step that way from a cell leads to, or why it cannot be done. */
+function arrowTo(sheet: Sheet, from: number, toward: Direction): number | Blocked {
+  const to = stepTo(sheet, from, toward);
   if (to === undefined) return "off-sheet";
   if (sheet.holes.has(to)) return "hole";
   if (isStone(sheet, to)) return "stone";
@@ -104,19 +128,48 @@ function arrowTo(sheet: Sheet, from: number, arrow: Direction): number | Blocked
   return to;
 }
 
-/** The walk of arrows from a cell: the cells the figure stands on, up to the first it cannot do. */
-function walk(sheet: Sheet, from: number, arrows: readonly Direction[]): Walk {
+/**
+ * The walk of arrows from a cell, the figure facing a way where the strip says one: the cells it
+ * stands on, and the ways it faces there, up to the first arrow it cannot do. A strip's arrows are
+ * all sides of the page, or all commands of a figure that faces a way, as it was read.
+ */
+function walk(sheet: Sheet, from: number, arrows: readonly Arrow[], start?: Direction): Walk {
   const way = [from];
+  const faces = start === undefined ? undefined : [start];
   for (const arrow of arrows) {
-    const to = arrowTo(sheet, way[way.length - 1] as number, arrow);
-    if (typeof to === "string") return { arrows, way, blocked: to };
+    const at = way[way.length - 1] as number;
+    const facing = faces?.[faces.length - 1];
+    const turns = arrow === "turn-left" || arrow === "turn-right";
+    const toward = facing ?? (arrow as Direction);
+    const to = turns ? at : arrowTo(sheet, at, toward);
+    if (typeof to === "string") {
+      return { arrows, way, ...(faces === undefined ? {} : { faces }), blocked: to };
+    }
     way.push(to);
+    if (facing !== undefined) faces?.push(turnedBy(facing, arrow));
   }
-  return { arrows, way };
+  return { arrows, way, ...(faces === undefined ? {} : { faces }) };
+}
+
+/**
+ * The cells a walk goes over, each stay on a cell once: a turn leaves the figure on its cell, so a
+ * way shown, told or drawn names the cell once for all the turns on it.
+ */
+export const cellsGone = (way: readonly number[]): readonly number[] =>
+  way.filter((cell, i) => i === 0 || cell !== way[i - 1]);
+
+/**
+ * The side of the page the arrow after the way's last cell leads to: the arrow's own, or the way
+ * the figure faces there; undefined where every arrow is done.
+ */
+export function nextToward(walked: Walk): Direction | undefined {
+  const last = walked.way.length - 1;
+  const arrow = walked.arrows[last];
+  return arrow === undefined ? undefined : (walked.faces?.[last] ?? (arrow as Direction));
 }
 
 /** The arrows of items none of which is empty, in the order they are done, each frame's repeated. */
-const inOrder = (items: readonly (Direction | Frame)[]): Direction[] =>
+const inOrder = (items: readonly (Arrow | Frame)[]): Arrow[] =>
   items.flatMap((item) =>
     typeof item === "string"
       ? [item]
@@ -128,8 +181,8 @@ const inOrder = (items: readonly (Direction | Frame)[]): Direction[] =>
  * A state reported from outside the kind may hold anything under "strip_filled": a member that
  * names no empty arrow of the strip, or no arrow of the box, counts as none.
  */
-export function stripFilled(options: StripOptions, state: State): ReadonlyMap<number, Direction> {
-  const filled = new Map<number, Direction>();
+export function stripFilled(options: StripOptions, state: State): ReadonlyMap<number, Arrow> {
+  const filled = new Map<number, Arrow>();
   const value = state[STRIP_FILLED];
   if (!isObject(value)) return filled;
   options.items.forEach((item, i) => {
@@ -149,32 +202,38 @@ export function stripWalk(sheet: Sheet, options: StripOptions, state: State): Wa
   const items = options.items.map((item, i) => item ?? filled.get(i + 1));
   return items.some((item) => item === undefined)
     ? undefined
-    : walk(sheet, options.from, inOrder(items as (Direction | Frame)[]));
+    : walk(sheet, options.from, inOrder(items as (Arrow | Frame)[]), options.faces?.[0]);
 }
 
-const arrowOf = (value: unknown, path: string, errors: SceneError[]) =>
-  string(value, path, errors, directions, `one of ${directions.join(", ")}`) as
-    | Direction
-    | undefined;
+/** The arrows a strip may hold: the commands where its figure faces a way, else the page's sides. */
+const arrowsOf = (faced: boolean): readonly Arrow[] => (faced ? commands : directions);
+
+const arrowOf = (value: unknown, path: string, errors: SceneError[], of: readonly Arrow[]) =>
+  string(value, path, errors, of, `one of ${of.join(", ")}`) as Arrow | undefined;
 
 /**
  * An item of a strip — an arrow, a frame of arrows, or null, an empty arrow — or undefined with its
  * errors added.
  */
-function readItem(value: unknown, path: string, errors: SceneError[]): Item | undefined {
+function readItem(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  of: readonly Arrow[],
+): Item | undefined {
   if (value === null) return null;
-  if (!isObject(value)) return arrowOf(value, path, errors);
+  if (!isObject(value)) return arrowOf(value, path, errors, of);
   const before = errors.length;
   const o = object(value, path, errors, ["repeat", "arrows"]);
   if (o === undefined) return undefined;
   const repeat = integer(o.repeat, pointer(path, "repeat"), errors, minRepeat, maxRepeat);
   const arrowsPath = pointer(path, "arrows");
   const framed = (array(o.arrows, arrowsPath, errors, 1, maxFramed) ?? []).map((arrow, i) =>
-    arrowOf(arrow, pointer(arrowsPath, i), errors),
+    arrowOf(arrow, pointer(arrowsPath, i), errors, of),
   );
   return repeat === undefined || errors.length > before
     ? undefined
-    : { repeat, arrows: framed as Direction[] };
+    : { repeat, arrows: framed as Arrow[] };
 }
 
 /** The place on a walk of the strip a state keeps, or undefined where the rules never reach it. */
@@ -211,7 +270,7 @@ function fillArrow(options: StripOptions, state: State, fill: unknown): Played<S
   const put = new Map(filled).set(at, boxed);
   const json: Record<string, Json> = {};
   for (const place of [...put.keys()].sort((a, b) => a - b)) {
-    json[String(place)] = put.get(place) as Direction;
+    json[String(place)] = put.get(place) as Arrow;
   }
   return {
     ok: true,
@@ -221,12 +280,47 @@ function fillArrow(options: StripOptions, state: State, fill: unknown): Played<S
 
 const direction = (description: string): Schema => ({ description, enum: [...directions] });
 
+const anyArrow = (description: string): Schema => ({
+  description,
+  enum: [...directions, ...commands],
+});
+
+/** The items and the box of a strip that hold no arrow of the names: the other of the two forms. */
+const without = (names: readonly Arrow[]): Schema => ({
+  arrows: {
+    description: "The strip's items.",
+    items: {
+      description: "An item with none of the arrows.",
+      not: {
+        anyOf: [
+          { description: "One of the arrows.", enum: [...names] },
+          {
+            description: "A frame that holds one of them.",
+            type: "object",
+            properties: {
+              arrows: {
+                description: "The frame's arrows.",
+                contains: { description: "One of the arrows.", enum: [...names] },
+              },
+            },
+            required: ["arrows"],
+          },
+        ],
+      },
+    },
+  },
+  box: {
+    description: "The row of options.",
+    items: { description: "An option with none of them.", not: { enum: [...names] } },
+  },
+});
+
 export const strip: Operation<StripOptions> = {
   name: "strip",
   schema: {
     options: {
       description:
-        "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty. A strip only shown is done by no move.",
+        "A strip of arrows a figure follows from a cell: each arrow one cell up, left, right or down, as the sheet lies, and a frame that repeats its arrows. A move does the next arrow. Where the strip says which way the figure faces, its arrows are the commands of a walker that turns instead: a step, one cell the way it faces, and a quarter turn to its left or right, which leaves it on its cell. A strip with an empty arrow is one to fill: a move puts an arrow of the box on an empty one, and no arrow is done while one is empty. A strip only shown is done by no move.",
       type: "object",
       properties: {
         from: {
@@ -236,13 +330,16 @@ export const strip: Operation<StripOptions> = {
         figure: figureSchema(
           "How the figure looks, a thing's look that faces no way; where left out, the mark of a finger.",
         ),
+        faces: direction(
+          "The way the figure faces at the start, a side of the page, on a strip of commands: its arrows and its box are then step, turn-left and turn-right alone, and where it is left out up, left, right and down alone. Beside a figure, whose look the drawing gives the way it faces.",
+        ),
         arrows: {
           description: `The strip in the order it is done, 1 to ${maxItems} items, each an arrow, a frame or an empty arrow.`,
           type: "array",
           items: {
             description: "An arrow, a frame of arrows, or an empty arrow.",
             oneOf: [
-              direction("An arrow: one cell that way."),
+              anyArrow("An arrow: one cell that way, or a command: a step or a turn."),
               {
                 description: "An empty arrow, which the learner fills with an arrow of the box.",
                 type: "null",
@@ -260,7 +357,7 @@ export const strip: Operation<StripOptions> = {
                   arrows: {
                     description: `The frame's arrows, 1 to ${maxFramed}.`,
                     type: "array",
-                    items: direction("An arrow: one cell that way."),
+                    items: anyArrow("An arrow, or a command."),
                     minItems: 1,
                     maxItems: maxFramed,
                   },
@@ -278,7 +375,7 @@ export const strip: Operation<StripOptions> = {
           description:
             'The row of options: the arrows an empty arrow takes, each once, in the order the box shows them; the part of each is "box-<arrow>". It stands where the strip has an empty arrow, and only there.',
           type: "array",
-          items: direction("An arrow of the box."),
+          items: anyArrow("An arrow of the box."),
           minItems: 1,
           maxItems: directions.length,
           uniqueItems: true,
@@ -295,7 +392,19 @@ export const strip: Operation<StripOptions> = {
         },
       },
       required: ["from", "arrows"],
+      dependentRequired: { faces: ["figure"] },
       allOf: [
+        {
+          description:
+            "Commands on a strip whose figure faces a way, and the page's sides on any other.",
+          if: {
+            properties: { faces: { description: "A strip whose figure faces a way." } },
+            required: ["faces"],
+          },
+          // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+          then: { properties: without(directions) },
+          else: { properties: without(commands) },
+        },
         {
           description: "The runs of a frame stand only on a strip with a frame.",
           if: {
@@ -342,7 +451,7 @@ export const strip: Operation<StripOptions> = {
     },
     move: {
       description:
-        "With no member, do the next arrow of the strip: the figure goes one cell its way, never off the sheet, onto a hole or a stone or across a wall, not while an arrow is empty, and never on a strip only shown. With fill, put an arrow on an empty one.",
+        "With no member, do the next arrow of the strip: the figure goes one cell its way, or turns where it stands, never off the sheet, onto a hole or a stone or across a wall, not while an arrow is empty, and never on a strip only shown. With fill, put an arrow on an empty one.",
       type: "object",
       properties: {
         fill: {
@@ -356,7 +465,7 @@ export const strip: Operation<StripOptions> = {
               minimum: 1,
               maximum: maxItems,
             },
-            arrow: direction("The arrow of the box."),
+            arrow: anyArrow("The arrow of the box."),
           },
           required: ["at", "arrow"],
           unevaluatedProperties: false,
@@ -383,7 +492,7 @@ export const strip: Operation<StripOptions> = {
             description: `A place on the strip, 1 to ${maxItems}.`,
             pattern: `^(${Array.from({ length: maxItems }, (_, i) => i + 1).join("|")})$`,
           },
-          additionalProperties: direction("The arrow put there."),
+          additionalProperties: anyArrow("The arrow put there."),
         },
       },
     },
@@ -398,7 +507,13 @@ export const strip: Operation<StripOptions> = {
 
   read(value, sheet, path, errors) {
     const before = errors.length;
-    const o = object(value, path, errors, ["from", "arrows"], ["figure", "box", "shown", "runs"]);
+    const o = object(
+      value,
+      path,
+      errors,
+      ["from", "arrows"],
+      ["figure", "faces", "box", "shown", "runs"],
+    );
     if (o === undefined) return undefined;
     const from = readCell(sheet, o.from, pointer(path, "from"), errors);
     if (from !== undefined && sheet.holes.has(from)) {
@@ -409,15 +524,29 @@ export const strip: Operation<StripOptions> = {
     const figure = Object.hasOwn(o, "figure")
       ? readFigure(o.figure, pointer(path, "figure"), errors)
       : undefined;
+    const faced = Object.hasOwn(o, "faces");
+    const facesPath = pointer(path, "faces");
+    const faces = faced
+      ? (arrowOf(o.faces, facesPath, errors, directions) as Direction | undefined)
+      : undefined;
+    if (faced && !Object.hasOwn(o, "figure")) {
+      errors.push({
+        path: facesPath,
+        message: "a way faced with no figure: a finger shows no way it faces",
+      });
+    }
+    const of = arrowsOf(faced);
     const arrowsPath = pointer(path, "arrows");
     const listed = array(o.arrows, arrowsPath, errors, 1, maxItems);
-    const items = (listed ?? []).map((item, i) => readItem(item, pointer(arrowsPath, i), errors));
+    const items = (listed ?? []).map((item, i) =>
+      readItem(item, pointer(arrowsPath, i), errors, of),
+    );
     const empty = items.includes(null);
     const boxPath = pointer(path, "box");
-    const box: Direction[] = [];
+    const box: Arrow[] = [];
     if (Object.hasOwn(o, "box")) {
       array(o.box, boxPath, errors, 1, directions.length)?.forEach((item, i) => {
-        const arrow = arrowOf(item, pointer(boxPath, i), errors);
+        const arrow = arrowOf(item, pointer(boxPath, i), errors, of);
         if (arrow !== undefined && box.includes(arrow)) {
           errors.push({ path: pointer(boxPath, i), message: "an arrow twice in the box" });
         } else if (arrow !== undefined) box.push(arrow);
@@ -453,8 +582,8 @@ export const strip: Operation<StripOptions> = {
       ...(runs ? { runs: true as const } : {}),
       items: read,
       ...(empty
-        ? { box, ...walk(sheet, from, []) }
-        : walk(sheet, from, inOrder(read as (Direction | Frame)[]))),
+        ? { box, ...walk(sheet, from, [], faces) }
+        : walk(sheet, from, inOrder(read as (Arrow | Frame)[]), faces)),
     };
   },
 
@@ -530,7 +659,7 @@ export type StripEndOptions =
   | {
       readonly strip: StripOptions;
       readonly id: string;
-      readonly written?: ReadonlyMap<number, Direction>;
+      readonly written?: ReadonlyMap<number, Arrow>;
     }
   | { readonly strip?: undefined };
 
@@ -543,7 +672,7 @@ function readWritten(
   value: unknown,
   path: string,
   errors: SceneError[],
-): ReadonlyMap<number, Direction> | undefined {
+): ReadonlyMap<number, Arrow> | undefined {
   const at = pointer(path, "written");
   if (options.box === undefined) {
     errors.push({
@@ -563,9 +692,10 @@ function readWritten(
     return undefined;
   }
   const before = errors.length;
-  const written = new Map<number, Direction>();
+  const written = new Map<number, Arrow>();
+  const of = arrowsOf(options.faces !== undefined);
   list.forEach((item, i) => {
-    const arrow = arrowOf(item, pointer(at, i), errors);
+    const arrow = arrowOf(item, pointer(at, i), errors, of);
     if (arrow !== undefined && !options.box?.includes(arrow)) {
       errors.push({ path: pointer(at, i), message: "an arrow among the options" });
     } else if (arrow !== undefined) written.set(empty[i] as number, arrow);
@@ -590,7 +720,7 @@ export const stripEnd: Goal<StripEndOptions> = {
         description:
           "On a strip to fill, the arrows to be written on its empty ones, one for each in the strip's order, each an arrow among the options: a state meets the goal where those arrows are put, in order, and the figure has done every one, and the key is the thing the walk of them lands on.",
         type: "array",
-        items: direction("An arrow to be written."),
+        items: anyArrow("An arrow to be written."),
         minItems: 1,
       },
     },
@@ -616,20 +746,8 @@ export const stripEnd: Goal<StripEndOptions> = {
         ? undefined
         : stripWalk(sheet, given, { [STRIP_FILLED]: Object.fromEntries(written) });
     const options = filled === undefined ? given : { ...given, ...filled };
-    const end = options.way[options.way.length - 1] as number;
-    if (options.blocked !== undefined) {
-      const blocked = {
-        "off-sheet": "off the sheet",
-        hole: "onto a hole",
-        stone: "onto a stone",
-        wall: "across a wall",
-      }[options.blocked];
-      errors.push({
-        path,
-        message: `${arrowNamed(options.items, options.way.length - 1)} leads the figure ${blocked} from ${cellName(sheet, end)}, so it never lands`,
-      });
-      return undefined;
-    }
+    const end = endOf(sheet, options, path, errors);
+    if (end === undefined) return undefined;
     const id = thingIn(sheet, end);
     if (id === undefined) {
       errors.push({
@@ -653,21 +771,50 @@ export const stripEnd: Goal<StripEndOptions> = {
   asks: (sheet, goal) => {
     // A scene whose strip fails is refused, so the core never asks it.
     if (goal.strip === undefined) return { key: "fewest" };
-    const { way } = goal.strip;
     return {
       key: "parts",
       parts: [thingPart(goal.id)],
-      witness: {
-        at: cellName(sheet, way[way.length - 1] as number),
-        way: way.slice(0, -1).map((cell) => cellName(sheet, cell)),
-      },
+      witness: walkWitness(sheet, goal.strip),
     };
   },
 };
 
 /** Whether two fills of a strip put the same arrows on the same places. */
-const sameArrows = (a: ReadonlyMap<number, Direction>, b: ReadonlyMap<number, Direction>) =>
+const sameArrows = (a: ReadonlyMap<number, Arrow>, b: ReadonlyMap<number, Arrow>) =>
   a.size === b.size && [...a].every(([at, arrow]) => b.get(at) === arrow);
+
+/** The cell the figure lands on, or undefined with the error of the arrow it cannot do. */
+function endOf(
+  sheet: Sheet,
+  options: StripOptions,
+  path: string,
+  errors: SceneError[],
+): number | undefined {
+  const end = options.way[options.way.length - 1] as number;
+  if (options.blocked === undefined) return end;
+  const blocked = {
+    "off-sheet": "off the sheet",
+    hole: "onto a hole",
+    stone: "onto a stone",
+    wall: "across a wall",
+  }[options.blocked];
+  errors.push({
+    path,
+    message: `${arrowNamed(options.items, options.way.length - 1)} leads the figure ${blocked} from ${cellName(sheet, end)}, so it never lands`,
+  });
+  return undefined;
+}
+
+/** What shows a walk: the cell it ends on, the cells it leaves, and the way the figure then faces. */
+function walkWitness(sheet: Sheet, walked: Walk): Record<string, Json> {
+  const gone = cellsGone(walked.way);
+  const faces = walked.faces?.[walked.faces.length - 1];
+  return {
+    at: cellName(sheet, gone[gone.length - 1] as number),
+    way: gone.slice(0, -1).map((cell) => cellName(sheet, cell)),
+    ...(faces === undefined ? {} : { faces }),
+  };
+}
 
 /**
  * The strip and the ID of the thing it is to land on; no strip where the strip's own parameters
@@ -738,10 +885,84 @@ export const stripTo: Goal<StripToOptions> = {
     return {
       fits: blocked === undefined && thingIn(sheet, end) === goal.id,
       witness: {
-        at: cellName(sheet, end),
-        way: way.slice(0, -1).map((cell) => cellName(sheet, cell)),
+        ...walkWitness(sheet, goal.strip),
         ...(blocked === undefined ? {} : { stops: blocked }),
       },
     };
   },
+};
+
+/** The strip and what its figure faces at the end; neither where the strip's parameters fail. */
+export type StripFacesOptions =
+  | {
+      readonly strip: StripOptions;
+      readonly id: string;
+      /** The cell the thing lies on, by its index. */
+      readonly ahead: number;
+    }
+  | { readonly strip?: undefined };
+
+/**
+ * What the figure looks at once it has done every arrow of a strip of commands: the thing on the
+ * next cell the way it faces. The key is the thing's part, read off the scene, and a state meets
+ * the goal where every arrow is done, as it meets the goal of the thing it lands on. A stone there
+ * is a thing it faces, as a robot stands before a rock; the sheet's side, a wall between or a cell
+ * with no thing refuses the scene, since the key would be no thing.
+ */
+export const stripFaces: Goal<StripFacesOptions> = {
+  name: "strip_faces",
+  schema: {
+    description:
+      "The figure has done every arrow of the strip; the key is the part of the thing on the next cell the way it then faces, thing-<id>. The scene allows the operation strip, which says the way its figure faces and gives every arrow; the figure can do them all, and a cell that holds a thing lies ahead of it, with no wall between.",
+    type: "object",
+    unevaluatedProperties: false,
+  },
+  key: thingKey,
+
+  read(value, sheet, path, errors, operations) {
+    const before = errors.length;
+    object(value, path, errors, []);
+    if (!operations.has("strip")) {
+      errors.push({ path, message: "the scene allows no operation strip, so no figure moves" });
+    }
+    if (errors.length > before) return undefined;
+    const strip = operations.get("strip") as StripOptions | undefined;
+    if (strip === undefined) return {};
+    if (strip.faces === undefined) {
+      errors.push({ path, message: "the strip says no way its figure faces" });
+      return undefined;
+    }
+    if (toFill(strip, path, errors)) return undefined;
+    const end = endOf(sheet, strip, path, errors);
+    if (end === undefined) return undefined;
+    const faces = strip.faces[strip.faces.length - 1] as Direction;
+    const ahead = stepTo(sheet, end, faces);
+    const id =
+      ahead === undefined || sheet.walls.has(wallKey(end, ahead))
+        ? undefined
+        : thingIn(sheet, ahead);
+    if (ahead === undefined || id === undefined) {
+      errors.push({
+        path,
+        message: `the figure ends on ${cellName(sheet, end)} facing ${faces}, with no thing on the next cell that way, so the goal has no answer`,
+      });
+      return undefined;
+    }
+    return { strip, id, ahead };
+  },
+
+  meets: (_sheet, goal, state) =>
+    goal.strip !== undefined &&
+    !goal.strip.shown &&
+    placeOn(goal.strip, state) === goal.strip.arrows.length,
+
+  asks: (sheet, goal) =>
+    // A scene whose strip fails is refused, so the core never asks it.
+    goal.strip === undefined
+      ? { key: "fewest" }
+      : {
+          key: "parts",
+          parts: [thingPart(goal.id)],
+          witness: { ...walkWitness(sheet, goal.strip), ahead: cellName(sheet, goal.ahead) },
+        },
 };

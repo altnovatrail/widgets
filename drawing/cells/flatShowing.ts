@@ -19,12 +19,16 @@ import {
   leafPart,
   MIRROR_PART,
   TURN_PART,
+  UNFOLD_PART,
   UNTOLD_PART,
 } from "../../kinds/cells/parts.js";
-import { directions } from "../../kinds/cells/path.js";
 import { PILE, type PileOptions, UNTOLD } from "../../kinds/cells/pile.js";
 import { cellAt, cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
-import type { StripEndOptions } from "../../kinds/cells/strip.js";
+import {
+  cellsGone,
+  type StripEndOptions,
+  type StripFacesOptions,
+} from "../../kinds/cells/strip.js";
 import { thingPart } from "../../kinds/cells/things.js";
 import { WALK_OPTION } from "../../kinds/cells/walk.js";
 import type { Answers, Lesson, Stage } from "../../shell/widget.js";
@@ -38,12 +42,13 @@ import { cornerPill, pillFigures, pillHolds } from "./flatCount.js";
 import { coverFigures, slotBox } from "./flatCover.js";
 import { type CutsTold, optionCuts, tintFigures } from "./flatCuts.js";
 import { optionStrips, ROW_PAD } from "./flatOptions.js";
+import { unfolds } from "./flatPaper.js";
 import { optionPictures, type SheetDrawn } from "./flatPictures.js";
 import { type PiecesTold, piecesOf } from "./flatPieces.js";
 import { LEAF_CHOSEN, leafEdges, leafRings } from "./flatPile.js";
 import { clearest } from "./flatSight.js";
 import { boxThingPart, fillOf, type SquareTold } from "./flatSquare.js";
-import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART } from "./flatStrip.js";
+import { arrowPart, BOX_PART, boxArrowPart, PLAY_PART, stripOf } from "./flatStrip.js";
 import { type Language, text } from "./text.js";
 
 /** A showing of a goal of things: its way or its answer. */
@@ -93,11 +98,19 @@ const PLACES: Readonly<
     const { counted } = options as { readonly counted: readonly number[] };
     return { way: counted, answer: counted };
   },
-  // Each cell the figure reaches, an arrow each, the cell it starts on no step; the answer is the
-  // cell it lands on.
+  // Each cell the figure reaches, a step each, the cell it starts on no step and a turn none; the
+  // answer is the cell it lands on.
   strip_end: (options) => {
-    const way = (options as StripEndOptions).strip?.way ?? [];
+    const way = cellsGone((options as StripEndOptions).strip?.way ?? []);
     return { way: way.slice(1), answer: way.slice(-1) };
+  },
+  // The same way, and the answer the cell ahead of the figure at its end.
+  strip_faces: (options) => {
+    const { strip, ahead } = options as StripFacesOptions & { readonly ahead?: number };
+    return {
+      way: cellsGone(strip?.way ?? []).slice(1),
+      answer: ahead === undefined ? [] : [ahead],
+    };
   },
 };
 
@@ -202,14 +215,17 @@ export function joined(earlier: FlatShowing, showing: FlatShowing): FlatShowing 
   return { ...before, ...showing, ...(solver === undefined ? {} : { solver }) };
 }
 
+const members = (value: unknown): Readonly<Record<string, unknown>> =>
+  isObject(value) ? value : {};
+
 /**
  * The parts a move acts on, on the flat panel: the cell chosen or stepped to, ▶ for the strip's
  * next arrow, for an arrow put its place on the strip and the arrow among the options, the row of the
  * option tapped or walked, the cells a figure is laid on or the cell it is lifted from, and the piece laid
  * over another and that piece, or of a part of the sheet laid over another the letter of each, ⟳
  * for a turn of the card and the mirror for a mirror; the leaf of a pile chosen, lifted off, laid
- * back or put in its row, or "It cannot be told", and the clear card laid; a count from an end acts
- * on no part.
+ * back or put in its row, or "It cannot be told", and the clear card laid; the line, the cell or
+ * the button of paper that opens fold by fold; a count from an end acts on no part.
  */
 export function moveParts(scene: Scene, move: Move): readonly string[] {
   const [name] = Object.keys(move);
@@ -241,10 +257,16 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
   if (name === "strip") {
     const fill = inner.fill as { readonly at?: unknown; readonly arrow?: unknown } | undefined;
     if (fill === undefined) return [PLAY_PART];
-    const arrow = directions.find((direction) => direction === fill.arrow);
+    const arrow = stripOf(scene)?.box?.find((boxed) => boxed === fill.arrow);
     return typeof fill.at === "number" && arrow !== undefined
       ? [arrowPart(fill.at), boxArrowPart(arrow)]
       : [];
+  }
+  // Paper that opens fold by fold is played on parts of its own: a line, a cell and the button.
+  if (name === "paper" && unfolds(scene)) {
+    if (inner.unfold !== undefined) return [UNFOLD_PART];
+    const { line, cell } = { ...members(inner.fold), ...members(inner.punch) };
+    return [line, cell].filter((part) => typeof part === "string");
   }
   const onSheet = (cell: unknown): cell is string =>
     typeof cell === "string" && cellAt(scene.sheet, cell) !== undefined;

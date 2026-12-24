@@ -10,10 +10,11 @@ import {
   leafPart,
   MIRROR_PART,
   TURN_PART,
+  UNFOLD_PART,
   UNTOLD_PART,
 } from "../../kinds/cells/parts.ts";
-import type { Direction } from "../../kinds/cells/path.ts";
 import { UNTOLD } from "../../kinds/cells/pile.ts";
+import type { Arrow } from "../../kinds/cells/strip.ts";
 import {
   type Box,
   parts as partsOf,
@@ -243,7 +244,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   }
   if (op === "strip") {
     // An arrow put on an empty one: a tap on the arrow of the strip, then on the box's arrow.
-    const fill = inner.fill as { at: number; arrow: Direction } | undefined;
+    const fill = inner.fill as { at: number; arrow: Arrow } | undefined;
     if (fill === undefined) return click(page, at.get(PLAY_PART));
     await click(page, at.get(arrowPart(fill.at)));
     return click(page, at.get(boxArrowPart(fill.arrow)));
@@ -295,6 +296,7 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   if (op === "paper") {
     const punch = inner.punch as { cell: string } | undefined;
     if (punch !== undefined) return click(page, at.get(punch.cell));
+    if (inner.unfold !== undefined) return click(page, at.get(UNFOLD_PART));
     const fold = inner.fold as { line: string; lay: string };
     // On the flat panel a line is a part of its own, tapped: its narrower part folds over.
     if (isFlat(scene)) {

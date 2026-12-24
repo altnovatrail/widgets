@@ -92,7 +92,16 @@ import {
   overlayShown,
   seenSaid,
 } from "./flatOverlay.js";
-import { linesParts, paperAt, paperLook, paperShown } from "./flatPaper.js";
+import {
+  linesParts,
+  paperAt,
+  paperLook,
+  paperShown,
+  type UnfoldLaid,
+  unfoldLayout,
+  unfoldParts,
+  unfolds,
+} from "./flatPaper.js";
 import {
   marksFigures,
   optionPictures,
@@ -320,6 +329,8 @@ export interface FlatLayout {
   readonly pile: PileLaid | null;
   /** The clear cards to lay under the sheet, where the scene allows them. */
   readonly cards: CardsLaid | null;
+  /** The button under the sheet that opens a fold, where the scene's paper opens fold by fold. */
+  readonly unfold: UnfoldLaid | null;
   /**
    * The pieces under them all, where the scene has pieces, each in its slot by its place, those a
    * lesson's step hides too, which the panel draws and reports none of.
@@ -470,9 +481,13 @@ export function flatLayout(
       : lined
         ? cardsLine(cleared, scene.sheet, sheet, side, on)
         : cardsLayout(cleared, scene.sheet, sheet, width, s.gap, width - 2 * s.edge, on);
-  // The kind lays a pile and clear cards each alone, so at most one of the two takes room.
+  const unfold = unfoldLayout(scene, width, atop + s.gap, on);
+  // The kind lays a pile and clear cards each alone, and paper with neither, so at most one of
+  // them takes room.
   const layered =
-    pile !== null && (pile.places.length > 0 || pile.untold !== null) ? pile.bottom : cards?.bottom;
+    pile !== null && (pile.places.length > 0 || pile.untold !== null)
+      ? pile.bottom
+      : (cards?.bottom ?? unfold?.bottom);
   const above = layered ?? atop;
   const told =
     offered === undefined
@@ -536,13 +551,15 @@ export function flatLayout(
   const boxed = strip?.box ?? fillBox;
   const bare =
     boxed === null ? plain : (strip === null ? under : boxed.rule.y - BOX_GAP) + s.bottom;
-  const height =
+  const lowest =
     piecesEnd !== null
       ? piecesEnd + s.bottom
       : optionsEnd !== null
         ? // Copies beside the sheet may end above its foot.
           Math.max(under, optionsEnd) + s.bottom
         : (boxShown?.bottom ?? bare);
+  // The button that opens a fold lies under a strip's box or a fill's, where the scene has both.
+  const height = unfold === null ? lowest : Math.max(lowest, unfold.bottom + s.bottom);
   const stripShown = strip === null ? null : { ...strip, box: boxShown };
   const fillShown = strip === null ? boxShown : null;
   const toldShown =
@@ -574,6 +591,7 @@ export function flatLayout(
     card: laidCard,
     pile,
     cards,
+    unfold,
     pieces: laid,
     veiled: veiled.ids,
     ground: ground.length,
@@ -625,9 +643,11 @@ export interface FlatShown {
   readonly card: SheetDrawn;
   /**
    * The arrows put on the strip, ▶, the things put on a square, a cell's candidates and the "?",
-   * the walkers and the holes of the paper opened.
+   * and the walkers.
    */
   readonly stamps: readonly Stamp[];
+  /** The holes of the paper, over its back where it lies folded. */
+  readonly holes: readonly Stamp[];
   /** The finger's way, which lies on the cells under the things. */
   readonly way: readonly Drawn[];
   /**
@@ -683,8 +703,8 @@ export function flatShown(
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,
       ...walkerStamps(sheet, walkersOf(scene, state, walked), l.cells, l.thing, gliding),
-      ...paper.stamps,
     ],
+    holes: paper.stamps,
     figures: [
       ...paper.figures,
       ...slitFigures(sheet, state, l.cells),
@@ -791,7 +811,7 @@ export function flatParts(
           ...(faded === undefined ? [] : [w.shownUnder(faded)]),
           ...(tint < 0 ? [] : [w.inPart(tint)]),
           ...(squareTold.get(i) ?? []),
-          ...paperLook(paper, i, lang),
+          ...paperLook(paper, i, lang, !unfolds(scene)),
         ].join(", "),
         box,
       };
@@ -846,7 +866,8 @@ export function flatParts(
 
 /**
  * The parts of a pile, its leaves, the places of its row and "It cannot be told", or of the clear
- * cards, each card to lay, with the part the tutor shows the answer.
+ * cards, each card to lay, with the part the tutor shows the answer; or the button of paper that
+ * opens fold by fold.
  */
 function layerParts(
   scene: Scene,
@@ -864,6 +885,7 @@ function layerParts(
     ...(cleared === undefined || l.cards === null
       ? []
       : overlayParts(cleared, l.cards, state, lang)),
+    ...unfoldParts(scene, state, l.unfold, lang),
   ];
 }
 

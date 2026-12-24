@@ -29,6 +29,7 @@ import {
   playOption,
 } from "./options.js";
 import { marksJson, readSheet, type Sheet, type State } from "./sheet.js";
+import type { StripOptions } from "./strip.js";
 
 /**
  * How a scene's sheet is seen where the scene says: flat, from straight above and still, its cells
@@ -387,12 +388,25 @@ export function cellsKind(
       }
       // A frame's runs are laid under the scene's own strip alone: an option's strip is drawn
       // in a row of options, which lays none, so its runs would be parts no step could find.
-      const stripped = ops?.chosen.get("strip") as { readonly runs?: true } | undefined;
+      const stripped = ops?.chosen.get("strip") as StripOptions | undefined;
       if (stripped?.runs === true) {
         errors.push({
           path: pointer(pointer(pointer(at, "operations"), "strip"), "runs"),
           message: "runs under the scene's own strip alone, never an option's",
         });
+      }
+      // The panel lays one figure for the options' strips of one cell, so it faces one way there.
+      const other = read
+        .map((option) => option.own.get("strip") as StripOptions | undefined)
+        .find((strip) => strip?.from === stripped?.from);
+      if (stripped !== undefined && other !== undefined) {
+        const [mine, theirs] = [stripped.faces?.[0], other.faces?.[0]];
+        if (mine !== theirs) {
+          errors.push({
+            path: pointer(pointer(pointer(at, "operations"), "strip"), "faces"),
+            message: `a strip from the cell another option's starts on, its figure facing ${mine ?? "no way"} and the other's ${theirs ?? "no way"}: one figure stands there`,
+          });
+        }
       }
       const allows = new Map([...own.allows, ...(ops?.allows ?? [])]);
       const shown = o.sheet === undefined ? undefined : readShown(o.sheet, at, sheet, errors);

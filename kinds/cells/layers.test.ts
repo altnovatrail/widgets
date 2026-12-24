@@ -279,6 +279,9 @@ describe("paper folded and punched", () => {
       ]),
       punches: 1,
       lays: new Map(),
+      cuts: new Map(),
+      opens: false,
+      count: false,
     };
     const meets = (punched: unknown) =>
       paperAs.meets(sheet, goal, { marks: {}, paper: punched as never });
@@ -324,7 +327,14 @@ describe("paper folded and punched", () => {
 
   test("refuses a picture that shows more than its holes punched, and a scene's own sheet punched", () => {
     const sheet = sheetOf({ rows: 1, cols: 2 });
-    const goal = { holes: new Map([[0, {}]]), punches: 1, lays: new Map() };
+    const goal = {
+      holes: new Map([[0, {}]]),
+      punches: 1,
+      lays: new Map(),
+      cuts: new Map(),
+      opens: false,
+      count: false,
+    };
     const fits = (picture: unknown) => paperAs.fitsSheet?.(sheet, goal, sheetOf(picture));
     expect(fits({ rows: 1, cols: 2, punches: { A1: {} } })).toEqual({
       fits: true,

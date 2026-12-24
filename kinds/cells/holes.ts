@@ -6,6 +6,7 @@ import { isObject, object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import type { Goal } from "./operation.js";
 import { cellAt, readCell, type Sheet, type State } from "./sheet.js";
+import { holesNow, isOpen, keptOf } from "./unfold.js";
 
 export interface HolesOptions {
   /** The cell a hole is to go through, by its index, where the scene names one. */
@@ -15,9 +16,12 @@ export interface HolesOptions {
 /**
  * The cells punched, each once, where the state's paper is punched; undefined while it is folded or
  * where it is no paper. A name that is no cell of the sheet, or a hole, is left out: a state
- * reported from outside the kind may hold one, and no punch goes through it.
+ * reported from outside the kind may hold one, and no punch goes through it. Paper that opens fold
+ * by fold is opened once its last fold is.
  */
 export function punchedOf(sheet: Sheet, state: State): ReadonlySet<number> | undefined {
+  const kept = keptOf(sheet, state);
+  if (kept !== undefined) return isOpen(kept) ? new Set(holesNow(kept).keys()) : undefined;
   const paper = state.paper;
   if (!isObject(paper) || !Array.isArray(paper.punched)) {
     return undefined;

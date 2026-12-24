@@ -197,6 +197,7 @@ describe("what a state lays over the panel", () => {
       way: [],
       laid: { figures: [], stamps: [] },
       figures: [],
+      holes: [],
     });
   });
 

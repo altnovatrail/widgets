@@ -23,6 +23,7 @@ import {
   type PlaceMark,
   type Sheet,
   type State,
+  signLies,
 } from "../../kinds/cells/sheet.js";
 import type { Device } from "../cards/picture.js";
 import type { Box } from "../frame.js";
@@ -33,7 +34,7 @@ import { optionLetters } from "./flatOptions.js";
 import { LETTER_TYPE } from "./flatPieces.js";
 import { dotFigure, holeStamp, signStamp } from "./flatSigns.js";
 import { inMiddle, type Stamp } from "./flatThings.js";
-import { colorName, flatWords, type Language } from "./text.js";
+import { colorName, flatWords, type Language, signLiesSaid } from "./text.js";
 
 /** A sheet drawn: its squares, tiles, bands and dots, and its signs and holes, scaled to boxes. */
 export interface SheetDrawn {
@@ -452,9 +453,14 @@ export function sheetSaid(sheet: Sheet, lang: Language): readonly string[] {
       ...(mark.sign === undefined ? [] : [`${w.signs[mark.sign]} ${where}`]),
     ];
   });
-  const holes = [...(sheet.punches ?? [])].map(([cell, mark]) =>
-    w.hole(mark.sign === undefined ? undefined : w.signs[mark.sign], cellName(sheet, cell)),
-  );
+  const holes = [...(sheet.punches ?? [])].map(([cell, mark]) => {
+    const name = cellName(sheet, cell);
+    if (mark.sign === undefined) return w.hole(undefined, [], name);
+    const { turned, mirrored } = signLies(mark);
+    return mark.sign === "corner"
+      ? w.snipped(turned, name)
+      : w.hole(w.signs[mark.sign], signLiesSaid(turned, mirrored, lang), name);
+  });
   return [...squares, ...quartered, ...shapes, ...marks, ...wordSaid(sheet, lang), ...holes];
 }
 

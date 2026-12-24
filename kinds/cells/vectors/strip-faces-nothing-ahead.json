@@ -1,0 +1,42 @@
+{
+  "description": "The goal of what a figure faces where the next cell ahead holds no thing: the cup lies two cells on, and the figure faces the nearest cell alone.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 3,
+      "things": {
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": {
+        "A1": "cup"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "C2",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": ["turn-left", "step", "turn-right"]
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strip_faces",
+        "message": "the figure ends on C1 facing up, with no thing on the next cell that way, so the goal has no answer"
+      }
+    ]
+  }
+}

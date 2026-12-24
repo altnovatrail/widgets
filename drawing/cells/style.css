@@ -433,6 +433,15 @@ body {
 .flat-figure .piece-glyph {
   fill: var(--flat-cell);
 }
+/* The way a figure faces: a pointer in the learner's blue, edged with the cell's ground, so that it
+   reads over a thing in the cell too. */
+.flat-figure .facing {
+  fill: var(--blue);
+  stroke: var(--flat-cell);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 .strip-arrow,
 .strip-play,
 .flat-figure {
@@ -749,6 +758,16 @@ body {
   stroke: var(--track);
   stroke-width: 4px;
 }
+/* A corner snipped off: the piece away with no edge along the cell's sides, and the cut across. */
+.flat-hole .snip {
+  fill: var(--stage);
+}
+.flat-hole .snip-edge {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
 .flat-mirror {
   fill: var(--mirror);
   stroke: var(--mirror-edge);
@@ -870,15 +889,25 @@ body {
   fill: var(--muted);
   pointer-events: none;
 }
-.flat-untold {
+.flat-untold,
+.flat-unfold {
   fill: var(--surface);
   stroke: var(--track);
   stroke-width: 1.5px;
 }
-.flat-untold-words {
+.flat-untold-words,
+.flat-unfold-words {
   fill: var(--ink);
   font-weight: 700;
   pointer-events: none;
+}
+/* The button that opens a fold, faded while there is none to open, and unseen where the host takes
+   every touch, as every button that makes a move is. */
+:is(.flat-unfold, .flat-unfold-words).off {
+  opacity: 0.35;
+}
+[data-host-moves] :is(.flat-unfold, .flat-unfold-words) {
+  visibility: hidden;
 }
 /* Clear cards: a quarter of a square in its colour, a triangle from its side to its middle; a
    shape in a square in its colour; and the place of a card laid, dashed. */
