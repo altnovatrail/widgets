@@ -1,0 +1,3 @@
+# Findings of gitleaks that are no secrets, each by its fingerprint: the commit, the file, the rule, the line.
+# A test's list of a lesson's scenes: "the key" is a stage of the lesson, beside it the scene's name.
+5e2f4161a1235dc5ef6addf8944130374268f4ad:drawing/cells/flatSquareLesson.test.ts:generic-api-key:37
