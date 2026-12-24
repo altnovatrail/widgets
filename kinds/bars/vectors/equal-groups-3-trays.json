@@ -1,5 +1,5 @@
 {
-  "description": "Step 1 of the key of the lesson equal-groups, grade 3: four trays of nine buns as one strip of four equal units, nine written in each, a \"?\" on the brace over them all; the buns are 36, and 13 is the trap of 9 and 4 added. A wrong option meets no goal, another tap moves the choice, and a tap on the option chosen lets it go.",
+  "description": "Step 1 of the key of the lesson equal-groups, grade 3: four trays of nine buns as one strip of four equal units, nine written in each, a \"?\" on the brace over them all; the buns are 36. 13 is the trap of 9 and 4 added, 9 the buns of one tray and 32 a slip in the times table. A wrong option meets no goal, another tap moves the choice, and a tap on the option chosen lets it go.",
   "scene": {
     "strips": {
       "bars": [
@@ -18,12 +18,20 @@
       ],
       "options": [
         {
-          "id": "36",
-          "label": "36"
+          "id": "9",
+          "label": "9"
         },
         {
           "id": "13",
           "label": "13"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "36",
+          "label": "36"
         }
       ]
     },
@@ -46,6 +54,24 @@
         },
         "state": {
           "chosen": "13"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
         },
         "goal": false
       },

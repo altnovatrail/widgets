@@ -8,7 +8,7 @@
 // numbers to write; and the options. A strip lies where it lies with every cut made, so that
 // nothing moves as the learner cuts. Every strip keeps to scale, and so do its parts, but for what is
 // left over: too thin to be seen, it is drawn wider, its fellows as much narrower.
-import { isWhole, leftAfter, type Tried, tried } from "../../kinds/bars/amounts.js";
+import { isWhole, leftAfter, type Supposed, type Tried, tried } from "../../kinds/bars/amounts.js";
 import { hiddenOptions } from "../../kinds/bars/parts.js";
 import type { Option } from "../../kinds/bars/scene.js";
 import { askedAt, type Brace, maxNumber, type Over, type Strip } from "../../kinds/bars/strips.js";
@@ -84,6 +84,9 @@ export const STRIP_SIZES: Readonly<Record<Device, Sizes>> = {
 
 /** The least width of a target, a finger's. */
 export const LEAST = 24;
+
+/** The width a piece keeps for its number, of three figures, beside what is left over. */
+const PIECE = 32;
 
 /**
  * The room right of a whole whose parts a tap takes: the thinnest part, at the end of the strip,
@@ -251,8 +254,9 @@ function piecesDrawn(
 ): Drawn {
   const { full, rest } = piecesIn(scene, strip);
   const width = scale(scene.amounts.whole.get(strip.id) as number);
-  // What is left over is seen by half a piece's width at least, up to a finger's.
-  const least = Math.min(LEAST, width / (2 * full + 1));
+  // What is left over is a finger's width while the pieces keep room for their number, and never
+  // less than half a piece.
+  const least = Math.min(LEAST, Math.max(width / (2 * full + 1), width - full * PIECE));
   const last = rest === 0 ? 0 : Math.max(scale(rest), least);
   const each = (width - last) / full;
   const off = cutOff(scene, state, strip);
@@ -371,13 +375,14 @@ export function stands(scene: StripsScene, state: StripsState, over: Over): bool
   return strip.cuts.slice(0, cuts).every((cut, k) => taken[k] === cut.taken);
 }
 
-/** What a brace says now: its number, "?", or the number a supposition gives the "?". */
-function saysNow(brace: Brace, at: number, now: Tried | null): { text: string; trying: boolean } {
+/**
+ * What a brace says now: its number, "?", or the number supposed for the "?". What a unit supposed
+ * would make of the "?" is the learner's to find, so the "?" stands.
+ */
+function saysNow(brace: Brace, supposed: Supposed | null): { text: string; trying: boolean } {
   if (brace.number !== null) return { text: String(brace.number), trying: false };
-  const amount = now?.braces[at];
-  // A supposition may give the "?" no whole number of things: it then says nothing in its place.
-  if (amount === undefined || !isWhole(amount)) return { text: "?", trying: false };
-  return { text: String(amount.num), trying: true };
+  if (supposed === null || !("asked" in supposed)) return { text: "?", trying: false };
+  return { text: String(supposed.asked), trying: true };
 }
 
 /** The widest a brace's number gets, in figures: the answer at the "?", or any number supposed. */
@@ -500,7 +505,7 @@ export function stripsLayout(
         y: down ? near + deep + size / 2 + 3 : near - size / 2 - 3,
         size,
       };
-      const says = saysNow(brace, i, now);
+      const says = saysNow(brace, supposed);
       const half = numberWidth(says.text, size) / 2 + 2;
       const left = Math.min(from, middle - half);
       braces.push({
@@ -545,7 +550,7 @@ export function stripsLayout(
     const x = s.edge + room + 3;
     const top = first.box.y;
     const curve = { x, y: top, width: s.brace.deep, height: last.box.y + last.box.height - top };
-    const says = saysNow(brace, beside, now);
+    const says = saysNow(brace, supposed);
     const wideAs = numberWidth(says.text, s.brace.size);
     const number = {
       x: besideAt(curve, says.text, s.brace.size),

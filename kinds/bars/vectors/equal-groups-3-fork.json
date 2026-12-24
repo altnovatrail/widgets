@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson equal-groups, grade 3: three boxes hold 27 pens, how many do seven such boxes hold? Two strips of one unit, 27 on the brace over three, \"?\" over seven. Each option is played by a number supposed: 9 in a box makes the 27 and 63; 31, four more pens for four more boxes, and 9 leave the 27 broken, its brace ringed. The next move takes a supposition away, and it meets no goal.",
+  "description": "The fork of the lesson equal-groups, grade 3: three boxes hold 60 pens, how many do seven such boxes hold? Two strips of one unit, 60 on the brace over three, \"?\" over seven. Each option is played by a number supposed: 64 at the \"?\", four more pens for four more boxes, and 20 there, one box, leave the 60 broken, its brace ringed; 20 in a box makes the 60, and the \"?\" still asks. The next move takes a supposition away, and it meets no goal. Of the numbers 140 alone does, 420 the 60 taken seven times.",
   "scene": {
     "strips": {
       "bars": [
@@ -17,7 +17,7 @@
       "braces": [
         {
           "over": "three",
-          "number": 27
+          "number": 60
         },
         {
           "over": "seven",
@@ -26,16 +26,20 @@
       ],
       "options": [
         {
-          "id": "63",
-          "label": "63"
+          "id": "20",
+          "label": "20"
         },
         {
-          "id": "31",
-          "label": "31"
+          "id": "64",
+          "label": "64"
         },
         {
-          "id": "9",
-          "label": "9"
+          "id": "140",
+          "label": "140"
+        },
+        {
+          "id": "420",
+          "label": "420"
         }
       ]
     },
@@ -59,12 +63,12 @@
       {
         "move": {
           "suppose": {
-            "unit": 9
+            "asked": 64
           }
         },
         "state": {
           "supposed": {
-            "unit": 9
+            "asked": 64
           },
           "chosen": null
         },
@@ -73,12 +77,12 @@
       {
         "move": {
           "suppose": {
-            "asked": 31
+            "asked": 20
           }
         },
         "state": {
           "supposed": {
-            "asked": 31
+            "asked": 20
           },
           "chosen": null
         },
@@ -87,12 +91,12 @@
       {
         "move": {
           "suppose": {
-            "asked": 9
+            "unit": 20
           }
         },
         "state": {
           "supposed": {
-            "asked": 9
+            "unit": 20
           },
           "chosen": null
         },
@@ -101,12 +105,12 @@
       {
         "move": {
           "suppose": {
-            "asked": 63
+            "asked": 140
           }
         },
         "state": {
           "supposed": {
-            "asked": 63
+            "asked": 140
           },
           "chosen": null
         },
@@ -114,11 +118,11 @@
       },
       {
         "move": {
-          "choose": "63"
+          "choose": "140"
         },
         "state": {
           "supposed": null,
-          "chosen": "63"
+          "chosen": "140"
         },
         "goal": true
       }
@@ -126,11 +130,31 @@
     [
       {
         "move": {
-          "choose": "31"
+          "choose": "64"
         },
         "state": {
           "supposed": null,
-          "chosen": "31"
+          "chosen": "64"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "20"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "420"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "420"
         },
         "goal": false
       },
@@ -159,8 +183,8 @@
       {
         "move": {
           "suppose": {
-            "unit": 9,
-            "asked": 63
+            "unit": 20,
+            "asked": 140
           }
         },
         "refused": "not-a-move"
@@ -168,13 +192,13 @@
     ]
   ],
   "proof": {
-    "key": 63,
+    "key": 140,
     "asks": "value",
     "witness": {
-      "unit": 9,
+      "unit": 20,
       "bars": {
-        "three": 27,
-        "seven": 63
+        "three": 60,
+        "seven": 140
       }
     }
   }

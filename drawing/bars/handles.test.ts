@@ -600,12 +600,12 @@ describe("the handles of bars through the shell", () => {
       state: { cuts: { beads: [1] } },
     });
     const fork = await opened({ scene: scene("equal-groups-3-fork") });
-    expect(await fork.call("suppose", { of: "asked", number: 31 }, 0)).toMatchObject({
+    expect(await fork.call("suppose", { of: "asked", number: 64 }, 0)).toMatchObject({
       outcome: "done",
-      state: { supposed: { asked: 31 } },
+      state: { supposed: { asked: 64 } },
     });
     expect(await fork.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
-    expect(fork.stand().shown.at(-1)?.showing.number).toBe(63);
+    expect(fork.stand().shown.at(-1)?.showing.number).toBe(140);
     for (const [handle, args, reason] of [
       ["show_steps", {}, "no-steps"],
       ["show_pairs", {}, "no-rows"],

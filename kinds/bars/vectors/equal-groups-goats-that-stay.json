@@ -1,0 +1,45 @@
+{
+  "description": "Seven goats eat 56 carrots a day, each the same, and two of them move away: a strip of seven equal units, 56 on the brace of it all and a \"?\" over the five goats that stay. The goal value asks the carrots of the five: 40, by 8 for a goat.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "goats",
+          "label": "7 goats",
+          "units": 7
+        }
+      ],
+      "braces": [
+        {
+          "over": "goats",
+          "number": 56
+        },
+        {
+          "over": "goats",
+          "from": 1,
+          "to": 5,
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 40,
+    "asks": "value",
+    "witness": {
+      "unit": 8,
+      "bars": {
+        "goats": 56
+      }
+    }
+  }
+}

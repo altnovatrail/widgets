@@ -1,0 +1,189 @@
+{
+  "description": "The second and third steps of the box of the lesson equal-groups, grade 3: the 240 crayons as one strip cut by fifties, a tin a tap, until four tins are full and 40 crayons are left; every crayon goes, so the tins are 5, the last not full. 4, the full tins alone, is the trap, 3 the boxes and 40 the crayons left over. A fifth full tin is refused.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "crayons",
+          "label": "240 crayons",
+          "by": 50
+        }
+      ],
+      "braces": [
+        {
+          "over": "crayons",
+          "number": 240
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "40",
+          "label": "40"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "pieces": {
+        "bar": "crayons",
+        "rest": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "crayons": 0
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "crayons",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "crayons": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "crayons",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "crayons": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "crayons",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "crayons": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "crayons",
+            "count": 1
+          }
+        },
+        "refused": "short"
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "cuts": {
+            "crayons": 4
+          },
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "cuts": {
+            "crayons": 4
+          },
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "state": {
+          "cuts": {
+            "crayons": 4
+          },
+          "chosen": "40"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "cuts": {
+            "crayons": 4
+          },
+          "chosen": "5"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "crayons",
+            "count": 5
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "choose": "240"
+        },
+        "refused": "no-option"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "crayons": 240
+      }
+    }
+  }
+}

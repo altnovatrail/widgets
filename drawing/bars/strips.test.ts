@@ -104,15 +104,31 @@ describe("the panel of strips", () => {
       const scene = namedStrips("compare-groups-3-fork");
       const [ben, mia] = laid(scene, {}, width).strips;
       expect(mia?.box.width).toBeCloseTo(4 * (ben?.box.width ?? 0));
-      // What is left over is drawn half a piece wide at least, the pieces beside it equal.
+      // What is left over is drawn a finger wide at least, the pieces beside it equal.
       const bags = laid(namedStrips("equal-groups-3-bags"), { cuts: { buns: 7 } }, width).strips[0];
       const [first, rest] = [bags?.pieces[0], bags?.pieces.at(-1)];
       expect(rest?.id).toBe("buns-rest");
-      expect(rest?.box.width).toBeGreaterThan(Math.min(LEAST, (first?.box.width ?? 0) / 2) - 0.001);
+      expect(rest?.box.width).toBeGreaterThan(LEAST - 0.001);
       expect(first?.box.width).toBeGreaterThan(rest?.box.width ?? 0);
       expect((rest?.box.x ?? 0) + (rest?.box.width ?? 0)).toBeCloseTo(
         (bags?.box.x ?? 0) + (bags?.box.width ?? 0),
       );
+    }
+    // Beside thin pieces, many or on a short strip, it is half of one, so that they keep their number.
+    for (const [id, by, number, longest] of [
+      ["nuts", 4, 45, 45],
+      ["figs", 100, 101, 1000],
+    ] as const) {
+      const scene = sceneOf({
+        bars: [
+          { id, by },
+          { id: "long", more: longest },
+        ],
+        braces: [{ over: id, number }],
+      });
+      const pieces = laid(scene, {}, 298).strips[0]?.pieces;
+      expect(pieces?.at(-1)?.id).toBe(`${id}-rest`);
+      expect(pieces?.at(-1)?.box.width).toBeCloseTo((pieces?.[0]?.box.width ?? 0) / 2);
     }
     // Twelve parts in less than twelve fingers share the room.
     expect(scaleOf(namedStrips("strips-most"), 240)(80)).toBeCloseTo(20);
@@ -245,7 +261,7 @@ describe("what a step hides of strips", () => {
   });
 
   test("at the panel's foot gives its room back", () => {
-    const options = ["option-7", "option-8"];
+    const options = ["option-7", "option-8", "option-9", "option-35"];
     const all = laid(bags, {}, 298);
     const none = laid(bags, {}, 298, options);
     const bare = laid(bags, {}, 298, [...options, "cut-buns"]);
@@ -272,20 +288,26 @@ describe("the braces and the answer", () => {
 
   test("say a number supposed, what it makes and the one it breaks", () => {
     const scene = namedStrips("equal-groups-3-fork");
-    expect(looks(scene, {})).toMatchObject({ "three-1": "", "brace-1": "27", "brace-2": "asked" });
-    const right = reached(scene, { suppose: { unit: 9 } });
+    expect(looks(scene, {})).toMatchObject({ "three-1": "", "brace-1": "60", "brace-2": "asked" });
+    const right = reached(scene, { suppose: { unit: 20 } });
     expect(looks(scene, right)).toMatchObject({
-      "three-1": "9, if so",
-      "brace-1": "27",
-      "brace-2": "63, if so",
+      "three-1": "20, if so",
+      "seven-7": "20, if so",
+      "brace-1": "60",
+      "brace-2": "asked",
     });
-    const wrong = reached(scene, { suppose: { asked: 31 } });
+    // Of the "?" it says the unit it makes, where that is a whole number.
+    expect(looks(scene, reached(scene, { suppose: { asked: 140 } }))).toMatchObject({
+      "seven-1": "20, if so",
+      "brace-2": "140, if so",
+    });
+    const wrong = reached(scene, { suppose: { asked: 64 } });
     expect(looks(scene, wrong)).toMatchObject({
       "three-1": "",
-      "brace-1": "27, does not fit",
-      "brace-2": "31, if so",
+      "brace-1": "60, does not fit",
+      "brace-2": "64, if so",
     });
-    expect(looks(scene, wrong, "ru")["brace-1"]).toBe("27, не сходится");
+    expect(looks(scene, wrong, "ru")["brace-1"]).toBe("60, не сходится");
     const drawn = (state: StripsState) =>
       stripsFigures(laid(scene, state, 298), scene, undefined).filter(
         (one) => one.look === "strip-broken",

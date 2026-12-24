@@ -6322,7 +6322,7 @@
 - A scene holds `strips` in place of `bars`: up to four strips to one scale, of equal units with a part more, of a whole cut into parts of which some are taken, or cut into pieces of a size; braces tell a number or ask it. A move, a state and a part of one mode are none of the other's.
 - The scene writes only the numbers its statement tells. The unit and the wholes are found from them, and a scene whose numbers leave one open or disagree is refused.
 - Into how many parts a whole is cut, and how many of them go, the scene says; the learner makes the cut and crosses the parts out, in that order.
-- A number supposed keeps the strips' lengths and rings the first brace told that it breaks. It is a fork's option's, with no tap.
+- A number supposed keeps the strips' lengths and rings the first brace told that it breaks; a unit supposed leaves the "?" asking. It is a fork's option's, with no tap.
 - The goal `pieces` counts the pieces of a size, what is left over as one more where the scene says so.
 - A number written in the units is not judged: a lesson's step compares the state.
 - What a phone cannot draw apart is refused as the scene is read: 12 parts of a strip, a part under a 24th of the longest.
@@ -6334,6 +6334,7 @@
 - the amounts written beside the braces — the same number twice, and a scene that may contradict itself;
 - a free number of parts at a cut — the states above, and a cut by the wrong number is a fork's option, not a slip of the finger;
 - the strips drawn anew to the number supposed — the picture would fit any guess, and the lengths would jump;
+- the number a unit supposed makes written at the "?" — a fork's right option would say the answer a step before the child is asked for it;
 - every brace broken ringed — one is enough to see that the guess is wrong, and the first is the one to look at;
 - the count of bags as the "?" of a brace — a brace stands over buns, and 8 bags are no amount of them;
 - a part under a finger's width as a target of its own — on a phone a 24th of a strip is 12 px, so any part left takes the tap for the next.

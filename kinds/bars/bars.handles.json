@@ -395,7 +395,7 @@
     },
     {
       "name": "suppose",
-      "description": "On a scene of strips, suppose a number and see whether it fits, as a fork's option does: of the equal part, written faded in every one, or of the \"?\", written faded in its place, with what it makes of the others. The brace whose number it breaks is ringed in red: nothing is ringed where every number fits. A number written and an option chosen are let go; the next move, or another supposition, takes this one away, and it meets no goal. It gives the answer away where it fits, so try the learner's own number. Refused for the equal part where its number is told or no strip has one, for the \"?\" where no brace asks, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "On a scene of strips, suppose a number and see whether it fits, as a fork's option does: of the equal part, written faded in every one, or of the \"?\", written faded in its place, with the equal part it makes. A part supposed leaves the \"?\" asking. The brace whose number it breaks is ringed in red: nothing is ringed where every number fits. A number written and an option chosen are let go; the next move, or another supposition, takes this one away, and it meets no goal. It gives the answer away where it fits, so try the learner's own number. Refused for the equal part where its number is told or no strip has one, for the \"?\" where no brace asks, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
         "description": "What the number is of, and the number.",
         "type": "object",

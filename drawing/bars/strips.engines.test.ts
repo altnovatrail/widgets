@@ -28,6 +28,8 @@ import { LEAST, stripsLayout } from "./strips.ts";
 import { stripsTargets } from "./stripsGesture.ts";
 
 const slow = { timeout: 60_000 };
+// A test that opens every vector of strips in turn takes longer with each new one.
+const everyVector = { timeout: 180_000 };
 
 /** The width of the widget's panel on a phone, in CSS pixels. */
 const PHONE = 298;
@@ -47,7 +49,7 @@ bundleInEngines("bars", (on) => {
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const said = async () => (await widgetFrame(tab)).locator("p.bar-said").textContent();
 
-  test("gives every target of strips a finger's size on a phone's panel", slow, async () => {
+  test("gives every target of strips a finger's size on a phone's panel", everyVector, async () => {
     for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
       const read = bars.read(vector.scene);
       if (!read.ok || !isStrips(read.scene)) continue;
@@ -124,18 +126,18 @@ bundleInEngines("bars", (on) => {
     async () => {
       await open(fork());
       const frame = await widgetFrame(tab);
-      expect(await call("suppose", { of: "asked", number: 31 }, 0, 1)).toMatchObject({
+      expect(await call("suppose", { of: "asked", number: 64 }, 0, 1)).toMatchObject({
         result: { outcome: "done" },
       });
       await frame.locator("rect.strip-broken").waitFor();
-      expect(await stateAt(1)).toMatchObject({ supposed: { asked: 31 } });
-      expect(await call("suppose", { of: "unit", number: 9 }, 1, 2)).toMatchObject({
+      expect(await stateAt(1)).toMatchObject({ supposed: { asked: 64 } });
+      expect(await call("suppose", { of: "unit", number: 20 }, 1, 2)).toMatchObject({
         result: { outcome: "done" },
       });
       await frame.locator("rect.strip-broken").waitFor({ state: "detached" });
       expect(await call("show_answer", {}, 2, 3)).toMatchObject({ result: { outcome: "done" } });
       await frame.locator("text.brace-number.answer").waitFor();
-      expect(await frame.locator("text.brace-number.answer").textContent()).toBe("63");
+      expect(await frame.locator("text.brace-number.answer").textContent()).toBe("140");
     },
   );
 
