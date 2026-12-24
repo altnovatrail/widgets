@@ -395,7 +395,7 @@ describe("the row of options", () => {
 });
 
 describe("every vector of a wall or a magic figure", () => {
-  test("the vectors hold every figure: walls of two to four rows, triangles, crosses, grids and columns", {
+  test("the vectors hold every figure: walls of two to four rows, triangles, crosses, grids, columns and numbers", {
     timeout: 60_000,
   }, () => {
     const forms = new Set(vectors.map((v) => layout(v.scene, PANEL).form));
@@ -403,6 +403,7 @@ describe("every vector of a wall or a magic figure", () => {
       "column",
       "cross",
       "grid",
+      "number",
       "triangle",
       "wall",
     ]);

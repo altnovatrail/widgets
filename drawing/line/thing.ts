@@ -207,11 +207,8 @@ export function dotsOf(count: number): readonly (readonly [number, number])[] {
 function card(number: number, dots: boolean): Drawn[] {
   const face = rect("card", 10, 4, 80, 92, 12);
   if (!dots) {
-    const digits = String(number).length;
-    return [
-      face,
-      words("figure", 50, 52, digits === 1 ? 60 : digits === 2 ? 50 : 36, String(number)),
-    ];
+    const size = [60, 50, 36, 32][String(number).length - 1] ?? 32;
+    return [face, words("figure", 50, 52, size, String(number))];
   }
   const r = number <= 6 ? 9 : 7;
   return [face, ...dotsOf(number).map(([x, y]) => circle("pip", x, y, r))];

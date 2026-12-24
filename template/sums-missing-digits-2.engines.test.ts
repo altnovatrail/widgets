@@ -50,7 +50,7 @@ const own: readonly (readonly [string, readonly Move[]])[] = [
   ["missing-digits-rubbed-off-tens-carry", [fill("carry-2", 1), fill("cell-2-2", 2)]],
   [
     "missing-digits-letters-a-five-b-one",
-    [fill("cell-2-1", 6), fill("carry-2", 1), fill("cell-1-2", 6), fill("cell-3-2", 7)],
+    [fill("cell-2-1", 6), fill("carry-2", 1), fill("cell-3-2", 7)],
   ],
   [
     "missing-digits-stickers-given-away",

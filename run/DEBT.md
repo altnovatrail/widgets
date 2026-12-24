@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д105.
+Numbers are not reused: next — Д107.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -46,3 +46,5 @@ Numbers are not reused: next — Д105.
 | Д99 | A leaf of a pile of `cells` bears no letter (`readLeaf` of `kinds/cells/pile.ts`, `drawing/cells/flatPile.ts`): it is named by its colour and shape alone, so a statement that names its sheets by letters is told by a choice of letters beside the text | T839 | a task of a pile of sheets lettered A to E, or of sheets of one colour and shape, cannot be drawn and acted out on the panel | when a lesson or a task of Сам asks a lettered pile on the panel: a member `letter` of a leaf, drawn where the leaf is in sight, and in its label |
 | Д103 | "TypeScript / lessons", every grade's lessons in Chromium, took 902 s of the 1200 its limit gives on `main`, the run 51072393979 of 2026-12-22: three quarters, where a check is to be cut by its files. The next are `vectors`, 847 s, and `vectors-even`, 804 s | T943 of spec's E56 | a slow runner or the next lessons cancel the check, and the pull request stays red with every test green | the next task that adds a lesson, or a pull request on which it takes more: grade 2's lessons apart, as `ci-lessons-2`, a recipe, a name in the input `checks` and, by the author, in the ruleset of `main` |
 | Д104 | The letters of the views to choose of `solids` are 10 px on a phone's panel, 12 on an iPad's (`Sizes.letter` of `drawing/solids/sizes.ts`), where those of the other kinds' options are 12 or more on both | the walk of spec's E56 | on a phone a child reads the letter of a view with an effort; the answer beside it is named by that letter | with the next change of the panel of `solids`: 12 on a phone, the picture in the cell clear of it |
+| Д105 | `sums` has no wheel of numbers, no ring whose box holds the sum of its neighbours' circles and no wall of times (`kinds/sums/scene.ts`, `kinds/sums/wall.ts`) | T1048 of spec's E59 | the tasks of grade 3 on them stay a text or a picture, with no figure to act on | when a lesson or a task of Сам asks one on the panel: a figure on the places and rules of `kinds/sums/figure.ts`; the wall of times needs a constraint of products in the core of constraints |
+| Д106 | A wall or a magic figure of `sums` past about 200 in which two open places must be found together, as a "?" that counts twice in the top, is refused as past the core's limit of work (`largestOf` of `kinds/sums/goals.ts`, the search of `cores/constraints.ts`) | T1048 of spec's E59 | an author of a task with such a figure gets a refusal of its cost, not of its answer, and lays smaller numbers or a pool | when a task needs one: bounds narrowed by two rules at once in the core, before it tries numbers |

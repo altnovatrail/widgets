@@ -22,10 +22,10 @@ export const STAR = "*";
 /** A letter of a cell: one capital letter. */
 export const letterPattern = /^[A-Z]$/;
 
-/** The fewest and the most operands of a sum, the cells of an operand and of the result. */
+/** The fewest and the most operands of a sum, the most cells of an operand and of the result. */
 export const minOperands = 2;
 export const maxOperands = 3;
-export const maxOperandCells = 2;
+export const maxOperandCells = 3;
 export const maxResultCells = 3;
 
 /** The most cells hidden — empty, the "?" or a star — and letters together, as the topic holds them. */
@@ -76,7 +76,7 @@ export const isLetter = (holds: Holds): holds is string =>
 /** Whether a place is a cell of a column, not a carry or another figure's place. */
 export const isCell = (spot: Spot): spot is Cell => "row" in spot && "column" in spot;
 
-/** The column a column's place stands in, from the right; 0 for another figure's place. */
+/** The column a column's or a number's place stands in, from the right; 0 for another figure's. */
 export const columnOf = (spot: Spot): number =>
   "column" in spot && typeof spot.column === "number" ? spot.column : 0;
 
@@ -146,7 +146,7 @@ function columnRule(
 }
 
 /**
- * The column: its sign, + or -; its operands, 2 or 3 on a sum and 2 on a difference, each of 1 or 2
+ * The column: its sign, + or -; its operands, 2 or 3 on a sum and 2 on a difference, each of 1 to 3
  * cells; and its result, of 1 to 3, each row from the left; at most one "?", at most six cells
  * hidden and letters together. Its places are the carry places from the left, then the cells, the
  * rows from the top, each from the left; a column whose every cell is given holds, as its sign says.

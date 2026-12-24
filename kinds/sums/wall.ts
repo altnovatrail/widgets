@@ -10,10 +10,19 @@ export type Brick = number | null | "?";
 /** The brick a task asks. */
 export const ASKED = "?";
 
-/** The fewest and the most rows of a wall, the largest number a brick holds. */
+/** The fewest and the most rows of a wall. */
 export const minRows = 2;
 export const maxRows = 4;
-export const maxNumber = 100;
+
+/** The largest number a brick, a circle, a card and a line's sum hold. */
+export const maxNumber = 1000;
+
+/**
+ * The largest number a place to fill may take where neither the figure nor its box gives one past
+ * it: a figure of small numbers is worked out among small numbers, its steps no longer for the
+ * larger ones the kind takes.
+ */
+export const commonNumber = 100;
 
 /** A brick of the wall: its part, its row from the bottom and place from the left, from 1. */
 export interface Place {

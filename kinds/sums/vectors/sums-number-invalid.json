@@ -1,0 +1,22 @@
+{
+  "description": "What the kind refuses of a number as it reads, each with its path: a number of five places, a card past 9, a pool named, options beside it.",
+  "scene": {
+    "number": {
+      "places": 5
+    },
+    "box": [4, 12, 1],
+    "once": true,
+    "options": [1, 2]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/number/places",
+        "message": "a whole number from 2 to 4"
+      }
+    ]
+  }
+}

@@ -30,6 +30,7 @@ import {
   sides,
   triangle,
 } from "./magic.js";
+import { maxPlaces as maxDigits, minPlaces, numberGoalNames, parities } from "./number.js";
 import { maxBox, maxSum } from "./scene.js";
 import {
   boardPattern,
@@ -44,10 +45,10 @@ import {
   minRings,
   targetGoalNames,
 } from "./targets.js";
-import { maxNumber, maxRows, minRows } from "./wall.js";
+import { commonNumber, maxNumber, maxRows, minRows } from "./wall.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.7";
+export const version = "1.8";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -64,15 +65,15 @@ const ref = (description: string, name: string): Schema => ({
 /**
  * A place's part: a brick, by its row from the bottom and its place from the left; a circle; a
  * column's cell, by its row from the top and its column from the right, or a carry place, by its
- * column.
+ * column; or a place of a number, by its column from the right.
  */
-const placePattern = `^(brick-[1-${maxRows}]-[1-${maxRows}]|slot-[1-${maxSlots}]|cell-[1-${maxOperands + 1}]-[1-${maxResultCells}]|carry-[2-${maxResultCells}])$`;
+const placePattern = `^(brick-[1-${maxRows}]-[1-${maxRows}]|slot-[1-${maxSlots}]|cell-[1-${maxOperands + 1}]-[1-${maxResultCells}]|carry-[2-${maxResultCells}]|place-[1-${maxDigits}])$`;
 
 /** The most places a figure fills: a column's carries and every cell. */
 const maxPlaces = maxResultCells - 1 + maxOperands * maxOperandCells + maxResultCells;
 
-/** The largest whole number a key is: a column's result of three digits, as maxResultCells holds. */
-const maxKey = 999;
+/** The largest whole number a key is: a number of four digit cards, as maxDigits holds. */
+const maxKey = 9999;
 const placeId = (description: string): Schema => ({
   description,
   type: "string",
@@ -268,7 +269,7 @@ const columnRow = (most: number, description: string): Schema => ({
 
 /** A sum or a difference in columns. */
 const column: Schema = {
-  description: `A sum or a difference in columns, the ones lined up on the right: ${minOperands} or ${maxOperands} operands over the rule on a sum, ${minOperands} on a difference, each of 1 or ${maxOperandCells} cells, and the result under it, of 1 to ${maxResultCells}, each row from the left. A cell is the part "cell-<row>-<column>", its row from the top, the result's last, and its column from the right, the ones 1; over each column but the ones a carry place, "carry-<column>", which a scene never gives; a column "column-<n>", the band from its carry place to its result's cell. A row of two cells or more starts with no 0; at most ${maxUnknowns} cells hidden and letters together; a column whose every cell is given holds.`,
+  description: `A sum or a difference in columns, the ones lined up on the right: ${minOperands} or ${maxOperands} operands over the rule on a sum, ${minOperands} on a difference, each of 1 to ${maxOperandCells} cells, and the result under it, of 1 to ${maxResultCells}, each row from the left. A cell is the part "cell-<row>-<column>", its row from the top, the result's last, and its column from the right, the ones 1; over each column but the ones a carry place, "carry-<column>", which a scene never gives; a column "column-<n>", the band from its carry place to its result's cell. A row of two cells or more starts with no 0; at most ${maxUnknowns} cells hidden and letters together; a column whose every cell is given holds.`,
   type: "object",
   properties: {
     sign: { description: "+, a sum, or -, a difference.", enum: [...signs] },
@@ -293,6 +294,29 @@ const column: Schema = {
   },
   unevaluatedProperties: false,
 };
+
+/** A number laid from digit cards. */
+const digitNumber: Schema = {
+  description:
+    'A number laid from digit cards: its places side by side, each empty, to fill from the box, a pool of cards each to use once, at least one for each place. A place is the part "place-<n>", by its column from the right, the ones 1. No 0 goes into the first place.',
+  type: "object",
+  properties: {
+    places: {
+      description: `How many places it has, ${minPlaces} to ${maxDigits}.`,
+      type: "integer",
+      minimum: minPlaces,
+      maximum: maxDigits,
+    },
+  },
+  required: ["places"],
+  unevaluatedProperties: false,
+};
+
+/** The largest or the smallest number the cards make. */
+const extreme = (name: string): Schema => ({
+  description: `The ${name} number the cards of the box make, each once, with no 0 first: true, or "even" or "odd", the ${name} such number.`,
+  enum: [true, ...parities],
+});
 
 /** A board of a target. */
 const board: Schema = {
@@ -347,6 +371,14 @@ const score = (description: string): Schema => ({
   maximum: maxScore,
 });
 
+/** The number of a card or an option chosen. */
+const choice = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: 0,
+  maximum: Math.max(maxNumber, maxScore),
+});
+
 /** The goals a figure's scene may ask, by their names, and the others refused. */
 const goalsOf = (names: readonly string[], description: string): Schema => ({
   description,
@@ -366,7 +398,7 @@ export function sumsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind sums",
     description:
-      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross or grid of circles or boxes, each line\'s numbers adding up to its sum or each its own; its places some given, some empty and at most one the "?", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the "?", a star or a letter —, the box its digits 0 to 9, its goals also a letter\'s digit, a row\'s number, what the hidden digits add up to and how many fillings hold. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle or a box "slot-<n>"; the row of options "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
+      'The number figure: a wall of number bricks, every brick above the bottom row the sum of the two under it, or a magic triangle, cross or grid of circles or boxes, each line\'s numbers adding up to its sum or each its own; its places some given, some empty and at most one the "?", the place a task asks; the row of options of number cards under it, whose number a tap puts into a place to fill or chooses, perhaps a pool of cards each to use once; and at most one goal, the number on the "?" or the figure filled. Or a sum or a difference in columns, its digits hidden — empty, the "?", a star or a letter —, the box its digits 0 to 9, its goals also a letter\'s digit, a row\'s number, what the hidden digits add up to and how many fillings hold. Or a number laid from a pool of digit cards, its goals the largest and the smallest, perhaps even or odd. A brick is the part "brick-<row>-<place>", its row from the bottom and its place from the left, the top of a wall of three "brick-3-1"; a circle or a box "slot-<n>"; the row of options "box", a card "box-5", a second card of one number "box-5-2". Or a target of darts: one to four boards, each two or three rings scoring from the centre out and its darts, with the options a task offers, each the part "option-<n>". Under $defs, a brick, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       wall: {
@@ -376,6 +408,7 @@ export function sumsSchema(): Schema {
       },
       magic,
       column,
+      number: digitNumber,
       targets: {
         description: `A target of darts: 1 to ${maxBoards} boards, in two lines of two where four, each by an ID of its own.`,
         type: "array",
@@ -409,8 +442,7 @@ export function sumsSchema(): Schema {
         const: false,
       },
       goal: {
-        description:
-          'The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure\'s one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, "line-row-2" a grid\'s second row, and beside a column one of its columns, "column-1" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box\'s cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target\'s one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task\'s option names it; its key is the board\'s part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, "result" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row\'s whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most 100. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused.',
+        description: `The goal, one: beside a wall, a magic figure or a column value or fill, only beside the row of options; beside a column letter, number, hidden-sum or fillings too, only beside its box of digits; beside a number largest or smallest; beside a target score, impossible, most or fewest. value, the number on the "?", the place the member names: its key is the number, read off the figure by the core of constraints, and the box holds it; a state meets it where the "?" holds that number, or, with nothing put there, where its card is chosen. A place takes the numbers from 0 to ${commonNumber}, or to ${maxNumber} where the figure or the box gives a number past ${commonNumber}. A figure that leaves the "?" two numbers or none is refused. fill, every place to fill filled: true, to the figure's one filling; or the places tried, each with a number of the box, and every other place filled by the rules, the bricks above given left as they are. Its key is the number of each place to fill, in the order of their parts, read off the figure by the core of constraints, and the box holds each; a state meets it where every place to fill holds its number. A figure with no one filling, or a try that leaves a place unfilled or passes the numbers a place holds, is refused. Beside a magic figure fill also names one of its lines by its part, "line-row-2" a grid's second row, and beside a column one of its columns, "column-1" the ones: each place to fill of it — of a column its cells, the carry over it and the carry it sends over the next column —, the same on every filling, whatever the other lines or columns leave open. In a pool a place takes only the box's cards, each once. score, a board with darts by its ID: its key is what its darts score, read off them, and options beside it hold it. impossible, the darts thrown at the target's one board, which has none given: its key is the one option no throw of them makes, two darts in one ring allowed, each dart a variable of the core of constraints and the option the total of a constraint sum; options that leave no such option or two are refused. A state meets either where its option is chosen. most and fewest, true: the board whose darts score the most or the fewest, two boards at least, each with its label, by which a task's option names it; its key is the board's part, no options beside it; a tie is refused. letter, a capital letter the column holds: its key is the digit it stands for, read off the column by the core of constraints, and the box holds it; a state meets it where each of its cells holds that digit, or, with none filled, where its card is chosen. number, "result" or an operand by its row from the top, a row that holds a cell hidden or a letter: its key is the row's whole number, the same on every filling, and the box holds each of its digits; a state meets it where each of its cells to fill holds its digit. hidden-sum, true: what the empty cells and the stars add up to, the same on every filling. fillings, true: how many fillings make the column hold, at most ${maxFillings}. No state meets hidden-sum or fillings. A column that tells a goal two answers, or that no digits fill, is refused. largest and smallest, true, "even" or "odd": the largest or the smallest number the cards of the box make in the places, each card once, no 0 first; its key is that number, and a state meets it where each place holds its digit; cards that make no such number are refused.`,
         type: "object",
         properties: {
           value: placeId('The "?", by its part.'),
@@ -476,6 +508,8 @@ export function sumsSchema(): Schema {
             description: `How many fillings make a column hold, at most ${maxFillings}; no state meets it.`,
             const: true,
           },
+          largest: extreme("largest"),
+          smallest: extreme("smallest"),
           most: { description: "The board whose darts score the most.", const: true },
           fewest: { description: "The board whose darts score the fewest.", const: true },
         },
@@ -519,6 +553,37 @@ export function sumsSchema(): Schema {
         dependentRequired: { goal: ["box"] },
         not: {
           description: "No options and no pool.",
+          anyOf: [
+            { description: "Options.", properties: optionsNamed, required: ["options"] },
+            { description: "A pool.", properties: onceNamed, required: ["once"] },
+          ],
+        },
+      },
+      {
+        description:
+          "A number, its box digit cards from 0 to 9, one at least for each place, always a pool, with no options.",
+        properties: {
+          number: { description: "The number." },
+          goal: goalsOf([...numberGoalNames], "A goal of a number."),
+          box: {
+            description: "The digit cards.",
+            items: { description: "A digit.", maximum: 9 },
+          },
+        },
+        required: ["number", "box"],
+        oneOf: Array.from({ length: maxDigits - minPlaces + 1 }, (_, i) => ({
+          description: `${minPlaces + i} places.`,
+          properties: {
+            number: {
+              description: "The number.",
+              properties: { places: { description: "Its places.", const: minPlaces + i } },
+              unevaluatedProperties: false,
+            },
+            box: { description: "A card for each place.", minItems: minPlaces + i },
+          },
+        })),
+        not: {
+          description: "No options and no pool named.",
           anyOf: [
             { description: "Options.", properties: optionsNamed, required: ["options"] },
             { description: "A pool.", properties: onceNamed, required: ["once"] },
@@ -581,7 +646,7 @@ export function sumsSchema(): Schema {
         oneOf: [
           {
             description:
-              "A tap on a place to fill, then on a card: its number goes there, in place of one put there before; in a pool, a card whose every copy is in a place leaves the first place that holds it.",
+              "A tap on a place to fill, then on a card: its number goes there, in place of one put there before, a digit into every cell of a column's letter at once; in a pool, a card whose every copy is in a place leaves the first place that holds it. A 0 goes into no first place of a number.",
             type: "object",
             properties: {
               fill: {
@@ -599,7 +664,7 @@ export function sumsSchema(): Schema {
           },
           {
             description:
-              "A tap on a filled place, then on the card of the number it holds: the number comes out, and the place is empty.",
+              "A tap on a filled place, then on the card of the number it holds: the number comes out, and the place is empty, every cell of a column's letter at once.",
             type: "object",
             properties: {
               take: {
@@ -619,7 +684,7 @@ export function sumsSchema(): Schema {
             description:
               "A tap on a card with no place chosen, or on an option of a target: it is chosen, another moves the choice, the one chosen again lets it go.",
             type: "object",
-            properties: { choose: score("The card or the option, by its number.") },
+            properties: { choose: choice("The card or the option, by its number.") },
             required: ["choose"],
           },
           {
@@ -651,7 +716,7 @@ export function sumsSchema(): Schema {
           },
           {
             description:
-              "A fork's option, which no tap makes: the number is laid faded in the place, with what the rules then force and the ring of the first line or brick that breaks, or of the first place no card can fill, until the next move.",
+              "A fork's option, which no tap makes: the number is laid faded in the place, with what the rules then force and the ring of the first line or brick that breaks, or of the first place no card can fill, until the next move. In a number, the rest of the largest or the smallest one the goal asks is laid round the digit supposed, and the ring is of a 0 in the first place or of ones of the other parity.",
             type: "object",
             properties: {
               suppose: {
@@ -705,7 +770,7 @@ export function sumsSchema(): Schema {
           },
           chosen: {
             description: "The card or the option chosen, by its number, or null where none is.",
-            anyOf: [score("Its number."), { description: "None.", type: "null" }],
+            anyOf: [choice("Its number."), { description: "None.", type: "null" }],
           },
           supposed: {
             description: "The number supposed and its place; absent where none is.",
@@ -721,10 +786,10 @@ export function sumsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof, read off the figure by the core of constraints, or off a target's boards: the number on the \"?\" the goal value asks, a letter's digit, a row's number, what a column's hidden digits add up to or its count of fillings, a board's score, or the total its darts cannot make; the number of each place to fill the goal fill asks, in the order of their parts; or the board that scores the most or the fewest.",
+          "The key of a scene, the form of the kind solver's proof, read off the figure by the core of constraints, or off a target's boards: the number on the \"?\" the goal value asks, a letter's digit, a row's number, what a column's hidden digits add up to or its count of fillings, the largest or the smallest number of the cards, a board's score, or the total its darts cannot make; the number of each place to fill the goal fill asks, in the order of their parts; or the board that scores the most or the fewest.",
         oneOf: [
           keyNumber(
-            "The number on the \"?\", a letter's digit, a row's number, what hidden digits add up to, a count of fillings, a score or a total.",
+            "The number on the \"?\", a letter's digit, a row's number, what hidden digits add up to, a count of fillings, a number of the cards, a score or a total.",
           ),
           {
             description: "The board that scores the most or the fewest, by its part.",

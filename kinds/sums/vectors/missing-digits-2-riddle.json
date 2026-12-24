@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of grade 2's lesson of missing digits, and its last stage: A8 + 1A = 84, the letter A one digit in both columns, 6. The guess 7, what the tens alone suggest, chosen and kept by the riddle's step, let go by a second tap, and 6 chosen, which meets the goal; then 7 put on both letters, which meets nothing, and 6 on both with the ten carried.",
+  "description": "The riddle of grade 2's lesson of missing digits, and its last stage: A8 + 1A = 84, the letter A one digit in both columns, 6. The guess 7, what the tens alone suggest, chosen and kept by the riddle's step, let go by a second tap, and 6 chosen, which meets the goal; then 7 put on the letter, in both its places at once, which meets nothing, and 6 on both with the ten carried.",
   "scene": {
     "column": {
       "sign": "+",
@@ -62,39 +62,8 @@
         },
         "state": {
           "filled": {
-            "cell-2-1": 7
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "fill": {
-            "at": "cell-1-2",
-            "number": 7
-          }
-        },
-        "state": {
-          "filled": {
             "cell-1-2": 7,
             "cell-2-1": 7
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "fill": {
-            "at": "cell-2-1",
-            "number": 6
-          }
-        },
-        "state": {
-          "filled": {
-            "cell-1-2": 7,
-            "cell-2-1": 6
           },
           "chosen": null
         },
@@ -111,7 +80,7 @@
           "filled": {
             "carry-2": 1,
             "cell-1-2": 7,
-            "cell-2-1": 6
+            "cell-2-1": 7
           },
           "chosen": null
         },

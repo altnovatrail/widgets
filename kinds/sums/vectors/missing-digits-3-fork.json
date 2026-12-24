@@ -1,0 +1,157 @@
+{
+  "description": "The fork of grade 3's lesson of missing digits: 2AA + 3A = 326. A 3 supposed fits the ones, 3 + 3 = 6, and breaks the tens; a 9 fits the tens with the ten forgotten and breaks the ones; an 8 fits both columns.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[2, "A", "A"], [3, "A"]],
+      "result": [3, 2, 6]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "letter": "A"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-1-1",
+            "number": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-1-1",
+            "number": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "cell-1-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "cell-1-1",
+            "number": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 8,
+            "cell-1-1": 8,
+            "cell-2-1": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "filled": {},
+          "chosen": 8
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "at": "cell-1-2",
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7],
+          "left": [8, 9],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7],
+          "left": [8, 9],
+          "by": ["cell-1-1"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [9],
+          "left": [8],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [9],
+          "left": [8],
+          "by": ["cell-1-1"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 9],
+          "left": [8],
+          "by": ["column-1"]
+        }
+      ]
+    }
+  }
+}

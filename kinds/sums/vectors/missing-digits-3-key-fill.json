@@ -1,0 +1,150 @@
+{
+  "description": "The key's last step on the same column: every place filled, 177 + 76 = 253, both tens carried.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [[1, "A", "A"], ["A", 6]],
+      "result": [2, "?", 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-2": 7,
+            "cell-1-1": 7,
+            "cell-2-2": 7,
+            "cell-3-2": 5
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [1, 1, 7, 7, 7, 5],
+    "asks": "values",
+    "witness": {
+      "places": ["carry-3", "carry-2", "cell-1-2", "cell-1-1", "cell-2-2", "cell-3-2"],
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-3"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [0],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [0],
+          "left": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          "by": ["cell-2-2"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-2",
+          "lost": [1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["cell-1-1"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["column-2", "cell-2-2"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [0, 1, 2, 3, 4, 6, 7, 8, 9],
+          "left": [5],
+          "by": ["column-2"]
+        }
+      ]
+    }
+  }
+}

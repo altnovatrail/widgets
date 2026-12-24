@@ -1,5 +1,5 @@
 {
-  "description": "The column of the task missing-digits-letters-a-five-b-one: A5 + A = B1, 5 and A end in 1, so A is 6 on both its places, a ten goes over and B is 7. 6, the ten forgotten, put on B, then 7; 7 chosen.",
+  "description": "The column of the task missing-digits-letters-a-five-b-one: A5 + A = B1, 5 and A end in 1, so A is 6, written once into both its places, a ten goes over and B is 7. 6, the ten forgotten, put on B, then 7; 7 chosen.",
   "scene": {
     "column": {
       "sign": "+",
@@ -30,6 +30,7 @@
         },
         "state": {
           "filled": {
+            "cell-1-2": 6,
             "cell-2-1": 6
           },
           "chosen": null
@@ -41,22 +42,6 @@
           "fill": {
             "at": "carry-2",
             "number": 1
-          }
-        },
-        "state": {
-          "filled": {
-            "carry-2": 1,
-            "cell-2-1": 6
-          },
-          "chosen": null
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "fill": {
-            "at": "cell-1-2",
-            "number": 6
           }
         },
         "state": {

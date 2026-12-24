@@ -1,7 +1,7 @@
 // What the learner's touch and keys mean on the panel of sums, with no DOM: a touch that starts and
 // ends on the same target is a tap there, and what it plays depends on the place chosen. On a wall
 // or a magic figure a tap on a place to fill — an empty brick or circle, or the "?" — chooses it,
-// and on the place chosen lets it go; a tap on a card, with a place chosen, puts the card's number
+// and on the place chosen, or on another cell of the letter chosen, lets it go; a tap on a card, with a place chosen, puts the card's number
 // there, the move fill, or, where the place holds that very number, takes it out, the move take, and
 // with none chooses the card, the move choose, which the rules let go at a second tap on the card
 // chosen — on a scene that takes no choice it plays nothing and says, on
@@ -105,20 +105,24 @@ export interface Tap {
 
 /**
  * What a tap on a target does, with a place chosen, by its part, or none, on a scene that takes a
- * choice of a card or not; `held` is the number put into the place chosen, or null.
+ * choice of a card or not; `held` is the number put into the place chosen, or null, and `together`
+ * the places marked chosen with it, each cell of a letter.
  */
 export function tapOn(
   target: Target,
   place: string | null,
   chooses = true,
   held: number | null = null,
+  together: readonly string[] = [],
 ): Tap {
   if ("ring" in target) {
     return { move: { throw: { board: target.ring.board, ring: target.ring.ring } }, place: null };
   }
   if ("option" in target) return { move: { choose: target.option }, place: null };
   if ("place" in target) {
-    return target.id === place ? { place: null } : { place: target.id, picked: true };
+    return target.id === place || together.includes(target.id)
+      ? { place: null }
+      : { place: target.id, picked: true };
   }
   if (place === null) {
     return chooses
@@ -131,8 +135,9 @@ export function tapOn(
 
 /**
  * Whether a tap on a scene may be refused, on the line under the panel that only such a scene keeps:
- * by the rules, a choice of a card of a pool whose every card is in a place, or a throw once every
- * dart is thrown; by the panel, a card tapped with no place chosen where the scene takes no choice.
+ * by the rules, a choice of a card of a pool whose every card is in a place, a 0 first in a number,
+ * or a throw once every dart is thrown; by the panel, a card tapped with no place chosen where the
+ * scene takes no choice.
  */
 export const mayRefuse = (scene: Scene): boolean =>
   scene.once || scene.throws > 0 || (scene.box !== null && !scene.chooses);
@@ -143,6 +148,7 @@ export function refusalWords(scene: Scene, lang: Language): readonly string[] {
   const w = said(lang);
   return [
     ...(scene.once ? [w.used] : []),
+    ...(scene.number !== null && scene.box?.includes(0) === true ? [w.firstZero] : []),
     ...(scene.throws > 0 ? [w.noDart] : []),
     ...(scene.box !== null && !scene.chooses
       ? [scene.column === null ? w.placeFirst : w.placeFirstDigit]
@@ -182,7 +188,7 @@ export const dartsLeft = (scene: Scene, state: State): number =>
  * What the panel says after a tap: the place it chose and that a card tapped goes there, and, where
  * a number was put there, that the same card again takes it out; that a
  * place comes first, where the scene takes no choice; why the rules refused its move — a card
- * spent, every dart thrown, or another reason —; or the part it
+ * spent, a 0 first in a number, every dart thrown, or another reason —; or the part it
  * acted on as it stands, the place a fill filled or a take emptied, the card or option a choice chose or let go; after
  * a throw its ring and the darts left, which no later throw renumbers as it does the darts' parts;
  * nothing where it let a place go. Beside a column the cards are digits, and it says so.
@@ -199,6 +205,7 @@ export function tapSaid(
   const w = said(lang);
   if (refused !== undefined) {
     if (refused === "used") return w.used;
+    if (refused === "first-zero") return w.firstZero;
     return refused === "no-dart" ? w.noDart : w.refused;
   }
   if (tap.placeFirst) return digits ? w.placeFirstDigit : w.placeFirst;

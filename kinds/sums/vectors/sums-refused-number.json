@@ -1,0 +1,23 @@
+{
+  "description": "The largest even number of the cards 3, 5, 7 and 9: no card of them is even, so the goal is refused.",
+  "scene": {
+    "number": {
+      "places": 3
+    },
+    "box": [3, 5, 7, 9],
+    "goal": {
+      "largest": "even"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/largest",
+        "message": "an even number of 3 places that the cards of the box make, its first digit not 0"
+      }
+    ]
+  }
+}

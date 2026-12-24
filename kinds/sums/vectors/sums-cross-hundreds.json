@@ -1,0 +1,562 @@
+{
+  "description": "A cross of whole hundreds from a pool of five cards, both lines 900: the lines make 1800 and the cards 1500, so 300 stands in the middle, counted twice.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "slots": [null, null, "?", null, null],
+      "sums": {
+        "row": 900,
+        "column": 900
+      }
+    },
+    "box": [100, 200, 300, 400, 500],
+    "once": true,
+    "goal": {
+      "value": "slot-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 300
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 300
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 100
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 100,
+            "slot-3": 300
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 500
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 100,
+            "slot-3": 300,
+            "slot-5": 500
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 200
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 100,
+            "slot-2": 200,
+            "slot-3": 300,
+            "slot-5": 500
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 400
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 100,
+            "slot-2": 200,
+            "slot-3": 300,
+            "slot-4": 400,
+            "slot-5": 500
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 300,
+    "asks": "value",
+    "witness": {
+      "at": "slot-3",
+      "steps": [
+        {
+          "place": "slot-1",
+          "lost": [300],
+          "left": [100, 200, 400, 500],
+          "tried": [
+            {
+              "place": "slot-2",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-3",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [100],
+              "left": [200, 400, 500],
+              "tried": [
+                {
+                  "place": "slot-3",
+                  "lost": [100, 200, 500],
+                  "left": [400],
+                  "by": ["line-row"]
+                },
+                {
+                  "place": "slot-4",
+                  "lost": [100, 200, 400, 500],
+                  "left": [],
+                  "by": ["line-row", "box"]
+                }
+              ]
+            },
+            {
+              "place": "slot-2",
+              "lost": [200],
+              "left": [400, 500],
+              "tried": [
+                {
+                  "place": "slot-3",
+                  "lost": [100, 200, 400],
+                  "left": [500],
+                  "by": ["line-row", "box"]
+                },
+                {
+                  "place": "slot-4",
+                  "lost": [100, 200, 400, 500],
+                  "left": [],
+                  "by": ["line-row", "box"]
+                }
+              ]
+            },
+            {
+              "place": "slot-3",
+              "lost": [500],
+              "left": [100, 200, 400],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [500],
+              "left": [100, 200, 400],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [100],
+              "left": [200, 400, 500],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [400],
+              "left": [500],
+              "tried": [
+                {
+                  "place": "slot-3",
+                  "lost": [200, 400],
+                  "left": [100],
+                  "by": ["line-row", "box"]
+                },
+                {
+                  "place": "slot-4",
+                  "lost": [100, 200, 400],
+                  "left": [],
+                  "by": ["line-row", "box"]
+                }
+              ]
+            },
+            {
+              "place": "slot-3",
+              "lost": [100, 400],
+              "left": [200],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [100, 200, 400],
+              "left": [],
+              "by": ["line-row", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-2",
+          "lost": [300],
+          "left": [100, 200, 400, 500],
+          "tried": [
+            {
+              "place": "slot-3",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [300],
+              "left": [100, 200, 400, 500],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-1",
+              "lost": [100],
+              "left": [200, 400, 500],
+              "tried": [
+                {
+                  "place": "slot-3",
+                  "lost": [100, 200, 500],
+                  "left": [400],
+                  "by": ["line-column"]
+                },
+                {
+                  "place": "slot-4",
+                  "lost": [100, 400, 500],
+                  "left": [200],
+                  "by": ["line-row"]
+                },
+                {
+                  "place": "slot-5",
+                  "lost": [100, 200, 400, 500],
+                  "left": [],
+                  "by": ["line-column", "box"]
+                }
+              ]
+            },
+            {
+              "place": "slot-1",
+              "lost": [200],
+              "left": [400, 500],
+              "tried": [
+                {
+                  "place": "slot-3",
+                  "lost": [100, 200, 400],
+                  "left": [500],
+                  "by": ["line-column", "box"]
+                },
+                {
+                  "place": "slot-4",
+                  "lost": [200, 400, 500],
+                  "left": [100],
+                  "by": ["line-row"]
+                },
+                {
+                  "place": "slot-5",
+                  "lost": [100, 200, 400, 500],
+                  "left": [],
+                  "by": ["line-column", "box"]
+                }
+              ]
+            },
+            {
+              "place": "slot-3",
+              "lost": [500],
+              "left": [100, 200, 400],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [100],
+              "left": [200, 400, 500],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [500],
+              "left": [100, 200, 400],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-1",
+              "lost": [400],
+              "left": [500],
+              "tried": [
+                {
+                  "place": "slot-3",
+                  "lost": [200, 400],
+                  "left": [100],
+                  "by": ["line-column", "box"]
+                },
+                {
+                  "place": "slot-4",
+                  "lost": [200, 400],
+                  "left": [500],
+                  "by": ["line-row"]
+                },
+                {
+                  "place": "slot-5",
+                  "lost": [100, 200, 400],
+                  "left": [],
+                  "by": ["line-column", "box"]
+                }
+              ]
+            },
+            {
+              "place": "slot-3",
+              "lost": [100, 400],
+              "left": [200],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [200, 500],
+              "left": [400],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [100, 200, 400],
+              "left": [],
+              "by": ["line-column", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [100],
+          "left": [200, 300, 400, 500],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [100, 200],
+              "left": [400, 500],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [100, 200],
+              "left": [400, 500],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [100, 200, 400, 500],
+              "left": [300],
+              "by": ["line-row", "box"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [400],
+              "left": [500],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-1",
+              "lost": [500],
+              "left": [400],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [100, 200, 300, 400, 500],
+              "left": [],
+              "by": ["line-column", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [200],
+          "left": [300, 400, 500],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [100, 200],
+              "left": [400, 500],
+              "by": ["line-column", "box"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [100, 200],
+              "left": [400, 500],
+              "by": ["line-row", "box"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [100, 200, 400, 500],
+              "left": [300],
+              "by": ["line-row", "box"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [500],
+              "left": [400],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-1",
+              "lost": [400],
+              "left": [500],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [100, 200, 300, 400, 500],
+              "left": [],
+              "by": ["line-column", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [400],
+          "left": [300, 500],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [400, 500],
+              "left": [100, 200],
+              "by": ["line-column", "box"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [400, 500],
+              "left": [100, 200],
+              "by": ["line-row", "box"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [100, 200, 400, 500],
+              "left": [300],
+              "by": ["line-row", "box"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [100],
+              "left": [200],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-1",
+              "lost": [200],
+              "left": [100],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [100, 200, 300, 400, 500],
+              "left": [],
+              "by": ["line-column", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-3",
+          "lost": [500],
+          "left": [300],
+          "tried": [
+            {
+              "place": "slot-1",
+              "lost": [400, 500],
+              "left": [100, 200],
+              "by": ["line-column"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [400, 500],
+              "left": [100, 200],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-4",
+              "lost": [100, 200, 400, 500],
+              "left": [300],
+              "by": ["line-row", "box"]
+            },
+            {
+              "place": "slot-2",
+              "lost": [200],
+              "left": [100],
+              "by": ["line-row"]
+            },
+            {
+              "place": "slot-1",
+              "lost": [100],
+              "left": [200],
+              "by": ["box"]
+            },
+            {
+              "place": "slot-5",
+              "lost": [100, 200, 300, 400, 500],
+              "left": [],
+              "by": ["line-column", "box"]
+            }
+          ]
+        },
+        {
+          "place": "slot-4",
+          "lost": [300],
+          "left": [100, 200, 400, 500],
+          "by": ["line-row"]
+        },
+        {
+          "place": "slot-5",
+          "lost": [300],
+          "left": [100, 200, 400, 500],
+          "by": ["line-column"]
+        }
+      ]
+    }
+  }
+}

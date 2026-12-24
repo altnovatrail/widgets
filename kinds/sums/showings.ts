@@ -60,6 +60,10 @@ function settled(scene: Scene, workLimit: number): ReadonlyMap<number, number> |
   return numbers;
 }
 
+/** The digits of the number a goal asks of digit cards, from the first place; none with no goal. */
+const laidDigits = (scene: Scene): ReadonlyMap<number, number> =>
+  scene.goal !== null && "digits" in scene.goal ? scene.goal.digits : new Map();
+
 /**
  * Whether a showing writes a place's number: a column's carry place with no ten carried holds
  * nothing, as the child writes none there.
@@ -74,13 +78,22 @@ const written = (scene: Scene, place: number, number: number): boolean =>
  * place whose number every filling gives — on a column the first of the column nearest the ones,
  * as a child starts from the ones, else in the places' order. A place no filling settles is left
  * out, and so is every place past the core's limit of work; a carry of no ten is laid and not
- * shown. Null on a target, which has no place to fill.
+ * shown. A number of digit cards is laid from its first place, each step of no rule. Null on a
+ * target, which has no place to fill.
  */
 export function solvingSteps(
   scene: Scene,
   workLimit = constraintsLimit,
 ): readonly SolvingStep[] | null {
   if (scene.targets !== null) return null;
+  if (scene.number !== null) {
+    return [...laidDigits(scene)].map(([place, number]) => ({
+      at: (scene.places[place] as Spot).id,
+      number,
+      by: null,
+      ring: [],
+    }));
+  }
   const numbers = settled(scene, workLimit);
   if (numbers === null) return [];
   const figure = figureOf(scene);
@@ -128,7 +141,10 @@ export function solvingSteps(
  */
 export function answer(scene: Scene, workLimit = constraintsLimit): Answer | null {
   if (scene.targets !== null) return null;
-  const settledNumbers = settled(scene, workLimit) ?? new Map<number, number>();
+  const settledNumbers =
+    scene.number === null
+      ? (settled(scene, workLimit) ?? new Map<number, number>())
+      : laidDigits(scene);
   const numbers: Record<string, number> = {};
   scene.places.forEach((spot, index) => {
     const number = settledNumbers.get(index);

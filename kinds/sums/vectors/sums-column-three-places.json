@@ -1,0 +1,99 @@
+{
+  "description": "One letter in three numbers of three places, each time in another column: A23 + 1A4 + 21A = 670, so A is 3.",
+  "scene": {
+    "column": {
+      "sign": "+",
+      "operands": [["A", 2, 3], [1, "A", 4], [2, 1, "A"]],
+      "result": [6, 7, 0]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "letter": "A"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 4,
+            "cell-2-2": 4,
+            "cell-3-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 3,
+            "cell-2-2": 3,
+            "cell-3-1": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "at": "cell-1-3",
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [1, 2],
+          "left": [0],
+          "by": ["column-2"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [0, 2],
+          "left": [1],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-1-3",
+          "lost": [1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["column-3"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [0, 1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["column-2"]
+        },
+        {
+          "place": "cell-3-1",
+          "lost": [0, 1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["column-1"]
+        }
+      ]
+    }
+  }
+}

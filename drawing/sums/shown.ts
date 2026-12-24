@@ -1,4 +1,4 @@
-// What a state of a wall, a magic figure or a column lays on the panel of sums, worked out with no
+// What a state of a wall, a magic figure, a column or a number lays on the panel of sums, worked out with no
 // DOM over its layout: each place's number — given in ink, put there by the child in ink on its open
 // outline, the "?" in the violet of the marks until a number is put there, then that number in
 // violet; a star, or a letter until a digit stands for it, then its name small at the corner —; a fork's supposition, the number supposed and what the rules then force faded in
@@ -18,7 +18,7 @@ import { cellCentre } from "../line/box.js";
 import { circle, type Drawn, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import type { Aimed, StagePart } from "../panel.js";
-import { fillable, type LaidLine, type LaidTag, type Layout } from "./layout.js";
+import { fillable, fitted, type LaidLine, type LaidTag, type Layout } from "./layout.js";
 import {
   boxLabel,
   brickLabel,
@@ -28,6 +28,7 @@ import {
   columnLabel,
   type Language,
   lineLabel,
+  placeLabel as numberPlaceLabel,
   said,
   tagLabel,
 } from "./text.js";
@@ -37,6 +38,9 @@ const CHOSEN_OUT = 4;
 
 const holdsOf = (scene: Scene, index: number): Holds =>
   (scene.places[index] as { holds: Holds }).holds;
+
+/** How far a place's number keeps within the place, both sides together. */
+const PLACE_INSET = 6;
 
 /** How much of a place's type a letter takes at its top left, where a digit stands for it. */
 const LETTER_TAG = 0.55;
@@ -90,8 +94,9 @@ export function shownFigures(
     const guess = supposed.get(place.id);
     const told = shown.get(place.id);
     const { x, y } = place.at;
-    const type = place.type ?? l.type;
     const digit = told ?? guess ?? put;
+    const number = typeof holds === "number" ? holds : (digit ?? 0);
+    const type = fitted(number, place.box.width - PLACE_INSET, place.type ?? l.type);
     if (typeof holds === "number") figures.push(words("number", x, y, type, String(holds)));
     else if (told !== undefined) figures.push(words("number shown", x, y, type, String(told)));
     else if (guess !== undefined) {
@@ -139,7 +144,7 @@ const corners = ({ x, y, width, height }: Box): Point[] => [
 
 /** A place's label, by its part and what the scene gives it. */
 function placeLabel(
-  part: Extract<Part, { of: "brick" | "slot" | "cell" | "carry" }>,
+  part: Extract<Part, { of: "brick" | "slot" | "cell" | "carry" | "place" }>,
   holds: Holds,
   scene: Scene,
   lang: Language,
@@ -149,6 +154,8 @@ function placeLabel(
       return brickLabel(part.row, part.place, holds, lang);
     case "slot":
       return circleLabel(part.slot, holds, lang, scene.magic?.shape === "grid");
+    case "place":
+      return numberPlaceLabel(part.column, holds, lang);
     case "cell":
       return cellLabel(part.row, part.column, part.row === scene.column?.rows.length, holds, lang);
     default:
@@ -159,7 +166,7 @@ function placeLabel(
 /**
  * Every part the panel reports at a state, in the kind's order: the bricks; or the circles, the
  * lines with their bands as outlines and the tags; or a column's places and its columns with their
- * bands; then the row of options and its cards. A place shows the
+ * bands; or a number's places; then the row of options and its cards. A place shows the
  * number put there, or the number a supposition lays there, a card whether it is chosen or spent.
  */
 export function partsOf(
@@ -184,7 +191,8 @@ export function partsOf(
       case "brick":
       case "slot":
       case "cell":
-      case "carry": {
+      case "carry":
+      case "place": {
         const place = places.get(part.id);
         if (place === undefined) return [];
         const holds = holdsOf(scene, place.index);

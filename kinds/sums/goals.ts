@@ -19,7 +19,7 @@ import {
 import { integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Rule, type Spot, toFill } from "./figure.js";
-import { maxNumber } from "./wall.js";
+import { commonNumber, maxNumber } from "./wall.js";
 
 /** The forms of a figure, as its errors name it. */
 export type Form = "wall" | "magic" | "grid" | "column";
@@ -30,7 +30,7 @@ export const TRY = "try";
 /** The clue of a pool of cards each to use once: the row of options, by its part. */
 export const POOL = "box";
 
-/** The numbers a place may hold, ascending: the domain of each place to fill. */
+/** The numbers from 0 to the largest, ascending: of them a place to fill takes its domain. */
 const numbers = Array.from({ length: maxNumber + 1 }, (_, n) => n);
 
 /** What the goals and a supposition read of a scene: its places, its rules and its box. */
@@ -50,6 +50,19 @@ export interface Figure {
   readonly distinct: { readonly clue: string; readonly places: readonly number[] } | null;
 }
 
+/**
+ * The largest number a place to fill may take: the common one, or the kind's largest where a
+ * number given, a line's sum or a card of the box passes the common one.
+ */
+export function largestOf(figure: Pick<Figure, "places" | "rules" | "box">): number {
+  const past = (n: unknown): boolean => typeof n === "number" && n > commonNumber;
+  return figure.places.some((spot) => past(spot.holds)) ||
+    figure.rules.some((rule) => past(rule.total)) ||
+    (figure.box ?? []).some(past)
+    ? maxNumber
+    : commonNumber;
+}
+
 /** A figure as a problem of the core: the places to fill, its variables, and each clue's name. */
 export interface FigureProblem {
   readonly problem: Problem;
@@ -64,8 +77,9 @@ export const cardsOf = (box: readonly number[]): number[] =>
   [...new Set(box)].sort((a, b) => a - b);
 
 /**
- * The figure as a problem of the core. A place to fill takes the numbers 0 to maxNumber, or those
- * its spot allows, a column's digit or carry; and of them only the box's where it is a pool, or
+ * The figure as a problem of the core. A place to fill takes the numbers from 0 to the figure's
+ * largest, or those its spot allows, a column's digit or carry; and of them only the box's where it
+ * is a pool, or
  * where cards is true, as a supposition lays only what a card can fill; one of fixed takes its one
  * number. The places a figure keeps distinct, a column's letters, are a constraint `distinct`. With places tried, each is held to its
  * number by a constraint `in`, the clue TRY, and a rule whose brick above is given keeps none: the
@@ -83,13 +97,14 @@ export function figureProblem(
   const { tried, fixed } = options;
   const places = figure.places.flatMap((spot, index) => (toFill(spot) ? [index] : []));
   const variable = new Map(places.map((place, index) => [place, index]));
+  const common = numbers.slice(0, largestOf(figure) + 1);
   const cards =
     figure.box !== null && (figure.once || options.cards === true)
       ? new Set(cardsOf(figure.box))
       : null;
   // A carry of 0 is no carry written, so it needs no card of 0.
   const own = (spot: Spot): readonly number[] => {
-    const values = spot.values ?? numbers;
+    const values = spot.values ?? common;
     if (cards === null) return values;
     return values.filter((n) => cards.has(n) || (spot.carry === true && n === 0));
   };
@@ -183,21 +198,21 @@ export const words = (figure: Figure) =>
       figure: "wall",
       place: "brick",
       rule: "the sum of the two under it",
-      numbers: `numbers from 0 to ${maxNumber}`,
+      numbers: `numbers from 0 to ${largestOf(figure)}`,
     },
     magic: {
       part: "a line by its part, as line-row, with a circle to fill",
       figure: "figure",
       place: "circle",
       rule: "its line's sum",
-      numbers: `numbers from 0 to ${maxNumber}`,
+      numbers: `numbers from 0 to ${largestOf(figure)}`,
     },
     grid: {
       part: "a line by its part, line-row-1 the top row, with a box to fill",
       figure: "grid",
       place: "box",
       rule: "its line's sum",
-      numbers: `numbers from 0 to ${maxNumber}`,
+      numbers: `numbers from 0 to ${largestOf(figure)}`,
     },
     column: {
       part: "a column by its part, column-1 the ones, with a cell or a carry to fill",

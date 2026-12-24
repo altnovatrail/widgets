@@ -1,6 +1,6 @@
 // The words of the panel of sums in the text language: the parts' labels for a screen reader
 // and the log of calls — a brick by its row from the bottom and its place, a circle by its place,
-// a column's cell by its row and its place value, a carry place by the column it stands over, a borrow on a difference,
+// a column's cell by its row and its place value, a number's place by its place value, a carry place by the column it stands over, a borrow on a difference,
 // each with what the scene gives it, its number, the "?", empty, a star or a letter; a column by its
 // place value; a line by its name and its
 // circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
@@ -25,7 +25,8 @@ const words = {
     square: (n: number) => `Box ${n}`,
     row: (n: number) => `Row ${n}`,
     result: "Result",
-    places: ["ones", "tens", "hundreds"],
+    places: ["ones", "tens", "hundreds", "thousands"],
+    place: (place: string) => `The ${place} place`,
     carry: (place: string) => `Carry over the ${place}`,
     borrow: (place: string) => `Borrow from the ${place}`,
     column: (place: string) => `The ${place} column`,
@@ -65,6 +66,7 @@ const words = {
       cross: "A magic cross.",
       grid: "A grid of numbers, each line with its sum.",
       column: "A calculation in columns.",
+      number: "A number made of digit cards.",
       target: "Number targets.",
     } as Readonly<Record<string, string>>,
     columnKeys:
@@ -78,6 +80,7 @@ const words = {
     pickedFilledDigit: (n: string) =>
       `tap a digit in the box to put it there, or digit ${n} again to empty the place.`,
     used: "That card is in a place already: choose a place first to move it there.",
+    firstZero: "A number does not start with 0.",
     placeFirst: "Tap a place first, then a card.",
     placeFirstDigit: "Tap a place first, then a digit.",
     noDart: "Every dart is thrown: undo a throw to throw it again.",
@@ -101,7 +104,8 @@ const words = {
     square: (n: number) => `Клетка ${n}`,
     row: (n: number) => `Строка ${n}`,
     result: "Результат",
-    places: ["единицы", "десятки", "сотни"],
+    places: ["единицы", "десятки", "сотни", "тысячи"],
+    place: (place: string) => `Место под ${place}`,
     carry: (place: string) => `Перенос над разрядом: ${place}`,
     borrow: (place: string) => `Заём из разряда: ${place}`,
     column: (place: string) => `Столбец: ${place}`,
@@ -141,6 +145,7 @@ const words = {
       cross: "Магический крест.",
       grid: "Таблица чисел с суммой каждой линии.",
       column: "Пример в столбик.",
+      number: "Число из карточек цифр.",
       target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
     columnKeys:
@@ -154,6 +159,7 @@ const words = {
     pickedFilledDigit: (n: string) =>
       `коснитесь цифры в ящике, чтобы поставить её сюда, или ещё раз цифры ${n}, чтобы освободить место.`,
     used: "Эта карточка уже стоит на месте: сначала выберите место, куда её переставить.",
+    firstZero: "Число не начинается с 0.",
     placeFirst: "Сначала коснитесь места, потом карточки.",
     placeFirstDigit: "Сначала коснитесь места, потом цифры.",
     noDart: "Все дротики брошены: отмените бросок, чтобы бросить снова.",
@@ -221,6 +227,10 @@ export const carryLabel = (column: number, sign: Sign, holds: Holds, lang: Langu
 /** A column, by its place value: "The ones column". */
 export const columnLabel = (column: number, lang: Language): string =>
   words[lang].column(placeName(column, lang));
+
+/** A place of a number, by its place value: "The hundreds place: empty". */
+export const placeLabel = (column: number, holds: Holds, lang: Language): string =>
+  `${words[lang].place(placeName(column, lang))}: ${heldLabel(holds, lang)}`;
 
 /** A line's name, "The right side", or a grid's by its place, "Row 2", "Column 1". */
 export function lineName(line: string, lang: Language): string {

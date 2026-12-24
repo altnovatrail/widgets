@@ -118,6 +118,10 @@ describe("a tap", () => {
     const place = targetOf(reach, "brick-1-2");
     expect(tapOn(place, null)).toEqual({ place: "brick-1-2", picked: true });
     expect(tapOn(place, "brick-1-2")).toEqual({ place: null });
+    // Another cell of the letter chosen lets it go too, as each is marked.
+    expect(tapOn(place, "cell-2-1", true, null, ["brick-1-2", "cell-2-1"])).toEqual({
+      place: null,
+    });
     expect(tapOn(targetOf(reach, "brick-2-1"), "brick-1-2")).toEqual({
       place: "brick-2-1",
       picked: true,
@@ -441,7 +445,7 @@ describe("the marks", () => {
     const laid = supposition(fork, { ...sums.start(fork), supposed: { at: "slot-2", number: 4 } });
     const marks = panelMarks(
       laid,
-      "slot-3",
+      ["slot-3"],
       lesson(["line-left"], [{ move: { fill: { at: "slot-3", number: 6 } } }] as never),
       ["slot-1"],
       "box-3",
@@ -455,7 +459,7 @@ describe("the marks", () => {
       { id: "slot-1", kind: "highlight" },
       { id: "box-3", kind: "cursor" },
     ]);
-    expect(panelMarks(null, null, undefined, [], undefined)).toEqual([]);
+    expect(panelMarks(null, [], undefined, [], undefined)).toEqual([]);
   });
 
   test("a line's band widened, a circle and a tag round, a brick and a card closer in, all within the panel", () => {
@@ -488,11 +492,11 @@ describe("the marks", () => {
 
   test("on a target, a lesson's next tap marks the ring of a throw and the option of a choice", () => {
     const next = lesson([], [{ move: { choose: 9 } }] as never);
-    expect(panelMarks(null, null, next, [], undefined, true)).toEqual([
+    expect(panelMarks(null, [], next, [], undefined, true)).toEqual([
       { id: "option-9", kind: "hint" },
     ]);
     const thrown = lesson([], [{ move: { throw: { board: "nadia", ring: 2 } } }] as never);
-    expect(panelMarks(null, null, thrown, [], "option-2", true)).toEqual([
+    expect(panelMarks(null, [], thrown, [], "option-2", true)).toEqual([
       { id: "board-nadia-ring-2", kind: "hint" },
       { id: "option-2", kind: "cursor" },
     ]);

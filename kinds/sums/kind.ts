@@ -9,12 +9,15 @@
 // shell's. The goal value asks the number on the "?", the goal fill the figure filled; on a
 // column the goal letter asks a letter's digit, number a row's number, met where the row's cells
 // hidden hold its digits, and hidden-sum and fillings what the hidden digits add up to and how many
-// fillings hold, which no state meets: the task's option answers them, outside the widget. On a
+// fillings hold, which no state meets: the task's option answers them, outside the widget. A letter
+// of a column is one digit, so a fill or a take of one cell of it is of every one. On a number laid
+// from digit cards the goals largest and smallest are met by the places' digits, and a 0 goes into
+// no first place. On a
 // target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
 // board's score, the total the darts cannot make, or the board that scores the most or the fewest.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
-import { columnOf } from "./column.js";
+import { columnOf, isLetter } from "./column.js";
 import { optionOf, playTarget, targetMoves, targetState } from "./darts.js";
 import { type Spot, toFill } from "./figure.js";
 import { readScene, type Scene } from "./scene.js";
@@ -60,8 +63,27 @@ const refuse = (reason: string): Played<State> => ({ ok: false, reason });
 const cardsOf = (scene: Scene, number: number): number =>
   scene.box?.filter((card) => card === number).length ?? 0;
 
+/** The places a digit goes into together: each cell of a column's letter; any other place alone. */
+export function togetherWith(scene: Scene, index: number): readonly number[] {
+  const holds = (scene.places[index] as Spot).holds;
+  if (scene.column === null || !isLetter(holds)) return [index];
+  return scene.places.flatMap((spot, i) => (spot.holds === holds ? [i] : []));
+}
+
+/** The places a tap's digit goes into together with the place given, each by its part. */
+export function placesTogether(scene: Scene, place: string): readonly string[] {
+  const index = scene.places.findIndex((spot) => spot.id === place);
+  if (index < 0) return [];
+  return togetherWith(scene, index).map((i) => (scene.places[i] as Spot).id);
+}
+
+/** Whether a number may not stand in a place: a 0 in the first place of a number of digit cards. */
+const firstZero = (scene: Scene, index: number, number: number): boolean =>
+  scene.number !== null && index === 0 && number === 0;
+
 /**
- * The number in each place a state fills, by the place's index; from outside, a place that is none
+ * The number in each place a state fills, by the place's index, a letter's digit in each of its
+ * cells, the first that holds one its digit; from outside, a 0 first in a number, a place that is none
  * to fill, a number the box lacks, or, in a pool, a number past its cards in the places' order,
  * counts as not filled.
  */
@@ -73,11 +95,17 @@ export function filledOf(scene: Scene, state: State): ReadonlyMap<number, number
   scene.places.forEach((spot, index) => {
     const number = value[spot.id];
     if (!toFill(spot) || typeof number !== "number" || scene.box?.includes(number) !== true) return;
+    if (firstZero(scene, index, number)) return;
     const used = spent.get(number) ?? 0;
     if (scene.once && used >= cardsOf(scene, number)) return;
     spent.set(number, used + 1);
     filled.set(index, number);
   });
+  for (const index of [...filled.keys()]) {
+    const cells = togetherWith(scene, index);
+    const digit = filled.get(cells.find((cell) => filled.has(cell)) as number) as number;
+    for (const cell of cells) filled.set(cell, digit);
+  }
   return filled;
 }
 
@@ -164,6 +192,7 @@ export function supposedOf(
 function fill(scene: Scene, state: State, value: unknown): Played<State> {
   const at = placed(scene, value);
   if (typeof at === "string") return refuse(at);
+  if (firstZero(scene, at.index, at.number)) return refuse("first-zero");
   const filled = new Map(filledOf(scene, state));
   if (spent(scene, filled, at.number, at.index)) {
     // The card leaves the first place that holds it, as a tap moves a card of a pool.
@@ -172,7 +201,7 @@ function fill(scene: Scene, state: State, value: unknown): Played<State> {
     );
     filled.delete(first as number);
   }
-  filled.set(at.index, at.number);
+  for (const index of togetherWith(scene, at.index)) filled.set(index, at.number);
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
 }
 
@@ -181,7 +210,7 @@ function take(scene: Scene, state: State, value: unknown): Played<State> {
   if (typeof at === "string") return refuse(at);
   const filled = new Map(filledOf(scene, state));
   if (filled.get(at.index) !== at.number) return refuse("not-there");
-  filled.delete(at.index);
+  for (const index of togetherWith(scene, at.index)) filled.delete(index);
   return { ok: true, state: stateOf(scene, filled, chosenOf(scene, state)) };
 }
 
@@ -191,7 +220,9 @@ function take(scene: Scene, state: State, value: unknown): Played<State> {
  */
 export function heldAt(scene: Scene, state: State, place: string): number | null {
   const index = scene.places.findIndex((spot) => spot.id === place);
-  if (supposedOf(scene, state)?.index === index) return null;
+  const supposed = supposedOf(scene, state);
+  // A letter's cells all show the digit supposed in one.
+  if (supposed !== null && togetherWith(scene, supposed.index).includes(index)) return null;
   return filledOf(scene, state).get(index) ?? null;
 }
 
@@ -228,20 +259,19 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
 /**
  * The one fill towards a row's number or a letter's digit, as a child writes them from the ones:
  * the goal's cell nearest the ones that does not hold its digit, with the digit, but the "?", whose
- * every fill the moves list; none for any other goal, or once every cell of it holds its own.
+ * every fill the moves list; or towards a number of digit cards, from its first place; none for any
+ * other goal, or once every place of it holds its own.
  */
 function towards(scene: Scene, filled: ReadonlyMap<number, number>): readonly Move[] {
   const goal = scene.goal;
-  if (goal?.asks !== "number" && goal?.asks !== "letter") return [];
+  if (goal === null || !("digits" in goal || goal.asks === "letter")) return [];
   const digits =
-    goal.asks === "number"
-      ? [...goal.digits]
-      : goal.cells.map((index) => [index, goal.answer] as const);
+    "digits" in goal ? [...goal.digits] : goal.cells.map((index) => [index, goal.answer] as const);
+  const order = (index: number): number =>
+    scene.number === null ? columnOf(scene.places[index] as Spot) : index;
   const next = digits
     .filter(([index, digit]) => index !== scene.asked && filled.get(index) !== digit)
-    .sort(
-      ([a], [b]) => columnOf(scene.places[a] as Spot) - columnOf(scene.places[b] as Spot) || a - b,
-    )[0];
+    .sort(([a], [b]) => order(a) - order(b) || a - b)[0];
   if (next === undefined) return [];
   const [index, number] = next;
   return [{ fill: { at: (scene.places[index] as Spot).id, number } }];
@@ -273,7 +303,7 @@ function meets(scene: Scene, state: State): boolean {
         (number === 0 && scene.places[index]?.carry === true && !filled.has(index)),
     );
   }
-  if (goal.asks === "number") {
+  if ("digits" in goal) {
     return [...goal.digits].every(([index, digit]) => filled.get(index) === digit);
   }
   if (goal.asks === "letter") {
@@ -291,7 +321,9 @@ function meets(scene: Scene, state: State): boolean {
  * move on a scene with no box, and a choice on a scene that takes none, op-not-in-scene; a place
  * the figure lacks, no-place, or one it gives a number, given; a number the box lacks, not-in-box; a
  * number to take out of a place that does not hold it, not-there; and, in a pool, a choice or a
- * supposition of a number whose every card is in another place, used. On a target, what `playTarget` refuses.
+ * supposition of a number whose every card is in another place, used;
+ * a 0 into the first place of a number of digit cards, first-zero. On a target, what `playTarget`
+ * refuses.
  */
 export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -314,7 +346,8 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // off the scene by the core of constraints, so the graph serves a hint towards the "?" alone,
     // and finds the learner's state after a fork's option. Where a column asks a row's number or a
     // letter's digit, the next cell of the goal but the "?" with its digit, from the ones, so that
-    // the graph holds a state that meets it. On a target, every throw and choice.
+    // the graph holds a state that meets it; on a number of digit cards, the next place from the
+    // first. On a target, every throw and choice.
     moves(scene: Scene, state: State): readonly Move[] {
       if (scene.targets !== null) return targetMoves(scene, state);
       const numbers = [...new Set(scene.box ?? [])];
@@ -325,6 +358,14 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
         .map((number): Move => ({ choose: number }));
       const asked = scene.asked;
       const steps = [...towards(scene, filled), ...choices];
+      if (scene.number !== null) {
+        // A fork plays the first card, a 0 too, from the scene's start.
+        const at = (scene.places[0] as Spot).id;
+        const start = filled.size === 0 && chosenOf(scene, state) === null;
+        const now = supposedOf(scene, state)?.number;
+        const tried = start ? numbers.filter((n) => n !== now) : [];
+        return [...steps, ...tried.map((number): Move => ({ suppose: { at, number } }))];
+      }
       if (asked === null) return steps;
       const at = (scene.places[asked] as Spot).id;
       const put = filled.get(asked);
