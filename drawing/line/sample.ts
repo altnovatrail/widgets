@@ -51,6 +51,7 @@ export const SAMPLE: readonly string[] = [
   "posts-and-gaps-3-pond-other-way.json",
   "posts-and-gaps-bean-stakes-pole.json",
   "queue-changes.json",
+  "remainders-3-fork.json",
   "ring-every.json",
   "ring-jump.json",
   "round-2-fork.json",

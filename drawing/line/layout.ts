@@ -16,7 +16,8 @@
 // another, each as a row of things is laid, a half slot past each line's end for the gap to the
 // next line, its last place numbered, and the lines it leaves out one mark of three dots between
 // those shown. A row that writes no numbers and would lay its places closer than a target takes on
-// a narrow stage turns ten a line, each place where the row has it. Nothing here names the DOM.
+// a narrow stage turns ten a line, each place where the row has it; one that goes on past its last
+// place turns whole copies of its part a line, so that no line cuts a copy. Nothing here names the DOM.
 import type { Line } from "../../kinds/line/line.js";
 import { linesOf, omitted } from "../../kinds/line/lines.js";
 import type { Body } from "../../kinds/line/look.js";
@@ -28,6 +29,7 @@ import {
   poleInner,
   waysShown,
 } from "../../kinds/line/parts.js";
+import { patternOf } from "../../kinds/line/pattern.js";
 import { unseenAt } from "../../kinds/line/ring.js";
 import { type Thing, UNTOLD } from "../../kinds/line/things.js";
 import { type Box, boxAround, type Point } from "../frame.js";
@@ -428,17 +430,35 @@ const wordsUnder = (line: Line): boolean => line.endWords || named(line);
  * Whether a row of things turns on a stage of a width, ten places a line: where it writes no numbers
  * of its places and one line of them would lie closer than a target takes. A row with numbers keeps
  * one line, as each line's end would need its own, and so does one with a notebook's letters.
+ * `goesOn` counts the room of the sign that the row goes on.
  */
-export function turns(line: Line, width: number): boolean {
+export function turns(line: Line, width: number, goesOn = false): boolean {
   const numbered = line.numbers !== "none" && (line.numbers !== null || !named(line));
   if (numbered || line.notebook || lettered(line) || line.braces !== null) return false;
   // The room counts as places do, so a row that grows into it keeps each place where it was.
   const slots = Math.max(line.places, line.room);
-  return Math.max(0, width - 2 * SLOT_EDGE) / slots < TARGET && slots > TURNED + before(line);
+  const pitch = Math.max(0, width - 2 * SLOT_EDGE) / (slots + (goesOn ? ONWARD.room : 0));
+  const { lead, each } = turnedLines(line, goesOn);
+  return pitch < TARGET && slots > each + lead;
 }
 
-/** The places before a turned row's tens: the thing its queue stands before, on place 0, is none of them. */
-const before = (line: Line): number => (line.first === 0 ? 1 : 0);
+/**
+ * How a turned row is laid: how many places a line takes, and how many stand before the first line's.
+ * Ten, as a child counts them, the thing a queue stands before, on place 0, none of them; or, of a
+ * row that goes on past its last place by a part that repeats, the most whole copies of it that ten
+ * places hold, from its first place whatever its number, since a line that cut a copy would show
+ * another part.
+ */
+function turnedLines(
+  line: Line,
+  goesOn: boolean,
+): { readonly lead: number; readonly each: number } {
+  const pattern = goesOn ? patternOf(line) : "";
+  if (typeof pattern !== "string" && "part" in pattern.rule) {
+    return { lead: 0, each: TURNED - (TURNED % pattern.rule.part.length) };
+  }
+  return { lead: line.first === 0 ? 1 : 0, each: TURNED };
+}
 
 /** Whether a line is a queue for the drawing: a thing of it has a name. */
 export const named = (line: Line): boolean =>
@@ -484,7 +504,7 @@ export function layout(
   if (
     shape === "row" &&
     holds &&
-    (line.lines !== null || (!raised && !goesOn && turns(line, width)))
+    (line.lines !== null || (!raised && turns(line, width, goesOn)))
   ) {
     return linesLayout(line, width, hidden, goesOn);
   }
@@ -674,7 +694,8 @@ export function layout(
  * lines one under another, a path's numbers under each and the marks' rings of the next in one
  * room; the lines left out one mark between those shown; each line's last place numbered; the row
  * of options under the last line. The sign that the row goes on stands in the half slot past its
- * last place. A row a narrow stage turns is laid so too, ten a line, the thing on place 0 before the
+ * last place. A row a narrow stage turns is laid so too, ten a line or whole
+ * copies of its part, the thing on place 0 before the
  * first and the next lines under its ten, its words under their things and no number written.
  */
 function linesLayout(
@@ -683,11 +704,13 @@ function linesLayout(
   hidden: readonly string[],
   goesOn: boolean,
 ): Layout {
-  const lines = line.lines ?? { each: TURNED, omit: null };
-  const lead = line.lines === null ? before(line) : 0;
+  const turned = line.lines === null ? turnedLines(line, goesOn) : null;
+  const lines = line.lines ?? { each: turned?.each ?? TURNED, omit: null };
+  const lead = turned?.lead ?? 0;
   const each = lines.each;
-  // A turned row keeps its slots as wide as the stage has them, for the targets of its places.
-  const all = lead + each + (line.lines === null ? 0 : 0.5);
+  // A turned row keeps its slots as wide as the stage has them, for the targets of its places, less
+  // the room of the sign that it goes on.
+  const all = lead + each + (line.lines === null && !goesOn ? 0 : 0.5);
   const s = Math.min(LINES_SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
   const thing = thingSize(s);
   const x0 = (width - all * s) / 2;

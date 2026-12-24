@@ -1,0 +1,61 @@
+{
+  "description": "The third task of the stage solved alone in grade 3's lesson of remainders, the twin of remainders-longest-string-blue: a string of 273 beads by a part of five with two blue; 54 whole parts have 108, and of the three beads left one is blue, 109.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "blue": {
+          "bead": "blue"
+        },
+        "yellow": {
+          "bead": "yellow"
+        },
+        "pink": {
+          "bead": "pink"
+        },
+        "green": {
+          "bead": "green"
+        }
+      },
+      "holds": [
+        "blue",
+        "yellow",
+        "pink",
+        "blue",
+        "green",
+        "blue",
+        "yellow",
+        "pink",
+        "blue",
+        "green"
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "count": "blue",
+        "length": 273
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 109,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "part": ["blue", "yellow", "pink", "blue", "green"],
+        "copies": [1, 6]
+      },
+      "row": ["blue", "yellow", "pink", "blue", "green", "blue", "yellow", "pink", "blue", "green"]
+    }
+  }
+}

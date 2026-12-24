@@ -33,7 +33,7 @@
         "banana",
         "kiwi"
       ],
-      "box": ["apple", "pear", "lemon", "banana", "kiwi"]
+      "box": ["apple", "banana", "kiwi", "lemon", "pear"]
     },
     "operations": {
       "choose": {}

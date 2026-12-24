@@ -16,6 +16,7 @@ import type { Ask, Json, SceneError } from "../../cores/kind.js";
 import { chosenOf, thingAt, toFill } from "./box.js";
 import { squaresOf } from "./figure.js";
 import { type Line, lastPlace, maxPlaces, readBoolean, type State } from "./line.js";
+import { omitted } from "./lines.js";
 import type { Goal } from "./operation.js";
 import { ASKED, maxDots, maxLineCard, type Thing } from "./things.js";
 
@@ -54,7 +55,7 @@ export interface PatternOptions {
   readonly pattern: Pattern;
   /** The place the goal asks what is on: the "?", or a place past the row. */
   readonly at: number | null;
-  /** The thing's ID the goal asks for, its part in the box. */
+  /** The thing's ID the goal asks for, its part in the box, or the first place that gives it where there is none. */
   readonly thing: string | null;
   /** The number the goal asks for: on the card it asks about, the count, the ring's places, the place of the nth or of a stage. */
   readonly value: number | null;
@@ -343,6 +344,22 @@ export function answerAt(line: Line, at: number, state: State): string | null {
   return put !== null && put !== ASKED ? put : chosenOf(line, state);
 }
 
+/**
+ * The part that names the thing a goal asks: its option in the box, or, on a line with no box, whose
+ * answer is told beside the panel, the first place that gives it.
+ */
+export function thingPart(line: Line, thing: string): string {
+  return line.box.length > 0 ? `box-${thing}` : String(firstGiven(line, thing));
+}
+
+/** The number of the first place drawn that gives a thing, or undefined where none is. */
+export function firstGiven(line: Line, thing: string): number | undefined {
+  const index = (line.holds ?? []).findIndex(
+    (held, i) => held === thing && !omitted(line.lines, line.first + i),
+  );
+  return index === -1 ? undefined : line.first + index;
+}
+
 /** Whether the thing that answers the "?" is the one a goal of the thing or the number asks. */
 export function answers(line: Line, goal: PatternOptions, held: string | null): boolean {
   return goal.thing !== null ? held === goal.thing : showsNumber(line, held, goal.value);
@@ -513,7 +530,7 @@ export function pastRow(line: Line, goal: PatternOptions): boolean {
 export const pattern: Goal<PatternOptions> = {
   name: "pattern",
   schema: {
-    description: `The row follows a rule the things the scene gives show: a part of 1 to ${maxPart} things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where "turns" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, its part of the row of options the key; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "stage", the number of the place the step puts a number on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.`,
+    description: `The row follows a rule the things the scene gives show: a part of 1 to ${maxPart} things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where "turns" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "stage", the number of the place the step puts a number on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.`,
     type: "object",
     properties: {
       ask: {
@@ -734,6 +751,13 @@ export const pattern: Goal<PatternOptions> = {
       }
       return { ...options, at, value: number };
     }
+    // A thing of the part stands on the row, which names it where the panel offers no options; a "?"
+    // on the row is there to be answered.
+    if (far.at !== undefined && line.box.length === 0 && typeof wanted === "string") {
+      if (firstGiven(line, wanted) !== undefined) return { ...options, at, thing: wanted };
+      errors.push({ path, message: "a thing on a place drawn, or the row of options holding it" });
+      return undefined;
+    }
     // The next figure may answer as itself or by its number, a card, as a stage too large to draw.
     const inBox = line.box.filter(
       (id) =>
@@ -766,9 +790,9 @@ export const pattern: Goal<PatternOptions> = {
     return answers(line, goal, answerAt(line, goal.at, state));
   },
 
-  asks(_line: Line, goal: PatternOptions): Ask<State> {
+  asks(line: Line, goal: PatternOptions): Ask<State> {
     if (goal.thing !== null) {
-      return { key: "parts", parts: [`box-${goal.thing}`], witness: witness(goal.pattern) };
+      return { key: "parts", parts: [thingPart(line, goal.thing)], witness: witness(goal.pattern) };
     }
     if (goal.value !== null) {
       return { key: "value", value: goal.value, witness: witness(goal.pattern) };

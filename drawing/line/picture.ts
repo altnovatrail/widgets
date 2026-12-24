@@ -225,9 +225,11 @@ function changedRow(line: Line, run: Run, names: readonly string[], state: State
   return rowOf(line, run, names).map((held, i) => held ?? filled.get(line.first + i) ?? null);
 }
 
-/** Whether the statement's row goes on past the places drawn, by what the scene's goal asks. */
+/** Whether the statement's row goes on past the places drawn, by the line or by what the scene's goal asks. */
 export const goesOn = (scene: Scene): boolean =>
-  scene.goal?.goal.name === "pattern" && pastRow(scene.line, scene.goal.options as PatternOptions);
+  scene.line.goesOn ||
+  (scene.goal?.goal.name === "pattern" &&
+    pastRow(scene.line, scene.goal.options as PatternOptions));
 
 /**
  * What the widget shows of a state of a scene, without the parts a lesson's step hides, by their

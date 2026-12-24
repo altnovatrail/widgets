@@ -174,7 +174,7 @@
           "unevaluatedProperties": false
         },
         "pattern": {
-          "description": "The row follows a rule the things the scene gives show: a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where \"turns\" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, its part of the row of options the key; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"stage\", the number of the place the step puts a number on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
+          "description": "The row follows a rule the things the scene gives show: a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where \"turns\" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"stage\", the number of the place the step puts a number on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
           "type": "object",
           "properties": {
             "ask": {
@@ -1678,6 +1678,10 @@
           "description": "Whether each square of a figure on a place that its number counts is a part of its own, \"square-<place>-<row>-<column>\", its row and column counted from the top left, so that a lesson's step rings the squares a stage added. An open row of things alone, of at most 5 places, not laid in lines, with no names, letters or posts, its figures at most 5 cells along a side on a row of 2 places, 3 on 3 and 2 on 4 or 5, so that a finger takes a square. False where left out; it changes no rule.",
           "type": "boolean"
         },
+        "goes_on": {
+          "description": "Whether the statement's row goes on past the last place drawn, which the panel says by a sign after it, three dots, where no goal tells it: a fork's scene, whose words ask a place far past the row. A goal beside it asks past the row too, which draws the sign by itself. An open row of things lying flat, with no posts, gears, clues, story, room, words under its ends or squares as parts. False where left out; it changes no rule.",
+          "type": "boolean"
+        },
         "shown": {
           "description": "The counters the bar shows, by their names, each a counter of the scene: none where it is empty, as where a counter would say the answer a lesson's step or a task asks; every counter of the scene where left out.",
           "type": "array",
@@ -1998,6 +2002,9 @@
         ],
         "squares": [
           "things"
+        ],
+        "goes_on": [
+          "holds"
         ]
       },
       "allOf": [
@@ -2414,6 +2421,172 @@
             "required": [
               "after",
               "braces"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "Given."
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "posts",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Given."
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "gears",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "clues": {
+                "description": "Given."
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "clues",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "story": {
+                "description": "Given."
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "story",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "room": {
+                "description": "Given."
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "room",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "True.",
+                "const": true
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "closed",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "True.",
+                "const": true
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "vertical",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "end_words": {
+                "description": "True.",
+                "const": true
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "end_words",
+              "goes_on"
+            ]
+          }
+        },
+        {
+          "description": "A row that goes on past its last place, open and lying flat.",
+          "not": {
+            "properties": {
+              "squares": {
+                "description": "True.",
+                "const": true
+              },
+              "goes_on": {
+                "description": "Going on.",
+                "const": true
+              }
+            },
+            "required": [
+              "squares",
+              "goes_on"
             ]
           }
         },
@@ -4634,7 +4807,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options, or of a line with none the first place that gives it; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
       "oneOf": [
         {
           "description": "The key of a scene, the form of the kind solver's proof: a whole number, whatever the goal asks — the fewest moves, a count, a maximum or a minimum —, or unreachable, where no state meets the goal.",
@@ -4663,7 +4836,7 @@
           "maxItems": 1
         },
         {
-          "description": "The places of the other gears that turn the same way as the one asked, each by its number, its part on the widget; none where none does.",
+          "description": "The places of the other gears that turn the same way as the one asked, each by its number, its part on the widget; none where none does. Or, of a goal of patterns on a line with no row of options, the first place that gives the thing asked, alone.",
           "type": "array",
           "items": {
             "description": "A place's part, its number.",

@@ -178,7 +178,7 @@ describe("the goal of patterns past the drawn row", () => {
     expect(paths(row(6, {}, { nth: { green: 1 } }))).toEqual(["/goal/pattern/nth/green"]);
     expect(paths(row(6, {}, { nth: { red: 0 } }))).toEqual(["/goal/pattern/nth/red"]);
     expect(paths(row(6, {}, { nth: [] }))).toEqual(["/goal/pattern/nth"]);
-    expect(paths(row(6, {}, { ask: "thing", at: 25 }))).toEqual(["/goal/pattern"]);
+    expect(paths(row(6, { box: ["blue"] }, { ask: "thing", at: 25 }))).toEqual(["/goal/pattern"]);
     const cards = {
       line: {
         places: 4,

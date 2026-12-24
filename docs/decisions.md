@@ -6227,6 +6227,9 @@
 - **Three numbers never tell a step that changes**, and four that are also each the two before together are refused.
 - **Braces stand beside no spacing**: what one gap comes to is what the child works out, so nothing the drawing or its counters say may tell it: the line then has no counter `length`. Worths that disagree are refused.
 - **A fork over a row that keeps a step** supposes a place, `suppose {at}`, as one over a part does; the numbers on the way are laid by the line's own cards.
+- **A row says itself that it goes on**, `"goes_on": true`, only where no goal does: a fork's scene has none, and its row would end at place 10 while its words ask place 140.
+- **A thing asked past a row with no options** is named by the first place that gives it: the buttons of a task solved alone are beside the sheet, and the same answers on the panel would stand twice and lie under the open buttons on a phone.
+- **A row that goes on turns by whole copies of its part** on a phone, not by tens, and only a row with no numbers turns.
 
 — *Why:* spec's map of the lessons of grade 3 builds three on `line`: patterns, whose key counts what each stage of a figure adds and asks the fifteenth; posts and gaps, whose statement gives the metres between two trees that are no neighbours; remainders, whose part of five goes on to place 140 and past it. A figure in cells is what a statement's picture shows, a lesson's step rings the squares a stage added, and the count stays the kind's to make, so a scene cannot state a number its picture does not have. The two colours, with a mark on the added ones, show the step before a number is said. Any three numbers fit some step that changes by one number, so a row of three would prove an answer the statement does not. The course's numbers go to 1000 in grade 3, and an answer read off the scene stays the key at any of them.
 
@@ -6243,9 +6246,12 @@
 - the worth of a run as the spacing with a flag that hides it: the counters, the bar and a post's label tell the length by the spacing, each to be silenced;
 - a worth on a gap alone, with a brace for the drawing only: the solver would not know what the statement gives;
 - the unknown run's worth given where the goal is another's: a "?" over one run and a question of another read as two questions;
-- cards to 1000 in every kind: the other kinds' cards are drawn and counted to 100 at sizes of their own.
+- cards to 1000 in every kind: the other kinds' cards are drawn and counted to 100 at sizes of their own;
+- a goal beside a supposition only for the sign that the row goes on: the search lists no supposition, so such a goal would never be met;
+- the thing itself as a key, `["shell"]`: a key names parts of the panel, and a thing is none;
+- the twelve prints laid in lines of six by the scene: an iPad has room for one line, and two would tell the part there too.
 
-— *Consequence:* `kinds/line/figure.ts`, `kinds/line/braces.ts` and `kinds/line/worth.ts`, new, with their tests; `kinds/line/posts.ts`, `kinds/line/things.ts`, `kinds/line/pattern.ts`, `kinds/line/suppose.ts`, `kinds/line/round.ts`, `kinds/line/line.ts`, `kinds/line/kind.ts`, `kinds/line/parts.ts`, `kinds/line/schema.ts`, `kinds/line/registry.ts`, `kinds/line/line.schema.json`, `kinds/line/line.handles.json` and the vectors `patterns-3-*`, `posts-and-gaps-3-*` and `remainders-3-*`; `drawing/line/figure.ts` and `drawing/line/braces.ts`, new, with their tests; `template/line-patterns-3.engines.test.ts`; the layout, the box, the picture, the showings, the words, the sample and the look of `drawing/line/`; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/line/figure.ts`, `kinds/line/braces.ts` and `kinds/line/worth.ts`, new, with their tests; `kinds/line/posts.ts`, `kinds/line/things.ts`, `kinds/line/pattern.ts`, `kinds/line/suppose.ts`, `kinds/line/round.ts`, `kinds/line/line.ts`, `kinds/line/kind.ts`, `kinds/line/parts.ts`, `kinds/line/schema.ts`, `kinds/line/registry.ts`, `kinds/line/line.schema.json`, `kinds/line/line.handles.json` and the vectors `patterns-3-*`, `posts-and-gaps-3-*` and `remainders-3-*`; `drawing/line/figure.ts` and `drawing/line/braces.ts`, new, with their tests; `kinds/line/onward.ts`, new; `template/line-patterns-3.engines.test.ts` and `template/line-remainders-3.engines.test.ts`; the layout, the box, the picture, the showings, the words, the sample and the look of `drawing/line/`; `docs/architecture.md`; `run/DEBT.md`.
 
 ## The log of moves, and the kind `moves`
 

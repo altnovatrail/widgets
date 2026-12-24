@@ -1,0 +1,70 @@
+{
+  "description": "The fourth task of the stage solved alone in grade 3's lesson of remainders, the twin of remainders-story-bell-passes: seven friends in a ring pass a bell the way of the arrow, from Otto; 105 of the 108 passes are 15 whole turns, and three more go to Pia, Omar and Lola. The answer is a button beside the sheet, so the ring has no options, and its key is Lola's place, 1.",
+  "scene": {
+    "line": {
+      "places": 7,
+      "first": 1,
+      "closed": true,
+      "things": {
+        "lola": {
+          "picture": "girl",
+          "name": "Lola"
+        },
+        "omar": {
+          "picture": "boy",
+          "name": "Omar"
+        },
+        "pia": {
+          "picture": "girl",
+          "name": "Pia"
+        },
+        "otto": {
+          "picture": "boy",
+          "name": "Otto"
+        },
+        "ines": {
+          "picture": "girl",
+          "name": "Ines"
+        },
+        "jun": {
+          "picture": "boy",
+          "name": "Jun"
+        },
+        "zoe": {
+          "picture": "girl",
+          "name": "Zoe"
+        }
+      },
+      "holds": ["lola", "omar", "pia", "otto", "ines", "jun", "zoe"]
+    },
+    "operations": {},
+    "goal": {
+      "lands": {
+        "from": 4,
+        "step": 1,
+        "jumps": 108,
+        "way": "anticlockwise"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "landed": [
+        3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1,
+        7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5,
+        4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2,
+        1, 7, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1
+      ]
+    }
+  }
+}

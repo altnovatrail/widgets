@@ -1,0 +1,21 @@
+{
+  "description": "A line of bare places, which lays no sign after its last.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "goes_on": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/goes_on",
+        "message": "a row that goes on only of an open row of things lying flat, with none of posts, gears, clues, story, room, end_words or squares"
+      }
+    ]
+  }
+}

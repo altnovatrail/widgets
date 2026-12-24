@@ -229,6 +229,16 @@ export function lineKind(
           });
         }
       }
+      // Any other goal asks the row as it is drawn, whose end the sign that it goes on would deny.
+      if (line?.goesOn && goal !== null) {
+        const past = goal.goal.name === "pattern" && pastRow(line, goal.options as PatternOptions);
+        if (!past) {
+          errors.push({
+            path: "/line/goes_on",
+            message: "a row that goes on beside no goal, or one that asks past the row",
+          });
+        }
+      }
       const playsChoice = chosen.size === 0 || chosen.has("choose");
       if (line !== undefined && far != null && far > lastPlace(line) && !playsChoice) {
         errors.push({

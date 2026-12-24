@@ -9,6 +9,7 @@ import type { Line, State } from "../../kinds/line/line.js";
 import {
   answerAt,
   answers,
+  firstGiven,
   holdsWhat,
   numberOf,
   type Pattern,
@@ -73,7 +74,7 @@ export interface Answer {
  * The answer of a goal of patterns at a state: the thing the rule puts on the "?" the goal asks
  * about, else on every place to fill, right where the place holds it or, on the "?", wherever what
  * answers it — the thing put there, else the thing chosen — meets the goal; the thing of the box it asks, or the things of the box that
- * show the number, or the place of a stage; and the places of the thing a count counts, none where it counts past the row.
+ * show the number, or the place of a stage; on a line with no box, the first place that gives the thing asked past the row; and the places of the thing a count counts, none where it counts past the row.
  */
 export function answerOf(line: Line, goal: PatternOptions, state: State): Answer {
   const { pattern } = goal;
@@ -85,8 +86,11 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
     const drawn = figures ? thingOn(line, pattern, i) : null;
     return drawn === null ? { card: wanted, dots } : line.things.get(drawn);
   };
+  // With no box, the place that gives the thing asked past the row says it: the place is like that one.
+  const at =
+    goal.thing !== null && line.box.length === 0 ? (firstGiven(line, goal.thing) ?? null) : goal.at;
   const places = Array.from({ length: line.places }, (_, i) => line.first + i).filter((place) =>
-    goal.at === null ? toFill(line, place) : place === goal.at,
+    at === null ? toFill(line, place) : place === at,
   );
   const chose = goal.at !== null && answers(line, goal, answerAt(line, goal.at, state));
   return {

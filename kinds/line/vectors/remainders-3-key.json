@@ -1,5 +1,5 @@
 {
-  "description": "The key of grade 3's lesson of remainders: a part of five fruit repeats along a row that goes on; which is at place 138? 27 whole parts end at 135, and 3 are left: the third of the part, the lemon.",
+  "description": "The key of grade 3's lesson of remainders: a part of five fruit repeats along a row that goes on; which is at place 138? 27 whole parts end at 135, and 3 are left: the third of the part, the lemon. The options stand by the alphabet, so that the third of them is not the third of the part. Only to look at, as the lesson's marks judge the fruit ringed and the option tapped.",
   "scene": {
     "line": {
       "places": 10,
@@ -33,11 +33,9 @@
         "banana",
         "kiwi"
       ],
-      "box": ["apple", "pear", "lemon", "banana", "kiwi"]
+      "box": ["apple", "banana", "kiwi", "lemon", "pear"]
     },
-    "operations": {
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "pattern": {
         "ask": "thing",
@@ -48,35 +46,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "choose": "banana"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "banana"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "lemon"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "lemon"
-        },
-        "goal": true
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": ["box-lemon"],
     "asks": "parts",

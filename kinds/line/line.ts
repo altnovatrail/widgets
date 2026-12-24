@@ -8,7 +8,8 @@
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
 // look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, what each cut
-// or gap takes, by each.ts, and what several gaps come to at once, by braces.ts.
+// or gap takes, by each.ts, what several gaps come to at once, by braces.ts, and that its row goes
+// on past the last place, by onward.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
@@ -19,6 +20,7 @@ import { mostSquares, sideOf } from "./figure.js";
 import { type Gears, readGears } from "./gears.js";
 import { type Lines, readLines } from "./lines.js";
 import { type LineLook, lookMembers, maxBodyPlaces, readLineLook } from "./look.js";
+import { onwardTaken } from "./onward.js";
 import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Thing, type Things } from "./things.js";
@@ -65,6 +67,8 @@ export interface Line extends Things, LineLook, Ring {
   readonly braces: Braces | null;
   /** Whether each square of a figure on a place is a part of its own. */
   readonly squares: boolean;
+  /** Whether the statement's row goes on past the last place, where no goal tells it. */
+  readonly goesOn: boolean;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -193,6 +197,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
         "each",
         "braces",
         "squares",
+        "goes_on",
         ...lookMembers,
         ...ringMembers,
       ],
@@ -266,6 +271,7 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     each,
     braces: null,
     squares: false,
+    goesOn: false,
     ...things,
     ...look,
     ...noRing,
@@ -283,6 +289,9 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   if (squares === true) {
     squaresTaken({ ...line, posts: posts ?? [] }, o, pointer(path, "squares"), errors);
   }
+  const goesOn =
+    o.goes_on === undefined ? false : readBoolean(o.goes_on, pointer(path, "goes_on"), errors);
+  if (goesOn === true) onwardTaken(o, pointer(path, "goes_on"), errors);
   if (look.numbers === "back" && (closed || gears != null)) {
     errors.push({
       path: pointer(path, "numbers"),
@@ -306,9 +315,10 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     ring === undefined ||
     braces === undefined ||
     squares === undefined ||
+    goesOn === undefined ||
     errors.length > before
     ? undefined
-    : { ...line, posts, clues, story, gears, lines, braces, squares, ...ring };
+    : { ...line, posts, clues, story, gears, lines, braces, squares, goesOn, ...ring };
 }
 
 /** The members of a line beside which no square of a figure is a part. */

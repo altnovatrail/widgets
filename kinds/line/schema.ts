@@ -15,6 +15,7 @@ import { gearsSchema } from "./gears.js";
 import { besideBody, besideSquares, maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
 import { lookSchema, maxBodyPlaces } from "./look.js";
+import { onwardRules, onwardSchema } from "./onward.js";
 import { allows, holding, type Registry, type Schema } from "./operation.js";
 import { lineCounters } from "./posts.js";
 import { ringRules, ringSchema } from "./ring.js";
@@ -278,6 +279,7 @@ export function lineSchema(registry: Registry): Schema {
           each: eachSchema(),
           braces: bracesSchema(),
           squares: squaresSchema,
+          goes_on: onwardSchema,
           ...lookSchema(),
           ...ringSchema(maxPlaces),
         },
@@ -288,10 +290,12 @@ export function lineSchema(registry: Registry): Schema {
           after: ["holds"],
           end_words: ["holds"],
           squares: ["things"],
+          goes_on: ["holds"],
         },
         allOf: [
           ...ringRules(),
           ...bracesRules(),
+          ...onwardRules(),
           ...(
             [
               ["closed", { description: "A ring.", const: true }],
@@ -527,7 +531,7 @@ export function lineSchema(registry: Registry): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks the thing on a row's \"?\" or the name on a place of a queue, that thing's part of the row of options, or of a line with none the first place that gives it; where it asks which gears turn like one, their places' parts, or which way a gear turns, its way's part; or untold, where the clues of a queue, or gears whose driver's way is not told, leave the answer open.",
         oneOf: [
           searchKeySchema,
           {

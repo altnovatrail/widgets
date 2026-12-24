@@ -256,7 +256,7 @@ export function gearsSchema(maxPlaces: number): {
     keys: [
       {
         description:
-          "The places of the other gears that turn the same way as the one asked, each by its number, its part on the widget; none where none does.",
+          "The places of the other gears that turn the same way as the one asked, each by its number, its part on the widget; none where none does. Or, of a goal of patterns on a line with no row of options, the first place that gives the thing asked, alone.",
         type: "array",
         items: {
           description: "A place's part, its number.",
