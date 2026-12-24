@@ -1,0 +1,82 @@
+{
+  "description": "The task paths-cells-parrot-flies-over-map of the lesson of paths of grade 3, the twin of paths-parrot-flies-over-map seen flat: a board of 6 by 5, the parrot on D4 facing down, and a program only shown, a frame of a step, a turn to the right and two steps run three times, then a turn to the left and a step. It lands on the castle on A3, the key; the other places are where the task's mistakes end. No move plays the strip.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 5,
+      "things": {
+        "castle": {
+          "picture": "castle"
+        },
+        "tent": {
+          "picture": "tent"
+        },
+        "house": {
+          "picture": "house"
+        },
+        "island": {
+          "picture": "island"
+        },
+        "mountain": {
+          "picture": "mountain"
+        }
+      },
+      "holds": {
+        "A3": "castle",
+        "F2": "tent",
+        "C3": "house",
+        "B4": "island",
+        "B3": "mountain"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "D4",
+        "figure": {
+          "picture": "parrot"
+        },
+        "faces": "down",
+        "arrows": [
+          {
+            "repeat": 3,
+            "arrows": ["step", "turn-right", "step", "step"]
+          },
+          "turn-left",
+          "step"
+        ],
+        "shown": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "shown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-castle"],
+    "asks": "parts",
+    "witness": {
+      "at": "A3",
+      "way": ["D4", "E4", "E3", "E2", "E1", "D1", "C1", "B1", "B2", "B3"],
+      "faces": "up"
+    }
+  }
+}

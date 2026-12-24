@@ -1,20 +1,28 @@
 {
-  "description": "The fork of the lesson of paths of grade 3: a frame of two steps and a turn to the left, run six times, takes the robot, on D4 of a board of 5 by 5 facing up, round a square: four runs bring it home, facing up again, so it ends where two runs do, on B2 with the star. Three options set the program of one run, of two and of four, each walked by walk_option, the figure turning as it goes: one ends on B4, two on B2, four on D4. The goal is the program that ends where the six runs do, two.",
+  "description": "The first step of the fork of the lesson of paths of grade 3: a frame of two steps and a turn to the left takes the robot, on its house on D4 of a board of 4 by 5 facing up, round a square, a side a run. Three options set the program of one run, of two and of four, each walked by walk_option, the figure turning as it goes: one ends on the cup, B4, two on the star, B2, four on the house, facing up again. The goal is the program that brings it home, four.",
   "scene": {
     "sheet": {
-      "rows": 5,
+      "rows": 4,
       "cols": 5,
       "things": {
-        "star": {
-          "picture": "star"
+        "house": {
+          "picture": "house"
         },
         "cup": {
           "picture": "cup"
+        },
+        "star": {
+          "picture": "star"
+        },
+        "kite": {
+          "picture": "kite"
         }
       },
       "holds": {
+        "D4": "house",
+        "B4": "cup",
         "B2": "star",
-        "B4": "cup"
+        "D2": "kite"
       }
     },
     "view": "flat",
@@ -74,7 +82,7 @@
     ],
     "goal": {
       "strip_to": {
-        "thing": "star"
+        "thing": "house"
       }
     }
   },
@@ -130,19 +138,19 @@
       },
       {
         "move": {
-          "option": "b"
+          "option": "c"
         },
         "state": {
           "marks": {},
           "option_walked": "c",
-          "option": "b"
+          "option": "c"
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": ["option-b"],
+    "key": ["option-c"],
     "asks": "parts",
     "witness": {
       "options": [
@@ -155,14 +163,14 @@
         },
         {
           "option": "b",
-          "fits": true,
+          "fits": false,
           "at": "B2",
           "way": ["D4", "C4", "B4", "B3"],
           "faces": "down"
         },
         {
           "option": "c",
-          "fits": false,
+          "fits": true,
           "at": "D4",
           "way": ["D4", "C4", "B4", "B3", "B2", "C2", "D2", "D3"],
           "faces": "up"

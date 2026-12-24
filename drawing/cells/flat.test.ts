@@ -193,6 +193,7 @@ describe("what a state lays over the panel", () => {
     const riddle = flat("positions-riddle");
     expect(flatShown(riddle, stateAfter(riddle), flatLayout(riddle, PANEL))).toEqual({
       card: { figures: [], stamps: [] },
+      things: [],
       stamps: [],
       way: [],
       laid: { figures: [], stamps: [] },

@@ -36,7 +36,7 @@
     "errors": [
       {
         "path": "/goal/strip_faces",
-        "message": "the figure ends on B1 facing up, with no thing on the next cell that way, so the goal has no answer"
+        "message": "the figure ends on B1 facing up, with no thing straight ahead before a wall, a hole or the sheet's side, so the goal has no answer"
       }
     ]
   }

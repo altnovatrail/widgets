@@ -5,8 +5,9 @@
 // next arrow; one that leads off the sheet, onto a hole or a stone or across a wall is refused, and
 // the figure stays. It reads the sheet's holes, stones and walls alone and knows nothing of the
 // scene's other operations, as a piece does: a cut the learner makes, paint or a figure laid stops
-// no arrow. One goal asks the thing on the cell where the figure lands after the last arrow; the
-// other asks that it land on a thing the scene names, which tells a task's options apart.
+// no arrow. One goal asks the thing on the cell where the figure lands after the last arrow; another
+// asks that it land on a thing the scene names, which tells a task's options apart; and a third asks
+// that so many arrows be done, the end of a frame's run among them, where a lesson's step stops.
 // A strip may leave arrows empty for the learner to write, beside the row of options of arrows: a fill puts
 // an arrow of the box on an empty one, in place of the one put there before, and the figure back on
 // the cell it starts on; the state keeps the arrows put, and no arrow is done while one is empty.
@@ -892,6 +893,65 @@ export const stripTo: Goal<StripToOptions> = {
   },
 };
 
+/** The strip and how many of its arrows are to be done; no strip where its own parameters fail. */
+export interface StripDoneOptions {
+  readonly strip?: StripOptions;
+  readonly arrows: number;
+}
+
+/**
+ * So many arrows of the strip are done, each frame's counted as often as it repeats them: where a
+ * lesson's step asks a learner to stop, at the end of a frame's first run. The key is the fewest
+ * moves, which are the arrows themselves. A strip no move plays that far refuses the scene.
+ */
+export const stripDone: Goal<StripDoneOptions> = {
+  name: "strip_done",
+  schema: {
+    description:
+      "So many arrows of the strip are done and no more, each frame's counted as often as it repeats them, as the state's place on the strip counts them; the scene allows the operation strip, gives every arrow of it, and lets its figure do that many.",
+    type: "object",
+    properties: {
+      arrows: {
+        description: "How many arrows, or commands, are done.",
+        type: "integer",
+        minimum: 1,
+        maximum: maxArrows,
+      },
+    },
+    required: ["arrows"],
+    unevaluatedProperties: false,
+  },
+
+  read(value, _sheet, path, errors, operations) {
+    const before = errors.length;
+    const o = object(value, path, errors, ["arrows"]);
+    const at = pointer(path, "arrows");
+    const arrows = o === undefined ? undefined : integer(o.arrows, at, errors, 1, maxArrows);
+    if (!operations.has("strip")) {
+      errors.push({ path, message: "the scene allows no operation strip, so no figure moves" });
+    }
+    const strip = operations.get("strip") as StripOptions | undefined;
+    if (strip?.shown) {
+      errors.push({ path, message: "the strip is only shown, so no move does an arrow of it" });
+    } else if (strip?.box !== undefined) {
+      errors.push({
+        path,
+        message: "the strip has empty arrows to fill, so the scene tells no arrow done",
+      });
+    } else if (strip !== undefined && arrows !== undefined && arrows >= strip.way.length) {
+      errors.push({
+        path: at,
+        message: `${arrows} arrows done, and the figure can do ${strip.way.length - 1} of the strip`,
+      });
+    }
+    if (errors.length > before || arrows === undefined) return undefined;
+    return strip === undefined ? { arrows } : { strip, arrows };
+  },
+
+  meets: (_sheet, goal, state) =>
+    goal.strip !== undefined && placeOn(goal.strip, state) === goal.arrows,
+};
+
 /** The strip and what its figure faces at the end; neither where the strip's parameters fail. */
 export type StripFacesOptions =
   | {
@@ -903,17 +963,34 @@ export type StripFacesOptions =
   | { readonly strip?: undefined };
 
 /**
- * What the figure looks at once it has done every arrow of a strip of commands: the thing on the
- * next cell the way it faces. The key is the thing's part, read off the scene, and a state meets
- * the goal where every arrow is done, as it meets the goal of the thing it lands on. A stone there
- * is a thing it faces, as a robot stands before a rock; the sheet's side, a wall between or a cell
- * with no thing refuses the scene, since the key would be no thing.
+ * The nearest cell straight ahead that holds a thing, over cells that hold none: undefined where
+ * the sheet's side, a wall or a hole comes first.
+ */
+function seenFrom(sheet: Sheet, from: number, faces: Direction): number | undefined {
+  let at = from;
+  for (;;) {
+    const next = stepTo(sheet, at, faces);
+    if (next === undefined || sheet.holes.has(next) || sheet.walls.has(wallKey(at, next))) {
+      return undefined;
+    }
+    if (thingIn(sheet, next) !== undefined) return next;
+    at = next;
+  }
+}
+
+/**
+ * What the figure looks at once it has done every arrow of a strip of commands: the first thing
+ * straight ahead of it, cell after cell the way it faces; what lies on its own cell is not ahead.
+ * The key is the thing's part, read off the scene, and a state meets the goal where every arrow is
+ * done, as it meets the goal of the thing it lands on. A stone there is a thing it faces, as a robot
+ * stands before a rock; the sheet's side, a wall or a hole before any thing refuses the scene, since
+ * the key would be no thing.
  */
 export const stripFaces: Goal<StripFacesOptions> = {
   name: "strip_faces",
   schema: {
     description:
-      "The figure has done every arrow of the strip; the key is the part of the thing on the next cell the way it then faces, thing-<id>. The scene allows the operation strip, which says the way its figure faces and gives every arrow; the figure can do them all, and a cell that holds a thing lies ahead of it, with no wall between.",
+      "The figure has done every arrow of the strip; the key is the part of the first thing straight ahead of it, cell after cell the way it then faces, thing-<id>. The scene allows the operation strip, which says the way its figure faces and gives every arrow; the figure can do them all, and a cell that holds a thing lies ahead of it, with no wall and no hole between.",
     type: "object",
     unevaluatedProperties: false,
   },
@@ -936,15 +1013,12 @@ export const stripFaces: Goal<StripFacesOptions> = {
     const end = endOf(sheet, strip, path, errors);
     if (end === undefined) return undefined;
     const faces = strip.faces[strip.faces.length - 1] as Direction;
-    const ahead = stepTo(sheet, end, faces);
-    const id =
-      ahead === undefined || sheet.walls.has(wallKey(end, ahead))
-        ? undefined
-        : thingIn(sheet, ahead);
+    const ahead = seenFrom(sheet, end, faces);
+    const id = ahead === undefined ? undefined : thingIn(sheet, ahead);
     if (ahead === undefined || id === undefined) {
       errors.push({
         path,
-        message: `the figure ends on ${cellName(sheet, end)} facing ${faces}, with no thing on the next cell that way, so the goal has no answer`,
+        message: `the figure ends on ${cellName(sheet, end)} facing ${faces}, with no thing straight ahead before a wall, a hole or the sheet's side, so the goal has no answer`,
       });
       return undefined;
     }

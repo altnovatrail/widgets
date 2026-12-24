@@ -1,0 +1,76 @@
+{
+  "description": "The second step of the fork of the lesson of paths of grade 3: the same board with the frame of two steps and a turn to the left run six times, only shown. Four runs bring the robot home, so it ends where two runs do, on B2, the star, the key; the cup is where one run ends, the kite where three do. No move plays the strip.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 5,
+      "things": {
+        "house": {
+          "picture": "house"
+        },
+        "cup": {
+          "picture": "cup"
+        },
+        "star": {
+          "picture": "star"
+        },
+        "kite": {
+          "picture": "kite"
+        }
+      },
+      "holds": {
+        "D4": "house",
+        "B4": "cup",
+        "B2": "star",
+        "D2": "kite"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "D4",
+        "figure": {
+          "picture": "robot"
+        },
+        "faces": "up",
+        "arrows": [
+          {
+            "repeat": 6,
+            "arrows": ["step", "step", "turn-left"]
+          }
+        ],
+        "shown": true
+      }
+    },
+    "goal": {
+      "strip_end": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "shown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-star"],
+    "asks": "parts",
+    "witness": {
+      "at": "B2",
+      "way": ["D4", "C4", "B4", "B3", "B2", "C2", "D2", "D3", "D4", "C4", "B4", "B3"],
+      "faces": "down"
+    }
+  }
+}

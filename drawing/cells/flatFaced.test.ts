@@ -1,5 +1,6 @@
 // A figure that faces a way on the flat panel of cells: the pointer at the side it faces beside its
-// look, upright, in the middle of a free cell and in the corner over a thing; its turn, which swings
+// look, upright, in the middle of a free cell and in the corner across from the cell's thing, which
+// gives way to it; its turn, which swings
 // the pointer the short way round, and its step; the walk of an option's program; the glyphs and
 // the words of commands, in English and Russian; the showings of the goal of what it faces; and
 // an empty command filled by two taps.
@@ -7,11 +8,14 @@ import { describe, expect, test } from "vitest";
 import { cells as kind } from "../../kinds/cells/index.ts";
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
 import type { State } from "../../kinds/cells/sheet.ts";
+import type { Box } from "../frame.ts";
 import { middle, named, PANEL, read, stateAfter, within } from "./flat.fixture.ts";
 import { flatLayout, flatParts, flatShown } from "./flat.ts";
 import {
   FACED,
+  facesWay,
   type Gliding,
+  givenWay,
   glideOf,
   optionWalk,
   walkerBox,
@@ -19,8 +23,9 @@ import {
   wayOf,
 } from "./flatFigure.ts";
 import { tap } from "./flatGesture.ts";
-import { moveParts, placeShown } from "./flatShowing.ts";
-import { arrowFigure, commandFigure } from "./flatStrip.ts";
+import { type FlatShowing, moveParts, placeShown, shownFigures } from "./flatShowing.ts";
+import { arrowFigure, commandFigure, undoesCommands } from "./flatStrip.ts";
+import { CORNERED } from "./flatThings.ts";
 import { arrowLabel, flatTapSaid, framedLabel } from "./text.ts";
 
 const play: Move = { strip: {} };
@@ -69,6 +74,47 @@ describe("a figure that faces a way", () => {
     expect(box.x + box.width).toBe(cell.x + cell.width - 1);
   });
 
+  test("sends the thing it stands on, smaller, to the corner across from it and back as it goes", () => {
+    const things = (state: State, gliding?: Gliding) =>
+      flatShown(key, state, l, undefined, undefined, 1, gliding).things;
+    // In reading order: the cup on C5, the book, the umbrella and the ball on D5.
+    const free = things(kind.start(key));
+    expect(free).toHaveLength(4);
+    expect(free.every((stamp) => stamp.box.width === l.thing)).toBe(true);
+    expect(l.stamps.some((stamp) => stamp.look === "thing")).toBe(false);
+    const cell = l.cells[14];
+    if (cell === undefined) throw new Error("none");
+    const [cup, ...others] = things(stateAfter(key, ...times(6)));
+    const side = Math.round(cell.width * CORNERED.share);
+    expect(cup?.box).toEqual({
+      x: cell.x + CORNERED.inset,
+      y: cell.y + CORNERED.inset,
+      width: side,
+      height: side,
+    });
+    expect(others).toEqual(free.slice(1));
+    // Half way from C5 to D5 the cup is half way back and the ball half way there.
+    const [six, end] = [stateAfter(key, ...times(6)), stateAfter(key, ...times(7))];
+    const glide = { ...(glideOf(key, six, end) as Gliding), share: 0.5 };
+    const half = things(end, glide);
+    expect(half[0]?.box.width).toBe((l.thing + side) / 2);
+    expect(half[3]?.box.width).toBe((l.thing + side) / 2);
+    expect([...givenWay(walkersOf(key, end), { ...glide, share: 0.25 })]).toEqual([
+      [19, 0.25],
+      [14, 0.75],
+    ]);
+  });
+
+  test("leaves the things to the layout where no figure faces a way", () => {
+    const plain = named("paths-2-riddle");
+    expect(facesWay(plain)).toBe(false);
+    expect(flatShown(plain, kind.start(plain), flatLayout(plain, PANEL)).things).toEqual([]);
+    expect(givenWay(walkersOf(plain, kind.start(plain)))).toEqual(new Map());
+    expect(facesWay(named("paths-3-riddle"))).toBe(true);
+    const swan = named("paths-cells-swan-seven-runs");
+    expect(flatShown(swan, kind.start(swan), flatLayout(swan, PANEL)).things).toHaveLength(5);
+  });
+
   test("swings its pointer the short way round as it turns, and goes over as it steps", () => {
     const [one, two, three] = [1, 2, 3].map((n) => stateAfter(key, ...times(n))) as State[];
     const turn = glideOf(key, one as State, two as State);
@@ -104,8 +150,9 @@ describe("a figure that faces a way", () => {
 });
 
 describe("commands on the strip", () => {
-  test("are drawn as no arrow of the page is, a turn to the right the left one mirrored", () => {
-    expect(commandFigure("step")).not.toEqual(arrowFigure("up"));
+  test("are drawn in looks of their own, no arrow of the page's, a turn to the right the left one mirrored", () => {
+    expect(commandFigure("step")).toEqual({ ...arrowFigure("up"), look: "command step" });
+    expect(commandFigure("turn-left").look).toBe("command turn");
     const [step, turn] = l.stamps.filter((stamp) => stamp.look === "strip-arrow");
     expect(step?.figures).toEqual([commandFigure("step")]);
     expect(turn).toMatchObject({
@@ -135,6 +182,19 @@ describe("commands on the strip", () => {
     );
   });
 
+  test("have the learner's undo over them where ▶ plays them, and nowhere else", () => {
+    expect(undoesCommands(key)).toBe(true);
+    // Only shown, the options' alone, a strip of the page's arrows, and no strip.
+    for (const other of [
+      "paths-3-fork-end",
+      "paths-3-fork",
+      "paths-key-strip",
+      "positions-riddle",
+    ]) {
+      expect(undoesCommands(named(other)), other).toBe(false);
+    }
+  });
+
   test("fill an empty one by two taps", () => {
     const gap = named("paths-3-gap");
     const laid = flatLayout(gap, PANEL);
@@ -154,4 +214,50 @@ test("the way of a program numbers its steps and no turn, and its answer is what
   expect(placeShown(faces, "way")).toEqual({ way: [15, 10, 11, 12, 7] });
   expect(placeShown(faces, "answer")).toEqual({ answer: [2] });
   expect(placeShown(key, "answer")).toEqual({ answer: [19] });
+  // What it faces two cells away, and the end of a frame's first run.
+  expect(placeShown(named("paths-cells-dolphin-last-look"), "answer")).toEqual({ answer: [6] });
+  const run = named("strip-done");
+  expect([placeShown(run, "way"), placeShown(run, "answer")]).toEqual([
+    { way: [7, 8] },
+    { answer: [8] },
+  ]);
+  // A frame's run that ends with a turn: the robot stands on that cell a command too early.
+  const turned = read({
+    sheet: { rows: 2, cols: 2 },
+    view: "flat",
+    operations: {
+      strip: {
+        from: "B1",
+        faces: "up",
+        figure: { picture: "robot" },
+        arrows: ["step", "turn-right", "step"],
+      },
+    },
+    goal: { strip_done: { arrows: 2 } },
+  });
+  expect([placeShown(turned, "way"), placeShown(turned, "answer")]).toEqual([
+    { way: [0] },
+    "nothing-to-show",
+  ]);
+});
+
+test("the way's number keeps off the thing that gave way to the robot, in the other upper corner", () => {
+  const state = stateAfter(key, ...times(6));
+  const parts = flatParts(key, state, l, "en");
+  const pills = (given: ReadonlySet<number>) => {
+    const asked = { lesson: undefined, highlights: [], names: false, given };
+    const showing = placeShown(key, "way") as FlatShowing;
+    return shownFigures(key, l, parts, { ...asked, showing })
+      .under.filter((drawn) => drawn.look === "way-pill")
+      .map((drawn) => drawn as unknown as Box);
+  };
+  const given = new Set(givenWay(walkersOf(key, state)).keys());
+  expect([...given]).toEqual([14]);
+  const [free, moved] = [pills(new Set()), pills(given)];
+  const cell = l.cells[14] as Box;
+  const cup = flatShown(key, state, l).things[0]?.box as Box;
+  expect(moved.filter((box, i) => box.x !== free[i]?.x)).toHaveLength(1);
+  const pill = moved.find((box, i) => box.x !== free[i]?.x) as Box;
+  expect(pill.x).toBeGreaterThanOrEqual(cup.x + cup.width);
+  expect(pill.x + pill.width).toBeLessThanOrEqual(cell.x + cell.width);
 });

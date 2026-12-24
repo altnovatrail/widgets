@@ -8,7 +8,8 @@
 // a thing, so that the thing still shows —, and with none as the finger, the strip's, or as a disc
 // with the table's glyph, the piece's. A strip's figure that faces a way takes the middle of its cell
 // or a larger corner, a pointer at the side it faces and its look, never turned, against the other,
-// so that a robot still stands upright; a turn swings the pointer round it.
+// so that a robot still stands upright; a turn swings the pointer round it. The thing of a cell it
+// shares goes smaller to the corner across from it, for the pointer would hide it in the middle.
 // Its part is "figure"; where a scene has more than one walker, each has a part of its own. The finger's
 // way, the operation path, is the finger on its last cell over a band from the middle of each cell
 // to the next and a dot on its first, which the state draws under the things; the trail the piece
@@ -34,7 +35,7 @@ import { circle, type Drawn, path, rect } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { optionStrips } from "./flatOptions.js";
 import { stripAt, stripOf } from "./flatStrip.js";
-import { cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
+import { between, cellThingFigures, inMiddle, type Stamp } from "./flatThings.js";
 import { flatThingName, flatWords, type Language, pieceName } from "./text.js";
 
 export { FIGURE_PART, optionFigurePart, STEP_PART };
@@ -172,14 +173,6 @@ export function glideOf(scene: Scene, before: State, state: State): Glide | unde
     ? undefined
     : { part: piece.part, from, to: piece.cell, trail };
 }
-
-/** The box a share of the way from one to another. */
-const between = (from: Box, to: Box, share: number): Box => ({
-  x: from.x + (to.x - from.x) * share,
-  y: from.y + (to.y - from.y) * share,
-  width: from.width + (to.width - from.width) * share,
-  height: from.height + (to.height - from.height) * share,
-});
 
 /** The ring inside the cell the figure of an option's walk could not enter; none while it walks. */
 export function stopFigures(walk: OptionWalk | undefined, cells: readonly Box[]): readonly Drawn[] {
@@ -478,6 +471,33 @@ function facedStamps(look: CellThing, box: Box, angle: number): readonly Stamp[]
       figures: cellThingFigures(look),
     },
   ];
+}
+
+/**
+ * Whether a figure of the scene faces a way, so that the things it may stand on give way to it: the
+ * state then lays them, each by where the figure stands.
+ */
+export const facesWay = (scene: Scene): boolean =>
+  stripOf(scene)?.faces !== undefined ||
+  (optionStrips(scene) ?? []).some(({ strip }) => strip.faces !== undefined);
+
+/**
+ * The cells a walker that faces a way stands on, each by its index with how far the cell's thing has
+ * given way to it, 1 all the way: a walker that glides takes one cell as it leaves the other.
+ */
+export function givenWay(
+  walkers: readonly Walker[],
+  gliding?: Gliding,
+): ReadonlyMap<number, number> {
+  const given = new Map<number, number>();
+  for (const walker of walkers) {
+    if (walker.faces === undefined) continue;
+    const from = gliding?.part === walker.part ? gliding.from : walker.cell;
+    const share = from === walker.cell ? 1 : (gliding?.share ?? 1);
+    given.set(walker.cell, share);
+    if (from !== walker.cell) given.set(from, 1 - share);
+  }
+  return given;
 }
 
 /**

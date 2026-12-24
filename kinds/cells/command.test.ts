@@ -1,6 +1,8 @@
 // A strip of commands, whose figure faces a way and turns: where it stands and faces at each place,
 // that a turn keeps its cell, its two forms kept apart by the reading and by the schema alike, the
-// goal of what it faces at its end, and the options' strips of one cell facing one way.
+// goals of what it faces at its end and of so many commands done, the options' strips of one cell
+// facing one way, and the states the steps of the lesson of paths of grade 3 ask for, each meeting its
+// step's goal and each wrong one not.
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
@@ -142,6 +144,26 @@ describe("the goal of what a figure faces", () => {
     expect(cells.meets(shown, { ...cells.start(shown), strip_at: 2 })).toBe(false);
   });
 
+  test("is the first thing straight ahead, over free cells, and never the one it stands on", () => {
+    // On C1 facing up it looks over B1 to the cup; on A1 itself the cup is under it.
+    const open = { ...board, walls: [] };
+    const from = (cell: string, faces: string) => ({
+      ...scene(program(cell, faces, ["turn-left"]), { strip_faces: {} }),
+      sheet: open,
+    });
+    expect(proofJson(prove(cells, from("C1", "right"), "0"))).toMatchObject({
+      key: ["thing-cup"],
+      witness: { at: "C1", faces: "up", ahead: "A1" },
+    });
+    expect(errors(from("A1", "down")).map((e) => e.path)).toEqual(["/goal/strip_faces"]);
+    // A wall two cells away stops the look as one beside it does, and so does a hole.
+    const walled = { ...from("C1", "right"), sheet: { ...open, walls: [["A1", "B1"]] } };
+    const holed = { ...from("C1", "right"), sheet: { ...open, holes: ["B1"] } };
+    for (const refused of [walled, holed]) {
+      expect(errors(refused).map((e) => e.path)).toEqual(["/goal/strip_faces"]);
+    }
+  });
+
   test.each([
     ["no thing ahead", program("C2", "up", ["step"])],
     ["the sheet's side ahead", program("B2", "up", ["step"])],
@@ -166,6 +188,95 @@ describe("the goal of what a figure faces", () => {
     // A strip that fails refuses the scene with its own errors alone.
     const bad = faces(program("Z9", "up", ["step"]));
     expect(errors(bad).every((e) => e.path.startsWith("/operations/strip"))).toBe(true);
+  });
+});
+
+describe("the goal of so many commands done", () => {
+  const done = (arrows: unknown, strip: unknown = program("B2", "up", ["step", "turn-left"])) =>
+    scene(strip, { strip_done: { arrows } });
+
+  test("is met at that place on the strip and at no other, and asks that many moves", () => {
+    const s = read(done(1));
+    const at_ = (n: number) => cells.meets(s, { ...cells.start(s), strip_at: n });
+    expect([0, 1, 2].map(at_)).toEqual([false, true, false]);
+    expect(proofJson(prove(cells, done(2), "0"))).toMatchObject({ key: 2 });
+    expect(valid(done(2))).toBe(true);
+    // The arrows of the page are counted alike.
+    expect(errors(done(2, { from: "C2", arrows: [{ repeat: 2, arrows: ["up"] }] }))).toEqual([]);
+  });
+
+  test("refuses more than the figure can do, a strip no move does, and no strip", () => {
+    const paths = (input: unknown) => errors(input).map((e) => e.path);
+    expect(paths(done(3))).toEqual(["/goal/strip_done/arrows"]);
+    // The rock on C3 stops the second step.
+    expect(errors(done(2, program("C1", "right", ["step", "step"])))).toEqual([
+      {
+        path: "/goal/strip_done/arrows",
+        message: "2 arrows done, and the figure can do 1 of the strip",
+      },
+    ]);
+    expect(paths(done(0))).toEqual(["/goal/strip_done/arrows"]);
+    expect(valid(done(0))).toBe(false);
+    expect(paths(done(1, { ...program("B2", "up", ["step"]), shown: true }))).toEqual([
+      "/goal/strip_done",
+    ]);
+    expect(paths(done(1, { ...program("B2", "up", [null]), box: ["step"] }))).toEqual([
+      "/goal/strip_done",
+    ]);
+    const none = {
+      sheet: board,
+      view: "flat",
+      operations: {},
+      goal: { strip_done: { arrows: 1 } },
+    };
+    expect(paths(none)).toEqual(["/goal/strip_done"]);
+    // A strip that fails refuses the scene with its own errors alone.
+    const bad = errors(done(1, program("Z9", "up", ["step"])));
+    expect(bad.every((e) => e.path.startsWith("/operations/strip"))).toBe(true);
+  });
+});
+
+describe("the steps of the lesson of paths of grade 3", () => {
+  const key = JSON.parse(
+    readFileSync(new URL("./vectors/paths-3-key.json", import.meta.url), "utf8"),
+  ).scene;
+  const places = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  test.each([
+    ["the first run of the frame", 3, "B4", "right"],
+    ["the second", 6, "C5", "down"],
+  ])(
+    "%s ends at its place alone, every other place a wrong state",
+    (_what, arrows, cell, faces) => {
+      const step = read({ ...key, goal: { strip_done: { arrows } } });
+      const met = places.filter((n) => cells.meets(step, { ...cells.start(step), strip_at: n }));
+      expect(met).toEqual([arrows]);
+      const options = optionsOf(step);
+      expect(options.way[arrows]).toBe((cell.charCodeAt(0) - 65) * 5 + Number(cell[1]) - 1);
+      expect(options.faces?.[arrows]).toBe(faces);
+    },
+  );
+
+  test("the next step after the first run leads right, not up the page", () => {
+    const { way } = optionsOf(read(key));
+    // B5 beside B4; A4 is up the page, where a reader who forgets the turn steps.
+    expect([way[3], way[4]]).toEqual([8, 9]);
+  });
+
+  test("the wrong things lie where the lesson says each mistake ends", () => {
+    const ends = (arrows: unknown) => {
+      const scene = read({
+        ...key,
+        goal: undefined,
+        operations: { strip: { ...key.operations.strip, arrows } },
+      });
+      const { way } = optionsOf(scene);
+      return scene.sheet.holds?.get(way[way.length - 1] as number);
+    };
+    const run = (turn: string) => ["step", turn, "step"];
+    expect(ends([{ repeat: 2, arrows: run("turn-right") }])).toBe("cup");
+    expect(ends([{ repeat: 3, arrows: run("turn-right") }, "step"])).toBe("umbrella");
+    expect(ends([{ repeat: 2, arrows: run("turn-left") }, "step"])).toBe("book");
   });
 });
 

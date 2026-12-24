@@ -4,7 +4,8 @@
 // arrow, a frame's bracket round its arrows with its count, and the arrows the scene gives; what a
 // state lays — the arrows put, and ▶ faded while it would play nothing —; where its figure stands;
 // and the strip's parts. A strip only shown has no ▶ and keeps its room, so that its arrows lie
-// where they do once a lesson's step plays the strip. The state changes no box here, so a tap moves nothing. A row of items is
+// where they do once a lesson's step plays the strip; a program of commands alone moves down then,
+// by the bar of the learner's undo that comes over the sheet. The state changes no box here, so a tap moves nothing. A row of items is
 // laid and drawn here for the strips of a task's options too, flatOptions.ts.
 import type { Scene } from "../../kinds/cells/kind.js";
 import {
@@ -37,6 +38,17 @@ import { arrowLabel, flatWords, framedLabel, type Language, stripWords } from ".
 /** The strip a scene plays by its own operation, or undefined where it plays none. */
 export const stripOf = (scene: Scene): StripOptions | undefined =>
   scene.operations.find(({ op }) => op.name === "strip")?.options as StripOptions | undefined;
+
+/**
+ * Whether the panel lays the learner's undo and reset over a scene: over a program of commands ▶
+ * plays, where a step asks to stop at a place on it and no tap takes a command back. A program
+ * only shown keeps no room for them: on a phone the sheet's height is worth more than two scenes
+ * that lie alike, and a lesson's step hides ▶ and the bar with their room by the host's taps.
+ */
+export function undoesCommands(scene: Scene): boolean {
+  const strip = stripOf(scene);
+  return strip?.faces !== undefined && strip.shown !== true;
+}
 
 export { arrowPart, BOX_PART, boxArrowPart, framedPart, PLAY_PART, runPart };
 
@@ -249,34 +261,26 @@ const TURNED: Readonly<Record<Direction, (x: number, y: number) => readonly [num
   left: (x, y) => [y, 100 - x],
 };
 
+const pointing = (arrow: Direction): string =>
+  `M${UP.map(([x, y]) => TURNED[arrow](x, y).join(" ")).join(" L")} Z`;
+
 /** An arrow of a direction as one figure in the square of 100 by 100. */
-export function arrowFigure(arrow: Direction): Drawn {
-  const points = UP.map(([x, y]) => TURNED[arrow](x, y).join(" "));
-  return path("sign", `M${points.join(" L")} Z`);
-}
+export const arrowFigure = (arrow: Direction): Drawn => path("sign", pointing(arrow));
 
-// A print of a shoe, its sole and its heel apart, with the middle of the print across at 0.
-const print = (x: number, y: number): string =>
-  [
-    `M${x - 11} ${y + 14} Q${x - 17} ${y - 18} ${x} ${y - 20} Q${x + 17} ${y - 18} ${x + 11} ${y + 14} Z`,
-    `M${x - 10} ${y + 21} L${x + 10} ${y + 21} Q${x + 10} ${y + 37} ${x} ${y + 37} Q${x - 10} ${y + 37} ${x - 10} ${y + 21} Z`,
-  ].join(" ");
-
-// An arrow bent back round the middle: half a ring from the right over the top, its head down at
-// the left, where a turn to the left goes.
+// An arrow that goes up and bends to the left, its head at the left, in the square of 100 by 100.
 const BENT = [
-  ...["M89 72 L89 52 A37 37 0 0 0 52 15 A37 37 0 0 0 15 52 L15 54"],
-  ...["L3 54 L24 82 L45 54 L33 54 L33 52 A19 19 0 0 1 52 33 A19 19 0 0 1 71 52 L71 72 Z"],
+  ...["M62 92 L86 92 L86 50 Q86 21 57 21 L48 21 L48 7 L14 33 L48 59 L48 45"],
+  ...["L55 45 Q62 45 62 52 Z"],
 ].join(" ");
 
 /**
- * A command of a figure that turns, as one figure in the square of 100 by 100. A step is two
- * prints of shoes and not an arrow, which on this strip would read as a side of the page; a turn
- * is an arrow bent round the way the figure turns, a turn to the right the left one mirrored.
+ * A command of a figure that turns, as one figure in the square of 100 by 100, of the colour and the
+ * bend a task's picture and its words give it, "a green arrow", "a bent arrow": a step an arrow up
+ * whatever way the figure faces, a turn an arrow that goes up and bends to its side, a turn to the
+ * right the left one mirrored. Their looks part them from an arrow of the page, which is in the ink.
  */
 export function commandFigure(command: Command): Drawn {
-  if (command === "step") return path("sign", `${print(29, 55)} ${print(71, 29)}`);
-  return path("sign", BENT);
+  return command === "step" ? path("command step", pointing("up")) : path("command turn", BENT);
 }
 
 /** The figures of an arrow or a command, with the transform of its square where it is mirrored. */

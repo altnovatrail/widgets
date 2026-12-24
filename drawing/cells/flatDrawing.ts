@@ -35,7 +35,16 @@ import {
   lieIn,
 } from "./flatCard.js";
 import { bounced, type SideTapped } from "./flatCuts.js";
-import { belowFloor, type Glide, glideOf, WALK_MS, walkedOut, walkMs } from "./flatFigure.js";
+import {
+  belowFloor,
+  type Glide,
+  givenWay,
+  glideOf,
+  WALK_MS,
+  walkedOut,
+  walkersOf,
+  walkMs,
+} from "./flatFigure.js";
 import {
   fills,
   flatMarks,
@@ -52,7 +61,7 @@ import { unfoldFigures } from "./flatPaper.js";
 import { HELD_NONE, type Held, refusalOn } from "./flatPieces.js";
 import { pileWords } from "./flatPile.js";
 import { type FlatShowing, joined, shownFigures, shownLines } from "./flatShowing.js";
-import { arrowPart, stripOf } from "./flatStrip.js";
+import { arrowPart, stripOf, undoesCommands } from "./flatStrip.js";
 import type { Stamp } from "./flatThings.js";
 import { layerKeeper, type Showings, type Shown } from "./showing.js";
 import { flatPanelSaid, flatTapRefused, flatTapSaid, flatWords } from "./text.js";
@@ -130,6 +139,10 @@ export class FlatDrawing
   protected override refuses(scene: Scene): boolean {
     const l = this.layout;
     return l !== undefined && refusesTap(scene, l);
+  }
+
+  protected override undoes(scene: Scene): boolean {
+    return undoesCommands(scene);
   }
 
   // The solver's lines lie under the sheet and the strip, so none moves a cell or an arrow.
@@ -274,6 +287,7 @@ export class FlatDrawing
       showing,
       highlights: this.highlights,
       names: this.#names,
+      given: new Set(givenWay(walkersOf(scene, state, walked)).keys()),
       ...(l.pile !== null && typeof state[PILE] === "string"
         ? { chosen: leafPart(state[PILE]) }
         : {}),
@@ -316,6 +330,7 @@ export class FlatDrawing
         // A pile's leaves, and what clear cards show, lie on the cells under the marks.
         ...over.laid.figures.map((drawn) => this.figure(drawn)),
         ...over.laid.stamps.map((stamp) => this.stamp(stamp)),
+        ...over.things.map((stamp) => this.stamp(stamp)),
         ...l.stamps.map((stamp) => this.stamp(stamp)),
         // A mark on the sheet lies under what the state lays, so no ring hides the finger or a
         // count's number; one on the strip, ▶ or the row of options over it, where ▶ would hide it.

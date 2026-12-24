@@ -1,0 +1,76 @@
+{
+  "description": "The task paths-cells-dolphin-last-look of the lesson of paths of grade 3, the twin of paths-dolphin-last-look seen flat: a board of 5 by 6, the dolphin on E5 facing left, and a program only shown, two steps, a turn to the right, three steps and a turn to the left. It ends on B3 facing left, and the first thing straight ahead of it is the island on B1, two cells away, the key. The octopus and the fish are what it faces with a turn missed, the ship with the last turn to the other side, the shell with a step missed. No move plays the strip.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 6,
+      "things": {
+        "octopus": {
+          "picture": "octopus"
+        },
+        "island": {
+          "picture": "island"
+        },
+        "ship": {
+          "picture": "ship"
+        },
+        "shell": {
+          "picture": "shell"
+        },
+        "fish": {
+          "picture": "fish"
+        }
+      },
+      "holds": {
+        "A3": "octopus",
+        "B1": "island",
+        "B5": "ship",
+        "C2": "shell",
+        "E2": "fish"
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "strip": {
+        "from": "E5",
+        "figure": {
+          "picture": "dolphin"
+        },
+        "faces": "left",
+        "arrows": ["step", "step", "turn-right", "step", "step", "step", "turn-left"],
+        "shown": true
+      }
+    },
+    "goal": {
+      "strip_faces": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "strip_at": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "strip": {}
+        },
+        "refused": "shown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thing-island"],
+    "asks": "parts",
+    "witness": {
+      "at": "B3",
+      "way": ["E5", "E4", "E3", "D3", "C3"],
+      "faces": "left",
+      "ahead": "B1"
+    }
+  }
+}

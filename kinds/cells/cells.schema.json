@@ -906,8 +906,24 @@
           "unevaluatedProperties": false
         },
         "strip_faces": {
-          "description": "The figure has done every arrow of the strip; the key is the part of the thing on the next cell the way it then faces, thing-<id>. The scene allows the operation strip, which says the way its figure faces and gives every arrow; the figure can do them all, and a cell that holds a thing lies ahead of it, with no wall between.",
+          "description": "The figure has done every arrow of the strip; the key is the part of the first thing straight ahead of it, cell after cell the way it then faces, thing-<id>. The scene allows the operation strip, which says the way its figure faces and gives every arrow; the figure can do them all, and a cell that holds a thing lies ahead of it, with no wall and no hole between.",
           "type": "object",
+          "unevaluatedProperties": false
+        },
+        "strip_done": {
+          "description": "So many arrows of the strip are done and no more, each frame's counted as often as it repeats them, as the state's place on the strip counts them; the scene allows the operation strip, gives every arrow of it, and lets its figure do that many.",
+          "type": "object",
+          "properties": {
+            "arrows": {
+              "description": "How many arrows, or commands, are done.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 648
+            }
+          },
+          "required": [
+            "arrows"
+          ],
           "unevaluatedProperties": false
         },
         "tangram_fill": {

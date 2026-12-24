@@ -45,8 +45,37 @@ export function cellThingFigures(thing: CellThing): readonly Drawn[] {
   return thingFigures(thing);
 }
 
-/** The stamp of each thing a cell holds, in reading order, at a side in the middle of its cell. */
-export function thingStamps(sheet: Sheet, cells: readonly Box[], side: number): readonly Stamp[] {
+/**
+ * What a thing takes of its cell once a walker that faces a way stands there: how far it lies in
+ * from the cell's upper left corner, in CSS px, and the share of the cell's side it is drawn at.
+ */
+export const CORNERED = { inset: 2, share: 0.46 } as const;
+
+/** The square of a thing in its cell's upper left corner, across from the walker's own. */
+function cornered(cell: Box): Box {
+  const side = Math.round(cell.width * CORNERED.share);
+  return { x: cell.x + CORNERED.inset, y: cell.y + CORNERED.inset, width: side, height: side };
+}
+
+/** The box a share of the way from one to another. */
+export const between = (from: Box, to: Box, share: number): Box => ({
+  x: from.x + (to.x - from.x) * share,
+  y: from.y + (to.y - from.y) * share,
+  width: from.width + (to.width - from.width) * share,
+  height: from.height + (to.height - from.height) * share,
+});
+
+/**
+ * The stamp of each thing a cell holds, in reading order, at a side in the middle of its cell. A
+ * cell a walker shares with its thing, `under` by the cell's index, has the thing so far on its way
+ * from there to the cell's corner, 1 in the corner.
+ */
+export function thingStamps(
+  sheet: Sheet,
+  cells: readonly Box[],
+  side: number,
+  under: ReadonlyMap<number, number> = new Map(),
+): readonly Stamp[] {
   return [...(sheet.holds ?? [])]
     .sort(([a], [b]) => a - b)
     .flatMap(([cell, id]) => {
@@ -54,7 +83,13 @@ export function thingStamps(sheet: Sheet, cells: readonly Box[], side: number): 
       const box = cells[cell];
       return thing === undefined || box === undefined
         ? []
-        : [{ look: "thing", box: inMiddle(box, side), figures: cellThingFigures(thing) }];
+        : [
+            {
+              look: "thing",
+              box: between(inMiddle(box, side), cornered(box), under.get(cell) ?? 0),
+              figures: cellThingFigures(thing),
+            },
+          ];
     });
 }
 

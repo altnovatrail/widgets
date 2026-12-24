@@ -1,0 +1,199 @@
+{
+  "description": "The task paths-cells-chick-hen-round-the-wall of the lesson of paths of grade 3, the twin of paths-chick-hen-round-the-wall seen flat, its programs in another order: a board of 7 by 5, the chick on D5 facing left, the hen on A5 and a wall under B4 and B5; five programs, each an option that sets a strip of commands. C — a frame of two steps, a turn to the right and a step, twice, then a step — goes round the wall's end to the hen. A comes to the hen through the wall, where it stops; B turns to the other side, D turns once too often, E is a step short. The scene allows no operation of its own: the pen on the sheet is the child's. The sequence chooses A, then C.",
+  "scene": {
+    "sheet": {
+      "rows": 7,
+      "cols": 5,
+      "walls": [["B4", "C4"], ["B5", "C5"]],
+      "things": {
+        "hen": {
+          "picture": "hen"
+        }
+      },
+      "holds": {
+        "A5": "hen"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "D5",
+            "figure": {
+              "picture": "chick"
+            },
+            "faces": "left",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "turn-right", "step"]
+              },
+              "turn-left",
+              "step"
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "D5",
+            "figure": {
+              "picture": "chick"
+            },
+            "faces": "left",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-left", "step"]
+              },
+              "step"
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "D5",
+            "figure": {
+              "picture": "chick"
+            },
+            "faces": "left",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-right", "step"]
+              },
+              "step"
+            ]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "strip": {
+            "from": "D5",
+            "figure": {
+              "picture": "chick"
+            },
+            "faces": "left",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-right", "step"]
+              },
+              "turn-right",
+              "step"
+            ]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "strip": {
+            "from": "D5",
+            "figure": {
+              "picture": "chick"
+            },
+            "faces": "left",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-right", "step"]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "hen"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "a"
+        },
+        "state": {
+          "marks": {},
+          "option": "a"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "C4",
+          "way": ["D5", "D4"],
+          "faces": "up",
+          "stops": "wall"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "G5",
+          "way": ["D5", "D4", "D3", "E3", "F3", "G3", "G4"],
+          "faces": "right"
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "at": "A5",
+          "way": ["D5", "D4", "D3", "C3", "B3", "A3", "A4"],
+          "faces": "right"
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "at": "B4",
+          "way": ["D5", "D4", "D3", "C3", "B3", "A3", "A4"],
+          "faces": "down"
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "at": "A4",
+          "way": ["D5", "D4", "D3", "C3", "B3", "A3"],
+          "faces": "right"
+        }
+      ]
+    }
+  }
+}

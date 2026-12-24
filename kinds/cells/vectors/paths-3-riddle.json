@@ -1,0 +1,149 @@
+{
+  "description": "The riddle of the lesson of paths of grade 3, which its box lays again: a board of 4 by 4 seen flat, the robot on D1 facing up, the gift on B3, rocks on B1 and D4; three programs, each an option that sets a strip of commands — A a frame of two steps and a turn to the right, twice; B a frame of a step, a turn to the right and a step, twice; C a turn to the right, then a frame of two steps and a turn to the left, twice. The scene allows no operation of its own; the goal is the program that brings the robot to the gift, C. A would end on the gift, but its second step is onto the rock on B1; B ends on D3, and on the gift for a reader who starts each run facing up. The sequence chooses B, then C.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "gift": {
+          "picture": "gift"
+        },
+        "rock": {
+          "picture": "rock",
+          "blocks": true
+        }
+      },
+      "holds": {
+        "B3": "gift",
+        "B1": "rock",
+        "D4": "rock"
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-right"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              {
+                "repeat": 2,
+                "arrows": ["step", "turn-right", "step"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "strip": {
+            "from": "D1",
+            "figure": {
+              "picture": "robot"
+            },
+            "faces": "up",
+            "arrows": [
+              "turn-right",
+              {
+                "repeat": 2,
+                "arrows": ["step", "step", "turn-left"]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "strip_to": {
+        "thing": "gift"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "at": "C1",
+          "way": ["D1"],
+          "faces": "up",
+          "stops": "stone"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "at": "D3",
+          "way": ["D1", "C1", "C2", "C3"],
+          "faces": "down"
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "at": "B3",
+          "way": ["D1", "D2", "D3", "C3"],
+          "faces": "left"
+        }
+      ]
+    }
+  }
+}

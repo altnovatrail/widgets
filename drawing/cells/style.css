@@ -44,6 +44,9 @@
   --track: #8a948e;
   --chosen: #0071e3;
   --finger-edge: #6b4a2f;
+  /* The arrows of a figure's commands: a step green, a turn orange, as a task's picture has them. */
+  --command-step: #3cae5c;
+  --command-turn: #f28c38;
   /* The card's mirror, a bar of silver, and the paper's back where a part is folded over on the
      flat panel, a tone off the cell's ground. */
   --mirror: #b9c3cd;
@@ -112,6 +115,8 @@
   --track: #7d8882;
   --chosen: #4f9bff;
   --finger-edge: #4a3320;
+  --command-step: #3cae5c;
+  --command-turn: #f28c38;
   --mirror: #8b98a5;
   --mirror-edge: #c3ccd5;
   --flat-back: #34403a;
@@ -154,6 +159,9 @@ body {
   gap: 8px;
   padding: 8px 10px 0;
   min-height: 46px;
+}
+.bar[hidden] {
+  display: none;
 }
 .bar button {
   font: inherit;
@@ -449,6 +457,19 @@ body {
 }
 .strip-arrow .sign {
   fill: var(--ink);
+}
+/* A command of a figure that turns, in the colours a task's words name, edged with the ink so that
+   it reads on the cell's ground in either theme. */
+.strip-arrow .command {
+  stroke: var(--ink);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.strip-arrow .command.step {
+  fill: var(--command-step);
+}
+.strip-arrow .command.turn {
+  fill: var(--command-turn);
 }
 .strip-play .button {
   fill: var(--ink);

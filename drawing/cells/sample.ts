@@ -76,6 +76,7 @@ export const SAMPLE: readonly string[] = [
   "rows-and-columns-fork.json",
   "rows-and-columns-frame-of-five.json",
   "sieve-div-56-d3-2.json",
+  "strip-done.json",
   "route-par-56-d3-3.json",
   "sides-gaps-56-d3-2.json",
   "turn-hole.json",

@@ -26,6 +26,7 @@ import { PILE, type PileOptions, UNTOLD } from "../../kinds/cells/pile.js";
 import { cellAt, cellName, type Sheet, type State } from "../../kinds/cells/sheet.js";
 import {
   cellsGone,
+  type StripDoneOptions,
   type StripEndOptions,
   type StripFacesOptions,
 } from "../../kinds/cells/strip.js";
@@ -104,7 +105,15 @@ const PLACES: Readonly<
     const way = cellsGone((options as StripEndOptions).strip?.way ?? []);
     return { way: way.slice(1), answer: way.slice(-1) };
   },
-  // The same way, and the answer the cell ahead of the figure at its end.
+  // The same way as far as the arrows asked go; the answer is the cell the figure then stands on, and
+  // none where a turn ends it, since the figure stands on that cell a command too early.
+  strip_done: (options) => {
+    const { strip, arrows } = options as StripDoneOptions;
+    const way = strip?.way.slice(0, arrows + 1) ?? [];
+    const turned = way[arrows] === way[arrows - 1];
+    return { way: cellsGone(way).slice(1), answer: turned ? [] : way.slice(-1) };
+  },
+  // The way to its end, and the answer the cell of the thing ahead of the figure there.
   strip_faces: (options) => {
     const { strip, ahead } = options as StripFacesOptions & { readonly ahead?: number };
     return {
@@ -378,6 +387,8 @@ export interface FlatAsked {
   readonly names: boolean;
   /** The part of the leaf of a pile the state holds chosen, whose ring its marks leave in sight. */
   readonly chosen?: string;
+  /** The cells a walker that faces a way stands on, whose thing gave way to the upper left corner. */
+  readonly given?: ReadonlySet<number>;
 }
 
 /**
@@ -402,7 +413,8 @@ function cellsOf(scene: Scene, id: string): readonly number[] {
  * its sides, a run of cells in a row or a column one outline, a square's row or column one round
  * its own run, whatever else is marked; a lesson's next move and the solver's
  * outcomes and best path, each a ring inside its cell, the path's with the places of its moves on a
- * pill, under the way's number where the cell carries one; the way of a goal, a ring inside each
+ * pill, under the way's number where the cell carries one, a pill going to the upper right corner of
+ * a cell whose thing gave way to its walker's in the upper left; the way of a goal, a ring inside each
  * cell with the numbers of the steps that reach it, the cell an option's strip ends on off the
  * goal in the ring of a stop, and the goal's answer, a ring inside its cells. Over what the state
  * lays, a piece the tutor lays faded over the hole, over the figures laid there; and the same marks
@@ -501,10 +513,18 @@ export function shownFigures(
   }
   const way = asked.showing?.way ?? [];
   const leafPills: Drawn[] = [];
-  const pill = (look: string, box: Box, label: string, lower: boolean): readonly Drawn[] => {
-    const top = cornerPill(box, label, size, "left");
-    const at = lower ? { ...top, y: top.y + top.height + 1 } : top;
-    return pillFigures(look, at, label, size);
+  const pill = (
+    look: string,
+    box: Box,
+    label: string,
+    at: number | undefined,
+    lower = false,
+  ): readonly Drawn[] => {
+    const given =
+      at !== undefined && asked.given?.has(at) === true && sheet.holds?.has(at) === true;
+    const top = cornerPill(box, label, size, given ? "right" : "left");
+    const lies = lower ? { ...top, y: top.y + top.height + 1 } : top;
+    return pillFigures(look, lies, label, size);
   };
   const ring = (mark: Mark): void => {
     const box = boxes.get(mark.id);
@@ -520,7 +540,8 @@ export function shownFigures(
       const at = { ...own, x: clear.x - own.width / 2, y: clear.y - own.height / 2 };
       leafPills.push(...pillFigures("step", at, label, size));
     } else if (mark.label !== undefined) {
-      to.push(...pill("step", box, placesSaid(mark.label), at !== undefined && way.includes(at)));
+      const lower = at !== undefined && way.includes(at);
+      to.push(...pill("step", box, placesSaid(mark.label), at, lower));
     }
   };
   for (const mark of marks) if (!OUTLINED.has(mark.kind)) ring(mark);
@@ -536,7 +557,7 @@ export function shownFigures(
     const box = cell(at);
     if (box === undefined) continue;
     if (at !== stop) rings.push(outline("mark way", inside(box, SHOWN.inset), SHOWN.r));
-    rings.push(...pill("way", box, stepsSaid(reached, pillHolds(box, size)), false));
+    rings.push(...pill("way", box, stepsSaid(reached, pillHolds(box, size)), at));
   }
   const stopped = stop === undefined ? undefined : cell(stop);
   if (stopped !== undefined) {

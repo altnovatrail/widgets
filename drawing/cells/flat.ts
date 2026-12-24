@@ -62,7 +62,9 @@ import {
   slitFigures,
 } from "./flatCuts.js";
 import {
+  facesWay,
   type Gliding,
+  givenWay,
   optionWalk,
   stopFigures,
   walkerParts,
@@ -613,7 +615,7 @@ export function flatLayout(
       ...(laid === null ? [] : piecesFigures(laid, shows)),
     ],
     stamps: [
-      ...thingStamps(scene.sheet, cells, thing),
+      ...(facesWay(scene) ? [] : thingStamps(scene.sheet, cells, thing)),
       ...boxStamps(scene.sheet, scene, fillShown, boxShows),
       ...marked.stamps,
       ...(playedShown === undefined
@@ -650,6 +652,12 @@ export interface FlatShown {
   readonly holes: readonly Stamp[];
   /** The finger's way, which lies on the cells under the things. */
   readonly way: readonly Drawn[];
+  /**
+   * The things in the cells, under all the layout stamps, where a figure of the scene faces a way:
+   * the one it stands on goes to its cell's corner. Empty on any other scene, whose layout lays
+   * them.
+   */
+  readonly things: readonly Stamp[];
   /**
    * What lies on the sheet over its cells, as the state has it, under the things and the marks: a
    * pile's leaves lying, from the bottom up, and each leaf of its row; what is seen through the
@@ -689,6 +697,7 @@ export function flatShown(
   const heaped = pileOf(scene);
   const cleared = overlayOf(scene);
   const pile = heaped === undefined || l.pile === null ? undefined : { heaped, laid: l.pile };
+  const walkers = walkersOf(scene, state, walked);
   const laid: SheetDrawn =
     pile !== undefined
       ? { figures: pileShown(pile.heaped, pile.laid, state), stamps: [] }
@@ -698,11 +707,12 @@ export function flatShown(
   return {
     card: l.card === null ? { figures: [], stamps: [] } : cardShown(scene, state, l.cells),
     way: wayFigures(scene, state, l.cells, walked, gliding),
+    things: facesWay(scene) ? thingStamps(sheet, l.cells, l.thing, givenWay(walkers, gliding)) : [],
     laid,
     stamps: [
       ...(strip === undefined ? [] : stripShown(strip.at, strip.laid)),
       ...square.stamps,
-      ...walkerStamps(sheet, walkersOf(scene, state, walked), l.cells, l.thing, gliding),
+      ...walkerStamps(sheet, walkers, l.cells, l.thing, gliding),
     ],
     holes: paper.stamps,
     figures: [
