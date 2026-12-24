@@ -115,7 +115,7 @@ describe("the lines of a road and of a way", () => {
 
   test("of a way are its first alone, and every one once it is laid", () => {
     const fork = named("moves-pouring-fork") as JugScene;
-    const [first, second] = fork.ways ?? [];
+    const [second, first] = fork.ways ?? [];
     if (first === undefined || second === undefined) throw new Error("two ways");
     const { state } = seenOf(fork, [{ lay: "big-first" }]);
     expect(wayRows(fork, state, first)).toHaveLength(7);

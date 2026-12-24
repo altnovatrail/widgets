@@ -108,7 +108,7 @@ bundleInEngines("moves", (on) => {
     "writes a line for every move of the key, by two taps each, and says one the log held already, the move standing",
     slow,
     async () => {
-      await open(key());
+      await open({ ...(key() as object), log: 6 });
       expect(await lines()).toBe(1);
       await tapOn("tap", "jug-big");
       expect(await stateAt(1)).toEqual({ holds: { small: 0, big: 8 } });
@@ -181,8 +181,8 @@ bundleInEngines("moves", (on) => {
       await settled(tab);
       expect(await lines()).toBe(7 + 9);
       expect(await (await frame()).locator("text.way-title").allTextContents()).toEqual([
-        "Start with the 5",
         "Start with the 3",
+        "Start with the 5",
       ]);
     },
   );
@@ -300,7 +300,7 @@ bundleInEngines("moves", (on) => {
         expect(box.x, id).toBeGreaterThanOrEqual(panel.x - 0.5);
         expect(box.x + box.width, id).toBeLessThanOrEqual(panel.x + panel.width + 0.5);
       }
-      const [one, two] = [at.get("way-big-first"), at.get("way-small-first")] as [Box, Box];
+      const [one, two] = [at.get("way-small-first"), at.get("way-big-first")] as [Box, Box];
       expect(one.y).toBeCloseTo(two.y);
       expect(one.width).toBeCloseTo(145, 0);
       expect(two.x).toBeGreaterThan(one.x + one.width);

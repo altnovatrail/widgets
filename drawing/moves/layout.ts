@@ -21,12 +21,13 @@ export interface Sizes {
   /** The room between the picture and the log. */
   readonly above: number;
   /**
-   * The jugs: the height of the tallest and the least of any, a jug's width at most, the room
+   * The jugs: the height of the tallest, on two ways too, and the least of any, a jug's width at most, the room
    * between two, the side of the tap and the sink, and the lines and types of what a jug takes,
    * over it, and what it holds, under it.
    */
   readonly jugs: {
     readonly tall: number;
+    readonly tallOnWays: number;
     readonly least: number;
     readonly width: number;
     readonly gap: number;
@@ -65,7 +66,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     top: 8,
     above: 12,
     jugs: {
-      ...{ tall: 120, least: 28, width: 62, gap: 14, kit: 44 },
+      ...{ tall: 120, tallOnWays: 76, least: 28, width: 62, gap: 14, kit: 44 },
       ...{ takes: 22, takesSize: 14, holds: 26, holdsSize: 18 },
     },
     road: {
@@ -93,7 +94,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     top: 12,
     above: 18,
     jugs: {
-      ...{ tall: 170, least: 36, width: 92, gap: 30, kit: 64 },
+      ...{ tall: 170, tallOnWays: 130, least: 36, width: 92, gap: 30, kit: 64 },
       ...{ takes: 28, takesSize: 18, holds: 34, holdsSize: 24 },
     },
     road: {
@@ -181,7 +182,10 @@ export interface Layout {
   readonly logs: readonly LaidLog[];
 }
 
-/** The jugs with the tap and the sink from a top, centred in the width on one floor. */
+/**
+ * The jugs with the tap and the sink from a top, centred in the width on one floor; lower over two
+ * ways, whose logs are to be seen whole with the jugs on a phone's sheet.
+ */
 function layJugs(scene: JugScene, width: number, s: Sizes): { laid: LaidJugs; bottom: number } {
   const j = s.jugs;
   const room = width - 2 * s.edge;
@@ -190,7 +194,8 @@ function layJugs(scene: JugScene, width: number, s: Sizes): { laid: LaidJugs; bo
   const own = Math.min(j.width, (room - kit - (count - 1) * j.gap) / count);
   const all = kit + count * own + (count - 1) * j.gap;
   const largest = Math.max(...scene.jugs.map(({ capacity }) => capacity));
-  const floor = s.top + j.takes + j.tall;
+  const tall = scene.ways === null ? j.tall : j.tallOnWays;
+  const floor = s.top + j.takes + tall;
   let x = (width - all) / 2;
   const stand = (y: number): Box => {
     const box = { x, y, width: j.kit, height: j.kit };
@@ -199,7 +204,7 @@ function layJugs(scene: JugScene, width: number, s: Sizes): { laid: LaidJugs; bo
   };
   const tap = scene.tap ? stand(floor - j.kit) : null;
   const jugs = scene.jugs.map(({ id, capacity }): LaidJug => {
-    const height = Math.max(j.least, (capacity / largest) * j.tall);
+    const height = Math.max(j.least, (capacity / largest) * tall);
     const body = { x, y: floor - height, width: own, height };
     x += own + j.gap;
     // Short of the next jug's, so that the ring round the jug chosen lies on no other.

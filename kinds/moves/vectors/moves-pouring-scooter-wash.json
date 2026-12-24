@@ -1,0 +1,157 @@
+{
+  "description": "A task with three vessels and a tap: jugs of 3 and 4 litres and a bucket of 10, all empty, 7 litres wanted. The bucket filled and the small jug taken out of it leave 7 in 2 moves; both jugs filled and poured into the bucket bring 7 too, in 4.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "three",
+        "capacity": 3
+      },
+      {
+        "id": "four",
+        "capacity": 4
+      },
+      {
+        "id": "bucket",
+        "capacity": 10,
+        "label": "bucket"
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "log": 5,
+    "goal": {
+      "amount": {
+        "litres": 7
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "three": 0,
+        "four": 0,
+        "bucket": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "bucket"
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "four": 0,
+            "bucket": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "bucket",
+            "to": "three"
+          }
+        },
+        "state": {
+          "holds": {
+            "three": 3,
+            "four": 0,
+            "bucket": 7
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "three"
+        },
+        "state": {
+          "holds": {
+            "three": 3,
+            "four": 0,
+            "bucket": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "three",
+            "to": "bucket"
+          }
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "four": 0,
+            "bucket": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "four"
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "four": 4,
+            "bucket": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "four",
+            "to": "bucket"
+          }
+        },
+        "state": {
+          "holds": {
+            "three": 0,
+            "four": 0,
+            "bucket": 7
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": "bucket"
+        },
+        {
+          "pour": {
+            "from": "bucket",
+            "to": "three"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "three": 3,
+          "four": 0,
+          "bucket": 7
+        }
+      }
+    ]
+  }
+}

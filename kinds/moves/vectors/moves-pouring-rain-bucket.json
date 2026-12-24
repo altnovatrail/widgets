@@ -1,0 +1,176 @@
+{
+  "description": "A task with water there from the start: a jug of 7 litres and a bucket of 10 with 2 litres of rain in it, 6 litres wanted. The jug filled and poured into the bucket twice leaves 6 in it in 4 moves; the bucket filled first goes a longer way.",
+  "scene": {
+    "jugs": [
+      {
+        "id": "jug",
+        "capacity": 7
+      },
+      {
+        "id": "bucket",
+        "capacity": 10,
+        "holds": 2,
+        "label": "bucket"
+      }
+    ],
+    "tap": true,
+    "moves": ["fill", "empty", "pour"],
+    "log": 5,
+    "goal": {
+      "amount": {
+        "litres": 6
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "holds": {
+        "jug": 0,
+        "bucket": 2
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": "jug"
+        },
+        "state": {
+          "holds": {
+            "jug": 7,
+            "bucket": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "jug",
+            "to": "bucket"
+          }
+        },
+        "state": {
+          "holds": {
+            "jug": 0,
+            "bucket": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": "jug"
+        },
+        "state": {
+          "holds": {
+            "jug": 7,
+            "bucket": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "jug",
+            "to": "bucket"
+          }
+        },
+        "state": {
+          "holds": {
+            "jug": 6,
+            "bucket": 10
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "jug",
+            "to": "bucket"
+          }
+        },
+        "refused": "full"
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": "bucket"
+        },
+        "state": {
+          "holds": {
+            "jug": 0,
+            "bucket": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pour": {
+            "from": "bucket",
+            "to": "jug"
+          }
+        },
+        "state": {
+          "holds": {
+            "jug": 7,
+            "bucket": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "empty": "jug"
+        },
+        "state": {
+          "holds": {
+            "jug": 0,
+            "bucket": 3
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "fill": "jug"
+        },
+        {
+          "pour": {
+            "from": "jug",
+            "to": "bucket"
+          }
+        },
+        {
+          "fill": "jug"
+        },
+        {
+          "pour": {
+            "from": "jug",
+            "to": "bucket"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "holds": {
+          "jug": 6,
+          "bucket": 10
+        }
+      }
+    ]
+  }
+}

@@ -70,6 +70,13 @@ describe("jugs", () => {
     expect(textsOf(items(seenOf(named("moves-pouring-named")), { lang: "ru" }), "takes")).toEqual([
       ...["A · 7 л", "B · 4 л", "C · 3 л"],
     ]);
+    const rain = seenOf(named("moves-pouring-rain-bucket"), [
+      { fill: "jug" },
+      pour("jug", "bucket"),
+    ]);
+    expect(lookOf(rain, "jug-bucket")).toMatchObject({ label: "bucket, 10 L", look: "9 L" });
+    expect(lookOf(rain, "log.2")?.look).toBe("7 L jug → bucket, 10 L: 0 L, 9 L");
+    expect(lookOf(rain, "jug-jug", { lang: "ru" })?.label).toBe("кувшин 7 л");
   });
 
   test("tint the last line and the one it repeats, never at a moment of a motion", () => {
@@ -101,13 +108,13 @@ describe("jugs", () => {
   test("fill each way's own log as it is laid", () => {
     const seen = seenOf(fork, [{ lay: "small-first" }]);
     const l = layout(fork, 298);
-    expect(l.logs.map((log) => logRows(seen, log, {}).length)).toEqual([1, 9]);
+    expect(l.logs.map((log) => logRows(seen, log, {}).length)).toEqual([9, 1]);
     expect(lookOf(seen, "way-small-first")).toMatchObject({ label: "Start with the 3", look: "8" });
     expect(lookOf(seen, "way-big-first.1")?.look).toBe("");
     // The first line of the way is written, and the rest as the motion comes to them.
     const moment = { at: [3, 0], way: "small-first", back: 7 };
-    expect(logRows(seen, l.logs[1] as never, { moment })).toHaveLength(2);
-    expect(logRows(seen, l.logs[0] as never, { moment })).toHaveLength(1);
+    expect(logRows(seen, l.logs[0] as never, { moment })).toHaveLength(2);
+    expect(logRows(seen, l.logs[1] as never, { moment })).toHaveLength(1);
   });
 
   test("take a tap on the tap, the jugs and the sink where the scene plays them, and on ways to lay", () => {

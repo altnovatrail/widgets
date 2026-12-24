@@ -6279,6 +6279,8 @@
 - **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
 - **A late start** may be from one place: `meet` asks a minute after the start, so two who set out together at different times are a scene, and a scene whose two never stand together at a whole minute is one that proves unreachable.
 - **`unit` changes the words alone**: the rules, the state and the move say `minute` on either road, so a goal, a vector and a handle read alike.
+- **Over two ways no undo and reset stand**, and their jugs are lower: a way laid is the scene's, to be compared and not taken back, and the room of the bar and of tall jugs would push the two logs off a phone's sheet.
+- **A jug with a name is called by it alone**, in the parts and by the bar, since a bucket stands among the jugs of a task.
 - **A place on the panel for undo and reset** is `undoAt` of `PanelDrawing`, null for a bar over the panel; a camera that frames a part leaves them unseen, for they stand by the whole.
 
 — *Why:* both modes are a few whole numbers changed by a named move and read by one log, so they share the log, the shell's trail, the search and the handles' showings. The map of the lessons of grade 3 asks that a child see the loop, which a move refused would hide. A tap on the source and a tap on where the water goes say a pour as it is said in words, and leave no target that moves. The lesson of motion opens with a guess among four numbers over a road no one has walked yet, and its steps before the button comes are the same road, so the guess belongs to the scene and not to a sheet beside it. Its task of a bus and a lorry goes 40 kilometres in an hour, which in metres and minutes no child would believe. A phone's sheet holds the road, the button and a log of four lines only without a bar's 44 CSS px over them.
@@ -6295,11 +6297,12 @@
 - a unit for the length and another for the time — two members a scene may set against each other, and no task asks kilometres in a minute;
 - a state of `hour` beside `minute` — two names of one count in every goal, vector and handle;
 - the bar over a road's panel — it pushes the log off a phone's sheet;
+- a member of the scene that says a vessel is a bucket — a name says it, and the rules are a jug's;
 - the learner playing both ways of a fork by hand — fourteen moves for a comparison of two counts;
 - a goal of its own for catching up — the same question of the two at one place, and the scene says who goes which way;
 - the minutes of a road counted by the kind for a meeting between two whole minutes — no task of the topic asks a part of a minute.
 
-— *Consequence:* `kinds/moves/`; `drawing/moves/`; `drawing/panelDrawing.ts`; `drawing/undo.css`; `template/moves-3.engines.test.ts`; `template/moves-motion-3.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `package.json`; `scripts/bundle.test.ts`; `scripts/graphs.test.ts`; `scripts/package.test.ts`; `scripts/release.test.ts`; `shell/shell.test.ts`; `README.md`; `docs/architecture.md`.
+— *Consequence:* `kinds/moves/`; `drawing/moves/`; `drawing/panelDrawing.ts`; `drawing/undo.css`; `template/moves-3.engines.test.ts`; `template/moves-motion-3.engines.test.ts`; `template/moves-pouring-3.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `package.json`; `scripts/bundle.test.ts`; `scripts/graphs.test.ts`; `scripts/package.test.ts`; `scripts/release.test.ts`; `shell/shell.test.ts`; `README.md`; `docs/architecture.md`.
 
 ## A walker that turns of `cells`
 

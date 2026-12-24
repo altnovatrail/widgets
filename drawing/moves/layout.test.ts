@@ -176,20 +176,28 @@ describe("the road", () => {
 
 describe("the logs", () => {
   test("keep the scene's room, whatever is written", () => {
-    expect(layout(named("moves-pouring-key"), 298).logs[0]?.rows).toHaveLength(7);
+    expect(layout(named("moves-pouring-key"), 298).logs[0]?.rows).toHaveLength(5);
+    expect(layout(named("moves-pouring-measure-4"), 298).logs[0]?.rows).toHaveLength(7);
     expect(layout(named("moves-pouring-largest"), 298).logs[0]?.rows).toHaveLength(13);
   });
 
   test("of two ways stand side by side, as high as the longer, each under its title", () => {
     const [a, b] = layout(named("moves-pouring-fork"), 298).logs;
-    expect([a?.way, b?.way]).toEqual(["big-first", "small-first"]);
+    expect([a?.way, b?.way]).toEqual(["small-first", "big-first"]);
     expect([a?.rows.length, b?.rows.length]).toEqual([9, 9]);
     expect(a?.box.height).toBe(b?.box.height);
-    expect(a?.title.map(({ text }) => text)).toEqual(["Start with the 5"]);
+    expect(a?.title.map(({ text }) => text)).toEqual(["Start with the 3"]);
     const long = named("moves-pouring-fork") as JugScene;
     const ways = (long.ways ?? []).map((way) => ({ ...way, label: "Начинаем с самого большого" }));
     const lines = layout({ ...long, ways }, 298).logs[0]?.title.map(({ text }) => text);
     expect(lines?.length).toBe(2);
     expect(lines?.join(" ")).toBe("Начинаем с самого большого");
+  });
+
+  test("of two ways stand whole with the jugs on a phone's sheet, 430 high", () => {
+    const fork = layout(named("moves-pouring-fork"), 298);
+    expect(fork.height).toBeLessThanOrEqual(430);
+    expect(fork.jugs?.jugs[1]?.body.height).toBe(SIZES.phone.jugs.tallOnWays);
+    for (const box of [fork.jugs?.tap, fork.jugs?.sink]) expect(box?.y).toBeGreaterThan(0);
   });
 });

@@ -23,6 +23,7 @@ import { followed, repeated, type Seen, written } from "./rows.js";
 import { waterParts } from "./showings.js";
 import {
   jugFirstSaid,
+  jugsSaid,
   jugWords,
   type Language,
   refusalSaid,
@@ -49,7 +50,7 @@ export function act(scene: Scene, part: string, chosen: string | undefined, lang
   }
   const way = scene.ways?.find(({ id }) => wayPart(id) === part);
   if (way !== undefined) return { move: { lay: way.id } };
-  const w = said(lang);
+  const w = jugsSaid(scene, lang);
   if (part === chosen) return { choose: undefined, says: "" };
   const [jug, before] = [
     jugOf(scene, part),
@@ -106,9 +107,12 @@ export function movedSaid(
   return { words: cursorSaid(parts.find((part) => part.id === id)), seen: false };
 }
 
-/** Whether the panel lays the learner's undo and reset over a scene: one a tap plays a move on. */
+/**
+ * Whether the panel lays the learner's undo and reset over a scene: one whose learner plays moves of
+ * their own. A way of the scene's, laid whole, is no such move, and its log is there to be compared.
+ */
 export const undoes = (scene: Scene): boolean =>
-  scene.mode === "road" ? scene.minute : scene.moves.length > 0 || scene.ways !== null;
+  scene.mode === "road" ? scene.minute : scene.moves.length > 0;
 
 /** The words a tap on a scene may bring to the line under the panel; none on two ways. */
 export function barWords(scene: Scene, lang: Language): readonly string[] {
@@ -118,4 +122,4 @@ export function barWords(scene: Scene, lang: Language): readonly string[] {
 
 /** Why the rules refused a move. */
 export const refused = (scene: Scene, reason: string, lang: Language): string =>
-  refusalSaid(reason, lang, scene.mode === "road" ? scene.unit : undefined);
+  refusalSaid(scene, reason, lang);

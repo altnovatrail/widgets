@@ -7,7 +7,7 @@
 // language it lacks falls back to English.
 import type { Line, Water } from "../../kinds/moves/jugs.js";
 import type { Mover, Unit, Way } from "../../kinds/moves/road.js";
-import type { JugScene, MoverPicture } from "../../kinds/moves/scene.js";
+import type { JugScene, MoverPicture, Scene } from "../../kinds/moves/scene.js";
 import { type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -67,6 +67,32 @@ const words = {
 
 /** The panel's words that are no part's label, in a language. */
 export const said = (lang: Language) => words[lang];
+
+/** What the panel says where the scene names what holds the water: a bucket among it is no jug. */
+const vessels = {
+  en: {
+    fillWhich: "What to fill? Tap it.",
+    pourWhere: "Where to pour it? Tap there.",
+    pourInto: "Where to pour it? Tap there.",
+    chooseFirst: "First tap what to empty.",
+    empty: "Nothing is in it.",
+    full: "It is full.",
+  },
+  ru: {
+    fillWhich: "Что наполнить? Нажми туда.",
+    pourWhere: "Куда вылить? Нажми туда.",
+    pourInto: "Куда перелить? Нажми туда.",
+    chooseFirst: "Сначала нажми на то, что надо вылить.",
+    empty: "Здесь пусто.",
+    full: "Здесь уже полно.",
+  },
+} as const;
+
+/** The words of a scene of jugs, "jug" said only where none has a name of its own. */
+export const jugsSaid = (scene: JugScene, lang: Language) =>
+  scene.jugs.every(({ label }) => label === null)
+    ? { ...words[lang], ...refusals[lang] }
+    : { ...words[lang], ...vessels[lang] };
 
 /** What a road is told in, in words: its length, its time and the hour that ends the count. */
 interface Told {
@@ -128,7 +154,7 @@ const told: Readonly<Record<Language, Readonly<Record<Unit, Told>>>> = {
 export const roadSaid = (unit: Unit, lang: Language): Told => told[lang][unit];
 
 /** Why the rules refused a tap, by their code; nothing for a code no tap brings. */
-const refusals: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
+const refusals = {
   en: {
     empty: "This jug is empty.",
     full: "This jug is full.",
@@ -141,11 +167,19 @@ const refusals: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
     met: "Они уже вместе.",
     "road-ends": "Дорога здесь кончается.",
   },
-};
+} as const;
 
 /** What the line under the panel says of a refusal: of a road by what it is told in. */
-export const refusalSaid = (reason: string, lang: Language, unit: Unit = "m"): string =>
-  reason === "too-long" ? roadSaid(unit, lang).tooLong : (refusals[lang][reason] ?? "");
+export function refusalSaid(scene: Scene, reason: string, lang: Language): string {
+  if (scene.mode === "road") return roadRefusal(scene.unit, reason, lang);
+  const w = jugsSaid(scene, lang);
+  return reason === "empty" || reason === "full" ? w[reason] : "";
+}
+
+function roadRefusal(unit: Unit, reason: string, lang: Language): string {
+  if (reason === "too-long") return roadSaid(unit, lang).tooLong;
+  return reason === "met" || reason === "road-ends" ? refusals[lang][reason] : "";
+}
 
 /** That the line just written stands in the log already, by its number. */
 export const repeatedSaid = (line: number, lang: Language): string =>
@@ -153,7 +187,7 @@ export const repeatedSaid = (line: number, lang: Language): string =>
 
 /** What to tap next once a jug is chosen first, by the moves the scene plays. */
 export function jugFirstSaid(scene: JugScene, lang: Language): string {
-  const w = words[lang];
+  const w = jugsSaid(scene, lang);
   const plays = (name: JugScene["moves"][number]) => scene.moves.includes(name);
   if (plays("pour")) return plays("empty") ? w.pourWhere : w.pourInto;
   if (!plays("empty")) return w.fillIt;
@@ -162,20 +196,20 @@ export function jugFirstSaid(scene: JugScene, lang: Language): string {
 
 /** The words a tap on jugs may bring, each a room the line under the panel keeps. */
 export const jugWords = (scene: JugScene, lang: Language): readonly string[] => {
-  const w = words[lang];
+  const w = jugsSaid(scene, lang);
   const empties = scene.moves.includes("empty");
   return [
     ...(scene.moves.includes("fill") ? [w.fillWhich] : []),
     jugFirstSaid(scene, lang),
     ...(empties ? [w.chooseFirst] : []),
     ...(scene.goal?.asks === "after" ? [w.otherMove] : [repeatedSaid(88, lang)]),
-    ...[refusalSaid("empty", lang), refusalSaid("full", lang)],
+    ...[w.empty, w.full],
   ];
 };
 
 /** The words a tap on the button of a minute may bring. */
 export const roadWords = (unit: Unit, lang: Language): readonly string[] =>
-  ["met", "road-ends", "too-long"].map((reason) => refusalSaid(reason, lang, unit));
+  ["met", "road-ends", "too-long"].map((reason) => roadRefusal(unit, reason, lang));
 
 /** An amount of water: "5 L", «5 л». */
 export const litres = (n: number, lang: Language): string => (lang === "ru" ? `${n} л` : `${n} L`);
@@ -188,12 +222,11 @@ export const lengthSaid = (n: number, unit: Unit, lang: Language): string =>
 export const takesSaid = (jug: JugScene["jugs"][number], lang: Language): string =>
   [...(jug.label === null ? [] : [jug.label]), litres(jug.capacity, lang)].join(" · ");
 
-/** A jug for a screen reader: "3 L jug", "jug A, 7 L". */
+/** A jug for a screen reader: "3 L jug"; by its name, which may be no jug's, "bucket, 10 L". */
 export function jugLabel(jug: JugScene["jugs"][number], lang: Language): string {
   const takes = litres(jug.capacity, lang);
-  if (lang === "ru")
-    return jug.label === null ? `кувшин ${takes}` : `кувшин ${jug.label}, ${takes}`;
-  return jug.label === null ? `${takes} jug` : `jug ${jug.label}, ${takes}`;
+  if (jug.label !== null) return `${jug.label}, ${takes}`;
+  return lang === "ru" ? `кувшин ${takes}` : `${takes} jug`;
 }
 
 /** A mover's name with a capital: its own, or its picture's. */

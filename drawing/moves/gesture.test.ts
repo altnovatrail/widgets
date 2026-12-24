@@ -117,7 +117,7 @@ describe("what the panel says", () => {
       seen: false,
     });
     expect(saidAfter(road, { minute: 1 }).words).toBe("line 1, 7 m, 5 m, 72 m");
-    expect(saidAfter(fork, { lay: "small-first" }).words).toBe("Start with the 3, 8");
+    expect(saidAfter(fork, { lay: "big-first" }).words).toBe("Start with the 5, 6");
   });
 
   test("of a line the log held already is that, for the eye too, and the move stands", () => {
@@ -134,13 +134,15 @@ describe("what the panel says", () => {
 
   test("of a refusal is why, in both languages, for every code a tap may bring", () => {
     for (const lang of ["en", "ru"] as const) {
-      const words = ["empty", "full", "met", "road-ends", "too-long"].map((r) =>
-        refused(key, r, lang),
-      );
+      const words = [
+        ...["empty", "full"].map((r) => refused(key, r, lang)),
+        ...["met", "road-ends", "too-long"].map((r) => refused(road, r, lang)),
+      ];
       expect(new Set(words).size).toBe(5);
       expect(words).not.toContain("");
     }
     expect(refused(key, "no-jug", "en")).toBe("");
+    expect(refused(road, "no-number", "en")).toBe("");
     const hours = named("moves-motion-bus-lorry-still-apart");
     expect(refused(hours, "too-long", "en")).toBe("That is 60 hours already.");
     expect(refused(hours, "too-long", "ru")).toBe("Прошло уже 60 часов.");
@@ -152,10 +154,28 @@ describe("what the panel says", () => {
     for (const { file, scene } of vectors) {
       const some = barWords(scene, "ru").length > 0;
       expect(some, file).toBe(scene.mode === "road" ? scene.minute : scene.moves.length > 0);
-      expect(undoes(scene), file).toBe(some || (scene.mode === "jugs" && scene.ways !== null));
+      expect(undoes(scene), file).toBe(some);
     }
     expect(barWords(dry, "en")).not.toContain("Which jug to fill? Tap it.");
     expect(barWords(told, "en")).toContain("The list has another move here. Undo takes you back.");
+  });
+
+  test("of jugs with names calls none a jug: a bucket may be among them", () => {
+    const rain = named("moves-pouring-rain-bucket");
+    expect(refused(rain, "full", "en")).toBe("It is full.");
+    expect(refused(rain, "full", "ru")).toBe("Здесь уже полно.");
+    expect(refused(rain, "empty", "ru")).toBe("Здесь пусто.");
+    expect(refused(key, "full", "ru")).toBe("Этот кувшин полный.");
+    const says = (scene: Scene, part: string) => {
+      const does = act(scene, part, undefined, "ru");
+      return "says" in does ? does.says : "";
+    };
+    expect(says(rain, "jug-bucket")).toBe("Куда вылить? Нажми туда.");
+    expect(says(key, "jug-big")).toBe("Куда вылить? Нажми на кувшин или на раковину.");
+    expect(says(named("moves-pouring-sea-water"), "jug-a")).toBe("Куда перелить? Нажми туда.");
+    for (const lang of ["en", "ru"] as const) {
+      expect(barWords(rain, lang).join(" ")).not.toMatch(/jug|кувшин/i);
+    }
   });
 
   test("names a mover as the scene does, or by its picture, and says a late start", () => {
