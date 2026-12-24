@@ -1,0 +1,109 @@
+{
+  "description": "A building counted by its layers: 9 cubes on the table, 6 on them and 2 on top, 17 in all, no layer lying about the cubes under it once it is lifted.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "holds": [[3, 3, 2], [2, 2, 2], [1, 1, 1]],
+      "lift": true
+    },
+    "box": [
+      {
+        "number": 9
+      },
+      {
+        "number": 15
+      },
+      {
+        "number": 17
+      },
+      {
+        "number": 18
+      }
+    ],
+    "goal": {
+      "count": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "15",
+          "eye": null,
+          "lifted": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "17"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "17",
+          "eye": null,
+          "lifted": [2, 3]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": "17",
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "whole": 27,
+      "layers": [9, 6, 2]
+    }
+  }
+}

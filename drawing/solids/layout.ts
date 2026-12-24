@@ -1,24 +1,30 @@
 // Where the panel of solids lays each figure, in CSS pixels, from the scene and the width alone: the
 // building in depth, or the plan given in its place with its arrow, a building beside it, and right of them a column of the views, the eye's room
 // beside the view a look is laid beside, the room the scene keeps for a grid another step lays, and
-// the plan or its room; or the dice and their flat faces in centred lines; under them, past a
+// the plan or its room; or the dice and their flat faces in centred lines; or a block of cubes; or
+// a net and beside it the cube it folds into; under them, past a
 // hairline, the row of options. The figures stand in lines, each centred in the panel, a line broken before a
 // figure that would pass it, the figures of a line standing on one middle. The state changes no
 // place here: a grid painted, a plan written on, a cube put on or a look lays its figures where the
 // scene does, so no part moves under a mark; what a state paints is showing.ts's. A building
 // whose drawing hides a cube keeps room at its left for the cube a showing brings out, so the
-// showing moves nothing either. Nothing here names the DOM.
+// showing moves nothing either. A layer lifted off a block alone moves, within the block's room.
+// Nothing here names the DOM.
 
+import type { Block } from "../../kinds/solids/block.js";
+import type { Net } from "../../kinds/solids/net.js";
 import { lookLevels } from "../../kinds/solids/parts.js";
 import type { Scene, View } from "../../kinds/solids/scene.js";
 import { sides } from "../../kinds/solids/scene.js";
 import { type From, gridOf, type Rows } from "../../kinds/solids/views.js";
 import type { Box, Point } from "../frame.js";
+import { type BlockOptions, blockEdge, type LaidBlock, layBlock } from "./block.js";
 import { type LaidBox, layBox } from "./box.js";
 import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
 import { outRoom } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
+import { foldSize, type LaidNet, layNet, netSize } from "./net.js";
 import { type LaidGivenPlan, type LaidPlan, layGivenPlan, layPlan } from "./plan.js";
 import { COMPACT, COMPACT_LOOK, type Device, device, SIZES, type Sizes } from "./sizes.js";
 import type { Language } from "./text.js";
@@ -71,6 +77,23 @@ export interface EyeFrame {
   readonly box: Box;
 }
 
+/** A block's place: where it is laid from, how, its caption, and as the scene lays it at the start. */
+export interface BlockFrame {
+  readonly block: Block;
+  readonly at: Point;
+  readonly options: BlockOptions;
+  readonly caption: string | null;
+  readonly laid: LaidBlock;
+}
+
+/** A net's place, as laid with nothing folded, and the cube's beside it where a learner folds it. */
+export interface NetFrame {
+  readonly net: Net;
+  readonly at: Point;
+  readonly laid: LaidNet;
+  readonly fold: Point | null;
+}
+
 export interface Layout {
   readonly device: Device;
   readonly width: number;
@@ -86,6 +109,9 @@ export interface Layout {
   readonly plan: LaidPlan | null;
   /** The plan given in place of the building, with its caption, where the scene gives it. */
   readonly given: (LaidGivenPlan & { readonly caption: string | null }) | null;
+  /** The block of cubes or the net the scene lays in place of a building. */
+  readonly block: BlockFrame | null;
+  readonly net: NetFrame | null;
   /** The top of the dice's lines, where the scene lays dice. */
   readonly dice: number | null;
   readonly box: LaidBox | null;
@@ -329,7 +355,9 @@ type Laid = {
     | "views"
     | "eye"
     | "plan"
-    | "given"]: Layout[part];
+    | "given"
+    | "block"
+    | "net"]: Layout[part];
 } & { readonly beside: BuildingFrame[]; readonly views: ViewFrame[] };
 
 /** One way to lay the figures: the sizes, the panel's room and whether the views stand abreast. */
@@ -362,12 +390,55 @@ function waysOf(scene: Scene, on: Device): [Way, ...Way[]] {
   return [first, { ...compact, abreast: planGiven }, usual];
 }
 
+/** A block of cubes as a figure of a line, with its caption under it, its cubes as large as fit. */
+function blockFigure(
+  block: Block,
+  { s, p }: Way,
+  width: number,
+  arrow: BlockOptions["arrow"],
+  out: Laid,
+): Figure {
+  const start = { taken: [], lifted: [] };
+  const options = { cube: blockEdge(block, s, width - 2 * p.side), arrow };
+  const room = layBlock(block, start, options, { x: 0, y: 0 }).box;
+  const captioned = captionUnder(room, block.label, s).box;
+  return {
+    width: captioned.width,
+    height: captioned.height,
+    place: (to) => {
+      const at = { x: to.x + (captioned.width - room.width) / 2 - room.x, y: to.y - room.y };
+      const laid = layBlock(block, start, options, at);
+      out.block = { block, at, options, caption: block.label, laid };
+    },
+  };
+}
+
+/** A net and the cube beside it as figures of a line; the net alone where a learner folds none. */
+function netFigures(net: Net, s: Sizes, out: Laid): Figure[] {
+  const sheet: Figure = {
+    ...netSize(net, s),
+    place: (at) => {
+      out.net = { net, at, laid: layNet(net, [], s, at), fold: null };
+    },
+  };
+  const cube: Figure = {
+    ...foldSize(s),
+    place: (at) => {
+      if (out.net !== null) out.net = { ...out.net, fold: at };
+    },
+  };
+  return net.bottom === null ? [sheet] : [sheet, cube];
+}
+
 /** The figures of a scene laid one way, in the order they stand; what they lay goes to `out`. */
-function figuresOf(scene: Scene, { s, p, abreast }: Way, lang: Language, out: Laid): Figure[] {
+function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: Laid): Figure[] {
+  const { s, p, abreast } = way;
   const arrow =
     scene.words.arrow === undefined ? null : { sizes: s.arrow, word: scene.words.arrow };
   const figures: Figure[] = [];
   const rows = scene.rows;
+  if (scene.block !== null) return [blockFigure(scene.block, way, width, arrow, out)];
+  if (scene.net !== null) return netFigures(scene.net, s, out);
   if (rows !== null && scene.wall !== null) {
     const wall = scene.wall;
     const options = { cube: s.cube, eye: "front" as const, arrow };
@@ -435,13 +506,15 @@ export function layout(
     eye: null,
     plan: null,
     given: null,
+    block: null,
+    net: null,
   };
   let [way, ...others] = waysOf(scene, on);
-  let figures = figuresOf(scene, way, lang, out);
+  let figures = figuresOf(scene, way, width, lang, out);
   for (const other of others) {
     if (linesOf(figures, width, way.p).length <= 1) break;
     way = other;
-    figures = figuresOf(scene, way, lang, out);
+    figures = figuresOf(scene, way, width, lang, out);
   }
   const { s, p } = way;
   let bottom = inLines(figures, width, p.top, p);
@@ -464,6 +537,8 @@ export function layout(
     eye: out.eye,
     plan: out.plan,
     given: out.given,
+    block: out.block,
+    net: out.net,
     dice,
     box,
   };

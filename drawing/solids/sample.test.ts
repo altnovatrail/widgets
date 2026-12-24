@@ -95,6 +95,47 @@ describe("what a vector draws", () => {
     expect([...refused].some((thing) => thing.startsWith("a supposition"))).toBe(false);
   });
 
+  test("names a block, a net and what is done with them", () => {
+    const step = (move: object, own: object) => ({ move, state: { ...state({}, null), ...own } });
+    const block = {
+      block: { size: [2, 2, 2], lift: true, cuts: [{ id: "a", cubes: [[1, 2, 2]] }] },
+      words: { arrow: "Front" },
+    };
+    const cut = things({
+      scene: block,
+      start: {},
+      sequences: [
+        [
+          step({ take: "a" }, { taken: ["a"], lifted: [] }),
+          step({ take: "a" }, { taken: [], lifted: [] }),
+          step({ lift: 2 }, { taken: [], lifted: [2] }),
+          step({ lift: 2 }, { taken: [], lifted: [] }),
+        ],
+      ],
+    });
+    expect([...cut]).toEqual([
+      "a block of cubes",
+      "a block's arrow",
+      "a cut to take",
+      "a cut taken",
+      "a cut put back",
+      "a layer lifted",
+      "a layer laid back",
+    ]);
+    const faces = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id }));
+    const net = things({
+      scene: { net: { rows: ["#...", "####", "..#."], faces, bottom: "b" } },
+      start: {},
+      sequences: [[step({ fold: "c" }, { folded: ["c"] }), step({ fold: "c" }, { folded: [] })]],
+    });
+    expect([...net]).toEqual([
+      "a net of nothing",
+      "the cube a net folds into",
+      "a square folded",
+      "a square unfolded",
+    ]);
+  });
+
   test("names a look played to a state, which the tutor's handle plays", () => {
     const look = { move: { look: "back" }, state: state({}, null) };
     expect(things({ scene, start: {}, sequences: [[look]] }).has("a look")).toBe(true);

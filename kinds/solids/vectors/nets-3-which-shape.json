@@ -1,0 +1,77 @@
+{
+  "description": "Which of five shapes of six squares folds into a cube: the stairs, C. The rectangle, two rows of three, bends nowhere; in each other two squares land on one face.",
+  "scene": {
+    "box": [
+      {
+        "id": "a",
+        "net": ["###", "###"]
+      },
+      {
+        "id": "b",
+        "net": ["####", "##.."]
+      },
+      {
+        "id": "c",
+        "net": ["##..", ".##.", "..##"]
+      },
+      {
+        "id": "d",
+        "net": ["####", "#..#"]
+      },
+      {
+        "id": "e",
+        "net": ["##.", ".#.", "###"]
+      }
+    ],
+    "goal": {
+      "net": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "a",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "c",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-c"],
+    "asks": "parts",
+    "witness": {
+      "over": {
+        "a": [4, 5],
+        "b": [5, 6],
+        "d": [5, 6],
+        "e": [1, 4]
+      }
+    }
+  }
+}

@@ -376,13 +376,15 @@ describe("the goal of a side", () => {
     expect(errorsOf({ ...hana, goal: {} })).toEqual([
       {
         path: "/goal",
-        message: "one member: view, side, building, count, plan, complete, opposite, seen, hidden",
+        message:
+          "one member: view, side, building, count, plan, complete, opposite, seen, hidden, left, missing, most, net, cube",
       },
     ]);
     expect(errorsOf({ ...hana, goal: { side: "hana", view: "left" } })).toEqual([
       {
         path: "/goal",
-        message: "one member: view, side, building, count, plan, complete, opposite, seen, hidden",
+        message:
+          "one member: view, side, building, count, plan, complete, opposite, seen, hidden, left, missing, most, net, cube",
       },
     ]);
     expect(errorsOf({ ...without(hana, "building"), goal: { building: 1 } })).toContainEqual({

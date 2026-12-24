@@ -1,0 +1,48 @@
+{
+  "description": "A block the kind refuses: more cubes than its limit; nothing else of it is read. A building, a net and a goal of a wall stand beside no block.",
+  "scene": {
+    "block": {
+      "size": [6, 4, 3]
+    },
+    "building": {
+      "rows": [[1]]
+    },
+    "net": {
+      "rows": ["######"]
+    },
+    "box": [
+      {
+        "number": 1
+      }
+    ],
+    "goal": {
+      "complete": {
+        "length": 2,
+        "height": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/size",
+        "message": "36 cubes at most"
+      },
+      {
+        "path": "/building",
+        "message": "none: the scene lays a block of cubes alone"
+      },
+      {
+        "path": "/net",
+        "message": "none: the scene lays a block of cubes alone"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal of a block of cubes: left, count, missing"
+      }
+    ]
+  }
+}

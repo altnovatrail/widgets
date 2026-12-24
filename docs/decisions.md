@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R272.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R273.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2448,7 +2448,7 @@
 - **No arrow when turned.** From behind or from the right the front is a far edge, under the towers, and from the left an edge aside; the arrow would stand over cubes or point away, so a look draws none and the eye's view beside says the side.
 - **Exact faces in sight.** Every edge of a face lies on the grid of half an edge, so the triangles a face covers and the cube nearest the eye on each are exact, with no drawing measured; the reading of a loop is held against the middle of a part's faces in sight however the boxes overlap.
 - **A building in the box** has an arrow with no word at its front, as the task's pictures mark the front, too small a word not reading in a cell; where the task says its front is at the left, it is drawn as seen from its right, its front row the column at the left, with no arrow, since the fronts face the reader in this drawing as they do not in the module's.
-- **A thing's letter.** A picture or a building of the box whose ID is one letter has it upper-cased in its cell's top left corner, 10 px on a phone and 12 on an iPad, its middle 6 and 8 or 9 and 11 in, as the brief's mockup writes it, and its label begins with it, "A: columns 1, 1 and 2"; the figure is drawn clear of it, smaller where it would reach the letter, starting right of it or under it, whichever leaves it larger. A side's words and a card's number name their thing already and get none; neither does an ID longer than a letter, which no answer band names.
+- **A thing's letter.** A picture or a building of the box whose ID is one letter has it upper-cased in its cell's top left corner, 12 px on a phone as on an iPad, the least a child reads beside the answer band, its middle 7 and 9 or 9 and 11 in, and its label begins with it, "A: columns 1, 1 and 2"; the figure is drawn clear of it, smaller where it would reach the letter, starting right of it or under it, whichever leaves it larger. A side's words and a card's number name their thing already and get none; neither does an ID longer than a letter, which no answer band names.
 
 — *Why:* spec's brief of the lesson of views asks the building in depth with its towers and cubes as parts, each reporting the middle of its faces in sight, a cube wholly hidden with no box, the building turned by `look`, the grids, the view asked, the eye's view with its ring and the row of options at the phone's sizes. A camera as `cells`' would turn the building under the pen's marks and move every part by a drag; a turn here is the move `look`, which the fork plays, and between looks no part moves. Worked out from the scene alone, every box is reckoned in Node, where a test holds every vector, as `cards` and `balance` are.
 
@@ -2460,6 +2460,7 @@
 - a building of the box whose front is at the left drawn from the front with no arrow — its fronts would face the reader against the task's words;
 - the panel laid in this part — its room, its taps and its marks are the drawing's next part, which lays these pieces;
 - a picture with no letter — the answer band of Сам, A to E, and the lesson's "A!" name pictures the child could not find by their names;
+- the letter at the mockup's 10 px on a phone — other kinds' options have 12, and a child reads the smaller one with an effort;
 - the letter under its cell — it would change the box's height on both widths, where the cell's corners are free;
 - the picture left at its size under the letter — five columns of four at a phone's cell would cover it.
 
@@ -6173,3 +6174,25 @@
 - every fill of every place in the search — four places beside ten cards make thousands of states and prove nothing the goal's way does not.
 
 — *Consequence:* `kinds/sums/number.ts`, `kinds/sums/scene.ts`, `kinds/sums/kind.ts`, `kinds/sums/suppose.ts`, `kinds/sums/showings.ts`, `kinds/sums/parts.ts`, `kinds/sums/schema.ts`, `kinds/sums/sums.schema.json`, `kinds/sums/sums.handles.json`, the vectors `digits-3-…` and `sums-number-…`; `drawing/sums/layout.ts`, `shown.ts`, `text.ts`, `gesture.ts`, `marks.ts`, `sample.ts`, `drawing/line/thing.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.
+
+**R272. A block of cubes and a net are members of a scene of `solids` that stand alone in place of its building, schema 1.5. `block` gives three sizes, up to 6 by 4 by 4 and 36 cubes, the cubes gone from the start, up to four cuts the scene names — the top corners or all, a tunnel right through, cubes named —, each taken by one move, `{"take": "front"}`, and put back by the next, and layers lifted off the one below, `{"lift": 2}`; or the cubes that stand in it so far, in a glass box where the scene says so. Its goals are the cubes `left`, their `count` and those `missing` to the full box; two views alone ask the `most` cubes. `net` gives six squares on the page with pictures, colours or neither, one of them the `bottom`, and `{"fold": "sun"}` turns up a square whose neighbour stands; its goals are the square `opposite` another and the `cube` it makes, and shapes alone in the box ask which is a `net`. The net lies flat on the sheet and the cube it makes stands beside it with its three hidden faces pulled off it.**
+
+- **A cut, not a cube.** The lesson counts what a corner or a tunnel takes, so a move takes a whole one, and a cube two tunnels share goes once. A cut has a cube in sight, and two share none in sight, so each is one part that takes a tap. Its cubes are tinted before it is taken, and its hole is shaded and stays its part, which puts it back.
+- **A layer lifted** rises by half the block's depth, so the whole top of the one below is seen in the oblique drawing. The room holds every layer lifted, and the block's cubes are smaller for it.
+- **What cannot be told is refused**: where the cubes that stand are given and nothing lifts, no tower's top and no place for a cube more is out of sight.
+- **Folding by the page.** A square's face is read by rolling a cube over the squares, so no geometry in space is worked out and a shape that is no net folds too: two squares land on one face and are ringed. A picture stays upright on its face.
+- **A mirror image is another cube**: three colours round a corner go one way, the colours outside.
+
+— *Why:* spec's map of the lessons of grade 3 asks the lesson of views to lift a layer and to take the corners and the tunnels of a block, and the lesson of nets to fold the neighbours of the bottom until the face across from the star closes. Four cuts beside three layers are 128 states and a net's folds 24, each beside every option, so both keep within the kind's limits (measurements 16.2) and every state of a lesson has its best path. A net's solution is which square comes to which face; the flat net kept in sight beside the cube shows both at once, and a child sees where each square went.
+
+— *Rejected:*
+- any cube of a block taken by a tap — 27 free cubes are 2^27 states, and the scene does not decide;
+- the net folded in its place on the sheet — a square turned up lies over its neighbours, the far faces are hidden, and its parts move under the marks;
+- a turning model of the cube, by a drag — the parts would move under the pen's marks, and the pulled-off faces show all six at once;
+- a picture turned as the paper turns it — a second question, which way up, that no goal asks;
+- a refusal of a shape that is no net — the lesson shows it by folding, two squares on one face;
+- a kind of its own for nets — the parts, the box, the state and the panel would be written twice;
+- a cut's cubes with no tint — a child would tap to find out what goes, and the riddle of the shared cube would be told only after;
+- the hole of a tunnel unshaded — the wall behind it reads as a cube's face, and the block looks whole.
+
+— *Consequence:* `kinds/solids/block.ts`; `kinds/solids/net.ts`; `kinds/solids/read.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/parts.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/block.test.ts`; `kinds/solids/net.test.ts`; `kinds/solids/vectors/*.json`; `drawing/solids/block.ts`; `drawing/solids/net.ts`; `drawing/solids/layout.ts`; `drawing/solids/box.ts`; `drawing/solids/sizes.ts`; `drawing/solids/showing.ts`; `drawing/solids/gesture.ts`; `drawing/solids/answer.ts`; `drawing/solids/solidsDrawing.ts`; `drawing/solids/handles.ts`; `drawing/solids/text.ts`; `drawing/solids/style.css`; `drawing/solids/sample.ts`; `drawing/solids/play.engines.ts`; `drawing/solids/*.test.ts`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.

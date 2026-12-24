@@ -1,0 +1,29 @@
+{
+  "description": "Two cuts that take one cube in sight: the upper corners and the front one at the left, which would belong to two parts.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 2],
+      "cuts": [
+        {
+          "id": "corners",
+          "corners": "top"
+        },
+        {
+          "id": "one",
+          "cubes": [[1, 3, 2]]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/cuts/1",
+        "message": "no cube in sight that the cut \"corners\" takes"
+      }
+    ]
+  }
+}

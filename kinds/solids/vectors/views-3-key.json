@@ -1,0 +1,136 @@
+{
+  "description": "The key of the lesson views of grade 3: a block 4 long, 3 wide and 2 high without its 4 upper corners. A whole layer has 4 times 3, 12 cubes; the top one is lifted off, 12 less 4, 8 cubes, and laid back; 12 and 8, 20 cubes. 16, both layers without corners, and 24, the whole block, meet nothing. The layer on the table does not lift, nor does a third, which the block lacks, and a cut is taken on no scene that names none.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 2],
+      "out": [
+        {
+          "corners": "top"
+        }
+      ],
+      "lift": true
+    },
+    "box": [
+      {
+        "number": 16
+      },
+      {
+        "number": 18
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 22
+      },
+      {
+        "number": 24
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lift": 1
+        },
+        "refused": "on-table"
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "refused": "no-layer"
+      },
+      {
+        "move": {
+          "take": "corners"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "20",
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": "20",
+          "eye": null,
+          "lifted": []
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null,
+          "lifted": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "whole": 24,
+      "layers": [12, 8]
+    }
+  }
+}

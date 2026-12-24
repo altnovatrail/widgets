@@ -14,8 +14,12 @@ import type { Goal } from "../../kinds/solids/scene.js";
  * What a goal asks, by the member that names it; the goals of dice as one, since the panel lays
  * them alike, a card chosen.
  */
-const goalName = (goal: Goal): string =>
-  ["view", "side", "building", "count", "plan", "complete"].find((k) => k in goal) ?? "of dice";
+const goalName = (goal: Goal, net: boolean): string => {
+  const own = ["view", "side", "building", "count", "plan", "complete"];
+  const more = ["left", "missing", "most", "net", "cube", ...(net ? ["opposite"] : [])];
+  const name = [...own, ...more].find((k) => k in goal);
+  return name === "opposite" ? "opposite on a net" : (name ?? "of dice");
+};
 
 /** A scene vector as far as the sample reads it. */
 export interface Sampled {
@@ -28,6 +32,10 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "cubes-and-dice-long-low-wall.json",
   "cubes-and-dice-two-dice-on-top.json",
+  "nets-3-fork.json",
+  "nets-3-no-net.json",
+  "nets-3-which-cube.json",
+  "nets-3-which-shape.json",
   "solids-cubes-key.json",
   "solids-cubes-plan.json",
   "solids-dice-cases.json",
@@ -35,6 +43,10 @@ export const SAMPLE: readonly string[] = [
   "solids-lesson-key-from-above.json",
   "solids-plan-given.json",
   "solids-three-rows.json",
+  "views-3-box-to-fill.json",
+  "views-3-fork.json",
+  "views-3-key.json",
+  "views-3-most-cubes.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
   "views-front-and-above-cubes.json",
@@ -48,9 +60,11 @@ export const PLAYED_AT = 640;
  * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan, the plan given and
  * the room kept;
  * each sort of view and each sort of thing of the row of options; a die in view or from above and a flat
- * face of "?" or of dots; the goal; and each tap it plays to a state — a square painted or emptied,
+ * face of "?" or of dots; a block of cubes, its cuts and its glass box; a net and the cube beside
+ * it; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its
- * place, a cube put on; and a look and a supposition, one that a face in sight breaks and one that
+ * place, a cube put on, a cut taken or put back, a layer lifted or laid back, a square folded or
+ * unfolded; and a look and a supposition, one that a face in sight breaks and one that
  * none does, which the tutor's handles play. A vector the kind does not take, or with no start,
  * draws nothing.
  */
@@ -90,6 +104,9 @@ export function things(vector: Sampled): ReadonlySet<string> {
     else if ("top" in thing) found.add("a picture from above in the box");
     else if ("side" in thing) found.add("a side in the box");
     else if ("number" in thing) found.add("a card in the box");
+    else if ("face" in thing) found.add("a square of the net in the box");
+    else if ("net" in thing) found.add("a shape in the box");
+    else if ("cube" in thing) found.add("a cube in the box");
     else
       found.add(
         thing.front === "left" ? "a building front left in the box" : "a building in the box",
@@ -102,7 +119,19 @@ export function things(vector: Sampled): ReadonlySet<string> {
   for (const die of scene.dice)
     found.add(die.shows.front === undefined ? "a die from above" : "a die in view");
   for (const face of scene.faces) found.add(face.dots ? "a flat face of dots" : "a flat face of ?");
-  if (scene.goal !== null) found.add(`goal ${goalName(scene.goal)}`);
+  if (scene.block !== null) {
+    found.add("a block of cubes");
+    add("a block's arrow", scene.words.arrow !== undefined);
+    add("a cut to take", scene.block.cuts.length > 0);
+    add("cubes in a glass box", scene.block.glass);
+  }
+  if (scene.net !== null) {
+    const look = scene.net.squares[0]?.look ?? null;
+    const shows = look === null ? "nothing" : "color" in look ? "colours" : "pictures";
+    found.add(`a net of ${shows}`);
+    add("the cube a net folds into", scene.net.bottom !== null);
+  }
+  if (scene.goal !== null) found.add(`goal ${goalName(scene.goal, scene.net !== null)}`);
   for (const sequence of vector.sequences) {
     let chosen: unknown = null;
     let filled: Readonly<Record<string, unknown>> = {};
@@ -125,6 +154,16 @@ export function things(vector: Sampled): ReadonlySet<string> {
         found.add(filled[String(move.fill.at)] === undefined ? "fill" : "fill in place of another");
       }
       if ("add" in move) found.add("a cube put on");
+      const { taken, lifted, folded } = step.state;
+      if (typeof move.take === "string" && Array.isArray(taken)) {
+        found.add(taken.includes(move.take) ? "a cut taken" : "a cut put back");
+      }
+      if (typeof move.lift === "number" && Array.isArray(lifted)) {
+        found.add(lifted.includes(move.lift) ? "a layer lifted" : "a layer laid back");
+      }
+      if (typeof move.fold === "string" && Array.isArray(folded)) {
+        found.add(folded.includes(move.fold) ? "a square folded" : "a square unfolded");
+      }
       if ("look" in move) found.add("a look");
       if ("suppose" in move) {
         const broken = supposition(scene, step.state as State)?.breaks.length ?? 0;

@@ -7,22 +7,19 @@ import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
 import type { Rows } from "../../kinds/solids/views.ts";
 import type { Box } from "../frame.ts";
-import { bounds, type Drawn } from "../line/shapes.ts";
+import type { Drawn } from "../line/shapes.ts";
 import type { Showing } from "./answer.ts";
 import { layBuilding } from "./building.ts";
 import { countFigures, countShown, hiddenShown, outRoom } from "./counting.ts";
 import { layout, PANEL } from "./layout.ts";
 import { shown } from "./showing.ts";
 import { SIZES } from "./sizes.ts";
-import { named, read, vectors, within } from "./vectors.fixture.ts";
+import { boundsOf, named, read, vectors, within } from "./vectors.fixture.ts";
 
 /** The panel of the brief's phone: its sheet of 306 less the room beside it. */
 const PHONE = 298;
 
-const boxOf = (f: Drawn): Box => {
-  const b = bounds(f);
-  return { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
-};
+const boxOf = boundsOf;
 const apart = (a: Box, b: Box) =>
   a.x + a.width <= b.x + 0.01 ||
   b.x + b.width <= a.x + 0.01 ||
@@ -142,7 +139,8 @@ describe("the cubes counted", () => {
   }, () => {
     let asked = 0;
     for (const { file, scene } of vectors) {
-      if (scene.goal === null || !("count" in scene.goal)) continue;
+      // A block's count is told by its layers, with no showing of the cubes one by one.
+      if (scene.goal === null || !("count" in scene.goal) || scene.block !== null) continue;
       const counted = countShown(scene, "front") as Showing;
       expect(Math.max(...Object.values(counted.counted)), file).toBe(scene.answer?.value);
       asked += 1;

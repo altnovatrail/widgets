@@ -64,6 +64,12 @@ export interface Sizes {
   readonly die: number;
   readonly flatFace: number;
   readonly diceGap: number;
+  /** The most a block of cubes is high as drawn, every layer lifted, its cubes smaller past it. */
+  readonly blockHeight: number;
+  /** A square of a net on the sheet; the edge of the cube beside it, and how far its hidden faces stand off it. */
+  readonly netSquare: number;
+  readonly foldEdge: number;
+  readonly foldGap: number;
   /** How far a cube a showing brings out stands off its building's left. */
   readonly outGap: number;
   /** The disc of a number a showing counts a cube as: its radius, and the type of its number. */
@@ -75,8 +81,9 @@ export interface Sizes {
  * The brief's phone: cubes of 26, squares of 26, so a grid of three columns by three squares is 78
  * wide; the row of options of three things in cells of 64 by 64, its views at squares of 12, five things in
  * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the plan's squares
- * 36 by 36, a die 90 across and its flat face 44; a picture's letter 10 px, its middle 6 and 8 in
- * from its cell's corner, as the brief's mockup writes it. An iPad: cubes of 44, squares of 36,
+ * 36 by 36, a die 90 across and its flat face 44; a picture's letter 12 px, as on an iPad, the least
+ * a child reads, its picture clear of it. A net's squares are 28, over the least a tap takes, so
+ * that one of five columns and the cube beside it stand on one line. An iPad: cubes of 44, squares of 36,
  * cells of 96 by 88, the plan's squares 56, a die 140 across, the rest grown alike. A counted
  * cube's disc is as wide as a cube's top is high, half its edge, so it lies within a top in sight.
  */
@@ -97,7 +104,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     boxSquare: 12,
     boxCube: 12,
     pad: 4,
-    letter: { size: 10, x: 6, y: 8 },
+    letter: { size: 12, x: 7, y: 9 },
     sideWords: 12,
     cardNumber: 20,
     boxGap: 6,
@@ -106,6 +113,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     die: 90,
     flatFace: 44,
     diceGap: 16,
+    blockHeight: 190,
+    netSquare: 28,
+    foldEdge: 36,
+    foldGap: 6,
     outGap: 6,
     countDisc: 6.5,
     countNumber: 11,
@@ -135,6 +146,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     die: 140,
     flatFace: 68,
     diceGap: 24,
+    blockHeight: 300,
+    netSquare: 56,
+    foldEdge: 72,
+    foldGap: 12,
     outGap: 10,
     countDisc: 11,
     countNumber: 17,

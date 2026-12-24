@@ -1195,3 +1195,24 @@ The showings:
 
 - A grid past nine squares whose every painting passes the limit adds a state for each square its view fills, one chain, so grade 2's scenes stay under 60 states whatever grids they hold; a grid of nine squares or fewer, or a larger one whose every painting keeps within the limit, keeps a state for every painting, as grade 1's.
 - A plan of five squares with four heights among its cards is 5^5 = 3,125 states and work within 0.3% of the limit: a sixth square, or a fifth height among the cards, passes it and the scene is refused as beyond the limit. Grade 1's plans, whose towers are four high at most, take no card past 4.
+
+### 16.2. A block of cubes and a net
+
+**The measurement.** As 16.1, on 2026-12-24, the load average 140: `stateGraph` on each scene, the median of five runs in a row. The scenes are the vectors of grade 3's lessons of views and of nets with the two that play every move, `solids-block-cases` and `solids-net-cases`; a block of 3 by 3 by 4 with four cuts, its three upper layers lifted, beside six cards, the most cuts and layers a scene holds; and the net of a cross, its middle on the table, beside its six squares, the net with the most states: `kinds/solids/net.test.ts` counts every shape of six squares from every square, 24 states at most.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `views-3-key`, one layer, five cards | 12 | 8,316 | 24.5 |
+| `views-3-fork`, two tunnels, three cards | 16 | 9,660 | 9.7 |
+| `views-3-by-layers`, two layers, four cards | 20 | 13,926 | 11.9 |
+| `views-3-most-cubes` | 5 | 2,048 | 0.5 |
+| `nets-3-key`, five squares to choose | 72 | 106,854 | 472.1 |
+| `nets-3-fork`, three squares to choose | 48 | 58,176 | 82.7 |
+| `nets-3-which-cube` | 6 | 3,065 | 0.5 |
+| `solids-block-cases` | 32 | 21,980 | 4.3 |
+| `solids-net-cases` | 12 | 9,612 | 4.0 |
+| a block of four cuts and three layers, six cards | 896 | 1,564,680 | 827.8 |
+| the cross, six squares to choose | 168 | 248,340 | 124.0 |
+
+- The cuts and the layers multiply, 16 by 8, and a net's folds do not pass 24, each beside every option and none: the largest is under a fifth of the states and a sixth of the work the limits allow.
+- The times are of a loaded machine; even so every scene ends within a second.

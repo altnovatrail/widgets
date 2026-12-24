@@ -1,9 +1,10 @@
 // The row of options of solids laid in CSS pixels, under a hairline across the panel: its things in one
 // line of cells split by hairlines, each cell a thing's target — a picture from a side or from
 // above drawn as a view given at a small square, a side by its words, a building in depth at a
-// small cube with an arrow at its front where the task's picture marks one, a card by its number.
-// A picture and a building whose ID is one letter have the letter upper-cased in their cell's top
-// left corner, as the answers name them, and are drawn clear of it, smaller where they
+// small cube with an arrow at its front where the task's picture marks one, a card by its number, a
+// square of the net by its picture or its colour, a shape of six squares flat, a cube by its three
+// colours. A thing but a card, a side and a square of the net whose ID is one letter has the letter upper-cased in its cell's top
+// left corner, as the answers name it, and is drawn clear of it, smaller where it
 // would reach it. The cells are the brief's: up to three things at the larger size, four or more
 // at the smaller, number cards lower; narrower where the line would pass the panel. A thing a
 // lesson's step hides is not laid and its cell stays empty, with no hairline of its own, so no
@@ -19,6 +20,14 @@ import { type Drawn, rect, words } from "../line/shapes.js";
 import { optionLetter } from "../panel.js";
 import { layBuilding } from "./building.js";
 import { layGrid, type Squares, sideSquares, topSquares } from "./grid.js";
+import {
+  type Figure,
+  looked,
+  PAINTED_UNIT,
+  paintedEdge,
+  paintedFigures,
+  shapeFigures,
+} from "./net.js";
 import type { Cell, Sizes } from "./sizes.js";
 import {
   boxLabel,
@@ -26,6 +35,9 @@ import {
   columnsLabel,
   type Language,
   lettered,
+  paintedLabel,
+  shapeLabel,
+  squareName,
   topLabel,
 } from "./text.js";
 
@@ -39,7 +51,7 @@ export interface LaidThing {
   readonly thing: string;
   readonly label: string;
   readonly box: Box;
-  readonly figures: readonly Drawn[];
+  readonly figures: readonly Figure[];
   /** Round its letter, where it has one. */
   readonly letter: Box | null;
 }
@@ -66,9 +78,9 @@ export function cellOf(box: readonly Thing[], s: Sizes): Cell {
 const sideWords = (scene: Scene, thing: Thing & { side: string; label: string | null }) =>
   thing.label ?? scene.words[thing.side as keyof Scene["words"]] ?? thing.side;
 
-/** The letter of a thing: its ID upper-cased, for a picture or a building whose ID is one letter. */
+/** The letter of a thing: its ID upper-cased where it is one letter, but on what names itself. */
 export function letterOf(thing: Thing): string | null {
-  if ("number" in thing || "side" in thing) return null;
+  if ("number" in thing || "side" in thing || "face" in thing) return null;
   return optionLetter(thing.id);
 }
 
@@ -109,11 +121,18 @@ export function fitted(
 function picture(squares: Squares, cell: Box, s: Sizes, letter: Box | null): Drawn[] {
   const unit = { width: squares.columns, height: squares.levels };
   const side = fitted(unit, s.boxSquare, cell, s.pad, letter);
-  const width = squares.columns * side;
-  const height = squares.levels * side;
-  const at = { x: cell.x + (cell.width - width) / 2, y: cell.y + (cell.height - height) / 2 };
-  return [...layGrid(squares, side, s, at, "", true).figures];
+  return [...layGrid(squares, side, s, centred(unit, side, cell), "", true).figures];
 }
+
+/** The top left corner of a figure centred in its cell, by its size at a scale of 1. */
+const centred = (
+  unit: { readonly width: number; readonly height: number },
+  k: number,
+  cell: Box,
+): Point => ({
+  x: cell.x + (cell.width - k * unit.width) / 2,
+  y: cell.y + (cell.height - k * unit.height) / 2,
+});
 
 /** A thing drawn in its cell, with its label in the text language. */
 function thingIn(scene: Scene, thing: Thing, cell: Box, s: Sizes, lang: Language) {
@@ -140,7 +159,27 @@ function ownIn(
   s: Sizes,
   lang: Language,
   letter: Box | null,
-): { readonly label: string; readonly figures: readonly Drawn[] } {
+): { readonly label: string; readonly figures: readonly Figure[] } {
+  if ("face" in thing) {
+    const at = scene.net?.squares.findIndex((q) => q.id === thing.face) ?? -1;
+    const look = scene.net?.squares[at]?.look ?? null;
+    return { label: squareName(look, at + 1, lang), figures: looked(look, cell, s.pad) };
+  }
+  if ("net" in thing) {
+    const unit = { width: thing.net.columns, height: thing.net.rows };
+    const side = fitted(unit, s.boxSquare, cell, s.pad, letter);
+    return {
+      label: shapeLabel(thing.net, lang),
+      figures: shapeFigures(thing.net, side, centred(unit, side, cell)),
+    };
+  }
+  if ("cube" in thing) {
+    const edge = paintedEdge(s.cube, cell, s.pad, letter);
+    return {
+      label: paintedLabel(thing.cube, lang),
+      figures: paintedFigures(thing.cube, edge, centred(PAINTED_UNIT, edge, cell)),
+    };
+  }
   if ("shows" in thing) {
     return {
       label: columnsLabel(thing.shows, lang),

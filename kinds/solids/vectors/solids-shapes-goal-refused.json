@@ -1,0 +1,29 @@
+{
+  "description": "Two shapes that both fold into a cube, where one alone may answer.",
+  "scene": {
+    "box": [
+      {
+        "id": "a",
+        "net": ["##..", ".##.", "..##"]
+      },
+      {
+        "id": "b",
+        "net": ["###..", "..###"]
+      }
+    ],
+    "goal": {
+      "net": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "one shape that folds into a cube, not 2"
+      }
+    ]
+  }
+}

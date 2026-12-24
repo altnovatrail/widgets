@@ -1,0 +1,27 @@
+{
+  "description": "The cubes missing asked of no block, and the cube a net makes of no net: each names what the scene lacks.",
+  "scene": {
+    "building": {
+      "rows": [[1]]
+    },
+    "box": [
+      {
+        "number": 1
+      }
+    ],
+    "goal": {
+      "missing": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"block\" is missing: the goal missing asks of it"
+      }
+    ]
+  }
+}

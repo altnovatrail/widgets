@@ -1,5 +1,5 @@
 // The handles of solids through the shell, in Node with a panel that lays nothing: the file keeps
-// the schema of handles and leads with the shell's own; the six moves play every scene vector's
+// the schema of handles and leads with the shell's own; the nine moves play every scene vector's
 // moves as the rules do; show_answer, show_makers, show_hidden and show_count give the panel what
 // they read off the scene, or are refused; and on a task's scene in child mode the shell's handles
 // pass while the kind's, of the class solve, are refused.
@@ -53,6 +53,9 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("add" in m) return { name: "add", args: { tower: m.add as Json } };
   if ("fill" in m) return { name: "fill", args: m.fill as Json };
   if ("suppose" in m) return { name: "suppose", args: m.suppose as Json };
+  if ("take" in m) return { name: "take", args: { cut: m.take as Json } };
+  if ("lift" in m) return { name: "lift", args: { layer: m.lift as Json } };
+  if ("fold" in m) return { name: "fold", args: { square: m.fold as Json } };
   return { name: "", args: {} };
 }
 
@@ -109,7 +112,25 @@ describe("the arguments of the handles of solids", () => {
     });
   });
 
-  test("are six moves and four showings, all of the class solve", () => {
+  test("name a cut, a layer and a square of a net as the kind's moves do", () => {
+    const defs = schema.$defs as unknown as Record<string, Node>;
+    const id = { pattern: defs.id?.pattern, maxLength: defs.id?.maxLength };
+    for (const [name, arg] of [
+      ["take", "cut"],
+      ["fold", "square"],
+    ] as const) {
+      expect(ofMove(name)).toMatchObject({ $ref: "#/$defs/id" });
+      expect(props(name)[arg]).toMatchObject(id);
+    }
+    expect(ofMove("lift")).toMatchObject({ $ref: "#/$defs/level" });
+    expect(props("lift").layer).toMatchObject({
+      type: "integer",
+      minimum: defs.level?.minimum,
+      maximum: defs.level?.maximum,
+    });
+  });
+
+  test("are nine moves and four showings, all of the class solve", () => {
     expect(solidsHandles.map((h) => [h.name, h.class])).toEqual([
       ["paint", "solve"],
       ["choose", "solve"],
@@ -117,6 +138,9 @@ describe("the arguments of the handles of solids", () => {
       ["fill", "solve"],
       ["add", "solve"],
       ["suppose", "solve"],
+      ["take", "solve"],
+      ["lift", "solve"],
+      ["fold", "solve"],
       ["show_answer", "solve"],
       ["show_makers", "solve"],
       ["show_hidden", "solve"],
@@ -142,6 +166,9 @@ describe("the handles of solids through the shell", () => {
       fill: { at: "back-1", number: 1 },
       add: { tower: "front-1" },
       suppose: { face: "bottom", dots: 3 },
+      take: { cut: "front" },
+      lift: { layer: 2 },
+      fold: { square: "star" },
       show_makers: { from: "front" },
     };
     for (const handle of solidsHandles) {
@@ -211,6 +238,12 @@ describe("the handles of solids through the shell", () => {
       face: "bottom",
       dots: 3,
     });
+    await refused("views-3-fork", "take", "no-cut", { cut: "side-2" });
+    await refused("views-3-key", "lift", "bad-arguments", { layer: 1 });
+    await refused("views-3-key", "lift", "no-layer", { layer: 3 });
+    await refused("nets-3-key", "fold", "not-joined", { square: "moon" });
+    await refused("views-3-key", "show_count", "no-building");
+    await refused("nets-3-key", "show_makers", "no-building", { from: "front" });
     await refused("solids-lesson-fork", "show_makers", "no-side");
     await refused("cubes-and-dice-die-bottom", "show_makers", "no-building", { from: "front" });
     await refused("solids-lesson-key", "paint", "no-part", { at: "view-front-4-1" });

@@ -1,0 +1,106 @@
+{
+  "description": "Six squares that make no cube, a row of four with both flaps on one side: folded round the second of the row, the two flaps land on one face, and the front stays open. The scene asks nothing.",
+  "scene": {
+    "net": {
+      "rows": ["#..#", "####"],
+      "faces": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        },
+        {
+          "id": "d"
+        },
+        {
+          "id": "e"
+        },
+        {
+          "id": "f"
+        }
+      ],
+      "bottom": "d"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "e"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["e"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "c"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["c", "e"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "a"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["a", "c", "e"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "f"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["a", "c", "e", "f"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "b"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["a", "b", "c", "e", "f"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

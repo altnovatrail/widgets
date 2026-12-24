@@ -1,0 +1,46 @@
+{
+  "description": "Cuts the kind refuses: a tunnel past the block, a cube out of sight, and an ID given twice.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 2],
+      "cuts": [
+        {
+          "id": "a",
+          "tunnel": "front",
+          "at": [5, 1]
+        },
+        {
+          "id": "b",
+          "cubes": [[1, 1, 1]]
+        },
+        {
+          "id": "c",
+          "corners": "top"
+        },
+        {
+          "id": "c",
+          "corners": "all"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/cuts/0/at/0",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/block/cuts/1",
+        "message": "a cut with a cube in sight"
+      },
+      {
+        "path": "/block/cuts/3/id",
+        "message": "this ID is given twice"
+      }
+    ]
+  }
+}

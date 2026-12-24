@@ -1,0 +1,106 @@
+{
+  "description": "Four squares in a row close into a ring, so the first is across from the third: green from red. Colours in place of pictures, and nothing to fold: the scene lays the net alone.",
+  "scene": {
+    "net": {
+      "rows": [".#..", "####", "..#."],
+      "faces": [
+        {
+          "id": "yellow",
+          "color": "yellow"
+        },
+        {
+          "id": "red",
+          "color": "red"
+        },
+        {
+          "id": "blue",
+          "color": "blue"
+        },
+        {
+          "id": "green",
+          "color": "green"
+        },
+        {
+          "id": "orange",
+          "color": "orange"
+        },
+        {
+          "id": "purple",
+          "color": "purple"
+        }
+      ]
+    },
+    "box": [
+      {
+        "face": "blue"
+      },
+      {
+        "face": "green"
+      },
+      {
+        "face": "orange"
+      },
+      {
+        "face": "yellow"
+      }
+    ],
+    "goal": {
+      "opposite": "red"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "red"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "blue"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "blue",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "green"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "green",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-green"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "yellow": "top",
+        "red": "left",
+        "blue": "front",
+        "green": "right",
+        "orange": "back",
+        "purple": "bottom"
+      }
+    }
+  }
+}

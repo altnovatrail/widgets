@@ -1,0 +1,395 @@
+// A block of cubes by its three sizes, in place of a building of towers: whole or with cubes gone
+// from the start, with cuts the scene names — corners, tunnels, cubes — that a learner takes out,
+// and layers lifted off the one below; or the cubes that stand in it so far, in a glass box where
+// the scene says so. Cubes are told by their places from the left, rows from the back and levels
+// from the table. A tunnel goes through the whole block, so what it takes inside is told by its
+// mouth in sight; a cube two crossing tunnels share is taken once. The reading refuses what no
+// learner could tell: a cut none of whose cubes is in sight, and, where the cubes that stand are
+// given and no layer lifts, a tower whose top is out of sight or room for a cube unseen.
+import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
+import type { SceneError } from "../../cores/kind.js";
+import { type Card, cardOf } from "./count.js";
+import { readId, readWords } from "./read.js";
+import { type Cube, sight } from "./sight.js";
+
+/** The most cubes along a block, across it and up, and the most in all. */
+export const maxLong = 6;
+export const maxWide = 4;
+export const maxHigh = 4;
+export const maxBlock = 36;
+
+/** The most cuts a scene names, the most kinds of cubes gone from the start, and the most cubes named one by one in one. */
+export const maxCuts = 4;
+export const maxCutCubes = 8;
+
+/** The sides a tunnel goes in from, through to the side across. */
+export const tunnels = ["front", "right", "top"] as const;
+export type TunnelFrom = (typeof tunnels)[number];
+
+/** The corners a cut takes: the four at the top, or all eight. */
+export const cornerNames = ["top", "all"] as const;
+
+/** A cut a learner takes out by the move, with the cubes it takes. */
+export interface Cut {
+  readonly id: string;
+  readonly label: string | null;
+  readonly cubes: readonly Cube[];
+}
+
+export interface Block {
+  readonly long: number;
+  readonly wide: number;
+  readonly high: number;
+  readonly label: string | null;
+  /** The cubes that stand at the start, layer by layer from the table, rows from the back. */
+  readonly cubes: readonly Cube[];
+  readonly cuts: readonly Cut[];
+  /** Whether a learner lifts the layers off by the move. */
+  readonly lift: boolean;
+  /** Whether the cubes given stand in the box drawn as glass, which the goal asks filled. */
+  readonly glass: boolean;
+  /** Whether the scene gives the cubes that stand, not what is gone from the whole block. */
+  readonly given: boolean;
+}
+
+/** The part of a cube of a block, "cube-<place>-<row>-<level>", each from 1. */
+export const blockCube = (c: Cube) => `cube-${c.x + 1}-${c.y + 1}-${c.z + 1}`;
+/** The part of a layer by its level from the table, and of a cut. */
+export const layerPart = (level: number) => `layer-${level}`;
+export const cutPart = (cut: string) => `cut-${cut}`;
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const same = (a: Cube, b: Cube) => a.x === b.x && a.y === b.y && a.z === b.z;
+const without = (cubes: readonly Cube[], gone: readonly Cube[]) =>
+  cubes.filter((c) => !gone.some((g) => same(c, g)));
+
+/** The indexes of the cubes that show a face. */
+const seenOf = (cubes: readonly Cube[]) =>
+  new Set([...sight(cubes).values()].map(({ cube }) => cube));
+
+type Size = Pick<Block, "long" | "wide" | "high">;
+
+const whole = ({ long, wide, high }: Size): Cube[] =>
+  range(high).flatMap((z) => range(wide).flatMap((y) => range(long).map((x) => ({ x, y, z }))));
+
+/** The cubes that stand once the cuts named are taken. */
+export const standing = (block: Block, taken: readonly string[]): readonly Cube[] =>
+  without(
+    block.cubes,
+    block.cuts.flatMap((cut) => (taken.includes(cut.id) ? cut.cubes : [])),
+  );
+
+/** The levels a move lifts off the one below, from the second up; none where the scene lifts none. */
+export const liftsOf = (block: Block): readonly number[] =>
+  block.lift ? range(block.high - 1).map((n) => n + 2) : [];
+
+/**
+ * How far a layer is lifted, in cubes: the depth of the block as drawn, half a cube's edge a row,
+ * and half a cube more, so that the whole top of the layer below is in sight under it.
+ */
+export const liftOf = (block: Size) => (block.wide + 1) / 2;
+
+/** The cubes where they are drawn, each raised by every layer lifted at its level or under it. */
+export const raised = (
+  block: Size,
+  cubes: readonly Cube[],
+  lifted: readonly number[],
+): readonly Cube[] =>
+  cubes.map((c) => ({
+    ...c,
+    z: c.z + liftOf(block) * lifted.filter((level) => level <= c.z + 1).length,
+  }));
+
+function readSize(value: unknown, path: string, errors: SceneError[]): Size | undefined {
+  const items = array(value, path, errors, 3, 3);
+  if (items === undefined) return undefined;
+  const [long, wide, high] = [maxLong, maxWide, maxHigh].map((most, i) =>
+    integer(items[i], pointer(path, i), errors, 1, most),
+  );
+  if (long === undefined || wide === undefined || high === undefined) return undefined;
+  if (long * wide * high > maxBlock) {
+    errors.push({ path, message: `${maxBlock} cubes at most` });
+    return undefined;
+  }
+  return { long, wide, high };
+}
+
+/** The cubes a form of a cut takes from the whole block: corners, a tunnel, or cubes named. */
+function readForm(
+  o: Readonly<Record<string, unknown>>,
+  path: string,
+  errors: SceneError[],
+  size: Size,
+): Cube[] | undefined {
+  const { long, wide, high } = size;
+  const all = whole(size);
+  if (o.corners !== undefined) {
+    const at = pointer(path, "corners");
+    const which = string(o.corners, at, errors, cornerNames, "top or all");
+    const end = (n: number, most: number) => n === 0 || n === most - 1;
+    return which === undefined
+      ? undefined
+      : all.filter(
+          (c) =>
+            end(c.x, long) &&
+            end(c.y, wide) &&
+            (c.z === high - 1 || (which === "all" && c.z === 0)),
+        );
+  }
+  if (o.tunnel !== undefined) {
+    const from = string(
+      o.tunnel,
+      pointer(path, "tunnel"),
+      errors,
+      tunnels,
+      "front, right or top",
+    ) as TunnelFrom | undefined;
+    const items = array(o.at, pointer(path, "at"), errors, 2, 2);
+    if (from === undefined || items === undefined) return undefined;
+    const most = { front: [long, high], right: [wide, high], top: [long, wide] }[from];
+    const [a, b] = items.map((n, i) =>
+      integer(n, pointer(pointer(path, "at"), i), errors, 1, most[i] as number),
+    );
+    if (a === undefined || b === undefined) return undefined;
+    return all.filter((c) => {
+      const mouth = { front: [c.x, c.z], right: [c.y, c.z], top: [c.x, c.y] }[from];
+      return mouth[0] === a - 1 && mouth[1] === b - 1;
+    });
+  }
+  const at = pointer(path, "cubes");
+  const cubes: Cube[] = [];
+  const before = errors.length;
+  (array(o.cubes, at, errors, 1, maxCutCubes) ?? []).forEach((item, i) => {
+    const one = pointer(at, i);
+    const numbers = array(item, one, errors, 3, 3);
+    const [x, y, z] = [long, wide, high].map((most, n) =>
+      numbers === undefined ? undefined : integer(numbers[n], pointer(one, n), errors, 1, most),
+    );
+    if (x === undefined || y === undefined || z === undefined) return;
+    const cube = { x: x - 1, y: y - 1, z: z - 1 };
+    if (cubes.some((c) => same(c, cube))) {
+      errors.push({ path: one, message: "this cube is given twice" });
+    } else cubes.push(cube);
+  });
+  return errors.length > before ? undefined : all.filter((c) => cubes.some((g) => same(c, g)));
+}
+
+/** The members of a form of a cut, by the one that names it. */
+const formOf = (value: unknown): readonly string[] => {
+  if (isObject(value) && Object.hasOwn(value, "corners")) return ["corners"];
+  if (isObject(value) && Object.hasOwn(value, "tunnel")) return ["tunnel", "at"];
+  return ["cubes"];
+};
+
+function readOut(value: unknown, errors: SceneError[], size: Size): Cube[] {
+  const path = "/block/out";
+  const all = whole(size);
+  const seen = seenOf(all);
+  return (array(value, path, errors, 1, maxCuts) ?? []).flatMap((item, i) => {
+    const at = pointer(path, i);
+    const o = object(item, at, errors, formOf(item));
+    const cubes = o === undefined ? undefined : readForm(o, at, errors, size);
+    if (cubes === undefined) return [];
+    if (!all.some((c, n) => seen.has(n) && cubes.some((g) => same(c, g)))) {
+      errors.push({ path: at, message: "cubes gone that the whole block shows" });
+    }
+    return cubes;
+  });
+}
+
+function readCuts(value: unknown, errors: SceneError[], size: Size, cubes: readonly Cube[]): Cut[] {
+  const path = "/block/cuts";
+  const taken = new Set<string>();
+  const seen = seenOf(cubes);
+  const shown = cubes.filter((_, i) => seen.has(i));
+  const cuts: Cut[] = [];
+  (array(value, path, errors, 1, maxCuts) ?? []).forEach((item, i) => {
+    const at = pointer(path, i);
+    const o = object(item, at, errors, ["id", ...formOf(item)], ["label"]);
+    if (o === undefined) return;
+    const before = errors.length;
+    const id = readId(o.id, pointer(at, "id"), errors, taken);
+    const label =
+      o.label === undefined ? null : (readWords(o.label, pointer(at, "label"), errors) ?? null);
+    const form = readForm(o, at, errors, size);
+    if (errors.length > before || id === undefined || form === undefined) return;
+    const takes = cubes.filter((c) => form.some((g) => same(c, g)));
+    const mouth = shown.filter((c) => takes.some((g) => same(c, g)));
+    if (mouth.length === 0) {
+      errors.push({ path: at, message: "a cut with a cube in sight" });
+      return;
+    }
+    const other = cuts.find((cut) => cut.cubes.some((c) => mouth.some((g) => same(c, g))));
+    if (other !== undefined) {
+      errors.push({ path: at, message: `no cube in sight that the cut "${other.id}" takes` });
+      return;
+    }
+    cuts.push({ id, label, cubes: takes });
+  });
+  return cuts;
+}
+
+/** The cubes that stand in the block so far, by its towers, rows from the back. */
+function readHolds(
+  value: unknown,
+  errors: SceneError[],
+  { long, wide, high }: Size,
+): Cube[] | undefined {
+  const path = "/block/holds";
+  const before = errors.length;
+  const rows = (array(value, path, errors, wide, wide) ?? []).map((row, r) => {
+    const at = pointer(path, r);
+    return (array(row, at, errors, long, long) ?? []).map(
+      (n, p) => integer(n, pointer(at, p), errors, 0, high) ?? 0,
+    );
+  });
+  if (errors.length > before) return undefined;
+  const cubes = whole({ long, wide, high }).filter((c) => c.z < (rows[c.y]?.[c.x] ?? 0));
+  if (cubes.length === 0) {
+    errors.push({ path, message: "a cube at least" });
+    return undefined;
+  }
+  return cubes;
+}
+
+/** Whether a cube shows no face among others. */
+const unseen = (cubes: readonly Cube[], cube: Cube) =>
+  !seenOf(cubes).has(cubes.findIndex((c) => same(c, cube)));
+
+/**
+ * What a learner could not tell of towers drawn: a top cube of one out of sight, or a place where
+ * a cube more would stand unseen.
+ */
+function untold(cubes: readonly Cube[], size: Size): string | null {
+  const top = (c: Cube) => !cubes.some((o) => same(o, { ...c, z: c.z + 1 }));
+  if (cubes.some((c) => top(c) && unseen(cubes, c))) {
+    return "no tower whose top cube is out of sight";
+  }
+  const room = without(whole(size), cubes).filter(
+    (c) => c.z === 0 || cubes.some((o) => same(o, { ...c, z: c.z - 1 })),
+  );
+  return room.some((c) => unseen([...cubes, c], c))
+    ? "no place where a cube more would stand unseen"
+    : null;
+}
+
+/** A block of cubes, or undefined with every error it names. */
+export function readBlock(value: unknown, errors: SceneError[]): Block | undefined {
+  const path = "/block";
+  const members = ["label", "out", "cuts", "lift", "holds", "glass"];
+  const o = object(value, path, errors, ["size"], members);
+  if (o === undefined) return undefined;
+  const before = errors.length;
+  const size = readSize(o.size, pointer(path, "size"), errors);
+  const label =
+    o.label === undefined ? null : (readWords(o.label, pointer(path, "label"), errors) ?? null);
+  for (const member of ["lift", "glass"].filter((m) => o[m] !== undefined && o[m] !== true)) {
+    errors.push({ path: pointer(path, member), message: "true" });
+  }
+  const given = o.holds !== undefined;
+  for (const member of ["out", "cuts"].filter((m) => given && m in o)) {
+    errors.push({
+      path: pointer(path, member),
+      message: "none: the scene gives the cubes that stand",
+    });
+  }
+  if (o.glass === true && !given) {
+    errors.push({ path, message: 'the member "holds" is missing: the glass box holds its cubes' });
+  }
+  if (o.glass === true && o.lift === true) {
+    errors.push({ path: pointer(path, "lift"), message: "no layer lifted in a glass box" });
+  }
+  if (size === undefined || errors.length > before) return undefined;
+  const lift = o.lift === true;
+  let cubes: readonly Cube[] | undefined;
+  let cuts: Cut[] = [];
+  if (given) {
+    cubes = readHolds(o.holds, errors, size);
+    const why = cubes === undefined || lift ? null : untold(cubes, size);
+    if (why !== null) errors.push({ path: pointer(path, "holds"), message: why });
+  } else {
+    cubes = without(whole(size), o.out === undefined ? [] : readOut(o.out, errors, size));
+    if (o.cuts !== undefined && errors.length === before) {
+      cuts = readCuts(o.cuts, errors, size, cubes);
+    }
+  }
+  if (cubes === undefined || errors.length > before) return undefined;
+  const block = { ...size, label, cubes, cuts, lift, glass: o.glass === true, given };
+  const left = standing(
+    block,
+    cuts.map((cut) => cut.id),
+  );
+  if (left.length === 0) errors.push({ path, message: "a cube left once every cut is taken" });
+  if (lift && !range(size.high).every((z) => left.some((c) => c.z === z))) {
+    errors.push({ path: pointer(path, "lift"), message: "a cube in every layer to lift" });
+  }
+  const seen = seenOf(cubes);
+  const shows = (z: number) =>
+    block.cubes.some(
+      (c, i) => c.z === z && seen.has(i) && !cuts.some((cut) => cut.cubes.some((g) => same(g, c))),
+    );
+  if (lift && errors.length === before && !liftsOf(block).every((level) => shows(level - 1))) {
+    errors.push({
+      path: pointer(path, "lift"),
+      message: "a cube in sight, of no cut, in every layer to lift",
+    });
+  }
+  if (lift && size.high === 1) {
+    errors.push({ path: pointer(path, "lift"), message: "a layer above the first" });
+  }
+  return errors.length > before ? undefined : block;
+}
+
+/** What a goal of a block asks: the cubes left, the cubes that stand, or those missing to the box. */
+export type BlockGoal =
+  { readonly left: true } | { readonly count: true } | { readonly missing: true };
+
+/** What shows how many cubes there are: the whole block, what each cut takes, and each layer. */
+export interface Blocked {
+  readonly thing: string;
+  readonly value: number;
+  readonly witness: {
+    readonly whole: number;
+    readonly takes?: Readonly<Record<string, number>>;
+    readonly layers: readonly number[];
+  };
+}
+
+/**
+ * What answers a goal of a block, by its card: the cubes left once every cut is taken, a cube two
+ * cuts share gone once; the cubes that stand; or how many more fill the glass box. Its witness has
+ * the cubes of the whole block, how many each cut takes and how many each layer holds from the table.
+ */
+export function blockedOf(
+  goal: BlockGoal,
+  block: Block,
+  cards: readonly Card[],
+): Blocked | SceneError {
+  if ("left" in goal ? block.given : !block.given) {
+    const member = "left" in goal ? "no cubes given" : 'the member "holds"';
+    return { path: "/block", message: `${member}, for the goal ${Object.keys(goal)[0]}` };
+  }
+  if ("missing" in goal && !block.glass) {
+    return { path: "/block", message: 'the member "glass", for the goal missing' };
+  }
+  const left = standing(
+    block,
+    block.cuts.map((cut) => cut.id),
+  );
+  const all = block.long * block.wide * block.high;
+  const value = "missing" in goal ? all - left.length : left.length;
+  const what =
+    "missing" in goal ? "the cubes missing" : "left" in goal ? "the cubes left" : "the count";
+  const card = cardOf(cards, value, what);
+  if ("path" in card) return card;
+  const takes = Object.fromEntries(block.cuts.map((cut) => [cut.id, cut.cubes.length]));
+  return {
+    thing: card.id,
+    value,
+    witness: {
+      whole: all,
+      ...(block.cuts.length === 0 ? {} : { takes }),
+      layers: range(block.high).map((z) => left.filter((c) => c.z === z).length),
+    },
+  };
+}

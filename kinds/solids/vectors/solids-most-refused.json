@@ -1,0 +1,40 @@
+{
+  "description": "Two views of no one building: 3 cubes high from the front and 2 from the left.",
+  "scene": {
+    "views": [
+      {
+        "id": "front",
+        "from": "front",
+        "shows": [3, 1]
+      },
+      {
+        "id": "left",
+        "from": "left",
+        "shows": [2, 1]
+      }
+    ],
+    "box": [
+      {
+        "number": 4
+      }
+    ],
+    "goal": {
+      "most": true
+    },
+    "words": {
+      "front": "Front",
+      "left": "Left"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/views",
+        "message": "two views of one building: their tallest columns alike"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "description": "Every cube taken by the cuts, and so no cube in the upper layer to lift: nothing is left to count.",
+  "scene": {
+    "block": {
+      "size": [2, 1, 2],
+      "lift": true,
+      "cuts": [
+        {
+          "id": "a",
+          "tunnel": "top",
+          "at": [1, 1]
+        },
+        {
+          "id": "b",
+          "tunnel": "top",
+          "at": [2, 1]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block",
+        "message": "a cube left once every cut is taken"
+      },
+      {
+        "path": "/block/lift",
+        "message": "a cube in every layer to lift"
+      }
+    ]
+  }
+}

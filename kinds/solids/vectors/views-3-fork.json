@@ -1,0 +1,139 @@
+{
+  "description": "The fork of the lesson views of grade 3: a block 4 long, 3 wide and 3 high, 36 cubes, with a tunnel from the front to the back and one from side to side, which cross in the middle. The tunnels are taken one after the other: 3 cubes, then 4 more but the one both share, gone already, so 30 are left. 29 counts the shared cube twice, 32 takes the mouths alone. A tunnel put back and a cut of no name play too.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 3],
+      "cuts": [
+        {
+          "id": "front",
+          "label": "the tunnel to the back",
+          "tunnel": "front",
+          "at": [2, 2]
+        },
+        {
+          "id": "side",
+          "label": "the tunnel to the left",
+          "tunnel": "right",
+          "at": [2, 2]
+        }
+      ]
+    },
+    "box": [
+      {
+        "number": 29
+      },
+      {
+        "number": 30
+      },
+      {
+        "number": 32
+      }
+    ],
+    "goal": {
+      "left": true
+    },
+    "words": {
+      "arrow": "Front"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "taken": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "side"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["front", "side"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "29"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "29",
+          "eye": null,
+          "taken": ["front", "side"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "30"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "30",
+          "eye": null,
+          "taken": ["front", "side"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": "front"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "30",
+          "eye": null,
+          "taken": ["side"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "top"
+        },
+        "refused": "no-cut"
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "whole": 36,
+      "takes": {
+        "front": 3,
+        "side": 4
+      },
+      "layers": [12, 6, 12]
+    }
+  }
+}

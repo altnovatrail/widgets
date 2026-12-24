@@ -1,0 +1,185 @@
+{
+  "description": "The key of the lesson nets of grade 3: a net with a bend, a picture on each square, laid on the apple. The star, the sun are folded up beside it, the cloud over the top, the moon and the tulip from it: the tulip closes the front, across from the star. The moon cannot be folded before the cloud, nor the apple at all, which lies on the table. The square the star touches, the apple, and the sun, across a corner from it, meet nothing.",
+  "scene": {
+    "net": {
+      "rows": ["#...", "####", "..#."],
+      "faces": [
+        {
+          "id": "star",
+          "picture": "star"
+        },
+        {
+          "id": "apple",
+          "picture": "apple"
+        },
+        {
+          "id": "sun",
+          "picture": "sun"
+        },
+        {
+          "id": "cloud",
+          "picture": "cloud"
+        },
+        {
+          "id": "moon",
+          "picture": "moon"
+        },
+        {
+          "id": "tulip",
+          "picture": "tulip"
+        }
+      ],
+      "bottom": "apple"
+    },
+    "box": [
+      {
+        "face": "apple"
+      },
+      {
+        "face": "sun"
+      },
+      {
+        "face": "cloud"
+      },
+      {
+        "face": "moon"
+      },
+      {
+        "face": "tulip"
+      }
+    ],
+    "goal": {
+      "opposite": "star"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "folded": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fold": "moon"
+        },
+        "refused": "not-joined"
+      },
+      {
+        "move": {
+          "fold": "apple"
+        },
+        "refused": "bottom"
+      },
+      {
+        "move": {
+          "fold": "leaf"
+        },
+        "refused": "no-square"
+      },
+      {
+        "move": {
+          "fold": "star"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["star"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "sun"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["star", "sun"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "cloud"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["star", "sun", "cloud"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "moon"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["star", "sun", "cloud", "moon"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fold": "tulip"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "folded": ["star", "sun", "cloud", "moon", "tulip"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "apple"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "apple",
+          "eye": null,
+          "folded": ["star", "sun", "cloud", "moon", "tulip"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tulip"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "tulip",
+          "eye": null,
+          "folded": ["star", "sun", "cloud", "moon", "tulip"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-tulip"],
+    "asks": "parts",
+    "witness": {
+      "faces": {
+        "star": "back",
+        "apple": "bottom",
+        "sun": "right",
+        "cloud": "top",
+        "moon": "left",
+        "tulip": "front"
+      }
+    }
+  }
+}

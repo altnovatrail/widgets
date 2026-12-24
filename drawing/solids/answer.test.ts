@@ -38,6 +38,25 @@ describe("the answer", () => {
     });
   });
 
+  test("outlines on a net the square asked and the one across from it", () => {
+    const shows = answerShown(named("nets-3-key"));
+    expect(shows).toEqual({ ...none, things: ["box-tulip"], makers: ["net-star", "net-tulip"] });
+    const scene = named("nets-3-key");
+    const now = shown(
+      scene,
+      solids.start(scene),
+      layout(scene, 640, "en"),
+      "en",
+      null,
+      shows as Showing,
+    );
+    const outlined = now.figures.flatMap((f) => (f.look === "maker" && f.el === "rect" ? [f] : []));
+    expect(outlined).toHaveLength(2);
+    expect(
+      within(outlined[0] as never, now.parts.find((p) => p.id === "net-star")?.box as never),
+    ).toBe(true);
+  });
+
   test("paints no grid of another side than the goal's, and none for a goal of a side, a building or a number", () => {
     expect(answerShown(named("solids-lesson-key"))).toEqual({ ...none, things: ["box-a"] });
     expect(answerShown(named("views-felipe-draws-nells-towers"))).toEqual({

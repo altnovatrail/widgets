@@ -120,6 +120,42 @@ describe("what the state shows", () => {
     expect(now.figures.filter((f) => f.look === "ring")).toHaveLength(2);
     expect(on("solids-dice-fork").part("face-bottom").look).toBe("");
   });
+
+  test("a cut taken, a layer lifted and what a layer holds then", () => {
+    const now = on("solids-block-cases", { taken: ["well"], lifted: [3] });
+    expect(now.part("cut-well").look).toBe("taken out");
+    expect(now.part("cut-gate").look).toBe("");
+    expect(now.part("layer-3").look).toBe("lifted");
+    expect(now.part("layer-2").look).toBe("");
+    expect(on("views-3-key").part("layer-2").label).toBe("Layer 2 from the table, 8 cubes");
+    const cut = on("views-3-fork", { taken: ["front", "side"] });
+    expect(cut.part("layer-2").label).toBe("Layer 2 from the table, 6 cubes");
+    expect(cut.part("cut-front").label).toBe("The tunnel to the back");
+    expect(cut.part("arrow").label).toBe("Front");
+  });
+
+  test("a square folded by the face it stands on, and the cube so far", () => {
+    const start = on("nets-3-key");
+    expect(start.part("net-apple")).toMatchObject({ label: "Apple", look: "bottom" });
+    expect(start.part("net-sun").look).toBe("");
+    const now = on("nets-3-key", { folded: ["star", "sun", "cloud"] });
+    expect(["star", "sun", "cloud"].map((id) => now.part(`net-${id}`).look)).toEqual([
+      "back",
+      "right",
+      "top",
+    ]);
+    expect(now.part("folded").look).toContain("top: Cloud");
+    const twice = on("nets-3-no-net", { folded: ["a", "b", "c", "e", "f"] });
+    const looks = ["a", "b", "c", "e", "f"].map((id) => twice.part(`net-${id}`).look);
+    expect(looks.filter((look) => look.includes(","))).toHaveLength(2);
+    expect(twice.part("net-a").label).toBe("Square 1");
+  });
+
+  test("the whole net alone where a learner folds none", () => {
+    const ids = on("nets-3-which-cube").parts.map((p) => p.id);
+    expect(ids).not.toContain("folded");
+    expect(ids[0]).toBe("net");
+  });
 });
 
 describe("the marks", () => {
@@ -131,6 +167,9 @@ describe("the marks", () => {
       "box-2",
     ]);
     expect(tapped({ move: { add: "front-4" } })).toEqual(["front-4"]);
+    expect(tapped({ move: { take: "well" } })).toEqual(["cut-well"]);
+    expect(tapped({ move: { lift: 2 } })).toEqual(["layer-2"]);
+    expect(tapped({ move: { fold: "star" } })).toEqual(["net-star"]);
     expect(tapped({ move: { look: "back" } })).toEqual([]);
     expect(tapped({ move: { suppose: { face: "bottom", dots: 3 } } })).toEqual([]);
   });

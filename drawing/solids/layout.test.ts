@@ -309,13 +309,15 @@ describe("on every scene vector", () => {
           expect(t.box.width, `${file} ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(t.box.height, `${file} ${t.id}`).toBeGreaterThanOrEqual(24);
           for (const u of all.slice(i + 1)) {
+            // A cut and a layer take a touch on their faces in sight, as their boxes overlap.
+            if (t.faces !== undefined && u.faces !== undefined) continue;
             expect(apart(t.box, u.box), `${file} ${t.id} ${u.id}`).toBe(true);
           }
         }
       }
     });
 
-    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall and its cubes`, {
+    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall and what a layer lifts`, {
       timeout: 60_000,
     }, () => {
       for (const { file, scene } of vectors) {
@@ -326,6 +328,7 @@ describe("on every scene vector", () => {
         for (const state of statesOf(file)) {
           for (const p of shown(scene, state, l, "en", null).parts) {
             if (scene.wall !== null && /^front-\d/.test(p.id)) continue;
+            if (scene.block !== null && /^(layer|cube|cut)-/.test(p.id)) continue;
             if (p.id === "eye" || (state.eye ?? "front") !== "front") continue;
             expect(p.box, `${file} ${p.id}`).toEqual(before.get(p.id));
           }

@@ -1,0 +1,29 @@
+{
+  "description": "Cubes given in a glass box with room for one more that would stand unseen, behind and beside taller towers.",
+  "scene": {
+    "block": {
+      "size": [2, 3, 3],
+      "holds": [[0, 3], [3, 3], [3, 3]],
+      "glass": true
+    },
+    "box": [
+      {
+        "number": 3
+      }
+    ],
+    "goal": {
+      "missing": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/holds",
+        "message": "no place where a cube more would stand unseen"
+      }
+    ]
+  }
+}

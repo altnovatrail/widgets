@@ -2,13 +2,18 @@
 // DOM: the building from the eye, or the plan given in its place, the cubes put on a wall, the
 // squares painted, the eye's view with
 // its ring beside the view a look is laid beside, the numbers written on the plan and the square
-// chosen there, a supposition's dots and its rings on the dice, and over them what a showing of
-// the solver's lays; every part with its label, what it
+// chosen there, a supposition's dots and its rings on the dice, the cuts taken out of a block and
+// its layers lifted, the squares of a net folded and the cube they make so far, and over them what
+// a showing of the solver's lays; every part with its label, what it
 // shows of the state and, for a part drawn in depth, its faces in sight as its outline; and the
 // marks on parts — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and
 // the keys' cursor —, each round its part at a distance of its own. No part moves with the state but
-// a tower of a wall, which grows by the cubes put on it within the room of the whole wall.
+// a tower of a wall, which grows by the cubes put on it within the room of the whole wall, and what
+// a layer lifted takes up with it.
+
+import { cutPart, layerPart } from "../../kinds/solids/block.js";
 import { eyeView, type Move, type State, supposition } from "../../kinds/solids/kind.js";
+import { netPart } from "../../kinds/solids/net.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
 import { type Rows, rowName } from "../../kinds/solids/views.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -16,18 +21,26 @@ import type { Box, Point } from "../frame.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import { allMarks, type Mark } from "../solver.js";
 import type { Showing } from "./answer.js";
+import { layBlock } from "./block.js";
 import { type LaidBuilding, type LaidTower, layBuilding, polygon } from "./building.js";
 import { countFigures } from "./counting.js";
 import { layDice } from "./die.js";
 import { captionUnder, layEye, layView, rings } from "./grid.js";
 import { type Layout, PANEL } from "./layout.js";
+import { type Figure, layFold, layNet } from "./net.js";
 import { type LaidPlan, layPlan, planAnswer, planMakers, planPart } from "./plan.js";
 import {
   arrowLabel,
+  blockCubeLabel,
   cubeLabel,
   cubesWords,
+  cutLabel,
+  foldedWords,
+  foldLabel,
   type Language,
+  layerLabel,
   said,
+  squareName,
   supposedWords,
   towerLabel,
 } from "./text.js";
@@ -48,7 +61,7 @@ export interface ShownPart {
 
 /** What the panel lays for a state: its figures, back to front, and its parts in order. */
 export interface Shown {
-  readonly figures: readonly Drawn[];
+  readonly figures: readonly Figure[];
   readonly parts: readonly ShownPart[];
 }
 
@@ -89,8 +102,90 @@ function partsOfTower(rows: Rows, t: LaidTower, lang: Language, wall: boolean): 
   return parts;
 }
 
+/** The block as the state has it: its layers, its cubes in sight and its cuts, then its arrow. */
+function shownBlock(scene: Scene, state: State, l: Layout, lang: Language): Shown {
+  const frame = l.block;
+  if (frame === null) return { figures: [], parts: [] };
+  const w = said(lang);
+  const now = { taken: state.taken ?? [], lifted: state.lifted ?? [] };
+  const laid = layBlock(frame.block, now, frame.options, frame.at);
+  const parts: ShownPart[] = [
+    ...laid.layers.map((layer) => ({
+      id: layer.id,
+      label: layerLabel(layer.level, layer.cubes, lang),
+      box: layer.box,
+      outline: layer.faces,
+      look: layer.lifted ? w.lifted : "",
+    })),
+    ...laid.cubes.map(({ id, box, faces, cube }) => ({
+      id,
+      label: blockCubeLabel(cube.x + 1, cube.y + 1, cube.z + 1, lang),
+      box,
+      outline: faces,
+      look: "",
+    })),
+    ...laid.cuts.map((cut) => ({
+      id: cut.id,
+      label: cutLabel(cut.label, lang),
+      box: cut.box,
+      outline: cut.faces,
+      look: cut.taken ? w.taken : "",
+    })),
+    ...arrowPart(scene, laid, lang),
+  ];
+  const caption = captionUnder(frame.laid.box, frame.caption, l.sizes).figures;
+  return { figures: [...laid.figures, ...caption], parts };
+}
+
+/** The net as the state has it, its squares a showing outlines, and the cube beside it. */
+function shownNet(state: State, l: Layout, lang: Language, outlined: readonly string[]): Shown {
+  const frame = l.net;
+  if (frame === null) return { figures: [], parts: [] };
+  const w = said(lang);
+  const { squares: own } = frame.net;
+  const name = (id: string) => {
+    const at = own.findIndex((q) => q.id === id);
+    return squareName(own[at]?.look ?? null, at + 1, lang);
+  };
+  const laid = layNet(frame.net, state.folded ?? [], l.sizes, frame.at);
+  const figures: Figure[] = [...laid.figures];
+  for (const { id, box } of laid.squares) {
+    if (outlined.includes(id)) figures.push(rect("maker", box.x, box.y, box.width, box.height));
+  }
+  const parts: ShownPart[] = [
+    { id: "net", label: w.net, box: laid.box, look: "" },
+    ...laid.squares.map(({ id, square, box, face, twice }) => ({
+      id,
+      label: name(square.id),
+      box,
+      look: [face === null ? "" : w.side[face], twice ? w.twice : ""]
+        .filter((x) => x !== "")
+        .join(", "),
+    })),
+  ];
+  if (frame.fold !== null) {
+    const cube = layFold(laid, l.sizes, frame.fold);
+    figures.push(...cube.figures);
+    const faces = cube.faces.map(({ face, squares }) => ({
+      face,
+      names: squares.map((q) => name(q.id)),
+    }));
+    parts.push({
+      id: "folded",
+      label: foldLabel(lang),
+      box: cube.box,
+      look: foldedWords(faces, lang),
+    });
+  }
+  return { figures, parts };
+}
+
 /** The arrow at a building's front as a part, where it is drawn. */
-const arrowPart = (scene: Scene, laid: LaidBuilding, lang: Language): ShownPart[] =>
+const arrowPart = (
+  scene: Scene,
+  laid: { readonly arrow: Box | null },
+  lang: Language,
+): ShownPart[] =>
   laid.arrow === null
     ? []
     : [{ id: "arrow", label: arrowLabel(scene.words.arrow, lang), box: laid.arrow, look: "" }];
@@ -99,7 +194,8 @@ const arrowPart = (scene: Scene, laid: LaidBuilding, lang: Language): ShownPart[
  * The panel as the state shows it, the square of the plan chosen by a tap before a card, or none:
  * the figures where the layout lays them, and every part in order — the building's towers each
  * with its cubes in sight, its arrow, a building beside, or the plan given, its squares and its
- * arrow; each view and its squares, the eye's view; the plan and its squares; each die and its
+ * arrow; a block's layers, cubes and cuts, or a net, its squares and the cube beside it; each view
+ * and its squares, the eye's view; the plan and its squares; each die and its
  * faces in sight, the flat faces; the row of options and its things. A showing of the solver's,
  * where one is laid, fades the towers a view does not show, outlines the towers that make it over
  * the building, or their squares on the plan given, paints the squares of an answer faded over
@@ -116,8 +212,15 @@ export function shown(
 ): Shown {
   const s = l.sizes;
   const w = said(lang);
-  const figures: Drawn[] = [];
+  const figures: Figure[] = [];
   const parts: ShownPart[] = [];
+  for (const own of [
+    shownBlock(scene, state, l, lang),
+    shownNet(state, l, lang, showing?.makers ?? []),
+  ]) {
+    figures.push(...own.figures);
+    parts.push(...own.parts);
+  }
   // What a showing of the count lays over a building: none where no showing is laid.
   const counted = (laid: LaidBuilding): Drawn[] =>
     showing === undefined ? [] : countFigures(laid, showing, s, PANEL[l.device].side);
@@ -303,7 +406,8 @@ function answerSquares(grid: Box, squares: readonly string[], side: number): Dra
 
 /**
  * The parts a move acts on, as a tap makes it: the square it paints, the thing it chooses, the
- * square of the plan it writes on and the card it writes, the tower a cube goes on. A look and a
+ * square of the plan it writes on and the card it writes, the tower a cube goes on, the cut it takes,
+ * the layer it lifts and the square of a net it folds. A look and a
  * supposition are a fork's options, no tap's, and mark no part.
  */
 export function tapped(stage: { readonly move: Move }): readonly string[] {
@@ -316,6 +420,9 @@ export function tapped(stage: { readonly move: Move }): readonly string[] {
     if (typeof move[name] === "string") return [move[name] as string];
   }
   if (typeof move.choose === "string") return [boxPart(move.choose)];
+  if (typeof move.take === "string") return [cutPart(move.take)];
+  if (typeof move.lift === "number") return [layerPart(move.lift)];
+  if (typeof move.fold === "string") return [netPart(move.fold)];
   return [];
 }
 

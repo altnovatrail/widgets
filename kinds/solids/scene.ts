@@ -20,9 +20,11 @@
 // refuses.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
-import { idPattern, maxIdLength, maxWords } from "../line/things.js";
+import { idPattern } from "../line/things.js";
+import { type Block, type Blocked, type BlockGoal, blockedOf, readBlock } from "./block.js";
 import {
   type Counted,
+  cardOf,
   countOf,
   groundErrors,
   maxWall,
@@ -42,6 +44,23 @@ import {
   type OutOfSight,
   outOfSight,
 } from "./dice.js";
+import {
+  acrossFrom,
+  type CubeFace,
+  colorOf,
+  cornerText,
+  doubled,
+  foldingOf,
+  makes,
+  type Net,
+  type Painted,
+  readNet,
+  readPainted,
+  readShape,
+  rolled,
+  type Shape,
+} from "./net.js";
+import { idWhat, readId, readName, readWords } from "./read.js";
 import { type From, froms, makersOf, type Rows, rowNames, sideView, topView } from "./views.js";
 
 /** The most rows of a building, from the back, and the most places in a row. */
@@ -127,19 +146,26 @@ export const sides: readonly Side[] = froms.filter((from): from is Side => from 
 /**
  * A thing of the row of options, by an ID of its own: a picture of a building; a side, in words, its label
  * or the scene's caption of the side; or a building, drawn with its front at the left where
- * `front` says so, as a task's pictures may lay their options; or a card of a number, whose ID is
- * its number in figures.
+ * `front` says so, as a task's pictures may lay their options; a card of a number, whose ID is
+ * its number in figures; a square of the net the scene lays, whose ID is its face's; a shape of six
+ * squares that may fold into a cube or not; or a cube by the colours of its three faces in sight.
  */
 export type Thing =
   | (Picture & { readonly id: string })
   | { readonly id: string; readonly side: From; readonly label: string | null }
   | { readonly id: string; readonly rows: Rows; readonly front: "left" | null }
-  | { readonly id: string; readonly number: number };
+  | { readonly id: string; readonly number: number }
+  | { readonly id: string; readonly face: string }
+  | { readonly id: string; readonly net: Shape }
+  | { readonly id: string; readonly cube: Painted };
 
 /**
  * Which picture shows a side; which side a view given is seen from; which building it is; how many
  * cubes there are; the plan filled; how many cubes make the row a wall, given or a building beside;
- * the dots across from a face in sight, on the faces in sight, or on those out of sight.
+ * the dots across from a face in sight, or the square of a net across from another; the dots on
+ * the faces in sight, or on those out of sight; how many cubes of a block are left, or missing to
+ * the full box; the most cubes two views allow; which shape folds into a cube, and which cube a net
+ * makes.
  */
 export type Goal =
   | { readonly view: From }
@@ -148,10 +174,21 @@ export type Goal =
   | { readonly count: true }
   | { readonly plan: true }
   | { readonly complete: Wall | { readonly to: string } }
-  | DiceGoal;
+  | DiceGoal
+  | BlockGoal
+  | { readonly most: true }
+  | { readonly net: true }
+  | { readonly cube: true };
 
 /** The goals of dice, which a scene of dice alone asks. */
 const diceGoals = ["opposite", "seen", "hidden"] as const;
+
+/** The goals of a block of cubes and of a net, which a scene of one alone asks. */
+const blockGoals = ["left", "count", "missing"] as const;
+const netGoals = ["opposite", "cube"] as const;
+
+/** The goals of a scene that lays views and no building, which the views stand for. */
+const viewsGoals = ["building", "most"] as const;
 
 /**
  * What makes the answer's view, or each view of the answer's building, by the view's ID; or what
@@ -162,7 +199,11 @@ export type Witness =
   | ReturnType<typeof makersOf>
   | { readonly views: Readonly<Record<string, ReturnType<typeof makersOf>>> }
   | Counted["witness"]
-  | Dotted["witness"];
+  | Dotted["witness"]
+  | Blocked["witness"]
+  | { readonly most: Rows }
+  | { readonly faces: Readonly<Record<string, CubeFace>> }
+  | { readonly over: Readonly<Record<string, readonly [number, number]>> };
 
 /** A building beside the building, by an ID of its own, with its caption. */
 export interface Building {
@@ -172,13 +213,20 @@ export interface Building {
 }
 
 export interface Scene {
-  /** The building's towers; null where the goal asks which building it is, or the scene lays dice. */
+  /**
+   * The building's towers; null where the goal asks which building it is or which shape folds, or
+   * the scene lays dice, a block of cubes or a net.
+   */
   readonly rows: Rows | null;
   /** The dice the scene lays in place of a building, and the flat faces beside them. */
   readonly dice: readonly Die[];
   readonly faces: readonly Face[];
   /** Whether a supposition lays dots on a flat face, as a fork's options play it. */
   readonly suppose: boolean;
+  /** The block of cubes the scene lays in place of a building; null where it lays none. */
+  readonly block: Block | null;
+  /** The net the scene lays in place of a building; null where it lays none. */
+  readonly net: Net | null;
   /** The building's caption, where the scene gives one. */
   readonly label: string | null;
   readonly beside: readonly Building[];
@@ -221,34 +269,11 @@ export const boxPart = (id: string) => `box-${id}`;
 /** Where a view is seen from, in words: "from the front", "from above". */
 const seen = (from: From) => (from === "top" ? "from above" : `from the ${from}`);
 
-const idWhat = `an ID in kebab-case, at most ${maxIdLength} characters`;
-
 /**
  * Two numbers at the end of an ID, which a view's may not have: the part of a view "a-1-2" would be
  * the part of the square 1-2 of a view "a".
  */
 export const viewIdEnd = /-[0-9]+-[0-9]+$/;
-
-function readId(value: unknown, path: string, errors: SceneError[], taken: Set<string>) {
-  const id = string(value, path, errors, idPattern, idWhat);
-  if (id === undefined) return undefined;
-  if (id.length > maxIdLength) {
-    errors.push({ path, message: idWhat });
-    return undefined;
-  }
-  if (taken.has(id)) {
-    errors.push({ path, message: "this ID is given twice" });
-    return undefined;
-  }
-  taken.add(id);
-  return id;
-}
-
-function readWords(value: unknown, path: string, errors: SceneError[]): string | undefined {
-  if (typeof value === "string" && /\S/.test(value) && [...value].length <= maxWords) return value;
-  errors.push({ path, message: `words of 1 to ${maxWords} characters, not only spaces` });
-  return undefined;
-}
 
 /** A building's towers, the scene's or a thing's of the box, as the schema and the limits bound them. */
 function readTowers(value: unknown, path: string, errors: SceneError[]): Rows | undefined {
@@ -456,6 +481,9 @@ function thingText(thing: Thing): string {
   if ("shows" in thing) return JSON.stringify({ shows: thing.shows });
   if ("top" in thing) return JSON.stringify({ top: thing.top });
   if ("number" in thing) return JSON.stringify({ number: thing.number });
+  if ("face" in thing) return JSON.stringify({ face: thing.face });
+  if ("net" in thing) return JSON.stringify({ net: thing.net });
+  if ("cube" in thing) return cornerText(thing.cube);
   return JSON.stringify("side" in thing ? { side: thing.side } : { rows: thing.rows });
 }
 
@@ -516,9 +544,12 @@ function readView(
   return { ...picture, id, from: from as From | null, label };
 }
 
+/** The member that says what a thing of the box is; a picture from a side where none does. */
+const thingForms = ["top", "side", "rows", "number", "face", "net", "cube"] as const;
+
 /** The form of a thing of the box, by the member that says what it is. */
-function thingForm(item: unknown): "shows" | "top" | "side" | "rows" | "number" {
-  const forms = ["top", "side", "rows", "number"] as const;
+function thingForm(item: unknown): (typeof thingForms)[number] | "shows" {
+  const forms = thingForms;
   return forms.find((m) => isObject(item) && Object.hasOwn(item, m)) ?? "shows";
 }
 
@@ -538,6 +569,12 @@ function readThing(
     taken.add(String(n));
     return { id: String(n), number: n };
   }
+  if (form === "face") {
+    // A square of the net has no ID of its own either: its face's is one.
+    const o = object(item, at, errors, ["face"]);
+    const face = o === undefined ? undefined : readId(o.face, pointer(at, "face"), errors, taken);
+    return face === undefined ? undefined : { id: face, face };
+  }
   const optional = form === "side" ? ["label"] : form === "rows" ? ["front"] : [];
   const o = object(item, at, errors, ["id", form], optional);
   if (o === undefined) return undefined;
@@ -555,6 +592,14 @@ function readThing(
     if (o.front !== undefined) string(o.front, pointer(at, "front"), errors, ["left"], "left");
     if (errors.length > before || id === undefined || rows === undefined) return undefined;
     return { id, rows, front: o.front === undefined ? null : "left" };
+  }
+  if (form === "net") {
+    const net = readShape(o.net, pointer(at, "net"), errors);
+    return id === undefined || net === undefined ? undefined : { id, net };
+  }
+  if (form === "cube") {
+    const cube = readPainted(o.cube, pointer(at, "cube"), errors);
+    return id === undefined || cube === undefined ? undefined : { id, cube };
   }
   const picture = readPicture(o, at, errors, maxColumn);
   return id === undefined || picture === undefined ? undefined : { ...picture, id };
@@ -614,16 +659,11 @@ function readAllWords(value: unknown, errors: SceneError[]): Scene["words"] {
   return words;
 }
 
-/** The ID of a view a member names, by the schema's form of an ID. */
-function readName(value: unknown, path: string, errors: SceneError[]): string | undefined {
-  const id = string(value, path, errors, idPattern, idWhat);
-  if (id === undefined || id.length <= maxIdLength) return id;
-  errors.push({ path, message: idWhat });
-  return undefined;
-}
-
 function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
-  const names = ["view", "side", "building", "count", "plan", "complete", ...diceGoals] as const;
+  const names = [
+    ...["view", "side", "building", "count", "plan", "complete", ...diceGoals],
+    ...["left", "missing", "most", "net", "cube"],
+  ];
   const g = object(value, "/goal", errors, [], names);
   if (g === undefined) return undefined;
   const [name] = Object.keys(g);
@@ -645,7 +685,7 @@ function readGoal(value: unknown, errors: SceneError[]): Goal | undefined {
     errors.push({ path: pointer("/goal", name as string), message: "true" });
     return undefined;
   }
-  return { [name as "building" | "count" | "plan" | "seen" | "hidden"]: true } as Goal;
+  return { [name as "building"]: true };
 }
 
 /** A wall the goal asks, of a length and a height, or a building beside's by its ID. */
@@ -767,8 +807,155 @@ function planGivenErrors(
   return errors;
 }
 
+/**
+ * The most cubes two views of one building allow, each place as many as the lower of its two
+ * columns, the building given by its towers — the views from the front or the back and from the
+ * left or the right; or what the scene lacks.
+ */
+function mostOf(
+  views: readonly View[],
+  box: readonly Thing[],
+): NonNullable<Scene["answer"]> | SceneError {
+  const shown = (...names: readonly From[]) =>
+    views.flatMap((v) =>
+      "shows" in v && v.from !== null && names.includes(v.from)
+        ? [v.from === names[0] ? v.shows : [...v.shows].reverse()]
+        : [],
+    )[0];
+  // Columns by the places from the left, and by the rows from the back.
+  const places = shown("front", "back");
+  const rows = shown("left", "right");
+  if (views.length !== 2 || places === undefined || rows === undefined) {
+    return {
+      path: "/views",
+      message: "two views given, one from the front or the back, one from the left or the right",
+    };
+  }
+  if (rows.length > maxRows) {
+    return { path: "/views", message: `a view of ${maxRows} rows at most from a side` };
+  }
+  if (Math.max(...places) !== Math.max(...rows) || Math.max(...rows) === 0) {
+    return { path: "/views", message: "two views of one building: their tallest columns alike" };
+  }
+  const most = rows.map((row) => places.map((place) => Math.min(row, place)));
+  const value = most.flat().reduce((sum, n) => sum + n, 0);
+  const card = cardOf(cardsOf(box), value, "the most cubes");
+  return "path" in card ? card : { thing: card.id, value, witness: { most } };
+}
+
+/**
+ * What answers a goal of a net: the square across from the one named, or the cube its colours
+ * make; or what the scene lacks.
+ */
+function nettedOf(
+  goal: { readonly opposite: string } | { readonly cube: true },
+  net: Net,
+  box: readonly Thing[],
+): NonNullable<Scene["answer"]> | SceneError {
+  if (doubled(net) !== null) {
+    return { path: "/net/rows", message: "a net: six squares that land on six faces" };
+  }
+  // The faces as the cube beside the sheet lays them, where a learner folds it from its bottom.
+  const { faces } = foldingOf(net) ?? rolled(net, 0, "top");
+  const witness = {
+    faces: Object.fromEntries(net.squares.map((s, i) => [s.id, faces[i] as CubeFace])),
+  };
+  const answers = (things: readonly Thing[], what: string) => {
+    const [thing, other] = things;
+    if (thing === undefined) return { path: "/box", message: what };
+    return other === undefined
+      ? { thing: thing.id, value: null, witness }
+      : { path: "/box", message: `${what} alone, not ${thing.id} and ${other.id}` };
+  };
+  if ("opposite" in goal) {
+    if (!net.squares.some((s) => s.id === goal.opposite)) {
+      return { path: "/goal/opposite", message: "a face of the net" };
+    }
+    const across = acrossFrom(net, goal.opposite)?.id;
+    return answers(
+      box.filter((t) => "face" in t && t.face === across),
+      "the face across from the one asked",
+    );
+  }
+  if (net.bottom !== null) {
+    return { path: "/net/bottom", message: "none: the cube is told from the net alone" };
+  }
+  if (net.squares.some((s) => colorOf(s) === null)) {
+    return { path: "/net/faces", message: "six colours, for the goal cube" };
+  }
+  return answers(
+    box.filter((t) => "cube" in t && makes(net, t.cube)),
+    "a cube the net makes",
+  );
+}
+
+/** The one shape of the box that folds into a cube, with the squares that land together in others. */
+function foldsOf(box: readonly Thing[]): NonNullable<Scene["answer"]> | SceneError {
+  const shapes = box.flatMap((t) => ("net" in t ? [{ id: t.id, twice: doubled(t.net) }] : []));
+  const nets = shapes.filter((s) => s.twice === null);
+  const [net] = nets;
+  if (net === undefined || nets.length > 1) {
+    return { path: "/box", message: `one shape that folds into a cube, not ${nets.length}` };
+  }
+  const over = shapes.flatMap(({ id, twice }) =>
+    twice === null ? [] : [[id, [twice[0] + 1, twice[1] + 1] as const] as const],
+  );
+  return { thing: net.id, value: null, witness: { over: Object.fromEntries(over) } };
+}
+
+/** The squares and the cubes of the box, which stand beside a net of theirs alone. */
+function netThingErrors(box: readonly Thing[], net: Net | null): SceneError[] {
+  const own = new Set(net?.squares.map((s) => s.id));
+  const painted = new Set(net?.squares.map(colorOf));
+  return box.flatMap((thing) => {
+    if ("face" in thing && !own.has(thing.face)) {
+      return [{ path: "/box", message: `a face of the net, not "${thing.face}"` }];
+    }
+    // A square that shows nothing is like every other among the options.
+    if ("face" in thing && net?.squares.every((s) => s.look === null)) {
+      return [{ path: "/box", message: "no face of a net whose squares show nothing" }];
+    }
+    if (
+      "cube" in thing &&
+      ![thing.cube.top, thing.cube.front, thing.cube.right].every((c) => painted.has(c))
+    ) {
+      return [{ path: "/box", message: `colours of the net on the cube "${thing.id}"` }];
+    }
+    return [];
+  });
+}
+
 /** The members of a building and its views, which a scene of dice lays none of. */
 const buildingMembers = ["building", "beside", "ground", "plan", "views", "look", "room"] as const;
+const diceMembers = ["dice", "faces", "suppose"] as const;
+
+/** What a scene of a block, of a net or of shapes that may fold may not lay beside it. */
+function aloneErrors(
+  o: Readonly<Record<string, unknown>>,
+  alone: "block" | "net" | "shapes",
+  goal: Goal | null,
+): SceneError[] {
+  const what = { block: "a block of cubes", net: "a net", shapes: "shapes to choose among" }[alone];
+  const others = ["block", "net"].filter((member) => member !== alone);
+  const errors: SceneError[] = [...buildingMembers, ...diceMembers, ...others]
+    .filter((member) => member in o)
+    .map((member) => ({ path: `/${member}`, message: `none: the scene lays ${what} alone` }));
+  const goals: readonly string[] = { block: blockGoals, net: netGoals, shapes: ["net"] }[alone];
+  if (goal !== null && !goals.some((name) => name in goal)) {
+    errors.push({ path: "/goal", message: `a goal of ${what}: ${goals.join(", ")}` });
+  }
+  return errors;
+}
+
+/** What a goal of a block or of a net asks of a scene that lays none. */
+function placeErrors(goal: Goal | null): SceneError[] {
+  const needs = { left: "block", missing: "block", cube: "net" } as const;
+  return Object.entries(needs).flatMap(([name, member]) =>
+    goal !== null && name in goal
+      ? [{ path: "", message: `the member "${member}" is missing: the goal ${name} asks of it` }]
+      : [],
+  );
+}
 
 /**
  * The dice, their flat faces and the supposition a scene of dice lays, or none on a scene of a
@@ -828,27 +1015,41 @@ function readDiceMembers(
  * each given from a side named or from above, stand for it. The view the eye's view is laid beside
  * is a view given from a side of the building the scene lays. The count and the plan rest on the
  * ground the statement names, the plan on a scene that lays it, and every number a goal asks on a
- * card of the box. A scene of dice lays no building and asks a goal of dice alone.
+ * card of the box. A scene of dice, of a block of cubes, of a net or of shapes that may fold lays
+ * no building and asks a goal of its own alone.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
   const members = ["building", "beside", "ground", "plan", "views", "box", "words", "room"];
-  const more = ["dice", "faces", "suppose", "look", "goal"];
+  const more = [...diceMembers, "look", "goal", "block", "net"];
   const o = object(input, "", errors, [], [...members, ...more]);
   if (o === undefined) return { ok: false, errors };
-  const ofDice = o.dice !== undefined;
-  const ofBuilding = !ofDice && isObject(o.goal) && o.goal.building === true;
-  const noBuilding = ofDice || ofBuilding;
+  const asked = isObject(o.goal) ? o.goal : {};
+  const alone =
+    o.block !== undefined
+      ? "block"
+      : o.net !== undefined
+        ? "net"
+        : asked.net === true && o.dice === undefined
+          ? "shapes"
+          : null;
+  const ofDice = alone === null && o.dice !== undefined;
+  const ofViews =
+    alone === null && !ofDice && viewsGoals.some((name: string) => asked[name] === true);
+  const noBuilding = ofDice || ofViews || alone !== null;
   let rows: Rows | null | undefined = null;
   let label: string | null = null;
-  if (ofBuilding) {
+  if (ofViews) {
     for (const member of ["building", "beside", "ground", "plan"].filter((m) => m in o)) {
       errors.push({
         path: `/${member}`,
-        message: "no building: the goal asks which building it is",
+        message:
+          asked.most === true
+            ? "no building: the goal asks how many cubes one may have"
+            : "no building: the goal asks which building it is",
       });
     }
-  } else if (!ofDice) {
+  } else if (!noBuilding) {
     const building =
       o.building === undefined ? undefined : readBuilding(o.building, "/building", errors, null);
     rows = building?.rows;
@@ -858,7 +1059,7 @@ export function readScene(input: unknown): Read<Scene> {
     }
   }
   const beside = o.beside === undefined || noBuilding ? [] : readBeside(o.beside, errors);
-  if (o.plan !== undefined && o.plan !== true && o.plan !== "given" && !ofDice)
+  if (o.plan !== undefined && o.plan !== true && o.plan !== "given" && !ofDice && alone === null)
     errors.push({ path: "/plan", message: 'true, or "given"' });
   const plan = o.plan === true && !noBuilding;
   const planGiven = o.plan === "given" && !noBuilding;
@@ -869,7 +1070,7 @@ export function readScene(input: unknown): Read<Scene> {
       : (readGround(o.ground, errors) ?? null);
   const views: View[] = [];
   const captions: [View, string][] = [];
-  if (o.views !== undefined && !ofDice) {
+  if (o.views !== undefined && !ofDice && alone === null) {
     const taken = new Set<string>();
     (array(o.views, "/views", errors, 1, maxViews) ?? []).forEach((item, i) => {
       const view = readView(item, pointer("/views", i), errors, taken, rows ?? undefined);
@@ -880,35 +1081,41 @@ export function readScene(input: unknown): Read<Scene> {
   }
   const words = o.words === undefined ? {} : readAllWords(o.words, errors);
   const box = o.box === undefined ? [] : readBox(o.box, errors, words);
-  const room = o.room === undefined || ofDice ? [] : readRoom(o.room, errors);
+  const room = o.room === undefined || ofDice || alone !== null ? [] : readRoom(o.room, errors);
+  const block = o.block === undefined ? null : (readBlock(o.block, errors) ?? null);
+  const net = o.net === undefined || alone === "block" ? null : (readNet(o.net, errors) ?? null);
   for (const [view, path] of captions) {
     const from = fromOf(view);
     if (view.label === null && from !== null && words[from] === undefined) {
       errors.push({ path, message: `a label, or the words' caption "${from}"` });
     }
-    if (ofBuilding && ("paint" in view || "ask" in view || from === null)) {
+    if (ofViews && ("paint" in view || "ask" in view || from === null)) {
       errors.push({ path, message: "a view given from a side named or from above" });
     }
   }
-  if (ofBuilding && o.views === undefined) {
+  if (ofViews && o.views === undefined) {
     errors.push({ path: "", message: 'the member "views" is missing: the building gives them' });
   }
   // A view the scene lays but the reading refused has its own error, and no other for naming it.
   const laid = (Array.isArray(o.views) ? o.views : []).map((v) => (isObject(v) ? v.id : undefined));
   const refused = (id: string) => laid.includes(id) && !views.some((v) => v.id === id);
   let look: string | null = null;
-  if (o.look !== undefined && !ofDice) {
+  if (o.look !== undefined && !ofDice && alone === null) {
     const id = readName(o.look, "/look", errors);
     const view = views.find((v) => v.id === id);
     if (id !== undefined && !refused(id)) {
-      if (ofBuilding || view === undefined || !("shows" in view)) {
+      if (ofViews || view === undefined || !("shows" in view)) {
         errors.push({ path: "/look", message: "a view given from a side, of the building laid" });
       } else look = id;
     }
   }
   const goal = o.goal === undefined ? null : (readGoal(o.goal, errors) ?? null);
-  const { dice, faces, suppose } = readDiceMembers(o, goal, errors);
-  if (goal !== null && "side" in goal && !refused(goal.side) && !ofDice) {
+  const none = { dice: [], faces: [], suppose: false };
+  const { dice, faces, suppose } = alone === null ? readDiceMembers(o, goal, errors) : none;
+  errors.push(...(alone === null ? placeErrors(goal) : aloneErrors(o, alone, goal)));
+  // A net the reading refused has its own errors, and none for the squares that name its faces.
+  if (o.net === undefined || net !== null) errors.push(...netThingErrors(box, net));
+  if (goal !== null && "side" in goal && !refused(goal.side) && !ofDice && alone === null) {
     const view = views.find((v) => v.id === goal.side);
     if (view === undefined || !("shows" in view) || view.from !== null) {
       errors.push({
@@ -926,10 +1133,11 @@ export function readScene(input: unknown): Read<Scene> {
   const missing = (member: string, why: string) =>
     errors.push({ path: "", message: `the member "${member}" is missing: ${why}` });
   if (plan && o.ground === undefined) missing("ground", "the plan frames it");
-  if (goal !== null && "count" in goal && o.ground === undefined && !ofDice) {
+  const ofTowers = !ofDice && alone === null;
+  if (goal !== null && "count" in goal && o.ground === undefined && ofTowers) {
     missing("ground", "the count rests on it");
   }
-  if (goal !== null && "plan" in goal && !plan && !ofDice && !planGiven)
+  if (goal !== null && "plan" in goal && !plan && ofTowers && !planGiven)
     missing("plan", "the goal asks it filled");
   if (planGiven) errors.push(...planGivenErrors(o, room, goal));
   if (rows !== null && rows !== undefined && ground !== null) {
@@ -938,7 +1146,20 @@ export function readScene(input: unknown): Read<Scene> {
   if (errors.length > 0 || rows === undefined) return { ok: false, errors };
   let answer: Scene["answer"] = null;
   let wall: Wall | null = null;
-  if (goal !== null && ofDice) {
+  if (goal !== null && alone !== null) {
+    const found =
+      block !== null
+        ? blockedOf(goal as BlockGoal, block, cardsOf(box))
+        : net !== null
+          ? nettedOf(goal as { cube: true }, net, box)
+          : foldsOf(box);
+    if ("path" in found) return { ok: false, errors: [found] };
+    answer = found;
+  } else if (goal !== null && "most" in goal) {
+    const found = mostOf(views, box);
+    if ("path" in found) return { ok: false, errors: [found] };
+    answer = found;
+  } else if (goal !== null && ofDice) {
     const found = dottedOf(goal as DiceGoal, dice, faces, cardsOf(box), maxDotted);
     if ("path" in found) return { ok: false, errors: [found] };
     answer = found;
@@ -970,7 +1191,7 @@ export function readScene(input: unknown): Read<Scene> {
     goal,
     wall,
   };
-  return { ok: true, scene: { ...scene, dice, faces, suppose, answer } };
+  return { ok: true, scene: { ...scene, dice, faces, suppose, block, net, answer } };
 }
 
 /**

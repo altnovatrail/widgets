@@ -1,0 +1,93 @@
+{
+  "description": "Every corner taken off a block 4 long, 3 wide and 2 high: 24 less 8, 16 cubes, one of the 8 out of sight. 20, the upper corners alone, meets nothing.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 2],
+      "cuts": [
+        {
+          "id": "corners",
+          "label": "the corners",
+          "corners": "all"
+        }
+      ]
+    },
+    "box": [
+      {
+        "number": 12
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 18
+      },
+      {
+        "number": 20
+      }
+    ],
+    "goal": {
+      "left": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "taken": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "corners"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["corners"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "20",
+          "eye": null,
+          "taken": ["corners"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null,
+          "taken": ["corners"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "whole": 24,
+      "takes": {
+        "corners": 8
+      },
+      "layers": [8, 8]
+    }
+  }
+}

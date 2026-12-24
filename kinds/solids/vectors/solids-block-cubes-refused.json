@@ -1,0 +1,31 @@
+{
+  "description": "Cubes gone or cut that the kind refuses: gone where the whole block shows none, and named twice.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "out": [
+        {
+          "cubes": [[1, 1, 1]]
+        },
+        {
+          "cubes": [[3, 3, 3], [3, 3, 3]]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/out/0",
+        "message": "cubes gone that the whole block shows"
+      },
+      {
+        "path": "/block/out/1/cubes/1",
+        "message": "this cube is given twice"
+      }
+    ]
+  }
+}

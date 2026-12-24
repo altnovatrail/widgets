@@ -1,0 +1,175 @@
+{
+  "description": "A block with cuts and layers to lift, no goal: 6 long, 2 wide and 3 high, the most cubes. A corner's cube and the one beside it are gone from the start; a tunnel, two cubes named and the well down to the table are taken, each put back by the same move, and both layers lifted, the cubes over the lower one going up with it. Its caption and its arrow are laid.",
+  "scene": {
+    "block": {
+      "size": [6, 2, 3],
+      "label": "Ira's block",
+      "out": [
+        {
+          "cubes": [[6, 2, 3], [5, 2, 3]]
+        }
+      ],
+      "cuts": [
+        {
+          "id": "gate",
+          "tunnel": "front",
+          "at": [2, 1]
+        },
+        {
+          "id": "steps",
+          "cubes": [[1, 2, 3], [1, 2, 2]]
+        },
+        {
+          "id": "well",
+          "tunnel": "top",
+          "at": [4, 1]
+        }
+      ],
+      "lift": true
+    },
+    "words": {
+      "arrow": "Front"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "taken": [],
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "gate"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["gate"],
+          "lifted": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "steps"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["gate", "steps"],
+          "lifted": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["gate", "steps"],
+          "lifted": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["gate", "steps"],
+          "lifted": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "well"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["gate", "steps", "well"],
+          "lifted": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["gate", "steps", "well"],
+          "lifted": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "gate"
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "taken": ["steps", "well"],
+          "lifted": [2]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "look": "back"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "paint": "view-front-1-1"
+        },
+        "refused": "no-part"
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "lift": 4
+        },
+        "refused": "no-layer"
+      },
+      {
+        "move": {
+          "fold": "a"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
