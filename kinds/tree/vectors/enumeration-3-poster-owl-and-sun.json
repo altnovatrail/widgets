@@ -1,7 +1,13 @@
 {
-  "description": "Grade 3's lesson, Сам, its last task, the twin of enumeration-poster-owl-and-sun: the sun, the moon or a star with a flower of three and an owl or a butterfly, the owl never with the sun, 15 posters of 18; the rows of the sun's branch alone are kept, for the pen.",
+  "description": "Grade 3's lesson, Сам, its last task, the twin of enumeration-poster-owl-and-sun: an owl or a butterfly with the sun, the moon or a star and a flower of three, the owl never with the sun, 15 posters of 18; the animal goes first, since it has the rule, and the rows of the owl's allowed branches alone are kept, for the pen.",
   "scene": {
     "things": {
+      "owl": {
+        "picture": "owl"
+      },
+      "butterfly": {
+        "picture": "butterfly"
+      },
       "sun": {
         "picture": "sun"
       },
@@ -19,23 +25,17 @@
       },
       "rose": {
         "picture": "rose"
-      },
-      "owl": {
-        "picture": "owl"
-      },
-      "butterfly": {
-        "picture": "butterfly"
       }
     },
     "levels": [
+      {
+        "things": ["owl", "butterfly"]
+      },
       {
         "things": ["sun", "moon", "star"]
       },
       {
         "things": ["tulip", "daisy", "rose"]
-      },
-      {
-        "things": ["owl", "butterfly"]
       }
     ],
     "rules": [
@@ -43,7 +43,7 @@
         "apart": ["owl", "sun"]
       }
     ],
-    "grows": ["sun", "sun.tulip", "sun.daisy", "sun.rose"],
+    "grows": ["owl", "owl.moon", "owl.star"],
     "goal": {
       "ways": {
         "ask": "count"
@@ -61,26 +61,26 @@
     "asks": "value",
     "witness": {
       "ways": [
-        "sun.tulip.butterfly",
-        "sun.daisy.butterfly",
-        "sun.rose.butterfly",
-        "moon.tulip.owl",
-        "moon.tulip.butterfly",
-        "moon.daisy.owl",
-        "moon.daisy.butterfly",
-        "moon.rose.owl",
-        "moon.rose.butterfly",
-        "star.tulip.owl",
-        "star.tulip.butterfly",
-        "star.daisy.owl",
-        "star.daisy.butterfly",
-        "star.rose.owl",
-        "star.rose.butterfly"
+        "owl.moon.tulip",
+        "owl.moon.daisy",
+        "owl.moon.rose",
+        "owl.star.tulip",
+        "owl.star.daisy",
+        "owl.star.rose",
+        "butterfly.sun.tulip",
+        "butterfly.sun.daisy",
+        "butterfly.sun.rose",
+        "butterfly.moon.tulip",
+        "butterfly.moon.daisy",
+        "butterfly.moon.rose",
+        "butterfly.star.tulip",
+        "butterfly.star.daisy",
+        "butterfly.star.rose"
       ],
       "taken": {
-        "sun.tulip.owl": 0,
-        "sun.daisy.owl": 0,
-        "sun.rose.owl": 0
+        "owl.sun.tulip": 0,
+        "owl.sun.daisy": 0,
+        "owl.sun.rose": 0
       }
     }
   }

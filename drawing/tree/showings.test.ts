@@ -52,9 +52,12 @@ describe("the ways", () => {
     const clowns = surely(waysShown(named("enumeration-3-fork"), {}));
     expect(clowns.struck).toContain("hat.umbrella");
     expect(clowns.struck).not.toContain("hat");
-    // A thing kept from an end alone cuts no branch: only the ends themselves go.
     const posters = surely(waysShown(named("enumeration-3-poster-owl-and-sun"), {}));
-    expect(posters.struck).toEqual(["sun.tulip.owl", "sun.daisy.owl", "sun.rose.owl"]);
+    expect(posters.struck).toContain("owl.sun");
+    expect(posters.struck).not.toContain("owl");
+    // A thing kept from an end alone cuts no branch: only the ends themselves go.
+    const stories = surely(waysShown(named("enumeration-2-riddle"), {}));
+    expect(stories.struck).toEqual(["rabbit.rocket.umbrella", "hedgehog.rocket.umbrella"]);
   });
 
   test("a map's walks that miss struck out, and the fork's six handshakes in either order", () => {
