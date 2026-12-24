@@ -1,6 +1,7 @@
-// The rules of a scene of tree, the statement's: two things never on one branch, of any scene; and,
-// where a way is an order of every thing of one group, a thing at or not at a place of the order,
-// or beside, not beside, left or right of another, in the forms of the topic's own solver. A rule
+// The rules of a scene of tree, the statement's: two things never on one branch, of any scene;
+// where a way is a list of one group's things, a thing at or not at a place of it, as a 0 that
+// never stands first; and, where a way orders every thing of the group, a thing beside, not beside,
+// left or right of another, in the forms of the topic's own solver. A rule
 // takes a leaf away from the ways counted; it lays no leaf otherwise, and the drawing shows none.
 import { array, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -9,7 +10,10 @@ import type { Group, Level } from "./scene.js";
 /** The most rules a scene gives, as the topic's solver reads them. */
 export const maxRules = 6;
 
-/** A thing at a place of the order, or not at it. */
+/**
+ * A thing at a place of a list, or not at it: a list that leaves the thing out breaks "at" and
+ * keeps "not-at".
+ */
 export const placeIs = ["at", "not-at"] as const;
 export type PlaceIs = (typeof placeIs)[number];
 
@@ -17,7 +21,7 @@ export type PlaceIs = (typeof placeIs)[number];
 export const ofIs = ["next-to", "not-next-to", "left-of", "right-of"] as const;
 export type OfIs = (typeof ofIs)[number];
 
-/** The ends of an order, a place named in words; a place in figures counts from 1 at the left. */
+/** The ends of a list, a place named in words; a place in figures counts from 1 at the left. */
 export const ends = ["left-end", "right-end"] as const;
 export type End = (typeof ends)[number];
 
@@ -26,19 +30,19 @@ export type Rule =
   | { readonly who: string; readonly is: PlaceIs; readonly place: End | number }
   | { readonly who: string; readonly is: OfIs; readonly of: string };
 
-/** Whether a rule reads the places of an order: every rule but apart. */
+/** Whether a rule reads the places of a list: every rule but apart. */
 export const ofOrder = (rule: Rule): rule is Exclude<Rule, { readonly apart: unknown }> =>
   !("apart" in rule);
 
 /** Whether a branch of the tree breaks a rule: a leaf that does is no way. */
 export function breaks(rule: Rule, branch: readonly string[]): boolean {
   if (!ofOrder(rule)) return rule.apart.every((thing) => branch.includes(thing));
-  const at = branch.indexOf(rule.who) + 1;
   if ("place" in rule) {
     const place =
       rule.place === "left-end" ? 1 : rule.place === "right-end" ? branch.length : rule.place;
-    return (at === place) === (rule.is === "not-at");
+    return (branch[place - 1] === rule.who) === (rule.is === "not-at");
   }
+  const at = branch.indexOf(rule.who) + 1;
   const of = branch.indexOf(rule.of) + 1;
   const beside = at - of === 1 || of - at === 1;
   if (rule.is === "next-to") return !beside;
@@ -91,9 +95,14 @@ function readApart(
   return { apart: [a, b] };
 }
 
-/** Whether a way of the choices is an order of every thing of one group: lists of all of them. */
-const anOrder = (choices: Choices | undefined): boolean =>
-  choices?.group?.ways === "lists" && choices.group.pick === choices.group.things.length;
+/** Whether a way of the choices is a list of one group's things, whose places a rule may name. */
+const aList = (choices: Choices): boolean => choices.group?.ways === "lists";
+
+/** Whether a way orders every thing of one group, each once, so that each two stand on it. */
+const anOrder = (choices: Choices): boolean =>
+  aList(choices) &&
+  choices.group?.repeat === false &&
+  choices.group.pick === choices.group.things.length;
 
 function readOfOrder(
   item: unknown,
@@ -105,9 +114,6 @@ function readOfOrder(
   const members = object(item, at, errors, ["who", "is"], ["place", "of"]);
   if (members === undefined) return undefined;
   const before = errors.length;
-  if (choices !== undefined && !anOrder(choices)) {
-    errors.push({ path: at, message: "a rule of an order only where a way orders every thing" });
-  }
   const who = readThing(members.who, pointer(at, "who"), errors, things);
   const all = [...placeIs, ...ofIs];
   const is = string(members.is, pointer(at, "is"), errors, all, `one of ${all.join(", ")}`);
@@ -115,6 +121,13 @@ function readOfOrder(
   const [needs, lacks] = (placeIs as readonly string[]).includes(is)
     ? ["place", "of"]
     : ["of", "place"];
+  if (choices !== undefined && needs === "place" && !aList(choices)) {
+    errors.push({ path: at, message: "a rule of a place only where a way is a list" });
+  }
+  if (choices !== undefined && needs === "of" && !anOrder(choices)) {
+    const message = "a rule of two things of an order only where a way orders every thing once";
+    errors.push({ path: at, message });
+  }
   if (Object.hasOwn(members, lacks)) {
     errors.push({ path: pointer(at, lacks), message: `no ${lacks} beside ${is}` });
   }
@@ -132,8 +145,8 @@ function readOfOrder(
       : { who: who as string, is: is as OfIs, of: of as string };
   }
   const value = members.place;
-  // Past an order no pick bounds a place: the rule is refused already, and its place is not.
-  const last = anOrder(choices) ? choices?.group?.pick : undefined;
+  // With no list no pick bounds a place: the rule is refused already, and its place is not.
+  const last = choices !== undefined && aList(choices) ? choices.group?.pick : undefined;
   const isEnd = typeof value === "string" && (ends as readonly string[]).includes(value);
   const isPlace =
     typeof value === "number" &&
@@ -152,9 +165,10 @@ function readOfOrder(
 }
 
 /**
- * The statement's rules, none where left out: 1 to maxRules, each two things apart — of two
- * levels, or of the group —, or a rule of an order, only where a way is an order of every thing of
- * one group, its place an end or a place of the order, its other thing another.
+ * The statement's rules, none where left out: 1 to maxRules, each two things apart — of two levels,
+ * or of the group —, a rule of a place, only where a way is a list of one group's things, its place
+ * an end or a place of the list, or a rule of two things of an order, only where a way orders every
+ * thing of the group once, its other thing another.
  */
 export function readRules(
   value: unknown,

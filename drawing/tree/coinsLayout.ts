@@ -4,12 +4,12 @@
 // open hand, a purse, a piggy bank, or none — with its label above where the scene gives one, its
 // coins in balanced lines inside; the strip of coin kinds, one coin of each value; a hairline; the
 // tray, a row of dashed slots in its frame, and under it, where the tray answers change counted on
-// from the price, the room of each slot's count; and the options, pills as the mode of ways lays them,
-// without those a lesson's step hides, whose room stays empty above the rows of the ways to pay a
-// showing lays under them, and goes where those rows are none.
-// No state moves anything: the tray has its slots from the start and a coin taken leaves its ring
-// where it lay, so no coin moves under a mark. What a state lays — the rings, the coins in the
-// tray, a guess, the choice — is coinsShown.ts's. Nothing here names the DOM.
+// from the price, the room of each slot's count; and the options, pills as the mode of ways lays
+// them, without those a lesson's step hides, whose room stays empty above the rows of the ways to
+// pay a showing lays under them, and goes where those rows are none. No state moves anything: the
+// tray has its slots from the start and a coin taken leaves its ring where it lay, so no coin moves
+// under a mark. What a state lays — the rings, the coins in the tray, a guess, the choice — is
+// coinsShown.ts's. Nothing here names the DOM.
 
 import {
   type Coin,
@@ -40,7 +40,7 @@ export interface CoinSizes {
   readonly between: number;
   readonly rule: number;
   /**
-   * A coin: the side of the largest disc, of 10, 20 and 50, and the part's box; the pitch of coins
+   * A coin: the side of the largest disc, of 10 and more, and the part's box; the pitch of coins
    * side by side and of their lines.
    */
   readonly coin: number;
@@ -113,7 +113,7 @@ export const COIN_SIZES: Readonly<Record<Device, CoinSizes>> = {
  */
 export const LEAST_LINE = 3;
 
-/** A coin's disc is 96 of the 100 of its square at most, of 10, 20 and 50: its square to its disc's side. */
+/** A coin's disc is 96 of the 100 of its square at most, of 10 and more: its square to its disc's side. */
 const STAMP = 100 / 96;
 
 /** A coin of a holder: its part, `purse.3`, its holder and place from 1, its value, its box. */
@@ -361,6 +361,9 @@ function centredLines(
 /** The end of a tag its hole is in, of the tag's height; the price is centred in the rest. */
 const TAG_END = 0.4;
 
+/** The room a price keeps from both ends of the rest of its tag, together. */
+const TAG_ROOM = 4;
+
 /**
  * A price tag with no price: its left end cut at both corners, as a tag on a string is, and the
  * hole in that end, so the hole reads as the tag's and never as a sign before the price.
@@ -399,14 +402,16 @@ function layShelf(
     };
     laid.push({ good, box, tag });
     stamps.push({ look: "thing", box, figures: thingFigures({ picture: good.picture }) });
+    const price = String(good.price);
+    const room = tag.width - TAG_END * tag.height - TAG_ROOM;
     figures.push(
       ...tagFigures(tag),
       words(
         "tag-face",
         tag.x + (tag.width + TAG_END * tag.height) / 2,
         tag.y + tag.height / 2,
-        g.tag.size,
-        String(good.price),
+        Math.min(g.tag.size, room / reckon(price)),
+        price,
       ),
     );
   });

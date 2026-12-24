@@ -1,5 +1,5 @@
 {
-  "description": "A tree the kind refuses: three levels of four, three and three, 36 leaves grown whole, past the panel's 24.",
+  "description": "A tree the kind refuses: three levels of four, three and three, 36 leaves grown whole, past the panel's 27.",
   "scene": {
     "things": {
       "bus": {
@@ -52,7 +52,7 @@
     "errors": [
       {
         "path": "/levels",
-        "message": "a tree of at most 24 leaves grown whole"
+        "message": "a tree of at most 27 leaves grown whole"
       }
     ]
   }

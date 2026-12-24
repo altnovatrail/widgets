@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д117.
+Numbers are not reused: next — Д118.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -56,3 +56,4 @@ Numbers are not reused: next — Д117.
 | Д114 | A chain of `expr` has at most three boxes, `maxOps` of `kinds/expr/scene.ts`, on one line, and a scene one machine: four to six boxes and two machines side by side, which spec's map of the lessons of grade 3 names for Сам alone, are not drawn. On a phone's panel of 298 three boxes already take 290 | T1054 of spec's E59 | a task of `rules` with a longer chain or two machines with one number keeps to the handwriting sheet; none of the lesson's four twins needs either | the first twin or lesson that asks one: a second line of the chain on a phone, `maxOps` and `maxToFill` raised with the states counted anew, a second chain as a member of its own with its parts |
 | Д115 | A list of `logic` holds things with a look alone, not words, as shelves or times of day; and no clue joins a thing with one of several of the other list (`readSecond` and `readJoined` of `kinds/logic/scene.ts`) | T1057 of spec's E59 | a task of two lists known by words stays a text or a picture, with no table to act on | when a lesson or a task of Сам needs one: a thing with a label at the head of its column, written as a creature's name is |
 | Д116 | The tellers of `logic` are 2 to 4, and no rule says "exactly two are true" (`kinds/logic/truth.ts`, `drawing/logic/tellers.ts`) | T1057 of spec's E59 | the tasks of true and false of grade 3 with five or six tellers keep their pictures; the lesson takes tasks of up to four | when a lesson or a task of Сам needs one: two rows of boxes on a phone, a rule of a count, the limit of work measured again |
+| Д117 | The goal `change` of `tree` pays for one good (`coinGoalMembers` of `kinds/tree/coins.ts`): two scarves and an umbrella bought together have no price on the panel | T1056 of spec's E59 | the tasks of change for several things stay a text with a choice, and Сам of the lesson of coins has hidden coins in their place | when a lesson or a task of Сам asks one on the panel: the goal takes a list of goods with their counts, its witness the price they make |

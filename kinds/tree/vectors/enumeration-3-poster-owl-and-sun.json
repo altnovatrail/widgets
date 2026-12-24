@@ -1,0 +1,87 @@
+{
+  "description": "Grade 3's lesson, Сам, its last task, the twin of enumeration-poster-owl-and-sun: the sun, the moon or a star with a flower of three and an owl or a butterfly, the owl never with the sun, 15 posters of 18; the rows of the sun's branch alone are kept, for the pen.",
+  "scene": {
+    "things": {
+      "sun": {
+        "picture": "sun"
+      },
+      "moon": {
+        "picture": "moon"
+      },
+      "star": {
+        "picture": "star"
+      },
+      "tulip": {
+        "picture": "tulip"
+      },
+      "daisy": {
+        "picture": "daisy"
+      },
+      "rose": {
+        "picture": "rose"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "butterfly": {
+        "picture": "butterfly"
+      }
+    },
+    "levels": [
+      {
+        "things": ["sun", "moon", "star"]
+      },
+      {
+        "things": ["tulip", "daisy", "rose"]
+      },
+      {
+        "things": ["owl", "butterfly"]
+      }
+    ],
+    "rules": [
+      {
+        "apart": ["owl", "sun"]
+      }
+    ],
+    "grows": ["sun", "sun.tulip", "sun.daisy", "sun.rose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 15,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "sun.tulip.butterfly",
+        "sun.daisy.butterfly",
+        "sun.rose.butterfly",
+        "moon.tulip.owl",
+        "moon.tulip.butterfly",
+        "moon.daisy.owl",
+        "moon.daisy.butterfly",
+        "moon.rose.owl",
+        "moon.rose.butterfly",
+        "star.tulip.owl",
+        "star.tulip.butterfly",
+        "star.daisy.owl",
+        "star.daisy.butterfly",
+        "star.rose.owl",
+        "star.rose.butterfly"
+      ],
+      "taken": {
+        "sun.tulip.owl": 0,
+        "sun.daisy.owl": 0,
+        "sun.rose.owl": 0
+      }
+    }
+  }
+}

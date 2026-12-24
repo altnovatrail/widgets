@@ -262,13 +262,15 @@ describe("the hidden coins", () => {
     });
     expect(hiddenValue(coins(["?"]), 20)?.counting).toHaveLength(21);
     expect(hiddenValue(coins([10, "?", "?"]), 13)).toBeNull();
-    expect(hiddenValue(coins([10, "?"]), 13)).toBeNull();
+    expect(hiddenValue(coins([10, "?"]), 13)?.value).toBe(3);
+    expect(hiddenValue(coins([1, "?"]), 1000)?.value).toBe(999);
+    expect(hiddenValue(coins(["?"]), 1000)).toBeNull();
     expect(hiddenValue(coins([10, "?"]), 10)).toBeNull();
     expect(hiddenValue(coins([10, 2]), 12)).toBeNull();
-    expect(errorsOf({ ...kite, goal: { coins: { ask: "missing", total: 10 } } })).toEqual([
+    expect(errorsOf({ ...kite, goal: { coins: { ask: "missing", total: 7 } } })).toEqual([
       {
         path: "/goal/coins",
-        message: "hidden coins alike, each a coin's value, that make 10 with the coins shown",
+        message: "hidden coins alike, each a coin's value, that make 7 with the coins shown",
       },
     ]);
   });
@@ -335,7 +337,7 @@ describe("the goal", () => {
     const asks = "one of fewest, missing, total, most, least, difference, change";
     expect(goal({ coins: { ask: "best", good: "kite", price: 0 } })).toEqual([
       { path: "/goal/coins/ask", message: asks },
-      { path: "/goal/coins/price", message: "a whole number from 1 to 100" },
+      { path: "/goal/coins/price", message: "a whole number from 1 to 1000" },
       { path: "/goal/coins/good", message: "a good of the scene" },
     ]);
     expect(goal({ coins: { ask: "fewest", good: "kite" } })).toEqual([
@@ -343,7 +345,7 @@ describe("the goal", () => {
     ]);
     expect(goal({ coins: { ask: "most", price: 0 } })).toEqual([
       { path: "/goal/coins/price", message: "price only where fewest asks" },
-      { path: "/goal/coins/price", message: "a whole number from 1 to 100" },
+      { path: "/goal/coins/price", message: "a whole number from 1 to 1000" },
     ]);
     expect(goal({ ways: { ask: "count" } })).toEqual([
       { path: "/goal", message: "one goal, of coins" },
@@ -721,7 +723,7 @@ describe("the limits", () => {
     expect(proofJson(prove(tree, purse, "0"))).toMatchObject({ key: 4 });
   });
 
-  test("hold a strip of every kind, the coin of 50 with them, and a tray of eight: 3,003 payments", () => {
+  test("hold a strip of six kinds and a tray of eight: 3,003 payments", () => {
     const every = {
       coins: { strip: [50, 20, 10, 5, 2, 1], tray: 8 },
       moves: ["take"],
@@ -800,7 +802,11 @@ describe("the schema", () => {
       true,
     ],
     ["a purse of 21", holders({ id: "A", look: "purse", coins: Array(21).fill(1) }), false, false],
-    ["a coin of 3", holders({ id: "A", look: "purse", coins: [3] }), false, false],
+    ["a coin of 35", holders({ id: "A", look: "purse", coins: [35] }), true, true],
+    ["a coin of 999", holders({ id: "A", look: "purse", coins: [999] }), true, true],
+    ["a coin of 1000", holders({ id: "A", look: "purse", coins: [1000] }), false, false],
+    ["a coin of 0", holders({ id: "A", look: "purse", coins: [0] }), false, false],
+    ["coins past 1000", holders({ id: "A", look: "purse", coins: [999, 2] }), true, false],
     ["a holder's ID tray", holders({ id: "tray", look: "purse", coins: [1] }), false, false],
     [
       "a holder's ID of two capitals",
@@ -816,14 +822,14 @@ describe("the schema", () => {
     ],
     ["a tray of nine", { ...key, coins: { ...key.coins, tray: 9 } }, false, false],
     [
-      "a price of 100",
-      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 100 }] } },
+      "a price of 1000",
+      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 1000 }] } },
       true,
       true,
     ],
     [
-      "a price of 101",
-      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 101 }] } },
+      "a price of 1001",
+      { ...key, coins: { ...key.coins, goods: [{ id: "boat", picture: "boat", price: 1001 }] } },
       false,
       false,
     ],
@@ -833,7 +839,7 @@ describe("the schema", () => {
     ["a strip played by take, no tray", { ...strip, coins: { strip: [5, 2] } }, false, false],
     ["a strip only to look at", { coins: { strip: [5, 2] } }, true, true],
     ["a kind twice", { ...strip, coins: { strip: [5, 5], tray: 2 } }, false, false],
-    ["a kind of 3", { ...strip, coins: { strip: [3], tray: 2 } }, false, false],
+    ["a kind of 1000", { ...strip, coins: { strip: [1000], tray: 2 } }, false, false],
     ["six kinds", { ...strip, coins: { strip: [50, 20, 10, 5, 2, 1], tray: 2 } }, true, true],
     [
       "seven kinds",
@@ -863,7 +869,7 @@ describe("the schema", () => {
     ],
     [
       "missing of no coin's value",
-      { ...kite, goal: { coins: { ask: "missing", total: 10 } } },
+      { ...kite, goal: { coins: { ask: "missing", total: 7 } } },
       true,
       false,
     ],
@@ -982,7 +988,7 @@ describe("the schema", () => {
     expect(moveValid({ take: "tray.1" })).toBe(false);
     expect(stateValid({ taken: { A: [20, 1] }, chosen: null })).toBe(true);
     expect(stateValid({ taken: { A: [] } })).toBe(false);
-    expect(stateValid({ taken: { A: [3] } })).toBe(false);
+    expect(stateValid({ taken: { A: [1000] } })).toBe(false);
     expect(stateValid({ taken: { tray: [1] } })).toBe(false);
   });
 
@@ -999,13 +1005,14 @@ describe("the schema", () => {
     }
     expect(moveValid({ take: "strip-20" })).toBe(true);
     expect(moveValid({ take: "strip-50" })).toBe(true);
-    expect(moveValid({ take: "strip-100" })).toBe(false);
-    expect(moveValid({ take: "strip-3" })).toBe(false);
+    expect(moveValid({ take: "strip-999" })).toBe(true);
+    expect(moveValid({ take: "strip-1000" })).toBe(false);
+    expect(moveValid({ take: "strip-0" })).toBe(false);
     expect(moveValid({ take: "strip-05" })).toBe(false);
-    expect(moveValid({ guess: 3 })).toBe(false);
+    expect(moveValid({ guess: 1000 })).toBe(false);
     expect(moveValid({ guess: "?" })).toBe(false);
     expect(stateValid({ taken: { A: [5], strip: [2, 2] }, guess: null })).toBe(true);
-    expect(stateValid({ guess: 4 })).toBe(false);
+    expect(stateValid({ guess: 1000 })).toBe(false);
     expect(stateValid({ taken: { A: ["?"] } })).toBe(false);
   });
 });

@@ -1,0 +1,66 @@
+{
+  "description": "Grade 3's lesson, Сам, its first task, the twin of enumeration-four-cards-new-number: a three-digit number of the cards 1, 4, 6 and 7, no rule, all 24; the scene plays nothing, and the panel keeps the rows of the first card's branch alone, which the pen draws.",
+  "scene": {
+    "things": {
+      "one": {
+        "card": 1
+      },
+      "four": {
+        "card": 4
+      },
+      "six": {
+        "card": 6
+      },
+      "seven": {
+        "card": 7
+      }
+    },
+    "from": ["one", "four", "six", "seven"],
+    "pick": 3,
+    "ways": "lists",
+    "grows": ["one", "one.four", "one.six", "one.seven"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "one.four.six",
+        "one.four.seven",
+        "one.six.four",
+        "one.six.seven",
+        "one.seven.four",
+        "one.seven.six",
+        "four.one.six",
+        "four.one.seven",
+        "four.six.one",
+        "four.six.seven",
+        "four.seven.one",
+        "four.seven.six",
+        "six.one.four",
+        "six.one.seven",
+        "six.four.one",
+        "six.four.seven",
+        "six.seven.one",
+        "six.seven.four",
+        "seven.one.four",
+        "seven.one.six",
+        "seven.four.one",
+        "seven.four.six",
+        "seven.six.one",
+        "seven.six.four"
+      ]
+    }
+  }
+}

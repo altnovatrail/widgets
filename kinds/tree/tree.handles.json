@@ -88,7 +88,7 @@
             "description": "The node, by its ID, which is its part: \"root\", or the things of its branch from the root joined by dots, as \"bus\" or \"bus.kite\", or on a map the places of a walk.",
             "type": "string",
             "pattern": "^(root|[a-z][a-z0-9]*(-[a-z0-9]+)*(\\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,7})$",
-            "maxLength": 39
+            "maxLength": 51
           }
         },
         "required": ["node"],
@@ -154,8 +154,8 @@
               {
                 "description": "A kind of the strip: \"strip-\" and its value, as \"strip-5\".",
                 "type": "string",
-                "pattern": "^strip-(1|2|5|10|20|50)$",
-                "maxLength": 8
+                "pattern": "^strip-[1-9][0-9]{0,2}$",
+                "maxLength": 9
               }
             ]
           }
@@ -174,7 +174,9 @@
         "properties": {
           "value": {
             "description": "A coin's value, a kind of the strip.",
-            "enum": [1, 2, 5, 10, 20, 50]
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
           }
         },
         "required": ["value"],
@@ -202,7 +204,7 @@
     },
     {
       "name": "show_ways",
-      "description": "Show the ways, in green. Of a tree, whatever its goal: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each other leaf struck out — one a rule takes away, or a walk that ends short or misses the place to pass; a leaf that repeats a way faded with its \"=\". Of coins whose goal is the fewest for a price: every way to pay the price exactly, a row of coins each under the options, biggest first, the rows in that order, those of the fewest coins ringed. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused where the tree stands in the order \"after\" of ways that are lists, which lays fewer ways than it counts: grow it in the order \"any\" first; on coins, where the goal names no price, where no way pays it, and past six ways.",
+      "description": "Show the ways, in green. Of a tree, whatever its goal: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each branch all of whose ends a rule takes away cut off, struck out at its first node, with nothing more laid from it; each other leaf that is no way struck out — one a rule takes away, or a walk that ends short or misses the place to pass; a leaf that repeats a way faded with its \"=\". Of coins whose goal is the fewest for a price: every way to pay the price exactly, a row of coins each under the options, biggest first, the rows in that order, those of the fewest coins ringed. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused where the tree stands in the order \"after\" of ways that are lists, which lays fewer ways than it counts: grow it in the order \"any\" first; on coins, where the goal names no price, where no way pays it, and past six ways.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

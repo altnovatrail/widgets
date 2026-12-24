@@ -1,0 +1,147 @@
+{
+  "description": "Grade 3's lesson, Шкатулка: the riddle's shows with the nine pairs of a guest and a ride laid, two of them forbidden; each takes two ends, so 14 of 18 are left; the pairs grow no more.",
+  "scene": {
+    "things": {
+      "giraffe": {
+        "picture": "giraffe"
+      },
+      "cat": {
+        "picture": "cat"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "car": {
+        "picture": "car"
+      },
+      "boat": {
+        "picture": "boat"
+      },
+      "aeroplane": {
+        "picture": "aeroplane"
+      },
+      "cake": {
+        "picture": "cake"
+      },
+      "gift": {
+        "picture": "gift"
+      }
+    },
+    "levels": [
+      {
+        "label": "Guest",
+        "things": ["giraffe", "cat", "penguin"]
+      },
+      {
+        "label": "Goes by",
+        "things": ["car", "boat", "aeroplane"]
+      },
+      {
+        "label": "Brings",
+        "things": ["cake", "gift"]
+      }
+    ],
+    "rules": [
+      {
+        "apart": ["giraffe", "car"]
+      },
+      {
+        "apart": ["cat", "boat"]
+      }
+    ],
+    "grown": ["root", "giraffe", "cat", "penguin"],
+    "options": [
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "8",
+        "label": "8"
+      },
+      {
+        "id": "14",
+        "label": "14"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "chosen": "14"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "giraffe.car"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "giraffe.boat.cake",
+        "giraffe.boat.gift",
+        "giraffe.aeroplane.cake",
+        "giraffe.aeroplane.gift",
+        "cat.car.cake",
+        "cat.car.gift",
+        "cat.aeroplane.cake",
+        "cat.aeroplane.gift",
+        "penguin.car.cake",
+        "penguin.car.gift",
+        "penguin.boat.cake",
+        "penguin.boat.gift",
+        "penguin.aeroplane.cake",
+        "penguin.aeroplane.gift"
+      ],
+      "taken": {
+        "giraffe.car.cake": 0,
+        "giraffe.car.gift": 0,
+        "cat.boat.cake": 1,
+        "cat.boat.gift": 1
+      }
+    }
+  }
+}

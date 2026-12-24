@@ -1,5 +1,5 @@
 {
-  "description": "Nodes that grow that the kind refuses: one the tree lacks, a leaf, one whose parent neither is grown nor grows, one grown at the start, one named twice, a node of no text; on a scene that plays no grow, with a goal of the tree grown whole.",
+  "description": "Nodes that grow that the kind refuses: one the tree lacks, a leaf, one whose parent neither is grown nor grows, one grown at the start, one named twice, a node of no text; on a scene that plays a move and no grow, with a goal of the tree grown.",
   "scene": {
     "things": {
       "bus": {
@@ -54,11 +54,7 @@
     "errors": [
       {
         "path": "/grows",
-        "message": "grows only where the scene plays grow and no grow-all"
-      },
-      {
-        "path": "/grows",
-        "message": "grows only where the goal asks no tree grown whole"
+        "message": "grows only where the scene plays grow and no grow-all, or nothing"
       },
       {
         "path": "/grows/0",

@@ -1,0 +1,130 @@
+{
+  "description": "The widest numbers of the coins: a strip of 999, 250, 125 and 1 and a rocket of 1000, paid by 999 and 1 with two coins, by the 250 with four.",
+  "scene": {
+    "coins": {
+      "strip": [999, 250, 125, 1],
+      "goods": [
+        {
+          "id": "rocket",
+          "picture": "rocket",
+          "price": 1000
+        }
+      ],
+      "tray": 8
+    },
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "rocket"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-250"
+        },
+        "state": {
+          "taken": {
+            "strip": [250]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-250"
+        },
+        "state": {
+          "taken": {
+            "strip": [250, 250]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-250"
+        },
+        "state": {
+          "taken": {
+            "strip": [250, 250, 250]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-250"
+        },
+        "state": {
+          "taken": {
+            "strip": [250, 250, 250, 250]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-999"
+        },
+        "state": {
+          "taken": {
+            "strip": [999]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-1"
+        },
+        "state": {
+          "taken": {
+            "strip": [999, 1]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-500"
+        },
+        "refused": "no-part"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "take": "strip-999"
+        },
+        {
+          "take": "strip-1"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "strip": [999, 1]
+        }
+      }
+    ]
+  }
+}

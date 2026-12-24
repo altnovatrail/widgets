@@ -11,8 +11,12 @@ import { array, integer, isObject, object, pointer, string } from "../../cores/j
 import type { Json, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
 
-/** The values a coin may have, biggest first, the order a holder's coins taken are kept in. */
-export const coinValues = [50, 20, 10, 5, 2, 1] as const;
+/** The greatest value of a coin, any whole number from 1: three figures, which its disc holds. */
+export const maxCoin = 999;
+
+/** Whether a value is one a coin may have. */
+export const isCoin = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= maxCoin;
 
 /** A hidden coin, a "?" in a dashed ring: its value is what a guess or the goal finds. */
 export const HIDDEN = "?";
@@ -41,6 +45,12 @@ export const maxCoinsIn: Readonly<Record<HolderLook, number>> = {
 /** The most coins any holder holds. */
 export const maxCoins = Math.max(...Object.values(maxCoinsIn));
 
+/** The most money a holder's coins shown make: numbers to 1000, which a badge of the count holds. */
+export const maxMoney = 1000;
+
+/** The most kinds of the strip: as many coins as a phone lays in a row. */
+export const maxKinds = 6;
+
 export const maxHolders = 4;
 export const maxGoods = 6;
 
@@ -48,7 +58,7 @@ export const maxGoods = 6;
 export const maxTray = 8;
 
 /** The highest price of a good, and of a price or a total a goal names. */
-export const maxPrice = 100;
+export const maxPrice = 1000;
 
 /**
  * A holder's ID: a letter of the statement, "A", or a word in kebab-case, at most maxHolderId
@@ -273,7 +283,7 @@ export function hiddenValue(
   const hidden = countOf(all, HIDDEN);
   const shown = all.reduce<number>((sum, coin) => (coin === HIDDEN ? sum : sum + coin), 0);
   const value = (money - shown) / hidden;
-  if (hidden === 0 || !(coinValues as readonly number[]).includes(value)) return null;
+  if (hidden === 0 || !isCoin(value)) return null;
   return { value, counting: countingUp(shown, money) };
 }
 
@@ -341,7 +351,7 @@ export function counted(coins: Coins, goal: CoinsGoal): Counted {
 }
 
 /** The message of a coin's value of no form. */
-const valueMessage = `a coin's value, one of ${[...coinValues].reverse().join(", ")}`;
+const valueMessage = `a coin's value, a whole number from 1 to ${maxCoin}`;
 
 type Label = (value: unknown, path: string, errors: SceneError[]) => string | undefined;
 
@@ -373,7 +383,7 @@ function readHolder(item: unknown, at: string, errors: SceneError[], label: Labe
   const most = look === undefined ? maxCoins : maxCoinsIn[look];
   const list = array(members.coins, pointer(at, "coins"), errors, 1, most);
   for (const [i, coin] of (list ?? []).entries()) {
-    if (coin !== HIDDEN && !(coinValues as readonly unknown[]).includes(coin)) {
+    if (coin !== HIDDEN && !isCoin(coin)) {
       errors.push({
         path: pointer(pointer(at, "coins"), i),
         message: `${valueMessage}, or ${HIDDEN} where hidden`,
@@ -383,16 +393,22 @@ function readHolder(item: unknown, at: string, errors: SceneError[], label: Labe
   if (errors.length > before || look === undefined || text === undefined || list === undefined) {
     return undefined;
   }
+  const money = (list as Coin[]).reduce<number>((m, coin) => (coin === HIDDEN ? m : m + coin), 0);
+  if (money > maxMoney) {
+    const message = `coins shown that make at most ${maxMoney}`;
+    errors.push({ path: pointer(at, "coins"), message });
+    return undefined;
+  }
   return { id: id as string, look, label: text, coins: list as Coin[] };
 }
 
-/** The strip: 1 to as many kinds as coins have, each a coin's value once, in the scene's order. */
+/** The strip: 1 to maxKinds kinds, each a coin's value once, in the scene's order. */
 function readStrip(value: unknown, at: string, errors: SceneError[]): number[] | undefined {
-  const list = array(value, at, errors, 1, coinValues.length);
+  const list = array(value, at, errors, 1, maxKinds);
   if (list === undefined) return undefined;
   const before = errors.length;
   for (const [i, coin] of list.entries()) {
-    if (!(coinValues as readonly unknown[]).includes(coin)) {
+    if (!isCoin(coin)) {
       errors.push({ path: pointer(at, i), message: valueMessage });
     } else if (list.indexOf(coin) < i) {
       errors.push({ path: pointer(at, i), message: "a kind of coin once" });

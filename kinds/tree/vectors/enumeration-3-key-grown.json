@@ -1,0 +1,173 @@
+{
+  "description": "Grade 3's lesson, the Ключ, step 2: the key's scene with the goal of the tree grown, which the step expects: met once every node the scene lets grow is grown, four taps, the 2 first, whichever card after it; not before.",
+  "scene": {
+    "things": {
+      "zero": {
+        "card": 0
+      },
+      "two": {
+        "card": 2
+      },
+      "four": {
+        "card": 4
+      },
+      "eight": {
+        "card": 8
+      }
+    },
+    "from": ["zero", "two", "four", "eight"],
+    "pick": 3,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "zero",
+        "is": "not-at",
+        "place": "left-end"
+      }
+    ],
+    "grows": ["two", "two.zero", "two.four", "two.eight"],
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      },
+      {
+        "id": "24",
+        "label": "24"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "two"
+        },
+        "state": {
+          "grown": ["root", "two"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.zero"
+        },
+        "state": {
+          "grown": ["root", "two", "two.zero"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.four"
+        },
+        "state": {
+          "grown": ["root", "two", "two.four", "two.zero"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.eight"
+        },
+        "state": {
+          "grown": ["root", "two", "two.eight", "two.four", "two.zero"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "eight"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "grow": "two"
+        },
+        "state": {
+          "grown": ["root", "two"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.eight"
+        },
+        "state": {
+          "grown": ["root", "two", "two.eight"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.four"
+        },
+        "state": {
+          "grown": ["root", "two", "two.eight", "two.four"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.zero"
+        },
+        "state": {
+          "grown": ["root", "two", "two.eight", "two.four", "two.zero"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "grow": "two"
+        },
+        {
+          "grow": "two.zero"
+        },
+        {
+          "grow": "two.four"
+        },
+        {
+          "grow": "two.eight"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "grown": ["root", "two", "two.eight", "two.four", "two.zero"]
+      }
+    ]
+  }
+}

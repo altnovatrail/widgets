@@ -1,0 +1,144 @@
+{
+  "description": "A thing that may stand twice: a lock of three places with the digits 2, 4 and 5, each at any place, 27 codes, the widest tree of the kind; the branch of the 2 grows the 2 again and nothing past three places, and no other branch grows.",
+  "scene": {
+    "things": {
+      "two": {
+        "card": 2
+      },
+      "four": {
+        "card": 4
+      },
+      "five": {
+        "card": 5
+      }
+    },
+    "from": ["two", "four", "five"],
+    "pick": 3,
+    "repeat": true,
+    "ways": "lists",
+    "grows": ["two", "two.two"],
+    "options": [
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "18",
+        "label": "18"
+      },
+      {
+        "id": "27",
+        "label": "27"
+      }
+    ],
+    "moves": ["grow", "choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "two"
+        },
+        "state": {
+          "grown": ["root", "two"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.two"
+        },
+        "state": {
+          "grown": ["root", "two", "two.two"],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "two.two.two"
+        },
+        "refused": "leaf"
+      },
+      {
+        "move": {
+          "grow": "four"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "grown": ["root", "two", "two.two"],
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "27"
+        },
+        "state": {
+          "grown": ["root", "two", "two.two"],
+          "chosen": "27"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 27,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "two.two.two",
+        "two.two.four",
+        "two.two.five",
+        "two.four.two",
+        "two.four.four",
+        "two.four.five",
+        "two.five.two",
+        "two.five.four",
+        "two.five.five",
+        "four.two.two",
+        "four.two.four",
+        "four.two.five",
+        "four.four.two",
+        "four.four.four",
+        "four.four.five",
+        "four.five.two",
+        "four.five.four",
+        "four.five.five",
+        "five.two.two",
+        "five.two.four",
+        "five.two.five",
+        "five.four.two",
+        "five.four.four",
+        "five.four.five",
+        "five.five.two",
+        "five.five.four",
+        "five.five.five"
+      ]
+    }
+  }
+}

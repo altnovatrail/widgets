@@ -21,6 +21,7 @@ import {
 import { schemaId, treeSchema, version } from "./schema.ts";
 import handles from "./tree.handles.json" with { type: "json" };
 import stopAtTree from "./vectors/enumeration-stop-at-tree-low-road.json" with { type: "json" };
+import digitCards from "./vectors/tree-digit-cards.json" with { type: "json" };
 
 const read = (input: unknown): Scene => {
   const r = tree.read(input);
@@ -289,20 +290,31 @@ describe("the reading", () => {
     }
   });
 
-  test("reads a name tag, a picture with a name, a shape and a bead, and refuses a card", () => {
+  test("reads a name tag, a picture with a name, a shape, a bead and a card", () => {
     const looks = {
       ada: { picture: "girl", name: "Ada" },
       bo: { name: "Bo" },
       star: { shape: "star", color: "yellow" },
       red: { bead: "red" },
+      four: { card: 4, dots: false },
     };
-    const scene = read({ things: looks, levels: [{ things: Object.keys(looks) }] });
+    const scene = read({
+      things: looks,
+      levels: [{ things: ["ada", "bo"] }, { things: ["star", "red", "four"] }],
+    });
     expect(Object.fromEntries(scene.things)).toEqual(looks);
     expect(
       errorsOf({ things: { bo: { name: "Bo", age: 6 } }, levels: [{ things: ["bo"] }] }),
     ).toEqual([{ path: "/things/bo/age", message: "no member of this name is allowed here" }]);
-    expect(errorsOf({ things: { c: { card: 3 } }, levels: [{ things: ["c"] }] })).toEqual([
-      { path: "/things/c", message: "a thing: a picture, a name tag, a shape or a bead" },
+    expect(errorsOf({ things: { c: { card: 101 } }, levels: [{ things: ["c"] }] })).toEqual([
+      { path: "/things/c/card", message: "a whole number from 0 to 100" },
+    ]);
+    expect(errorsOf({ things: { c: { size: 3 } }, levels: [{ things: ["c"] }] })).toContainEqual({
+      path: "/things/c",
+      message: "a thing: a picture, a name tag, a shape, a bead or a card",
+    });
+    expect(errorsOf({ things: { c: {} }, levels: [{ things: ["c"] }] })).toEqual([
+      { path: "/things/c", message: "a thing: a picture, a name tag, a shape, a bead or a card" },
     ]);
     expect(errorsOf({ things: { c: { shape: "star" } }, levels: [{ things: ["c"] }] })).toEqual([
       { path: "/things/c", message: 'the member "color" is missing' },
@@ -327,16 +339,16 @@ describe("the reading", () => {
   test(`refuses a tree of more than ${maxLeaves} leaves grown whole, and takes one of ${maxLeaves}`, () => {
     const ids = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
     const levels = [
-      { things: ids.slice(0, 4) },
-      { things: ids.slice(4, 7) },
-      { things: ids.slice(7) },
+      { things: ids.slice(0, 3) },
+      { things: ids.slice(3, 6) },
+      { things: ids.slice(6) },
     ];
     expect(leaves(read({ things: beads(...ids), levels })).length).toBe(maxLeaves);
     const more = [...ids, "j"];
     expect(
       errorsOf({
         things: beads(...more),
-        levels: [...levels.slice(0, 2), { things: ["h", "i", "j"] }],
+        levels: [...levels.slice(0, 2), { things: ["g", "h", "i", "j"] }],
       }),
     ).toEqual([{ path: "/levels", message: `a tree of at most ${maxLeaves} leaves grown whole` }]);
   });
@@ -409,11 +421,21 @@ describe("the nodes alone that grow", () => {
     expect(may({ ...trip, grows: ["bus", "car", "ship"] })).toBeNull();
     expect(may(trip)).toBeNull();
     expect(may(handshakes)).toBeNull();
-    // A scene that plays nothing is the pen's to draw on.
+    // A scene that plays nothing is the pen's to draw on, whole or, where it names them, those alone.
     expect(may(without(trip, "moves"))).toBeNull();
+    expect(may(without(ship, "moves"))).toEqual([ROOT, "ship"]);
   });
 
-  test("are refused off the tree, grown at the start or where no tap grows them alone", () => {
+  test("are the goal of the tree grown, met once every one is, in the fewest taps", () => {
+    const both = { ...trip, grows: ["ship", "car"], goal: { ways: { ask: "grown" } } };
+    const scene = read(both);
+    const one = play(scene, tree.start(scene), { grow: "car" });
+    expect(tree.meets(scene, one)).toBe(false);
+    expect(tree.meets(scene, play(scene, one, { grow: "ship" }))).toBe(true);
+    expect(proofJson(prove(tree, both, "0"))).toMatchObject({ key: 2 });
+  });
+
+  test("are refused off the tree, grown at the start or beside moves that grow none or all", () => {
     const node = (message: string) => [{ path: "/grows/0", message }];
     expect(errorsOf({ ...trip, grows: ["boat"] })).toEqual(node("a node of the tree"));
     expect(errorsOf({ ...trip, grows: [ROOT] })).toEqual(node("a node not grown at the start"));
@@ -428,13 +450,13 @@ describe("the nodes alone that grow", () => {
       { path: "/grown", message: "an array of at least 0 items" },
     ]);
     const alone = [
-      { path: "/grows", message: "grows only where the scene plays grow and no grow-all" },
+      {
+        path: "/grows",
+        message: "grows only where the scene plays grow and no grow-all, or nothing",
+      },
     ];
     expect(errorsOf({ ...ship, moves: ["choose"] })).toEqual(alone);
     expect(errorsOf({ ...handshakes, grows: ["ada"] })).toEqual(alone);
-    expect(errorsOf({ ...ship, goal: { ways: { ask: "grown" } } })).toEqual([
-      { path: "/grows", message: "grows only where the goal asks no tree grown whole" },
-    ]);
   });
 });
 
@@ -484,7 +506,10 @@ describe("one group", () => {
     const shelf = { ...gifts, pick: 3, ways: "lists", options: opts(1, 3, 6) };
     expect(read(shelf).count).toBe(6);
     expect([
-      ...groupTreeOf({ things: ["a", "b", "c"], pick: 3, ways: "lists" }, "after").keys(),
+      ...groupTreeOf(
+        { things: ["a", "b", "c"], pick: 3, repeat: false, ways: "lists" },
+        "after",
+      ).keys(),
     ]).toEqual([ROOT, "a", "a.b", "a.b.c", "a.c", "b", "b.c", "c"]);
   });
 
@@ -573,8 +598,8 @@ describe("one group", () => {
     expect(errorsOf({ ...two, pick: 3 })).toEqual([
       { path: "/pick", message: "at most as many as the group holds" },
     ]);
-    expect(errorsOf({ ...handshakes, pick: 4, ways: "bags", order: "before" })).toEqual([
-      { path: "/pick", message: "a whole number from 2 to 3" },
+    expect(errorsOf({ ...handshakes, pick: 5, ways: "bags", order: "before" })).toEqual([
+      { path: "/pick", message: "a whole number from 2 to 4" },
       { path: "/ways", message: "one of sets, lists" },
       { path: "/order", message: "one of any, after" },
     ]);
@@ -666,16 +691,95 @@ describe("the rules", () => {
       { path: "/rules/0/place", message: "left-end or right-end, or a whole number from 1 to 3" },
     ]);
     expect(errorsOf({ ...shelf, pick: 2, rules: [{ ...middle, place: 3 }] })).toEqual([
-      { path: "/rules/0", message: "a rule of an order only where a way orders every thing" },
+      { path: "/rules/0/place", message: "left-end or right-end, or a whole number from 1 to 2" },
     ]);
+    expect(errorsOf({ ...shelf, ways: "sets", rules: [middle] })).toEqual([
+      { path: "/rules/0", message: "a rule of a place only where a way is a list" },
+    ]);
+    const once = "a rule of two things of an order only where a way orders every thing once";
+    expect(errorsOf({ ...shelf, pick: 2 })).toEqual([{ path: "/rules/0", message: once }]);
+    expect(errorsOf({ ...shelf, repeat: true })).toEqual([{ path: "/rules/0", message: once }]);
     expect(errorsOf({ ...shelf, rules: [{ ...rose, who: "bell" }, { is: "at" }] })).toEqual([
       { path: "/rules/0/who", message: "a thing of the scene" },
       { path: "/rules/1", message: 'the member "who" is missing' },
     ]);
-    expect(errorsOf({ ...trip, rules: [rose] })[0]).toEqual({
+    expect(errorsOf({ ...trip, rules: [rose] })).toContainEqual({
       path: "/rules/0",
-      message: "a rule of an order only where a way orders every thing",
+      message: once,
     });
+  });
+});
+
+describe("lists shorter than the group, and things that may stand twice", () => {
+  test("take a rule of a place, a list without its thing kept by not-at and taken by at", () => {
+    const two = { ...shelf, pick: 2, options: opts(2, 3, 4) };
+    const of = (rule: object) => {
+      const scene = read({ ...two, rules: [rule] });
+      return waysOf(scene).ways;
+    };
+    const tulip = { who: "tulip", place: "left-end" };
+    expect(of({ ...tulip, is: "not-at" })).toEqual([
+      "rose.tulip",
+      "rose.daisy",
+      "daisy.rose",
+      "daisy.tulip",
+    ]);
+    expect(of({ ...tulip, is: "at" })).toEqual(["tulip.rose", "tulip.daisy"]);
+    expect(of({ ...tulip, is: "at", place: "right-end" })).toEqual(["rose.tulip", "daisy.tulip"]);
+    expect(of({ ...tulip, is: "not-at", place: 2 })).toHaveLength(4);
+  });
+
+  test("grow every thing again under a node, or from its own on in the order after", () => {
+    const scoops = { ...handshakes, repeat: true, options: opts(4, 10, 16) };
+    const scene = read(scoops);
+    expect(scene.count).toBe(10);
+    expect(scene.nodes.get("cy")?.children).toEqual(["cy.ada", "cy.bo", "cy.cy", "cy.di"]);
+    expect(scene.trees.after.get("cy")?.children).toEqual(["cy.cy", "cy.di"]);
+    expect(waysOf(scene).joined.get("cy.ada")).toBe("ada.cy");
+    expect(waysOf(scene).ways).toContain("cy.cy");
+    expect(read({ ...scoops, ways: "lists" }).count).toBe(16);
+  });
+
+  test("take a way of more places than the group has things, of repeats alone", () => {
+    const flips = {
+      things: beads("a", "b"),
+      from: ["a", "b"],
+      pick: 4,
+      repeat: true,
+      ways: "lists",
+    };
+    expect(waysOf(read(flips)).ways).toHaveLength(16);
+    const { repeat: _, ...once } = flips;
+    expect(errorsOf(once)).toEqual([
+      { path: "/pick", message: "at most as many as the group holds" },
+    ]);
+  });
+
+  test("let an option's picture show a thing twice, where the way missing holds it so", () => {
+    const flips = {
+      things: beads("a", "b"),
+      from: ["a", "b"],
+      pick: 2,
+      repeat: true,
+      ways: "lists",
+      options: [
+        { id: "x", label: "X", things: ["a", "a"] },
+        { id: "y", label: "Y", things: ["a", "b"] },
+      ],
+      moves: ["choose"],
+      goal: { ways: { ask: "missing", shown: ["a.b", "b.a", "b.b"] } },
+    };
+    expect(read(flips).answering).toBe("x");
+    const once = { ...flips, repeat: false, goal: { ways: { ask: "missing", shown: ["a.b"] } } };
+    expect(errorsOf(once)).toEqual([
+      { path: "/options/0/things/1", message: "a thing named once" },
+    ]);
+  });
+
+  test("are read off a rule of a place at each place a thing repeated stands", () => {
+    const codes = { ...shelf, repeat: true, options: opts(9, 18, 27) };
+    expect(read({ ...codes, rules: [middle] }).count).toBe(9);
+    expect(read({ ...codes, rules: [{ ...middle, is: "not-at" }] }).count).toBe(18);
   });
 });
 
@@ -747,7 +851,7 @@ describe("the way missing", () => {
       { path: "/goal/ways/shown/3", message: "a way named once" },
     ]);
     expect(errorsOf(shown([]))).toEqual([
-      { path: "/goal/ways/shown", message: "an array of 1 to 23 items" },
+      { path: "/goal/ways/shown", message: "an array of 1 to 26 items" },
     ]);
     const alone = "one option alone whose picture shows the way missing";
     const twice = [...letters, { id: "f", label: "F", things: ["dog", "bus"] }];
@@ -765,7 +869,7 @@ describe("the way missing", () => {
       { path: "/goal/ways/shown/0", message: "a way the tree counts, by its leaf ada.bo" },
     ]);
     expect(errorsOf({ ...rides, goal: { ways: { ask: "missing", shown: 3 } } })).toEqual([
-      { path: "/goal/ways/shown", message: "an array of 1 to 23 items" },
+      { path: "/goal/ways/shown", message: "an array of 1 to 26 items" },
     ]);
     expect(errorsOf({ ...trip, goal: { ways: { ask: "count", shown: [] } } })).toEqual([
       { path: "/goal/ways/shown", message: "the ways shown only where missing asks" },
@@ -784,8 +888,8 @@ describe("the way missing", () => {
       { path: "/options/0/things/1", message: "a thing of the scene" },
       { path: "/options/0/things/2", message: "a thing named once" },
     ]);
-    expect(errorsOf(option(["bus", "kite", "ship", "car"]))).toEqual([
-      { path: "/options/0/things", message: "an array of 1 to 3 items" },
+    expect(errorsOf(option(["bus", "kite", "ship", "car", "drum"]))).toEqual([
+      { path: "/options/0/things", message: "an array of 1 to 4 items" },
     ]);
     expect(read(option(["bus", "kite"])).options?.[0]?.things).toEqual(["bus", "kite"]);
   });
@@ -995,8 +1099,17 @@ describe("the limits", () => {
       moves: ["grow"],
       goal: { ways: { ask: "grown" } },
     };
-    expect(leaves(read(shelf))).toHaveLength(maxLeaves);
+    expect(leaves(read(shelf))).toHaveLength(24);
     expect(proofJson(prove(tree, shelf, "0"))).toEqual({ undecided: "limit" });
+  });
+
+  test("hold three of four in lists where the scene names the nodes that grow", () => {
+    const numbers = stateGraph(tree, digitCards.scene, "0");
+    // The 0 with or without the 2 after it, or neither, the 9 or not, and an option of four or none.
+    expect(numbers.ok && numbers.graph.nodes.length).toBe(3 * 2 * 5);
+    expect(proofJson(prove(tree, without(digitCards.scene, "grows"), "0"))).toEqual({
+      undecided: "limit",
+    });
   });
 });
 
@@ -1073,11 +1186,12 @@ describe("the schema", () => {
     ["a leaf that grows", { ...trip, grows: ["bus.kite"] }, true, false],
     ["grows with no grow", { ...trip, grows: ["bus"], moves: ["choose"] }, false, false],
     ["grows beside grow-all", { ...handshakes, grows: ["ada"] }, false, false],
+    ["grows with nothing played", { ...without(trip, "moves"), grows: ["bus"] }, true, true],
     [
-      "grows beside the tree grown whole",
+      "grows beside the tree grown",
       { ...trip, grows: ["bus"], goal: { ways: { ask: "grown" } } },
-      false,
-      false,
+      true,
+      true,
     ],
     ["ticks", { ...trip, ticks: true }, true, true],
     ["grown", { ...trip, goal: { ways: { ask: "grown" } } }, true, true],
@@ -1087,7 +1201,9 @@ describe("the schema", () => {
     ["a shape", thing({ shape: "star", color: "red" }), true, true],
     ["a name tag with a colour", thing({ name: "Bus", color: "red" }), false, false],
     ["a bead with a name", thing({ bead: "red", name: "Bus" }), false, false],
-    ["a card", thing({ card: 3 }), false, false],
+    ["a card", thing({ card: 0 }), true, true],
+    ["a card of dots", thing({ card: 3, dots: true }), true, true],
+    ["a card past 100", thing({ card: 101 }), false, false],
     ["a picture of no set", thing({ picture: "spider" }), false, false],
     ["no levels", without(trip, "levels"), false, false],
     ["no things", without(trip, "things"), false, false],
@@ -1144,8 +1260,15 @@ describe("the schema", () => {
       false,
     ],
     ["a rule of an order on three in lists", shelf, true, true],
-    ["a rule of an order on two of three", { ...shelf, pick: 2 }, true, false],
-    ["a place past every pick", { ...shelf, rules: [{ ...middle, place: 4 }] }, false, false],
+    ["a rule of two things on two of three", { ...shelf, pick: 2 }, true, false],
+    [
+      "a rule of a place on two of three",
+      { ...shelf, pick: 2, rules: [middle], options: opts(2, 3, 4) },
+      true,
+      true,
+    ],
+    ["a place past the pick", { ...shelf, rules: [{ ...middle, place: 4 }] }, true, false],
+    ["a place past every pick", { ...shelf, rules: [{ ...middle, place: 5 }] }, false, false],
     ["a place beside of", { ...shelf, rules: [{ ...rose, place: 2 }] }, false, false],
     ["a move of no kind", { ...trip, moves: ["fly"] }, false, false],
     ["a move twice", { ...trip, moves: ["grow", "grow"] }, false, false],
@@ -1174,7 +1297,17 @@ describe("the schema", () => {
     ["a pick beside levels", { ...trip, pick: 2 }, false, false],
     ["an order beside levels", { ...trip, order: "any" }, false, false],
     ["grow-all beside levels", { ...trip, moves: ["grow-all"] }, false, false],
-    ["a pick of four", { ...handshakes, pick: 4 }, false, false],
+    ["a pick of four", { ...handshakes, pick: 4, options: opts(1, 4) }, true, true],
+    ["a pick of five", { ...handshakes, pick: 5 }, false, false],
+    ["a repeat", { ...shelf, rules: [middle], repeat: true, options: opts(9, 27) }, true, true],
+    [
+      "an option's thing twice with no repeat",
+      { ...rides, options: [{ id: "f", label: "F", things: ["cat", "cat"] }, ...letters] },
+      true,
+      false,
+    ],
+    ["a repeat of no truth", { ...handshakes, repeat: "yes" }, false, false],
+    ["a repeat beside levels", { ...trip, repeat: true }, false, false],
     ["an order of no name", { ...handshakes, order: "before" }, false, false],
     ["one thing in the group", { ...handshakes, from: ["ada"] }, false, false],
     [
@@ -1195,6 +1328,12 @@ describe("the schema", () => {
           { things: ["h", "i", "j"] },
         ],
       },
+      true,
+      false,
+    ],
+    [
+      "too many leaves of repeats",
+      { ...without(handshakes, "options", "moves"), pick: 3, repeat: true },
       true,
       false,
     ],

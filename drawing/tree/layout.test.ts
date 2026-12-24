@@ -252,10 +252,35 @@ describe("a tree the scene's moves leave partly undrawn", () => {
     expect(l.row).toBe(52);
   });
 
-  test("a scene that plays nothing keeps the room of the whole tree, the pen's", () => {
+  test("a scene that plays nothing keeps the rows of the branch it names alone, for the pen", () => {
+    const cards = layout(named("enumeration-3-four-cards-new-number"), PANEL);
+    expect(cards.whole).toBe(false);
+    // The six ends of the first card's branch and a row for each other card.
+    expect(cards.tree.height).toBe(9 * 32);
+    expect(cards.nodes.has("one.four.six")).toBe(true);
+    expect(cards.nodes.has("four.one")).toBe(false);
+  });
+
+  test("a scene that plays nothing and names no node keeps the room of the whole tree, the pen's", () => {
     const l = layout(named("enumeration-2-day-out"), PANEL);
     expect(l.whole).toBe(true);
     expect(l.tree.height).toBe(18 * 32);
+  });
+});
+
+describe("four in a row and things that stand twice", () => {
+  test("lay four columns at their sizes on a phone's panel, a target of 24 for each", () => {
+    const l = layout(named("tree-four-in-a-row"), PANEL, "any", [], true);
+    expect(l.tree.width).toBe(24 + 4 * (24 + 40));
+    expect(l.tree.width).toBeLessThanOrEqual(PANEL);
+    expect(node(l, "guitar.drum.bell.trumpet").box.width).toBe(40);
+    expect(l.tree.height).toBe(24 * 32);
+  });
+
+  test("lay the widest tree, 27 leaves, a row each", () => {
+    const l = layout(named("tree-lock-repeats"), PANEL, "any", [], true);
+    expect(l.tree.height).toBe(27 * 32);
+    expect(layout(named("tree-lock-repeats"), 640, "any", [], true).row).toBe(LEAST_ROW);
   });
 });
 

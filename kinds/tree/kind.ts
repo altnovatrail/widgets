@@ -1,20 +1,20 @@
 // The kind tree, in its mode of ways: choices step by step, a branch for each. A learner taps a
 // node laid and not grown, grow, and its children are laid, the next level's things, the group's
 // things its branch lacks or the places a road leads on to, on a scene that names the nodes that
-// grow those alone; or taps an option of those the scene
-// lays, choose, the guess of a riddle or the answer of a task, another tap moving the choice and a
-// tap on the option chosen letting it go. A fork's option grows every node of one group at once in an order it names, grow-all, laying
-// the tree anew in that order. Nothing folds a node: undo is the shell's, and the state holds the
-// order and every node grown, so undo brings back the tree as it stood. A goal asks how many ways
-// there are, the statement's rules kept, read off the scene whatever a move reaches, met where the
-// option chosen is that number; the one way a picture misses, read off it too, met where the option
-// chosen shows that way; or the tree grown whole, the fewest taps that grow it. In the mode of
-// coins a tap on a coin or a kind of the strip takes one of its value to the tray, take, and a tap
-// on a kind puts its value on the hidden coins, guess; the goal asks the fewest coins that pay a
-// price exactly, the fewest taps the search finds, or, read off the scene, the hidden coins' value,
-// the money of the holders, the holder of the most or the least, a difference or change, met where
-// the option chosen answers; change, with no option chosen, met too by the tray, its coins, none
-// of the holder paid, added to the price making the money paid.
+// grow those alone; or taps an option of those the scene lays, choose, the guess of a riddle or the
+// answer of a task, another tap moving the choice and a tap on the option chosen letting it go. A
+// fork's option grows every node of one group at once in an order it names, grow-all, laying the
+// tree anew in that order. Nothing folds a node: undo is the shell's, and the state holds the order
+// and every node grown, so undo brings back the tree as it stood. A goal asks how many ways there
+// are, the statement's rules kept, read off the scene whatever a move reaches, met where the option
+// chosen is that number; the one way a picture misses, read off it too, met where the option chosen
+// shows that way; or the tree grown, whole or every node the scene lets grow, the fewest taps that
+// grow it. In the mode of coins a tap on a coin or a kind of the strip takes one of its value to
+// the tray, take, and a tap on a kind puts its value on the hidden coins, guess; the goal asks the
+// fewest coins that pay a price exactly, the fewest taps the search finds, or, read off the scene,
+// the hidden coins' value, the money of the holders, the holder of the most or the least, a
+// difference or change, met where the option chosen answers; change, with no option chosen, met too
+// by the tray, its coins, none of the holder paid, added to the price making the money paid.
 import { isObject, pointer } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import {
@@ -212,11 +212,18 @@ const stateOf = (
   ...(scene.choose ? { chosen } : {}),
 });
 
-/** Every node with children of the tree in an order: the tree grown whole. */
-const wholeIn = (scene: SceneRead, order: Order): string[] =>
-  [...treeIn(scene, order).values()].filter((node) => node.children.length > 0).map((n) => n.id);
+/**
+ * Every node with children of the tree in an order that may stand grown: the tree grown whole, or as
+ * far as the scene lets it grow.
+ */
+export function wholeIn(scene: SceneRead, order: Order): string[] {
+  const may = drawable(scene);
+  return [...treeIn(scene, order).values()]
+    .filter((node) => node.children.length > 0 && (may === null || may.has(node.id)))
+    .map((n) => n.id);
+}
 
-/** Whether every node with children is grown: the tree grown whole in its order. */
+/** Whether every node with children that may stand grown is, in the tree's order. */
 const whole = (scene: SceneRead, order: Order, grown: ReadonlySet<string>): boolean =>
   wholeIn(scene, order).every((id) => grown.has(id));
 
@@ -445,15 +452,16 @@ function play(scene: SceneRead, state: State, played: Move): Played<State> {
  * not laid, no-node; one grown already, grown; a leaf, with nothing to grow, leaf; one the scene's
  * grows does not name, closed; every node grown where the tree in that order stands grown already,
  * grown; an order the kind lacks, no-order; a tap on an option the scene does not lay, no-option;
- * of coins, a part that is no coin of a holder and no kind of the strip, no-part, a hidden coin, hidden, a value every coin of which in
- * its holder is taken, taken, a tap with the tray full, full, and a guess the strip lacks,
- * not-in-strip. As it reads, beyond the scene's own refusals, it refuses a count with options none
- * of which is the count; of the way missing, a way shown that the tree does not count, ways shown
- * that miss none or more than one, and options none or two of which show the way missing; and of
- * the hidden coins, a money no value alike makes with the coins shown, a strip a guess cannot give
- * it from, and options none of which is the value; of a goal read off the holders' coins, two
- * holders tied for the most or the least, a difference of no more money, coins paid short of the
- * price, a change of 0 that only the tray would give, and options none of which answers.
+ * of coins, a part that is no coin of a holder and no kind of the strip, no-part, a hidden coin,
+ * hidden, a value every coin of which in its holder is taken, taken, a tap with the tray full,
+ * full, and a guess the strip lacks, not-in-strip. As it reads, beyond the scene's own refusals, it
+ * refuses a count with options none of which is the count; of the way missing, a way shown that the
+ * tree does not count, ways shown that miss none or more than one, and options none or two of which
+ * show the way missing; and of the hidden coins, a money no value alike makes with the coins shown,
+ * a strip a guess cannot give it from, and options none of which is the value; of a goal read off
+ * the holders' coins, two holders tied for the most or the least, a difference of no more money,
+ * coins paid short of the price, a change of 0 that only the tray would give, and options none of
+ * which answers.
  */
 export function treeKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {

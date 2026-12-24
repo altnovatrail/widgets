@@ -147,8 +147,8 @@ function clearOfFrame(h: LaidHolder, at: string): void {
 }
 
 describe("a good's tag", () => {
-  test.each(WIDTHS)("keeps its hole clear of a price of one to three figures at %d", (width) => {
-    for (const price of [8, 36, 100]) {
+  test.each(WIDTHS)("keeps its hole clear of a price of one to four figures at %d", (width) => {
+    for (const price of [8, 36, 100, 888, 1000]) {
       const goods = [{ id: "car", picture: "car", price }];
       const holders = [{ id: "ravi", look: "hand", coins: [50, 50] }];
       const l = coinsLayout(sceneOf({ coins: { holders, goods } }), width);

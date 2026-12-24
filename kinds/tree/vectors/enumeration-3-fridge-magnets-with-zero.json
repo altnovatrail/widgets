@@ -1,0 +1,48 @@
+{
+  "description": "Grade 3's lesson, Сам, its second task, the twin of enumeration-fridge-magnets-with-zero: the digits 0, 4 and 7 side by side, the 0 not first, 4 numbers of six.",
+  "scene": {
+    "things": {
+      "zero": {
+        "card": 0
+      },
+      "four": {
+        "card": 4
+      },
+      "seven": {
+        "card": 7
+      }
+    },
+    "from": ["zero", "four", "seven"],
+    "pick": 3,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "zero",
+        "is": "not-at",
+        "place": "left-end"
+      }
+    ],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "ways": ["four.zero.seven", "four.seven.zero", "seven.zero.four", "seven.four.zero"],
+      "taken": {
+        "zero.four.seven": 0,
+        "zero.seven.four": 0
+      }
+    }
+  }
+}

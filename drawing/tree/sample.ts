@@ -20,16 +20,17 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "coins-piggy-least.json",
   "enumeration-2-fork.json",
-  "enumeration-bus-ship-rocket-shelf.json",
   "enumeration-castle-tree-house.json",
   "enumeration-missing-drawing-log-rock.json",
   "enumeration-paper-masks.json",
   "enumeration-two-of-five-stickers.json",
   "tree-coins-key.json",
+  "tree-coins-thousand.json",
+  "tree-four-in-a-row.json",
   "tree-group-cases.json",
   "tree-guess-cases.json",
+  "tree-lock-repeats.json",
   "tree-look.json",
-  "tree-strip-cases.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -70,8 +71,9 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
 /**
  * What a scene lays, each thing a few words: its choices — levels, one group or a map's roads —, a
  * label, each look of a thing, a friend's name under its picture, the ways and the order of one
- * group, the leaves joined, tick cells, the root alone or grown, the nodes alone that grow, options and those with pictures,
- * the goal by what it asks.
+ * group, whether a thing may stand twice in it and four may stand in a row, the leaves joined, tick
+ * cells, the root alone or grown, the nodes alone that grow, options and those with pictures, the
+ * goal by what it asks.
  */
 function laid(scene: Scene, found: Set<string>): void {
   if (scene.coins !== null) {
@@ -86,8 +88,11 @@ function laid(scene: Scene, found: Set<string>): void {
   for (const thing of scene.things.values()) {
     if (isTag(thing)) found.add("a name tag");
     else if ("picture" in thing) found.add(thing.name === undefined ? "a picture" : "a friend");
+    else if ("card" in thing) found.add("a card");
     else found.add("shape" in thing ? "a shape" : "a bead");
   }
+  if (scene.group?.repeat === true) found.add("a thing twice");
+  if (scene.depth === 4 && scene.group !== null) found.add("four in a row");
   if (scene.ticks) found.add("tick cells");
   found.add(scene.grown.includes("root") ? "the root grown" : "the root alone");
   if (scene.grows !== null) found.add("nodes that grow alone");
@@ -98,7 +103,8 @@ function laid(scene: Scene, found: Set<string>): void {
 
 /**
  * What a scene of coins lays, each thing a few words: each look of a holder, a holder's label, a
- * hidden coin, goods, the strip, the tray, options and those that name a holder.
+ * hidden coin, a coin of three figures, goods, the strip, the tray, options and those that name a
+ * holder.
  */
 function laidCoins(scene: Scene, coins: Coins, found: Set<string>): void {
   for (const holder of coins.holders) {
@@ -106,6 +112,8 @@ function laidCoins(scene: Scene, coins: Coins, found: Set<string>): void {
     if (holder.label !== null) found.add("a holder's label");
     if (holder.coins.includes(HIDDEN)) found.add("a hidden coin");
   }
+  const shown = [...coins.holders.flatMap((holder) => holder.coins), ...(coins.strip ?? [])];
+  if (shown.some((coin) => coin !== HIDDEN && coin >= 100)) found.add("a coin of three figures");
   if (coins.goods.length > 0) found.add("goods");
   if (coins.strip !== null) found.add("the strip");
   if (coins.tray !== null) found.add("the tray");
