@@ -295,7 +295,7 @@ bundleInEngines("logic", (on) => {
         for (const file of ["who-has-what-3-fork.json", "logic-lists-four.json"]) {
           await open(named(file).scene);
           await width("298px");
-          await settled(tab);
+          await quiet(tab);
           for (const [id, box] of await parts()) {
             if (!id.startsWith("cell:")) continue;
             expect(Math.min(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(24);
@@ -303,7 +303,7 @@ bundleInEngines("logic", (on) => {
         }
         await open(named("who-has-what-3-fork.json").scene);
         await width("298px");
-        await settled(tab);
+        await quiet(tab);
         const frame = await widgetFrame(tab);
         const at = await parts();
         const bar = frame.locator("text.bar-said");

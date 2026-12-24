@@ -25,6 +25,7 @@ import {
   quiet,
   messages as sentBy,
   settled,
+  statesSent,
   type TestHost,
   widgetFrame,
 } from "../template/harness.ts";
@@ -112,7 +113,7 @@ export async function drag(page: Tab, from: Box | undefined, to: Box | undefined
  * the call is done.
  */
 export async function byHandle(page: Tab, handle: string, args: unknown): Promise<void> {
-  const reported = (await sentBy(page)).filter((m) => m.method === "state").at(-1);
+  const reported = (await statesSent(page)).at(-1);
   const version = (reported?.params?.version as number | undefined) ?? 0;
   const answer = await page.evaluate(
     (params) => (globalThis as unknown as Page).host.request("call", params),
@@ -221,9 +222,7 @@ export async function stateAt(
         cause: error,
       });
     });
-  const sent = (await sentBy(tab)) as Message[];
-  return sent.find((m) => m.method === "state" && m.params?.version === version)?.params
-    ?.state as Json;
+  return (await statesSent(tab)).find((m) => m.params?.version === version)?.params?.state as Json;
 }
 
 /** Opens a scene with its motion on a page with the clock, paused once the widget is ready. */
@@ -694,6 +693,9 @@ export function mainPress(on: OnHost, c: MainPress): void {
   });
 }
 
+/** The time a test of a share is given: three dozen moves on a busy host, several times over. */
+const LIMIT = { timeout: 120_000 };
+
 /** The files of the shares, `vectors-<n>.engines.test.ts` beside the module at `url`, in order. */
 export function sharesBeside(url: string): string[] {
   return readdirSync(new URL(".", url))
@@ -829,11 +831,11 @@ export function stillPlays<Scene, Move>(
  * of the shares, as `deal` gives them out by `weightOf`, so a new vector goes to a share with no
  * change here, and shares take near equal time.
  *
- * Each vector's moves are played by touch with reduced motion, from each of its openings, and each
- * state held to the vector's: in Chromium every vector, in WebKit and Firefox the sample. Where
- * the kind moves, the sample's vectors are played again with their motion, run by Playwright's
- * clock, in every engine. Gives how many vectors the share plays in Chromium, which its file holds
- * above none.
+ * Each sequence of a vector's moves is a test of its own, played by touch with reduced motion from
+ * each of its openings, and each state held to the vector's: in Chromium every vector, in WebKit
+ * and Firefox the sample. Where the kind moves, the sample's vectors are played again with their
+ * motion, run by Playwright's clock, in every engine. Gives how many vectors the share plays in
+ * Chromium, which its file holds above none.
  */
 export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): number {
   const { kind, vectors, sample, touch, openings, motion } = plays;
@@ -876,13 +878,18 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
         });
       }
 
-      // A test of its own for each vector, so that the time allowed holds for one vector, not for
-      // all of them, whose count grows with every operation.
+      // A test of its own for each vector and each of its sequences, so that the time allowed holds
+      // for one sequence, not for all of them, whose count grows with every operation.
       for (const { file, vector } of mine(playedIn(engine, vectors, sample), opened)) {
-        test(plays.named(file), async () => {
-          const tab = tabOf();
-          if (plays.first === true) await asGiven(tab, vector);
-          for (const sequence of vector.sequences) {
+        const name = plays.named(file);
+        if (plays.first === true) {
+          test(`${name}: the scene as given`, LIMIT, async () => {
+            await asGiven(tabOf(), vector);
+          });
+        }
+        for (const [n, sequence] of vector.sequences.entries()) {
+          test(`${name}: sequence ${n + 1} of ${vector.sequences.length}`, LIMIT, async () => {
+            const tab = tabOf();
             for (const opening of openings(file)) {
               await opening(tab, vector);
               let version = 0;
@@ -896,15 +903,16 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 expect(canonicalKey(state), made).toBe(canonicalKey(step.state));
               }
             }
-          }
-        }, 120_000);
+          });
+        }
       }
 
       if (motion === undefined) return;
       for (const { file, vector } of mine(sampled, () => motion.openings.length)) {
-        test(motion.named(file), async () => {
-          const page = (clocked as TestHost).tab;
-          for (const sequence of vector.sequences) {
+        for (const [n, sequence] of vector.sequences.entries()) {
+          const name = `${motion.named(file)}: sequence ${n + 1} of ${vector.sequences.length}`;
+          test(name, LIMIT, async () => {
+            const page = (clocked as TestHost).tab;
             for (const opening of motion.openings) {
               await opening(page, vector);
               let version = 0;
@@ -919,8 +927,8 @@ export function playShare<Scene, Move>(url: string, plays: Plays<Scene, Move>): 
                 await stood(page);
               }
             }
-          }
-        }, 120_000);
+          });
+        }
       }
     },
   );

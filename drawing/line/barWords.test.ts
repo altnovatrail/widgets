@@ -53,6 +53,18 @@ describe("the room the bar keeps", () => {
     expect(barRoom(gears(false), "en")).toEqual([]);
   });
 
+  test.each(LANGS)(
+    "is as wide on a queue only passed in as on the line its names filled before, in %s",
+    (lang) => {
+      const widest = (name: string) => {
+        const found = vectors.find((v) => v.file === `ordering-3-${name}.json`);
+        if (found === undefined) throw new Error(`no vector ${name}`);
+        return Math.max(...barRoom(found.scene, lang).map((words) => wordsWidth(words, 1)));
+      };
+      expect(widest("box-pass")).toBe(widest("box"));
+    },
+  );
+
   test("is none under a log a finger saws, whose line has a room of its own", () => {
     const log = scene({ line: { places: 5, body: "log" }, operations: { cut: {} } });
     expect(barRoom(log, "en")).toEqual([]);

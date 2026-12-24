@@ -77,9 +77,13 @@ describe.each(engines())("grade 3's lesson of ordering on line in %s", (engine) 
     await open({ mode: "child", segment });
     await frameWidth(tab(), width);
     await quiet(tab());
-    for (const [step, { names, hides = [], hint: shown }] of steps.entries()) {
+    let stood: number | undefined;
+    for (const [step, { scene, names, hides = [], hint: shown }] of steps.entries()) {
       if (step > 0) await view({ step });
       const laid = await parts(tab());
+      // Шкатулка's line stands where it stood as it goes from filled to passed in.
+      if (scene === "pass") expect(laid.get("1")?.y, String(step)).toBe(stood);
+      stood = laid.get("1")?.y;
       for (const id of names) {
         const part = laid.get(id);
         expect(part?.width, `${step} ${id}`).toBeGreaterThanOrEqual(24);

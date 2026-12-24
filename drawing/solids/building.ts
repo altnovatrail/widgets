@@ -473,10 +473,12 @@ const extent = (rows: Rows, o: BuildingOptions, eye: Side) =>
 export function layBuilding(rows: Rows, o: BuildingOptions, at: Point): LaidBuilding {
   const room = o.room ?? [o.eye];
   const sized = o.most ?? rows;
-  const extents = [...room, o.eye].map((eye) => extent(sized, o, eye));
+  const own = extent(sized, o, o.eye);
+  // Each drawing is worked out once: an eye the room names again, the eye's own above all, is here.
+  const others = [...new Set(room)].filter((eye) => eye !== o.eye);
+  const extents = [own, ...others.map((eye) => extent(sized, o, eye))];
   const width = Math.max(...extents.map((e) => e.width));
   const height = Math.max(...extents.map((e) => e.height));
-  const own = extent(sized, o, o.eye);
   const ox = at.x + (width - own.width) / 2 - own.x;
   const oy = at.y + (height - own.height) / 2 - own.y;
   const laid = drawn(rows, o, o.eye, ox, oy);

@@ -14,11 +14,11 @@ import {
   conformance,
   type Engine,
   launch,
-  messages,
   parts,
   played,
   quiet,
   reply,
+  statesSent,
   type TestHost,
   tap,
   widgetFrame,
@@ -179,8 +179,10 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
     ) => {
       const answers = await sendReply({ version, batch }, calls);
       expect(answers.map((a) => a.result)).toEqual(calls.map(() => ({ outcome: "done", version })));
+      await quiet(tab());
+      const frame = await widgetFrame(tab());
       const laid: number[] = [];
-      for (const selector of selectors) laid.push(await drawn(selector));
+      for (const selector of selectors) laid.push(await frame.locator(selector).count());
       return laid;
     },
     /** A move of the tutor's, one reply of its own, held done at the next version. */
@@ -201,7 +203,7 @@ export function scenarios(kind: string, engine: Engine, undoBy: "bar" | "keys" =
       }
     },
     /** The states the widget sent since it was opened. */
-    states: async () => (await messages(tab())).filter((m) => m.method === "state"),
+    states: () => statesSent(tab()),
     /** The learner's undo, by the button of the widget's bar or by Ctrl and Z. */
     undo: async () => {
       const frame = await widgetFrame(tab());

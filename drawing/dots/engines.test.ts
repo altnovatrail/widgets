@@ -55,8 +55,10 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 });
 
 const slow = { timeout: 60_000 };
-/** A test that opens every scene vector the engine plays, one after another. */
-const everyVector = { timeout: 300_000 };
+// Chromium opens every scene vector, and their number grows with each lesson: each part of them is a
+// test of its own, a minute and less of a busy host.
+const SWEEPS = 5;
+const everyVector = { timeout: 120_000 };
 
 /** The six triangles of the key, as the brief's fourth step keeps them. */
 const SIX = [[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]];
@@ -95,11 +97,12 @@ bundleInEngines("dots", (on) => {
     mark: null,
   });
 
-  test(
-    "gives every piece, number and copy a tap makes a move on 24 by 24, every piece its outline, on every scene vector the engine plays",
+  test.each(Array.from({ length: SWEEPS }, (_, i) => i + 1))(
+    `gives every piece, number and copy a tap makes a move on 24 by 24, every piece its outline, on every scene vector the engine plays, part %i of ${SWEEPS}`,
     everyVector,
-    async () => {
-      for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
+    async (part) => {
+      const played = playedIn(on.engine, vectors, SAMPLE);
+      for (const { file, vector } of played.filter((_, i) => i % SWEEPS === part - 1)) {
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "dots", version: 0 });
         const read = dots.read(vector.scene);

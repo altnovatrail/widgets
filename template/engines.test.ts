@@ -16,6 +16,7 @@ import {
   played,
   quiet,
   reply,
+  statesSent,
   TEST_KIND,
   type TestHost,
   tap,
@@ -127,8 +128,11 @@ describe.each(cases)("the test host of $kind in $engine", ({ kind, engine, scene
     async () => {
       await open();
       await quiet(host.tab);
-      const ids = [...(await parts(host.tab)).keys()].slice(0, 8);
-      for (const id of ids) {
+      const ids = [...(await parts(host.tab)).keys()];
+      for (const [i, id] of ids.entries()) {
+        // Eight parts, and on while none of them made a move: a scene may begin with parts that
+        // take no tap, as a figure's whole squares do where two halves are joined.
+        if (i >= 8 && (await statesSent(host.tab)).length > 0) break;
         await tap(host.tab, (await parts(host.tab)).get(id));
         await quiet(host.tab);
       }

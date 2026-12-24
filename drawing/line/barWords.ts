@@ -119,6 +119,12 @@ export function barRoom(scene: Scene, lang: Language): readonly string[] {
     }
     if (plays(shown, "joins")) words.push(...pickedRoom(shown, places, lang));
     if (plays(shown, "joins") && !shown.choose) words.push(said.pickFirst);
+    // Names beside a queue that none of them joins and no tap chooses are those a lesson's step
+    // before filled its places with: the room is that line's too, so that the stage stands still as
+    // the lesson goes on from the one to the other.
+    if (shown.line.box.length > 0 && !plays(shown, "joins") && !shown.choose) {
+      words.push(...pickedRoom({ ...shown, queue: null }, places, lang), said.pickFirst);
+    }
   } else if (shown.fill) {
     const open = places.filter((place) => toFill(shown.line, place));
     words.push(...pickedRoom(shown, open, lang), ...(shown.choose ? [] : [said.pickFirst]));

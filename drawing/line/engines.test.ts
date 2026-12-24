@@ -11,6 +11,7 @@ import {
   type Box,
   conformance,
   parts as partsOf,
+  quiet,
   messages as sentBy,
   settled,
   type TestHost,
@@ -246,13 +247,13 @@ bundleInEngines("line", (on) => {
           return was;
         }, to);
       const wide = await width("390px");
-      await settled(tab);
+      await quiet(tab);
       const narrowFramed = ((await parts()).get("3") as Box).width;
       expect(await call("clear", {}, 3, 1)).toMatchObject({ result: { outcome: "done" } });
       await settled(tab);
       expect(narrowFramed).toBeGreaterThan(((await parts()).get("3") as Box).width);
       await width(wide);
-      await settled(tab);
+      await quiet(tab);
       expect(((await parts()).get("3") as Box).width).toBeCloseTo(before.width);
       // Ctrl and Z undo under a Russian layout too, which no engine here types in: the key comes as
       // its Cyrillic letter and its place.
