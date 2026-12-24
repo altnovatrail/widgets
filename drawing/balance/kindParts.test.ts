@@ -46,6 +46,25 @@ describe("the parts of the kind", () => {
     expect(parts(key, [], played.state).map((p) => p.id)).toContain("asked-right-orange-3");
   });
 
+  test("are those the panel reports as rows are added into the new row and halved, its button hidden too", () => {
+    const scene = named("shape-sums-3-key");
+    const start = balance.start(scene);
+    const moves = [{ join: 1 }, { join: 2 }, { join: 3 }, { halve: true }, { join: 1 }] as const;
+    let state = start;
+    for (const move of moves) {
+      const played = balance.play(scene, state, move, { version: 0, seed: "0" });
+      if (!played.ok) throw new Error(played.reason);
+      state = played.state;
+      for (const hidden of [[], ["halve"], ["number-8"]]) {
+        const ids = parts(scene, hidden, state).map((p) => p.id);
+        for (const width of widths) expect(ids).toEqual(panel(scene, width, hidden, state));
+        expect(ids.includes("halve")).toBe(!hidden.includes("halve"));
+      }
+    }
+    expect(parts(scene, [], state).map((p) => p.id)).toContain("sum-right-1");
+    expect(parts(scene, [], start).map((p) => p.id)).not.toContain("sum-left");
+  });
+
   test("are those the panel reports with the row of the chain hidden", () => {
     const key = named("balance-lesson-key");
     for (const id of ["order-1", "order-2-3", "b1"]) {

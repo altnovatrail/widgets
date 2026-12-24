@@ -162,7 +162,10 @@ describe("the shapes' numbers", () => {
       box: [4, 6],
     };
     expect(errorsOf({ ...apart, goal: { values: [t("circle")] } })).toEqual([
-      { path: "/goal", message: "rows that tell every shape's number, one row at a time" },
+      {
+        path: "/goal",
+        message: "rows that tell every shape's number, one row at a time or added and shared",
+      },
     ]);
     expect(errorsOf({ ...key, box: [4, 8, 11] })).toEqual([
       { path: "/box", message: "a box that holds every shape's number" },
@@ -401,7 +404,7 @@ describe("the schema", () => {
     ["a box of one", { ...key, box: [4] }, false, false],
     ["a box of seven", { ...key, box: [1, 2, 3, 4, 5, 6, 7] }, false, false],
     ["a number twice in the box", { ...key, box: [4, 4, 7] }, false, false],
-    ["a number past 99", { ...key, box: [4, 7, 100] }, false, false],
+    ["a number past 1000", { ...key, box: [4, 7, 1001] }, false, false],
     ["the values with no box", noBox, false, false],
     ["the values with moves", { ...noBox, moves: ["off"] }, false, false],
     ["a box beside moves", { ...fork, moves: ["off"] }, false, false],
@@ -521,7 +524,7 @@ describe("the schema", () => {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
     for (const state of [
-      { chosen: 100, values: {}, taken: {} },
+      { chosen: 1001, values: {}, taken: {} },
       { chosen: null, values: { star: 0 }, taken: {} },
       { chosen: null, values: {}, taken: { "7": { square: 1 } } },
       { chosen: null, values: {}, taken: { "1": {} } },
@@ -587,7 +590,7 @@ describe("a term taken away", () => {
         balances: [row([t("circle", 2)], [n(16)]), row([t("square", 2)], [n(8)])],
         goal: { weight: [t("square"), minus("circle")] },
       }),
-    ).toEqual([{ path: "/goal", message: "things asked that come to 1 to 99" }]);
+    ).toEqual([{ path: "/goal", message: "things asked that come to 1 to 1000" }]);
   });
 
   test("comes off both sides only where both take it away, or both add it", () => {

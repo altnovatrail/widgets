@@ -1,0 +1,161 @@
+{
+  "description": "Two rows of two shapes, two of one and one of the other: two blue triangles + a red circle = 19, the triangle + two circles = 17, the \"?\" one of each. Joined they hold three of each, 36, which has no half, so the button is refused; the witness shares the sum in three, 12, and takes it off row 1, the triangle 7.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "blue"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle",
+            "count": 2
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 19
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 17
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [5, 7, 12, 18, 36],
+    "join": true,
+    "goal": {
+      "weight": [
+        {
+          "thing": "triangle"
+        },
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "halves": 0,
+        "off": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "refused": "not-even"
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "chosen": 18,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2],
+          "shared": 3,
+          "from": 1,
+          "thing": "triangle",
+          "number": 7
+        },
+        {
+          "row": 1,
+          "thing": "circle",
+          "number": 5
+        }
+      ]
+    }
+  }
+}

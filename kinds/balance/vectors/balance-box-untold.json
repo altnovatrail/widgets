@@ -1,5 +1,5 @@
 {
-  "description": "Row 1, a circle + a square = 10; row 2, two circles + the square = 14; the \"?\" the circle, with the row of options 4 and 6. The rows give the circle 4 and the square 6, but no row has one shape unknown, so they tell neither one row at a time, as a solution and a showing write them, and the scene is refused at the goal.",
+  "description": "Row 1, a circle + a square = 10; row 2, two circles + the square = 14; the \"?\" the circle, with the row of options 4 and 6. The rows give the circle 4 and the square 6, but no row has one shape unknown, and the rows added, three circles + two squares = 24, share into no equal parts, so they tell neither, as a solution and a showing write them, and the scene is refused at the goal.",
   "scene": {
     "things": {
       "circle": {
@@ -62,7 +62,7 @@
     "errors": [
       {
         "path": "/goal",
-        "message": "rows that tell the things asked, one row at a time"
+        "message": "rows that tell the things asked, one row at a time or added and shared"
       }
     ]
   }

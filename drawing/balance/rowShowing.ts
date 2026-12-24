@@ -6,7 +6,8 @@
 // number supposed is written in every copy of the shape, which is marked supposed, in place of one
 // written, and the "=" of each row it breaks is ringed, with the word that it does not fit beside
 // the row. Every item keeps the box the layout gives it, so a mark of the pen never has to follow
-// one; the beam alone tips.
+// one; the beam alone tips. Where the scene joins its rows the new row is drawn as they are, its
+// place while it is empty and its button with their words.
 import {
   breaksOf,
   supposedOf,
@@ -24,7 +25,7 @@ import type { Box } from "../frame.js";
 import { bar, type Drawn, words } from "../line/shapes.js";
 import type { Mark } from "../solver.js";
 import type { RowShown } from "./picture.js";
-import { beamFigure, type LaidItem, type LaidRows } from "./rows.js";
+import { beamFigure, type LaidItem, type LaidRows, looksOf, rowsLaid } from "./rows.js";
 import { type Language, type Side, said } from "./text.js";
 
 /** What a state of the box holds: the number chosen, the numbers written, what is taken and supposed. */
@@ -94,7 +95,7 @@ const added = (item: LaidItem): boolean => !("minus" in item.token && item.token
 export function itemsHeld(laid: LaidRows, held: RowsHeld): ReadonlyMap<string, ItemHeld> {
   const struck = new Set<string>();
   const off = new Set<string>();
-  for (const row of laid.rows) {
+  for (const row of rowsLaid(laid)) {
     const taken = held.taken[String(row.n)] ?? {};
     for (const side of ["left", "right"] as const) {
       const on = row.items.filter((it) => it.side === side);
@@ -109,7 +110,7 @@ export function itemsHeld(laid: LaidRows, held: RowsHeld): ReadonlyMap<string, I
     }
   }
   return new Map(
-    laid.rows.flatMap((row) =>
+    rowsLaid(laid).flatMap((row) =>
       row.items.map((it): [string, ItemHeld] => {
         const t = it.token;
         const guessed = "thing" in t && held.guess !== null && held.guess.shape === t.thing;
@@ -155,11 +156,11 @@ function alikeShapes(scene: Scene): ReadonlySet<string> {
   );
 }
 
-/** Every item of the rows as the state shows it, in the rows' order. */
+/** Every item of the rows as the state shows it, in the rows' order, the new row's last. */
 export function drawnItems(scene: Scene, laid: LaidRows, held: RowsHeld): readonly DrawnItem[] {
   const by = itemsHeld(laid, held);
   const alike = alikeShapes(scene);
-  return laid.rows.flatMap((row) =>
+  return rowsLaid(laid).flatMap((row) =>
     row.items.map((it): DrawnItem => {
       const h = by.get(it.id) as ItemHeld;
       const t = it.token;
@@ -201,7 +202,7 @@ export function rowStrokes(scene: Scene, laid: LaidRows, held: RowsHeld): readon
   const lower = lowerOf(scene, laid, held);
   const by = itemsHeld(laid, held);
   const w = laid.sizes.stroke * laid.scale;
-  return laid.rows.flatMap((row) => [
+  return rowsLaid(laid).flatMap((row) => [
     beamFigure(row, lower.get(row.n) ?? null, laid.sizes),
     ...row.items
       .filter((it) => by.get(it.id)?.struck === true)
@@ -236,10 +237,52 @@ export const rowNotes = (laid: LaidRows, held: RowsHeld, lang: Language): readon
     .filter((row) => held.breaks.includes(row.n))
     .map(({ note }) => words("row-note", note.x, note.y, laid.sizes.note.size, said(lang).misfit));
 
+/** The words on the place of the new row while it is empty, and on its button, in the text language. */
+export function sumWords(laid: LaidRows, lang: Language): readonly Drawn[] {
+  const { sum } = laid;
+  if (sum === null) return [];
+  const w = said(lang);
+  const middle = (b: Box) => [b.x + b.width / 2, b.y + b.height / 2] as const;
+  const { halve, sizes } = sum;
+  return [
+    ...(sum.row === null ? [words("sum-words", ...middle(sum.box), sizes.words, w.emptyRow)] : []),
+    ...(halve === null
+      ? []
+      : [
+          words(`halve-words${looksOf(halve.look)}`, ...middle(halve.box), sizes.half.size, w.half),
+        ]),
+  ];
+}
+
+/**
+ * What the new row and its button show, by their parts: a row that it is in it, or off its half; the
+ * place what it holds, or that it is empty; the button that a half is taken, or that none can be.
+ */
+function sumLooks(laid: LaidRows, lang: Language): readonly (readonly [string, string])[] {
+  const { sum } = laid;
+  if (sum === null) return [];
+  const w = said(lang);
+  const { rows, off, halves } = sum.joined;
+  const halveSaid = [
+    ...(halves > 0 ? [w.halved(halves)] : []),
+    ...(sum.halve?.look === "cannot" ? [w.notNow] : []),
+  ];
+  const number = sum.row?.items.reduce((n, { token }) => ("number" in token ? token.number : n), 0);
+  return [
+    ...rows.map((n) => [`row-${n}`, off.includes(n) ? w.offHalf : w.joined] as const),
+    ...off.map((n) => [`row-${n}`, w.offHalf] as const),
+    [sum.id, sum.row === null ? w.empty : w.holdsRow(sum.row.items.length - 1, number ?? 0)],
+    ...(sum.halve === null || sum.halve.look === "can"
+      ? []
+      : [[sum.halve.id, halveSaid.join(", ")] as const]),
+  ];
+}
+
 /**
  * What each part shows of the state, in words, by its ID: a shape the number written in it, an
  * item taken off both sides or supposed taken off, a row that tips and which side is lower or that
- * a shape's number supposed breaks, and the number chosen in the box. Every other part shows nothing.
+ * a shape's number supposed breaks, what the new row and its button show, and the number chosen in
+ * the box. Every other part shows nothing.
  */
 export function rowLooks(
   scene: Scene,
@@ -259,6 +302,7 @@ export function rowLooks(
   }
   for (const [n, side] of lowerOf(scene, laid, held)) looks.set(`row-${n}`, w.tips[side]);
   for (const n of held.breaks) looks.set(`row-${n}`, w.misfit);
+  for (const [id, look] of sumLooks(laid, lang)) looks.set(id, look);
   if (held.chosen !== null) looks.set(numberPart(held.chosen), w.chosen);
   return looks;
 }
@@ -269,7 +313,7 @@ export function rowLooks(
  * the number chosen; and every copy of the shape the panel holds chosen.
  */
 export function rowMarks(laid: LaidRows, held: RowsHeld, shape: string | null): readonly Mark[] {
-  const items = laid.rows.flatMap((row) => row.items);
+  const items = rowsLaid(laid).flatMap((row) => row.items);
   const guess = held.guess;
   return [
     ...(held.supposed === null ? [] : [{ id: `row-${held.supposed.row}-eq`, kind: "break" }]),

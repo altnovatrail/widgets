@@ -1,0 +1,94 @@
+{
+  "description": "The place of a new row beside a supposition and a goal of the shapes' numbers, which a scene that joins its rows takes neither of.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 17
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 13
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 20
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [5, 8, 12, 25, 33],
+    "join": true,
+    "suppose": "number",
+    "goal": {
+      "values": [
+        {
+          "thing": "square"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/join",
+        "message": "a goal of a number or of the new row: no number is written where rows are joined"
+      },
+      {
+        "path": "/suppose",
+        "message": "false: where rows are joined nothing is supposed"
+      }
+    ]
+  }
+}

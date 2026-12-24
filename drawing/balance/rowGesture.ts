@@ -5,31 +5,50 @@
 // shapes' numbers, which no number chosen answers: there it plays nothing and says a shape comes
 // first. A number or the "?" on a row, a side, a row and its "=" take no tap: they
 // are the pen's to mark. A take and a supposition are no tap either: a lesson's fork plays them by
-// its option, the tutor by its handle. Nothing here names the DOM.
+// its option, the tutor by its handle. Where the scene joins its rows no number is written in a
+// shape, so a tap on a row, wherever on it, adds it into the new row or takes it out, the move join,
+// and a tap on the button takes half of the new row or gives it back, the move halve: one tap one
+// step, as a solution goes. Nothing here names the DOM.
 import { asksValues } from "../../kinds/balance/box.js";
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box } from "../frame.js";
 import type { LaidRows } from "./rows.js";
 
-/** What a tap lands on: a copy of a shape on a row, by the shape's ID, or a number of the box. */
+/**
+ * What a tap lands on: a copy of a shape on a row, by the shape's ID, or a number of the box; where
+ * the scene joins its rows, a row by its number from 1, the button that halves the new one, or a
+ * number.
+ */
 export type RowTarget = { readonly id: string; readonly box: Box } & (
   | { readonly shape: string }
   | { readonly number: number }
+  | { readonly join: number }
+  | { readonly halve: true }
 );
 
 /**
  * What a tap may land on, in the keys' order: every copy of a shape, row by row, then the numbers
- * of the box. Rows with no box, a scene of moves on them, have none: their moves are no tap.
+ * of the box; where the scene joins its rows, the task's rows, the button and the numbers. Rows with
+ * no box, a scene of moves on them, have none: their moves are no tap.
  */
 export function rowTargets(scene: Scene, laid: LaidRows): readonly RowTarget[] {
   if (scene.box.length === 0) return [];
+  const numbers = laid.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n }));
+  if (laid.sum !== null) {
+    const { halve } = laid.sum;
+    return [
+      ...laid.rows.filter((r) => !r.asked).map((r) => ({ id: r.id, box: r.box, join: r.n })),
+      ...(halve === null ? [] : [{ id: halve.id, box: halve.box, halve: true as const }]),
+      ...numbers,
+    ];
+  }
   return [
     ...laid.rows.flatMap((row) =>
       row.items.flatMap((it) =>
         "thing" in it.token ? [{ id: it.id, box: it.box, shape: it.token.thing }] : [],
       ),
     ),
-    ...laid.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n })),
+    ...numbers,
   ];
 }
 
@@ -43,6 +62,8 @@ export interface RowTap {
 
 /** What a tap on a target of the rows does, with a shape chosen or none. */
 export function rowTapOn(scene: Scene, target: RowTarget, shape: string | null): RowTap {
+  if ("join" in target) return { move: { join: target.join }, place: null, shape: null };
+  if ("halve" in target) return { move: { halve: true }, place: null, shape: null };
   if ("shape" in target) {
     return target.shape === shape
       ? { place: null, shape: null }

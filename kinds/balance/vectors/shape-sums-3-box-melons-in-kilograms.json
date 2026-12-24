@@ -1,0 +1,89 @@
+{
+  "description": "The task shape-sums-melons-in-kilograms of Сам with the row of options, one row of a weight beside things alike, in kilograms: three melons + 3 = 10 + 8; the box 7, 5, 3, 15 and 6. The key is 5, the module's, told by the row alone.",
+  "scene": {
+    "things": {
+      "melon": {
+        "picture": "melon",
+        "name": "melon"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "melon",
+            "count": 3
+          },
+          {
+            "number": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 10
+          },
+          {
+            "number": 8
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [7, 5, 3, 15, 6],
+    "goal": {
+      "weight": [
+        {
+          "thing": "melon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 15
+        },
+        "state": {
+          "chosen": 15,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 5
+        },
+        "state": {
+          "chosen": 5,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "melon",
+          "number": 5
+        }
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@
 // picture and its word, a word's by its words; and under the options the row of the chain, its
 // places with a ">" between each two. Beside balances asked a count, the numbers that answer it
 // stand in place of the options. A scene of rows of shapes and numbers is laid by rows.ts in their
-// place. On a scene of options the state changes nothing here, so no tap moves a part and a mark
+// place, the state changing there what the new row holds alone. On a scene of options the state changes nothing here, so no tap moves a part and a mark
 // keeps its place; no part has a frame of its own. On a scene of moves on the balances the pans
 // hold what the state holds, in the room weighRoom.ts gives them, so a move changes what lies on a
 // pan and moves no balance; the "?" a goal of a count asks stands last, a balance of its own where
@@ -688,7 +688,7 @@ export function layout(
 ): Layout {
   const on = device(width);
   if (isRows(scene)) {
-    const rows = layRows(scene, width, on, hidden);
+    const rows = layRows(scene, width, on, hidden, state, { hosted, closed });
     return {
       device: on,
       width,

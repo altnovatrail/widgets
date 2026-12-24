@@ -8,7 +8,7 @@
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isWeighed } from "../../kinds/balance/level.js";
-import { ASKED, rowItemsOf, sharePart } from "../../kinds/balance/parts.js";
+import { ASKED, HALVE, rowItemsOf, sharePart } from "../../kinds/balance/parts.js";
 import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -103,13 +103,16 @@ export function shownParts(
  * circle, no tap's, and marks no part; a take and a supposition on rows are a fork's option's, no
  * tap's, and mark none either. On the balances, a move off marks both pans of its balance, a swap
  * the balance the thing lies on, or the "?", and the balance that weighs it, and a share its
- * balance's pill: which copy a tap takes is the state's, and a step marks where to tap.
+ * balance's pill: which copy a tap takes is the state's, and a step marks where to tap. On the new row,
+ * the row added or taken out, and the button that halves it.
  */
 export const tapped =
   (scene: Scene) =>
   (stage: { readonly move: Move }): readonly string[] => {
     const move = stage.move as Readonly<Record<string, unknown>>;
     if (typeof move.choose === "number") return [numberPart(move.choose)];
+    if (typeof move.join === "number") return [`row-${move.join}`];
+    if (move.halve === true) return [HALVE];
     if (typeof move.off === "string") return [`b${move.balance}-left`, `b${move.balance}-right`];
     if (typeof move.swap === "string") {
       return [move.balance === "?" ? ASKED : `b${move.balance}`, `b${move.by}`];
@@ -195,12 +198,31 @@ const OUT: Readonly<Record<string, number>> = {
 const OUT_ON_ROWS: Readonly<Record<string, number>> = { supposed: -1, break: 1 };
 
 /**
- * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's
- * and a number's of the box a pill's, round at its ends, every other part's a rounded box.
+ * How far out a mark lies on a whole row, and on the button, where the scene joins its rows, which lie
+ * so close that a mark farther out would cross the items of the next.
  */
-export function markBox(id: string, box: Box, kind: string): Box & { readonly r: number } {
-  const out = (id.startsWith("row-") ? OUT_ON_ROWS[kind] : undefined) ?? OUT[kind] ?? 6;
-  const pill = id.startsWith("option-") || id.startsWith("number-");
+const OUT_WHERE_JOINED: Readonly<Record<string, number>> = {
+  cursor: 0,
+  highlight: 1,
+  lesson: 2,
+  hint: 3,
+};
+
+/**
+ * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's
+ * and a number's of the box a pill's, round at its ends, and the button's of the new row, every other
+ * part's a rounded box. `joins` says the panel lays the new row.
+ */
+export function markBox(
+  id: string,
+  box: Box,
+  kind: string,
+  joins = false,
+): Box & { readonly r: number } {
+  const close = joins && !id.startsWith("number-") ? OUT_WHERE_JOINED[kind] : undefined;
+  const onRow = id.startsWith("row-") ? OUT_ON_ROWS[kind] : undefined;
+  const out = close ?? onRow ?? OUT[kind] ?? 6;
+  const pill = id.startsWith("option-") || id.startsWith("number-") || id === HALVE;
   const r = (pill ? box.height / 2 : 6) + out;
   return {
     x: box.x - out,

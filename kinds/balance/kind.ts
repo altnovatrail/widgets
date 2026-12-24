@@ -10,7 +10,8 @@
 // state graph of a tap is the option chosen, the row and the thing supposed, which the search core
 // still lays and holds within the kind's limits, so that a lesson's walkthrough leads to the answer
 // by a tap; that of the moves is every way the balances can be changed, its fewest moves a hint;
-// that of the box every number chosen and written, and what is taken off and supposed.
+// that of the box every number chosen and written, and what is taken off and supposed, or the new
+// row the rows are joined into.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import {
@@ -26,6 +27,7 @@ import {
   shapesOf,
 } from "./box.js";
 import { chainOf, holdsChain, paramsOf, type Row, rowOf, supposedOf } from "./chain.js";
+import type { Joining } from "./join.js";
 import { measureOf, startOf, type Weigh, type Weighed, weigh, weighsFrom } from "./level.js";
 import { oddOf } from "./odd.js";
 import { askedOf, asksCount, type Scene as Given, optionPart, readScene } from "./scene.js";
@@ -66,10 +68,11 @@ export type Picked = { readonly chosen: number | null };
 
 /**
  * The option chosen, in a scene of options; the balances as moved, in a scene of moves; the number
- * chosen and the numbers written, in a scene of the box beside rows; the number chosen alone, beside
+ * chosen and the numbers written, in a scene of the box beside rows, or the number chosen and the
+ * new row where the scene joins them; the number chosen alone, beside
  * balances.
  */
-export type State = Chosen | Weighed | Boxed | Picked;
+export type State = Chosen | Weighed | Boxed | Joining | Picked;
 
 /**
  * A tap on an option, by its ID, a thing put on a place of the row, a thing supposed, a move on the
@@ -126,9 +129,9 @@ function answerFor(scene: Given): Answer | Refusal | null {
   };
 }
 
-/** The shapes' numbers as the witness gives them, row by row. */
+/** The shapes' numbers as the witness gives them, by a row each, or by the rows joined. */
 const foundJson = (found: readonly Found[]): Json =>
-  found.map((f) => ({ row: f.row, thing: f.thing, number: f.number }));
+  found.map((f) => ("joined" in f ? { ...f, joined: [...f.joined] } : { ...f }));
 
 /** The chain a goal of the row asks, or why the scene is refused; null for any other goal. */
 function chainFor(scene: Given): readonly string[] | Refusal | null {
@@ -150,7 +153,7 @@ const lacksAnswer: Refusal = { path: "/box", message: "a box that holds the answ
 
 /**
  * The shapes' numbers the rows tell beside a box, and the number its goal asks, or why the scene is
- * refused: rows that do not tell, one at a time, every shape the goal of the shapes' numbers names,
+ * refused: rows that do not tell, one at a time or added and shared, every shape the goal of the shapes' numbers names,
  * or the things a number asks; balances that leave a count open; a box that lacks that number, or a
  * shape's number of the goal of the shapes' numbers.
  */
@@ -169,7 +172,10 @@ function boxFor(scene: Given): Pick<Scene, "found" | "value" | "weights"> | Refu
   if (goal !== null && "values" in goal) {
     const told = shapesOf(scene).every((shape) => found.some((f) => f.thing === shape));
     if (!told) {
-      return { path: "/goal", message: "rows that tell every shape's number, one row at a time" };
+      return {
+        path: "/goal",
+        message: "rows that tell every shape's number, one row at a time or added and shared",
+      };
     }
     // Every number the rows tell is one a child writes from the box.
     if (!found.every((f) => scene.box.includes(f.number))) {
@@ -179,7 +185,10 @@ function boxFor(scene: Given): Pick<Scene, "found" | "value" | "weights"> | Refu
   if (goal === null || !("weight" in goal)) return { found, value: null, weights };
   const value = askedValueOf(scene, found);
   if (value === undefined) {
-    return { path: "/goal", message: "rows that tell the things asked, one row at a time" };
+    return {
+      path: "/goal",
+      message: "rows that tell the things asked, one row at a time or added and shared",
+    };
   }
   if (!scene.box.includes(value)) return lacksAnswer;
   return { found, value, weights };
@@ -323,7 +332,8 @@ export function balanceKind(limit: number, workLimit: number): Kind<Scene, State
     asks(scene: Scene): Ask<State> {
       const { answer, goal } = scene;
       if (boxes(scene)) {
-        // A number is a tap on the box, read off the rows; the shapes' numbers are written by moves.
+        // A number is a tap on the box, read off the rows; the shapes' numbers are written, and the
+        // new row filled, by moves.
         return scene.value === null
           ? { key: "fewest" }
           : { key: "value", value: scene.value, witness: { values: foundJson(scene.found ?? []) } };

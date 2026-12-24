@@ -29,7 +29,7 @@ interface Laid {
 }
 
 /** The looks the panels' style hides while the host takes every touch. */
-const BUTTON = /(^| )(button|button-face|button-icon|button-undo|share)( |$)/;
+const BUTTON = /(^| )(button|button-face|button-icon|button-undo|share|halve)( |$)/;
 
 function holds<Scene>(
   name: string,

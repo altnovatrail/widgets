@@ -15,6 +15,8 @@
 // numbers are the answers a tap chooses among, where the scene gives no moves, or stand beside the
 // balances a learner moves, who may then suppose things taken off one pan or put on it, as a fork
 // plays it; and a scene may fix its balances as they are laid, so that a swap changes the "?" alone.
+// Beside a box, a scene may lay the place of a new row, join: the learner adds rows into it, takes
+// half of it and takes a row off it, and a goal may ask which shapes it holds.
 // The reading never reaches the core of constraints: that some
 // weights fit the balances, and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
@@ -71,8 +73,23 @@ export const maxCount = 20;
  */
 export const maxRowCount = 12;
 
-/** The most a pan's numbers come to together, each number a weight of its own. */
+/**
+ * The most a pan's numbers come to together where the learner's moves change the balances, each
+ * number a weight of its own.
+ */
 export const maxNumber = 99;
+
+/**
+ * The most a side's numbers come to on a row beside a box, and the greatest number of the box: a
+ * grade counts to a thousand, and the rows are read exactly, so a larger number adds no state.
+ */
+export const maxRowNumber = 1000;
+
+/** The most times the new row is halved: the most of a shape it holds, maxRowCount, has 8 in it at most. */
+export const maxHalves = 3;
+
+/** The fewest rows a scene lays that joins them. */
+export const minJoined = 2;
 
 /** The most options a tap chooses among. */
 export const maxOptions = 10;
@@ -141,7 +158,8 @@ export interface Balance {
  * many of one thing, count, weigh as much as the things
  * as, on a pan of their own, or as what is left of them once those of beside stay there as asked, a
  * step on the way; or which number the things of weight stand for together, with the
- * numbers beside them, as "a star + 5", on a pan of their own.
+ * numbers beside them, as "a star + 5", on a pan of their own; the shapes' numbers written; or which
+ * shapes the new row holds, so many of each and no other, as "one of each".
  */
 export type Goal =
   | { readonly which: Extreme }
@@ -149,7 +167,8 @@ export type Goal =
   | { readonly odd: Odd }
   | { readonly count: string; readonly as: readonly Item[]; readonly beside?: readonly Item[] }
   | { readonly weight: readonly Item[]; readonly numbers: readonly number[] }
-  | { readonly values: readonly Item[]; readonly numbers: readonly number[] };
+  | { readonly values: readonly Item[]; readonly numbers: readonly number[] }
+  | { readonly joined: readonly Item[] };
 
 /**
  * The things asked, on the pan of the "?", where the goal asks a count or a number, or the shapes'
@@ -210,6 +229,8 @@ export interface Scene {
   readonly suppose: boolean;
   /** Beside a box, whether what is supposed is a shape's number, "suppose": "number". */
   readonly supposeNumber: boolean;
+  /** Whether the scene lays the place of a new row, into which its rows are joined. */
+  readonly join: boolean;
 }
 
 /** Whether the goal asks how many of one thing weigh as much as some things. */
@@ -227,6 +248,10 @@ export const isRows = (scene: Pick<Scene, "box" | "balances" | "goal">): boolean
 /** The most of one thing on a pan of a scene: on rows of shapes and numbers maxRowCount, else maxCount. */
 export const countMostOf = (scene: Pick<Scene, "box" | "balances" | "goal">): number =>
   isRows(scene) ? maxRowCount : maxCount;
+
+/** The most a scene's numbers come to on a side: on rows beside a box maxRowNumber, else maxNumber. */
+export const numberMostOf = (scene: Pick<Scene, "box" | "goal">): number =>
+  scene.box.length > 0 && !asksCount(scene.goal) ? maxRowNumber : maxNumber;
 
 /** The part of an option on the widget, which a key of the kind names. */
 export const optionPart = (option: string): string => `option-${option}`;
@@ -271,9 +296,11 @@ function readThings(value: unknown, errors: SceneError[]): Map<string, Look<Pict
   return things;
 }
 
-/** How a pan is read: the most of one thing on it, and why it may hold no number or no minus. */
+/** How a pan is read: the most of one thing and of its numbers, and why it may hold no number or no minus. */
 interface PanRules {
   readonly most: number;
+  /** The most the pan's numbers come to. */
+  readonly numbersTo: number;
   readonly numbersRefused?: string;
   readonly minusRefused?: string;
 }
@@ -299,7 +326,7 @@ function minusOf(
 
 /**
  * A pan's things, and its numbers, each {"number": 14}, a weight of its own, as many as the scene
- * lays, whose added ones come to at most maxNumber together; or, where the rules say why, things
+ * lays, whose added ones come to at most what the rules say together; or, where the rules say why, things
  * alone. Beside a box an item may be taken away, {"minus": true}, a number then kept below 0, so
  * long as the pan adds a term.
  */
@@ -322,7 +349,7 @@ function readPan(
       const o = object(item, at, errors, ["number"], ["minus"]);
       if (o === undefined) return;
       const minus = minusOf(o, at, errors, rules);
-      const n = integer(o.number, pointer(at, "number"), errors, 1, maxNumber);
+      const n = integer(o.number, pointer(at, "number"), errors, 1, rules.numbersTo);
       if (n !== undefined) numbers.push(minus ? -n : n);
       return;
     }
@@ -342,8 +369,8 @@ function readPan(
       o.count === undefined ? 1 : integer(o.count, pointer(at, "count"), errors, 1, rules.most);
     if (count !== undefined) items.push(minus ? { thing, count, minus } : { thing, count });
   });
-  if (numbers.reduce((sum, n) => sum + Math.max(n, 0), 0) > maxNumber) {
-    errors.push({ path, message: `numbers that come to at most ${maxNumber} on a pan` });
+  if (numbers.reduce((sum, n) => sum + Math.max(n, 0), 0) > rules.numbersTo) {
+    errors.push({ path, message: `numbers that come to at most ${rules.numbersTo} on a pan` });
   }
   const taken = items.some((item) => item.minus) || numbers.some((n) => n < 0);
   if (taken && !items.some((item) => !item.minus) && !numbers.some((n) => n > 0)) {
@@ -492,6 +519,17 @@ function readGoal(
       return null;
     }
     return member === "weight" ? { weight: items, numbers } : { values: items, numbers };
+  }
+  if (isObject(value) && Object.hasOwn(value, "joined")) {
+    const o = object(value, "/goal", errors, ["joined"]);
+    if (o === undefined) return null;
+    const before = errors.length;
+    const { items } = readPan(o.joined, "/goal/joined", errors, things, {
+      ...rules,
+      numbersRefused: "a thing: the new row's number follows from its shapes",
+      minusRefused: "no minus: the new row adds shapes",
+    });
+    return errors.length > before ? null : { joined: items };
   }
   if (isObject(value) && Object.hasOwn(value, "odd")) {
     const o = object(value, "/goal", errors, ["odd"]);
@@ -646,13 +684,13 @@ function readFixed(o: Readonly<Record<string, unknown>>, errors: SceneError[]): 
   return o.fixed;
 }
 
-/** The row of options: minBox to maxBox numbers from 1 to maxNumber, each once, in the order shown. */
+/** The row of options: minBox to maxBox numbers from 1 to maxRowNumber, each once, in the order shown. */
 function readBox(value: unknown, errors: SceneError[]): number[] {
   const box: number[] = [];
   if (value === undefined) return box;
   array(value, "/box", errors, minBox, maxBox)?.forEach((item, i) => {
     const at = pointer("/box", i);
-    const n = integer(item, at, errors, 1, maxNumber);
+    const n = integer(item, at, errors, 1, maxRowNumber);
     if (n === undefined) return;
     if (box.includes(n)) {
       errors.push({ path: at, message: "a number once in the box" });
@@ -661,6 +699,72 @@ function readBox(value: unknown, errors: SceneError[]): number[] {
     }
   });
   return box;
+}
+
+/**
+ * Whether the scene lays the place of a new row, {"join": true}: beside a box of rows alone, with no
+ * supposition and no numbers written, each row shapes added on its left and numbers added on its
+ * right, so that any rows joined read "shapes = number"; two rows at least, and what all of them
+ * hold together within a row's bounds, since the place is laid as wide as that.
+ */
+function readJoin(
+  o: Readonly<Record<string, unknown>>,
+  errors: SceneError[],
+  balances: readonly Balance[],
+  rows: boolean,
+): boolean {
+  const goal = (member: string) => isObject(o.goal) && Object.hasOwn(o.goal, member);
+  if (o.join !== undefined && typeof o.join !== "boolean") {
+    errors.push({ path: "/join", message: "true or false" });
+    return false;
+  }
+  if (goal("joined") && o.join !== true) {
+    errors.push({ path: "", message: 'the member "join": the new row the goal asks' });
+  }
+  if (o.join !== true) return false;
+  if (!rows) {
+    errors.push({ path: "/join", message: 'the member "box" beside rows: they are joined there' });
+    return true;
+  }
+  if (goal("values")) {
+    errors.push({
+      path: "/join",
+      message: "a goal of a number or of the new row: no number is written where rows are joined",
+    });
+  }
+  if (o.suppose !== undefined && o.suppose !== false) {
+    errors.push({ path: "/suppose", message: "false: where rows are joined nothing is supposed" });
+  }
+  // Rows that failed to read have their own errors.
+  if (errors.length > 0) return true;
+  if (balances.length < minJoined) {
+    errors.push({ path: "/balances", message: `${minJoined} rows at least, to be joined` });
+  }
+  balances.forEach((b, i) => {
+    const shapes = b.numbers.left.length === 0 && b.left.every((item) => item.minus !== true);
+    if (!shapes || b.right.length > 0 || b.numbers.right.some((n) => n < 0)) {
+      errors.push({
+        path: pointer("/balances", i),
+        message: "shapes added on the left and numbers added on the right: a row to be joined",
+      });
+    }
+  });
+  const counts = new Map<string, number>();
+  for (const item of balances.flatMap((b) => b.left)) {
+    counts.set(item.thing, (counts.get(item.thing) ?? 0) + item.count);
+  }
+  const total = balances.flatMap((b) => b.numbers.right).reduce((sum, n) => sum + n, 0);
+  if (
+    counts.size > maxItems ||
+    [...counts.values()].some((n) => n > maxRowCount) ||
+    total > maxRowNumber
+  ) {
+    errors.push({
+      path: "/balances",
+      message: `rows that hold together at most ${maxItems} shapes, ${maxRowCount} of each and ${maxRowNumber}`,
+    });
+  }
+  return true;
 }
 
 /**
@@ -691,7 +795,7 @@ function needsOf(o: Readonly<Record<string, unknown>>, errors: SceneError[]): vo
         message: 'the member "moves": a step on the way is a state that moves reach',
       });
     }
-  } else if (o.options === undefined) {
+  } else if (o.options === undefined && !has("joined")) {
     errors.push({ path: "", message: 'the member "options" is missing: a goal\'s answer is one' });
   }
 }
@@ -715,7 +819,8 @@ function laysNumbers(value: unknown): boolean {
  * shapes or writes their numbers; the pans of the last two may hold numbers, as may the things a
  * number asks, and nothing else. Beside a goal of a count a box may stand with moves too, and its
  * balances hold things alone. A goal of a count or a number needs moves or a box, of the shapes'
- * numbers a box, and any other goal options; a row beside a box is level.
+ * numbers a box, and any other goal options; a row beside a box is level. Rows beside a box may be
+ * joined into a new one, which a goal may ask, and then no number is written and nothing supposed.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -724,7 +829,7 @@ export function readScene(input: unknown): Read<Scene> {
     "",
     errors,
     ["things", "balances"],
-    ["options", "moves", "fixed", "box", "goal", "words", "order", "suppose"],
+    ["options", "moves", "fixed", "box", "goal", "words", "order", "suppose", "join"],
   );
   if (o === undefined) return { ok: false, errors };
   const things = readThings(o.things, errors);
@@ -740,6 +845,7 @@ export function readScene(input: unknown): Read<Scene> {
   const rules: PanRules = {
     // Each copy of a thing on a row is drawn, so a row holds fewer than a pan.
     most: rows || laysNumbers(o.balances) ? maxRowCount : maxCount,
+    numbersTo: rows ? maxRowNumber : maxNumber,
     numbersRefused: refusedNumbers(),
     minusRefused: rows ? undefined : "no minus: a term is taken away only on a row beside the box",
   };
@@ -779,6 +885,10 @@ export function readScene(input: unknown): Read<Scene> {
     });
   }
   const beside = readBeside(o, errors, options, named, goal);
+  const join = readJoin(o, errors, balances, rows);
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, scene: { things, balances, options, moves, fixed, box, goal, ...beside } };
+  return {
+    ok: true,
+    scene: { things, balances, options, moves, fixed, box, goal, ...beside, join },
+  };
 }

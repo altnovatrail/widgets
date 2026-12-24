@@ -15,12 +15,13 @@ import {
   type Term,
 } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
+import { askedValueOf, foundOf } from "./box.js";
 import {
   askedNumbersOf,
   type Balance,
   type Extreme,
   type Item,
-  maxNumber,
+  numberMostOf,
   type Scene,
   signOf,
   swappedOf,
@@ -37,14 +38,15 @@ export const maxWeight = 12;
  * The heaviest weight the core gives a thing of a scene: maxWeight, or the most of a thing on a
  * pan where it is more, so that a melon of twenty pears fits while a scene of a few of each keeps
  * the bound its keys were proven at; or, where the scene's pans hold numbers, maxNumber, the most
- * a pan's numbers come to. A shape of a chain of rows may stand for more than any number of the
+ * a pan's numbers come to where the balances move, and maxRowNumber on rows beside a box, whose shape
+ * may be the sum of two numbers no row passes. A shape of a chain of rows may stand for more than any number of the
  * rows — a triangle of two squares, a square and 3 of 10, is 14 —, and a bound that the rows
  * cannot reach is what lets a row that leaves a shape open, as a triangle of a square and 11, be
  * told from one that fixes it.
  */
 export function topOf(scene: Scene): number {
-  const numbers = scene.balances.some((b) => b.numbers.left.length + b.numbers.right.length > 0);
-  if (numbers) return maxNumber;
+  const numbers = scene.balances.flatMap((b) => [...b.numbers.left, ...b.numbers.right]);
+  if (numbers.length > 0) return numberMostOf(scene);
   const counts = scene.balances.flatMap((b) => [...b.left, ...b.right].map((item) => item.count));
   return Math.max(maxWeight, ...counts);
 }
@@ -306,21 +308,26 @@ export function answerOf(
       factor: signOf(item) * item.count,
     }));
     const value = terms.reduce((sum, t) => sum + t.factor * (any[t.variable] as number), 0);
+    // Rows beside a box that tell the things asked fix their number, with no search for another.
+    const read = scene.box.length > 0 && askedValueOf(scene, foundOf(scene)) !== undefined;
     const negated = terms.map((t) => ({ variable: t.variable, factor: -t.factor }));
-    for (const [side, total] of [
-      [terms, value],
-      [negated, -value],
-    ] as const) {
+    for (const [side, total] of read
+      ? []
+      : ([
+          [terms, value],
+          [negated, -value],
+        ] as const)) {
       const other = first([{ kind: "linear", terms: side, relation: "less", total }]);
       if (other === undefined) return { path: "/goal", message: within };
       if (other !== null) {
         return { path: "/goal", message: "things asked that the balances give one number" };
       }
     }
-    // A pan holds numbers up to maxNumber, so a "?" that comes to more is a number no move shows.
+    // A side holds numbers up to its most, so a "?" that comes to more is a number no move shows.
+    const most = numberMostOf(scene);
     const beside = askedNumbersOf(scene.goal).reduce((sum, n) => sum + n, 0);
-    if (value + beside > maxNumber || value + beside < 1) {
-      return { path: "/goal", message: `things asked that come to 1 to ${maxNumber}` };
+    if (value + beside > most || value + beside < 1) {
+      return { path: "/goal", message: `things asked that come to 1 to ${most}` };
     }
     return null;
   }

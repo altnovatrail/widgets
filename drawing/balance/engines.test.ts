@@ -47,7 +47,7 @@ test("splits the plays of the scene vectors into shares, each file numbered in t
 
 const slow = { timeout: 60_000 };
 // Every scene vector of the kind opened in turn, which grows with each lesson's.
-const everyVector = { timeout: 120_000 };
+const everyVector = { timeout: 180_000 };
 
 bundleInEngines("balance", (on) => {
   let tab: Tab;

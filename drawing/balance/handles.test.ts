@@ -8,7 +8,7 @@ import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.ts";
-import { maxBalances, maxCount, maxNumber, maxPlaces } from "../../kinds/balance/scene.ts";
+import { maxBalances, maxCount, maxPlaces, maxRowNumber } from "../../kinds/balance/scene.ts";
 import { idPattern, maxIdLength } from "../../kinds/line/things.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
@@ -40,7 +40,7 @@ const stand = () =>
 const opened = (params: Record<string, unknown>) => openStand(balanceWidget, stand, params);
 
 // The handle that plays a tap or a move of the box or the balances: choose, order, swap, take,
-// suppose, off or share, its arguments the move's. A move on the rows of moves no handle makes.
+// suppose, off, share, join or halve, its arguments the move's. A move on the rows of moves no handle makes.
 function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   const m = move as Readonly<Record<string, unknown>>;
   if (typeof m.off === "string") {
@@ -54,6 +54,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
     return { name: "swap", args: { thing: m.swap, balance: m.balance as Json, by: m.by as Json } };
   }
   if (Object.keys(m).length !== 1) return { name: "", args: {} };
+  if (typeof m.join === "number") return { name: "join", args: { row: m.join } };
+  if (m.halve === true) return { name: "halve", args: {} };
   if (typeof m.choose === "string") return { name: "choose", args: { option: m.choose } };
   if (typeof m.choose === "number") return { name: "choose", args: { number: m.choose } };
   for (const name of ["order", "swap", "take", "suppose"]) {
@@ -84,7 +86,7 @@ describe("the arguments of the handles of balance", () => {
 
   test("name a shape as the kind's IDs, a number of the box within the kind's, and a row within its most", () => {
     const id = { type: "string", pattern: idPattern.source, maxLength: maxIdLength };
-    const number = { type: "integer", minimum: 1, maximum: maxNumber };
+    const number = { type: "integer", minimum: 1, maximum: maxRowNumber };
     const row = { type: "integer", minimum: 1, maximum: maxBalances };
     expect(props("choose").number).toMatchObject(number);
     expect(props("swap").shape).toMatchObject(id);
@@ -94,6 +96,7 @@ describe("the arguments of the handles of balance", () => {
     expect(props("suppose").take?.oneOf).toMatchObject([id, number]);
     expect(props("suppose").from).toMatchObject({ enum: ["left", "right"] });
     expect(props("suppose").row).toMatchObject(row);
+    expect(props("join").row).toMatchObject(row);
   });
 
   test('name a thing on the balances, a balance or the "?", and a share within the kind\'s count', () => {
@@ -108,7 +111,7 @@ describe("the arguments of the handles of balance", () => {
     expect(props("share").balance).toMatchObject(at);
   });
 
-  test("are seven moves and three showings, all of the class solve", () => {
+  test("are nine moves and three showings, all of the class solve", () => {
     expect(balanceHandles.map((h) => [h.name, h.class])).toEqual([
       ["choose", "solve"],
       ["order", "solve"],
@@ -116,6 +119,8 @@ describe("the arguments of the handles of balance", () => {
       ["take", "solve"],
       ["off", "solve"],
       ["share", "solve"],
+      ["join", "solve"],
+      ["halve", "solve"],
       ["suppose", "solve"],
       ["show_steps", "solve"],
       ["show_values", "solve"],
@@ -145,6 +150,7 @@ describe("the handles of balance through the shell", () => {
       take: { thing: "robot", row: 1 },
       off: { thing: "robot", balance: 1 },
       share: { into: 2, balance: 1 },
+      join: { row: 1 },
     };
     for (const handle of balanceHandles) {
       expect(await widget.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(
@@ -255,6 +261,16 @@ describe("the handles of balance through the shell", () => {
       { pans: [], options: [], row: [], values: { circle: 4, star: 7 } },
       { pans: [], options: [], row: [], asked: 7 },
     ]);
+    // Rows that tell no shape alone tell each by the three added and shared.
+    const joining = await opened({ scene: scene("shape-sums-3-key") });
+    expect(await joining.call("show_values", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(joining.stand().shown.at(-1)?.showing.values).toEqual({
+      square: 8,
+      circle: 5,
+      triangle: 12,
+    });
+    const step = await opened({ scene: scene("shape-sums-3-key-one-of-each") });
+    expect(await step.call("show_answer", {}, 0)).toMatchObject({ reason: "no-option" });
     const refused = async (name: string, handle: string, reason: string, args: Json = {}) => {
       const w = await opened({ scene: scene(name) });
       expect(await w.call(handle, args, 0), `${name} ${handle}`).toMatchObject({
@@ -358,6 +374,34 @@ describe("the handles of balance through the shell", () => {
         .some((p) => p.id.startsWith("number-")),
     ).toBe(false);
     expect(await guess.call("swap", { shape: "circle", number: 3 }, 0)).toMatchObject(refusal);
+  });
+
+  test("add rows, take half and take a row off it, each refused by why, and half refused while its button is hidden", async () => {
+    const widget = await opened({ scene: scene("shape-sums-3-key") });
+    const call = (name: string, args: Json, version: number) => widget.call(name, args, version);
+    expect(await call("halve", {}, 0)).toMatchObject({ reason: "nothing-joined" });
+    for (const n of [1, 2, 3])
+      expect(await call("join", { row: n }, n - 1)).toMatchObject({ outcome: "done" });
+    expect(await call("halve", {}, 3)).toMatchObject({ outcome: "done", version: 4 });
+    expect(await call("join", { row: 4 }, 4)).toMatchObject({ reason: "no-row" });
+    expect(await call("join", { row: 1 }, 4)).toMatchObject({
+      outcome: "done",
+      state: { chosen: null, joined: { rows: [1, 2, 3], halves: 1, off: [1] } },
+    });
+    expect(await call("halve", {}, 5)).toMatchObject({ reason: "row-off" });
+    const plain = await opened({ scene: scene("shape-sums-3-riddle") });
+    expect(await plain.call("halve", {}, 0)).toMatchObject({ reason: "op-not-in-scene" });
+    const step = await opened({
+      mode: "child",
+      segment: {
+        scenes: { s: scene("shape-sums-3-key") },
+        steps: [{ scene: "s", moves: [{ join: 1 }, { join: 2 }, { join: 3 }], hidden: ["halve"] }],
+      },
+    });
+    expect(await step.call("halve", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
   });
 
   test("suppose a shape's number while the step hides the row of options, held to the scene's box", async () => {

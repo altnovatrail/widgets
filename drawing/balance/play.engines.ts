@@ -33,7 +33,9 @@ type Move =
   | { suppose: { thing: string } }
   | { swap: { shape: string; number: number } }
   | { take: { thing: string; row: number } }
-  | { suppose: { take: string | number; from: string; row: number } };
+  | { suppose: { take: string | number; from: string; row: number } }
+  | { join: number }
+  | { halve: true };
 export type Vector = Played<unknown, Move>;
 
 /**
@@ -127,7 +129,8 @@ export const named = namedIn(vectors);
  * A move as the learner makes it, on the parts the widget reports: a choice or a supposition by a
  * tap on its option, a thing put on the row by a tap on its place and then on its option; on rows,
  * a number chosen by a tap on it in the row of options, and a number written in a shape by a tap on the
- * shape's first copy and then on the number. On a fork a tap on a thing's option supposes it, so a
+ * shape's first copy and then on the number, a row added into the new row by a tap on it and half of
+ * the new row taken by a tap on its button. On a fork a tap on a thing's option supposes it, so a
  * choice of a thing there is no tap's and fails. Beside the box, a take off both sides of a row and
  * a supposition off one side have no gesture — a lesson's fork plays them by its options, the tutor
  * by their handles —, so each is its handle's call; so are several of a thing off both pans at once
@@ -136,6 +139,10 @@ export const named = namedIn(vectors);
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   const scene = vector.scene as { suppose?: unknown; things?: Record<string, unknown> };
   if (isWeigh(move)) return weighTouch(page, Object.keys(scene.things ?? {}), move);
+  if ("join" in move || "halve" in move) {
+    await click(page, (await partsOf(page)).get("join" in move ? `row-${move.join}` : "halve"));
+    return;
+  }
   if ("take" in move) return byHandle(page, "take", move.take);
   if ("swap" in move) {
     await click(page, (await partsOf(page)).get(firstCopy(vector, move.swap.shape)));

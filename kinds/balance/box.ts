@@ -9,10 +9,23 @@
 // the row with one shape unknown, as a solution writes them, and that order is the witness a
 // showing lays. A row may take a term away, "square − circle = 9", a weight of its own sign; a
 // fork may suppose a shape's number in place of a take, "the square is 1", and the rows it
-// breaks are those its number does not keep level.
+// breaks are those its number does not keep level. Where a scene joins its rows into a new one, the
+// moves are those of join.ts and a number chosen, and no number is written, taken or supposed.
 import { isObject } from "../../cores/json.js";
 import type { Played } from "../../cores/kind.js";
 import { paramsOf } from "./chain.js";
+import {
+  holdsAsked,
+  type Joining,
+  type JoinMove,
+  joinedOf,
+  joinMoves,
+  joinPlay,
+  joinStart,
+  type Open,
+  type ToldJoined,
+  toldByJoining,
+} from "./join.js";
 import { askedNumbersOf, askedOf, type Balance, type Item, type Scene, signOf } from "./scene.js";
 
 /** A side of a row. */
@@ -48,20 +61,18 @@ export type Boxed = {
 
 /**
  * A tap on a number of the box; a number written in a shape; one of a thing taken off both sides of
- * a row; a thing or a number supposed taken off one side.
+ * a row; a thing or a number supposed taken off one side; a move on the new row.
  */
 export type BoxMove =
   | { readonly choose: number }
   | { readonly swap: { readonly shape: string; readonly number: number } }
   | { readonly take: { readonly thing: string; readonly row: number } }
-  | { readonly suppose: Supposition };
+  | { readonly suppose: Supposition }
+  | JoinMove;
 
-/** A shape's number as a row tells it, the row counted from 1. */
-export interface Found {
-  readonly row: number;
-  readonly thing: string;
-  readonly number: number;
-}
+/** A shape's number as a row tells it, the row counted from 1, or as rows joined tell it. */
+export type Found =
+  { readonly row: number; readonly thing: string; readonly number: number } | ToldJoined;
 
 const sum = (numbers: readonly number[]): number => numbers.reduce((total, n) => total + n, 0);
 
@@ -75,7 +86,8 @@ const own = <T>(map: { readonly [id: string]: T }, id: string): T | undefined =>
 /**
  * Each shape's number in the order the rows tell them: the first row, in the scene's order, with
  * one shape unknown once the numbers found are put in, then the first again, until no row tells
- * one more. A shape on both sides as many times counts for nothing in its row. The weights that fit
+ * one more; where none tells one, the rows joined, shared into equal parts and one taken off, tell it, and the rows
+ * then go on. A shape on both sides as many times counts for nothing in its row. The weights that fit
  * the rows are whole and from 1, which the kind checks first, so a row that tells a shape tells one
  * such number; another is a fault of the kind.
  */
@@ -83,31 +95,40 @@ export function foundOf(scene: Scene): readonly Found[] {
   const known = new Map<string, number>();
   const found: Found[] = [];
   for (;;) {
-    const next = scene.balances
-      .map((b, i): Found | undefined => {
-        const factors = new Map<string, number>();
-        for (const item of b.left) factors.set(item.thing, signOf(item) * item.count);
-        for (const item of b.right) {
-          factors.set(item.thing, (factors.get(item.thing) ?? 0) - signOf(item) * item.count);
-        }
-        let total = sum(b.numbers.right) - sum(b.numbers.left);
-        const unknown: [string, number][] = [];
-        for (const [thing, factor] of factors) {
-          const value = known.get(thing);
-          if (factor === 0) continue;
-          if (value === undefined) unknown.push([thing, factor]);
-          else total -= factor * value;
-        }
-        const [only] = unknown;
-        if (unknown.length !== 1 || only === undefined) return undefined;
-        const [thing, factor] = only;
-        if (total % factor !== 0 || total / factor < 1) {
-          throw new Error(`row ${i + 1} of balance tells ${thing} no whole weight from 1`);
-        }
-        return { row: i + 1, thing, number: total / factor };
-      })
-      .find((told) => told !== undefined);
+    // A tipped balance, which a scene of moves may lay, gives no number.
+    const open = scene.balances.flatMap((b, i): Open[] => {
+      if (b.tilt !== "level") return [];
+      const factors = new Map<string, number>();
+      for (const item of b.left) factors.set(item.thing, signOf(item) * item.count);
+      for (const item of b.right) {
+        factors.set(item.thing, (factors.get(item.thing) ?? 0) - signOf(item) * item.count);
+      }
+      let number = sum(b.numbers.right) - sum(b.numbers.left);
+      const counts = new Map<string, number>();
+      for (const [thing, factor] of factors) {
+        const value = known.get(thing);
+        if (factor === 0) continue;
+        if (value === undefined) counts.set(thing, factor);
+        else number -= factor * value;
+      }
+      return [{ row: i + 1, counts, number }];
+    });
+    const next =
+      open
+        .map(({ row, counts, number }): Found | undefined => {
+          const [only] = counts;
+          if (counts.size !== 1 || only === undefined) return undefined;
+          return { row, thing: only[0], number: number / only[1] };
+        })
+        .find((told) => told !== undefined) ??
+      toldByJoining(
+        open.filter(({ counts }) => counts.size > 0),
+        askedOf(scene.goal) ?? [],
+      );
     if (next === undefined) return found;
+    if (!Number.isSafeInteger(next.number) || next.number < 1) {
+      throw new Error(`the rows of balance tell ${next.thing} no whole weight from 1`);
+    }
     known.set(next.thing, next.number);
     found.push(next);
   }
@@ -136,20 +157,21 @@ export function askedValueOf(scene: Scene, found: readonly Found[]): number | un
   return value;
 }
 
-/** The state a scene of the box starts in: nothing chosen, written, taken or supposed. */
-export const boxStart = (scene: Scene): Boxed => ({
-  chosen: null,
-  values: {},
-  taken: {},
-  ...(scene.suppose ? { supposed: null } : {}),
-});
+/**
+ * The state a scene of the box starts in: nothing chosen, written, taken or supposed, or where it
+ * joins its rows, nothing chosen and the new row empty.
+ */
+export const boxStart = (scene: Scene): Boxed | Joining =>
+  scene.join
+    ? joinStart
+    : { chosen: null, values: {}, taken: {}, ...(scene.suppose ? { supposed: null } : {}) };
 
 /**
  * The number a state holds chosen; one no number of the box counts as none, and so does any where
- * the goal asks the shapes' numbers, which no move chooses.
+ * the goal asks the shapes' numbers or the new row, which no move chooses.
  */
 function chosenOf(scene: Scene, state: unknown): number | null {
-  if (asksValues(scene)) return null;
+  if (asksValues(scene) || asksJoined(scene)) return null;
   const chosen = isObject(state) ? state.chosen : null;
   return typeof chosen === "number" && scene.box.includes(chosen) ? chosen : null;
 }
@@ -317,6 +339,9 @@ const isRow = (scene: Scene, row: unknown): row is number =>
 /** Whether the goal asks the shapes' numbers, which no number chosen answers. */
 export const asksValues = (scene: Scene): boolean => scene.goal !== null && "values" in scene.goal;
 
+/** Whether the goal asks what the new row holds, which no number chosen answers either. */
+export const asksJoined = (scene: Scene): boolean => scene.goal !== null && "joined" in scene.goal;
+
 /**
  * A move of a scene of the box. A tap on a number refuses a goal of the shapes' numbers,
  * op-not-in-scene, and then no number of the box, not-in-box. A number written refuses a thing on
@@ -325,11 +350,17 @@ export const asksValues = (scene: Scene): boolean => scene.goal !== null && "val
  * A take or a supposition refuses a row the scene lacks, no-row, and a thing, or a number, on no
  * side it names as the state leaves it, no-thing; a take, a thing on one side alone, not-level,
  * and one that would leave both sides empty, empty-pan; a supposition, a scene that lays none,
- * op-not-in-scene. Anything else is not-a-move.
+ * op-not-in-scene. A scene that joins its rows takes a number chosen and the moves on the new row,
+ * which refuse as joinPlay says, and no other scene takes these, op-not-in-scene. Anything else is
+ * not-a-move.
  */
-export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Boxed> {
+export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Boxed | Joining> {
   const m: Readonly<Record<string, unknown>> =
     isObject(move) && Object.keys(move).length === 1 ? move : {};
+  if (scene.join) return playJoining(scene, state, m);
+  if (Object.hasOwn(m, "join") || Object.hasOwn(m, "halve")) {
+    return { ok: false, reason: "op-not-in-scene" };
+  }
   const [chosen, values, taken, supposed] = [
     chosenOf(scene, state),
     valuesOf(scene, state),
@@ -409,15 +440,43 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
 }
 
 /**
+ * A move of a scene that joins its rows: a number chosen, but where the goal asks the new row, whose
+ * state a step compares whole, or a move on the new row.
+ */
+function playJoining(
+  scene: Scene,
+  state: unknown,
+  m: Readonly<Record<string, unknown>>,
+): Played<Joining> {
+  const [chosen, joined] = [chosenOf(scene, state), joinedOf(scene, state)];
+  if (Object.hasOwn(m, "choose")) {
+    if (asksJoined(scene)) return { ok: false, reason: "op-not-in-scene" };
+    const n = m.choose;
+    if (typeof n !== "number" || !scene.box.includes(n)) return { ok: false, reason: "not-in-box" };
+    return { ok: true, state: { chosen: chosen === n ? null : n, joined } };
+  }
+  if (["swap", "take", "suppose"].some((name) => Object.hasOwn(m, name))) {
+    return { ok: false, reason: "op-not-in-scene" };
+  }
+  const done = joinPlay(scene, state, m);
+  return done.ok ? { ok: true, state: { chosen, joined: done.state } } : done;
+}
+
+/**
  * Every move worth trying from a state, in a fixed order: a tap on each number of the box, but where
  * the goal asks the shapes' numbers; each shape, in the scene's order, written with each number of
  * the box but its own, then each shape's own taken back, so a path tries the numbers first; each
  * thing taken
  * off both sides of each row, where it lies on both and leaves something; and where the scene lays
  * a supposition, each thing, then each number, a side adds, of each side of each row, left first,
- * or each shape with each number of the box, but the one supposed.
+ * or each shape with each number of the box, but the one supposed. A scene that joins its rows lists
+ * the numbers, but where the goal asks the new row, then the moves on it.
  */
 export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
+  if (scene.join) {
+    const numbers = asksJoined(scene) ? [] : scene.box.map((n) => ({ choose: n }));
+    return [...numbers, ...joinMoves(scene, state)];
+  }
   const [values, taken, supposed] = [
     valuesOf(scene, state),
     takenOf(scene, state),
@@ -482,7 +541,7 @@ export function boxMoves(scene: Scene, state: unknown): BoxMove[] {
 /**
  * Whether a state meets the goal of a scene of the box: of a number, where the number it asks is
  * chosen; of the shapes' numbers, where one shape at least holds a number and each that holds one
- * holds its own, as the rows tell it.
+ * holds its own, as the rows tell it; of the new row, where it holds the shapes asked.
  */
 export function boxMeets(
   scene: Scene,
@@ -492,6 +551,7 @@ export function boxMeets(
 ): boolean {
   const goal = scene.goal;
   if (goal !== null && "weight" in goal) return value !== null && chosenOf(scene, state) === value;
+  if (goal !== null && "joined" in goal) return holdsAsked(scene, state, goal.joined);
   if (goal === null || !("values" in goal)) return false;
   const written = Object.entries(valuesOf(scene, state));
   return (

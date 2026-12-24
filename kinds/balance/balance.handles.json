@@ -79,7 +79,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside the row of options of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen; the same beside balances whose count the numbers answer. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, on a scene whose question asks the row of the chain, which no option answers, or the shapes' numbers written, which no number chosen answers, and on a scene of moves on the balances or the rows. The learner can undo it.",
+      "description": "Choose an option by its ID, as the learner would by a tap on it with no place of the row chosen: a thing's option, or \"same\" for \"They weigh the same\" and \"untold\" for \"It cannot be told\"; beside the row of options of numbers, a number of the box instead, as the learner would by a tap on it with no shape chosen; the same beside balances whose count the numbers answer. The one chosen before is let go, and the same again lets it go. Refused on an ID no option of the scene has, a number not in the box, on a scene whose question asks the row of the chain, which no option answers, or the shapes' numbers written, which no number chosen answers, or which shapes the new row holds, and on a scene of moves on the balances or the rows. The learner can undo it.",
       "inputSchema": {
         "description": "The option or the number to choose.",
         "type": "object",
@@ -94,7 +94,7 @@
             "description": "A number of the row of options: its part is \"number-<number>\".",
             "type": "integer",
             "minimum": 1,
-            "maximum": 99
+            "maximum": 1000
           }
         },
         "oneOf": [
@@ -161,7 +161,7 @@
             "description": "A number of the row of options.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 99
+            "maximum": 1000
           },
           "thing": {
             "description": "A thing on a pan, by its ID.",
@@ -304,6 +304,35 @@
       "class": "solve"
     },
     {
+      "name": "join",
+      "description": "On rows with the place of a new row under them, add a row into the new row, as the learner would by a tap on the row: its shapes and its number go beside those there; the same row again comes out. Once half of the new row is taken, take the row off that half instead, its shapes and its number, or, taken off already, put it back. The rows of the task stay as they are. Refused on a row the scene lacks, a row the half does not hold whole or is all of, and on a scene with no place for a new row. The learner can undo it.",
+      "inputSchema": {
+        "description": "The row.",
+        "type": "object",
+        "properties": {
+          "row": {
+            "description": "A row of the task, by its number from 1: its part is \"row-<row>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": ["row"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "halve",
+      "description": "Take half of the new row under the task's rows, its shapes and its number, as the learner would by a tap on its button, part \"halve\": two of each shape together 50 become one of each together 25. Once more takes half again where every count and the number are still even, and else gives back every half taken. Refused while the new row is empty, while a count or the number is odd, while a row is off the half, while the lesson's step hides the button, and on a scene with no place for a new row. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "suppose",
       "description": "Suppose, as a lesson's fork does by its option. Beside options: a thing the heaviest, or the lightest, as the question asks: its option marked, and each balance that breaks the supposition ringed. Beside rows: a shape or a number taken off one side of a row: faded, the row's beam tipped and its \"=\" ringed. Beside rows where the scene supposes a number: a number of the box, hidden or not, in every copy of a shape, and the \"=\" of each row it does not keep level ringed. Beside moves on the balances: some of a thing taken off one pan of a level balance, faded, or put on it, drawn there; the balance tips to the heavier pan and is ringed, and the next move lets the supposition go. It changes nothing else, and the next supposition takes its place. Refused where the scene lets nothing be supposed, on a thing, a row or a balance the scene lacks, a balance tipped already, what the side or the pan does not hold, and a pan past twenty of a thing. The learner can undo it.",
       "inputSchema": {
@@ -329,7 +358,7 @@
                 "description": "A number on the side.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 99
+                "maximum": 1000
               }
             ]
           },
@@ -354,7 +383,7 @@
             "description": "A number of the row of options.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 99
+            "maximum": 1000
           },
           "put": {
             "description": "The thing put on a pan, by its ID.",
@@ -466,7 +495,7 @@
     },
     {
       "name": "show_values",
-      "description": "On rows of shapes and numbers, show each shape's number, read off the rows: written in the solver's colour inside every copy of the shape, the shapes those the rows tell one at a time, in the order a solution finds them, from the row with one shape unknown; a shape that holds its number already is left as it is. It writes nothing into the state, and stays while the state is this one, until clear or your next reply. Refused where the scene lays no rows of shapes and numbers, or no row tells a shape's number alone.",
+      "description": "On rows of shapes and numbers, show each shape's number, read off the rows: written in the solver's colour inside every copy of the shape, the shapes those the rows tell, in the order a solution finds them, from the row with one shape unknown, or, where no row has one, from rows added and shared; a shape that holds its number already is left as it is. It writes nothing into the state, and stays while the state is this one, until clear or your next reply. Refused where the scene lays no rows of shapes and numbers, or they tell no shape's number.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -476,7 +505,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" —; the chain, where the question asks it, laid faded on the row's places, heaviest first, a place that holds its thing left as it is; on rows, the number asked written at the \"?\", and ringed in the row of options where a tap on it answers; beside balances asked a count, its number ringed. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the question asks the chain while the lesson's step hides its row, where the rows do not tell the number one row at a time, and where the answer is a count with no numbers beside the balances.",
+      "description": "Show the answer of the scene's question, read off the scene: the option that answers ringed — the heaviest or the lightest thing, or \"It cannot be told\" —; the chain, where the question asks it, laid faded on the row's places, heaviest first, a place that holds its thing left as it is; on rows, the number asked written at the \"?\", and ringed in the row of options where a tap on it answers; beside balances asked a count, its number ringed. It chooses nothing, and stays while the state is this one, until clear or your next reply. Refused where the scene has no goal, where the question asks the chain while the lesson's step hides its row, where the rows do not tell the number, where the question asks what the new row holds, and where the answer is a count with no numbers beside the balances.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

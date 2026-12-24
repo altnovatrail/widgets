@@ -2,14 +2,15 @@
 // option or a number among the options chosen, a thing put on the row of the chain, a number written in
 // a shape — as the learner makes them, and the moves a lesson's fork makes by its options — a thing
 // supposed, a shape taken off both sides of a row, a shape or a number supposed off one side, a
-// shape's number supposed, some of a thing supposed off one pan or put on it —; the moves on the
+// shape's number supposed, some of a thing supposed off one pan or put on it —; a row added into the
+// new row and half of it taken; the moves on the
 // balances, a thing or several of it off both pans, put by what weighs
 // it or the pans shared, as the learner makes them by taps; and
 // the solver's showings read off the scene: what the balances tell, the shapes' numbers and the
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import { ASKED, isRows, placePart, weighsAsked } from "../../kinds/balance/parts.js";
+import { ASKED, HALVE, isRows, placePart, weighsAsked } from "../../kinds/balance/parts.js";
 import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
@@ -32,7 +33,8 @@ const rowHidden = (hand: Hand<Scene, State, Move, Showings>): boolean =>
   !hand.parts.includes(placePart(1));
 
 /**
- * Whether a move names an option, a number among the options or the "?" the lesson's step hides,
+ * Whether a move names an option, a number among the options, the "?" or the button that halves the new
+ * row, which the lesson's step hides,
  * which is none of the widget's parts while it stands: one of the scene the panel laid no part of.
  * Before the panel lays its parts the rules alone judge the call. A shape's number supposed names
  * its number by value, no part: a fork whose step hides the row of options supposes one all the
@@ -46,6 +48,7 @@ function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): bool
     typeof thing === "string" && scene.options.includes(thing) && hides(optionPart(thing));
   const number = (n: unknown) =>
     typeof n === "number" && scene.box.includes(n) && hides(numberPart(n));
+  if ("halve" in move) return hand.scene.join && hides(HALVE);
   if ("choose" in move) return option(move.choose) || number(move.choose);
   if ("order" in move) return option(move.order.thing);
   if ("swap" in move && typeof move.swap !== "string") return number(move.swap.number);
@@ -63,7 +66,7 @@ function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): bool
 
 /**
  * A move of the panel's taps as its handle plays it, refused as `bad-arguments` where it names an
- * option, a number or the "?" the lesson's step hides.
+ * option, a number, the "?" or the button the lesson's step hides.
  */
 const tapHandle = (name: string, made: (args: Arguments) => Move): BalanceHandle => ({
   ...spec(name),
@@ -167,6 +170,8 @@ export const balanceHandles: readonly BalanceHandle[] = [
     share: args.into as number,
     balance: args.balance as number,
   })),
+  moveHandle(spec("join"), (args) => ({ join: args.row as number })),
+  tapHandle("halve", () => ({ halve: true })),
   tapHandle("suppose", supposed),
   showing("show_steps", stepsShown),
   showing("show_values", valuesShown),

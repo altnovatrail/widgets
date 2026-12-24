@@ -11,7 +11,16 @@ import { isRows, rowItemsOf, writtenRows } from "../../kinds/balance/parts.ts";
 import { overlap } from "../boxes.fixture.ts";
 import type { Box } from "../frame.ts";
 import { layout } from "./layout.ts";
-import { beamEnds, beamFigure, type LaidRows, layRows, ROW_SIZES, rowParts } from "./rows.ts";
+import {
+  beamEnds,
+  beamFigure,
+  JOIN_SIZES,
+  type LaidRows,
+  layRows,
+  ROW_SIZES,
+  rowParts,
+  rowsLaid,
+} from "./rows.ts";
 
 /** The sheet of the brief's phone of 390 CSS px, beside the tool bar. */
 const SHEET = 306;
@@ -390,7 +399,9 @@ describe("every scene vector of rows", () => {
       expect(files.length).toBeGreaterThan(20);
       for (const { file, scene } of files) {
         const rows = rowsOf(scene, width);
-        expect(rows.scale, file).toBe(1);
+        // The new row, as wide as every row together, may shrink the rest a little.
+        if (rows.sum === null) expect(rows.scale, file).toBe(1);
+        else expect(rows.scale, file).toBeGreaterThan(0.92);
         const s = rows.sizes;
         for (const [i, row] of rows.rows.entries()) {
           for (const other of rows.rows.slice(i + 1)) {
@@ -407,7 +418,7 @@ describe("every scene vector of rows", () => {
           for (const side of ["left", "right"] as const) {
             const ends = beamEnds(row, side, s);
             const top = Math.min(ends.left, ends.right) - s.beam / 2;
-            expect(top, `${file} ${row.id}`).toBeGreaterThan(row.box.y + s.item);
+            expect(top, `${file} ${row.id}`).toBeGreaterThan(row.box.y + s.item * rows.scale);
           }
         }
         for (const n of rows.numbers) {
@@ -419,6 +430,152 @@ describe("every scene vector of rows", () => {
   }
 });
 
+// A scene that joins its rows, the lesson's Ключ, at a state its moves lead to.
+const joinKey = read(vector("shape-sums-3-key").scene);
+const joined = (rows: number[], halves = 0, off: number[] = []) => ({
+  chosen: null,
+  joined: { rows, halves, off },
+});
+const STATES = [
+  joined([]),
+  joined([2]),
+  joined([1, 2, 3]),
+  joined([1, 2, 3], 1),
+  joined([1, 2, 3], 1, [1]),
+];
+const layJoined = (
+  width: number,
+  state: unknown,
+  hidden: readonly string[] = [],
+  scene = joinKey,
+) => layRows(scene, width, width < 600 ? "phone" : "ipad", hidden, state);
+
+describe("the place of a new row", () => {
+  test("lies between the task's rows and the ?, as wide and high as every row together, in whatever state", () => {
+    for (const width of [SHEET, 390, 820]) {
+      const [first, ...rest] = STATES.map((state) => layJoined(width, state));
+      if (first?.sum == null) throw new Error("no new row");
+      const [last, asked] = [first.rows[2], first.rows[3]];
+      expect(first.sum.box.y).toBeGreaterThan((last?.box.y ?? 0) + (last?.box.height ?? 0));
+      expect(asked?.box.y).toBeGreaterThan(first.sum.box.y + first.sum.box.height);
+      for (const l of rest) {
+        expect(l.height).toBe(first.height);
+        expect(l.sum?.box).toEqual(first.sum.box);
+        expect(l.sum?.halve?.box).toEqual(first.sum.halve?.box);
+        expect(l.rows).toEqual(first.rows);
+        expect(l.numbers).toEqual(first.numbers);
+        for (const it of l.sum?.row?.items ?? []) {
+          expect(it.box.x).toBeGreaterThan(first.sum.box.x);
+          expect(right(it.box)).toBeLessThan(right(first.sum.box));
+        }
+      }
+    }
+  });
+
+  test("holds the shapes of the rows in it with their number, and none while it is empty", () => {
+    const held = STATES.map((state) =>
+      layJoined(SHEET, state).sum?.row?.items.map(({ token }) =>
+        "thing" in token ? token.thing : "number" in token ? token.number : "?",
+      ),
+    );
+    const [t, c, s] = ["triangle", "circle", "square"];
+    expect(held).toEqual([undefined, [c, s, 13], [t, t, c, c, s, s, 50], [t, c, s, 25], [s, 8]]);
+    const laid = layJoined(SHEET, STATES[4]);
+    expect(rowsLaid(laid).map((row) => row.id)).toEqual([
+      "row-1",
+      "row-2",
+      "row-3",
+      "row-4",
+      "sum",
+    ]);
+    expect(rowsLaid(rowsOf(key, SHEET))).toHaveLength(3);
+  });
+
+  test("keeps the panel of three rows 250 high on a phone, every target 24 and apart", () => {
+    const l = layJoined(390, STATES[2]);
+    expect(l.height).toBeLessThanOrEqual(250);
+    const targets = [...l.rows.slice(0, 3), ...(l.sum?.halve ? [l.sum.halve] : []), ...l.numbers];
+    expect(targets).toHaveLength(3 + 1 + 5);
+    for (const [i, a] of targets.entries()) {
+      expect(Math.min(a.box.width, a.box.height), a.id).toBeGreaterThanOrEqual(24);
+      for (const b of targets.slice(i + 1)) expect(overlap(a.box, b.box), b.id).toBe(false);
+    }
+  });
+
+  test("says what a tap on the button finds, and lays it at the ? or under it, or not at all", () => {
+    expect(STATES.map((state) => layJoined(SHEET, state).sum?.halve?.look)).toEqual([
+      "cannot",
+      "cannot",
+      "can",
+      "done",
+      "cannot",
+    ]);
+    const beside = layJoined(390, STATES[0]);
+    expect(overlap(beside.sum?.halve?.box as Box, beside.rows[3]?.box as Box)).toBe(false);
+    const hidden = layJoined(390, STATES[0], ["halve"]);
+    expect(hidden.sum?.halve).toBeNull();
+    expect(hidden.height).toBe(beside.height);
+    // With no "?" the button lies on a line of its own.
+    const { goal: _goal, ...free } = vector("shape-sums-3-key").scene as Record<string, unknown>;
+    const alone = layJoined(390, STATES[0], [], read(free));
+    const box = alone.sum?.box as Box;
+    expect(alone.sum?.halve?.box.y).toBeGreaterThanOrEqual(box.y + box.height);
+    expect(alone.numbers[0]?.box.y).toBeGreaterThan(alone.sum?.halve?.box.y ?? 0);
+  });
+
+  test("leaves the panel's right free of the button on a phone outside a lesson, a line lower where it must", () => {
+    for (const name of ["secret-code-diamond", "one-of-each-shape", "triangles-and-moons"]) {
+      const own = read(vector(`shape-sums-3-box-${name}`).scene);
+      for (const width of [298, SHEET]) {
+        const l = layRows(own, width, "phone", [], undefined, { closed: true });
+        const button = l.sum?.halve?.box as Box;
+        expect(right(button), name).toBeLessThanOrEqual(width - 72);
+        const others = [
+          ...l.rows.map((r) => r.box),
+          l.sum?.box as Box,
+          ...l.numbers.map((n) => n.box),
+        ];
+        for (const other of others) expect(overlap(button, other), name).toBe(false);
+      }
+    }
+  });
+
+  test("goes on in further lines, and keeps within the panel, where all its rows are wide", () => {
+    const wide = read(vector("shape-sums-3-box-triangles-and-moons").scene);
+    const l = layJoined(SHEET, joined([1, 2]), [], wide);
+    const box = l.sum?.box as Box;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(right(box)).toBeLessThanOrEqual(SHEET + 0.01);
+    expect(new Set(l.sum?.row?.items.map((it) => it.box.y)).size).toBeGreaterThan(1);
+    for (const it of l.sum?.row?.items ?? []) {
+      expect(it.box.y + it.box.height).toBeLessThanOrEqual(box.y + box.height);
+    }
+  });
+
+  test("names its parts after the task's rows, the new row's own with no number", () => {
+    const l = layJoined(SHEET, STATES[4]);
+    const parts = rowParts(joinKey, l, "en").map((p) => [p.id, p.label]);
+    const from = parts.findIndex(([id]) => id === "sum");
+    expect(parts.slice(from, from + 6)).toEqual([
+      ["sum", "New row"],
+      ["sum-left", "New row, left side"],
+      ["sum-left-1", "green square"],
+      ["sum-eq", "New row, equals sign"],
+      ["sum-right", "New row, right side"],
+      ["sum-right-1", "8"],
+    ]);
+    expect(parts.find(([id]) => id === "halve")).toEqual(["halve", "Half"]);
+  });
+
+  test("lays on an iPad the rows' own sizes", () => {
+    expect(JOIN_SIZES.ipad).toMatchObject({
+      item: ROW_SIZES.ipad.item,
+      height: ROW_SIZES.ipad.height,
+    });
+    expect(layJoined(820, STATES[2]).scale).toBe(1);
+  });
+});
+
 describe("the look of rows", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
 
@@ -426,6 +583,11 @@ describe("the look of rows", () => {
     const rows = rowsOf(fork, SHEET);
     const looks = new Set([
       ...rows.figures.map((f) => f.look),
+      ...STATES.flatMap((state) =>
+        layJoined(SHEET, state).figures.flatMap((f) => f.look.split(" ")),
+      ),
+      "sum-words",
+      "halve-words",
       beamFigure(rows.rows[0] as LaidRows["rows"][number], null, rows.sizes).look,
       "row-figure",
       "row-asked",

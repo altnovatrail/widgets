@@ -1,0 +1,185 @@
+{
+  "description": "Step 1 of Шкатулка of grade 3's lesson shape-sums, its own goal: one star, one heart and one moon in the new row, four moves.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "heart": {
+        "shape": "heart",
+        "color": "pink"
+      },
+      "moon": {
+        "shape": "moon",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "heart"
+          }
+        ],
+        "right": [
+          {
+            "number": 13
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "heart"
+          },
+          {
+            "thing": "moon"
+          }
+        ],
+        "right": [
+          {
+            "number": 11
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "moon"
+          }
+        ],
+        "right": [
+          {
+            "number": 16
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [4, 7, 9, 20, 29],
+    "join": true,
+    "goal": {
+      "joined": [
+        {
+          "thing": "star"
+        },
+        {
+          "thing": "heart"
+        },
+        {
+          "thing": "moon"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "halves": 0,
+        "off": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 1,
+            "off": []
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "join": 1
+        },
+        {
+          "join": 2
+        },
+        {
+          "join": 3
+        },
+        {
+          "halve": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "chosen": null,
+        "joined": {
+          "rows": [1, 2, 3],
+          "halves": 1,
+          "off": []
+        }
+      }
+    ]
+  }
+}

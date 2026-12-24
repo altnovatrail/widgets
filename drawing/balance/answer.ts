@@ -15,7 +15,7 @@ import type { Mark } from "../solver.js";
 import type { Layout } from "./layout.js";
 import type { RowShown, Shown } from "./picture.js";
 import { drawnItems, type RowsHeld } from "./rowShowing.js";
-import type { LaidRows } from "./rows.js";
+import { type LaidRows, rowsLaid } from "./rows.js";
 import { type Held, inPlace } from "./showing.js";
 
 /**
@@ -78,9 +78,9 @@ export function stepsShown(scene: Scene): Showing | "no-steps" {
 const foundIn = (scene: Scene) => scene.found ?? foundOf(scene);
 
 /**
- * Each shape's number on rows of shapes and numbers, in the order the rows tell them one at a time,
- * from the row with one shape unknown, as `foundOf` of the kind reads them. Refused where the scene
- * is no rows, and where no row tells a shape alone.
+ * Each shape's number on rows of shapes and numbers, in the order the rows tell them, one at a time
+ * or added and shared, as `foundOf` of the kind reads them. Refused where the scene is no rows, and
+ * where the rows tell no shape.
  */
 export function valuesShown(scene: Scene): Showing | "no-values" {
   if (!isRows(scene)) return "no-values";
@@ -98,7 +98,8 @@ export function valuesShown(scene: Scene): Showing | "no-values" {
  * The answer of the scene's goal: the chain on the row where the goal asks it, else the option that
  * answers; on rows of shapes and numbers, the number the "?" asks, ringed in the box where a tap on
  * it answers, a goal of a number; beside balances, the number of the count, ringed. Refused where
- * the scene has no goal, where the rows do not tell the number asked one row at a time, and where
+ * the scene has no goal, where the rows do not tell the number asked, or the goal asks what the new
+ * row holds, which no option answers, and where
  * its answer is a count that moves on the balances reach and no number beside them gives.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" | "no-option" | "no-value" {
@@ -187,7 +188,7 @@ export function shownItems(
   const values = showing.values ?? {};
   const asked = showing.asked;
   // Drawn in the order the rows lay their items, so each drawn item is its laid item's.
-  const tokens = laid.rows.flatMap((r) => r.items.map((it) => it.token));
+  const tokens = rowsLaid(laid).flatMap((r) => r.items.map((it) => it.token));
   return drawnItems(scene, laid, held).flatMap((item, i): ShownItem[] => {
     const s = item.shown;
     if ("asked" in s) {

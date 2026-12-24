@@ -1,0 +1,209 @@
+{
+  "description": "The task shape-sums-one-of-each-shape of Сам with the row of options: a green square + a blue circle = 41, the circle + a red triangle = 52, the triangle + the square = 47, the \"?\" all three; the box 140, 93, 70, 52 and 23. The rows joined make 140, past 99, and half is the key, 70, the module's.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "green"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 41
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "triangle"
+          }
+        ],
+        "right": [
+          {
+            "number": 52
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 47
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [140, 93, 70, 52, 23],
+    "join": true,
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        },
+        {
+          "thing": "circle"
+        },
+        {
+          "thing": "triangle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "halves": 0,
+        "off": []
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 140
+        },
+        "state": {
+          "chosen": 140,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 0,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "halve": true
+        },
+        "state": {
+          "chosen": 140,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 1,
+            "off": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 70
+        },
+        "state": {
+          "chosen": 70,
+          "joined": {
+            "rows": [1, 2, 3],
+            "halves": 1,
+            "off": []
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 70,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2, 3],
+          "shared": 2,
+          "off": 1,
+          "thing": "triangle",
+          "number": 29
+        },
+        {
+          "row": 2,
+          "thing": "circle",
+          "number": 23
+        },
+        {
+          "row": 1,
+          "thing": "square",
+          "number": 18
+        }
+      ]
+    }
+  }
+}
