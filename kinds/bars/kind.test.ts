@@ -7,7 +7,7 @@ import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
 import handles from "./bars.handles.json" with { type: "json" };
 import { countsOf, standing } from "./counts.ts";
-import { bars, limit, workLimit } from "./index.ts";
+import { things as bars, limit, workLimit } from "./index.ts";
 import { chosenOf, type Move, type Scene, type State } from "./kind.ts";
 import { maxOptions, maxParts, thingPart } from "./scene.ts";
 import { barsSchema, schemaId, version } from "./schema.ts";
@@ -1143,8 +1143,8 @@ describe("the tasks of the topic", () => {
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
-      // The lessons of grade 2 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups)-2-/.test(file))
+      // The lessons of grades 2 and 3 name their own vectors by the topic and the grade.
+      .filter((file) => !/^(legs-and-ears|compare-groups)-[23]-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });
@@ -1755,7 +1755,7 @@ describe("the schema", () => {
     for (const k of [
       1,
       14,
-      100,
+      1000,
       ["yard"],
       ["joss"],
       ["saucers-7"],
@@ -1766,7 +1766,7 @@ describe("the schema", () => {
     }
     for (const k of [
       0,
-      101,
+      1001,
       2.5,
       ["yard", "pen"],
       ["big-yard"],

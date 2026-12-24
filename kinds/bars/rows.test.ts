@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { fraction } from "../../cores/arith.ts";
 import { proofJson, prove } from "../../cores/search.ts";
-import { bars } from "./index.ts";
+import { things as bars } from "./index.ts";
 import type { Scene } from "./kind.ts";
 
 const read = (input: unknown): Scene => {

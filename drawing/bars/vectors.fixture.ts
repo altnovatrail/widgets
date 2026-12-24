@@ -1,8 +1,10 @@
 // What the Node tests of the drawing of bars share: the scene vectors of each mode the kind reads,
 // with the states their sequences reach, a scene by its vector's name, a scene of the tests' own,
 // and the widths a panel is tried at.
-import { bars } from "../../kinds/bars/index.ts";
+import { bars, things } from "../../kinds/bars/index.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
+import { isStrips } from "../../kinds/bars/modes.ts";
+import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 import { inParts } from "./layout.ts";
 
@@ -11,7 +13,7 @@ export const WIDTHS = [PANEL, 390, 640] as const;
 
 export const folder = new URL("../../kinds/bars/vectors/", import.meta.url);
 
-const all = vectorsOf(folder, bars);
+const all = vectorsOf(folder, things);
 
 /** Every vector of the mode of parts, with the states its sequences reach. */
 export const vectors = all.filter(({ scene }) => inParts(scene));
@@ -26,7 +28,15 @@ export const named = (file: string): Scene => namedIn(vectors, file);
 export const namedRows = (file: string): Scene => namedIn(rowVectors, file);
 
 /** A scene of the tests' own, read by the kind. */
-export const sceneOf = (input: unknown): Scene => readBy(bars, input);
+export const sceneOf = (input: unknown): Scene => readBy(things, input);
+
+/** Every vector of the mode of strips, with the states its sequences reach. */
+export const stripsVectors = vectorsOf(folder, bars).flatMap(({ file, scene, states }) =>
+  isStrips(scene) ? [{ file, scene, states: states as readonly StripsState[] }] : [],
+);
+
+/** The scene of a vector of the mode of strips, by its file's name without the extension. */
+export const namedStrips = (file: string): StripsScene => namedIn(stripsVectors, file);
 
 export { overlap, within } from "../boxes.fixture.ts";
 export { PANEL };

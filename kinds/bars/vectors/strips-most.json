@@ -1,0 +1,136 @@
+{
+  "description": "The most a scene of strips shows and holds: a strip of twelve equal units, 960 together and 80 in each, eight numbers to write and six options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "year",
+          "label": "12 months",
+          "units": 12
+        }
+      ],
+      "braces": [
+        {
+          "over": "year",
+          "number": 960
+        },
+        {
+          "over": "year",
+          "from": 1,
+          "to": 1,
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "72",
+          "label": "72"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        },
+        {
+          "id": "90",
+          "label": "90"
+        },
+        {
+          "id": "948",
+          "label": "948"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [8, 12, 60, 72, 80, 90, 100, 948]
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null,
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 948
+        },
+        "state": {
+          "written": 948,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 80
+        },
+        "state": {
+          "written": 80,
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 1000
+          }
+        },
+        "state": {
+          "written": null,
+          "supposed": {
+            "unit": 1000
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 80
+          }
+        },
+        "state": {
+          "written": null,
+          "supposed": {
+            "unit": 80
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 80,
+    "asks": "value",
+    "witness": {
+      "unit": 80,
+      "bars": {
+        "year": 960
+      }
+    }
+  }
+}

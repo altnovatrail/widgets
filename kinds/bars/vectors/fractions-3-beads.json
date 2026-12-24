@@ -1,0 +1,370 @@
+{
+  "description": "The key of the lesson fractions, grade 3: 42 beads, Mia takes a half, Leo a third of what is left. The strip is cut in two and one part crossed out, what is left cut in three and one part of it crossed out; 14 are left, 21 are what Mia left, and 7 is the trap of Leo's part. A cut waits for a part to be taken, a part taken is given back by a tap, and nothing is taken past the parts there are.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "beads",
+          "label": "42 beads",
+          "into": [
+            {
+              "parts": 2
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "beads",
+          "number": 42
+        },
+        {
+          "left": "beads",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "14",
+          "label": "14"
+        },
+        {
+          "id": "21",
+          "label": "21"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "beads": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1, 1]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "cuts": {
+            "beads": [1, 1]
+          },
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "state": {
+          "cuts": {
+            "beads": [1, 1]
+          },
+          "chosen": "14"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "refused": "take-first"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": -1
+          }
+        },
+        "refused": "none-taken"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 2
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1, 0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 3
+          }
+        },
+        "state": {
+          "cuts": {
+            "beads": [1, 3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "beads",
+            "count": 1
+          }
+        },
+        "refused": "all-cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "beads": 42
+      }
+    }
+  }
+}

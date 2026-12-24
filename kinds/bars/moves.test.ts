@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { moved } from "./counts.ts";
-import { bars, limit, workLimit } from "./index.ts";
+import { things as bars, limit, workLimit } from "./index.ts";
 import type { Scene } from "./kind.ts";
 
 const read = (input: unknown): Scene => {

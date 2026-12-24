@@ -2,7 +2,7 @@
 // the bundle runs, since the host posts it once, at the load of this document. This module alone
 // reaches the document's window, to give the shell its window and the drawing its document.
 import { startWidget } from "../../shell/index.js";
-import { BarsDrawing } from "./barsDrawing.js";
+import { ModesDrawing } from "./modesDrawing.js";
 import { barsWidget } from "./widget.js";
 
 // biome-ignore lint/style/noRestrictedGlobals: the window the shell listens on.
@@ -12,5 +12,5 @@ const theDocument = document;
 
 startWidget(
   theWindow,
-  barsWidget((surface) => new BarsDrawing(theDocument, surface)),
+  barsWidget((surface) => new ModesDrawing(theDocument, surface)),
 );

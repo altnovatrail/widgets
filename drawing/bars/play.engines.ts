@@ -7,12 +7,16 @@
 // again with its motion.
 
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
-import { bars } from "../../kinds/bars/index.ts";
+import { things as bars } from "../../kinds/bars/index.ts";
 import type { Move } from "../../kinds/bars/kind.ts";
+import type { AnyMove } from "../../kinds/bars/modes.ts";
 import { headsGroup, packOf } from "../../kinds/bars/scene.ts";
+import type { StripsMove, StripsState } from "../../kinds/bars/stripsKind.ts";
+import { cutButton, cutPiece, numberPart } from "../../kinds/bars/stripsParts.ts";
 import { parts as partsOf, messages as sentBy, widgetFrame } from "../../template/harness.ts";
 import type { Page } from "../../template/host.ts";
 import {
+  byHandle,
   click,
   namedIn,
   type Played,
@@ -25,7 +29,7 @@ import { movedParts } from "./gesture.ts";
 import { CELL_MS } from "./motion.ts";
 import { SAMPLE } from "./sample.ts";
 
-export type Vector = Played<unknown, Move>;
+export type Vector = Played<unknown, AnyMove>;
 
 /** The scene vectors of bars with a start, by their files' names. */
 export const vectors = playable<Vector>(new URL("../../kinds/bars/vectors/", import.meta.url));
@@ -38,7 +42,8 @@ export const named = namedIn(vectors);
  * round dealt, box packed, year passed or gone back, or thing moved — a thing moved by two taps, the first no
  * move, ten of a kind in packs by a pack —, a choice or a pair one.
  */
-export const taps = (move: Move, scene?: unknown): number => {
+export const taps = (move: AnyMove, scene?: unknown): number => {
+  if (ofStrips(move)) return "cut" in move ? move.cut.count : tapsTaking(move);
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
   if ("grow" in move) return Math.abs(move.grow.count);
@@ -48,6 +53,12 @@ export const taps = (move: Move, scene?: unknown): number => {
   if ("move" in move) return movedBy(move.move.count, move.move.thing, scene);
   return 1;
 };
+
+/** Whether a move is one of strips but a tap on an option, which either mode plays alike. */
+const ofStrips = (move: AnyMove): move is Exclude<StripsMove, { choose: string }> =>
+  "cut" in move || "write" in move || "suppose" in move || ("take" in move && "bar" in move.take);
+
+const tapsTaking = (move: StripsMove): number => ("take" in move ? Math.abs(move.take.count) : 1);
 
 /** The taps that move as many things: a pack for each ten of a kind in packs, the rest one each. */
 function movedBy(count: number, thing: string | undefined, scene: unknown): number {
@@ -140,12 +151,45 @@ async function takeBy(
 }
 
 /**
+ * A move on strips: a tap on the button that cuts for each cut, on the next part of the last cut or
+ * the last one crossed out for each part taken or given back, read off the state the widget sent
+ * last, or on a number; a number supposed, which no tap makes, by its handle.
+ */
+async function touchStrips(
+  page: Tab,
+  vector: Vector,
+  move: Exclude<StripsMove, { choose: string }>,
+): Promise<void> {
+  if ("suppose" in move) {
+    const { suppose } = move;
+    const args =
+      "unit" in suppose
+        ? { of: "unit", number: suppose.unit }
+        : { of: "asked", number: suppose.asked };
+    return byHandle(page, "suppose", args);
+  }
+  for (let i = 0; i < taps(move); i++) {
+    const before = await partsVersion(page);
+    let id =
+      "write" in move ? numberPart(move.write) : cutButton("cut" in move ? move.cut.bar : "");
+    if ("take" in move) {
+      const { bar, count } = move.take;
+      const taken = ((await stateNow(page, vector)) as StripsState).cuts?.[bar] as number[];
+      id = cutPiece(bar, taken.length, (taken.at(-1) ?? 0) + (count > 0 ? 1 : 0));
+    }
+    await click(page, (await partsOf(page)).get(id));
+    if (i + 1 < taps(move)) await partsPast(page, before);
+  }
+}
+
+/**
  * A move as the learner makes it: a tap on its button or its option, once for each thing. A thing
  * added past its group's room moves what lies under it, the group's own button among them, so
  * each tap after the first waits for the parts of the state the tap before played and lands where
  * they stand; the widget reports them at once, before any motion of the bar ends.
  */
-export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
+export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<void> {
+  if (ofStrips(move)) return touchStrips(page, vector, move);
   if ("move" in move) return moveBy(page, vector, move);
   if ("pair" in move) return pairBy(page, move);
   if ("take" in move) return takeBy(page, vector, move.take);

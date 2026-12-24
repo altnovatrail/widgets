@@ -1,0 +1,104 @@
+{
+  "description": "A sum and times with some more, grade 3: Mia has three times as many cards as Ben and 7 more, 31 together. The part of seven stands beside the equal parts with its own number; with the 7 taken from the 31, four parts are 24 and one is 6.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ben",
+          "label": "Ben",
+          "units": 1
+        },
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 3,
+          "more": 7
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 31
+        },
+        {
+          "over": "ben",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [4, 6, 8, 24]
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 8
+        },
+        "state": {
+          "written": 8,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 8
+          }
+        },
+        "state": {
+          "written": null,
+          "supposed": {
+            "unit": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 6
+        },
+        "state": {
+          "written": 6,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "unit": 6,
+      "bars": {
+        "ben": 6,
+        "mia": 25
+      }
+    }
+  }
+}

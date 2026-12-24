@@ -1,0 +1,309 @@
+// What the numbers of a scene of strips come to, by exact arithmetic: the number of a unit and of
+// each whole, found one after another from the braces that tell a number, and with them the amount
+// every brace stands over. A number supposed is taken first, and the braces that tell theirs only
+// for what it leaves open, so that the first of them it breaks is the one to ring.
+import {
+  add,
+  compare,
+  divide,
+  type Fraction,
+  fraction,
+  multiply,
+  subtract,
+} from "../../cores/arith.js";
+import type { SceneError } from "../../cores/kind.js";
+import {
+  askedAt,
+  maxNumber,
+  maxPieces,
+  maxPiecesBeside,
+  maxThin,
+  type Over,
+  type Strip,
+  type StripsRead,
+} from "./strips.js";
+
+/** The parts of a strip cut by a size: its full pieces, and what is left over. */
+export interface Pieces {
+  readonly full: number;
+  readonly rest: number;
+}
+
+/** What a scene's numbers come to: the unit's, null where no strip has units, and each strip's. */
+export interface Amounts {
+  readonly unit: number | null;
+  /** Each strip's whole amount, by its ID. */
+  readonly whole: ReadonlyMap<string, number>;
+  /** The amount each brace stands over, in the scene's order. */
+  readonly braces: readonly number[];
+}
+
+/** What a number supposed makes: the unit's, each brace's amount, and the one that does not fit. */
+export interface Tried {
+  readonly unit: Fraction | null;
+  readonly braces: readonly Fraction[];
+  /** The first brace whose number the supposition breaks, by its place, or null. */
+  readonly broken: number | null;
+}
+
+/** A number supposed: of the unit, or of the "?". */
+export type Supposed = { readonly unit: number } | { readonly asked: number };
+
+const ZERO = fraction(0);
+const ONE = fraction(1);
+
+/** Whether an amount is a whole number of things from 1 to the greatest a scene tells. */
+export const isWhole = (n: Fraction): boolean => n.den === 1 && n.num >= 1 && n.num <= maxNumber;
+
+/** The unit, as an unknown among the wholes, which go by their strips' IDs: no ID is a "". */
+const UNIT = "";
+
+/** An amount as so many of each unknown and a number. */
+interface Form {
+  readonly of: ReadonlyMap<string, Fraction>;
+  readonly fixed: Fraction;
+}
+
+const unitForm: Form = { of: new Map([[UNIT, ONE]]), fixed: ZERO };
+
+const plus = (a: Form, b: Form, sign: 1 | -1): Form => {
+  const of = new Map(a.of);
+  for (const [unknown, times] of b.of) {
+    const next = add(of.get(unknown) ?? ZERO, multiply(times, fraction(sign)));
+    if (next.num === 0) of.delete(unknown);
+    else of.set(unknown, next);
+  }
+  return { of, fixed: add(a.fixed, multiply(b.fixed, fraction(sign))) };
+};
+
+const wholeForm = (strip: Strip): Form =>
+  strip.form === "units"
+    ? {
+        of: strip.units === 0 ? new Map() : new Map([[UNIT, fraction(strip.units)]]),
+        fixed: fraction(strip.more),
+      }
+    : { of: new Map([[strip.id, ONE]]), fixed: ZERO };
+
+/** The share of a whole that is left after some of its cuts. */
+export const leftAfter = (strip: Extract<Strip, { readonly form: "into" }>, cuts: number) =>
+  strip.cuts
+    .slice(0, cuts)
+    .reduce((left, cut) => multiply(left, fraction(cut.parts - cut.taken, cut.parts)), ONE);
+
+const formOf = (strips: readonly Strip[], over: Over): Form => {
+  const strip = (id: string) => strips.find((one) => one.id === id) as Strip;
+  if (over.of === "strip") return wholeForm(strip(over.strip));
+  if (over.of === "units") {
+    return { of: new Map([[UNIT, fraction(over.to - over.from + 1)]]), fixed: ZERO };
+  }
+  if (over.of === "difference") {
+    return plus(wholeForm(strip(over.more)), wholeForm(strip(over.than)), -1);
+  }
+  if (over.of === "all") {
+    return strips.map(wholeForm).reduce((sum, form) => plus(sum, form, 1));
+  }
+  const cut = strip(over.strip) as Extract<Strip, { readonly form: "into" }>;
+  const at = over.of === "left" ? over.after : over.cut - 1;
+  const left = leftAfter(cut, at);
+  const { parts, taken } = cut.cuts[at] ?? { parts: 1, taken: 1 };
+  const share = over.of === "left" ? left : multiply(left, fraction(taken, parts));
+  return { of: new Map([[over.strip, share]]), fixed: ZERO };
+};
+
+/** What a form comes to at the unknowns found, or null while one of them is open. */
+function comesTo(form: Form, found: ReadonlyMap<string, Fraction>): Fraction | null {
+  let sum = form.fixed;
+  for (const [unknown, times] of form.of) {
+    const value = found.get(unknown);
+    if (value === undefined) return null;
+    sum = add(sum, multiply(times, value));
+  }
+  return sum;
+}
+
+/** Finds the one unknown a form leaves open from the number it comes to; whether it found one. */
+function finds(form: Form, number: Fraction, found: Map<string, Fraction>): boolean {
+  const open = [...form.of].filter(([unknown]) => !found.has(unknown));
+  const [one] = open;
+  if (one === undefined || open.length > 1) return false;
+  const [unknown, times] = one;
+  const rest = [...form.of].reduce(
+    (sum, [other, n]) => add(sum, multiply(n, found.get(other) ?? ZERO)),
+    form.fixed,
+  );
+  found.set(unknown, divide(subtract(number, rest), times));
+  return true;
+}
+
+interface Told {
+  readonly form: Form;
+  readonly number: Fraction;
+}
+
+/** The unknowns found from what is told, the first first: again from the first at each one found. */
+function solved(
+  told: readonly Told[],
+  found: Map<string, Fraction>,
+): ReadonlyMap<string, Fraction> {
+  const one = told.some(({ form, number }) => finds(form, number, found));
+  return one ? solved(told, found) : found;
+}
+
+const toldOf = (scene: Pick<StripsRead, "strips" | "braces">): (Told | null)[] =>
+  scene.braces.map(({ over, number }) =>
+    number === null ? null : { form: formOf(scene.strips, over), number: fraction(number) },
+  );
+
+const isTold = (one: Told | null): one is Told => one !== null;
+
+/** What a number supposed makes of the scene, its strips as long as they are. */
+export function tried(
+  scene: Pick<StripsRead, "strips" | "braces" | "unit">,
+  supposed: Supposed,
+): Tried {
+  const told = toldOf(scene);
+  const forms = scene.braces.map(({ over }) => formOf(scene.strips, over));
+  const asked = askedAt(scene);
+  const found = new Map<string, Fraction>();
+  if ("unit" in supposed) found.set(UNIT, fraction(supposed.unit));
+  const first =
+    "asked" in supposed ? [{ form: forms[asked] as Form, number: fraction(supposed.asked) }] : [];
+  const unit = scene.unit === null ? [] : [{ form: unitForm, number: fraction(scene.unit) }];
+  // The unit told stands whatever is supposed, so that a "?" it settles is the one that breaks.
+  solved([...unit, ...first, ...told.filter(isTold)], found);
+  const braces = forms.map((form) => comesTo(form, found) as Fraction);
+  const wholes = scene.strips.map((strip) => comesTo(wholeForm(strip), found) as Fraction);
+  const breaks = (number: Fraction, i: number) => compare(braces[i] as Fraction, number) !== 0;
+  let broken = told.findIndex((one, i) => one !== null && breaks(one.number, i));
+  // A "?" that the numbers told leave nothing open is broken itself.
+  if (broken === -1 && "asked" in supposed && breaks(fraction(supposed.asked), asked)) {
+    broken = asked;
+  }
+  // So is one where every number told holds, but some amount is no whole number of things.
+  const one = found.get(UNIT) ?? null;
+  const amounts = [...(one === null ? [] : [one]), ...wholes, ...braces];
+  if (broken === -1 && !amounts.every(isWhole)) broken = asked;
+  return {
+    unit: one,
+    braces: braces.map((amount, i) =>
+      "asked" in supposed && i === asked ? fraction(supposed.asked) : amount,
+    ),
+    broken: broken === -1 ? null : broken,
+  };
+}
+
+/** The pieces a strip of an amount is cut into by a size. */
+export const piecesOf = (amount: number, size: number): Pieces => ({
+  full: Math.floor(amount / size),
+  rest: amount % size,
+});
+
+/**
+ * How many parts a strip shows at most, each with a width of its own; a whole cut into parts none,
+ * its parts held by how thin they get.
+ */
+export function partsShown(strip: Strip, whole: number): number {
+  if (strip.form === "units") return strip.units + Number(strip.more > 0);
+  if (strip.form === "into") return 0;
+  const { full, rest } = piecesOf(whole, strip.size);
+  return full + Number(rest > 0);
+}
+
+/**
+ * What the scene's numbers come to, or undefined with why they do not: a strip whose amount no
+ * number tells, two numbers that disagree, an amount that is no whole number of things from 1 to
+ * maxNumber — a part of any cut among them —, more parts than a panel shows, a part too thin beside
+ * the longest strip for its number, and a whole whose thinnest part would be less than a 24th of
+ * the longest strip.
+ */
+export function amountsOf(
+  scene: Pick<StripsRead, "strips" | "braces" | "unit">,
+  errors: SceneError[],
+): Amounts | undefined {
+  const { strips, braces, unit } = scene;
+  const before = errors.length;
+  const units = strips.some((strip) => strip.form === "units" && strip.units > 0);
+  if (unit !== null && !units) {
+    errors.push({ path: "/strips/unit", message: "a strip of units" });
+    return undefined;
+  }
+  const told = toldOf(scene);
+  const unitTold = unit === null ? [] : [{ form: unitForm, number: fraction(unit) }];
+  const found = solved([...unitTold, ...told.filter(isTold)], new Map());
+  const whole = new Map<string, number>();
+  for (const [i, strip] of strips.entries()) {
+    const path = `/strips/bars/${i}`;
+    const amount = comesTo(wholeForm(strip), found);
+    if (amount === null) {
+      errors.push({ path, message: "a strip whose amount the numbers told give" });
+      continue;
+    }
+    const each = strip.form === "units" && strip.units > 0 ? found.get(UNIT) : amount;
+    if (!isWhole(amount) || !isWhole(each as Fraction)) {
+      errors.push({ path, message: `amounts of whole numbers from 1 to ${maxNumber}` });
+      continue;
+    }
+    if (strip.form === "into") {
+      const parts = strip.cuts.map((cut, k) =>
+        divide(multiply(amount, leftAfter(strip, k)), fraction(cut.parts)),
+      );
+      if (!parts.every(isWhole)) {
+        errors.push({ path: `${path}/into`, message: "parts of whole numbers" });
+      }
+    }
+    if (strip.form === "by" && strip.size > amount.num) {
+      errors.push({ path: `${path}/by`, message: "a size the strip holds" });
+    }
+    whole.set(strip.id, amount.num);
+  }
+  if (errors.length > before) return undefined;
+  const amounts = braces.map(({ over }) => comesTo(formOf(strips, over), found) as Fraction);
+  for (const [i, amount] of amounts.entries()) {
+    const path = `/strips/braces/${i}`;
+    if (!isWhole(amount)) {
+      const message = `an amount of a whole number from 1 to ${maxNumber}`;
+      errors.push({ path, message });
+    }
+    const number = braces[i]?.number ?? null;
+    if (number !== null && compare(amount, fraction(number)) !== 0) {
+      errors.push({ path: `${path}/number`, message: "a number the others agree with" });
+    }
+  }
+  const most = braces.some(({ over }) => over.of === "all") ? maxPiecesBeside : maxPieces;
+  const longest = Math.max(...whole.values());
+  const unitOf = (strip: Strip) =>
+    strip.form === "units" && strip.units > 0 ? (found.get(UNIT) as Fraction).num : null;
+  for (const [i, strip] of strips.entries()) {
+    const path = `/strips/bars/${i}`;
+    const amount = whole.get(strip.id) as number;
+    if (partsShown(strip, amount) > most) {
+      errors.push({ path, message: `at most ${most} parts of a strip` });
+    }
+    const each = strip.form === "by" ? strip.size : strip.form === "units" ? unitOf(strip) : null;
+    if (each !== null && longest > each * most) {
+      errors.push({
+        path,
+        message: `equal parts no thinner than a ${most}th of the longest strip`,
+      });
+    }
+    // Of one figure a number needs half the room.
+    const thinnest = strip.form === "units" && strip.more < 10 ? maxThin : most;
+    if (strip.form === "units" && strip.more > 0 && longest > strip.more * thinnest) {
+      errors.push({
+        path: `${path}/more`,
+        message: `a part no thinner than a ${thinnest}th of the longest strip`,
+      });
+    }
+    if (strip.form !== "into") continue;
+    const thin = strip.cuts.reduce((n, cut) => n * cut.parts, 1);
+    if (longest * thin > amount * maxThin) {
+      errors.push({ path, message: "parts no thinner than a 24th of the longest strip" });
+    }
+  }
+  if (errors.length > before) return undefined;
+  return {
+    unit: units ? (found.get(UNIT) as Fraction).num : null,
+    whole,
+    braces: amounts.map((amount) => amount.num),
+  };
+}

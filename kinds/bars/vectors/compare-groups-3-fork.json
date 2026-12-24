@@ -1,0 +1,124 @@
+{
+  "description": "The fork of the lesson compare-groups, grade 3: Mia has four times as many cards as Ben, 60 together. 12 supposed in a part makes the 60, five parts of it; 28 and 32, four more in place of four times, and 15 and 60, the 60 in four parts, break the brace by both strips.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ben",
+          "label": "Ben",
+          "units": 1
+        },
+        {
+          "id": "mia",
+          "label": "Mia",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 60
+        },
+        {
+          "over": "mia",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "48",
+          "label": "12 and 48"
+        },
+        {
+          "id": "32",
+          "label": "28 and 32"
+        },
+        {
+          "id": "60",
+          "label": "15 and 60"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 12
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 12
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 28
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 28
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 15
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "48"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "unit": 12,
+      "bars": {
+        "ben": 12,
+        "mia": 48
+      }
+    }
+  }
+}

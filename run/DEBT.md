@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д112.
+Numbers are not reused: next — Д113.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -51,3 +51,4 @@ Numbers are not reused: next — Д112.
 | Д109 | The log of `moves` begins again at the state a widget is resumed at (`Trail` of `shell/widget.ts`): the protocol's `init` brings back a state and a version, and no moves, so on jugs the lines written before are gone; a road writes its own from the minute | T1059 of spec's E59 | a child who comes back to a task of pouring half way sees the jugs as they stood and a log of one line, and a line the log had before is not said to be there | when a child's log is found lost in an attempt: the moves in `state` and `resume` of the widget protocol, a minor version of it, by spec |
 | Д110 | A square to fill of `cells` has no thick lines of blocks of 2 by 2 and no signs < and > between cells (`kinds/cells/fill.ts`): the rows, the columns and the sums are its only rules | T1051 | the tasks of `rows-and-columns` of grade 3 with blocks or signs stand on the handwriting sheet or on options, with nothing to act out on the panel | a task of its own when such a task is written into the module: `blocks` and `signs` of `fill`, a clue each on the core of constraints, a thick line and a sign on the side drawn, a minor version |
 | Д111 | No scene of `cells` covers a field with copies of one piece that a learner turns: a set of figures lays each figure once, and `polyomino` counts places (`kinds/cells/polyomino.ts`) | T1051 | a task of `pieces` of grade 3 that covers a field with copies of one piece stands on the handwriting sheet or on options | a task of its own when such a task is written into the module: how many copies the set lays, the copies alike one state, within the kind's 3,000 states |
+| Д112 | `bars` counts heads and things one figure each: a fence's heads (`heads` of `kinds/bars/scene.ts`) are drawn, 12 at most, with no form that tells their number on a card; 20 to 30 heads in lines have none either; and the pictures the kinds share hold no tricycle, so a thing of three wheels is another thing or none | T1047 of spec's E59 | a task of Сам of grade 3 on heads and legs, with 20 to 30 animals or with tricycles, is told by its words and its number line alone, and the child draws it on the sheet | when the author wants such a task on the panel: a card of the number of heads over the fence first, as it needs no room; the tricycle with the next pictures drawn |

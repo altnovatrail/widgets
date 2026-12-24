@@ -13,8 +13,9 @@
 // environment's ENGINES names, all three without it.
 
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import { isObject } from "../../cores/json.ts";
 import { countsOf } from "../../kinds/bars/counts.ts";
-import { bars } from "../../kinds/bars/index.ts";
+import { things as bars } from "../../kinds/bars/index.ts";
 import {
   type Box,
   conformance,
@@ -121,6 +122,8 @@ bundleInEngines("bars", (on) => {
     everyVector,
     async () => {
       for (const { file, vector } of playedIn(on.engine, vectors, SAMPLE)) {
+        // Strips lie on a panel of their own, tried by its file.
+        if (isObject(vector.scene) && "strips" in vector.scene) continue;
         const ready = await open(vector.scene, { seed: vector.seed });
         expect(ready.result, file).toMatchObject({ kind: "bars" });
         const read = bars.read(vector.scene);

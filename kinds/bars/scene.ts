@@ -413,7 +413,7 @@ export const headsGroup = (groups: readonly Group[]): Group | undefined =>
   groups.find((group) => group.heads !== null);
 
 /** A text of 1 to maxLabel characters, as the schema's lengths count them. */
-function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
+export function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
   const length = typeof value === "string" ? [...value].length : 0;
   if (typeof value !== "string" || length < 1 || length > maxLabel) {
     errors.push({ path, message: `a text of 1 to ${maxLabel} characters` });
@@ -693,8 +693,11 @@ function readGroups(
   return errors.length > before ? undefined : groups;
 }
 
-function readOptions(value: unknown, errors: SceneError[]): Option[] | undefined {
-  const path = "/bars/options";
+export function readOptions(
+  value: unknown,
+  errors: SceneError[],
+  path = "/bars/options",
+): Option[] | undefined {
   const items = array(value, path, errors, minOptions, maxOptions);
   if (items === undefined) return undefined;
   const before = errors.length;

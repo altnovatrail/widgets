@@ -1,0 +1,31 @@
+{
+  "description": "A scene refused: 9 in a part makes 36, and the brace tells 35.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ann",
+          "units": 4
+        }
+      ],
+      "unit": 9,
+      "braces": [
+        {
+          "over": "ann",
+          "number": 35
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/strips/braces/0/number",
+        "message": "a number the others agree with"
+      }
+    ]
+  }
+}

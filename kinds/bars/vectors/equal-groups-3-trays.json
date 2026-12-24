@@ -1,0 +1,105 @@
+{
+  "description": "Step 1 of the key of the lesson equal-groups, grade 3: four trays of nine buns as one strip of four equal units, nine written in each, a \"?\" on the brace over them all; the buns are 36, and 13 is the trap of 9 and 4 added. A wrong option meets no goal, another tap moves the choice, and a tap on the option chosen lets it go.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "trays",
+          "label": "4 trays",
+          "units": 4
+        }
+      ],
+      "unit": 9,
+      "braces": [
+        {
+          "over": "trays",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "36",
+          "label": "36"
+        },
+        {
+          "id": "13",
+          "label": "13"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "13"
+        },
+        "state": {
+          "chosen": "13"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": "36"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "40"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "write": 9
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "trays",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "unit": 9,
+      "bars": {
+        "trays": 36
+      }
+    }
+  }
+}

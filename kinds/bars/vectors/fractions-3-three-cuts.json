@@ -1,0 +1,215 @@
+{
+  "description": "What is taken by three cuts, grade 3, the most states of a whole's cuts: a quarter of the stickers is given away, which leaves 36, then a third of what is left, then a half of the rest, 12 of them; the first gift was 12 too. The strip is cut into 4, into 3 and into 2 as the statement tells, a brace over a cut's parts there once the cut is made and its part taken.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "stickers",
+          "label": "Stickers",
+          "into": [
+            {
+              "parts": 4
+            },
+            {
+              "parts": 3
+            },
+            {
+              "parts": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "stickers",
+          "number": 12
+        },
+        {
+          "taken": "stickers",
+          "cut": 1,
+          "number": "?"
+        },
+        {
+          "left": "stickers",
+          "after": 1,
+          "number": 36
+        }
+      ],
+      "options": [
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {},
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "stickers": []
+      },
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "stickers",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [0]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "stickers",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "stickers",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1, 0]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "stickers",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1, 1]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "stickers",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1, 1, 0]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "stickers",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1, 1, 1]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 10
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1, 1, 1]
+          },
+          "supposed": {
+            "asked": 10
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "stickers",
+            "count": -1
+          }
+        },
+        "state": {
+          "cuts": {
+            "stickers": [1, 1, 0]
+          },
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "stickers": 48
+      }
+    }
+  }
+}

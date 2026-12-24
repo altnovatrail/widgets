@@ -499,7 +499,7 @@ function signOf(move: Exclude<ButtonMove, { readonly undo: true }>): string {
 }
 
 /** An arrow that turns back to the left, its middle given: its head, then its bend. */
-const backArrow = (x: number, y: number): Drawn =>
+export const backArrow = (x: number, y: number): Drawn =>
   path(
     "button-undo",
     `M${x - 3} ${y - 8} L${x - 8} ${y - 3} L${x - 3} ${y + 2} M${x - 8} ${y - 3} L${x + 3} ${y - 3} A5 5 0 0 1 ${x + 3} ${y + 7} L${x - 3} ${y + 7}`,

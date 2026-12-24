@@ -5,7 +5,7 @@
 // option as it stands, or why the rules refused it —, in English and in Russian.
 import { describe, expect, test } from "vitest";
 import { countsOf, packedOf } from "../../kinds/bars/counts.ts";
-import { bars } from "../../kinds/bars/index.ts";
+import { things as bars } from "../../kinds/bars/index.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
 import { movedParts, noWay, refusalWords, type Target, tapSaid, targets } from "./gesture.ts";
 import { type Layout, TARGET } from "./layout.ts";

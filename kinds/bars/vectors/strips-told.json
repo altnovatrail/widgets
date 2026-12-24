@@ -1,0 +1,93 @@
+{
+  "description": "Four strips of every form with no operation and no goal: the most strips, a part of its own number alone, a whole drawn cut with two parts crossed out, pieces of a size drawn cut, and a brace over what one strip has more than another.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "units": 3,
+          "more": 40
+        },
+        {
+          "id": "bo",
+          "label": "Bo",
+          "more": 100
+        },
+        {
+          "id": "cy",
+          "label": "Cy",
+          "into": [
+            {
+              "parts": 5,
+              "taken": 2
+            },
+            {
+              "parts": 3
+            }
+          ]
+        },
+        {
+          "id": "dee",
+          "label": "Dee",
+          "by": 60
+        }
+      ],
+      "braces": [
+        {
+          "over": "ann",
+          "number": 130
+        },
+        {
+          "more": "ann",
+          "than": "bo",
+          "number": 30
+        },
+        {
+          "over": "cy",
+          "number": 150
+        },
+        {
+          "left": "cy",
+          "number": 60
+        },
+        {
+          "over": "dee",
+          "number": 200
+        },
+        {
+          "over": "ann",
+          "from": 1,
+          "to": 2,
+          "number": "?"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "60"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 30
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

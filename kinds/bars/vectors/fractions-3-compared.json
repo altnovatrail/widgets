@@ -1,0 +1,165 @@
+{
+  "description": "Two parts of one whole compared, grade 3: a third of 24 plums, and two of the four parts of 24. Each strip stands cut, its parts for the learner to take; the \"?\" over what is taken of the first is 8.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "third",
+          "label": "A third of 24",
+          "into": [
+            {
+              "parts": 3
+            }
+          ]
+        },
+        {
+          "id": "half",
+          "label": "Two of 4 parts of 24",
+          "into": [
+            {
+              "parts": 4,
+              "taken": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "third",
+          "number": 24
+        },
+        {
+          "over": "half",
+          "number": 24
+        },
+        {
+          "taken": "third",
+          "number": "?"
+        },
+        {
+          "taken": "half",
+          "number": 12
+        }
+      ],
+      "options": [
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    },
+    "operations": {
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "third": [0],
+        "half": [0]
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "half",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "third": [0],
+            "half": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "third",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "third": [1],
+            "half": [2]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "cuts": {
+            "third": [1],
+            "half": [2]
+          },
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "half",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "half",
+            "count": 5
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "plums",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "third": 24,
+        "half": 24
+      }
+    }
+  }
+}

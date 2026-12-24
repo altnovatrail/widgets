@@ -1,0 +1,181 @@
+{
+  "description": "The fork of the lesson equal-groups, grade 3: three boxes hold 27 pens, how many do seven such boxes hold? Two strips of one unit, 27 on the brace over three, \"?\" over seven. Each option is played by a number supposed: 9 in a box makes the 27 and 63; 31, four more pens for four more boxes, and 9 leave the 27 broken, its brace ringed. The next move takes a supposition away, and it meets no goal.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "three",
+          "label": "3 boxes",
+          "units": 3
+        },
+        {
+          "id": "seven",
+          "label": "7 boxes",
+          "units": 7
+        }
+      ],
+      "braces": [
+        {
+          "over": "three",
+          "number": 27
+        },
+        {
+          "over": "seven",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "63",
+          "label": "63"
+        },
+        {
+          "id": "31",
+          "label": "31"
+        },
+        {
+          "id": "9",
+          "label": "9"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 9
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 31
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 31
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 9
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 9
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 63
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 63
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "63"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "63"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "31"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "31"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 1000
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 1000
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 9,
+            "asked": 63
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 63,
+    "asks": "value",
+    "witness": {
+      "unit": 9,
+      "bars": {
+        "three": 27,
+        "seven": 63
+      }
+    }
+  }
+}

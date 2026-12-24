@@ -12,11 +12,14 @@
 // put on the thing stands on its place. The cells past the bar's end and the lines of pairs come
 // with the state and are the panel's alone. A lesson's step may hide an option, by its ID, every
 // option once each is named, the button of deal or of pack, "undo" with it, and the button that
-// grows a fence's heads or passes a year, "year-back" with it; nothing else of the kind hides.
+// grows a fence's heads or passes a year, "year-back" with it; nothing else of the kind hides. The
+// parts of a scene of strips are stripsParts.ts's.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
+import { type AnyScene, isStrips } from "./modes.js";
 import { type Group, maxHeld, maxItems, packOf, packPart, thingPart } from "./scene.js";
+import { type StripsPart, stripsParts } from "./stripsParts.js";
 
 export type Part =
   | { readonly id: string; readonly of: "group"; readonly group: string }
@@ -52,7 +55,7 @@ export const YEAR_BACK_PART = "year-back";
 
 /** The options a lesson's step hides, by their parts: each one named, every one where all are. */
 export const hiddenOptions = (
-  scene: Pick<Scene, "options">,
+  scene: Pick<AnyScene, "options">,
   hidden: readonly string[],
 ): ReadonlySet<string> =>
   hiddenSection(
@@ -185,7 +188,13 @@ function rowKinds(scene: Scene): string[] {
  * things, the boxes, the buttons and the options but those the step's hidden parts hide. Any other
  * ID hides nothing.
  */
-export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
+export function parts(scene: Scene, hidden?: readonly string[]): Part[];
+export function parts(scene: AnyScene, hidden?: readonly string[]): (Part | StripsPart)[];
+export function parts(scene: AnyScene, hidden: readonly string[] = []): (Part | StripsPart)[] {
+  return isStrips(scene) ? stripsParts(scene, hidden) : thingsParts(scene, hidden);
+}
+
+function thingsParts(scene: Scene, hidden: readonly string[]): Part[] {
   const rows = scene.rows !== null;
   const out: Part[] = [];
   if (rows && scene.by === "kind") {
@@ -219,5 +228,5 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
 }
 
 /** The options in words, that a task's own buttons say already, by their parts. */
-export const offered = (scene: Pick<Scene, "options">): readonly string[] =>
+export const offered = (scene: Pick<AnyScene, "options">): readonly string[] =>
   (scene.options ?? []).map((option) => optionPart(option.id));

@@ -1,0 +1,131 @@
+{
+  "description": "The fork of the lesson fractions, grade 3: a quarter of the cards is gone and 12 are left, how many were there at first? The strip stands cut in four with one part crossed out. 16 supposed leaves the 12; 15, a quarter of the 12 put back, and 48, four times the 12, do not, the brace of the 12 ringed.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "cards",
+          "label": "Cards",
+          "into": [
+            {
+              "parts": 4
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "cards",
+          "number": "?"
+        },
+        {
+          "left": "cards",
+          "number": 12
+        }
+      ],
+      "options": [
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 16
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 15
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 48
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 48
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "16"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 4
+          }
+        },
+        "refused": "not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "cards": 16
+      }
+    }
+  }
+}

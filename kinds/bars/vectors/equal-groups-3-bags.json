@@ -1,0 +1,171 @@
+{
+  "description": "Steps 2 to 4 of the key of the lesson equal-groups, grade 3: the 36 buns as one strip cut by fives, a bag a tap, until seven bags are full and one bun is left; every bun goes, so the bags are 8, the one left over in a bag of its own, and 7 is the trap. A cut past the last full bag is refused, and the options are parts other steps hide.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "buns",
+          "label": "36 buns",
+          "by": 5
+        }
+      ],
+      "braces": [
+        {
+          "over": "buns",
+          "number": 36
+        }
+      ],
+      "options": [
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "pieces": {
+        "bar": "buns",
+        "rest": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "buns": 0
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "buns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "buns": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "buns",
+            "count": 6
+          }
+        },
+        "state": {
+          "cuts": {
+            "buns": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "buns",
+            "count": 1
+          }
+        },
+        "refused": "short"
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "buns",
+            "count": 8
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "cuts": {
+            "buns": 0
+          },
+          "chosen": "7"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "cuts": {
+            "buns": 0
+          },
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "buns",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "bags",
+            "count": 1
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "buns",
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "refused": "no-option"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "buns": 36
+      }
+    }
+  }
+}
