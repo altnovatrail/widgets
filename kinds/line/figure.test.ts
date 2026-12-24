@@ -3,7 +3,7 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
-import { maxSide, mostSquares, squarePart, squaresOf } from "./figure.ts";
+import { maxSide, mostSquares, squarePart, squaresOf, whitesOf } from "./figure.ts";
 import { line } from "./index.ts";
 import { registry } from "./registry.ts";
 import { lineSchema, schemaId } from "./schema.ts";
@@ -44,6 +44,18 @@ describe("a figure of squares", () => {
     ]);
   });
 
+  test("leaves its white squares, drawn alone, out of the count, and is refused with no other", () => {
+    const floor = { figure: ["###", "#o#", "+++"] };
+    expect(squaresOf(floor)).toHaveLength(8);
+    expect(whitesOf(floor)).toEqual([{ row: 2, column: 2, added: false }]);
+    const bare = row([["oo"]]);
+    expect(errors(bare)).toEqual([
+      ["/line/things/s1/figure", expect.stringContaining("a square at least")],
+    ]);
+    expect(valid(bare)).toBe(false);
+    expect(valid(row([["###", "#o#", "+++"]]))).toBe(true);
+  });
+
   test("is read with the side of the line's largest, so that every square is one size", () => {
     const read = line.read(row([["#"], ["#.", "#+"], ["###+"]]));
     if (!read.ok) throw new Error(JSON.stringify(read.errors));
@@ -56,9 +68,9 @@ describe("a figure of squares", () => {
   test.each([
     [["#", "##"], "rows of one length", true],
     [["..", ".."], 'a square at least, "#" or "+"', false],
-    [["#x"], `rows of 1 to ${maxSide} cells, each ".", "#" or "+"`, false],
-    [[7], `rows of 1 to ${maxSide} cells, each ".", "#" or "+"`, false],
-    [["#".repeat(maxSide + 1)], `rows of 1 to ${maxSide} cells, each ".", "#" or "+"`, false],
+    [["#x"], `rows of 1 to ${maxSide} cells, each ".", "#", "+" or "o"`, false],
+    [[7], `rows of 1 to ${maxSide} cells, each ".", "#", "+" or "o"`, false],
+    [["#".repeat(maxSide + 1)], `rows of 1 to ${maxSide} cells, each ".", "#", "+" or "o"`, false],
     [[], "an array of 1 to 10 items", false],
     ["#", "an array of 1 to 10 items", false],
   ])("refuses %j", (figure, message, schema) => {

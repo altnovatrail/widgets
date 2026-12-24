@@ -1,9 +1,9 @@
 // A figure of squares as the stage lays it: every figure of a line on cells of one size, by the
 // largest among them, standing on the ground of its place in the middle; the squares that were
 // there before in one colour, those a stage added in another with a mark on each, so that the two
-// are told apart without the hue. And where a square lies on a place, for its part. Nothing here
-// names the DOM.
-import { type Figure, type Square, squaresOf } from "../../kinds/line/figure.js";
+// are told apart without the hue; and the white squares, which no count takes, with an edge. And
+// where a square lies on a place, for its part. Nothing here names the DOM.
+import { type Figure, type Square, squaresOf, whitesOf } from "../../kinds/line/figure.js";
 import type { Box, Point } from "../frame.js";
 import { circle, type Drawn, rect, VIEW } from "./shapes.js";
 
@@ -23,17 +23,24 @@ export function cellOf(figure: Figure, square: Square): Box {
   };
 }
 
-/** The figure's squares, each with its mark where the stage added it. */
-export const figureFigures = (figure: Figure): Drawn[] =>
-  squaresOf(figure).flatMap((square) => {
-    const { x, y, width } = cellOf(figure, square);
-    const off = width * APART;
-    const side = width - 2 * off;
-    const body = rect(square.added ? "p-orange" : "p-blue", x + off, y + off, side, side, side / 8);
-    return square.added
-      ? [body, circle("m-orange", x + width / 2, y + width / 2, side / 6)]
-      : [body];
-  });
+/** A square of a figure in a paint, a little in from its cell. */
+function bodyOf(look: string, { x, y, width }: Box): Drawn {
+  const off = width * APART;
+  const side = width - 2 * off;
+  return rect(look, x + off, y + off, side, side, side / 8);
+}
+
+/** The figure's squares: the white ones, then those counted, each with its mark where the stage added it. */
+export const figureFigures = (figure: Figure): Drawn[] => [
+  ...whitesOf(figure).map((square) => bodyOf("p-white", cellOf(figure, square))),
+  ...squaresOf(figure).flatMap((square) => {
+    const cell = cellOf(figure, square);
+    if (!square.added) return [bodyOf("p-blue", cell)];
+    const { x, y, width } = cell;
+    const mark = circle("m-orange", x + width / 2, y + width / 2, (width * (1 - 2 * APART)) / 6);
+    return [bodyOf("p-orange", cell), mark];
+  }),
+];
 
 /** The box of a square of a figure drawn at a side about a point. */
 export function squareBox(figure: Figure, square: Square, at: Point, side: number): Box {

@@ -1655,7 +1655,7 @@
           "unevaluatedProperties": false
         },
         "squares": {
-          "description": "Whether each square of a figure on a place is a part of its own, \"square-<place>-<row>-<column>\", its row and column counted from the top left, so that a lesson's step rings the squares a stage added. An open row of things alone, of at most 5 places, not laid in lines, with no names, letters or posts, its figures at most 5 cells along a side on a row of 2 places, 3 on 3 and 2 on 4 or 5, so that a finger takes a square. False where left out; it changes no rule.",
+          "description": "Whether each square of a figure on a place that its number counts is a part of its own, \"square-<place>-<row>-<column>\", its row and column counted from the top left, so that a lesson's step rings the squares a stage added. An open row of things alone, of at most 5 places, not laid in lines, with no names, letters or posts, its figures at most 5 cells along a side on a row of 2 places, 3 on 3 and 2 on 4 or 5, so that a finger takes a square. False where left out; it changes no rule.",
           "type": "boolean"
         },
         "shown": {
@@ -3714,18 +3714,18 @@
           ]
         },
         {
-          "description": "A figure of squares, a stage of a row that grows; its number, for the rule of a row, is its count of squares.",
+          "description": "A figure of squares, a stage of a row that grows; its number, for the rule of a row, is its count of squares \"#\" and \"+\".",
           "type": "object",
           "properties": {
             "figure": {
-              "description": "The rows of the figure's cells from the top, 1 to 10, all of one length: \"#\" a square that was there before, \"+\" one the stage added, drawn in another colour with a mark, \".\" nothing. All the figures of a line are drawn at one scale, each on the ground of its place.",
+              "description": "The rows of the figure's cells from the top, 1 to 10, all of one length: \"#\" a square that was there before, \"+\" one the stage added, drawn in another colour with a mark, \"o\" a white one, drawn and never counted, \".\" nothing. All the figures of a line are drawn at one scale, each on the ground of its place.",
               "type": "array",
               "items": {
                 "description": "A row of cells.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 10,
-                "pattern": "^[.#+]+$"
+                "pattern": "^[.#+o]+$"
               },
               "minItems": 1,
               "maxItems": 10,

@@ -3,7 +3,7 @@
 // the rules refused, what it says of the solver where a lesson's step or the tutor asks, and the
 // names of the things on places. A language it lacks falls back to English.
 
-import { squaresOf } from "../../kinds/line/figure.js";
+import { squaresOf, whitesOf } from "../../kinds/line/figure.js";
 import type { Way } from "../../kinds/line/gears.js";
 import type { Body } from "../../kinds/line/look.js";
 import {
@@ -134,8 +134,8 @@ const words = {
     least: "the least",
     jump: (back: boolean, upright: boolean): string =>
       upright ? (back ? "Jump down" : "Jump up") : back ? "Jump back" : "Jump forward",
-    figure: (squares: number, added: number): string =>
-      `a figure of ${squares} ${squares === 1 ? "square" : "squares"}${added === 0 ? "" : `, ${added} added`}`,
+    figure: (squares: number, added: number, white: number): string =>
+      `a figure of ${squares} ${squares === 1 ? "square" : "squares"}${added === 0 ? "" : `, ${added} added`}${white === 0 ? "" : `, and ${white} white`}`,
     square: (row: number, column: number, place: number, added: boolean): string =>
       `Square of place ${place}, row ${row}, column ${column}${added ? ", added" : ""}`,
     brace: (from: number, to: number, worth: string): string =>
@@ -280,8 +280,8 @@ const words = {
     least: "наименьшее",
     jump: (back: boolean, upright: boolean): string =>
       upright ? (back ? "Прыжок вниз" : "Прыжок вверх") : back ? "Прыжок назад" : "Прыжок вперёд",
-    figure: (squares: number, added: number): string =>
-      `фигура из ${squares} ${squares % 10 === 1 && squares % 100 !== 11 ? "клетки" : "клеток"}${added === 0 ? "" : `, добавлено: ${added}`}`,
+    figure: (squares: number, added: number, white: number): string =>
+      `фигура из ${squares} ${squares % 10 === 1 && squares % 100 !== 11 ? "клетки" : "клеток"}${added === 0 ? "" : `, добавлено: ${added}`}${white === 0 ? "" : `, и белых: ${white}`}`,
     square: (row: number, column: number, place: number, added: boolean): string =>
       `Клетка на месте ${place}, ряд ${row}, столбец ${column}${added ? ", добавлена" : ""}`,
     brace: (from: number, to: number, worth: string): string =>
@@ -712,7 +712,7 @@ function russianDots(n: number): string {
 
 /**
  * What a thing is, in words: a bead by its colour, a shape with its colour, a card, a picture, a
- * figure by its squares and how many of them its stage added.
+ * figure by its squares, how many of them its stage added, and its white ones.
  */
 export function thingName(thing: Thing, lang: Language): string {
   if ("bead" in thing) return colourWords[lang][thing.bead][1];
@@ -728,7 +728,8 @@ export function thingName(thing: Thing, lang: Language): string {
   }
   if ("figure" in thing) {
     const squares = squaresOf(thing);
-    return text(lang).figure(squares.length, squares.filter((square) => square.added).length);
+    const added = squares.filter((square) => square.added).length;
+    return text(lang).figure(squares.length, added, whitesOf(thing).length);
   }
   return thing.name ?? pictureWords[thing.picture][lang === "ru" ? 1 : 0];
 }

@@ -1,5 +1,5 @@
 {
-  "description": "The answer of the fork of grade 3's lesson of patterns: stage 10 by the step of 3 has 4 and nine steps, 31, and not 32, stage 5 twice.",
+  "description": "The answer of the fork of grade 3's lesson of patterns: stage 10 by the step of 3 has 4 and nine steps, 31, and not 32, stage 5 twice, nor 34, a step too many.",
   "scene": {
     "line": {
       "places": 10,
@@ -26,12 +26,12 @@
         "c32": {
           "card": 32
         },
-        "c40": {
-          "card": 40
+        "c34": {
+          "card": 34
         }
       },
       "holds": ["c4", "c7", "c10", "c13", "c16", null, null, null, null, "?"],
-      "box": ["c31", "c32", "c40"]
+      "box": ["c31", "c32", "c34"]
     },
     "operations": {
       "choose": {}
@@ -59,6 +59,16 @@
         "state": {
           "posts": [],
           "chosen": "c32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c34"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c34"
         },
         "goal": false
       },

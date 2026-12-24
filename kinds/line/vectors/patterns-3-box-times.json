@@ -1,0 +1,56 @@
+{
+  "description": "The last stage of grade 3's lesson of patterns, its first step: the riddle's letter H, only to look at, with the counts of steps to stage 41 among the options, 40, beside 41, the stage's own number, and 4, the squares a step adds. The step's marks judge the card tapped; the goal is the row's, the 167 squares of stage 41.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "h1": {
+          "figure": ["#.#", "###", "#.#"]
+        },
+        "h2": {
+          "figure": ["+.+", "#.#", "###", "#.#", "+.+"]
+        },
+        "h3": {
+          "figure": ["+.+", "#.#", "#.#", "###", "#.#", "#.#", "+.+"]
+        },
+        "c4": {
+          "card": 4
+        },
+        "c40": {
+          "card": 40
+        },
+        "c41": {
+          "card": 41
+        }
+      },
+      "holds": ["h1", "h2", "h3"],
+      "box": ["c4", "c40", "c41"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 41
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 167,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [7, 11, 15]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "The fork of grade 3's lesson of patterns: stages 1 to 5 have 4, 7, 10, 13 and 16 squares, cards; how many has stage 10? The options 32, stage 5 twice, and 40, ten steps of 4, are the lesson's; the right one is played as stage 10 supposed: 19, 22, 25 and 28 laid on places 6 to 9 by the row's step, one more to come.",
+  "description": "The fork of grade 3's lesson of patterns: stages 1 to 5 have 4, 7, 10, 13 and 16 squares, cards; how many has stage 10? Each option supposes the place its way is seen on: twice stage 5 on place 2, where 7 is not twice 4; ten stages of 4 on place 1, the only one with 4 to lay; five more steps of 3 on place 10, the four numbers before it laid by the row's step and its own left out. Those four cards are named by their order, not their numbers. The options 31, 32 and 34 are the step's after the right one.",
   "scene": {
     "line": {
       "places": 10,
@@ -20,20 +20,30 @@
         "c16": {
           "card": 16
         },
-        "c19": {
+        "more-1": {
           "card": 19
         },
-        "c22": {
+        "more-2": {
           "card": 22
         },
-        "c25": {
+        "more-3": {
           "card": 25
         },
-        "c28": {
+        "more-4": {
           "card": 28
+        },
+        "c31": {
+          "card": 31
+        },
+        "c32": {
+          "card": 32
+        },
+        "c34": {
+          "card": 34
         }
       },
-      "holds": ["c4", "c7", "c10", "c13", "c16", null, null, null, null, "?"]
+      "holds": ["c4", "c7", "c10", "c13", "c16", null, null, null, null, "?"],
+      "box": ["c31", "c32", "c34"]
     },
     "operations": {
       "suppose": {}
@@ -52,13 +62,27 @@
       {
         "move": {
           "suppose": {
-            "at": 7
+            "at": 2
           }
         },
         "state": {
           "posts": [],
           "supposed": {
-            "at": 7
+            "at": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "at": 1
           }
         },
         "goal": false

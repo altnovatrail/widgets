@@ -88,6 +88,11 @@ export interface Layout {
   readonly picture: number;
   /** How far a post reaches out from its place's thing, its picture or its bare length. */
   readonly post: number;
+  /**
+   * Whether the frame of a gap runs from the middle of one place to the middle of the next, with the
+   * room for a hop over it kept over the things: a row of figures of squares that are no parts.
+   */
+  readonly strides?: true;
   /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
   readonly under: number;
   /**
@@ -189,6 +194,11 @@ export const SLOT_EDGE = 5;
 export const ABOVE = 18;
 export const RAISED = 56;
 export const HAIR = 5;
+/**
+ * The room a row of figures keeps over a hop's top, for half its stroke: a host draws a hop over a
+ * gap as half a circle on the top of the gap's frame, as wide as the frame.
+ */
+export const HOP_OVER = 4;
 /** A thing on a round ring is at most this share of the ring's radius: on a phone's sheet, 200 across. */
 export const RING_THING = 6 / 17;
 /** The least side of the frame of a gap between two places along the line. */
@@ -400,6 +410,17 @@ export const nameOf = (thing: Thing | undefined): string | undefined =>
 const holdsFigures = (line: Line): boolean =>
   [...line.things.values()].some((thing) => "figure" in thing);
 
+/**
+ * Whether a row's gaps are framed from the middle of one place to the middle of the next: a row of
+ * figures, whose steps from stage to stage a child hops, and between two of which only a few pixels
+ * lie. Where their squares are parts, those are what a finger takes, and the gaps stay between them.
+ */
+const strides = (line: Line): boolean => holdsFigures(line) && !line.squares;
+
+/** The room over a row of things in slots of a width, from their tops, for the marks' rings and hops. */
+const overThings = (line: Line, slot: number): number =>
+  strides(line) ? Math.max(ABOVE, slot / 2 + HOP_OVER) : ABOVE;
+
 /** Whether a row writes words under its things: its things' names, or those of its ends. */
 const wordsUnder = (line: Line): boolean => line.endWords || named(line);
 
@@ -473,7 +494,8 @@ export function layout(
     const drawn = holdsFigures(line);
     const s = Math.min(drawn ? FIGURE.slot : SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
     thing = drawn ? figureSize(s) : thingSize(s);
-    const y = thing / 2 + (raised ? RAISED : ABOVE);
+    const over = overThings(line, s);
+    const y = thing / 2 + (raised ? Math.max(RAISED, over) : over);
     const x0 = (width - all * s) / 2;
     if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
     spots = Array.from({ length: n }, (_, i) => ({
@@ -583,7 +605,10 @@ export function layout(
   if (line.braces !== null && shape === "row") {
     const y = (spots[0] as Spot).at.y;
     const post = postReach(line, pitch, 0) + UNDER_BRACE.counts;
-    const reach = (thing ?? 0) / 2 + (holds && !raised ? UNDER_BRACE.rings : post);
+    const room = holds && !raised ? UNDER_BRACE.rings : post;
+    // Over a row of figures the hops go under the braces, whatever else the scene plays there.
+    const hops = holds && strides(line) ? overThings(line, pitch) : 0;
+    const reach = (thing ?? 0) / 2 + Math.max(room, hops);
     const xOf = (place: number) => (spots[place - line.first] as Spot).at.x;
     const down = { x: 0, y: Math.max(0, rowRoom(line, xOf, width) + reach - y) };
     braces = rowBraces(line, xOf, width, y + down.y - reach);
@@ -631,6 +656,7 @@ export function layout(
     out: side / 2,
     picture,
     post: picture > 0 ? POST_PICTURE.off + picture : POST,
+    ...(shape === "row" && holds && strides(line) ? { strides: true } : {}),
     under,
     ...(letters === undefined ? {} : { letters }),
     ...(names === undefined ? {} : { names }),
@@ -1146,8 +1172,10 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
 
 /**
  * The frame of the gap between a place and the next, by the first's index, round a ring past the
- * last: on a line of things between the things, on a line of posts between the posts — as high as
- * a post, out from the line, and along it the room between their pictures, at least `GAP_LEAST`.
+ * last: on a line of things between the things, on a row of figures from the middle of one place to
+ * the middle of the next, so that a hop over it is a stride from stage to stage, on a line of posts
+ * between the posts — as high as a post, out from the line, and along it the room between their
+ * pictures, at least `GAP_LEAST`.
  */
 export function gapFrame(l: Layout, index: number): Frame {
   const a = l.spots[index] as Spot;
@@ -1159,12 +1187,25 @@ export function gapFrame(l: Layout, index: number): Frame {
     const edge = 2 * (l.width - GAP_LEAST / 2 - 1) - a.at.x;
     return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
   }
-  if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
   const d = sub(b.at, a.at);
+  if (l.strides) return turnedFrame(add(a.at, d, 0.5), unit(d), length(d), l.thing);
+  if (l.thing > 0) return frameBetween(a.at, b.at, l.thing);
   const normal = unit(add(a.normal, b.normal));
   const mid = add(add(a.at, d, 0.5), normal, l.post / 2);
   const along = Math.max(GAP_LEAST, length(d) - Math.max(l.picture, 8));
   return turnedFrame(mid, unit(d), along, l.post);
+}
+
+/**
+ * What outlines the gap between a place and the next where a mark shows it: its frame, or on a row
+ * whose gaps run from middle to middle the hop over it, half a circle on the frame's top as a host
+ * draws one, since the frame's sides would cut the figures on both places.
+ */
+export function gapOutline(l: Layout, index: number): string {
+  const { box, outline } = gapFrame(l, index);
+  if (!l.strides) return outline;
+  const r = round(box.width / 2);
+  return `M ${pt(box)} A ${r} ${r} 0 0 1 ${pt({ x: box.x + box.width, y: box.y })}`;
 }
 
 /** A rectangle with rounded corners, as an SVG path's data. */

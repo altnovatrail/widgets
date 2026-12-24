@@ -1,5 +1,5 @@
 {
-  "description": "The key of grade 3's lesson of patterns: stages 1 to 3 of a figure of 4, 7 and 10 squares, stages 4 and 5 not drawn, their places empty. The goal asks how many squares stage 15 has: a figure's number is its count of squares, the step 3, so 4 and 14 steps of 3, 46. The card 49, a step for every stage, is no answer.",
+  "description": "The key of grade 3's lesson of patterns, its last step: the row of the step before with the squares of stage 15 among the options. A figure's number is its count of squares, the step 3, so 4 and 14 steps of 3, 46; the cards 49, a step for every stage, 45, 3 for every stage, and 43, a step missing, are no answer. Only to look at, as the lesson's marks judge the card tapped.",
   "scene": {
     "line": {
       "places": 5,
@@ -30,9 +30,7 @@
       "holds": ["s1", "s2", "s3", null, null],
       "box": ["c43", "c45", "c46", "c49"]
     },
-    "operations": {
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "pattern": {
         "ask": "number",
@@ -43,35 +41,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "choose": "c49"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c49"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "c46"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "c46"
-        },
-        "goal": true
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 46,
     "asks": "value",

@@ -1,0 +1,46 @@
+{
+  "description": "The first task of the stage solved alone in grade 3's lesson of patterns, the twin of patterns-floor-blue-border: a square floor of white tiles in a border of blue ones, 3, 4 and 5 tiles a side. The white tiles are drawn and not counted, so the figures' numbers are the blue tiles, 8, 12 and 16; the goal asks stage 6, 8 and five steps of 4, 28. Only to look at, as the answer is a button beside the sheet.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "f1": {
+          "figure": ["###", "#o#", "###"]
+        },
+        "f2": {
+          "figure": ["####", "#oo#", "#oo#", "####"]
+        },
+        "f3": {
+          "figure": ["#####", "#ooo#", "#ooo#", "#ooo#", "#####"]
+        }
+      },
+      "holds": ["f1", "f2", "f3"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 6
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [8, 12, 16]
+    }
+  }
+}

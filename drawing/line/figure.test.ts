@@ -105,8 +105,19 @@ describe("the squares that are parts", () => {
   });
 
   test("are named by where they are, one added said so, and marked by a frame", () => {
+    const grown = scene({
+      line: {
+        places: 2,
+        things: { s1: { figure: ["#", "#"] }, s2: { figure: ["..", "#.", "#.", "#+"] } },
+        holds: ["s1", "s2"],
+        first: 1,
+        squares: true,
+      },
+      operations: {},
+    });
+    const [added, laid] = [picture(grown, line.start(grown)), layout(grown.line, PHONE)];
     const label = (lang: "en" | "ru") =>
-      stageParts(shown, l, lang).find((part) => part.id === "square-2-4-2");
+      stageParts(added, laid, lang).find((part) => part.id === "square-2-4-2");
     expect(label("en")).toMatchObject({
       label: "Square of place 2, row 4, column 2, added",
       look: "added",

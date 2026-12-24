@@ -25,7 +25,7 @@ import {
   beside,
   between,
   DIGIT,
-  gapFrame,
+  gapOutline,
   isOmitted,
   type Layout,
   letterRoom,
@@ -428,7 +428,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
     const first = shown.gapped ? gapBetween(shown, l, mark.id) : -1;
     if (first >= 0) {
-      laid.push({ kind: mark.kind, outline: gapFrame(l, first).outline });
+      laid.push({ kind: mark.kind, outline: gapOutline(l, first) });
       continue;
     }
     const row = lineRow(shown, l, mark.id);
