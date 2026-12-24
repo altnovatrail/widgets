@@ -6,8 +6,7 @@
       "clocks": [
         {
           "id": "T",
-          "time": "8:10",
-          "label": "T"
+          "time": "8:10"
         }
       ],
       "rows": [["T"]]
