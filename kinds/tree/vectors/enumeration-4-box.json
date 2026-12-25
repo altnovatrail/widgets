@@ -1,0 +1,151 @@
+{
+  "description": "Grade 4's lesson of ways, the box: the riddle's four friends and 6 hugs with the cat's and the owl's branches to grow, where the owl's end with the cat is the cat's with the owl again, joined to it.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "giraffe": {
+        "picture": "giraffe"
+      }
+    },
+    "from": ["cat", "owl", "penguin", "giraffe"],
+    "pick": 2,
+    "ways": "sets",
+    "grows": ["cat", "owl"],
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "owl"
+        },
+        "state": {
+          "grown": ["cat", "owl", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "owl"
+        },
+        "state": {
+          "grown": ["owl", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "owl", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "penguin"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "grow": "cat.owl"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "refused": "grown"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.owl",
+        "cat.penguin",
+        "cat.giraffe",
+        "owl.penguin",
+        "owl.giraffe",
+        "penguin.giraffe"
+      ],
+      "joined": {
+        "owl.cat": "cat.owl",
+        "penguin.cat": "cat.penguin",
+        "penguin.owl": "owl.penguin",
+        "giraffe.cat": "cat.giraffe",
+        "giraffe.owl": "owl.giraffe",
+        "giraffe.penguin": "penguin.giraffe"
+      }
+    }
+  }
+}

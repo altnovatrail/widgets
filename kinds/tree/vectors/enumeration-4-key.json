@@ -1,0 +1,127 @@
+{
+  "description": "Grade 4's lesson of ways, the Key, steps 1 and 2: five players, every two play one match; the tree of who plays whom has 20 ends, each match twice; the cat's branch alone grows, four ends.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "fox": {
+        "picture": "fox"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "bear": {
+        "picture": "bear"
+      }
+    },
+    "from": ["cat", "fox", "owl", "penguin", "bear"],
+    "pick": 2,
+    "ways": "lists",
+    "grows": ["cat"],
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "20",
+        "label": "20"
+      },
+      {
+        "id": "25",
+        "label": "25"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "fox"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "grow": "cat.fox"
+        },
+        "refused": "no-node"
+      },
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "cat.fox"
+        },
+        "refused": "leaf"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.fox",
+        "cat.owl",
+        "cat.penguin",
+        "cat.bear",
+        "fox.cat",
+        "fox.owl",
+        "fox.penguin",
+        "fox.bear",
+        "owl.cat",
+        "owl.fox",
+        "owl.penguin",
+        "owl.bear",
+        "penguin.cat",
+        "penguin.fox",
+        "penguin.owl",
+        "penguin.bear",
+        "bear.cat",
+        "bear.fox",
+        "bear.owl",
+        "bear.penguin"
+      ]
+    }
+  }
+}

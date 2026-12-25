@@ -1,0 +1,97 @@
+{
+  "description": "Grade 4's lesson of ways, the Key, step 3: the cat's and the fox's branches grown side by side, so that the match of the two stands on both, cat.fox and fox.cat; a way is a list, so neither is joined to the other; no number is asked.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "fox": {
+        "picture": "fox"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "bear": {
+        "picture": "bear"
+      }
+    },
+    "from": ["cat", "fox", "owl", "penguin", "bear"],
+    "pick": 2,
+    "ways": "lists",
+    "grows": ["cat", "fox"],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "fox"
+        },
+        "state": {
+          "grown": ["cat", "fox", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "owl"
+        },
+        "refused": "closed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.fox",
+        "cat.owl",
+        "cat.penguin",
+        "cat.bear",
+        "fox.cat",
+        "fox.owl",
+        "fox.penguin",
+        "fox.bear",
+        "owl.cat",
+        "owl.fox",
+        "owl.penguin",
+        "owl.bear",
+        "penguin.cat",
+        "penguin.fox",
+        "penguin.owl",
+        "penguin.bear",
+        "bear.cat",
+        "bear.fox",
+        "bear.owl",
+        "bear.penguin"
+      ]
+    }
+  }
+}

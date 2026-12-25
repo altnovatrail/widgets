@@ -1,0 +1,96 @@
+{
+  "description": "Grade 4's lesson of ways, On your own, its third task, the twin of enumeration-red-toy-car-plates: odd four-digit numbers of the tiles 0, 3, 4 and 7, the 0 not first, the 0 and the 4 not last, 8 of 24; the rows of the 4's branch alone are kept, for the pen.",
+  "scene": {
+    "things": {
+      "zero": {
+        "card": 0
+      },
+      "three": {
+        "card": 3
+      },
+      "four": {
+        "card": 4
+      },
+      "seven": {
+        "card": 7
+      }
+    },
+    "from": ["zero", "three", "four", "seven"],
+    "pick": 4,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "zero",
+        "is": "not-at",
+        "place": "left-end"
+      },
+      {
+        "who": "zero",
+        "is": "not-at",
+        "place": "right-end"
+      },
+      {
+        "who": "four",
+        "is": "not-at",
+        "place": "right-end"
+      }
+    ],
+    "grows": [
+      "four",
+      "four.zero",
+      "four.zero.three",
+      "four.zero.seven",
+      "four.three",
+      "four.three.zero",
+      "four.three.seven",
+      "four.seven",
+      "four.seven.zero",
+      "four.seven.three"
+    ],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "three.zero.four.seven",
+        "three.four.zero.seven",
+        "four.zero.three.seven",
+        "four.zero.seven.three",
+        "four.three.zero.seven",
+        "four.seven.zero.three",
+        "seven.zero.four.three",
+        "seven.four.zero.three"
+      ],
+      "taken": {
+        "zero.three.four.seven": 0,
+        "zero.three.seven.four": 0,
+        "zero.four.three.seven": 0,
+        "zero.four.seven.three": 0,
+        "zero.seven.three.four": 0,
+        "zero.seven.four.three": 0,
+        "three.zero.seven.four": 2,
+        "three.four.seven.zero": 1,
+        "three.seven.zero.four": 2,
+        "three.seven.four.zero": 1,
+        "four.three.seven.zero": 1,
+        "four.seven.three.zero": 1,
+        "seven.zero.three.four": 2,
+        "seven.three.zero.four": 2,
+        "seven.three.four.zero": 1,
+        "seven.four.three.zero": 1
+      }
+    }
+  }
+}

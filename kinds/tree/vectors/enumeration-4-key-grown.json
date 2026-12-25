@@ -1,0 +1,91 @@
+{
+  "description": "Grade 4's lesson of ways, the Key, step 1: the key's scene with the goal of the tree grown, which the step expects: met once the cat's branch, the one the scene lets grow, is grown.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "fox": {
+        "picture": "fox"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "bear": {
+        "picture": "bear"
+      }
+    },
+    "from": ["cat", "fox", "owl", "penguin", "bear"],
+    "pick": 2,
+    "ways": "lists",
+    "grows": ["cat"],
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      },
+      {
+        "id": "20",
+        "label": "20"
+      },
+      {
+        "id": "25",
+        "label": "25"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "grown"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "bear"
+        },
+        "refused": "closed"
+      },
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "grow": "cat"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "grown": ["cat", "root"]
+      }
+    ]
+  }
+}
