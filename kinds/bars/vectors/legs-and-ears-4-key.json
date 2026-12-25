@@ -1,0 +1,163 @@
+{
+  "description": "The key of grade 4's lesson legs-and-ears: twelve throws, all supposed hits of 5 points, 60, where 42 are told. Each tap makes a hit a miss, which does not bring its 5 and takes 1 away, 6 points fewer: three swaps make 42 and alone meet the goal, nine hits; a fourth makes 36, a tap on a miss gives it back, and past ten misses the points would fall below zero.",
+  "scene": {
+    "points": {
+      "heads": 12,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 5
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "label": "Points",
+      "sum": true,
+      "total": 42
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "hit"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -1
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 10
+          }
+        },
+        "state": {
+          "swapped": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "refused": "below-zero"
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 3
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -3
+          }
+        },
+        "state": {
+          "swapped": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -1
+          }
+        },
+        "refused": "none-swapped"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "supposed": 60,
+      "off": 18,
+      "swap": 6,
+      "heads": {
+        "hit": 9,
+        "miss": 3
+      }
+    }
+  }
+}

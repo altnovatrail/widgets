@@ -8,7 +8,7 @@ import type { SceneError } from "../../cores/kind.ts";
 import { prove, stateGraph } from "../../cores/search.ts";
 import { tried } from "./amounts.ts";
 import { bars, limit, things } from "./index.ts";
-import { type AnyMove, isStrips } from "./modes.ts";
+import { type AnyMove, isStrips, isThings } from "./modes.ts";
 import { offered, parts } from "./parts.ts";
 import {
   played,
@@ -697,7 +697,7 @@ describe("the two modes as one kind", () => {
   test("answer a scene of things as its own kind does", () => {
     const one = bars.read(rows);
     expect(one).toEqual(things.read(rows));
-    if (!one.ok || isStrips(one.scene)) throw new Error("a scene of things");
+    if (!one.ok || !isThings(one.scene)) throw new Error("a scene of things");
     const { scene } = one;
     const start = things.start(scene);
     expect(bars.start(scene)).toEqual(start);
@@ -711,6 +711,7 @@ describe("the two modes as one kind", () => {
       { write: 3 },
       { cut: { bar: "a", count: 1 } },
       { take: { bar: "a", count: 1 } },
+      { swap: { count: 1 } },
     ]) {
       expect(bars.play(scene, start, move as AnyMove, at)).toEqual({
         ok: false,

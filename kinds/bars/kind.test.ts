@@ -1209,8 +1209,8 @@ describe("the tasks of the topic", () => {
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
       .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
-      // The lessons of grades 2 and 3 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups)-[23]-/.test(file))
+      // The lessons of grades 2 to 4 name their own vectors by the topic and the grade.
+      .filter((file) => !/^(legs-and-ears|compare-groups)-[234]-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

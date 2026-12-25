@@ -1,0 +1,193 @@
+{
+  "description": "Every move and refusal of heads that take points away: six throws, 2 points for a hit and 3 taken away for a miss, beside a bonus that brings 1. A swap past the last point is refused, and so are heads that are not there, none swapped to give back, a count of no whole number, an option the scene lacks and a move of another mode.",
+  "scene": {
+    "points": {
+      "heads": 7,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 2
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -3
+        }
+      ],
+      "kept": {
+        "id": "bonus",
+        "label": "Bonus",
+        "worth": 1,
+        "count": 1
+      },
+      "sum": true,
+      "options": [
+        {
+          "id": "1",
+          "label": "1"
+        },
+        {
+          "id": "2",
+          "label": "2"
+        }
+      ]
+    },
+    "operations": {
+      "swap": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": -1
+          }
+        },
+        "refused": "none-swapped"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 3
+          }
+        },
+        "refused": "below-zero"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 7
+          }
+        },
+        "refused": "no-heads"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 0
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1.5
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "swap": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "grow": {
+            "in": "fence",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "a",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 2
+          }
+        },
+        "state": {
+          "swapped": 2,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "refused": "below-zero"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -2
+          }
+        },
+        "state": {
+          "swapped": 0,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "swapped": 0,
+          "chosen": "1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "swapped": 0,
+          "chosen": "2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "swapped": 0,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

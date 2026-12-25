@@ -4,15 +4,23 @@
 // learner makes them, any count as a fork's option makes it, all of the class solve; the solver's
 // showings, the count in steps, the answer and the pairs of two rows, read off the scene with no
 // search, of the class solve too; on strips a strip cut, its parts taken, a number written or
-// supposed, of the same class; and a row's things numbered, of the class show, from the module
+// supposed, on points heads swapped, of the same class; and a row's things numbered, of the class show, from the module
 // of show handles. The shell's highlight shows a part.
 import type { Move, Scene, State } from "../../kinds/bars/kind.js";
-import { type AnyMove, type AnyScene, type AnyState, isStrips } from "../../kinds/bars/modes.js";
+import {
+  type AnyMove,
+  type AnyScene,
+  type AnyState,
+  isPoints,
+  isStrips,
+  isThings,
+} from "../../kinds/bars/modes.js";
 import { DEAL_PART, growPart, optionPart, PACK_PART, YEAR_PART } from "../../kinds/bars/parts.js";
 import { headsGroup } from "../../kinds/bars/scene.js";
 import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.js";
 import { cutButton, numberPart } from "../../kinds/bars/stripsParts.js";
 import { moveHandle, sceneHandle } from "../handles.js";
+import { pointsAnswer } from "./pointsShown.js";
 import { type AnyShowing, type BarsHandle, showCount, spec } from "./show.js";
 import { answerShown, pairsShown, stepsShown } from "./showings.js";
 import { stripsAnswer } from "./stripsShown.js";
@@ -55,26 +63,29 @@ const byButton = (
   },
 });
 
-/** What a scene of things says, or a scene of strips. */
+/** What a scene of things says, or a scene of strips; a scene of points says no. */
 const eachMode =
-  <Said>(
-    things: (scene: Scene, args: Parameters<BarsHandle["run"]>[0]) => Said,
-    strips: (scene: StripsScene, args: Parameters<BarsHandle["run"]>[0]) => Said,
+  (
+    things: (scene: Scene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
+    strips: (scene: StripsScene, args: Parameters<BarsHandle["run"]>[0]) => boolean,
   ) =>
-  (scene: AnyScene, args: Parameters<BarsHandle["run"]>[0]): Said =>
-    isStrips(scene) ? strips(scene, args) : things(scene, args);
+  (scene: AnyScene, args: Parameters<BarsHandle["run"]>[0]): boolean => {
+    if (isStrips(scene)) return strips(scene, args);
+    return isThings(scene) && things(scene, args);
+  };
 
 const never = (): boolean => false;
 
-/** Shows the answer of the scene's goal: on strips, on the parts the lesson's step does not hide. */
+/** Shows the answer of the scene's goal: on strips and on points, on the parts the lesson's step does not hide. */
 const showAnswer: BarsHandle = {
   ...spec("show_answer"),
   run: (args, hand) =>
-    sceneHandle(spec("show_answer"), (scene: AnyScene, _args, state: AnyState) =>
-      isStrips(scene)
+    sceneHandle(spec("show_answer"), (scene: AnyScene, _args, state: AnyState) => {
+      if (isPoints(scene)) return pointsAnswer(scene, hand.parts);
+      return isStrips(scene)
         ? stripsAnswer(scene, state as StripsState, hand.parts)
-        : answerShown(scene, state as State),
-    ).run(args, hand),
+        : answerShown(scene, state as State);
+    }).run(args, hand),
 };
 
 /** Deals rounds or packs boxes as the learner's button does. */
@@ -166,15 +177,16 @@ export const barsHandles: readonly BarsHandle[] = [
     const n = args.number as number;
     return { suppose: args.of === "unit" ? { unit: n } : { asked: n } };
   }),
+  moveHandle(spec("swap"), (args): AnyMove => ({ swap: { count: args.count as number } })),
   choose,
   sceneHandle(spec("show_steps"), (scene: AnyScene): AnyShowing | string =>
-    isStrips(scene) ? "no-steps" : stepsShown(scene),
+    isThings(scene) ? stepsShown(scene) : "no-steps",
   ),
   showAnswer,
   sceneHandle(spec("show_pairs"), (scene: AnyScene, args, state: AnyState): AnyShowing | string =>
-    isStrips(scene)
-      ? "no-rows"
-      : pairsShown(scene, state as State, args.rows as readonly string[] | undefined),
+    isThings(scene)
+      ? pairsShown(scene, state as State, args.rows as readonly string[] | undefined)
+      : "no-rows",
   ),
   showCount,
 ];

@@ -1,0 +1,31 @@
+{
+  "description": "A scene refused: two kinds of heads that bring as much, so that no swap changes the points.",
+  "scene": {
+    "points": {
+      "heads": 4,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 3
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/kinds",
+        "message": "two kinds of heads that bring different points"
+      }
+    ]
+  }
+}

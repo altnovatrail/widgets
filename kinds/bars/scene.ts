@@ -424,11 +424,16 @@ export const showsCards = (group: Pick<Group, "heads" | "holder">): boolean =>
 export const headsGroup = (groups: readonly Group[]): Group | undefined =>
   groups.find((group) => group.heads !== null);
 
-/** A text of 1 to maxLabel characters, as the schema's lengths count them. */
-export function readLabel(value: unknown, path: string, errors: SceneError[]): string | undefined {
+/** A text of 1 to so many characters, maxLabel where none is named, as the schema's lengths count them. */
+export function readLabel(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  most = maxLabel,
+): string | undefined {
   const length = typeof value === "string" ? [...value].length : 0;
-  if (typeof value !== "string" || length < 1 || length > maxLabel) {
-    errors.push({ path, message: `a text of 1 to ${maxLabel} characters` });
+  if (typeof value !== "string" || length < 1 || length > most) {
+    errors.push({ path, message: `a text of 1 to ${most} characters` });
     return undefined;
   }
   return value;

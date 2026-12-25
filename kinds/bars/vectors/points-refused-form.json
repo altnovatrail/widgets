@@ -1,0 +1,71 @@
+{
+  "description": "A scene refused for its form: one head, a kind of a word of the parts, a name too long, points past nine, two kinds of one ID, a third kind that leaves no two heads, a member of no name, points now of covered heads, and covered heads swapped.",
+  "scene": {
+    "points": {
+      "heads": 3,
+      "kinds": [
+        {
+          "id": "sum",
+          "label": "A name of more than four and twenty",
+          "worth": 10
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "kept": {
+        "id": "miss",
+        "label": "Miss",
+        "worth": 0,
+        "count": 2
+      },
+      "covered": true,
+      "sum": true,
+      "fence": 1
+    },
+    "operations": {
+      "swap": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/fence",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/points/kinds/0/id",
+        "message": "a kind's ID: 1 to 12 small letters and digits from a letter, and no word of a part"
+      },
+      {
+        "path": "/points/kinds/0/label",
+        "message": "a text of 1 to 16 characters"
+      },
+      {
+        "path": "/points/kinds/0/worth",
+        "message": "a whole number from -9 to 9"
+      },
+      {
+        "path": "/points/kept/count",
+        "message": "2 heads at least of the first two kinds"
+      },
+      {
+        "path": "/points/kept/id",
+        "message": "a kind's ID of its own"
+      },
+      {
+        "path": "/points/sum",
+        "message": "heads that are not covered"
+      },
+      {
+        "path": "/operations/swap",
+        "message": "heads that are not covered"
+      }
+    ]
+  }
+}

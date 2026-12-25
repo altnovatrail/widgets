@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д135.
+Numbers are not reused: next — Д137.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -73,3 +73,5 @@ Numbers are not reused: next — Д135.
 | Д132 | A product in a column of `sums` with three digits hidden in the number and the factor hidden too, as `??? × ? = 1701`, is refused as past the core's limit of work (`timesRules` of `kinds/sums/column.ts`) | T1179 of spec's E62 | a task that hides the whole of both factors has no scene | when a lesson or a task needs one: the ones' digits tried first, as a child does, and the front after |
 | Д133 | Lines equal with no sum told stand only on a grid of three by three (`equal` of `kinds/sums/magic.ts`); a star of five or six points is no shape of `sums` | T1179 of spec's E62 | the tasks of Сам of `number-puzzles` on a star, and a triangle or a cross whose lines are only said to be equal, stay without a widget | when a task needs one: `equalRules` serves any lines, so a shape needs its outline, its drawing and the room of the sums at its lines' ends |
 | Д134 | The boat of `moves` has no riders who may not be left together on a bank (`kinds/moves/boat.ts`), a rule of a bank and not of the boat | T1191 of spec's E62 | a task of a wolf, a goat and a cabbage stays words with an answer beside the sheet; the Key, the Riddle and the Fork of the lesson of pouring of grade 4 need none | when a lesson or a task of Сам asks it on the panel: pairs of sorts of `boat`, a refusal that names the two left, and the pair drawn beside the river |
+| Д135 | `points` of `bars` (`kinds/bars/points.ts`) finds the split of two kinds of heads by the total alone, on 12 heads at most: no scene tells a split by another fact — as many left out as wrong, one team so many points past another | T1189 of spec's E62 | the tasks of Сам of `legs-and-ears` of grade 4 on three kinds with a fact between two of them, on two totals compared or on more than twelve throws are words and a picture with no key the solver proves | when a task or a lesson asks one on the panel: a fact between two kinds read beside the total, the key proved by going through the splits; past twelve heads two lines a row |
+| Д136 | A whole of `bars` on strips is cut into 2 to 5 parts (`into` of `kinds/bars/strips.ts`), and the part more beside the units is each strip's own, never one unknown part the same in two strips | T1189 of spec's E62 | the tasks of Сам of `fractions` of grade 4 on sixths to tenths and those of `equal-groups` on a parcel paid for twice stay words and a picture | when a lesson or a task asks one on the panel: the parts to 10, held to what a phone draws apart and to the limit of states; for the part, one name shared by two strips and found with the unit from two braces |

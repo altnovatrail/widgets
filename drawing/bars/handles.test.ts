@@ -11,7 +11,14 @@ import file from "../../kinds/bars/bars.handles.json" with { type: "json" };
 import schema from "../../kinds/bars/bars.schema.json" with { type: "json" };
 import { countsOf } from "../../kinds/bars/counts.ts";
 import { chosenOf, type Move, type State } from "../../kinds/bars/kind.ts";
-import { type AnyMove, type AnyScene, type AnyState, isStrips } from "../../kinds/bars/modes.ts";
+import {
+  type AnyMove,
+  type AnyScene,
+  type AnyState,
+  isPoints,
+  isStrips,
+} from "../../kinds/bars/modes.ts";
+import type { PointsState } from "../../kinds/bars/points.ts";
 import type { StripsState } from "../../kinds/bars/stripsKind.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
@@ -24,6 +31,8 @@ import {
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
 import { barsHandles } from "./handles.ts";
+import { pointsLayout } from "./points.ts";
+import { type PointsShowing, pointsReported } from "./pointsShown.ts";
 import { panelLayout } from "./rows.ts";
 import * as show from "./show.ts";
 import { answerShown, pairsShown, type Showing, stepsShown } from "./showings.ts";
@@ -43,6 +52,10 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
     const laid = stripsLayout(scene, state, 640, { lang: "en", hidden });
     return stripsReported(laid, scene, state, undefined, "en");
   }
+  if (isPoints(scene)) {
+    const laid = pointsLayout(scene, of as PointsState, 640, { lang: "en", hidden });
+    return pointsReported(laid, scene, undefined, "en");
+  }
   const state = of as State;
   return shownParts(
     panelLayout(scene, 640, countsOf(scene, state), [], [], hidden),
@@ -52,7 +65,7 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
   );
 };
 const stand = () =>
-  new Stand<AnyScene, AnyState, AnyMove, Showing & StripsShowing>((view) =>
+  new Stand<AnyScene, AnyState, AnyMove, Showing & StripsShowing & PointsShowing>((view) =>
     partsOf(view.scene, view.state, hiddenOf(view)),
   );
 const widget = () => barsWidget(stand);
@@ -75,6 +88,7 @@ function handleOf(move: AnyMove): { readonly name: string; readonly args: Json }
     const bar = move.take !== null && typeof move.take === "object" && "bar" in move.take;
     return { name: bar ? "take_parts" : "take", args: move.take as unknown as Json };
   }
+  if ("swap" in move) return { name: "swap", args: move.swap as unknown as Json };
   if ("cut" in move) return { name: "cut", args: move.cut as unknown as Json };
   if ("write" in move) return { name: "write", args: { number: move.write } };
   if ("suppose" in move) {
@@ -227,6 +241,8 @@ describe("the arguments of the handles of bars", () => {
       }
     }
     expect(handles.fits("suppose", { of: "unit", number: 9 })).toBe(true);
+    for (const count of [-12, -1, 1, 12]) expect(handles.fits("swap", { count })).toBe(true);
+    for (const count of [-13, 0, 1.5, 13]) expect(handles.fits("swap", { count })).toBe(false);
     expect(handles.fits("suppose", { of: "asked", number: 10_000 })).toBe(true);
     past.push(
       ["cut", { bar: "beads", count: 0 }],
@@ -245,7 +261,7 @@ describe("the arguments of the handles of bars", () => {
     }
   });
 
-  test("are thirteen moves and three showings of the class solve, and a row numbered of the class show", () => {
+  test("are fourteen moves and three showings of the class solve, and a row numbered of the class show", () => {
     expect(barsHandles.map((h) => [h.name, h.class])).toEqual([
       ["add", "solve"],
       ["take", "solve"],
@@ -259,6 +275,7 @@ describe("the arguments of the handles of bars", () => {
       ["take_parts", "solve"],
       ["write", "solve"],
       ["suppose", "solve"],
+      ["swap", "solve"],
       ["choose", "solve"],
       ["show_steps", "solve"],
       ["show_answer", "solve"],
@@ -447,6 +464,7 @@ describe("the handles of bars through the shell", () => {
       take_parts: { bar: "fence", count: 1 },
       write: { number: 9 },
       suppose: { of: "unit", number: 9 },
+      swap: { count: 1 },
       choose: { option: "3" },
     };
     for (const handle of barsHandles.filter((h) => h.class === "solve")) {
@@ -622,6 +640,42 @@ describe("the handles of bars through the shell", () => {
     const key = await opened({ scene: scene("bars-lesson-key") });
     expect(await key.call("cut", { bar: "yard", count: 1 }, 0)).toMatchObject({
       reason: "op-not-in-scene",
+    });
+  });
+
+  test("swap heads and show the answer on points, and none of the other modes' showings", async () => {
+    const quiz = await opened({ scene: scene("points-quiz-left-out") });
+    expect(await quiz.call("swap", { count: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { swapped: 3, chosen: null },
+    });
+    expect(await quiz.call("show_answer", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
+    for (const [handle, args, reason] of [
+      ["swap", { count: 8 }, "no-heads"],
+      ["swap", { count: -4 }, "none-swapped"],
+      ["swap", { count: 5 }, "below-zero"],
+      ["show_steps", {}, "no-steps"],
+      ["show_pairs", {}, "no-rows"],
+      ["show_count", { row: "right" }, "no-rows"],
+      ["year", { count: 1 }, "op-not-in-scene"],
+      ["write", { number: 3 }, "op-not-in-scene"],
+    ] as const) {
+      expect(await quiz.call(handle, args as Json, 1), handle).toMatchObject({
+        outcome: "refused",
+        reason,
+      });
+    }
+    const told = await opened({ scene: scene("points-told") });
+    expect(await told.call("show_answer", {}, 0)).toMatchObject({ reason: "no-goal" });
+    const hidden = await opened({
+      mode: "child",
+      segment: {
+        scenes: { s: scene("points-quiz-left-out") },
+        steps: [{ scene: "s", moves: [], hidden: ["option-6"] }],
+      },
+    });
+    expect(await hidden.call("choose", { option: "6" }, 0)).toMatchObject({
+      reason: "bad-arguments",
     });
   });
 

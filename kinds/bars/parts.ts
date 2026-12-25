@@ -13,11 +13,12 @@
 // with the state and are the panel's alone. A lesson's step may hide an option, by its ID, every
 // option once each is named, the button of deal or of pack, "undo" with it, and the button that
 // grows a fence's heads or passes a year, "year-back" with it; nothing else of the kind hides. The
-// parts of a scene of strips are stripsParts.ts's.
+// parts of a scene of strips are stripsParts.ts's, those of one of points pointsParts.ts's.
 import { hiddenSection } from "../hidden.js";
 import { kindsOf, mostRounds, yearsRange } from "./counts.js";
 import type { Scene } from "./kind.js";
-import { type AnyScene, isStrips } from "./modes.js";
+import { type AnyScene, isPoints, isStrips } from "./modes.js";
+import { type PointsPart, pointsParts } from "./pointsParts.js";
 import { type Group, maxHeld, maxItems, packOf, packPart, thingPart } from "./scene.js";
 import { type StripsPart, stripsParts } from "./stripsParts.js";
 
@@ -189,9 +190,16 @@ function rowKinds(scene: Scene): string[] {
  * ID hides nothing.
  */
 export function parts(scene: Scene, hidden?: readonly string[]): Part[];
-export function parts(scene: AnyScene, hidden?: readonly string[]): (Part | StripsPart)[];
-export function parts(scene: AnyScene, hidden: readonly string[] = []): (Part | StripsPart)[] {
-  return isStrips(scene) ? stripsParts(scene, hidden) : thingsParts(scene, hidden);
+export function parts(
+  scene: AnyScene,
+  hidden?: readonly string[],
+): (Part | StripsPart | PointsPart)[];
+export function parts(
+  scene: AnyScene,
+  hidden: readonly string[] = [],
+): (Part | StripsPart | PointsPart)[] {
+  if (isStrips(scene)) return stripsParts(scene, hidden);
+  return isPoints(scene) ? pointsParts(scene, hidden) : thingsParts(scene, hidden);
 }
 
 function thingsParts(scene: Scene, hidden: readonly string[]): Part[] {

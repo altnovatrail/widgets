@@ -1,0 +1,86 @@
+{
+  "description": "Eight tickets, a child's 2 coins and a grown-up's 5, 28 coins together: both kinds bring, so a swap adds 3, and the 12 missing from 16 make four grown-ups' tickets. No name is given to what is counted.",
+  "scene": {
+    "points": {
+      "heads": 8,
+      "kinds": [
+        {
+          "id": "child",
+          "label": "Child",
+          "worth": 2
+        },
+        {
+          "id": "adult",
+          "label": "Grown-up",
+          "worth": 5
+        }
+      ],
+      "sum": true,
+      "total": 28
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "adult"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 4
+          }
+        },
+        "state": {
+          "swapped": 4
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 8
+          }
+        },
+        "state": {
+          "swapped": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "refused": "no-heads"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "supposed": 16,
+      "off": 12,
+      "swap": 3,
+      "heads": {
+        "child": 4,
+        "adult": 4
+      }
+    }
+  }
+}

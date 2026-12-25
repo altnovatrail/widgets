@@ -1,0 +1,137 @@
+{
+  "description": "A quiz of twelve questions, 4 points for a right answer, 2 taken away for a wrong one, two left out that bring nothing, 28 points: ten answered questions would make 40, 12 are lost, a swap costs 6, so two are wrong and eight right.",
+  "scene": {
+    "points": {
+      "heads": 12,
+      "kinds": [
+        {
+          "id": "right",
+          "label": "Right",
+          "worth": 4
+        },
+        {
+          "id": "wrong",
+          "label": "Wrong",
+          "worth": -2
+        }
+      ],
+      "kept": {
+        "id": "none",
+        "label": "Left out",
+        "worth": 0,
+        "count": 2
+      },
+      "label": "Points",
+      "sum": true,
+      "total": 28,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "10",
+          "label": "10"
+        }
+      ]
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "right"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 1,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 2,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "swapped": 2,
+          "chosen": "8"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 10
+          }
+        },
+        "refused": "below-zero"
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "swapped": 0,
+          "chosen": "6"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "supposed": 40,
+      "off": 12,
+      "swap": 6,
+      "heads": {
+        "right": 8,
+        "wrong": 2,
+        "none": 2
+      }
+    }
+  }
+}

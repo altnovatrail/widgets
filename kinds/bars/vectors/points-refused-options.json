@@ -1,0 +1,47 @@
+{
+  "description": "A scene refused: none of its options is the answer, 1.",
+  "scene": {
+    "points": {
+      "heads": 4,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 3
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "total": 8,
+      "options": [
+        {
+          "id": "2",
+          "label": "2"
+        },
+        {
+          "id": "3",
+          "label": "3"
+        }
+      ]
+    },
+    "goal": {
+      "count": {
+        "of": "miss"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/options",
+        "message": "an option whose ID is the answer in figures"
+      }
+    ]
+  }
+}

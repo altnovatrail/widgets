@@ -1,0 +1,32 @@
+{
+  "description": "A scene refused: with every head of the first kind the points would lie below zero, a number no child is shown.",
+  "scene": {
+    "points": {
+      "heads": 4,
+      "kinds": [
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        },
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 3
+        }
+      ],
+      "sum": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/kinds",
+        "message": "no points below zero with every head of the first kind"
+      }
+    ]
+  }
+}

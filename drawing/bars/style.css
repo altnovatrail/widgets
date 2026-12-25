@@ -9,7 +9,7 @@
    stroke under a group's run with its label, a thing chosen to move on a violet disc; the options
    as pills; the solver's showings in green — things faded, a count in a badge, steps
    under cells, parts ringed —; the marks over them — a lesson's parts and its next tap, the
-   tutor's highlights and the keys' cursor —; the strips of amounts with their braces; the line
+   tutor's highlights and the keys' cursor —; the strips of amounts with their braces; the heads with their points; the line
    under the panel that says why a tap was refused; and the skeleton the document shows before its
    first frame. The light theme and the dark one are chosen by data-theme on the root, which init
    and settings set. No font is fetched: the system's own faces serve. */
@@ -358,6 +358,44 @@ body {
 }
 .spent {
   opacity: 0.4;
+}
+/* Points: a kind's name and the words of the line under the heads, from their left end; a tray with
+   a place for every head; a card in its kind's colour, covered on the button's ground; its bare
+   number, and the triangle, up where a head brings and down where it takes away. */
+.point-name,
+.point-said {
+  fill: var(--ink);
+  font-weight: 600;
+  text-anchor: start;
+}
+.point-tray {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+}
+.point-card {
+  stroke: var(--ink);
+  stroke-width: 1px;
+}
+.point-card.kind-1 {
+  fill: var(--tint-2);
+}
+.point-card.kind-2 {
+  fill: var(--tint-1);
+}
+.point-card.kind-3 {
+  fill: var(--strip);
+}
+.point-card.covered {
+  fill: var(--button);
+}
+.point-number {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.point-sign {
+  fill: var(--ink);
 }
 .number-card {
   fill: var(--button);
