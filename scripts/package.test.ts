@@ -243,9 +243,9 @@ describe("the form of a key", () => {
 
   test("a tile's number, an operation's signed number, a part of the box or the fewest moves, as the kind expr declares it", () => {
     const schema = tree.json("kinds/expr/expr.schema.json") as { $defs: { key: unknown } };
-    for (const key of [10, -3, 0, 2, ["box-leaf"], ["box-times-7"], "unreachable"])
+    for (const key of [10, -3, 0, 2, -10000, 10000, ["box-leaf"], ["box-times-7"], "unreachable"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1001, 1.5, "untold", ["box-10"]]) {
+    for (const key of [-10001, 1.5, "untold", ["box-10"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
@@ -261,9 +261,9 @@ describe("the form of a key", () => {
 
   test("a count of figures by the search core's form, or the part of the box one stick moved makes, as the kind dots declares it", () => {
     const schema = tree.json("kinds/dots/dots.schema.json") as { $defs: { key: unknown } };
-    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-100"], ["box-s2"]])
+    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-10000"], ["box-s2"]])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1, 1.5, "untold", ["box-101"], ["box-6", "box-9"], ["s2"], []]) {
+    for (const key of [-1, 1.5, "untold", ["box-10001"], ["box-6", "box-9"], ["s2"], []]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
