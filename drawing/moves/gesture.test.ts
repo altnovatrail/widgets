@@ -134,6 +134,18 @@ describe("what the panel says", () => {
     });
   });
 
+  test("of a line the log has pushed out of sight is that it had it, by its number", () => {
+    const short = { ...key, log: 2 };
+    const back = [
+      { fill: "big" },
+      { fill: "small" },
+      { empty: "big" },
+      { empty: "small" },
+    ] as const;
+    expect(saidAfter(short, ...back).words).toBe("The log had this line before: #0.");
+    expect(saidAfter(key, ...back).words).toBe("The log has this line already: #0.");
+  });
+
   test("of a move off those told is that the list has another", () => {
     expect(saidAfter(told, { fill: "four" })).toMatchObject({ seen: true });
     expect(saidAfter(told, { fill: "ten" }).words).toBe("line 1, tap → 10 L jug: 10 L, 0 L");

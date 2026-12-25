@@ -32,7 +32,7 @@ import {
 /** The most seats of a boat, sorts of riders and riders in all; the most kilograms of a load. */
 export const maxSeats = 3;
 export const maxSorts = 4;
-export const maxRiders = 6;
+export const maxRiders = 7;
 export const maxLoad = 1000;
 
 /** What a tap plays on a river, and its goals. */
@@ -296,7 +296,7 @@ function readBoatGoal(
 }
 
 /**
- * A scene of a boat. Beyond the schema it refuses two sorts of one ID, more than six riders in all,
+ * A scene of a boat. Beyond the schema it refuses two sorts of one ID, more than seven riders in all,
  * a crossing told that the rules refuse but one of a way with nobody aboard, a goal `breaks` whose
  * crossings all pass or name riders who are elsewhere, and a place no count of the riders fits.
  */

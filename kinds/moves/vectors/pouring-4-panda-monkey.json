@@ -1,0 +1,306 @@
+{
+  "description": "A task of Сам of grade 4's lesson on crossings, pouring-panda-monkey-picnic: two pandas of 90 kilograms, as much as the boat carries, and three monkeys of 40. Each panda takes 4 crossings, and the monkeys 3 more: 11. A panda and a monkey are too heavy for it, and so are two pandas.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "carries": 90,
+      "riders": [
+        {
+          "id": "panda",
+          "picture": "panda",
+          "count": 2,
+          "weighs": 90
+        },
+        {
+          "id": "monkey",
+          "picture": "monkey",
+          "count": 3,
+          "weighs": 40
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 5,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "panda": 0,
+        "monkey": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 0,
+            "monkey": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 0,
+            "monkey": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "panda": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 1,
+            "monkey": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 1,
+            "monkey": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 1,
+            "monkey": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 1,
+            "monkey": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "panda": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 2,
+            "monkey": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 2,
+            "monkey": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 2,
+            "monkey": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 2,
+            "monkey": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        "state": {
+          "far": {
+            "panda": 2,
+            "monkey": 3
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "panda": 1,
+            "monkey": 1
+          }
+        },
+        "refused": "too-heavy"
+      },
+      {
+        "move": {
+          "cross": {
+            "panda": 2
+          }
+        },
+        "refused": "too-heavy"
+      },
+      {
+        "move": {
+          "cross": {
+            "monkey": 3
+          }
+        },
+        "refused": "too-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        {
+          "cross": {
+            "panda": 1
+          }
+        },
+        {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        {
+          "cross": {
+            "monkey": 2
+          }
+        },
+        {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        {
+          "cross": {
+            "panda": 1
+          }
+        },
+        {
+          "cross": {
+            "monkey": 1
+          }
+        },
+        {
+          "cross": {
+            "monkey": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "panda": 2,
+          "monkey": 3
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "The most riders in the boat with the most seats: six friends and a boat for three, five crossings.",
+  "description": "Six friends and a boat with the most seats, three: five crossings.",
   "scene": {
     "boat": {
       "seats": 3,

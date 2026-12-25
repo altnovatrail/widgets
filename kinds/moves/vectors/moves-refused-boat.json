@@ -57,7 +57,7 @@
       },
       {
         "path": "/boat/riders/2/picture",
-        "message": "an array of 1 to 6 items"
+        "message": "an array of 1 to 7 items"
       },
       {
         "path": "/boat/riders/2/rows",

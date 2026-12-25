@@ -143,17 +143,17 @@ export function wayRows(scene: JugScene, state: State, way: Told<Water, Line>): 
 }
 
 /**
- * The line the log held already with the numbers of the last line made, by its number; undefined
- * where the last line is new, on a road and where the last move followed the moves told, whose list
- * may bring a line back itself.
+ * The line the log held already with the numbers of the last line made, by its number, the last of
+ * them, which the log keeps in sight longest; undefined where the last line is new, on a road and
+ * where the last move followed the moves told, whose list may bring a line back itself.
  */
 export function repeated(seen: Seen): number | undefined {
   const { scene } = seen;
   if (scene.mode !== "jugs" || followed(seen) !== undefined) return undefined;
   const made = madeRows(scene, seen);
   const last = made.at(-1) as Row;
-  const before = made.slice(0, -1).find((row) => sameLine(row.cells as Line, last.cells as Line));
-  return before?.n;
+  const before = made.slice(0, -1).filter((row) => sameLine(row.cells as Line, last.cells as Line));
+  return before.at(-1)?.n;
 }
 
 /** The lines a log with room for `most` shows: the last of them, once they are more. */

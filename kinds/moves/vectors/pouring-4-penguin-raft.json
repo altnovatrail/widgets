@@ -1,0 +1,258 @@
+{
+  "description": "A task of Сам of grade 4's lesson on crossings, pouring-penguin-raft-snow-castle: the most riders a boat takes, seven penguins, and three seats. A full raft goes and one penguin brings it back, twice, and the last three go: 5. Two sent at first cost two crossings more.",
+  "scene": {
+    "boat": {
+      "seats": 3,
+      "riders": [
+        {
+          "id": "penguin",
+          "picture": "penguin",
+          "count": 7
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 5,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "penguin": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 3
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 2
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 5
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 4
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 7
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "penguin": 4
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "cross": {}
+        },
+        "refused": "nobody"
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 2
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 4
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 3
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 2
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 5
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 4
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        "state": {
+          "far": {
+            "penguin": 7
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        {
+          "cross": {
+            "penguin": 3
+          }
+        },
+        {
+          "cross": {
+            "penguin": 1
+          }
+        },
+        {
+          "cross": {
+            "penguin": 3
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "penguin": 7
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

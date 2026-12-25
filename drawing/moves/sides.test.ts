@@ -282,6 +282,47 @@ describe("the river", () => {
   });
 });
 
+describe("the lesson of crossings", () => {
+  const raft = river("pouring-4-penguin-raft");
+
+  test("stands seven riders on a bank and in a line of the log, none on another, none under 13 px", () => {
+    const across = [3, 1, 3, 1, 3].map((penguin) => cross({ penguin }));
+    for (const width of [298, 390, 640]) {
+      const l = layout(raft, width);
+      const banks = l.sides?.mode === "boat" ? l.sides.places : undefined;
+      for (const place of banks?.near ?? []) expect(place.height).toBeGreaterThan(40);
+      const [log] = l.logs;
+      const last = shownItems(seenOf(raft, across), l, PLAIN).flatMap((item) =>
+        "figures" in item && item.box.y > (log?.rows.at(-1)?.y ?? 0) ? [item.box] : [],
+      );
+      // All seven over there, after the three of the last crossing.
+      expect(last).toHaveLength(10);
+      const far = last.slice(-7).sort((a, b) => a.x - b.x);
+      const column = log?.columns.at(-1) ?? { x: 0, width: 0 };
+      expect(far[0]?.x).toBeGreaterThanOrEqual(column.x - column.width / 2);
+      for (const [i, box] of far.entries()) {
+        expect(box.width).toBeGreaterThan(13);
+        expect(box.x + box.width).toBeLessThanOrEqual((far[i + 1]?.x ?? width) + 0.01);
+      }
+    }
+  });
+
+  test("lays its panels within the room a phone and an iPad have for them", () => {
+    const tall = (name: string, width: number) => layout(river(name), width).height;
+    // A step tapped, the fork and the box's last question, on a phone and on an iPad.
+    expect(tall("pouring-4-key", 298)).toBeLessThanOrEqual(400);
+    expect(tall("moves-boat-fork", 298)).toBeLessThanOrEqual(340);
+    expect(tall("moves-boat-riddle", 298)).toBeLessThanOrEqual(341);
+    expect(tall("pouring-4-key", 640)).toBeLessThanOrEqual(510);
+    expect(tall("moves-boat-fork", 640)).toBeLessThanOrEqual(470);
+    expect(tall("moves-boat-riddle", 640)).toBeLessThanOrEqual(430);
+    for (const task of ["penguin-raft", "camel-sheep", "cows-pigs", "panda-monkey"]) {
+      expect(tall(`pouring-4-${task}`, 298), task).toBeLessThanOrEqual(470);
+      expect(tall(`pouring-4-${task}`, 640), task).toBeLessThanOrEqual(610);
+    }
+  });
+});
+
 describe("the things", () => {
   test("say which way each lies, and turn over by their edge in a motion", () => {
     const seen = seenOf(cups, [turn(0, 2)]);
@@ -344,6 +385,27 @@ describe("the logs", () => {
     // The same riders with the boat at the other bank stand otherwise.
     expect(stoodBefore(key, seenOf(key, [cross({ rabbit: 2 })]))).toBeUndefined();
     expect(stoodBefore(cups, seenOf(cups, [turn(0, 2), turn(2, 0)]))).toBeUndefined();
+  });
+
+  test("say of a line pushed out of sight that it was there, of one in sight that it is", () => {
+    const long = river("pouring-4-key");
+    const [bear, one, two] = [cross({ bear: 1 }), cross({ rabbit: 1 }), cross({ rabbit: 2 })];
+    const said = (scene: SidesScene, lang: "en" | "ru", ...played: Move[]) => {
+      const seen = seenOf(scene, played);
+      const l = layout(scene, PHONE);
+      return movedSaid(seen, l.logs[0] as never, partsOf(seen, l, PLAIN), lang).words;
+    };
+    // The bear's way and back: four lines beside line 0, then the fifth pushes line 0 out.
+    const back = [two, one, bear, bear, one, one];
+    expect(said(long, "en", ...back.slice(0, 4))).toBe("The log has this line already: #2.");
+    // Line 2 came back as line 4, which is in sight still, so that is the one named and tinted.
+    expect(numbers(seenOf(long, back))).toEqual([[2, 3, 4, 5, 6]]);
+    expect(said(long, "en", ...back)).toBe("The log has this line already: #4.");
+    expect(count(items(seenOf(long, back)), "row-same")).toBe(2);
+    // The boat goes round by five other lines, so that the start is out of sight as it comes back.
+    const round = [two, one, bear, bear, one, two];
+    expect(said(long, "en", ...round)).toBe("The log had this line before: #0.");
+    expect(said(long, "ru", ...round)).toBe("Такая строка уже была: № 0.");
   });
 
   test("list the crossings told, the first that breaks a rule ringed as the answer", () => {

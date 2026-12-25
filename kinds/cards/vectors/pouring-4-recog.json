@@ -1,0 +1,122 @@
+{
+  "description": "Узнай of grade 4's lesson on crossings: three cards of tasks with a boat in each, each its statement's text and its topic, one of today's class, th1: a boat too small for all, and somebody rows it back. The ferry of 15 crossings asks only odd or even, and the people who get off are counted from the end.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "alternation",
+            "label": "What never changes"
+          },
+          {
+            "id": "pouring",
+            "label": "Who brings the boat back?"
+          },
+          {
+            "id": "working-backwards",
+            "label": "Back from the end"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "A boat starts at the left bank and crosses a river 15 times. On which bank is it now?",
+            "signs": {
+              "class": "alternation"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "Six foxes have a boat for two, and they can all row. What is the fewest crossings for them all?",
+            "signs": {
+              "class": "pouring"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "At each of two stops half of the people got off a boat. Then 4 were left. How many were there at first?",
+            "signs": {
+              "class": "working-backwards"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "pouring"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "pouring"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

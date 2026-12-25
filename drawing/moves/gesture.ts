@@ -122,11 +122,13 @@ export function movedSaid(
       return { words: said(lang).otherMove, seen: true };
     }
     const line = told ? undefined : repeated(seen);
-    if (line !== undefined) return { words: repeatedSaid(line, lang), seen: true };
+    const first = written({ ...seen, scene }) - log.rows.length;
+    if (line !== undefined) return { words: repeatedSaid(line, line < first, lang), seen: true };
   }
   if (onSides(scene)) {
     const line = stoodBefore(scene, seen);
-    if (line !== undefined) return { words: repeatedSaid(line, lang), seen: true };
+    const first = sideRows(scene, seen, log, {})[0]?.n ?? 0;
+    if (line !== undefined) return { words: repeatedSaid(line, line < first, lang), seen: true };
   }
   const lines = onSides(scene)
     ? sideRows(scene, seen, log, {}).length
@@ -153,7 +155,7 @@ export function barWords(scene: Scene, lang: Language): readonly string[] {
   if (scene.mode === "train") return scene.second ? [trainSaid(scene.train, lang).off] : [];
   if (onSides(scene)) {
     const words = sidesWords(scene, lang);
-    return scene.mode === "boat" && scene.cross ? [...words, repeatedSaid(88, lang)] : words;
+    return scene.mode === "boat" && scene.cross ? [...words, repeatedSaid(88, false, lang)] : words;
   }
   return scene.moves.length > 0 ? jugWords(scene, lang) : [];
 }

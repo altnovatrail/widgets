@@ -101,13 +101,13 @@ function standing(scene: SidesScene, { sides, boat }: Stage): string {
 }
 
 /**
- * The line of a river's log that all stood at before as they stand now, by its number: a crossing
- * back to it gained nothing. Undefined of things, whose rows come back as a rule, and where the
- * line is new.
+ * The line of a river's log that all stood at before as they stand now, by its number, the last of
+ * them, which the log keeps in sight longest: a crossing back to it gained nothing. Undefined of
+ * things, whose rows come back as a rule, and where the line is new.
  */
 export function stoodBefore(scene: SidesScene, seen: Seen): number | undefined {
   if (scene.mode === "things" || scene.ways !== null) return undefined;
   const all = madeStages(scene, seen, []).map((stage) => standing(scene, stage));
-  const at = all.indexOf(all.at(-1) as string);
-  return at < all.length - 1 ? at : undefined;
+  const at = all.slice(0, -1).lastIndexOf(all.at(-1) as string);
+  return at < 0 ? undefined : at;
 }

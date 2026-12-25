@@ -283,7 +283,9 @@ describe("the schema and the kind", () => {
       false,
       false,
     ],
-    ["seven riders", river({ seats: 1, riders: [rider("a", 6), rider("b")] }), true, false],
+    ["seven riders", river({ seats: 1, riders: [rider("a", 6), rider("b")] }), true, true],
+    ["eight riders", river({ seats: 1, riders: [rider("a", 7), rider("b")] }), true, false],
+    ["eight of a sort", river({ seats: 1, riders: [rider("a", 8)] }), false, false],
     [
       "a place of too many",
       river(heavy, { goal: { stands: { far: { hare: 3 }, boat: "far" } } }),
@@ -354,24 +356,27 @@ describe("the schema and the kind", () => {
         expect(played.ok && stateValid(played.state), JSON.stringify(move)).toBe(true);
       }
     }
-    for (const move of [{ cross: { a: 0 } }, { cross: { a: 7 } }, { turn: { up: 1 } }]) {
+    for (const move of [{ cross: { a: 0 } }, { cross: { a: 8 } }, { turn: { up: 1 } }]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
   });
 });
 
 test("the largest rivers and rows keep far within the limits of states and of work", () => {
-  const six = { log: 12, goal: { across: true } };
+  const long = { log: 12, goal: { across: true } };
   const graphs = [
-    river({ seats: 3, riders: ["a", "b", "c", "d"].map((id, i) => rider(id, i < 2 ? 2 : 1)) }, six),
-    river({ seats: 3, riders: [rider("a", 2), rider("b", 2), rider("c", 2)] }, six),
+    river(
+      { seats: 3, riders: ["a", "b", "c", "d"].map((id, i) => rider(id, i < 3 ? 2 : 1)) },
+      long,
+    ),
+    river({ seats: 3, riders: [rider("a", 3), rider("b", 2), rider("c", 2)] }, long),
     row(12, 5),
   ].map((input) => stateGraph(moves, input, "0"));
   for (const graph of graphs) {
-    // Every place of the riders on two banks, with the boat at either: 3 · 3 · 2 · 2 · 2.
-    expect(graph.ok && graph.graph.nodes.length).toBeLessThanOrEqual(72);
-    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 100);
+    // Every place of the riders on two banks, with the boat at either: 3 · 3 · 3 · 2 · 2.
+    expect(graph.ok && graph.graph.nodes.length).toBeLessThanOrEqual(108);
+    expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 50);
   }
-  expect(limit).toBeGreaterThan(50 * 72);
+  expect(limit).toBeGreaterThan(40 * 108);
   expect(graphs[2]?.ok && graphs[2].graph.nodes.length).toBe(13);
 });

@@ -210,7 +210,7 @@
           "maximum": 1000
         },
         "riders": {
-          "description": "Those who cross, by their sorts, at most 6 in all, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.",
+          "description": "Those who cross, by their sorts, at most 7 in all, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.",
           "type": "array",
           "items": {
             "description": "A sort of riders.",
@@ -605,7 +605,7 @@
                       ]
                     },
                     "minItems": 1,
-                    "maxItems": 6
+                    "maxItems": 7
                   }
                 ]
               },
@@ -613,7 +613,7 @@
                 "description": "How many there are; one where left out.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 6
+                "maximum": 7
               },
               "takes": {
                 "description": "How many seats each takes; one where left out.",
@@ -899,7 +899,7 @@
                 "description": "How many of them.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 6
+                "maximum": 7
               },
               "maxProperties": 4
             },
@@ -2289,7 +2289,7 @@
             "description": "How many of them.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 6
+            "maximum": 7
           },
           "maxProperties": 4
         }
@@ -2461,7 +2461,7 @@
             "description": "How many of them.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 6
+            "maximum": 7
           },
           "maxProperties": 4,
           "minProperties": 1

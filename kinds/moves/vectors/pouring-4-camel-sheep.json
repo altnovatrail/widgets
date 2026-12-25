@@ -1,0 +1,288 @@
+{
+  "description": "A task of Сам of grade 4's lesson on crossings, pouring-camel-sheep-evening-boat: a camel of 400 kilograms, as much as the boat carries, and four sheep. The camel takes 4 crossings, two of the sheep's first and one back among them, and the four sheep 5 more: 9.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "carries": 400,
+      "riders": [
+        {
+          "id": "camel",
+          "picture": "camel",
+          "count": 1,
+          "weighs": 400
+        },
+        {
+          "id": "sheep",
+          "picture": "sheep",
+          "count": 4,
+          "weighs": 60
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 5,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "camel": 0,
+        "sheep": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 0,
+            "sheep": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 0,
+            "sheep": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "camel": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 3
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 2
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 4
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "camel": 1,
+            "sheep": 1
+          }
+        },
+        "refused": "too-heavy"
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 3
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "cross": {
+            "camel": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 1,
+            "sheep": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "camel": 1
+          }
+        },
+        "state": {
+          "far": {
+            "camel": 0,
+            "sheep": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "camel": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "camel": 1,
+          "sheep": 4
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

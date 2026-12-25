@@ -1,0 +1,122 @@
+{
+  "description": "Загадка of grade 4's lesson on crossings: how many times a boat for two crosses the river to take three friends over; a tap chooses a number of times. Three is right, since one of the first two brings the boat back. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "guess",
+        "values": [
+          {
+            "id": "two",
+            "label": "2 times"
+          },
+          {
+            "id": "three",
+            "label": "3 times"
+          },
+          {
+            "id": "four",
+            "label": "4 times"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "times",
+        "cards": [
+          {
+            "id": "two",
+            "text": "2 times",
+            "signs": {
+              "says": "two"
+            }
+          },
+          {
+            "id": "three",
+            "text": "3 times",
+            "signs": {
+              "says": "three"
+            }
+          },
+          {
+            "id": "four",
+            "text": "4 times",
+            "signs": {
+              "says": "four"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "three"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "two"
+        },
+        "state": {
+          "chosen": ["two"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "four"
+        },
+        "state": {
+          "chosen": ["four"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "three"
+        },
+        "state": {
+          "chosen": ["three"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["three"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "three"
+      },
+      "rows": [
+        {
+          "card": "two",
+          "fits": [false]
+        },
+        {
+          "card": "three",
+          "fits": [true]
+        },
+        {
+          "card": "four",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}
