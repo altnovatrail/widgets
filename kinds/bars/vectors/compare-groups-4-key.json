@@ -1,0 +1,142 @@
+{
+  "description": "Steps 1 to 5 of the key of the lesson compare-groups, grade 4: Leo folds 3 times as many paper planes as Tim, Nora 4 more than Leo, 88 in all; the 4 taken off, 7 equal parts are 84 and a part is 12. The number tapped is written in every equal part of the three strips, Nora's 4 keeping its own: 28 is 84 shared by 3 parts, 14 makes 98, 7 is how many parts there are.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tim",
+          "label": "Tim",
+          "units": 1
+        },
+        {
+          "id": "leo",
+          "label": "Leo",
+          "units": 3
+        },
+        {
+          "id": "nora",
+          "label": "Nora",
+          "units": 3,
+          "more": 4
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 88
+        },
+        {
+          "over": "nora",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [7, 12, 14, 28]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 28
+        },
+        "state": {
+          "written": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "written": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 7
+        },
+        "state": {
+          "written": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 12
+        },
+        "state": {
+          "written": 12
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 12
+        },
+        "state": {
+          "written": 12
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 12
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 13
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 12
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 40,
+    "asks": "value",
+    "witness": {
+      "unit": 12,
+      "bars": {
+        "tim": 12,
+        "leo": 36,
+        "nora": 40
+      }
+    }
+  }
+}

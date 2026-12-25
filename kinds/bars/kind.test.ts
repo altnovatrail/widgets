@@ -1190,6 +1190,11 @@ describe("the tasks of the topic", () => {
     "legs-and-ears-paper-stars-window": "7",
     "legs-and-ears-ant-and-mouse-puppets": "6",
     "legs-and-ears-short-and-long-trains": "6",
+    // Grade 4, on three strips, one of them told by another.
+    "compare-groups-fish-of-little-tiles": "50",
+    "compare-groups-a-week-of-skipping": "1080",
+    "compare-groups-paths-through-the-wood": "360",
+    "compare-groups-sunflower-seeds-in-packets": "320",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {

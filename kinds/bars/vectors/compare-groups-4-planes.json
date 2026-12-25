@@ -1,0 +1,116 @@
+{
+  "description": "Step 6 of the key of the lesson compare-groups, grade 4: 12 stands in every equal part, and Nora's 3 parts and her 4 are 40 planes. 36 is her equal parts without the 4, 12 is Tim's one part, 48 is 4 parts, her 4 counted as one.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tim",
+          "label": "Tim",
+          "units": 1
+        },
+        {
+          "id": "leo",
+          "label": "Leo",
+          "units": 3
+        },
+        {
+          "id": "nora",
+          "label": "Nora",
+          "units": 3,
+          "more": 4
+        }
+      ],
+      "unit": 12,
+      "braces": [
+        {
+          "all": true,
+          "number": 88
+        },
+        {
+          "over": "nora",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "12",
+          "label": "12"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        },
+        {
+          "id": "40",
+          "label": "40"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": "36"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "chosen": "48"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "state": {
+          "chosen": "40"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 40,
+    "asks": "value",
+    "witness": {
+      "unit": 12,
+      "bars": {
+        "tim": 12,
+        "leo": 36,
+        "nora": 40
+      }
+    }
+  }
+}

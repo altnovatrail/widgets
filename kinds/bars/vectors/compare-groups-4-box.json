@@ -1,0 +1,121 @@
+{
+  "description": "Steps 1 and 2 of the last stage of the lesson compare-groups, grade 4, the riddle's robots again: 8 equal parts are 72, so 9 is written in every part of the three strips. 24 is 72 shared by the 3 robots, 18 is 72 shared by Max's 4 parts, 8 is how many parts there are.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "zip",
+          "label": "Zip",
+          "units": 1
+        },
+        {
+          "id": "dot",
+          "label": "Dot",
+          "units": 3
+        },
+        {
+          "id": "max",
+          "label": "Max",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 72
+        },
+        {
+          "over": "dot",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [8, 9, 18, 24]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 24
+        },
+        "state": {
+          "written": 24
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 18
+        },
+        "state": {
+          "written": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 8
+        },
+        "state": {
+          "written": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "written": 9
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "written": 9
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 9
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 27,
+    "asks": "value",
+    "witness": {
+      "unit": 9,
+      "bars": {
+        "zip": 9,
+        "dot": 27,
+        "max": 36
+      }
+    }
+  }
+}

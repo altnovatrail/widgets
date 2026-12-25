@@ -1,0 +1,85 @@
+{
+  "description": "Recognize of the lesson compare-groups, grade 4: four cards of tasks in two groups, so that they lie two by two on a phone too, each its statement's text and its topic. th1, the nuts, and th3, the ropes, are both of today's class, three amounts one measure tells, and a mark on either is right, so the scene plays no move and has no goal; the beads share by parts of which nobody holds one, a miss takes a point away.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "compare-groups",
+            "label": "One measure for three"
+          },
+          {
+            "id": "ratio-sharing",
+            "label": "Sharing in parts"
+          },
+          {
+            "id": "legs-and-ears",
+            "label": "Gives and takes away"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks_1",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "For every 2 red beads on a string there are 5 blue ones. There are 35 beads in all. How many are blue?",
+            "signs": {
+              "class": "ratio-sharing"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "Ida has twice as many nuts as Ole. Pia has 6 more than Ida. They have 46 in all. How many does Pia have?",
+            "signs": {
+              "class": "compare-groups"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tasks_2",
+        "cards": [
+          {
+            "id": "th2",
+            "text": "A hit gives 4 points. A miss takes 1 point away. After 10 throws there are 25 points. How many hits are there?",
+            "signs": {
+              "class": "legs-and-ears"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "The blue rope is 4 times as long as the red one. The white rope is as long as both. All three make 30 metres. How long is the blue one?",
+            "signs": {
+              "class": "compare-groups"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "refused": "not-choosable"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
