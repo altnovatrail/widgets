@@ -17,7 +17,10 @@
 // the 1st or a day hidden that is no day of the page, a strip of fewer than 2 dates or more than
 // 14, a mark, a blot, a date asked, a start or a goal's date that is no date laid, a date that is
 // two of marked, blotted and asked, the n-th day of a name where the month has fewer, days that
-// end past the last date, or a goal whose date the peg that hops starts on.
+// end past the last date, a goal whose date the peg that hops starts on, days a month of 28 has
+// five times, or days that leave the 1st no day, more than one, or the one it starts under. And so
+// may two clocks that part refused for a time asked that is no whole hour of theirs, or minutes
+// they never come to be apart.
 import type { Json } from "../../cores/kind.js";
 import { colors, pictures } from "../line/things.js";
 import {
@@ -37,6 +40,8 @@ import {
   timePattern,
   turnMinutes,
 } from "./dial.js";
+import { driftWays, maxDrift, maxDriftHours, minDriftHours } from "./drift.js";
+import { driftGoalNames, driftOperationNames, maxApart } from "./driftScene.js";
 import {
   dateKeyPattern,
   maxAskDays,
@@ -50,7 +55,7 @@ import {
   pageMemberNames,
   stripMemberNames,
 } from "./page.js";
-import { pageGoalNames, pageOperationNames, stripGoalNames } from "./pageScene.js";
+import { pageGoalNames, pageOperationNames, stripGoalNames, timesNames } from "./pageScene.js";
 import {
   bothFives,
   bothHops,
@@ -85,12 +90,12 @@ import {
 import { wheelGoalNames } from "./wheelScene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.10";
+export const version = "1.11";
 
 /** The most hops a clock stands turned from its start in any scene: a whole turn by five minutes. */
 const mostHops = turnMinutes / five;
 
-/** The minutes past an hour that count in fives, from none. */
+/** The minutes past an hour that count in fives, from none, of a count of how long. */
 const minutesOfHour: readonly number[] = Array.from(
   { length: hourMinutes / five },
   (_, i) => i * five,
@@ -270,7 +275,10 @@ const page: Schema = {
       "The seven days over the columns, from the left, each with an ID and a name of its own.",
       "The name written over the column.",
     ),
-    first: ref("The day of the 1st: the column the dates start under.", "day"),
+    first: ref(
+      "The day of the 1st: the column the dates start under. Left out only where the scene plays begin: a learner lays it. Beside begin, where the dates start before the first tap.",
+      "day",
+    ),
     length: {
       description: "The days of the month.",
       type: "integer",
@@ -286,7 +294,7 @@ const page: Schema = {
       uniqueItems: true,
     },
   },
-  required: ["days", "first", "length"],
+  required: ["days", "length"],
   unevaluatedProperties: false,
 };
 
@@ -475,6 +483,60 @@ const wheel: Schema = {
   unevaluatedProperties: false,
 };
 
+/** Two clocks that go together, one of them wrong, and the table of their hours. */
+const drift: Schema = {
+  description:
+    "Two clocks set alike at the start, the right one and a wrong one, which goes ahead or falls behind by as many minutes in every hour; under them, or beside, a table with a line for each hour gone: the hours, and what each clock shows.",
+  type: "object",
+  properties: {
+    face: ref("How both faces write their twelve hours.", "face"),
+    start: ref("The time both clocks show at the start, when the wrong one was right.", "time"),
+    gains: {
+      description: "The minutes the wrong clock goes ahead of the right one in an hour.",
+      type: "integer",
+      minimum: 1,
+      maximum: maxDrift,
+    },
+    loses: {
+      description: "The minutes the wrong clock falls behind the right one in an hour.",
+      type: "integer",
+      minimum: 1,
+      maximum: maxDrift,
+    },
+    within: {
+      description: `The most hours the clocks go on from the start, and the lines of the table after its first; ${maxDriftHours} where left out.`,
+      type: "integer",
+      minimum: minDriftHours,
+      maximum: maxDriftHours,
+    },
+  },
+  required: ["face", "start"],
+  oneOf: driftWays.map((way) => ({
+    description: `The wrong clock ${way} time.`,
+    properties: named([way], "The member"),
+    required: [way],
+  })),
+  unevaluatedProperties: false,
+};
+
+/** A goal of two clocks that part: the time of one, asked by the other's. */
+const byTime = (description: string, time: string): Schema => ({
+  description,
+  type: "object",
+  properties: { time: ref(time, "time") },
+  required: ["time"],
+  unevaluatedProperties: false,
+});
+
+/** Days of the month that come so many times, of the goal first. */
+const comes = (times: number): Schema => ({
+  description: `The days that come ${times} times, each once.`,
+  type: "array",
+  items: ref("A day of the page.", "day"),
+  maxItems: weekDays,
+  uniqueItems: true,
+});
+
 /** A goal of a wheel: a day so many days from today, or a month so many months from it. */
 const days = (description: string): Schema => ({
   description,
@@ -518,7 +580,7 @@ const counts = (description: string, form: Schema): Schema => ({
     goal: {
       description: "The goal.",
       properties: {
-        ...named([...goalNames, ...pageGoalNames], "The goal"),
+        ...named([...goalNames, ...pageGoalNames, ...driftGoalNames], "The goal"),
         ...Object.fromEntries(
           wheelGoalNames.map((name) => [name, { description: `The goal ${name}.`, ...form }]),
         ),
@@ -565,6 +627,41 @@ const mode = (
   },
 });
 
+/** An operation with no member. */
+const bare: Schema = { maxProperties: 0 };
+
+/** A page's scene whose operations include one named. */
+const pagePlays = (name: string): Schema => ({
+  description: `A scene that plays ${name}.`,
+  properties: {
+    operations: {
+      description: `The operations, ${name} among them.`,
+      properties: named(pageOperationNames, "The operation"),
+      required: [name],
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["operations"],
+});
+
+/** What a page is and asks where a learner lays its 1st, and where the scene gives it. */
+const begun = (description: string, more: Schema, goals: readonly string[]): Schema => ({
+  description,
+  properties: {
+    page: {
+      description: "The page.",
+      properties: named(pageMemberNames, "The member"),
+      ...more,
+      unevaluatedProperties: false,
+    },
+    goal: {
+      description: "The goal.",
+      properties: named(goals, "The goal"),
+      unevaluatedProperties: false,
+    },
+  },
+});
+
 /** The hop of a peg: whether a week is hopped at once, and no other member. */
 const pegHop: Schema = { properties: named(["week"], "The member"), unevaluatedProperties: false };
 
@@ -606,7 +703,7 @@ export function cycleSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind cycle",
     description:
-      'A scene of one of four modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, by five minutes or by both, a clock chosen by a tap, a clock supposed turned with its hour kept — and at most one goal: the time a clock shows, the time some hours or minutes later or earlier than a clock\'s, the clock to choose that shows a time, how long it is from a clock\'s time to another\'s, or the time on the "?" that closes a row of clocks. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. Or the twelve months of the year in place of the days, hopped, chosen and asked alike. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the mark of a date reached "date-tue"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". A page: the dates of a month in rows of weeks under the seven days, with a peg, the operation — the peg hopped from date to date — and at most one goal: the day of the week of a date, how many dates stand under a day, or the date so many days after a date. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, "18"; the heading of a column "head-thu"; a row of weeks of a page "week-3"; the peg and the buttons as on a wheel. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'A scene of one of five modes. A dial: clocks in rows, each a round face of twelve hours with a short hour hand and a long minute hand, the operations the scene plays — a clock that turns by whole hours, by five minutes or by both, a clock chosen by a tap, a clock supposed turned with its hour kept — and at most one goal: the time a clock shows, the time some hours or minutes later or earlier than a clock\'s, the clock to choose that shows a time, how long it is from a clock\'s time to another\'s, or the time on the "?" that closes a row of clocks. A clock is the part of its ID, "A"; an hour of it "A-9"; the gap from an hour to the next "A-9-10", round past 12 "A-12-1"; its hands "A-short" and "A-long". A wheel: the seven days of the week round a circle with a peg, the operations — the peg hopped by whole days, a day chosen by a tap — and at most one goal: the day so many days after today, or before it. Or the twelve months of the year in place of the days, hopped, chosen and asked alike. A day is the part of its ID, "sat"; the gap from a day to the next "sat-sun"; the sheet beside a day "sheet-sat" and the sheet asked "sheet-asked"; the mark of a date reached "date-tue"; the peg "peg"; the buttons "back", "on" and "week"; a cell of the strip of the days counted "count-1". A page: the dates of a month in rows of weeks under the seven days, with a peg, an operation — the peg hopped from date to date, the 1st laid under a day by a tap, or the month supposed to have another length — and at most one goal: the day of the week of a date, how many dates stand under a day, the date so many days after a date, the days that come five times, or the day of the 1st by the days that come five times and four. A strip: a few dates in a row, with the peg, its hop and the goal of the date after a date. A date is the part of its number, "18"; the heading of a column "head-thu"; a row of weeks of a page "week-3"; the peg and the buttons as on a wheel. Two clocks that part: a right one and a wrong one that goes ahead or falls behind by some minutes in every hour, with a table of the hours, the operations — both hopped an hour on or back, the wrong one supposed to show a time — and at most one goal: what the wrong clock shows at a time, what time it is when the wrong clock shows one, or after how many hours they are so many minutes apart. The clocks are the parts "right" and "wrong", their hands "wrong-short" and "wrong-long", the lines of the table "line-0" and on, the buttons "back" and "on". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       dial: {
@@ -685,12 +782,13 @@ export function cycleSchema(): Schema {
       wheel,
       page,
       strip,
+      drift,
       operations: {
         description: "The operations the scene plays, by their names; none where it plays none.",
         type: "object",
         properties: {
           hop: {
-            description: `On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. Or, where the scene gives minutes, five minutes: its long hand a number for each hop, its short hand a twelfth as far, so that past 12 the hour goes on; never past the hours within, from its start, either way. Or both, whole hours and five minutes, each by a hop of its own and counted apart: never past the hours within by the first, nor past ${bothFives} hops, an hour, by the second. On a wheel, the peg hops whole days round it, past the last day to the first; never more than ${nearHops} days from its start, either way, or ${monthHops} where the goal counts further than ${nearHops}, or ${maxHops} where it counts further than ${monthHops}. On a page or a strip, the peg hops whole days from date to date, a week a row down the page; never off the dates laid.`,
+            description: `On a dial, a clock that turns hops whole hours: its short hand a number for each hour, past 12 to 1 and back past 1 to 12, its long hand a whole turn, so half past stays half past; never past a whole turn from its start, either way. Or, where the scene gives minutes, five minutes: its long hand a number for each hop, its short hand a twelfth as far, so that past 12 the hour goes on; never past the hours within, from its start, either way. Or both, whole hours and five minutes, each by a hop of its own and counted apart: never past the hours within by the first, nor past ${bothFives} hops, an hour, by the second. On a wheel, the peg hops whole days round it, past the last day to the first; never more than ${nearHops} days from its start, either way, or ${monthHops} where the goal counts further than ${nearHops}, or ${maxHops} where it counts further than ${monthHops}. On a page or a strip, the peg hops whole days from date to date, a week a row down the page; never off the dates laid. On two clocks that part, both hop an hour, never before their start nor past the table.`,
             type: "object",
             properties: {
               clocks: {
@@ -735,12 +833,17 @@ export function cycleSchema(): Schema {
           },
           suppose: {
             description:
-              "On a dial whose clock turns by minutes: a fork's option may suppose the clock turned with its hour kept, the long hand moved on or back and the short hand left where it stood: hands no time gives, which meet no goal. Where the clock turns by both hops, the hour kept is the one its whole hours brought it to.",
+              "What a fork's option may suppose, the next move taking it away and no goal met. On two clocks that part, that the wrong one shows a time so many hours on. On a page, that the month has another length, 28 to 31 days. On a dial whose clock turns by minutes, the clock turned with its hour kept, the long hand moved on or back and the short hand left where it stood: hands no time gives, which meet no goal. Where the clock turns by both hops, the hour kept is the one its whole hours brought it to.",
             type: "object",
             properties: {
               hour: { description: "What becomes of the hour: it is kept.", const: keptHour },
             },
-            required: ["hour"],
+            unevaluatedProperties: false,
+          },
+          begin: {
+            description:
+              "On a page: a tap on a day's heading lays the 1st of the month under it, the dates following it, and a tap on another moves it there. The page then hides no name of a day and has no peg, and a goal asks the day of the 1st.",
+            type: "object",
             unevaluatedProperties: false,
           },
           choose: {
@@ -764,7 +867,7 @@ export function cycleSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts from stands turned by that count — one that turns by both hops by its whole hours and then the fives past them —, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none, and nor does a clock supposed turned. Or, on a dial, how long: its key is the hours, a number, or the hours and the minutes where the count is not of whole hours, and a state meets it where the clock it is counted from stands turned on by it. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none. On a page, the day of a date: its key is the day, and no state meets it; or how many dates stand under a day: its key is that number, and no state meets it. On a page or a strip, the date after a date: its key is the date, a number, and a state meets it where the peg stands on that date.",
+          "The goal, one. On a dial, a time asked: its key is the time, or on a scene that plays choose the clock that shows it; a state meets it where the clock a goal counts from stands turned by that count — one that turns by both hops by its whole hours and then the fives past them —, or, that clock at its start, where the clock chosen shows the time; a wrong clock chosen meets none, and nor does a clock supposed turned. Or, on a dial, how long: its key is the hours, a number, or the hours and the minutes where the count is not of whole hours, and a state meets it where the clock it is counted from stands turned on by it. On a wheel, a day asked: its key is the day; a state meets it where the peg stands hopped from its start by the very days the goal counts, those to today and the goal's own, or, the peg at its start, where the day chosen is the day asked; a wrong day chosen meets none. On a page, the day of a date: its key is the day, and no state meets it; or how many dates stand under a day: its key is that number, and no state meets it. On a page or a strip, the date after a date: its key is the date, a number, and a state meets it where the peg stands on that date. On a page, the days that come five times: its key is those days, and no state meets it; or the day of the 1st: its key is the day, and a state meets it where the 1st is laid under it. On two clocks that part, a time, its key that time, or the hours, a number: a state meets it where the clocks have gone the hours it counts, and a supposition meets none.",
         type: "object",
         properties: {
           read: {
@@ -852,6 +955,43 @@ export function cycleSchema(): Schema {
             required: ["day"],
             unevaluatedProperties: false,
           },
+          "five-times": {
+            description:
+              "On a page of 29 days or more: the days of the week the month has five times, those of the dates past four whole weeks.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          first: {
+            description:
+              "On a page that plays begin: the day of the 1st, told by days of the week the month has five times and days it has four, which leave the 1st one day alone.",
+            type: "object",
+            properties: { five: comes(timesNames.five), four: comes(timesNames.four) },
+            minProperties: 1,
+            unevaluatedProperties: false,
+          },
+          "wrong-at": byTime(
+            "On two clocks that part: what the wrong clock shows at a time.",
+            "The time, by the right clock: a whole number of hours on from the start.",
+          ),
+          "right-at": byTime(
+            "On two clocks that part: what time it is when the wrong clock shows a time.",
+            "The time the wrong clock shows, at one whole hour after the start alone.",
+          ),
+          apart: {
+            description:
+              "On two clocks that part: after how many whole hours they are so many minutes apart.",
+            type: "object",
+            properties: {
+              minutes: {
+                description: "The minutes.",
+                type: "integer",
+                minimum: 1,
+                maximum: maxApart,
+              },
+            },
+            required: ["minutes"],
+            unevaluatedProperties: false,
+          },
           "date-after": {
             description:
               "On a page or a strip: the date so many days after a date, which lies on the dates laid, wherever the peg starts.",
@@ -895,7 +1035,7 @@ export function cycleSchema(): Schema {
         unevaluatedProperties: false,
       },
     },
-    oneOf: [of("dial"), of("wheel"), of("page"), of("strip")],
+    oneOf: [of("dial"), of("wheel"), of("page"), of("strip"), of("drift")],
     allOf: [
       {
         description:
@@ -949,12 +1089,77 @@ export function cycleSchema(): Schema {
       },
       {
         description:
-          "A page plays and asks what a page has: the peg's hop and no choice, and a goal of a day or of a date; its peg that hops has a start.",
+          "A page plays and asks what a page has: one operation at most, the peg's hop, the 1st laid or a length supposed, and no choice, and a goal of a day or of a date; its peg that hops has a start.",
         if: of("page"),
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: {
-          ...mode("a page", { hop: pegHop }, pageGoalNames),
+          ...mode("a page", { hop: pegHop, begin: bare, suppose: bare }, pageGoalNames),
           ...hopped("page", pageMemberNames),
+        },
+      },
+      {
+        description: "A page plays one operation at most.",
+        if: of("page"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "One operation at most.",
+          properties: { operations: { description: "The operations.", maxProperties: 1 } },
+        },
+      },
+      {
+        description:
+          "A page whose 1st a learner lays hides no name and has no peg, and asks the 1st alone; any other gives its 1st, and never asks it.",
+        if: of("page"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "The two pages.",
+          if: pagePlays("begin"),
+          // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+          then: begun(
+            "The 1st is a learner's to lay.",
+            {
+              not: {
+                description: "Names hidden, or a peg.",
+                anyOf: ["askDays", "start"].map((name) => ({
+                  description: `The member ${name}.`,
+                  properties: named([name], "The member"),
+                  required: [name],
+                })),
+              },
+            },
+            ["first"],
+          ),
+          else: begun(
+            "The scene gives the 1st.",
+            { required: ["first"] },
+            pageGoalNames.filter((name) => name !== "first"),
+          ),
+        },
+      },
+      {
+        description:
+          "Two clocks that part play and ask what they have: the hop of both, and beside it alone a time supposed, and a goal of a time or of the hours.",
+        if: of("drift"),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          ...mode("two clocks that part", { hop: bare, suppose: bare }, driftGoalNames),
+          not: {
+            description: "A time supposed beside no hop.",
+            properties: {
+              operations: {
+                description: "The operations.",
+                properties: named(driftOperationNames, "The operation"),
+                required: ["suppose"],
+                not: {
+                  description: "The hop.",
+                  properties: named(["hop"], "The operation"),
+                  required: ["hop"],
+                },
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["operations"],
+          },
         },
       },
       {
@@ -1065,8 +1270,9 @@ export function cycleSchema(): Schema {
       {
         description: "An hour is kept on a clock that hops by minutes alone.",
         if: {
-          description: "A scene that supposes the hour kept.",
+          description: "A scene of a dial that supposes the hour kept.",
           properties: {
+            dial: { description: "The dial." },
             operations: {
               description: "The operations, suppose among them.",
               properties: named(operationNames, "The operation"),
@@ -1074,7 +1280,7 @@ export function cycleSchema(): Schema {
               unevaluatedProperties: false,
             },
           },
-          required: ["operations"],
+          required: ["dial", "operations"],
         },
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
         then: {
@@ -1145,7 +1351,7 @@ export function cycleSchema(): Schema {
       },
       move: {
         description:
-          "A hop of a clock that turns, a hop of the peg of a wheel, a page or a strip, a tap on a clock or on a day, or a clock supposed turned.",
+          "A hop of a clock that turns, a hop of the peg of a wheel, a page or a strip, or of two clocks that part, a tap on a clock or on a day, the 1st of a page laid under a day, or what a fork's option supposes: a clock turned, a time of the wrong clock, or a month's length.",
         oneOf: [
           {
             description:
@@ -1178,16 +1384,16 @@ export function cycleSchema(): Schema {
           },
           {
             description:
-              "A hop of the peg: round a wheel, or from date to date of a page or a strip, by whole days, on where the count is above 0 and back where it is below.",
+              "A hop of the peg: round a wheel, or from date to date of a page or a strip, by whole days, on where the count is above 0 and back where it is below; or of two clocks that part, both by whole hours.",
             type: "object",
             properties: {
               hop: {
-                description: "The days.",
+                description: "The days, or the hours.",
                 type: "object",
                 properties: {
                   by: {
                     description:
-                      "The days: a button hops 1, −1 or a week, 7, a handle any count but 0.",
+                      "The days, or the hours: a button hops 1, −1 or a week, 7, a handle any count but 0.",
                     type: "integer",
                     minimum: -maxHops,
                     maximum: maxHops,
@@ -1221,7 +1427,56 @@ export function cycleSchema(): Schema {
             },
             required: ["suppose"],
           },
+          {
+            description:
+              "On two clocks that part: the wrong clock supposed to show a time so many hours after the start, the right one gone those hours.",
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The hours and the time.",
+                type: "object",
+                properties: {
+                  by: {
+                    description: "The hours from the start.",
+                    type: "integer",
+                    minimum: 1,
+                    maximum: maxDriftHours,
+                  },
+                  time: ref("The time the wrong clock is supposed to show.", "time"),
+                },
+                required: ["by", "time"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
+          },
+          {
+            description: "On a page: the month supposed to have so many days.",
+            type: "object",
+            properties: {
+              suppose: {
+                description: "The length.",
+                type: "object",
+                properties: { length: ref("The days of the month supposed.", "length") },
+                required: ["length"],
+                unevaluatedProperties: false,
+              },
+            },
+            required: ["suppose"],
+          },
+          {
+            description: "On a page: the 1st of the month laid under a day.",
+            type: "object",
+            properties: { begin: ref("The day.", "day") },
+            required: ["begin"],
+          },
         ],
+      },
+      length: {
+        description: "The days of a month.",
+        type: "integer",
+        minimum: minLength,
+        maximum: maxDate,
       },
       supposed: {
         description: "A clock supposed turned with its hour kept: hands no time gives.",
@@ -1284,7 +1539,7 @@ export function cycleSchema(): Schema {
                 },
               },
               {
-                description: `On a wheel, a page or a strip, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start: within ${maxHops} days on a wheel, and on a date laid on a page or a strip.`,
+                description: `On a wheel, a page or a strip, the whole days the peg stands hopped from its start, on above 0 and back below, 0 at its start: within ${maxHops} days on a wheel, and on a date laid on a page or a strip. On two clocks that part, the hours both have gone from the start, 0 to ${maxDriftHours}.`,
                 type: "integer",
                 minimum: -maxHops,
                 maximum: maxHops,
@@ -1296,11 +1551,18 @@ export function cycleSchema(): Schema {
               "On a scene that plays choose, the clock chosen, or on a wheel the day, or null where none is.",
             anyOf: [ref("The clock, or the day.", "clock"), { description: "None.", type: "null" }],
           },
+          first: {
+            description:
+              "On a page that plays begin, the day the 1st stands under, or null while it stands under none.",
+            anyOf: [ref("The day.", "day"), { description: "None.", type: "null" }],
+          },
           supposed: {
             description:
-              "On a scene that plays suppose, the clock supposed turned, or null where none is; its hops are then 0.",
+              "On a scene that plays suppose, the clock supposed turned, its hops then 0; on two clocks that part the time the wrong one is supposed to show, on a page the days the month is supposed to have; or null where nothing is supposed.",
             anyOf: [
               ref("The clock supposed turned.", "supposed"),
+              ref("The time of the wrong clock.", "time"),
+              ref("The length of the month.", "length"),
               { description: "None.", type: "null" },
             ],
             unevaluatedProperties: false,
@@ -1309,10 +1571,10 @@ export function cycleSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks, with the minutes where they are not whole; on a wheel the day the goal asks; on a page the day of a date or how many dates stand under a day; on a page or a strip the date after a date.",
+          "The key of a scene, the form of the kind solver's proof: on a dial the time the goal asks, or, on a scene that plays choose, the clock that shows it, or the hours a goal of how long asks, with the minutes where they are not whole; on a wheel the day the goal asks; on a page the day of a date or how many dates stand under a day; on a page or a strip the date after a date; on a page the days that come five times, or the day of the 1st; on two clocks that part a time, or the hours.",
         oneOf: [
           {
-            description: `A number: how long, the whole hours from a clock's time to another's, 1 to ${maxTurn - 1}; how many dates stand under a day; or the date after a date.`,
+            description: `A number: how long, the whole hours from a clock's time to another's, 1 to ${maxTurn - 1}; how many dates stand under a day; the date after a date; or the hours after which two clocks are some minutes apart.`,
             type: "integer",
             minimum: 1,
             maximum: maxDate,
@@ -1323,7 +1585,13 @@ export function cycleSchema(): Schema {
             type: "array",
             prefixItems: [
               { description: "The hour, or the hours.", type: "integer", minimum: 1, maximum: 12 },
-              { description: "The minutes, which count in fives.", enum: minutesOfHour },
+              {
+                description:
+                  "The minutes, which count in fives, but for the time of two clocks that part.",
+                type: "integer",
+                minimum: 0,
+                maximum: hourMinutes - 1,
+              },
             ],
             minItems: 2,
             maxItems: 2,
@@ -1340,11 +1608,12 @@ export function cycleSchema(): Schema {
           },
           {
             description:
-              "The clock to choose that shows the time asked, or the day asked of a wheel or of a page, by its ID.",
+              "The clock to choose that shows the time asked, or the day asked of a wheel or of a page, by its ID; or the days a page has five times, three at most.",
             type: "array",
             items: ref("The clock, or the day: a day's ID is of a clock's form.", "clock"),
             minItems: 1,
-            maxItems: 1,
+            maxItems: maxDate - minLength,
+            uniqueItems: true,
           },
         ],
       },

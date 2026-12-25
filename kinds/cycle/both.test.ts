@@ -13,8 +13,7 @@ import {
   hopsOf,
   hoursOf,
   type Move,
-  onPage,
-  onWheel,
+  onDial,
   type State,
   supposedOf,
 } from "./kind.ts";
@@ -25,7 +24,7 @@ import { cycleSchema, schemaId, version } from "./schema.ts";
 const read = (input: unknown): DialScene => {
   const r = cycle.read(input);
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
-  if (onWheel(r.scene) || onPage(r.scene)) throw new Error("no dial, where these tests read one");
+  if (!onDial(r.scene)) throw new Error("no dial, where these tests read one");
   return r.scene;
 };
 

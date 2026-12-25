@@ -17,22 +17,14 @@ import {
   turned,
 } from "./dial.ts";
 import { cycle, limit, workLimit } from "./index.ts";
-import {
-  type DialScene,
-  hopsOf,
-  type Move,
-  onPage,
-  onWheel,
-  type State,
-  supposedOf,
-} from "./kind.ts";
+import { type DialScene, hopsOf, type Move, onDial, type State, supposedOf } from "./kind.ts";
 import { nearHours } from "./scene.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): DialScene => {
   const r = cycle.read(input);
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
-  if (onWheel(r.scene) || onPage(r.scene)) throw new Error("no dial, where these tests read one");
+  if (!onDial(r.scene)) throw new Error("no dial, where these tests read one");
   return r.scene;
 };
 

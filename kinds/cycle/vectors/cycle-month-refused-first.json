@@ -1,0 +1,29 @@
+{
+  "description": "A page with no 1st and no tap that lays it, and a goal that asks it.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "length": 30
+    },
+    "goal": { "first": { "five": ["mon"], "four": ["sun"] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/page",
+        "message": "the member \"first\" is missing: the day of the 1st, or the operation begin"
+      }
+    ]
+  }
+}

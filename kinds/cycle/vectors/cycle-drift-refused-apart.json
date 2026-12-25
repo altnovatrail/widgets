@@ -1,0 +1,19 @@
+{
+  "description": "Minutes the two clocks never come to be apart at a whole hour: 25 by tens.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "12:00", "gains": 10 },
+    "operations": { "hop": {} },
+    "goal": { "apart": { "minutes": 25 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/apart/minutes",
+        "message": "minutes the clocks come to be apart at a whole hour of their 12"
+      }
+    ]
+  }
+}

@@ -1,15 +1,25 @@
 // The handles of cycle through the shell, in Node with a panel that lays nothing: the file keeps
 // the schema of handles and leads with the shell's own, its arguments the kind's schema's, a
-// dial's form and the peg's or a day's; the three moves play every scene vector of a dial, a wheel,
-// a page and a strip as the rules do; the way and the answer give the panel what they read off
-// the scene, or are refused; a hint is a highlight of a part the panel lays, the lessons of clock
-// times and of the days of the week alike; and on a task's scene in child mode the shell's handles
-// pass while the kind's, of the class solve, are refused.
+// dial's form and the peg's or a day's; the four moves play every scene vector of a dial, a wheel,
+// a page, a strip and two clocks that part as the rules do; the way and the answer give the panel
+// what they read off the scene, or are refused; a hint is a highlight of a part the panel lays, the
+// lessons of clock times and of the days of the week alike; and on a task's scene in child mode the
+// shell's handles pass while the kind's, of the class solve, are refused.
 import { describe, expect, test } from "vitest";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
 import schema from "../../kinds/cycle/cycle.schema.json" with { type: "json" };
-import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.ts";
+import { maxDriftHours, minDriftHours } from "../../kinds/cycle/drift.ts";
+import {
+  type Move,
+  onDrift,
+  onPage,
+  onWheel,
+  type Scene,
+  type State,
+} from "../../kinds/cycle/kind.ts";
+import { minLength } from "../../kinds/cycle/page.ts";
+import { maxDate } from "../../kinds/cycle/wheel.ts";
 import { Handles } from "../../shell/handles.ts";
 import type { HandleSpec } from "../../shell/widget.ts";
 import {
@@ -20,13 +30,15 @@ import {
   vectorsWithStart,
 } from "../handles.fixture.ts";
 import { hiddenOf } from "../panel.ts";
+import { driftLayout } from "./drift.ts";
+import { driftHeldOf, driftShownParts } from "./driftShowing.ts";
 import { cycleHandles, spec } from "./handles.ts";
 import { layout } from "./layout.ts";
-import { pageLayout } from "./page.ts";
+import { pageAt, pageLayout } from "./page.ts";
 import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
 import { answerShown, NOTHING, type Showing, wayShown } from "./shown.ts";
-import { named, pages, vectors, wheels } from "./vectors.fixture.ts";
+import { drifts, named, pages, vectors, wheels } from "./vectors.fixture.ts";
 import { wheelLayout } from "./wheel.ts";
 import { wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 import { cycleWidget } from "./widget.ts";
@@ -41,8 +53,11 @@ const partsOf = (scene: Scene, state: State, hidden: readonly string[] = []) => 
     return wheelShownParts(scene, l, wheelHeldOf(scene, state), "en");
   }
   if (onPage(scene)) {
-    return pageShownParts(scene, pageLayout(scene, 640), pageHeldOf(scene, state), "en");
+    const l = pageAt(scene, pageLayout(scene, 640), state);
+    return pageShownParts(scene, l, pageHeldOf(scene, state), "en");
   }
+  if (onDrift(scene))
+    return driftShownParts(driftLayout(scene, 640), driftHeldOf(scene, state), "en");
   return shownParts(layout(scene, 640, hidden), heldOf(scene, state), "en");
 };
 const stand = () =>
@@ -67,10 +82,18 @@ function handleOf(move: Move, scene: Json): { readonly name: string; readonly ar
     return { name: "choose", args: day ? { day: move.choose } : { clock: move.choose } };
   }
   // The handle supposes the hour kept and no other, so a move of another is none it carries.
-  if ("suppose" in move && Object.hasOwn(move.suppose, "hour") && move.suppose.hour === "kept") {
-    const { hour: _, ...args } = move.suppose;
-    return { name: "suppose", args };
+  const supposed = "suppose" in move ? move.suppose : undefined;
+  if (
+    typeof supposed === "object" &&
+    supposed !== null &&
+    ("hour" in supposed || "clock" in supposed)
+  ) {
+    const { hour, ...args } = supposed as { readonly [member: string]: Json };
+    const carried = hour === "kept" && "clock" in args;
+    return carried ? { name: "suppose", args } : { name: "", args: {} };
   }
+  if (supposed !== undefined) return { name: "suppose", args: supposed as unknown as Json };
+  if ("begin" in move) return { name: "begin", args: { day: move.begin } };
   return { name: "", args: {} };
 }
 
@@ -110,16 +133,21 @@ describe("the arguments of the handles of cycle", () => {
       not: { enum: schema.$defs.day.not.enum },
     });
     const { by } = schema.$defs.supposed.properties;
-    expect(props("suppose").by).toMatchObject({
+    const [kept, wrong, month] = forms("suppose");
+    expect(kept?.by).toMatchObject({
       minimum: by.minimum,
       maximum: by.maximum,
       not: { const: 0 },
     });
-    expect(props("suppose").clock).toMatchObject({ pattern: schema.$defs.clock.pattern });
+    expect(kept?.clock).toMatchObject({ pattern: schema.$defs.clock.pattern });
+    expect(wrong?.by).toMatchObject({ minimum: minDriftHours, maximum: maxDriftHours });
+    expect(wrong?.time).toMatchObject({ pattern: schema.$defs.time.pattern });
+    expect(month?.length).toMatchObject({ minimum: minLength, maximum: maxDate });
+    expect(props("begin").day).toMatchObject({ pattern: schema.$defs.day.pattern });
     expect(props("show_best_path")).toBeUndefined();
   });
 
-  test("take every clock that turns and every clock to choose of every dial's vector, every day of every wheel, and nothing past the schema", {
+  test("take every clock that turns and every clock to choose of every dial's vector, every day of every wheel and every page, and nothing past the schema", {
     timeout: 60_000,
   }, () => {
     for (const { file: name, scene: s } of vectors) {
@@ -138,6 +166,18 @@ describe("the arguments of the handles of cycle", () => {
         expect(handles.fits("choose", { day: day.id }), name).toBe(true);
       }
     }
+    for (const { file: name, scene: s } of pages) {
+      for (const day of s.page.days ?? []) {
+        expect(handles.fits("begin", { day: day.id }), name).toBe(true);
+      }
+    }
+    for (const args of [
+      { by: 4, time: "12:20" },
+      { by: 12, time: "1:05" },
+      { length: 28 },
+      { length: 31 },
+    ])
+      expect(handles.fits("suppose", args), JSON.stringify(args)).toBe(true);
     for (const by of [-365, -31, -20, -7, 1, 7, 20, 31, 365])
       expect(handles.fits("hop", { by })).toBe(true);
     const past: [string, unknown][] = [
@@ -157,6 +197,14 @@ describe("the arguments of the handles of cycle", () => {
       ["suppose", { clock: "T", by: -145 }],
       ["suppose", { clock: "T" }],
       ["suppose", { by: -6 }],
+      ["suppose", { by: 13, time: "12:20" }],
+      ["suppose", { by: 4, time: "13:20" }],
+      ["suppose", { by: 4, time: "12:20", length: 28 }],
+      ["suppose", { clock: "T", by: 4, time: "12:20" }],
+      ["suppose", { length: 27 }],
+      ["suppose", { time: "12:20" }],
+      ["begin", { day: "peg" }],
+      ["begin", {}],
       ["suppose", { clock: "T", by: -6, hour: "kept" }],
       ["hop", { by: 1, day: "sat" }],
       ["choose", { clock: "A", day: "sat" }],
@@ -171,10 +219,11 @@ describe("the arguments of the handles of cycle", () => {
     }
   });
 
-  test("are three moves and two showings, all of the class solve", () => {
+  test("are four moves and two showings, all of the class solve", () => {
     expect(cycleHandles.map((h) => [h.name, h.class])).toEqual([
       ["hop", "solve"],
       ["choose", "solve"],
+      ["begin", "solve"],
       ["suppose", "solve"],
       ["show_best_path", "solve"],
       ["show_answer", "solve"],
@@ -183,12 +232,13 @@ describe("the arguments of the handles of cycle", () => {
 });
 
 describe("the handles of cycle through the shell", () => {
-  test("play every scene vector of a dial, a wheel, a page and a strip as the rules do, in grown-up mode", async () => {
+  test("play every scene vector of a dial, a wheel, a page, a strip and two clocks that part as the rules do, in grown-up mode", async () => {
     const all = vectorsWithStart<Scene, State, Move>(folder);
     const read = (list: readonly { readonly file: string }[]) =>
       all.filter(({ name }) => list.some((v) => v.file === name || `${v.file}.json` === name));
     expect(read(vectors).length).toBe(vectors.length);
     expect(read(wheels).length + read(pages).length).toBe(wheels.length + pages.length);
+    expect(read(drifts).length).toBe(drifts.length);
     expect(await playEveryVector(all, widget, handleOf)).toBeGreaterThan(300);
   }, 60_000);
 
@@ -356,7 +406,12 @@ describe("the handles of cycle through the shell", () => {
     "on a task's scene in child mode, %s, pass the shell's handles and refuse the kind's",
     async (name, hop, choose, part) => {
       const task = await opened({ scene: scene(name), mode: "child" });
-      const args: { [handle: string]: Json } = { hop, choose, suppose: { clock: "A", by: 1 } };
+      const args: { [handle: string]: Json } = {
+        hop,
+        choose,
+        begin: { day: "mon" },
+        suppose: { clock: "A", by: 1 },
+      };
       for (const handle of cycleHandles) {
         expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject(
           {

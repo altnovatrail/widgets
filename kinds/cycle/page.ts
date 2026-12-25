@@ -1,10 +1,10 @@
 // The month's page and the strip of dates of the kind cycle. A page lays the dates of a month, 1
 // to its length, in rows of weeks under seven columns, each headed by a day with the words the
-// scene gives it, the 1st under the day the scene names. A strip lays a few dates in a row, from
-// its first to its last, and knows no day of the week. On either a date may carry a mark, a
-// picture or a colour; lie under a blot; or be the one drawn as a "?"; a page hides the names of
-// some of its columns behind a "?" too; and the peg stands on a date. The reading finds no
-// answer: what a goal asks is the kind's.
+// scene gives it, the 1st under the day the scene names, or under none until a learner lays it. A
+// strip lays a few dates in a row, from its first to its last, and knows no day of the week. On
+// either a date may carry a mark, a picture or a colour; lie under a blot; or be the one drawn as a
+// "?"; a page hides the names of some of its columns behind a "?" too; and the peg stands on a
+// date. The reading finds no answer: what a goal asks is the kind's.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, map, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -42,7 +42,7 @@ export type Mark =
 export interface Page {
   /** The days over the columns, from the left; null on a strip, which has none. */
   readonly days: readonly Day[] | null;
-  /** The day of the 1st, by its ID; null on a strip. */
+  /** The day of the 1st, by its ID; null on a strip, and on a page whose 1st the scene leaves open. */
   readonly firstDay: string | null;
   /** The first date laid and the last: 1 and the month's length on a page. */
   readonly first: number;
@@ -85,6 +85,22 @@ export function placeOf(page: Page, date: number): { column: number; week: numbe
 /** The day a date of a month's page stands under, by its ID. */
 export const dayOfDate = (page: Page, date: number): string =>
   ((page.days ?? [])[placeOf(page, date).column] as Day).id;
+
+/** How many times a day comes in a month of so many days whose 1st is a given one, 4 or 5. */
+export function timesOfDay(
+  days: readonly Day[],
+  length: number,
+  first: string,
+  day: string,
+): number {
+  const at = (id: string): number => days.findIndex((one) => one.id === id);
+  const past = divideWithRemainder(at(day) - at(first), weekDays).remainder;
+  return minLength / weekDays + (past < length - minLength ? 1 : 0);
+}
+
+/** The most rows of weeks a month of so many days takes, whatever day its 1st is. */
+export const mostWeeks = (length: number): number =>
+  divideWithRemainder(2 * (weekDays - 1) + length, weekDays).quotient;
 
 /** The rows of weeks a month's page has. */
 export const weeksOf = (page: Page): number => placeOf(page, page.last).week;
@@ -205,28 +221,30 @@ export function readDay(
   return days === undefined ? undefined : value;
 }
 
-function readAskDays(
+/** A list of days of the page, each named once, so many at most. */
+export function readDayList(
   value: unknown,
   path: string,
   errors: SceneError[],
   days: readonly Day[] | undefined,
+  { most, twice }: { readonly most: number; readonly twice: string },
 ): string[] | undefined {
-  const items = array(value, path, errors, 0, maxAskDays);
+  const items = array(value, path, errors, 0, most);
   if (items === undefined) return undefined;
-  const hidden: string[] = [];
+  const named: string[] = [];
   let whole = true;
   for (const [i, item] of items.entries()) {
     const day = readDay(item, pointer(path, i), errors, days);
     if (day === undefined) {
       whole = false;
-    } else if (hidden.includes(day)) {
-      errors.push({ path: pointer(path, i), message: "a day hidden once" });
+    } else if (named.includes(day)) {
+      errors.push({ path: pointer(path, i), message: twice });
       whole = false;
     } else {
-      hidden.push(day);
+      named.push(day);
     }
   }
-  return whole ? hidden : undefined;
+  return whole ? named : undefined;
 }
 
 /** The dates a strip lays, its first and its last, read at their places. */
@@ -250,9 +268,10 @@ function readStripDates(
 }
 
 /** The members a page and a strip must give, and those each may. */
-const needed = { page: ["days", "first", "length"], strip: ["first", "last"] } as const;
+const needed = { page: ["days", "length"], strip: ["first", "last"] } as const;
 const dated = ["marks", "blots", "ask", "start"] as const;
-export const pageMemberNames = [...needed.page, ...dated, "askDays"] as const;
+const pageOwn = ["first", ...dated, "askDays"] as const;
+export const pageMemberNames = [...needed.page, ...pageOwn] as const;
 export const stripMemberNames = [...needed.strip, ...dated] as const;
 
 /**
@@ -268,11 +287,15 @@ export function readPage(value: unknown, errors: SceneError[], strip: boolean): 
     path,
     errors,
     strip ? needed.strip : needed.page,
-    strip ? dated : [...dated, "askDays"],
+    strip ? dated : pageOwn,
   );
   if (members === undefined) return undefined;
   const days = strip ? undefined : readDays(members.days, pointer(path, "days"), errors);
-  const firstDay = strip ? undefined : readDay(members.first, pointer(path, "first"), errors, days);
+  // A page may leave its 1st open, for a learner to lay: the scene says whether one may.
+  const firstDay =
+    strip || members.first === undefined
+      ? null
+      : readDay(members.first, pointer(path, "first"), errors, days);
   const length = strip
     ? undefined
     : integer(members.length, pointer(path, "length"), errors, minLength, maxDate);
@@ -296,7 +319,10 @@ export function readPage(value: unknown, errors: SceneError[], strip: boolean): 
   const askDays =
     members.askDays === undefined
       ? []
-      : readAskDays(members.askDays, pointer(path, "askDays"), errors, days);
+      : readDayList(members.askDays, pointer(path, "askDays"), errors, days, {
+          most: maxAskDays,
+          twice: "a day hidden once",
+        });
   const start =
     members.start === undefined
       ? null
@@ -308,7 +334,8 @@ export function readPage(value: unknown, errors: SceneError[], strip: boolean): 
     ask === undefined ||
     askDays === undefined ||
     start === undefined ||
-    (!strip && (days === undefined || firstDay === undefined))
+    firstDay === undefined ||
+    (!strip && days === undefined)
   ) {
     return undefined;
   }
@@ -328,7 +355,7 @@ export function readPage(value: unknown, errors: SceneError[], strip: boolean): 
   }
   return {
     days: days ?? null,
-    firstDay: firstDay ?? null,
+    firstDay,
     ...dates,
     marks,
     blots,

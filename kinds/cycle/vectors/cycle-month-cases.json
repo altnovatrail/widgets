@@ -1,0 +1,33 @@
+{
+  "description": "The 1st laid with no goal, and what the kind refuses: a day the page lacks, no day, a day in an object, a hop, a length, a tap that chooses and a move of two operations.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "length": 28
+    },
+    "operations": { "begin": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "first": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "begin": "wed" }, "state": { "first": "wed" }, "goal": false },
+      { "move": { "begin": "may" }, "refused": "no-day" },
+      { "move": { "begin": null }, "refused": "not-a-move" },
+      { "move": { "begin": { "day": "mon" } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 1 } }, "refused": "op-not-in-scene" },
+      { "move": { "suppose": { "length": 29 } }, "refused": "op-not-in-scene" },
+      { "move": { "choose": "mon" }, "refused": "op-not-in-scene" },
+      { "move": { "begin": "mon", "hop": { "by": 1 } }, "refused": "not-a-move" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

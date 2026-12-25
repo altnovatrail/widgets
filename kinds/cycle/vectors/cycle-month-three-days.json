@@ -1,0 +1,37 @@
+{
+  "description": "A month of 31 days that begins on a Saturday has three days five times, of the 29th, the 30th and the 31st, over the end of the week: Saturday, Sunday and Monday, on a page whose week starts on Monday.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "sat",
+      "length": 31
+    },
+    "operations": { "suppose": {} },
+    "goal": { "five-times": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "supposed": null }, "goal": false },
+  "sequences": [
+    [{ "move": { "suppose": { "length": 30 } }, "state": { "supposed": 30 }, "goal": false }]
+  ],
+  "proof": {
+    "key": ["mon", "sat", "sun"],
+    "asks": "parts",
+    "witness": {
+      "over": [29, 30, 31],
+      "days": [
+        { "day": "mon", "dates": [3, 10, 17, 24, 31] },
+        { "day": "sat", "dates": [1, 8, 15, 22, 29] },
+        { "day": "sun", "dates": [2, 9, 16, 23, 30] }
+      ]
+    }
+  }
+}

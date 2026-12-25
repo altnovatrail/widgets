@@ -1,0 +1,33 @@
+{
+  "description": "The right time from the wrong clock's: it loses 10 minutes in every hour, was right at 9:00 and shows 1:10, so it is 2:00, five hours on. The hour it shows, four hours on, meets nothing.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "9:00", "loses": 10, "within": 8 },
+    "operations": { "hop": {} },
+    "goal": { "right-at": { "time": "1:10" } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 4 } }, "state": { "hops": 4 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": true }
+    ],
+    [{ "move": { "hop": { "by": 8 } }, "state": { "hops": 8 }, "goal": false }]
+  ],
+  "proof": {
+    "key": [2, 0],
+    "asks": "values",
+    "witness": {
+      "start": [9, 0],
+      "each": -10,
+      "hours": 5,
+      "table": [
+        { "hours": 1, "right": [10, 0], "wrong": [9, 50] },
+        { "hours": 2, "right": [11, 0], "wrong": [10, 40] },
+        { "hours": 3, "right": [12, 0], "wrong": [11, 30] },
+        { "hours": 4, "right": [1, 0], "wrong": [12, 20] },
+        { "hours": 5, "right": [2, 0], "wrong": [1, 10] }
+      ]
+    }
+  }
+}

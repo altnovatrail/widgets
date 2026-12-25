@@ -1,0 +1,16 @@
+{
+  "description": "A wrong clock that gains more in an hour than any does, and minutes apart past the most.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "10:00", "gains": 21 },
+    "goal": { "apart": { "minutes": 241 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/drift/gains", "message": "a whole number from 1 to 20" },
+      { "path": "/goal/apart/minutes", "message": "a whole number from 1 to 240" }
+    ]
+  }
+}

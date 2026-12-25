@@ -1,0 +1,43 @@
+{
+  "description": "The key of the lesson on clocks that part: a clock that gains 10 minutes in every hour, right at 11:00, shows 4:50 at 4:00. An hour goes on both clocks at once; five hours meet the goal, and seven, 4 with 11 taken the other way, meet nothing.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "11:00", "gains": 10, "within": 7 },
+    "operations": { "hop": {} },
+    "goal": { "wrong-at": { "time": "4:00" } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 2 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 3 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4 }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": true }
+    ],
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": 0 }, "goal": false }
+    ],
+    [
+      { "move": { "hop": { "by": 7 } }, "state": { "hops": 7 }, "goal": false },
+      { "move": { "hop": { "by": -2 } }, "state": { "hops": 5 }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": [4, 50],
+    "asks": "values",
+    "witness": {
+      "start": [11, 0],
+      "each": 10,
+      "hours": 5,
+      "table": [
+        { "hours": 1, "right": [12, 0], "wrong": [12, 10] },
+        { "hours": 2, "right": [1, 0], "wrong": [1, 20] },
+        { "hours": 3, "right": [2, 0], "wrong": [2, 30] },
+        { "hours": 4, "right": [3, 0], "wrong": [3, 40] },
+        { "hours": 5, "right": [4, 0], "wrong": [4, 50] }
+      ]
+    }
+  }
+}

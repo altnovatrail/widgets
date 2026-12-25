@@ -389,7 +389,7 @@ describe("the reading", () => {
       { path: "/operations/choose", message: "no member of this name is allowed here" },
     ]);
     expect(errorsOf({ ...pageOf(), goal: {} })).toEqual([
-      { path: "/goal", message: "one goal, of weekday, date-after, how-many" },
+      { path: "/goal", message: "one goal, of weekday, date-after, how-many, five-times, first" },
     ]);
   });
 });

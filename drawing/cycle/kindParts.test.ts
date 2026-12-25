@@ -1,16 +1,29 @@
 // The parts of a scene of cycle as the kind gives them from the scene alone, which a module's gate
 // holds a step's names to, against those the panel reports on a phone's sheet, the test host and
 // an iPad, at the start and at every state the vector's sequences reach: the same IDs in the same
-// order on every scene vector of a dial, a wheel, a page and a strip, a wheel's cells of the days
-// counted after them; and the clocks to choose a lesson's step hides, gone from both alike.
+// order on every scene vector of a dial, a wheel, a page, a strip and two clocks that part, a
+// wheel's cells of the days counted after them; and the clocks to choose a lesson's step hides,
+// gone from both alike.
 import { describe, expect, test } from "vitest";
+import { firstOf } from "../../kinds/cycle/pagePlay.ts";
 import { hiddenClocks, parts } from "../../kinds/cycle/parts.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
+import { driftLayout } from "./drift.ts";
+import { driftHeldOf, driftShownParts } from "./driftShowing.ts";
 import { layout } from "./layout.ts";
-import { pageLayout } from "./page.ts";
+import { pageAt, pageLayout } from "./page.ts";
 import { pageHeldOf, pageShownParts } from "./pageShowing.ts";
 import { heldOf, shownParts } from "./showing.ts";
-import { named, namedPage, namedWheel, PANEL, pages, vectors, wheels } from "./vectors.fixture.ts";
+import {
+  drifts,
+  named,
+  namedPage,
+  namedWheel,
+  PANEL,
+  pages,
+  vectors,
+  wheels,
+} from "./vectors.fixture.ts";
 import { wheelLayout } from "./wheel.ts";
 import { cellsLaid, wheelHeldOf, wheelShownParts } from "./wheelShowing.ts";
 
@@ -50,11 +63,29 @@ describe("the parts of the kind", () => {
   test.each(pages.map(({ file, scene, states }) => [file, scene, states] as const))(
     "are those the panel of a page or a strip reports at every state of %s",
     (_file, scene, states) => {
-      const ids = idsOf(parts(scene));
+      const all = parts(scene);
       for (const width of WIDTHS) {
         const l = pageLayout(scene, width);
         for (const state of states) {
-          const panel = idsOf(pageShownParts(scene, l, pageHeldOf(scene, state), "en"));
+          // The dates of a page whose 1st is laid under no day yet stand nowhere.
+          const open = scene.begins && firstOf(scene, state) === null;
+          const ids = idsOf(open ? all.filter((part) => part.of !== "date") : all);
+          const at = pageAt(scene, l, state);
+          const panel = idsOf(pageShownParts(scene, at, pageHeldOf(scene, state), "en"));
+          expect(ids, String(width)).toEqual(panel);
+        }
+      }
+    },
+  );
+
+  test.each(drifts.map(({ file, scene, states }) => [file, scene, states] as const))(
+    "are those the panel of two clocks that part reports at every state of %s",
+    (_file, scene, states) => {
+      const ids = idsOf(parts(scene));
+      for (const width of WIDTHS) {
+        const l = driftLayout(scene, width);
+        for (const state of states) {
+          const panel = idsOf(driftShownParts(l, driftHeldOf(scene, state), "en"));
           expect(ids, String(width)).toEqual(panel);
         }
       }

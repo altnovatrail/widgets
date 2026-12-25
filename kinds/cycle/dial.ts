@@ -107,11 +107,18 @@ const timeRe = new RegExp(timePattern);
 const fiveTimeRe = new RegExp(fiveTimePattern);
 const idRe = new RegExp(idPattern);
 
-/** The time a text names, by the pattern given; undefined where it names none. */
-function parseTime(value: unknown, pattern: RegExp): Time | undefined {
+/** The time a text names, by the pattern given, any time where none is; undefined where it names none. */
+export function parseTime(value: unknown, pattern: RegExp = timeRe): Time | undefined {
   if (typeof value !== "string" || value.search(pattern) === -1) return undefined;
   const [hour, minutes] = value.split(":");
   return [Number(hour), Number(minutes)];
+}
+
+/** A time of any minutes, read at its place. */
+export function readTime(value: unknown, path: string, errors: SceneError[]): Time | undefined {
+  const time = parseTime(value);
+  if (time === undefined) errors.push({ path, message: 'a time, as "9:30"' });
+  return time;
 }
 
 /** A time whose long hand points at a number, read at its place, as a goal asks one. */
@@ -159,16 +166,20 @@ export function hands(time: Time): { readonly long: number; readonly short: numb
 const pastTwelve = ([hour, minutes]: Time): number =>
   divideWithRemainder(hour * hourMinutes + minutes, turnMinutes).remainder;
 
+/** A time so many minutes on, or back where they are below 0, round past 12 to 1. */
+export function minutesLater(time: Time, minutes: number): Time {
+  const at = divideWithRemainder(pastTwelve(time) + minutes, turnMinutes).remainder;
+  const { quotient, remainder } = divideWithRemainder(at, hourMinutes);
+  return [quotient === 0 ? 12 : quotient, remainder];
+}
+
 /**
  * A time turned by hops, on where the count is above 0 and back where it is below: by whole hours
  * the minutes stay, the long hand running whole turns, after 12 comes 1 and before 1 comes 12; by
  * five minutes both hands go, and the hour with the long hand past 12.
  */
-export function turned(time: Time, by: number, hop: HopMinutes = hourMinutes): Time {
-  const at = divideWithRemainder(pastTwelve(time) + by * hop, turnMinutes).remainder;
-  const { quotient, remainder } = divideWithRemainder(at, hourMinutes);
-  return [quotient === 0 ? 12 : quotient, remainder];
-}
+export const turned = (time: Time, by: number, hop: HopMinutes = hourMinutes): Time =>
+  minutesLater(time, by * hop);
 
 /** The minutes on from a time to another round the face, past 12 to 1, 0 to 719. */
 export const minutesOn = (from: Time, to: Time): number =>
@@ -247,7 +258,8 @@ export function readId(value: unknown, path: string, errors: SceneError[]): stri
   return string(value, path, errors, idRe, "an ID of 1 to 12 letters and digits");
 }
 
-function readFace(value: unknown, path: string, errors: SceneError[]): Face | undefined {
+/** How a face writes its hours, read at its place. */
+export function readFace(value: unknown, path: string, errors: SceneError[]): Face | undefined {
   return string(value, path, errors, faces, `one of ${faces.join(", ")}`) as Face | undefined;
 }
 
@@ -257,7 +269,7 @@ function readClock(value: unknown, path: string, errors: SceneError[]): Clock | 
   const id = readId(members.id, pointer(path, "id"), errors);
   const face =
     members.face === undefined ? null : readFace(members.face, pointer(path, "face"), errors);
-  const time = members.time === asked ? null : parseTime(members.time, timeRe);
+  const time = members.time === asked ? null : parseTime(members.time);
   if (time === undefined) {
     errors.push({ path: pointer(path, "time"), message: 'a time, as "9:30", or "?"' });
   }

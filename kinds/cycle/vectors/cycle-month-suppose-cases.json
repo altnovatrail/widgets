@@ -1,0 +1,35 @@
+{
+  "description": "A month supposed of another length with no goal, and what the kind refuses: a length no month has, none, one with a member more, the 1st laid and a supposition of a clock.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "mon",
+      "length": 31
+    },
+    "operations": { "suppose": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "supposed": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "suppose": { "length": 30 } }, "state": { "supposed": 30 }, "goal": false },
+      { "move": { "suppose": { "length": 27 } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "length": 32 } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "length": 29.5 } }, "refused": "not-a-move" },
+      { "move": { "suppose": {} }, "refused": "not-a-move" },
+      { "move": { "suppose": { "length": 30, "more": 1 } }, "refused": "not-a-move" },
+      { "move": { "suppose": 30 }, "refused": "not-a-move" },
+      { "move": { "begin": "mon" }, "refused": "op-not-in-scene" },
+      { "move": { "suppose": { "by": 1, "time": "9:00" } }, "refused": "not-a-move" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

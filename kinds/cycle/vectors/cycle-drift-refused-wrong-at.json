@@ -1,0 +1,16 @@
+{
+  "description": "What the wrong clock shows at half past the hour, which is no whole hour on from the start.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "10:00", "gains": 5 },
+    "operations": { "hop": {} },
+    "goal": { "wrong-at": { "time": "1:30" } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/goal/wrong-at/time", "message": "a time 1 to 11 whole hours on from the start" }
+    ]
+  }
+}

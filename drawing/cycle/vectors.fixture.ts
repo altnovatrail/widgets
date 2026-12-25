@@ -1,8 +1,10 @@
-// What the Node tests of the drawing of cycle share: the scene vectors of a dial, a wheel and a
-// page or a strip the kind reads, with the states their sequences reach, a scene by its vector's
-// name, a scene of the tests' own, and the widths a panel is tried at.
+// What the Node tests of the drawing of cycle share: the scene vectors of a dial, a wheel, a page
+// or a strip and two clocks that part the kind reads, with the states their sequences reach, a
+// scene by its vector's name, a scene of the tests' own, and the widths a panel is tried at.
+
+import type { DriftScene } from "../../kinds/cycle/driftScene.ts";
 import { cycle } from "../../kinds/cycle/index.ts";
-import { type DialScene, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.ts";
+import { type DialScene, onDial, onDrift, onPage, onWheel } from "../../kinds/cycle/kind.ts";
 import type { PageScene } from "../../kinds/cycle/pageScene.ts";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
@@ -11,8 +13,6 @@ import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 export const WIDTHS = [PANEL, 390, 640] as const;
 
 const folder = new URL("../../kinds/cycle/vectors/", import.meta.url);
-
-const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !onPage(scene);
 
 const all = vectorsOf(folder, cycle);
 
@@ -30,6 +30,17 @@ export const wheels = all.flatMap(({ file, scene, states }) =>
 export const pages = all.flatMap(({ file, scene, states }) =>
   onPage(scene) ? [{ file, scene, states }] : [],
 );
+
+/** Every vector of two clocks that part, with the states its sequences reach. */
+export const drifts = all.flatMap(({ file, scene, states }) =>
+  onDrift(scene) ? [{ file, scene, states }] : [],
+);
+
+/** The scene of a vector of two clocks that part, by its file's name without the extension. */
+export const namedDrift = (file: string): DriftScene => namedIn(drifts, file);
+
+/** Two clocks that part of the tests' own, read by the kind. */
+export const driftOf = (input: unknown): DriftScene => readBy(cycle, input) as DriftScene;
 
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): DialScene => namedIn(vectors, file);

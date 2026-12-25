@@ -12,7 +12,7 @@
 
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { cycle } from "../../kinds/cycle/index.ts";
-import { onWheel, type Scene } from "../../kinds/cycle/kind.ts";
+import { onDial, onWheel, type Scene } from "../../kinds/cycle/kind.ts";
 import { gapPart } from "../../kinds/cycle/wheel.ts";
 import {
   type Box,
@@ -41,7 +41,7 @@ import {
   type Tab,
 } from "../play.engines.ts";
 import { type Target, targets, wheelTargets } from "./gesture.ts";
-import { layout, onDial } from "./layout.ts";
+import { layout } from "./layout.ts";
 import { named, shares, vectors, weight } from "./play.engines.ts";
 import { SAMPLE } from "./sample.ts";
 import { wheelLayout } from "./wheel.ts";

@@ -1,0 +1,34 @@
+{
+  "description": "The key's month with its dates on the page from the first step, laid from a Friday, so that the 29th and the 30th are there to ring; the 1st then moves to Monday by the same tap.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "fri",
+      "length": 30
+    },
+    "operations": { "begin": {} },
+    "goal": { "first": { "five": ["mon"], "four": ["sun"] } }
+  },
+  "seed": "0",
+  "start": { "state": { "first": "fri" }, "goal": false },
+  "sequences": [
+    [{ "move": { "begin": "mon" }, "state": { "first": "mon" }, "goal": true }],
+    [
+      { "move": { "begin": "thu" }, "state": { "first": "thu" }, "goal": false },
+      { "move": { "begin": "fri" }, "state": { "first": "fri" }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": ["mon"],
+    "asks": "parts",
+    "witness": { "first": "mon", "over": [29, 30], "five": ["mon", "tue"] }
+  }
+}

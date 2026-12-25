@@ -23,22 +23,14 @@ import {
   turned,
 } from "./dial.ts";
 import { cycle, limit, workLimit } from "./index.ts";
-import {
-  chosenOf,
-  type DialScene,
-  hopsOf,
-  type Move,
-  onPage,
-  onWheel,
-  type State,
-} from "./kind.ts";
+import { chosenOf, type DialScene, hopsOf, type Move, onDial, type State } from "./kind.ts";
 import { maxTurning } from "./scene.ts";
 import { cycleSchema, schemaId, version } from "./schema.ts";
 
 const read = (input: unknown): DialScene => {
   const r = cycle.read(input);
   if (!r.ok) throw new Error(JSON.stringify(r.errors));
-  if (onWheel(r.scene) || onPage(r.scene)) throw new Error("no dial, where these tests read one");
+  if (!onDial(r.scene)) throw new Error("no dial, where these tests read one");
   return r.scene;
 };
 
@@ -1315,12 +1307,12 @@ describe("the schema", () => {
     for (const k of [
       [0, 0],
       [13, 0],
-      [8, 12],
       [8, 60],
       [30, 8],
       [8],
       [8, 0, 0],
-      ["A", "B"],
+      ["A", "B", "C", "D"],
+      ["A", "A"],
       ["A-9"],
       [],
       0,

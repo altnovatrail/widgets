@@ -1,0 +1,13 @@
+{
+  "description": "A supposition with no hop beside it: there are no hours for it to go on from.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "10:00", "gains": 5 },
+    "operations": { "suppose": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [{ "path": "/operations/suppose", "message": "the operation hop beside it" }]
+  }
+}

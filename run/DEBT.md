@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д128.
+Numbers are not reused: next — Д129.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -66,3 +66,4 @@ Numbers are not reused: next — Д128.
 | Д125 | A wall or a magic figure of `sums` whose numbers pass 200 and stay to 1000 and in which two open places must be found together is still refused as past the core's limit of work, while one past 1000 is told by its rules as equations (`kinds/sums/large.ts`) | T1101 of spec's E62 | a wall of hundreds as 900 over 200, "?" and 300 reads only with a card past 1000 in its box | when a lesson or a task needs one: the figures of hundreds solved by `large.ts` too, where the core is left undecided, the released ones keeping their steps |
 | Д126 | A payment of `tree` is made of coins alone (`kinds/tree/coins.ts`): a task of sacks, boxes or bags of two sizes that must make a weight exactly is laid as coins with those numbers | T1193 of spec's E62 | a task of Сам of `coins` of grade 4 on sacks shows coins its statement does not name, as the topic's own pictures do | when a task or a lesson asks the sacks themselves on the panel: a look of a kind beside its number, drawn in the holders, on the strip, in the tray and at the head of the table |
 | Д127 | `tree` draws one branch for all the branches like it by the nodes an author names in `grows` (`kinds/tree/scene.ts`), on a group of five things at most: no sign says that every other branch is alike, and no scene holds eleven players | T1193 of spec's E62 | the tasks of `enumeration` of grade 4 on up to eleven players or teams stay words or a picture | when a task of Сам asks it on the panel: a group told by its number, one thing's branch drawn and the others folded with the count of branches |
+| Д128 | Two clocks that part, of `cycle`, ask a time or the hours (`driftGoalNames` of `kinds/cycle/driftScene.ts`), not the minutes the wrong one gains or loses in an hour, read off the two faces some hours on; and one of the two is always right | T1190 of spec's E62 | a task of Сам of the lesson of clocks that asks how much a clock gains in an hour, or sets two wrong clocks side by side, is words and a picture with no key the solver proves | when a brief asks one on the panel: a goal of the minutes from the two times and the hours between them, whose wrong clock's hands stand still; a second clock's `gains` or `loses` in place of the right one's |

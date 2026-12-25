@@ -1,17 +1,17 @@
 // Every part a kind reports with an outline, as the platform's host reads it: on every state every
 // scene vector of every kind that reports outlines reaches — cards, cells seen flat, cycle's dials,
-// wheels, pages and strips, dots, line's rings, solids and sums —, laid at a phone's panel, an
-// iPad's, the test host's and a wide one, each polygon lies within its part's box by the very
-// comparison the platform's host makes, in floating point and with no slack, and the host takes the
-// parts whole; on the stage, and again on the screen, the stage framed by a camera and the panel at
-// an origin of the page off the pixels' grid.
+// wheels, pages, strips and clocks that part, dots, line's rings, solids and sums —, laid at a
+// phone's panel, an iPad's, the test host's and a wide one, each polygon lies within its part's box
+// by the very comparison the platform's host makes, in floating point and with no slack, and the
+// host takes the parts whole; on the stage, and again on the screen, the stage framed by a camera
+// and the panel at an origin of the page off the pixels' grid.
 import { describe, expect, test } from "vitest";
 import { cards } from "../kinds/cards/index.ts";
 import { columnId } from "../kinds/cards/parts.ts";
 import { cells } from "../kinds/cells/index.ts";
 import type { Scene as CellsScene } from "../kinds/cells/kind.ts";
 import { cycle } from "../kinds/cycle/index.ts";
-import { onPage, onWheel } from "../kinds/cycle/kind.ts";
+import { onDrift, onPage, onWheel } from "../kinds/cycle/kind.ts";
 import { dots } from "../kinds/dots/index.ts";
 import { line } from "../kinds/line/index.ts";
 import type { Scene as LineScene } from "../kinds/line/kind.ts";
@@ -21,8 +21,10 @@ import { PAGE_WIDTH } from "../template/host.ts";
 import { layout as cardsLayout } from "./cards/layout.ts";
 import { panelParts as cardsParts } from "./cards/showing.ts";
 import { flatLayout, flatParts } from "./cells/flat.ts";
+import { driftLayout } from "./cycle/drift.ts";
+import { driftHeldOf, driftShownParts } from "./cycle/driftShowing.ts";
 import { layout as dialLayout } from "./cycle/layout.ts";
-import { pageLayout } from "./cycle/page.ts";
+import { pageAt, pageLayout } from "./cycle/page.ts";
 import { pageHeldOf, pageShownParts } from "./cycle/pageShowing.ts";
 import { heldOf as dialHeldOf, shownParts as dialParts } from "./cycle/showing.ts";
 import { wheelLayout } from "./cycle/wheel.ts";
@@ -110,7 +112,13 @@ const PANELS: readonly Panel[] = [
     }
     if (onPage(scene)) {
       const l = pageLayout(scene, width);
-      return states.map((s) => pageShownParts(scene, l, pageHeldOf(scene, s), "en"));
+      return states.map((s) =>
+        pageShownParts(scene, pageAt(scene, l, s), pageHeldOf(scene, s), "en"),
+      );
+    }
+    if (onDrift(scene)) {
+      const l = driftLayout(scene, width);
+      return states.map((s) => driftShownParts(l, driftHeldOf(scene, s), "en"));
     }
     const l = dialLayout(scene, width);
     return states.map((s) => dialParts(l, dialHeldOf(scene, s), "en"));

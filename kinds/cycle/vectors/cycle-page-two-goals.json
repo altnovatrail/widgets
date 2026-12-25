@@ -59,7 +59,7 @@
     "errors": [
       {
         "path": "/goal",
-        "message": "one goal, of weekday, date-after, how-many"
+        "message": "one goal, of weekday, date-after, how-many, five-times, first"
       }
     ]
   }

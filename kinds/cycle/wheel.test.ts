@@ -963,10 +963,10 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [["tue"], ["Monday000012"]] as Json[]) {
+    for (const k of [["tue"], ["Monday000012"], ["tue", "wed"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
-    for (const k of [["tue", "wed"], ["tue-wed"], [], "tue"] as Json[]) {
+    for (const k of [["tue", "tue"], ["tue-wed"], [], "tue"] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

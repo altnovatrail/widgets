@@ -1,0 +1,33 @@
+{
+  "description": "The riddle of the lesson on clocks that part: a clock that gains 3 minutes in every hour and was right at 10:00 shows 2:12 at 2:00, four hours on. One hour's 3 minutes, and an hour too many, meet nothing.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "10:00", "gains": 3, "within": 6 },
+    "operations": { "hop": {} },
+    "goal": { "wrong-at": { "time": "2:00" } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0 }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 1 }, "goal": false },
+      { "move": { "hop": { "by": 3 } }, "state": { "hops": 4 }, "goal": true },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 5 }, "goal": false }
+    ],
+    [{ "move": { "hop": { "by": 4 } }, "state": { "hops": 4 }, "goal": true }]
+  ],
+  "proof": {
+    "key": [2, 12],
+    "asks": "values",
+    "witness": {
+      "start": [10, 0],
+      "each": 3,
+      "hours": 4,
+      "table": [
+        { "hours": 1, "right": [11, 0], "wrong": [11, 3] },
+        { "hours": 2, "right": [12, 0], "wrong": [12, 6] },
+        { "hours": 3, "right": [1, 0], "wrong": [1, 9] },
+        { "hours": 4, "right": [2, 0], "wrong": [2, 12] }
+      ]
+    }
+  }
+}

@@ -266,7 +266,7 @@ describe("the form of a key", () => {
     }
   });
 
-  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, or a number, the hours between two, with minutes or none, or a date, as the kind cycle declares it", () => {
+  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, the days of a month asked, or a number, the hours between two, with minutes or none, or a date, as the kind cycle declares it", () => {
     const schema = tree.json("kinds/cycle/cycle.schema.json") as { $defs: { key: unknown } };
     for (const key of [
       [8, 0],
@@ -274,7 +274,9 @@ describe("the form of a key", () => {
       [8, 15],
       [1, 45],
       [0, 35],
+      [2, 12],
       ["D"],
+      ["mon", "sat", "sun"],
       ["x"],
       ["fri"],
       1,
@@ -287,11 +289,11 @@ describe("the form of a key", () => {
       [0, 0],
       [13, 0],
       [30, 8],
-      [8, 17],
+      [8, 60],
       [0, 60],
       [8],
       [8, 0, 0],
-      ["A", "B"],
+      ["A", "B", "C", "D"],
       ["A-9"],
       0,
       32,
