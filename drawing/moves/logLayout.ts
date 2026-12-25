@@ -1,8 +1,9 @@
 // Where a log of moves lies, in CSS pixels, with no DOM: its title where it is a way's, its head,
 // the room of its lines one under another, and its columns — the line's number, on jugs the move,
 // and a number for each jug, or for each mover and the gap; on a river those on each bank and those
-// aboard between them, of things the row and how many stand up. Its room is the scene's alone,
-// whatever is written in it, so that nothing under a finger moves as the log fills.
+// aboard between them, of things the row and how many stand up, of a train how far its front has
+// gone and how much of it is not off yet. Its room is the scene's alone, whatever is written in it,
+// so that nothing under a finger moves as the log fills.
 import { columns, ridersOf } from "../../kinds/moves/parts.js";
 import type { Told } from "../../kinds/moves/reading.js";
 import type { Scene } from "../../kinds/moves/scene.js";
@@ -98,7 +99,7 @@ export function layLog(
   const titleHeight = way === null ? 0 : TITLE_LINES * s.title + 4;
   const top = at.y + titleHeight;
   const jugs = scene.mode === "jugs";
-  const index = scene.mode === "road" ? s.minutes : s.index;
+  const index = scene.mode === "road" || scene.mode === "train" ? s.minutes : s.index;
   const left = at.x + index + (jugs ? moveWidth(s) : 0);
   const ids = columns(scene);
   const widths = columnWidths(scene, ids, at.x + at.width - left, s);

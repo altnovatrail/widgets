@@ -1,19 +1,20 @@
 // The panel of moves as SVG in the widget's document. On jugs: the tap, the jugs with their water
 // and the sink; on a road: the two on their lanes, the gap between them and the button of a minute;
-// a river with its boat, or a row of things turned over; under each the log, a line for each move,
-// or the logs of two ways side by side. The state over them, the solver's showings the tutor asks
-// in green, and the marks over all — a lesson's parts and its next tap, the tutor's highlights and
-// the keys' cursor. The learner's taps and keys are moves, on jugs by two taps, the first chosen
-// until the second, on a river and of things as many chosen as go and then the button; the line
-// under the panel says what to tap next, why the rules took no move, and that the log had a line
-// already. The log is written from the view's trail, the moves that led to the state, which the
-// shell keeps. A move flows and the two go over the time of a motion. What lies where, what a state
-// and a showing lay, what a touch means and how a motion goes are worked out in layout.ts,
-// logLayout.ts, rows.ts, shown.ts, showings.ts, gesture.ts and motion.ts, and in their like whose
-// names begin with sides; the document, its touch, keys, camera, frames, the part chosen and the
-// showings kept by their version are the panel's every kind shares, panelDrawing.ts.
+// a river with its boat, or a row of things turned over; a train with the bridge or the post it
+// passes; under each the log, a line for each move, or the logs of two ways side by side. The state
+// over them, the solver's showings the tutor asks in green, and the marks over all — a lesson's
+// parts and its next tap, the tutor's highlights and the keys' cursor. The learner's taps and keys
+// are moves, on jugs by two taps, the first chosen until the second, on a river and of things as
+// many chosen as go and then the button; the line under the panel says what to tap next, why the
+// rules took no move, and that the log had a line already. The log is written from the view's
+// trail, the moves that led to the state, which the shell keeps. A move flows and the two go over
+// the time of a motion. What lies where, what a state and a showing lay, what a touch means and how
+// a motion goes are worked out in layout.ts, logLayout.ts, rows.ts, shown.ts, showings.ts,
+// gesture.ts and motion.ts, and in their like whose names begin with sides and train; the document,
+// its touch, keys, camera, frames, the part chosen and the showings kept by their version are the
+// panel's every kind shares, panelDrawing.ts.
 import type { Move, State } from "../../kinds/moves/kind.js";
-import { CROSS, MINUTE, TURN } from "../../kinds/moves/parts.js";
+import { CROSS, MINUTE, SECOND, TURN } from "../../kinds/moves/parts.js";
 import type { Scene } from "../../kinds/moves/scene.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -25,6 +26,7 @@ import { act, barWords, movedParts, movedSaid, refused, type Target, undoes } fr
 import type { Item, Over } from "./items.js";
 import { type Layout, layout } from "./layout.js";
 import { type Motion, momentAt, motion } from "./motion.js";
+import { isTimed } from "./rows.js";
 import { joined, type Showing, toldLesson } from "./showings.js";
 import { partsOf, showingMarks, shownItems, targetsOf } from "./shown.js";
 import { onSides, type Picks } from "./sides.js";
@@ -32,6 +34,7 @@ import { sidesAct } from "./sidesGesture.js";
 import { sidesMoved } from "./sidesShown.js";
 import { sidesSaid } from "./sidesText.js";
 import { roadSaid, said } from "./text.js";
+import { trainSaid } from "./trainText.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -77,6 +80,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
   protected override buttons(scene: Scene): readonly string[] {
     if (scene.mode === "boat") return scene.cross ? [CROSS] : [];
     if (scene.mode === "things") return scene.turn ? [TURN] : [];
+    if (scene.mode === "train") return scene.second ? [SECOND] : [];
     return scene.mode === "road" && scene.minute ? [MINUTE] : [];
   }
 
@@ -86,7 +90,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
 
   // Beside the button that makes the move they take back.
   protected override undoAt(l: Layout): Point | null {
-    return l.road?.undo ?? l.sides?.undo ?? null;
+    return l.road?.undo ?? l.sides?.undo ?? l.train?.undo ?? null;
   }
 
   protected override refuses(scene: Scene): boolean {
@@ -216,7 +220,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const moment =
       share === undefined || this.#motion === undefined
         ? undefined
-        : momentAt(this.#motion, share, scene.mode === "road");
+        : momentAt(this.#motion, share, isTimed(scene));
     const over = { ...this.#over(view), moment };
     const boxes = new Map(this.shown(view, l).map((part) => [part.id, part.box] as const));
     const marks = [
@@ -260,6 +264,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
       if (scene.mode === "boat") return { label: scene.ways === null ? w.river : w.riverWays };
       return { label: scene.ways === null ? w.row : w.rowWays };
     }
+    if (scene.mode === "train") return { label: trainSaid(scene.train, this.lang).panel };
     if (scene.mode === "jugs") return { label: scene.ways === null ? words.jugs : words.ways };
     return { label: scene.box === null ? roadSaid(scene.unit, this.lang).road : words.riddle };
   }

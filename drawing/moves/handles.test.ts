@@ -45,7 +45,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("choose" in move) return { name: "choose", args: { number: move.choose } };
   if ("cross" in move) return { name: "cross", args: { riders: move.cross } };
   if ("turn" in move) return { name: "turn", args: move.turn };
-  return { name: "minute", args: { minutes: move.minute } };
+  if ("minute" in move) return { name: "minute", args: { minutes: move.minute } };
+  return { name: "second", args: { seconds: move.second } };
 }
 
 fileOfHandles("moves", file, new Handles(widget()).list(), movesHandles, { spec });
@@ -55,6 +56,8 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
   const taken: [string, Json][] = [
     ["minute", {}],
     ["minute", { minutes: 60 }],
+    ["second", {}],
+    ["second", { seconds: 60 }],
     ["pour", { from: "big", to: "small" }],
     ["lay", { way: "small-first" }],
     ["choose", { number: 90 }],
@@ -69,6 +72,8 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["pour", { from: "big" }],
     ["minute", { minutes: 0 }],
     ["minute", { minutes: 61 }],
+    ["second", { seconds: 0 }],
+    ["second", { seconds: 61 }],
     ["show_answer", { from: "start" }],
     ["cross", {}],
     ["cross", { riders: {} }],
@@ -120,6 +125,10 @@ describe("the handles of moves through the shell", () => {
     expect(await road.call("show_minute", {}, 1)).toMatchObject({ outcome: "done" });
     expect(await road.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
     expect(road.stand().shown.at(-1)?.showing.answer?.path).toHaveLength(10);
+    const train = await opened({ scene: scene("moves-train-key") });
+    expect(await train.call("second", { seconds: 6 }, 0)).toMatchObject({ state: { second: 6 } });
+    expect(await train.call("show_way", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(train.stand().shown.at(-1)?.showing.way).toBe(true);
   });
 
   test("refuse a showing with nothing to show and a move the rules refuse", async () => {
@@ -142,6 +151,9 @@ describe("the handles of moves through the shell", () => {
     await refused("moves-motion-key", "minute", "met", { minutes: 8 });
     await refused("moves-boat-key", "cross", "too-many", { riders: { bear: 1, rabbit: 1 } });
     await refused("moves-boat-key", "show_minute", "no-road");
+    await refused("moves-train-key", "show_minute", "no-road");
+    await refused("moves-train-key", "second", "off", { seconds: 10 });
+    await refused("moves-motion-key", "show_way", "no-train");
     await refused("moves-boat-never", "show_next", "no-answer");
     await refused("moves-boat-breaks", "show_next", "no-answer");
     await refused("moves-boat-fork", "show_answer", "no-goal");

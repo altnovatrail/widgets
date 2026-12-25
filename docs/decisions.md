@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R297.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R298.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6302,7 +6302,7 @@
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `shell/lesson.test.ts`; `drawing/handles.ts`; `drawing/moves/rows.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
-**R275. The kind `moves` is one kind of four modes, `jugs`, `road`, `boat` and `things`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
+**R275. The kind `moves` is one kind of five modes, `jugs`, `road`, `boat`, `things` and `train`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
 - **The parts of the log are places**, `log.0` at the top, not the numbers of the lines, so a lesson's hint names one before anything is written.
 - **The goal `after`** plays the moves told and no others towards its answer; the learner may leave the way, and the panel says so.
 - **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
@@ -6324,7 +6324,7 @@
 - the name `options` for the row — in a scene it says there is a key among them;
 - a riddle's row beside jugs — no lesson asks it;
 - a unit for the length and another for the time — two members a scene may set against each other, and no task asks kilometres in a minute;
-- a state of `hour` beside `minute` — two names of one count in every goal, vector and handle;
+- a state of `hour` beside `minute` on a road — two names of one count in every goal, vector and handle; a train, a mode of its own, has seconds alone;
 - the bar over a road's panel — it pushes the log off a phone's sheet;
 - a member of the scene that says a vessel is a bucket — a name says it, and the rules are a jug's;
 - the learner playing both ways of a fork by hand — fourteen moves for a comparison of two counts;
@@ -6829,3 +6829,26 @@
 - a key of `weighed` read off the log — it would name the answer of one weighing, not the worst.
 
 — *Consequence:* `kinds/balance/alike.ts`; `kinds/balance/trial.ts`; `kinds/balance/alikeSchema.ts`; `kinds/balance/scene.ts`; `kinds/balance/kind.ts`; `kinds/balance/parts.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/balance.handles.json`; `kinds/balance/trial.test.ts`; `kinds/balance/vectors/weighings-*.json`; `drawing/balance/hang.ts`; `drawing/balance/trialLayout.ts`; `drawing/balance/trialGesture.ts`; `drawing/balance/trialShowing.ts`; `drawing/balance/layout.ts`; `drawing/balance/gesture.ts`; `drawing/balance/showing.ts`; `drawing/balance/picture.ts`; `drawing/balance/handles.ts`; `drawing/balance/text.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/style.css`; `drawing/balance/sample.ts`; `drawing/balance/play.engines.ts`; their tests, `drawing/balance/trialPanel.test.ts` among them; `template/balance-weighings-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A train with its own length in `moves`
+
+**R297. The scenes of `moves`, from version 1.4, take a `train` with a length of its own that passes a bridge or a post, second by second. Its front stands at the bridge at first, and the train is off once its last carriage is. The log tells how far the front has gone and how much of the train is not off yet. A scene may ask the length of the bridge or of the train in place of the seconds.**
+- **The move** is `{"second": n}`, the state `{"second": n}`, and the goal `off` the fewest seconds; past it a second is refused.
+- **The two lengths and the way are drawn to one scale**, so neither is over 8 times the other, and the last carriage is off at a whole second, 60 at most.
+- **Places to pick among**, `places`, are flags with no number, which a step's question names as parts; the kind judges nothing of them.
+- **A length asked is "?"** on the panel, in the log where a number would tell it, and in the tutor's sum of the way; the answer alone writes it.
+- **The fork is seconds at once**, as minutes are on a road: each option runs its seconds, and the picture shows whether the last carriage is off.
+
+— *Why:* the lesson's one mistake is a train taken for a point, off as soon as its front is. A train drawn as long as it is, whose last carriage has a colour of its own, still stands on the bridge at that second, and the log says how much of it. The metres not off yet are a number that stays while the front is on the bridge and falls only after, so a child finds the train's own length added to the bridge and the panel never writes the sum. The tasks of the topic ask each of the four numbers in turn, and a length follows from the seconds with nothing to search.
+
+— *Rejected:*
+- a train as a mover of `road` — a road asks two, measures the gap between them and ends where they meet; one alone with a length would change its log, its goal and its refusals;
+- the name `minute` for the move and the state — a mode that has seconds alone would call them minutes to every author, vector and handle;
+- the metres left to the bridge's end in the log — they are below nothing once the front is past it;
+- the column of the way still to go — its first number is the sum the child has to think of;
+- numbers on the flags — the step after asks for that very number;
+- a ratio of any size — a train of 100 metres on a bridge of 5 kilometres is a dot, the mistake itself;
+- a last carriage off between two seconds — the log would have no line for it;
+- two trains that pass each other — the last of the tasks of Сам alone asks it, and it is a second train, a gap and a goal of its own.
+
+— *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-train-4.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.

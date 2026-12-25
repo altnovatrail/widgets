@@ -72,6 +72,7 @@ bundleInEngines("moves", (on) => {
   leavesButtons(on, road(), /^minute$/, ".button");
   leavesButtons(on, named("moves-boat-key.json").scene, /^cross$/, ".button");
   leavesButtons(on, named("moves-turned-key.json").scene, /^turn$/, ".button");
+  leavesButtons(on, named("moves-train-key.json").scene, /^second$/, ".button");
 
   wordsMoveNothing(on, ".bar-said", [
     { name: "what to tap next, and a jug empty", scene: key(), taps: ["jug-big", "sink"] },

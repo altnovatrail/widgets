@@ -1,0 +1,118 @@
+{
+  "description": "The lesson's fork: a train of 100 metres over a bridge of 300, 20 metres a second. After 15 seconds, the train taken for a point, all of it is still on the bridge; after 20 it is off.",
+  "scene": {
+    "train": {
+      "length": 100,
+      "speed": 20,
+      "bridge": 300
+    },
+    "moves": ["second"],
+    "log": 5,
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 15
+        },
+        "state": {
+          "second": 15
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "second": 20
+        },
+        "state": {
+          "second": 20
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 20
+      }
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import type {
   RoadScene,
   Scene,
   ThingsScene,
+  TrainScene,
 } from "../../kinds/moves/scene.ts";
 import { act, barWords, movedParts, movedSaid, refused, states, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";
@@ -164,6 +165,7 @@ describe("what the panel says", () => {
         road: () => (scene as RoadScene).minute,
         boat: () => (scene as BoatScene).cross,
         things: () => (scene as ThingsScene).turn,
+        train: () => (scene as TrainScene).second,
       };
       expect(some, file).toBe(plays[scene.mode]());
       expect(undoes(scene), file).toBe(some);

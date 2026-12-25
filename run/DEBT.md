@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д140.
+Numbers are not reused: next — Д141.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -77,3 +77,4 @@ Numbers are not reused: next — Д140.
 | Д137 | `line` keeps no rule of a row that doubles or trebles, 1, 2, 4, 8, and asks no first place whose number passes a bound (`kinds/line/pattern.ts`) | T1180 of spec's E62 | a task of grade 4's patterns by such a row is laid as a row only to look at or on another kind, with no key proven by `line` | when a lesson or a task needs one: a rule `times` beside `step`, and a question `past` beside `at` |
 | Д138 | The learner's own weighing of `balance` starts from empty pans and an empty log, and asks the fewest weighings alone (`kinds/balance/alike.ts`): no weighing is given at the start, no goal asks how many things so many weighings serve, and no weights lie on the pans to weigh out an amount | T1188 of spec's E62 | the map's tasks of «Сам» of the lesson of weighings — two weighings given and who it is, how many rings two weighings serve, weights on both pans — stay with the statement's words and an answer typed or chosen | when a lesson's brief lays one of them on the panel: a `made` of weighings beside `log`, a goal of the most things by the same game, and weights as a scene of their own |
 | Д139 | Three circles of `cards` told by their three totals alone, or with the box's, are refused as past the core's limit of work once the totals are near 140, and a bound on them near 30 (`kinds/cards/circles.ts`): the core tries the counts of the parts they share one by one | T1185 of spec's E62 | a task to 1000 that tells only the three circles, or the least in all three of larger lists, has no scene; every scene of grade 4's lesson reads | when a lesson or a task asks one: the bounds of a sum worked out from the equations in place of a search over the counts |
+| Д140 | The train of `moves` is one alone (`kinds/moves/train.ts`): two trains that pass each other, each with its own length, are no scene | T1192 of spec's E62 | the last task of Сам of `motion` of grade 4 stays words with an answer beside the sheet; its Key, Riddle and Fork need none | when a lesson or a task of Сам asks it on the panel: a second train with its own length, the two lengths added, a goal of the second they part |

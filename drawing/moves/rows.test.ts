@@ -3,9 +3,9 @@ import type { JugScene, RoadScene } from "../../kinds/moves/scene.ts";
 import {
   followed,
   inSight,
-  minuteRows,
   repeated,
   rowsOf,
+  timedRows,
   toldRows,
   wayRows,
   written,
@@ -110,7 +110,7 @@ describe("the lines of a road and of a way", () => {
     ]);
     expect(repeated(seen)).toBeUndefined();
     expect(followed(seen)).toBeUndefined();
-    expect(minuteRows(road, 3, 2, "answer")).toEqual([]);
+    expect(timedRows(road, 3, 2, "answer")).toEqual([]);
   });
 
   test("of a way are its first alone, and every one once it is laid", () => {

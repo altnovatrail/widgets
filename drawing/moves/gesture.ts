@@ -4,9 +4,9 @@
 // the tap after it fill it too, for water comes from the tap alone. The part tapped first stays
 // chosen, and tapped again it is let go. On two ways a tap on a log not filled yet lays its way
 // whole; on a road a tap on the button runs a minute, and one on a number of a riddle's row chooses
-// it. A river and a row of things turned over are sidesGesture.ts's. What the panel says after a
-// tap is what to tap next, why the rules took no move, that the log had the line already, or the
-// line the move wrote.
+// it; of a train one on its button runs a second. A river and a row of things turned over are
+// sidesGesture.ts's. What the panel says after a tap is what to tap next, why the rules took no
+// move, that the log had the line already, or the line the move wrote.
 import type { Move } from "../../kinds/moves/kind.js";
 import {
   CROSS,
@@ -14,12 +14,13 @@ import {
   linePart,
   MINUTE,
   optionPart,
+  SECOND,
   SINK,
   TAP,
   TURN,
   wayPart,
 } from "../../kinds/moves/parts.js";
-import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
+import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import type { LaidLog } from "./logLayout.js";
 import { followed, repeated, type Seen, written } from "./rows.js";
@@ -37,6 +38,7 @@ import {
   roadWords,
   said,
 } from "./text.js";
+import { trainSaid } from "./trainText.js";
 
 /** A part a tap lands on. */
 export type Target = Aimed;
@@ -50,11 +52,12 @@ const jugOf = (scene: Scene, part: string): string | undefined =>
 
 /** What a tap on a part does with a part chosen before it or none. */
 export function act(
-  scene: JugScene | RoadScene,
+  scene: JugScene | RoadScene | TrainScene,
   part: string,
   chosen: string | undefined,
   lang: Language,
 ): Act {
+  if (scene.mode === "train") return { move: { second: 1 } };
   if (scene.mode === "road") {
     const n = scene.box?.find((number) => optionPart(number) === part);
     return { move: n === undefined ? { minute: 1 } : { choose: n } };
@@ -89,14 +92,18 @@ export function act(
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
   if ("minute" in move) return [MINUTE];
+  if ("second" in move) return [SECOND];
   if ("choose" in move) return [optionPart(move.choose)];
   if ("lay" in move) return [wayPart(move.lay)];
   if ("cross" in move) return [CROSS];
   return "turn" in move ? [TURN] : waterParts(move);
 }
 
-/** How many states a move is made by: a minute each, every other move one. */
-export const states = (move: Move): number => ("minute" in move ? move.minute : 1);
+/** How many states a move is made by: a minute or a second each, every other move one. */
+export function states(move: Move): number {
+  if ("minute" in move) return move.minute;
+  return "second" in move ? move.second : 1;
+}
 
 /**
  * What the panel says after a move a tap made: that the log held its line already, or that the
@@ -136,12 +143,14 @@ export function movedSaid(
 export function undoes(scene: Scene): boolean {
   if (scene.mode === "boat") return scene.cross;
   if (scene.mode === "things") return scene.turn;
+  if (scene.mode === "train") return scene.second;
   return scene.mode === "road" ? scene.minute : scene.moves.length > 0;
 }
 
 /** The words a tap on a scene may bring to the line under the panel; none on two ways. */
 export function barWords(scene: Scene, lang: Language): readonly string[] {
   if (scene.mode === "road") return scene.minute ? roadWords(scene.unit, lang) : [];
+  if (scene.mode === "train") return scene.second ? [trainSaid(scene.train, lang).off] : [];
   if (onSides(scene)) {
     const words = sidesWords(scene, lang);
     return scene.mode === "boat" && scene.cross ? [...words, repeatedSaid(88, lang)] : words;
@@ -151,6 +160,7 @@ export function barWords(scene: Scene, lang: Language): readonly string[] {
 
 /** Why the rules refused a move, of a boat too heavy by what those aboard weigh. */
 export function refused(scene: Scene, reason: string, lang: Language, move?: Move): string {
+  if (scene.mode === "train") return reason === "off" ? trainSaid(scene.train, lang).off : "";
   if (!onSides(scene)) return refusalSaid(scene, reason, lang);
   const aboard = move !== undefined && "cross" in move ? move.cross : {};
   return sidesRefusal(scene, reason, aboard, lang);

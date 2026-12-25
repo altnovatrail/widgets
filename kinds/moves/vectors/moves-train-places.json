@@ -1,0 +1,32 @@
+{
+  "description": "The key's first step: three places on the way, to pick where the front is as the last carriage leaves the bridge — at its end, half a train past it or a whole one. Nothing to run.",
+  "scene": {
+    "train": {
+      "length": 90,
+      "speed": 30,
+      "bridge": 180,
+      "places": [270, 180, 225]
+    },
+    "log": 5
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

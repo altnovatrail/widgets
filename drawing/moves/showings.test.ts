@@ -105,6 +105,7 @@ describe("the next move and the answer", () => {
     expect(joined(joined(next, minute), answer)).toEqual({
       next: { fill: "big" },
       minute: true,
+      way: false,
       answer: { path: [] },
     });
     expect(joined(answer, { ...NOTHING, next: { empty: "big" } }).next).toEqual({

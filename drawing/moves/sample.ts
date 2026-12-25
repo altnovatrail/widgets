@@ -11,6 +11,7 @@ import type {
   RoadScene,
   Scene,
   ThingsScene,
+  TrainScene,
 } from "../../kinds/moves/scene.js";
 import { turnedOver } from "./pictures.js";
 
@@ -34,6 +35,10 @@ export const SAMPLE: readonly string[] = [
   "moves-pouring-followed.json",
   "moves-pouring-fork.json",
   "moves-pouring-named.json",
+  "moves-train-bridge-asked.json",
+  "moves-train-length-asked.json",
+  "moves-train-places.json",
+  "moves-train-riddle.json",
   "moves-turned-comes.json",
   "moves-turned-key.json",
   "moves-turned-never.json",
@@ -52,6 +57,7 @@ export const UNHANDLED: readonly string[] = [];
 /** What a move plays, in a few words. */
 function played(move: Record<string, unknown>): string {
   if ("minute" in move) return move.minute === 1 ? "a minute" : "minutes at once";
+  if ("second" in move) return move.second === 1 ? "a second" : "seconds at once";
   return `the move ${Object.keys(move)[0] ?? ""}`;
 }
 
@@ -91,9 +97,16 @@ function rowLaid({ things: { look, count, up } }: ThingsScene, found: Set<string
   if (count > 8) found.add("a long row");
 }
 
+function trainLaid({ train, goal }: TrainScene, found: Set<string>): void {
+  found.add(train.bridge === null ? "a train past a post" : "a train over a bridge");
+  if (train.places.length > 0) found.add("places on the way");
+  if (goal?.asks === "length") found.add(`the ${goal.of}'s length asked`);
+}
+
 function sceneLaid(scene: Scene, found: Set<string>): void {
   if (scene.mode === "jugs") jugsLaid(scene, found);
   else if (scene.mode === "road") roadLaid(scene, found);
+  else if (scene.mode === "train") trainLaid(scene, found);
   else {
     if (scene.mode === "boat") riverLaid(scene, found);
     else rowLaid(scene, found);
@@ -106,8 +119,9 @@ function sceneLaid(scene: Scene, found: Set<string>): void {
  * names and water at first, or two ways; the road, its pictures turned over or not, its names and a
  * late start, kilometres and hours, a riddle's row; the river, its load, a rider on two seats, an
  * oar and a boat that comes back alone; the row by its look, some up at first, or a long one; the
- * goal by its name; a scene with nothing to tap; and each move it plays to a state. A vector the
- * kind does not take, or with no start, draws nothing.
+ * train, what it passes, places on its way and a length asked; the goal by its name; a scene with
+ * nothing to tap; and each move it plays to a state. A vector the kind does not take, or with no
+ * start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();

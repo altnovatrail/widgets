@@ -58,6 +58,15 @@ export function arrow(x: number, y: number, width: number, back = false): Drawn 
   );
 }
 
+/** The arrow of the gap, a head at each end; a bare point where the two are at one place. */
+export function gapArrow(from: number, to: number, y: number, head: number): Drawn {
+  if (to - from < 2 * head) return path("gap-line", `M${from} ${y - head} L${from} ${y + head}`);
+  return path(
+    "gap-line",
+    `M${from} ${y} L${to} ${y} M${from + head} ${y - head} L${from} ${y} L${from + head} ${y + head} M${to - head} ${y - head} L${to} ${y} L${to - head} ${y + head}`,
+  );
+}
+
 /** The title of a way's log, over its table. */
 export const titleItems = (log: LaidLog, s: LogSizes): Item[] =>
   log.title.map(({ text, y }) =>

@@ -4,9 +4,10 @@
 // under it. On a road: a lane for each of the two, the line of the road between them with the gap
 // on it, each one's name and pace beyond its lane, a line for the tutor's words on a minute, and
 // the button that runs one, the undo and reset beside it; or, for a riddle's guess, a row of
-// numbers and no log. A river and a row of things turned over are sidesLayout.ts's. Then the log,
-// or the logs of two ways side by side. The room is the scene's alone, so nothing moves as the log
-// fills but the two on their road. What a state lays on it is shown.ts's.
+// numbers and no log. A river and a row of things turned over are sidesLayout.ts's, a train
+// trainLayout.ts's. Then the log, or the logs of two ways side by side. The room is the scene's
+// alone, so nothing moves as the log fills but the two on their road. What a state lays on it is
+// shown.ts's.
 import { wayLines } from "../../kinds/moves/parts.js";
 import { placeAt, type Road } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
@@ -16,6 +17,7 @@ import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
 import { type LaidLog, type LogSizes, layLog } from "./logLayout.js";
 import { onSides } from "./sides.js";
 import { type LaidButton, type LaidSides, laySides, type SidesSizes } from "./sidesLayout.js";
+import { type LaidTrain, layTrain, type TrainSizes } from "./trainLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -61,6 +63,7 @@ export interface Sizes {
     readonly pills: PillSizes;
   };
   readonly sides: SidesSizes;
+  readonly train: TrainSizes;
   readonly log: LogSizes;
 }
 
@@ -81,6 +84,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     sides: {
       ...{ widest: 420, least: 104, face: 42, tag: 15, tagSize: 12, seat: 36, hull: 22 },
       ...{ loadSize: 12, cell: 50, line: 8, above: 10 },
+    },
+    train: {
+      ...{ ends: 15, widest: 420, pace: 26, size: 13, length: 26, lengthSize: 14, lengthRoom: 64 },
+      ...{ train: 32, bridge: 26, flag: 28, note: 32 },
     },
     log: {
       ...{
@@ -113,6 +120,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     sides: {
       ...{ widest: 600, least: 150, face: 62, tag: 20, tagSize: 15, seat: 54, hull: 30 },
       ...{ loadSize: 15, cell: 72, line: 12, above: 14 },
+    },
+    train: {
+      ...{ ends: 20, widest: 720, pace: 34, size: 17, length: 32, lengthSize: 18, lengthRoom: 84 },
+      ...{ train: 50, bridge: 40, flag: 36, note: 42 },
     },
     log: {
       ...{
@@ -192,6 +203,7 @@ export interface Layout {
   readonly jugs: LaidJugs | null;
   readonly road: LaidRoad | null;
   readonly sides: LaidSides | null;
+  readonly train: LaidTrain | null;
   readonly logs: readonly LaidLog[];
 }
 
@@ -315,7 +327,7 @@ export function middleAt(l: LaidRoad, road: Road, lane: 0 | 1, minute: number): 
 /** The logs under a top: the scene's own, centred, or the two ways' side by side; none under a riddle's row. */
 function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] {
   const room = width - 2 * s.edge;
-  if (scene.mode !== "road" && scene.ways !== null) {
+  if (scene.mode !== "road" && scene.mode !== "train" && scene.ways !== null) {
     const own = (room - s.log.between) / 2;
     const lines = wayLines(scene);
     return scene.ways.map((way, i) =>
@@ -342,10 +354,14 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
   const s = SIZES[on];
   const jugs = scene.mode === "jugs" ? layJugs(scene, width, s) : null;
   const road = scene.mode === "road" ? layRoad(scene, width, s, hosted) : null;
-  const plays = onSides(scene) && (scene.mode === "boat" ? scene.cross : scene.turn);
+  const plays =
+    (scene.mode === "boat" && scene.cross) ||
+    (scene.mode === "things" && scene.turn) ||
+    (scene.mode === "train" && scene.second);
   const button = plays && !hosted ? (y: number) => layButton(width, y, s) : null;
   const sides = onSides(scene) ? laySides(scene, width, s.top, s.edge, s.sides, button) : null;
-  const picture = jugs?.bottom ?? road?.bottom ?? sides?.bottom ?? 0;
+  const train = scene.mode === "train" ? layTrain(scene, width, s.top, s.train, button) : null;
+  const picture = jugs?.bottom ?? road?.bottom ?? sides?.bottom ?? train?.bottom ?? 0;
   const logs = layLogs(scene, width, picture + s.above, s);
   const bottom = Math.max(picture, ...logs.map(({ box }) => box.y + box.height));
   return {
@@ -355,6 +371,7 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
     jugs: jugs?.laid ?? null,
     road: road?.laid ?? null,
     sides: sides?.laid ?? null,
+    train: train?.laid ?? null,
     logs,
   };
 }

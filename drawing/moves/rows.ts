@@ -2,23 +2,42 @@
 // way the learner came, which the shell gives as a view's trail. On jugs the first line is the state
 // the trail starts from, then one for each move with what every jug holds after it; past them, while
 // the learner keeps to the moves the goal tells, those still to make, their numbers blank. On a road
-// a line for each minute from 0, with the metres each has gone and what is left between them. A way
+// a line for each minute from 0, with the metres each has gone and what is left between them; of a
+// train one for each second, with the metres its front has gone and those of it not off yet. A way
 // the scene tells has a log of its own, filled once the way is laid. A line whose numbers stand in
 // the log already is found here, since the move that led to it stands and the panel only says so.
 import { type Line, sameLine, type Water } from "../../kinds/moves/jugs.js";
-import { laidOf, lineOf, type Move, minuteOf, type State } from "../../kinds/moves/kind.js";
+import {
+  laidOf,
+  lineOf,
+  type Move,
+  minuteOf,
+  type State,
+  secondOf,
+} from "../../kinds/moves/kind.js";
 import type { Told } from "../../kinds/moves/reading.js";
 import { gapAt, gone } from "../../kinds/moves/road.js";
-import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
+import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
+import { frontAt, restAt } from "../../kinds/moves/train.js";
 import type { Trail, View } from "../../shell/widget.js";
+
+/** A scene whose log has a line for each minute of a road, or for each second of a train. */
+export type Timed = RoadScene | TrainScene;
+
+export const isTimed = (scene: Scene): scene is Timed =>
+  scene.mode === "road" || scene.mode === "train";
+
+/** The minutes or the seconds run at a state. */
+export const timeOf = (scene: Timed, state: State): number =>
+  scene.mode === "road" ? minuteOf(scene, state) : secondOf(scene, state);
 
 /** What a line is: made already, told and still to make, or laid by the showing of the answer. */
 export type Made = "made" | "told" | "answer";
 
 export interface Row {
-  /** Its number: 0 for the first, else the move's or the minute's. */
+  /** Its number: 0 for the first, else the move's, the minute's or the second's. */
   readonly n: number;
-  /** The move of water that led to it; none for the first line and on a road. */
+  /** The move of water that led to it; none for the first line, on a road and of a train. */
   readonly move: Water | null;
   /** Its numbers in the order of the log's columns; null while a told move is still to make. */
   readonly cells: Line | null;
@@ -88,28 +107,31 @@ export function toldRows(scene: JugScene, from: number, made: Exclude<Made, "mad
   }));
 }
 
-const minuteRow = (scene: RoadScene, minute: number, made: Made): Row => ({
-  n: minute,
-  move: null,
-  cells: [...scene.road.movers.map((mover) => gone(mover, minute)), gapAt(scene.road, minute)],
-  made,
-});
+const timedCells = (scene: Timed, n: number): Line =>
+  scene.mode === "train"
+    ? [frontAt(scene.train, n), restAt(scene.train, n)]
+    : [...scene.road.movers.map((mover) => gone(mover, n)), gapAt(scene.road, n)];
 
-/** The lines of the minutes from one to another, both among them. */
-export const minuteRows = (scene: RoadScene, from: number, to: number, made: Made): Row[] =>
-  Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => minuteRow(scene, from + i, made));
+/** The lines of the minutes or of the seconds from one to another, both among them. */
+export const timedRows = (scene: Timed, from: number, to: number, made: Made): Row[] =>
+  Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => ({
+    n: from + i,
+    move: null,
+    cells: timedCells(scene, from + i),
+    made,
+  }));
 
 /** The lines of a scene's one log at a view, those made first, then those the goal still tells. */
-export function rowsOf(seen: Seen & { readonly scene: JugScene | RoadScene }): readonly Row[] {
+export function rowsOf(seen: Seen & { readonly scene: JugScene | Timed }): readonly Row[] {
   const { scene, state } = seen;
-  if (scene.mode === "road") return minuteRows(scene, 0, minuteOf(scene, state), "made");
+  if (isTimed(scene)) return timedRows(scene, 0, timeOf(scene, state), "made");
   const made = madeRows(scene, seen);
   const kept = followed(seen);
   return kept === undefined ? made : [...made, ...toldRows(scene, kept + 1, "told")];
 }
 
 /** How many lines the moves made have written in a scene's one log, the first among them. */
-export const written = (seen: Seen & { readonly scene: JugScene | RoadScene }): number =>
+export const written = (seen: Seen & { readonly scene: JugScene | Timed }): number =>
   rowsOf(seen).filter((row) => row.made === "made").length;
 
 /** The lines of a way told: every one once it is laid, else the first alone. */

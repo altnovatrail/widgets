@@ -152,8 +152,8 @@ describe("the scene", () => {
     const one = (input: unknown, path: string, message: string) =>
       expect(errorsOf(input), `${path}: ${message}`).toEqual([{ path, message }]);
     one(null, "", "an object");
-    one({}, "", "one mode, jugs or road or boat or things");
-    one({ ...key, ...key84 }, "", "one mode, jugs or road or boat or things");
+    one({}, "", "one mode, jugs or road or boat or things or train");
+    one({ ...key, ...key84 }, "", "one mode, jugs or road or boat or things or train");
     one({ ...key, shown: 1 }, "/shown", "no member of this name is allowed here");
     one({ ...key, tap: 1, moves: ["pour"] }, "/tap", "true or false");
     one({ ...key, jugs: [jug("a", 1)] }, "/jugs", "an array of 2 to 3 items");

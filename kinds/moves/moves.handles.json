@@ -252,8 +252,26 @@
       "class": "solve"
     },
     {
+      "name": "second",
+      "description": "Run seconds of the train, as the learner does by a tap on the button, one a tap: it goes on, and the log gains a line a second, with how far its front has gone and how much of it is not off the bridge, or not past the post, yet; several at once as a fork's option plays them, taken back whole by one undo. Refused past the second its last carriage is off, and on a scene that does not play second. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many seconds to run.",
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "description": "How many; one where left out.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_next",
-      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute; on a river those who go aboard and the button, and of things those to turn over and the button. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told or made a move toward a number that can come.",
+      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute, of a train that of a second; on a river those who go aboard and the button, and of things those to turn over and the button. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told or made a move toward a number that can come.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -263,7 +281,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, the minute and how far apart the two are then, how many things stand up —, or the line at which all are across, or the first of the crossings told that breaks a rule. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, for a number that never comes, and once the learner has left the moves told or made a move toward a number that can come.",
+      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, the minute and how far apart the two are then, how many things stand up, the length of the bridge or of the train —, or the line at which all are across or the train is off, or the first of the crossings told that breaks a rule. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, for a number that never comes, and once the learner has left the moves told or made a move toward a number that can come.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -274,6 +292,16 @@
     {
       "name": "show_minute",
       "description": "Show what one minute does to the distance between the two, in green, under the road: what each goes, added where they go towards or away from each other, taken away where one follows the other. It stays until clear, your next reply or the next change of the state. Refused on a scene without a road, once the two have met, where the road runs no further, and in a minute the two pass each other in, which brings them together and apart again.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_way",
+      "description": "Show the whole way the train's front goes until its last carriage is off, in green, on the panel: the train drawn once more, dashed, where it is just off, and the metres added under it, the bridge's length and the train's own; past a post the train's own alone. A length the scene asks stays a question mark in the sum. It stays until clear, your next reply or the next change of the state. Refused on a scene without a train.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

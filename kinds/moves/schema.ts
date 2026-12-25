@@ -1,9 +1,10 @@
-// The JSON Schema 2020-12 of the kind moves: its root a scene of one of four modes, and under $defs
+// The JSON Schema 2020-12 of the kind moves: its root a scene of one of five modes, and under $defs
 // a move of water, of a boat and of things turned over, a move, a state and the form of a scene's
-// key. What a boat and things give is boatSchema.ts's and thingsSchema.ts's. It follows the
-// conventions of the module format's schemas, so that a validator in Go reads it as one in
-// JavaScript does; a scene the kind refuses for a reason a schema cannot say — two jugs of one ID,
-// a told move that moves no water, a minute the road does not run to — may still match it.
+// key. What a boat, things and a train give is boatSchema.ts's, thingsSchema.ts's and
+// trainSchema.ts's. It follows the conventions of the module format's schemas, so that a validator
+// in Go reads it as one in JavaScript does; a scene the kind refuses for a reason a schema cannot
+// say — two jugs of one ID, a told move that moves no water, a minute the road does not run to —
+// may still match it.
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import { boatGoals, boatMoves } from "./boatScene.js";
@@ -42,9 +43,11 @@ import {
   thingsStateSchemas,
   turnedSchema,
 } from "./thingsSchema.js";
+import { trainGoals, trainMoves } from "./trainScene.js";
+import { secondSchema, trainGoalSchemas, trainSchema, trainStateSchemas } from "./trainSchema.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.3";
+export const version = "1.4";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -109,7 +112,7 @@ export function movesSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind moves",
     description:
-      'A puzzle of moves with a log, a line for each move. A scene of one of four modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. Of jugs the tap is the part "tap", the sink "sink", a jug "jug-big" and the number under it "level-big"; of a road a mover is "mover-dog", the gap "gap", the button "minute" and a number of the row "number-6"; of a river the banks are "near" and "far", the boat "boat", a rider "rider-goat-1" and the button "cross"; of things each is "thing-1", … from the left and the button "turn". The log is "log", its lines "log.0", the state before any move, "log.1", …, and a number in one "log.1.big" or "log.1.gap", of a river "log.1.near", "log.1.boat" and "log.1.far", of things "log.1.row" and "log.1.up"; a way is "way-first" and its lines "way-first.0", …. Under $defs, a move of water, of a boat and of things, a move and a state of the kind, and the form of a scene\'s key.',
+      'A puzzle of moves with a log, a line for each move. A scene of one of five modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is. Of jugs the tap is the part "tap", the sink "sink", a jug "jug-big" and the number under it "level-big"; of a road a mover is "mover-dog", the gap "gap", the button "minute" and a number of the row "number-6"; of a river the banks are "near" and "far", the boat "boat", a rider "rider-goat-1" and the button "cross"; of things each is "thing-1", … from the left and the button "turn"; of a train it is "train", its length "train-length", the bridge "bridge", its length "bridge-length", the post "post", a place on the way "place-1", … from the left and the button "second". The log is "log", its lines "log.0", the state before any move, "log.1", …, and a number in one "log.1.big" or "log.1.gap", of a river "log.1.near", "log.1.boat" and "log.1.far", of things "log.1.row" and "log.1.up", of a train "log.1.front", how far its front has gone, and "log.1.rest", how much of it is not off yet; a way is "way-first" and its lines "way-first.0", …. Under $defs, a move of water, of a boat and of things, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       jugs: {
@@ -224,6 +227,7 @@ export function movesSchema(): Schema {
       ),
       boat: boatSchema,
       things: thingsSchema,
+      train: trainSchema,
       box: {
         description:
           "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute, keeps no log and has no goal.",
@@ -235,11 +239,11 @@ export function movesSchema(): Schema {
       },
       moves: {
         description:
-          "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. On a river: cross, the boat taken over with those seated. Of things: turn, those tapped turned over. None where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. On a river: cross, the boat taken over with those seated. Of things: turn, those tapped turned over. Of a train: second, a second run. None where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: {
           description: "A move.",
-          enum: [...waterMoves, ...roadMoves, ...boatMoves, ...thingsMoves],
+          enum: [...waterMoves, ...roadMoves, ...boatMoves, ...thingsMoves, ...trainMoves],
         },
         minItems: 1,
         maxItems: waterMoves.length,
@@ -252,7 +256,7 @@ export function movesSchema(): Schema {
       ),
       goal: {
         description:
-          "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute. On a river: across, all on the far bank in the fewest crossings, or unreachable; stands, all standing as told; breaks, which of the crossings told is the first that breaks a rule. Of things: up, so many standing up in the fewest moves, or unreachable; comes, which of the numbers told can stand up; never, which of them never can.",
+          "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute. On a river: across, all on the far bank in the fewest crossings, or unreachable; stands, all standing as told; breaks, which of the crossings told is the first that breaks a rule. Of things: up, so many standing up in the fewest moves, or unreachable; comes, which of the numbers told can stand up; never, which of them never can. Of a train: off, the second its last carriage is off the bridge or past the post; length, how long the bridge or the train is.",
         type: "object",
         properties: {
           amount: closed(
@@ -279,6 +283,7 @@ export function movesSchema(): Schema {
           ),
           ...boatGoalSchemas,
           ...thingsGoalSchemas,
+          ...trainGoalSchemas,
         },
         minProperties: 1,
         maxProperties: 1,
@@ -291,18 +296,18 @@ export function movesSchema(): Schema {
         "jugs",
         waterMoves,
         jugGoals,
-        ["road", "box", "boat", "things"],
+        ["road", "box", "boat", "things", "train"],
         "water",
       ),
       mode("A scene of a road.", "road", roadMoves, roadGoals, [
-        ...["jugs", "tap", "ways", "boat", "things"],
+        ...["jugs", "tap", "ways", "boat", "things", "train"],
       ]),
       mode(
         "A scene of a river.",
         "boat",
         boatMoves,
         boatGoals,
-        ["jugs", "tap", "road", "box", "things"],
+        ["jugs", "tap", "road", "box", "things", "train"],
         "aboard",
       ),
       mode(
@@ -310,9 +315,12 @@ export function movesSchema(): Schema {
         "things",
         thingsMoves,
         thingsGoals,
-        ["jugs", "tap", "road", "box", "boat"],
+        ["jugs", "tap", "road", "box", "boat", "train"],
         "turned",
       ),
+      mode("A scene of a train.", "train", trainMoves, trainGoals, [
+        ...["jugs", "tap", "ways", "road", "box", "boat", "things"],
+      ]),
     ],
     allOf: [
       {
@@ -337,6 +345,7 @@ export function movesSchema(): Schema {
         { goal: "across", what: "across, whose key is crossings the learner makes" },
         { goal: "stands", what: "stands, whose key is crossings the learner makes" },
         { goal: "up", what: "up, whose key is moves the learner makes" },
+        { goal: "off", what: "off, whose key is seconds the learner runs" },
       ].map(({ goal, what }) => ({
         description: `The goal ${what}, only where the scene plays moves.`,
         if: {
@@ -420,7 +429,7 @@ export function movesSchema(): Schema {
       turned: turnedSchema,
       move: {
         description:
-          "A move of water, a way laid whole, minutes run, a number of the row chosen, the boat taken over, or things turned over.",
+          "A move of water, a way laid whole, minutes run, a number of the row chosen, the boat taken over, things turned over, or seconds run.",
         oneOf: [
           ref("A move of water.", "water"),
           {
@@ -444,6 +453,7 @@ export function movesSchema(): Schema {
           },
           ref("The boat taken over.", "aboard"),
           ref("Things turned over.", "turned"),
+          secondSchema,
         ],
       },
       state: {
@@ -476,6 +486,7 @@ export function movesSchema(): Schema {
           },
           ...boatStateSchemas,
           ...thingsStateSchemas,
+          ...trainStateSchemas,
         },
       },
       key: searchKeySchema,

@@ -3,7 +3,8 @@
    every minute, the arrow of the gap with its number, the two and their paces, the button of a
    minute with the undo and reset beside it, or the pills of a riddle's numbers; the river between
    its banks with the boat, its benches and the load it carries, and what stands under a rider; the
-   things turned over in their two ways; the log, a white table of hairlines with its lines'
+   things turned over in their two ways; a train on its rails over a bridge or past a post, with the
+   flags at places of its way; the log, a white table of hairlines with its lines'
    numbers, a move by the signs of the jugs it goes between, a line it held already tinted, a number
    not known yet asked in blue; the part chosen ringed; the solver's showings in green; the marks
    over them — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
@@ -39,6 +40,14 @@
   --hull: #8b5a2b;
   --hull-ink: #ffffff;
   --seat: #5f3b18;
+  --train: #2f6fb5;
+  --train-engine: #b3392f;
+  --train-last: #d9881a;
+  --train-glass: #f4f8fb;
+  --bridge: #9a8f80;
+  --post: #b3261e;
+  --post-band: #ffffff;
+  --flag: #6844d4;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -67,6 +76,14 @@
   --hull: #7a4d22;
   --hull-ink: #ffffff;
   --seat: #cf9f6b;
+  --train: #5b9be0;
+  --train-engine: #e0746a;
+  --train-last: #ffb04a;
+  --train-glass: #1c2420;
+  --bridge: #7d7468;
+  --post: #ff9d94;
+  --post-band: #1c2420;
+  --flag: #a98cff;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -161,6 +178,9 @@ body {
   stroke-width: 2px;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.way-line {
+  stroke: var(--green);
 }
 .gap-pill {
   fill: var(--stage);
@@ -278,6 +298,46 @@ body {
 .alone {
   fill: var(--alone);
   font-weight: 700;
+}
+/* A train, its last carriage apart from the others, on its rails; the bridge, the post, the flags at
+   places of its way; and where it is just off, once the tutor shows the whole way. */
+.train-car {
+  fill: var(--train);
+}
+.train-engine {
+  fill: var(--train-engine);
+}
+.train-last {
+  fill: var(--train-last);
+}
+.train-glass {
+  fill: var(--train-glass);
+}
+.train-wheel {
+  fill: var(--ink);
+}
+.rail {
+  fill: var(--hair);
+}
+.bridge {
+  fill: var(--bridge);
+  fill-rule: evenodd;
+}
+.post {
+  fill: var(--post);
+}
+.post-band {
+  fill: var(--post-band);
+}
+.flag,
+.flag-pole {
+  fill: var(--flag);
+}
+.way-end {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
 }
 /* A thing of a row in its two ways, and the ones a move turned in the log. */
 .turned {

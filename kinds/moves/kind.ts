@@ -4,9 +4,9 @@
 // own beside another's. In the mode road a learner runs a minute, and both movers go; or, on a road
 // that only asks a riddle, chooses a number of its row, a guess nothing judges. In the mode boat a
 // learner takes riders over a river, and in the mode things turns over so many things of a row;
-// either may tell two ways too. A state holds the numbers alone, never the log: a move that comes
-// back to a line of before is taken, and the drawing says the line is there already. Undo is the
-// shell's.
+// either may tell two ways too. In the mode train a second is run, and the train goes. A state
+// holds the numbers alone, never the log: a move that comes back to a line of before is taken, and
+// the drawing says the line is there already. Undo is the shell's.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read } from "../../cores/kind.js";
 import { type Aboard, atStart, type Bank, banks, cross, crossings, type Standing } from "./boat.js";
@@ -21,17 +21,20 @@ import {
   readWater,
   type Scene,
   type ThingsScene,
+  type TrainScene,
 } from "./scene.js";
 import { reached, type Turned, turnOver, turns } from "./things.js";
 import { readTurned } from "./thingsScene.js";
+import { goOn, lasts } from "./train.js";
 
-export type { BoatScene, JugScene, RoadScene, Scene, ThingsScene } from "./scene.js";
+export type { BoatScene, JugScene, RoadScene, Scene, ThingsScene, TrainScene } from "./scene.js";
 
 /**
  * On jugs, what each holds by its ID; on a road, how many minutes have run; on a road with a
- * riddle's row, the number chosen alone, null for none; on a river, how many riders of each sort are
- * on the far bank, by its ID, and the bank the boat is at; of things turned over, how many stand up.
- * On two ways those laid too, in the order laid.
+ * riddle's row, the number chosen alone, null for none; on a river, how many riders of each sort
+ * are on the far bank, by its ID, and the bank the boat is at; of things turned over, how many
+ * stand up; of a train, how many seconds it has gone. On two ways those laid too, in the order
+ * laid.
  */
 export type State = {
   readonly holds?: { readonly [jug: string]: number };
@@ -41,12 +44,14 @@ export type State = {
   readonly far?: { readonly [rider: string]: number };
   readonly boat?: Bank;
   readonly up?: number;
+  readonly second?: number;
 };
 
 /**
  * A move of water; a way of the scene laid whole, by its ID; so many minutes run; a number of the
  * riddle's row chosen, the one chosen let go; the boat taken over with so many of each sort aboard;
- * or so many things turned over, of those that stood up and of those that did not.
+ * so many things turned over, of those that stood up and of those that did not; or so many seconds
+ * run.
  */
 export type Move =
   | Water
@@ -54,7 +59,8 @@ export type Move =
   | { readonly minute: number }
   | { readonly choose: number }
   | { readonly cross: Aboard }
-  | { readonly turn: Turned };
+  | { readonly turn: Turned }
+  | { readonly second: number };
 
 /** A scene that may tell two ways, each laid whole. */
 type Told = JugScene | BoatScene | ThingsScene;
@@ -104,6 +110,13 @@ export function minuteOf(scene: RoadScene, state: State): number {
   const minute: unknown = isObject(state) ? state.minute : undefined;
   if (typeof minute !== "number" || !Number.isInteger(minute) || minute < 0) return 0;
   return typeof run(scene.road, 0, minute) === "string" ? 0 : minute;
+}
+
+/** The seconds a train has gone at a state; from outside, what it never goes is the start. */
+export function secondOf({ train }: TrainScene, state: State): number {
+  const second: unknown = isObject(state) ? state.second : undefined;
+  const reads = typeof second === "number" && Number.isInteger(second) && second >= 0;
+  return reads && second <= lasts(train) ? second : 0;
 }
 
 /** The number a state holds chosen; one no number of the row counts as none. */
@@ -205,10 +218,21 @@ function runRoad(scene: RoadScene, state: State, move: Record<string, unknown>):
   return typeof at === "string" ? refuse(at) : { ok: true, state: { minute: at } };
 }
 
+function runTrain(scene: TrainScene, state: State, move: Record<string, unknown>): Played<State> {
+  const { second } = move;
+  if (typeof second !== "number" || !Number.isInteger(second) || second < 1) {
+    return refuse("not-a-move");
+  }
+  if (!scene.second) return refuse("op-not-in-scene");
+  const at = goOn(scene.train, secondOf(scene, state), second);
+  return typeof at === "string" ? refuse(at) : { ok: true, state: { second: at } };
+}
+
 function play(scene: Scene, state: State, played: Move): Played<State> {
   const move: unknown = played;
   if (!isObject(move) || Object.keys(move).length !== 1) return refuse("not-a-move");
   if (scene.mode === "road") return runRoad(scene, state, move);
+  if (scene.mode === "train") return runTrain(scene, state, move);
   if (Object.hasOwn(move, "lay")) return lay(scene, state, move.lay);
   if (scene.mode === "boat") return takeOver(scene, state, move);
   return scene.mode === "jugs" ? pourWater(scene, state, move) : turnThings(scene, state, move);
@@ -238,6 +262,10 @@ function moves(scene: Scene, state: State): readonly Move[] {
     const runs = typeof run(scene.road, minuteOf(scene, state), 1) === "number";
     return scene.minute && runs ? [{ minute: 1 }] : [];
   }
+  if (scene.mode === "train") {
+    const runs = secondOf(scene, state) < lasts(scene.train);
+    return scene.second && runs ? [{ second: 1 }] : [];
+  }
   const laid = laidOf(scene, state);
   const ways = (scene.ways ?? []).filter(({ id }) => !laid.includes(id));
   return [...ownMoves(scene, state), ...ways.map(({ id }) => ({ lay: id }))];
@@ -266,6 +294,9 @@ function meets(scene: Scene, state: State): boolean {
     const minute = minuteOf(scene, state);
     return scene.goal.asks === "meet" ? metAt(scene.road, minute) : minute === scene.goal.at;
   }
+  if (scene.mode === "train") {
+    return scene.goal.asks === "off" && secondOf(scene, state) === lasts(scene.train);
+  }
   if (scene.mode === "boat") return stoodOver(scene, standingOf(scene, state));
   if (scene.mode === "things") {
     const { goal } = scene;
@@ -283,9 +314,15 @@ function meets(scene: Scene, state: State): boolean {
 }
 
 // The fewest moves are the search core's. What a jug holds after the moves told, how far apart the
-// two are at a minute, which crossing breaks a rule and which number can or never can stand up
-// follow from the scene with no search, and the witness is what was read.
+// two are at a minute, which crossing breaks a rule, which number can or never can stand up and
+// how long a bridge or a train is follow from the scene with no search, and the witness is what was read.
 function asks(scene: Scene): Ask<State> {
+  if (scene.mode === "train") {
+    if (scene.goal?.asks !== "length") return { key: "fewest" };
+    const { train } = scene;
+    const value = scene.goal.of === "train" ? train.length : (train.bridge as number);
+    return { key: "value", value, witness: { second: lasts(train) } };
+  }
   if (scene.mode === "boat") {
     if (scene.goal?.asks !== "breaks") return { key: "fewest" };
     const { moves, first } = scene.goal;
@@ -323,7 +360,7 @@ function asks(scene: Scene): Ask<State> {
  * row has not, no-number. On a river: a sort the scene has not, no-rider; riders who stand on the
  * other bank, not-there; an empty boat, nobody; with nobody who rows, no-rower; more than the seats,
  * too-many; more than it carries, too-heavy. Of things: more or fewer than a move turns,
- * not-so-many; more than stand so, not-there.
+ * not-so-many; more than stand so, not-there. Of a train whose last carriage is off, off.
  */
 export function movesKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -334,6 +371,7 @@ export function movesKind(limit: number, workLimit: number): Kind<Scene, State, 
       if (scene.mode === "jugs") return stateOf(scene, startLine(scene.jugs), []);
       if (scene.mode === "boat") return crossedOf(scene, atStart(scene.boat), []);
       if (scene.mode === "things") return turnedOf(scene, scene.things.up.length, []);
+      if (scene.mode === "train") return { second: 0 };
       return scene.box === null ? { minute: 0 } : { chosen: null };
     },
     // Nothing here is random, so the kind reads nothing of the version or the seed.

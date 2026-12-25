@@ -9,6 +9,7 @@ import type {
   RoadScene,
   Scene,
   ThingsScene,
+  TrainScene,
 } from "../../kinds/moves/scene.ts";
 import type { Solved } from "../../shell/widget.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
@@ -35,10 +36,11 @@ function inMode<Mode extends Scene["mode"]>(
   return scene as Extract<Scene, { mode: Mode }>;
 }
 
-/** The scene of a vector of jugs or of a road; of a river; and of things turned over. */
+/** The scene of a vector of jugs or of a road; of a river; of things turned over; and of a train. */
 export const plain = (file: string): JugScene | RoadScene => inMode(named(file), "jugs", "road");
 export const river = (file: string): BoatScene => inMode(named(file), "boat");
 export const row = (file: string): ThingsScene => inMode(named(file), "things");
+export const rail = (file: string): TrainScene => inMode(named(file), "train");
 
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(moves, input);

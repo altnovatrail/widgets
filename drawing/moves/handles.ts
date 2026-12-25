@@ -1,16 +1,16 @@
 // The handles of moves beside the shell's, all of the class solve: the taps of the panel — a jug
 // filled, emptied or poured into another, a way laid whole, minutes run, any count as a fork's
 // option runs them, a number of a riddle's row chosen, riders taken over a river, things turned
-// over — as the learner makes them; and the showings, the next move, the answer and what
-// a minute does to the gap, read off the scene or off the solver.
-// The kind has no handle of the class show of its own: the shell's highlight shows a part.
+// over, seconds of a train run — as the learner makes them; and the showings, the next move, the
+// answer, what a minute does to the gap and the whole way of a train, read off the scene or off the
+// solver. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import type { Aboard } from "../../kinds/moves/boat.js";
 import type { Move, State } from "../../kinds/moves/kind.js";
 import file from "../../kinds/moves/moves.handles.json" with { type: "json" };
 import type { Scene } from "../../kinds/moves/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
-import { answerShown, minuteShown, nextShown, type Showing } from "./showings.js";
+import { answerShown, minuteShown, nextShown, type Showing, wayShown } from "./showings.js";
 
 /** A handle of moves, which acts with a panel that lays the solver's showings. */
 export type MovesHandle = Handle<Scene, State, Move, SceneShowings<Showing>>;
@@ -39,6 +39,10 @@ export const movesHandles: readonly MovesHandle[] = [
     spec("turn"),
     (args): Move => ({ turn: { up: args.up as number, down: args.down as number } }),
   ),
+  moveHandle(
+    spec("second"),
+    (args): Move => ({ second: typeof args.seconds === "number" ? args.seconds : 1 }),
+  ),
   sceneHandle(spec("show_next"), (scene: Scene, _args, state: State, solver, trail) =>
     nextShown({ scene, state, trail }, solver),
   ),
@@ -48,4 +52,5 @@ export const movesHandles: readonly MovesHandle[] = [
   sceneHandle(spec("show_minute"), (scene: Scene, _args, state: State) =>
     minuteShown(scene, state),
   ),
+  sceneHandle(spec("show_way"), (scene: Scene) => wayShown(scene)),
 ];

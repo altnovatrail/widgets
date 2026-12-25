@@ -1,16 +1,17 @@
 // How the panel of moves goes from one state to the next over the time of a move, with no DOM: the
 // water flows from what the jugs held to what they hold, through every line of a way laid whole;
-// the two go along the road through every minute run; the boat crosses and the things turn over,
-// through every line of a way too. A line is written as the move that leads to it begins, so the
-// log grows as the picture moves. A change that takes a move back is laid at once.
+// the two go along the road through every minute run, a train through every second; the boat
+// crosses and the things turn over, through every line of a way too. A line is written as the move
+// that leads to it begins, so the log grows as the picture moves. A change that takes a move back
+// is laid at once.
 import type { Line } from "../../kinds/moves/jugs.js";
-import { laidOf, lineOf, minuteOf, type State } from "../../kinds/moves/kind.js";
+import { laidOf, lineOf, type State } from "../../kinds/moves/kind.js";
 import type { JugScene, Scene } from "../../kinds/moves/scene.js";
 import { eased } from "../panel.js";
-import { type Seen, waterOf } from "./rows.js";
+import { isTimed, type Seen, timeOf, waterOf } from "./rows.js";
 import { onSides, type SidesScene, sideMoves } from "./sides.js";
 
-/** How long one move of water, one line of a way and one minute take, and the most of all, in ms. */
+/** How long one move of water, one line of a way and one minute or second take, and the most, in ms. */
 export const MOVE_MS = 450;
 export const LINE_MS = 350;
 export const MINUTE_MS = 600;
@@ -78,8 +79,8 @@ export function motion(
   after: Pick<Seen, "state" | "trail">,
 ): Motion | undefined {
   const [from, to]: readonly [State, State] = [before.state, after.state];
-  if (scene.mode === "road") {
-    const [m, n] = [minuteOf(scene, from), minuteOf(scene, to)];
+  if (isTimed(scene)) {
+    const [m, n] = [timeOf(scene, from), timeOf(scene, to)];
     if (n <= m) return undefined;
     const path = Array.from({ length: n - m + 1 }, (_, i): Line => [m + i]);
     return motionOf(path, null, MINUTE_MS);
@@ -93,12 +94,15 @@ export function motion(
   return motionOf([lineOf(scene, from), lineOf(scene, to)], null, MOVE_MS);
 }
 
-/** What a motion shows once a share of its time, 0 to 1, has run. */
-export function momentAt({ path, way }: Motion, share: number, road: boolean): Moment {
+/**
+ * What a motion shows once a share of its time, 0 to 1, has run; `even`, at one pace all the way, as
+ * those on a road and a train go.
+ */
+export function momentAt({ path, way }: Motion, share: number, even: boolean): Moment {
   const steps = path.length - 1;
   const gone = Math.min(1, Math.max(0, share)) * steps;
   const step = Math.min(steps - 1, Math.floor(gone));
-  const part = road ? gone - step : eased(gone - step);
+  const part = even ? gone - step : eased(gone - step);
   const [from, to] = [path[step] as Line, path[step + 1] as Line];
   return {
     at: from.map((n, i) => n + ((to[i] as number) - n) * part),

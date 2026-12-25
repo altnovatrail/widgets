@@ -56,7 +56,8 @@ describe.each(WIDTHS)("at a width of %i", (width) => {
     for (const { file, scene } of vectors) {
       const l = layout(scene, width);
       const drawn = l.sides?.mode === "boat" ? Object.values(l.sides.banks) : l.sides?.cells;
-      const picture = l.jugs?.jugs.map(({ box }) => box) ?? drawn ?? [l.road?.note as Box];
+      const note = (l.train ?? l.road)?.note as Box;
+      const picture = l.jugs?.jugs.map(({ box }) => box) ?? drawn ?? [note];
       for (const log of l.logs) {
         for (const box of picture) expect(box.y + box.height, file).toBeLessThan(log.box.y);
         for (const [i, column] of log.columns.entries()) {

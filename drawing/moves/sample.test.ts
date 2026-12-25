@@ -29,6 +29,17 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("reads the train, what it passes, its places and the length asked", () => {
+    expect([...things(vectorOf("moves-train-bridge-asked"))]).toEqual([
+      ...["a train over a bridge", "the bridge's length asked", "goal length"],
+      ...["seconds at once", "a second"],
+    ]);
+    expect([...things(vectorOf("moves-train-riddle"))]).toEqual([
+      ...["a train past a post", "goal off", "a second"],
+    ]);
+    expect(things(vectorOf("moves-train-places")).has("places on the way")).toBe(true);
+  });
+
   test("is nothing for a vector the kind does not take or with no start", () => {
     const { scene } = vectorOf("moves-pouring-key");
     expect(things({ scene, sequences: [] }).size).toBe(0);
@@ -42,6 +53,6 @@ test("each move a tap plays has its handle, so none waits for one", () => {
   ) as { handles: { name: string }[] };
   const names = file.handles.map((handle) => handle.name);
   expect(UNHANDLED).toEqual([]);
-  for (const move of ["fill", "empty", "pour", "lay", "minute", "choose", "cross", "turn"])
-    expect(names, move).toContain(move);
+  const moved = ["fill", "empty", "pour", "lay", "minute", "choose", "cross", "turn", "second"];
+  for (const move of moved) expect(names, move).toContain(move);
 });

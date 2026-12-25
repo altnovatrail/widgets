@@ -1,0 +1,24 @@
+{
+  "description": "Places too near each other to be tapped, and the length of a bridge asked where there is a post.",
+  "scene": {
+    "train": {
+      "length": 80,
+      "speed": 20,
+      "places": [70, 80]
+    },
+    "goal": {
+      "length": "bridge"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/places",
+        "message": "places at least a 9th of the road drawn from one another"
+      }
+    ]
+  }
+}
