@@ -1,5 +1,5 @@
 {
-  "description": "The key's product filled whole, 37 × 6 = 222, with what each column carries, 4 and 2.",
+  "description": "The key's product filled whole, 37 × 6 = 222, with what each column carries, 4 and 2. From the ones laid: the star alone, the hundreds alone, then the 0 of 20 at the star, and the 4 of 42 there with no hundreds, each put right.",
   "scene": {
     "column": {
       "sign": "×",
@@ -108,18 +108,157 @@
       {
         "move": {
           "fill": {
+            "at": "carry-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 4,
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 2,
+            "carry-2": 4,
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 2,
+            "carry-2": 4,
+            "cell-1-1": 7,
+            "cell-3-2": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 2,
+            "carry-2": 4,
+            "cell-1-1": 7,
+            "cell-3-2": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 4,
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
             "at": "cell-3-2",
             "number": 4
           }
         },
         "state": {
           "filled": {
+            "carry-2": 4,
             "cell-1-1": 7,
             "cell-3-2": 4
           },
           "chosen": null
         },
         "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 2,
+            "carry-2": 4,
+            "cell-1-1": 7,
+            "cell-3-2": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 2,
+            "carry-2": 4,
+            "cell-1-1": 7,
+            "cell-3-2": 2
+          },
+          "chosen": null
+        },
+        "goal": true
       }
     ]
   ],

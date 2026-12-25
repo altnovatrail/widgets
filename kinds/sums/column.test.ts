@@ -1069,6 +1069,8 @@ describe("a product by one digit", () => {
     const cases: [Cell[], Cell, Cell[]][] = [
       [[3, "?"], 6, [2, "*", 2]],
       [[2, "?"], 8, [2, "*", 4]],
+      [[7, "?"], 4, [3, "*", 4]],
+      [[2, 3, 6], "?", [2, 1, 2, 4]],
       [[4, 7], "?", [3, "*", 9]],
       [["?"], 7, ["*", 1]],
       [["*", "?"], 4, [1, "*", 6]],
@@ -1122,12 +1124,48 @@ describe("a product by one digit", () => {
     ]);
     expect(tried(key, 7)?.ring).toBe(null);
     expect(tried(key, 2)?.ring).toBe("column-3");
+    // 71 × 4 = 284 breaks in front, a 0 carried over the tens; 76 × 4 = 304 holds.
+    const fork = product([7, "?"], 4, [3, "*", 4], { value: "cell-1-1" });
+    expect(laid(fork, 1)).toEqual([
+      ["carry-2", 0],
+      ["cell-3-2", 8],
+      ["carry-3", 2],
+    ]);
+    expect(tried(fork, 1)?.ring).toBe("column-3");
+    expect(laid(fork, 6)).toEqual([
+      ["carry-2", 2],
+      ["cell-3-2", 0],
+      ["carry-3", 3],
+    ]);
+    expect(tried(fork, 6)?.ring).toBe(null);
     const nines = product([9, 9, "?"], 9, [8, 9, 9, 1], { value: "cell-1-1" });
     expect(laid(nines, 9)).toEqual([
       ["carry-2", 8],
       ["carry-3", 8],
       ["carry-4", 8],
     ]);
+  });
+
+  test("meets the ones and the whole of the lesson's key by their one filling alone", () => {
+    const ones = read({ ...key, choose: false, goal: { fill: "column-1" } });
+    const whole = read({ ...key, choose: false, goal: { fill: true } });
+    expect(sums.asks?.(ones)).toMatchObject({ key: "values", values: [4, 7] });
+    const meets = (scene: typeof ones, ...moves: Move[]) =>
+      sums.meets(scene, play(scene, sums.start(scene), ...moves));
+    // Every digit under the line and over the tens, the state each step's words answer.
+    for (const digit of digits) {
+      for (const tens of digits.slice(0, 9)) {
+        const moves = [fill("cell-1-1", digit), fill("carry-2", tens)];
+        expect(meets(ones, ...moves), `${digit} and ${tens}`).toBe(digit === 7 && tens === 4);
+      }
+      // The star and the hundreds are the last step's: the ones hold whatever stands there.
+      const early = [fill("cell-1-1", 7), fill("carry-2", 4), fill("cell-3-2", digit)];
+      const hundreds = [...early, fill("carry-3", 2)];
+      expect([meets(ones, ...early), meets(ones, ...hundreds)]).toEqual([true, true]);
+      expect(meets(whole, ...early), String(digit)).toBe(false);
+      expect(meets(whole, ...hundreds), String(digit)).toBe(digit === 2);
+    }
+    expect(meets(whole, fill("cell-1-1", 7), fill("carry-2", 4), fill("carry-3", 2))).toBe(false);
   });
 
   test("shows its steps, the front first where it gives what is carried there, a carry of nothing left out", () => {

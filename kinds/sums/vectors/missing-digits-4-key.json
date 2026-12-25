@@ -1,5 +1,5 @@
 {
-  "description": "The key of grade 4's lesson of missing digits: 3? × 6 = 2*2. 6 takes 2 and 7 to a number that ends in 2; with 2 the product is 192, and its front is 1; with 7, 42, the 4 carried, it is 222.",
+  "description": "The key of grade 4's lesson of missing digits: 3? × 6 = 2*2. 6 takes 2 and 7 to a number that ends in 2; with 2 the product is 192, and its front is 1; with 7, 42, the 4 carried, it is 222. The 2 and the 1 it carries laid, as the lesson's second step shows them, meet nothing.",
   "scene": {
     "column": {
       "sign": "×",
@@ -72,6 +72,39 @@
           "chosen": null
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-1-1": 2
+          },
+          "chosen": null
+        },
+        "goal": false
       }
     ]
   ],
