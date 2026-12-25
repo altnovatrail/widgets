@@ -1,0 +1,30 @@
+{
+  "description": "What lies inside asked of a figure on squared paper, which holds nothing.",
+  "scene": {
+    "squares": {
+      "across": 4,
+      "down": 4,
+      "figures": [
+        {
+          "corners": [[0, 0], [4, 0], [4, 4], [0, 4]]
+        }
+      ]
+    },
+    "goal": {
+      "area": {
+        "of": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area/of",
+        "message": "a whole number from 1 to 2"
+      }
+    ]
+  }
+}

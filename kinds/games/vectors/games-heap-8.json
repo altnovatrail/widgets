@@ -1,0 +1,288 @@
+{
+  "description": "The kind's cases the test host opens first: the heap of the key, 8 stones, one or two at a time and the last one wins, with its table. The game won by leaving 3 each round, the game thrown away by the greedy take, a number marked bad and let go, and every move refused: a take once the game is over, more than are left, a number the rule does not take, the opponent's turn where it is the learner's, a mark on 0 and past the table, a supposition the scene does not play, and what is no move.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "table": 8,
+    "moves": ["take", "mark"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 8,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 2,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 4
+        },
+        "refused": "not-allowed"
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "refused": "your-turn"
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "other",
+          "bad": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "refused": "over"
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 6,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 3,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "over"
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 0
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "mark": 9
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "suppose": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "take": 1.5
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {},
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "take": 1,
+          "mark": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "answer": 2
+        },
+        "refused": "not-a-move"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 2,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 8,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": 0,
+        "turn": "other",
+        "bad": []
+      }
+    ]
+  }
+}

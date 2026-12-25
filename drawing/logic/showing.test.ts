@@ -540,7 +540,8 @@ describe("on every scene vector, in every state its sequences reach", () => {
           // Of tellers a sentence's sign and the prize have rooms of their own outside the table.
           const rooms = [
             ...l.slots.map((slot) => slot.box),
-            ...(l.tellers?.tellers ?? []).flatMap((t) => [t.badge, t.prize]),
+            ...(l.tellers?.signs ?? []).map((sign) => sign.box),
+            ...(l.tellers?.tellers ?? []).map((t) => t.prize),
           ];
           for (const stamp of laid.stamps) {
             expect(

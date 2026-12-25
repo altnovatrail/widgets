@@ -1,0 +1,76 @@
+{
+  "description": "What a river may not give: a boat with no seats, a picture the set has not, two sorts of one ID, a weight where the boat carries no bound, a flag that is a word, a move and a member of the jugs.",
+  "scene": {
+    "boat": {
+      "seats": 0,
+      "riders": [
+        {
+          "id": "goat",
+          "picture": "beaver"
+        },
+        {
+          "id": "goat",
+          "picture": "goat",
+          "weighs": 30
+        },
+        {
+          "id": "Cat",
+          "picture": [],
+          "rows": "no"
+        }
+      ]
+    },
+    "tap": true,
+    "moves": ["pour"],
+    "goal": {
+      "across": false
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tap",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/boat/seats",
+        "message": "a whole number from 1 to 3"
+      },
+      {
+        "path": "/boat/riders/0/picture",
+        "message": "a picture of the set of line"
+      },
+      {
+        "path": "/boat/riders/1/id",
+        "message": "an ID of its own"
+      },
+      {
+        "path": "/boat/riders/1/weighs",
+        "message": "no weight without carries"
+      },
+      {
+        "path": "/boat/riders/2/id",
+        "message": "an ID in kebab-case of 1 to 12 characters"
+      },
+      {
+        "path": "/boat/riders/2/picture",
+        "message": "an array of 1 to 7 items"
+      },
+      {
+        "path": "/boat/riders/2/rows",
+        "message": "true or false"
+      },
+      {
+        "path": "/moves/0",
+        "message": "one of cross"
+      },
+      {
+        "path": "/goal/across",
+        "message": "across only where the scene plays cross"
+      }
+    ]
+  }
+}

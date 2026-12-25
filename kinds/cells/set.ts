@@ -50,7 +50,7 @@ export interface Member<Form> {
  * covered by a form of a figure not laid whose own first unit lies on it, so each cover is found
  * once; place lays a form so on units free, and size counts a form's units.
  */
-function covers<Form>(
+export function covers<Form>(
   set: readonly Member<Form>[],
   units: ReadonlySet<number>,
   most: number,
@@ -283,7 +283,7 @@ function answerOf<Options, Form>(
 }
 
 /** A form of a figure of cells laid with its first cell on a cell, on cells free; or undefined. */
-function placeCells(
+export function placeCells(
   sheet: Sheet,
   form: readonly Square[],
   at: number,

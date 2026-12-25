@@ -1,0 +1,144 @@
+{
+  "description": "The task true-and-false-guitar-doors-one-with-or of olympiad-tasks-4 with its options in order: four doors, a guitar behind one, exactly one sign true, the first of two parts joined by \"or\". Behind door 1 no sign is true, behind 2 and 3 the first is true beside another; behind door 4 the third alone. With no table. Door 3 meets nothing; door 4 the goal.",
+  "scene": {
+    "truth": {
+      "look": "doors",
+      "tellers": [
+        {
+          "id": "d1",
+          "label": "1",
+          "text": "The guitar is behind door 2 or door 3.",
+          "says": {
+            "or": [
+              {
+                "prize": "in",
+                "at": "d2"
+              },
+              {
+                "prize": "in",
+                "at": "d3"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d2",
+          "label": "2",
+          "text": "The guitar is here.",
+          "says": {
+            "prize": "here"
+          }
+        },
+        {
+          "id": "d3",
+          "label": "3",
+          "text": "The guitar is behind door 4.",
+          "says": {
+            "prize": "in",
+            "at": "d4"
+          }
+        },
+        {
+          "id": "d4",
+          "label": "4",
+          "text": "The guitar is behind door 3.",
+          "says": {
+            "prize": "in",
+            "at": "d3"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "guitar"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "Exactly one sign is true."
+      }
+    },
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["d1", "d2", "d3", "d4", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "d3"
+        },
+        "state": {
+          "chosen": "d3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "d4"
+        },
+        "state": {
+          "chosen": "d4"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-d4"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-d1",
+          "truths": {
+            "d1": false,
+            "d2": false,
+            "d3": false,
+            "d4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d2",
+          "truths": {
+            "d1": true,
+            "d2": true,
+            "d3": false,
+            "d4": false
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d3",
+          "truths": {
+            "d1": true,
+            "d2": false,
+            "d3": false,
+            "d4": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-d4",
+          "truths": {
+            "d1": false,
+            "d2": false,
+            "d3": true,
+            "d4": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

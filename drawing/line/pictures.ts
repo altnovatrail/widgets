@@ -8,9 +8,9 @@
 // animals, the clothes, a cupboard's things, the trees and a map's landmarks of the sheets of
 // positions, paths and rows and columns, with the cherry and the nut of a cake and a bar to share,
 // the log of a walk, the star and the envelope that mark a date, and the chestnut, the flower and
-// the saucer of the rows of the topic of comparing groups, the daisy of the topic of ways, and the
-// medal, the magnet, the die, the scissors and the orange that the balances of grade 2 weigh —
-// each flat, the repository's own figures in a square of 100 by 100, painted by the paints of the
+// the saucer of the rows of the topic of comparing groups, the daisy of the topic of ways, the
+// medal, the magnet, the die, the scissors and the orange that the balances of grade 2 weigh, and
+// the train, the hockey stick and the glass of water of grade 4's tables of three lists — each flat, the repository's own figures in a square of 100 by 100, painted by the paints of the
 // style: no font, no file and nothing fetched. Nothing here names the DOM.
 
 import type { Picture } from "../../kinds/line/things.js";
@@ -1917,5 +1917,45 @@ export const PICTURES: Readonly<Record<Picture, readonly Drawn[]>> = {
     ].map(([x, y]) => c("tan", x as number, y as number, 2)),
     d("green", "M50 26 L42 18 L48 18 L50 10 L54 18 L60 20 Z"),
     e("shine", 32, 42, 5, 9),
+  ],
+  // A steam engine from its side, going left: a funnel with its smoke, a long boiler and a cab over
+  // three wheels on a rail, as the tractor has one great wheel and the lorry a box for its load.
+  train: [
+    c("grey", 34, 9, 6),
+    c("grey", 47, 7, 4.5),
+    d("dark", "M16 20 L36 20 L32 28 L32 40 L20 40 L20 28 Z"),
+    c("yellow", 47, 38, 8),
+    r("red", 8, 38, 58, 28, 9),
+    r("yellow", 38, 38, 5, 28),
+    r("blue", 60, 22, 32, 46, 2),
+    r("dark", 55, 15, 42, 8, 3),
+    r("glass", 67, 29, 18, 16, 2),
+    r("dark", 8, 64, 86, 8, 2),
+    d("grey", "M8 70 L18 70 L18 88 L2 88 Z"),
+    ...wheel(30, 78, 10),
+    ...wheel(53, 78, 10),
+    ...wheel(78, 78, 10),
+    r("brown", 2, 89, 96, 5, 2),
+  ],
+  // A hockey stick, its shaft from the upper right to a taped blade on the ice, and the puck.
+  "hockey-stick": [
+    b("brown", 86, 9, 46, 76, 9),
+    d(
+      "dark",
+      "M41 68 L52 73 L46 84 Q43 90 36 90 L10 90 Q5 90 5 85 L5 80 Q5 76 10 76 L34 76 Q37 76 38 74 Z",
+    ),
+    b("white", 20, 77, 20, 89, 4),
+    b("white", 30, 77, 30, 89, 4),
+    b("red", 86, 9, 78, 22.4, 9),
+    r("dark", 62, 77, 32, 13, 5),
+    e("grey", 78, 79, 14, 3.5),
+  ],
+  // A glass of water: a tall glass, wider at its top, filled under the rim, as the milk is a bottle
+  // and the cup has a handle.
+  water: [
+    d("glass", "M18 8 L82 8 L73 88 Q72 94 66 94 L34 94 Q28 94 27 88 Z"),
+    d("blue", "M23 30 L77 30 L70.5 84 Q70 88 66 88 L34 88 Q30 88 29.5 84 Z"),
+    e("shine", 50, 30, 25, 4),
+    d("shine", "M31 38 L38 38 L41 80 L36 80 Z"),
   ],
 };

@@ -1,0 +1,22 @@
+{
+  "description": "Refused: a first move asked from a bad number, from which none is sure to win.",
+  "scene": {
+    "heap": 9,
+    "take": [1, 2],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/first",
+        "message": "a game with one first move alone that is sure to win"
+      }
+    ]
+  }
+}

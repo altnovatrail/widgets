@@ -1,0 +1,128 @@
+{
+  "description": "Cards that grow by 1500 from 1000 to 10 000, the greatest number a card shows: two places empty, 7000 and 8500 for them, 10 000 the step taken once too many.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "c1000": {
+          "card": 1000
+        },
+        "c2500": {
+          "card": 2500
+        },
+        "c4000": {
+          "card": 4000
+        },
+        "c5500": {
+          "card": 5500
+        },
+        "c7000": {
+          "card": 7000
+        },
+        "c8500": {
+          "card": 8500
+        },
+        "c10000": {
+          "card": 10000
+        }
+      },
+      "holds": ["c1000", "c2500", "c4000", "c5500", null, null],
+      "box": ["c7000", "c8500", "c10000"]
+    },
+    "operations": {
+      "fill": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "row"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "filled": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "c10000"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "c10000"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 5,
+            "thing": "c7000"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "c7000"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": 6,
+            "thing": "c8500"
+          }
+        },
+        "state": {
+          "posts": [],
+          "filled": {
+            "5": "c7000",
+            "6": "c8500"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": 5,
+            "thing": "c7000"
+          }
+        },
+        {
+          "fill": {
+            "at": 6,
+            "thing": "c8500"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "filled": {
+          "5": "c7000",
+          "6": "c8500"
+        }
+      }
+    ]
+  }
+}

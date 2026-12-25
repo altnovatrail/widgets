@@ -1,0 +1,42 @@
+{
+  "description": "The third task solved alone, the twin of remainders-two-sweeping-robots: two rounds that do not begin together, from 4 every 12 minutes and from 10 every 14; 52, the last card of the first list, is the first in both.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Fip leaves, in minutes",
+          "first": 4,
+          "step": 12,
+          "given": 2
+        },
+        {
+          "label": "Pim leaves, in minutes",
+          "first": 10,
+          "step": 14,
+          "given": 2
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 52,
+    "asks": "value",
+    "witness": {
+      "lists": [[4, 16, 28, 40, 52], [10, 24, 38, 52]]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "description": "The fourth task solved alone, the twin of remainders-tin-of-old-buttons: three rules and three lists, by 10, by 12 and by 7; 297, far past the lists' room, is one of the task's five options.",
+  "scene": {
+    "line": {
+      "places": 15,
+      "first": 1,
+      "lists": [
+        {
+          "label": "10 in a bag: 7 left over",
+          "first": 7,
+          "step": 10
+        },
+        {
+          "label": "12 in a bag: 9 left over",
+          "first": 9,
+          "step": 12
+        },
+        {
+          "label": "7 in a bag: 3 left over",
+          "first": 3,
+          "step": 7
+        }
+      ],
+      "things": {
+        "n57": {
+          "card": 57
+        },
+        "n717": {
+          "card": 717
+        },
+        "n297": {
+          "card": 297
+        },
+        "n300": {
+          "card": 300
+        },
+        "n17": {
+          "card": 17
+        }
+      },
+      "box": ["n57", "n717", "n297", "n300", "n17"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 297,
+    "asks": "value",
+    "witness": {
+      "lists": [
+        [
+          7, 17, 27, 37, 47, 57, 67, 77, 87, 97, 107, 117, 127, 137, 147, 157, 167, 177, 187, 197,
+          207, 217, 227, 237, 247, 257, 267, 277, 287, 297
+        ],
+        [
+          9, 21, 33, 45, 57, 69, 81, 93, 105, 117, 129, 141, 153, 165, 177, 189, 201, 213, 225, 237,
+          249, 261, 273, 285, 297
+        ],
+        [
+          3, 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108, 115, 122, 129, 136, 143,
+          150, 157, 164, 171, 178, 185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 262, 269,
+          276, 283, 290, 297
+        ]
+      ]
+    }
+  }
+}

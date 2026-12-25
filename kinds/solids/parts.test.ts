@@ -105,4 +105,16 @@ describe("the parts of the kind", () => {
     expect(parts(cards, ["box-3"]).map((p) => p.id)).not.toContain("box-3");
     expect(parts(cards, ["box-3"]).map((p) => p.id)).toContain("box");
   });
+
+  test("leave out a button a step hides, each by its own name", () => {
+    const sawn = named("views-4-key");
+    expect(ids(sawn)).toContain("saw");
+    expect(parts(sawn, ["saw", "box"]).map((p) => p.id)).toEqual(
+      ids(sawn).filter((id) => id !== "saw" && !id.startsWith("box")),
+    );
+    const rolled = named("nets-4-key");
+    expect(parts(rolled, ["roll"]).map((p) => p.id)).toEqual(
+      ids(rolled).filter((id) => id !== "roll"),
+    );
+  });
 });

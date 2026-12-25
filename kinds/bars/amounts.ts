@@ -14,10 +14,13 @@ import {
 import type { SceneError } from "../../cores/kind.js";
 import {
   askedAt,
+  fourFigures,
   maxNumber,
   maxPieces,
   maxPiecesBeside,
   maxThin,
+  maxWidePieces,
+  maxWidePiecesBeside,
   type Over,
   type Strip,
   type StripsRead,
@@ -216,6 +219,15 @@ export function partsShown(strip: Strip, whole: number): number {
 }
 
 /**
+ * How many times the longest strip may be longer than a part, so that the part holds its number:
+ * fewer where the number has four figures, and fewer beside a brace by all the strips.
+ */
+function widthsFor(number: number, beside: boolean): number {
+  if (number >= fourFigures) return beside ? maxWidePiecesBeside : maxWidePieces;
+  return beside ? maxPiecesBeside : maxPieces;
+}
+
+/**
  * What the scene's numbers come to, or undefined with why they do not: a strip whose amount no
  * number tells, two numbers that disagree, an amount that is no whole number of things from 1 to
  * maxNumber — a part of any cut among them —, more parts than a panel shows, a part too thin beside
@@ -223,7 +235,7 @@ export function partsShown(strip: Strip, whole: number): number {
  * the longest strip.
  */
 export function amountsOf(
-  scene: Pick<StripsRead, "strips" | "braces" | "unit">,
+  scene: Pick<StripsRead, "strips" | "braces" | "unit" | "numbers">,
   errors: SceneError[],
 ): Amounts | undefined {
   const { strips, braces, unit } = scene;
@@ -275,7 +287,10 @@ export function amountsOf(
       errors.push({ path: `${path}/number`, message: "a number the others agree with" });
     }
   }
-  const most = braces.some(({ over }) => over.of === "all") ? maxPiecesBeside : maxPieces;
+  const beside = braces.some(({ over }) => over.of === "all");
+  const most = widthsFor(1, beside);
+  // A number to write of four figures stands in the units as the answer does.
+  const written = Math.max(0, ...(scene.numbers ?? []).filter((n) => n >= fourFigures));
   const longest = Math.max(...whole.values());
   const unitOf = (strip: Strip) =>
     strip.form === "units" && strip.units > 0 ? (found.get(UNIT) as Fraction).num : null;
@@ -286,14 +301,17 @@ export function amountsOf(
       errors.push({ path, message: `at most ${most} parts of a strip` });
     }
     const each = strip.form === "by" ? strip.size : strip.form === "units" ? unitOf(strip) : null;
-    if (each !== null && longest > each * most) {
+    const held = strip.form === "units" ? Math.max(each ?? 0, written) : (each ?? 0);
+    const widths = widthsFor(held, beside);
+    if (each !== null && longest > each * widths) {
       errors.push({
         path,
-        message: `equal parts no thinner than a ${most}th of the longest strip`,
+        message: `equal parts no thinner than a ${widths}th of the longest strip`,
       });
     }
     // Of one figure a number needs half the room.
-    const thinnest = strip.form === "units" && strip.more < 10 ? maxThin : most;
+    const thinnest =
+      strip.form === "units" && strip.more >= 10 ? widthsFor(strip.more, beside) : maxThin;
     if (strip.form === "units" && strip.more > 0 && longest > strip.more * thinnest) {
       errors.push({
         path: `${path}/more`,

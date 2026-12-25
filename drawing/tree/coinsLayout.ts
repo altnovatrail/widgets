@@ -6,10 +6,13 @@
 // tray, a row of dashed slots in its frame, and under it, where the tray answers change counted on
 // from the price, the room of each slot's count; and the options, pills as the mode of ways lays
 // them, without those a lesson's step hides, whose room stays empty above the rows of the ways to
-// pay a showing lays under them, and goes where those rows are none. No state moves anything: the
-// tray has its slots from the start and a coin taken leaves its ring where it lay, so no coin moves
-// under a mark. What a state lays — the rings, the coins in the tray, a guess, the choice — is
-// coinsShown.ts's. Nothing here names the DOM.
+// pay a showing lays under them, and goes where those rows are none. Beside a table of the ways to
+// pay the shelf, the holders, the strip and the tray, in two lines past four slots, keep to a
+// column at its left, with the button that keeps the tray's payment under the tray, and the options
+// lie under both; the button is not laid, nor its room, where the host takes a task's touches. No
+// state moves anything: the tray has its slots from the start and a coin taken leaves its ring
+// where it lay, so no coin moves under a mark. What a state lays — the rings, the coins in the
+// tray, a guess, the choice — is coinsShown.ts's. Nothing here names the DOM.
 
 import {
   type Coin,
@@ -22,6 +25,7 @@ import {
   kindPart,
 } from "../../kinds/tree/coins.js";
 import type { Scene } from "../../kinds/tree/kind.js";
+import { kindsOf } from "../../kinds/tree/table.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
@@ -30,6 +34,7 @@ import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import { coinFigures } from "./coins.js";
 import { type LaidOption, layOptions, SIZES } from "./layout.js";
+import { type LaidTable, layTable, sharedWidth, TABLE_SIZES } from "./tableLayout.js";
 
 /** The sizes of the panel of coins on a phone and on an iPad, in CSS px. */
 export interface CoinSizes {
@@ -167,6 +172,9 @@ export interface CoinsLayout {
    * it; none else.
    */
   readonly counts: readonly Box[];
+  /** The button that keeps the tray's payment, and the table of the ways to pay; none each else. */
+  readonly keep: Box | null;
+  readonly table: LaidTable | null;
   readonly options: readonly LaidOption[];
   /**
    * The rows of the ways to pay a showing lays under the options, each its coins' boxes, and the
@@ -557,12 +565,17 @@ function layStrip(
   };
 }
 
+/** The most slots a tray beside a table lays in one line: past them it lays two, whatever the width. */
+const TRAY_LINE = 4;
+
 /**
- * The tray from a top: its slots, dashed rings in a centred row, in its frame, which keeps within
- * the panel's edge. Its foot, and how much of their own size the slots are laid at.
+ * The tray from a top: its slots, dashed rings, at most so many a line, the lines from one left
+ * edge, in its frame, which keeps within the panel's edge. Its foot, and how much of their own size
+ * the slots are laid at.
  */
 function layTray(
   slots: number,
+  most: number,
   width: number,
   top: number,
   s: CoinSizes,
@@ -572,7 +585,7 @@ function layTray(
     coin: slot,
     pitch,
     across,
-  } = rowOfCoins(slots, width - 2 * (s.edge + t.pad), {
+  } = rowOfCoins(most, width - 2 * (s.edge + t.pad), {
     coin: t.slot,
     pitch: t.pitch,
     least: t.pitch,
@@ -581,25 +594,26 @@ function layTray(
   const boxes = Array.from(
     { length: slots },
     (_, i): Box => ({
-      x: left + i * pitch,
-      y: top + t.pad,
+      x: left + (i % most) * pitch,
+      y: top + t.pad + Math.floor(i / most) * pitch,
       width: slot,
       height: slot,
     }),
   );
   const wide = across + 2 * t.pad;
+  const lines = Math.ceil(slots / most);
   const frame: Box = {
     x: (width - wide) / 2,
     y: top,
     width: wide,
-    height: slot + 2 * t.pad,
+    height: (lines - 1) * pitch + slot + 2 * t.pad,
   };
   return {
     share: slot / t.slot,
     frame,
     slots: boxes,
     figures: [
-      rect("tray", frame.x, frame.y, frame.width, frame.height, frame.height / 2),
+      rect("tray", frame.x, frame.y, frame.width, frame.height, slot / 2 + t.pad),
       ...boxes.map((b) => circle("slot", b.x + b.width / 2, b.y + b.height / 2, b.width / 2 - 1)),
     ],
     bottom: frame.y + frame.height,
@@ -645,7 +659,7 @@ function layWays(
   return { ways, rows, bottom: counts.length === 0 ? top : y - s.holder.lines - t.pad };
 }
 
-const NONE: Coins = { holders: [], goods: [], strip: null, tray: null };
+const NONE: Coins = { holders: [], goods: [], strip: null, tray: null, table: null };
 
 /**
  * The price the tray counts on from: a goal of change on a scene that plays take with a tray, whose
@@ -659,51 +673,73 @@ export const countsFrom = (scene: Scene): number | null =>
 /**
  * The panel laid for a scene of the mode of coins at a width, with room under the options for the
  * rows of the ways to pay a showing lays, each of so many coins: the panel grows at its foot alone,
- * so no part moves. The options a lesson's step hides, by `hidden`, are not laid.
+ * so no part moves. The options a lesson's step hides, by `hidden`, are not laid, nor, where
+ * `hosted`, the button that keeps the tray's payment.
  */
 export function coinsLayout(
   scene: Scene,
   width: number,
   rows: readonly number[] = [],
   hidden: readonly string[] = [],
+  hosted = false,
 ): CoinsLayout {
   const on = device(width);
   const s = COIN_SIZES[on];
   const coins = scene.coins ?? NONE;
   const figures: Drawn[] = [];
   const stamps: Stamp[] = [];
+  const beside = TABLE_SIZES[on];
+  const at =
+    coins.table === null ? null : sharedWidth(width, kindsOf(coins).length, s.edge, beside);
+  // Everything but the table and the options keeps to the column at the table's left.
+  const column = at?.coins ?? width;
   let y = s.top;
   // Each part laid from the foot of the one above, with the room between them.
   const next = (bottom: number, laid: boolean): void => {
     if (laid) y = bottom + s.between;
   };
-  const shelf = layShelf(coins.goods, width, y, s);
+  const shelf = layShelf(coins.goods, column, y, s);
   figures.push(...shelf.figures);
   stamps.push(...shelf.stamps);
   next(shelf.bottom, shelf.laid.length > 0);
-  const holders = layHolders(coins.holders, width, y, s);
+  const holders = layHolders(coins.holders, column, y, s);
   figures.push(...holders.figures);
   next(holders.bottom, holders.laid.length > 0);
-  const strip = layStrip(coins.strip ?? [], width, y, s);
+  const strip = layStrip(coins.strip ?? [], column, y, s);
   stamps.push(...strip.stamps);
   next(strip.bottom, strip.laid.length > 0);
   let tray: ReturnType<typeof layTray> | null = null;
   // A count is written as much smaller as its slot, so that it keeps clear of the next one.
   let count = 0;
+  let keep: Box | null = null;
   if (coins.tray !== null) {
     if (y > s.top) {
       y -= s.between;
-      figures.push(rect("rule", s.edge, y + s.rule, width - 2 * s.edge, 1, 0));
+      figures.push(rect("rule", s.edge, y + s.rule, column - 2 * s.edge, 1, 0));
       y += 2 * s.rule + 1;
     }
-    tray = layTray(coins.tray, width, y, s);
+    const most =
+      coins.table === null || coins.tray <= TRAY_LINE ? coins.tray : Math.ceil(coins.tray / 2);
+    tray = layTray(coins.tray, most, column, y, s);
     figures.push(...tray.figures);
     y = tray.bottom;
     // The counts' row stands from the start, so the options keep their place as the tray fills.
     count = s.count.size * tray.share;
     if (countsFrom(scene) !== null) y += s.count.gap + count;
+    if (scene.keep && !hosted) {
+      const { height, above } = beside.button;
+      const wide = Math.min(beside.button.width, column - 2 * s.edge);
+      keep = { x: (column - wide) / 2, y: y + above, width: wide, height };
+      y += above + height;
+    }
   } else if (y > s.top) {
     y -= s.between;
+  }
+  const table = at === null ? null : layTable(coins, coins.table ?? 0, at, s.top, beside);
+  if (table !== null) {
+    figures.push(...table.figures);
+    stamps.push(...table.laid.heads.map(({ kind, box }) => coinAt(kind, box)));
+    y = Math.max(y, table.bottom);
   }
   const options = layOptions(scene, width, y, SIZES[on], hidden, rows.length > 0);
   figures.push(...options.figures);
@@ -726,6 +762,8 @@ export function coinsLayout(
             width: b.width,
             height: count,
           })),
+    keep,
+    table: table?.laid ?? null,
     options: options.laid,
     ways: ways.ways,
     rows: ways.rows,

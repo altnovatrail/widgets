@@ -1,0 +1,22 @@
+{
+  "description": "Equal lines beside a sum told, and a grid of two rows.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "equal": true,
+      "sum": 12,
+      "slots": [[1, 2, 3], [4, "?", null]]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic",
+        "message": "one of \"sum\", every line's, \"sums\", each line's, and \"equal\", one nobody tells"
+      }
+    ]
+  }
+}

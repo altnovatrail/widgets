@@ -1,14 +1,18 @@
-/* The panel of moves: the jugs, glass with walls and a lip, their water, what each takes over it and
-   holds under it, the tap and the sink; the road's two edges with a point where each stood every
-   minute, the arrow of the gap with its number, the two and their paces, the button of a minute with
-   the undo and reset beside it, or the pills of a riddle's numbers; the log, a white table of hairlines with its lines' numbers, a move by the signs of the jugs it goes
-   between, a line it held already tinted, a number not known yet asked in blue; the part chosen
-   ringed; the solver's showings in green; the marks over them — a lesson's parts and its next tap,
-   the tutor's highlights and the keys' cursor —; the undo and reset, the line under the panel that
-   says what to tap next or why the rules took no move; and the skeleton the document shows before
-   its first frame. A picture takes the shared look of a thing, the undo and reset and the line under
-   the panel the shared looks of theirs. The light theme and the dark one are chosen by data-theme on
-   the root, which init and settings set. No font is fetched: the system's own faces serve. */
+/* The panel of moves: the jugs, glass with walls and a lip, their water, what each takes over it
+   and holds under it, the tap and the sink; the road's two edges with a point where each stood
+   every minute, the arrow of the gap with its number, the two and their paces, the button of a
+   minute with the undo and reset beside it, or the pills of a riddle's numbers; the river between
+   its banks with the boat, its benches and the load it carries, and what stands under a rider; the
+   things turned over in their two ways; a train on its rails over a bridge, through a tunnel cut
+   open or past a post or a tree, with the flags at places of its way; the log, a white table of hairlines with its lines'
+   numbers, a move by the signs of the jugs it goes between, a line it held already tinted, a number
+   not known yet asked in blue; the part chosen ringed; the solver's showings in green; the marks
+   over them — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
+   undo and reset, the line under the panel that says what to tap next or why the rules took no
+   move; and the skeleton the document shows before its first frame. A picture takes the shared look
+   of a thing, the undo and reset and the line under the panel the shared looks of theirs. The light
+   theme and the dark one are chosen by data-theme on the root, which init and settings set. No font
+   is fetched: the system's own faces serve. */
 @import "../things.css";
 @import "../undo.css";
 @import "../bar.css";
@@ -30,6 +34,24 @@
   --amber: #d9881a;
   --same: #fbe7c4;
   --green: #1d7a52;
+  --told: #e9f5ee;
+  --alone: #b3261e;
+  --bank: #dce8c8;
+  --hull: #8b5a2b;
+  --hull-ink: #ffffff;
+  --seat: #5f3b18;
+  --train: #2f6fb5;
+  --train-engine: #b3392f;
+  --train-last: #d9881a;
+  --train-glass: #f4f8fb;
+  --bridge: #9a8f80;
+  --turf: #6f9a4e;
+  --rock: #8d8170;
+  --rock-edge: #5f5648;
+  --tunnel-in: #ddd4c4;
+  --post: #b3261e;
+  --post-band: #ffffff;
+  --flag: #6844d4;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -52,6 +74,24 @@
   --amber: #ffb04a;
   --same: #4a3a1c;
   --green: #3fae7a;
+  --told: #1c2c24;
+  --alone: #ff9d94;
+  --bank: #34432f;
+  --hull: #7a4d22;
+  --hull-ink: #ffffff;
+  --seat: #cf9f6b;
+  --train: #5b9be0;
+  --train-engine: #e0746a;
+  --train-last: #ffb04a;
+  --train-glass: #1c2420;
+  --bridge: #7d7468;
+  --turf: #587d3e;
+  --rock: #6b6357;
+  --rock-edge: #a89c8a;
+  --tunnel-in: #2f2b25;
+  --post: #ff9d94;
+  --post-band: #1c2420;
+  --flag: #a98cff;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -147,6 +187,9 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.way-line {
+  stroke: var(--green);
+}
 .gap-pill {
   fill: var(--stage);
 }
@@ -219,6 +262,138 @@ body {
   stroke-width: 1.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.row-answer {
+  fill: var(--told);
+}
+/* The river between its banks, the boat with its benches, and what stands under a rider; the place
+   one aboard left; the oar of one who rows; a boat that came back with nobody aboard. */
+.river {
+  fill: var(--water);
+}
+.bank {
+  fill: var(--bank);
+}
+.hull {
+  fill: var(--hull);
+}
+.seat {
+  fill: var(--seat);
+}
+.load {
+  fill: var(--hull-ink);
+  font-weight: 700;
+}
+.tag {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.left {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.oar {
+  fill: none;
+  stroke: var(--seat);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.oar-blade {
+  fill: var(--seat);
+}
+.alone {
+  fill: var(--alone);
+  font-weight: 700;
+}
+/* A train, its last carriage apart from the others, on its rails; the bridge, the tunnel, the post,
+   the line of a tree's middle, the letters of a place, the flags at places of its way; and where it is just off, once the tutor shows the whole way. */
+.train-car {
+  fill: var(--train);
+}
+.train-engine {
+  fill: var(--train-engine);
+}
+.train-last {
+  fill: var(--train-last);
+}
+.train-glass {
+  fill: var(--train-glass);
+}
+.train-wheel {
+  fill: var(--ink);
+}
+.rail {
+  fill: var(--hair);
+}
+.bridge {
+  fill: var(--bridge);
+  fill-rule: evenodd;
+}
+.turf {
+  fill: var(--turf);
+}
+.rock {
+  fill: var(--rock);
+}
+.tunnel-in {
+  fill: var(--tunnel-in);
+}
+.tunnel-mouth {
+  fill: var(--rock-edge);
+}
+.tree-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+}
+.letter {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.post {
+  fill: var(--post);
+}
+.post-band {
+  fill: var(--post-band);
+}
+.flag,
+.flag-pole {
+  fill: var(--flag);
+}
+.way-end {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+}
+/* A thing of a row in its two ways, and the ones a move turned in the log. */
+.turned {
+  fill: var(--same);
+}
+.cup-handle {
+  fill: none;
+  stroke: var(--thing-white-edge);
+  stroke-width: 8px;
+}
+.cup-mouth {
+  fill: var(--thing-grey);
+}
+.card-back {
+  fill: var(--thing-shine);
+}
+.lamp-out {
+  fill: var(--thing-grey);
+  stroke: var(--soft);
+  stroke-width: 5px;
+}
+.lamp-ray {
+  fill: none;
+  stroke: var(--thing-orange);
+  stroke-width: 6px;
+  stroke-linecap: round;
 }
 /* The part chosen for the next tap, and the answer ringed. */
 .option-chosen {

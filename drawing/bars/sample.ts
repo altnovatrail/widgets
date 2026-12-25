@@ -8,8 +8,9 @@ import { isObject } from "../../cores/json.js";
 import { countsOf } from "../../kinds/bars/counts.js";
 import { bars } from "../../kinds/bars/index.js";
 import type { Scene } from "../../kinds/bars/kind.js";
-import { isStrips } from "../../kinds/bars/modes.js";
-import { packOf, showsCards } from "../../kinds/bars/scene.js";
+import { isPoints, isStrips } from "../../kinds/bars/modes.js";
+import type { PointsScene } from "../../kinds/bars/points.js";
+import { maxHeads, packOf, showsCards } from "../../kinds/bars/scene.js";
 import type { StripsScene } from "../../kinds/bars/stripsKind.js";
 import { stripLines } from "./layout.js";
 import { filledCount } from "./motion.js";
@@ -49,10 +50,13 @@ export const SAMPLE: readonly string[] = [
   "fractions-3-three-cuts.json",
   "fractions-boats-more-blue.json",
   "legs-and-ears-2-notebook.json",
+  "legs-and-ears-4-riddle.json",
+  "legs-and-ears-animal-quiz-four-left-out.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
   "legs-and-ears-short-and-long-trains.json",
+  "points-quiz-left-out.json",
   "strips-told.json",
 ];
 
@@ -149,6 +153,34 @@ function laidStrips(scene: StripsScene, found: Set<string>): void {
   if (scene.numbers !== null) found.add("numbers to write");
 }
 
+/** What a scene of points lays: what its kinds bring, its rows, its numbers and its operation. */
+function laidPoints(scene: PointsScene, found: Set<string>): void {
+  for (const { worth } of [...scene.kinds, ...(scene.kept === null ? [] : [scene.kept])]) {
+    found.add(
+      worth === 0
+        ? "heads that bring nothing"
+        : worth > 0
+          ? "heads that bring points"
+          : "heads that take away",
+    );
+  }
+  if (scene.kept !== null) found.add("heads of a third kind");
+  if (Math.max(scene.free, scene.kept?.count ?? 0) > maxHeads) found.add("heads in two lines");
+  if (scene.covered) found.add("covered heads");
+  if (scene.sum) found.add("the points now");
+  if (scene.total !== null) found.add("the total told");
+  if (scene.options !== null) found.add("options on points");
+}
+
+/** What a move on points plays to a state. */
+function playedPoints(move: Record<string, unknown>, state: Record<string, unknown>): string {
+  if (!isObject(move.swap)) {
+    return state.chosen === null ? "a choice on points let go" : "a choice on points";
+  }
+  if (Number(move.swap.count) < 0) return "a head given back";
+  return move.swap.count === 1 ? "a head swapped" : "heads swapped at once";
+}
+
 /** What a move on strips plays to a state. */
 function playedStrips(move: Record<string, unknown>, state: Record<string, unknown>): string {
   if (move.suppose !== undefined) return "a number supposed";
@@ -168,7 +200,8 @@ function playedStrips(move: Record<string, unknown>, state: Record<string, unkno
  * — a thing added, taken back or moved, a pack of ten moved, a head grown or gone back, a round
  * dealt, a box packed or a year passed or gone back, one or several at once, a pair joined or
  * parted, a choice, one in place of another and one let go — and a thing past the bar's end; and of
- * strips, their forms, their braces and each tap on them. A vector the kind does not take, or with
+ * strips, their forms, their braces and each tap on them; and of points, what the heads bring, the
+ * numbers under them and each tap on them. A vector the kind does not take, or with
  * no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -177,10 +210,12 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = bars.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
-  if (isStrips(scene)) {
-    laidStrips(scene, found);
+  if (isStrips(scene) || isPoints(scene)) {
+    if (isStrips(scene)) laidStrips(scene, found);
+    else laidPoints(scene, found);
+    const played = isStrips(scene) ? playedStrips : playedPoints;
     for (const { move, state } of vector.sequences.flat()) {
-      if (isObject(move) && isObject(state)) found.add(playedStrips(move, state));
+      if (isObject(move) && isObject(state)) found.add(played(move, state));
     }
     return found;
   }

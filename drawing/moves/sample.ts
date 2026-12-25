@@ -5,7 +5,14 @@
 // member of the scene counts here with no change.
 import { isObject } from "../../cores/json.js";
 import { moves } from "../../kinds/moves/index.js";
-import type { JugScene, RoadScene } from "../../kinds/moves/scene.js";
+import type {
+  BoatScene,
+  JugScene,
+  RoadScene,
+  Scene,
+  ThingsScene,
+  TrainScene,
+} from "../../kinds/moves/scene.js";
 import { turnedOver } from "./pictures.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -17,7 +24,10 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/moves/vectors/`. */
 export const SAMPLE: readonly string[] = [
-  "moves-jugs-look.json",
+  "moves-boat-breaks.json",
+  "moves-boat-fork.json",
+  "moves-boat-one-back.json",
+  "moves-boat-rower.json",
   "moves-motion-before.json",
   "moves-motion-bus-lorry-still-apart.json",
   "moves-motion-late.json",
@@ -25,6 +35,14 @@ export const SAMPLE: readonly string[] = [
   "moves-pouring-followed.json",
   "moves-pouring-fork.json",
   "moves-pouring-named.json",
+  "moves-train-bridge-asked.json",
+  "moves-train-length-asked.json",
+  "moves-train-past-tree.json",
+  "moves-train-tunnel.json",
+  "moves-turned-comes.json",
+  "moves-turned-key.json",
+  "moves-turned-never.json",
+  "moves-turned-some-up.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -39,6 +57,7 @@ export const UNHANDLED: readonly string[] = [];
 /** What a move plays, in a few words. */
 function played(move: Record<string, unknown>): string {
   if ("minute" in move) return move.minute === 1 ? "a minute" : "minutes at once";
+  if ("second" in move) return move.second === 1 ? "a second" : "seconds at once";
   return `the move ${Object.keys(move)[0] ?? ""}`;
 }
 
@@ -61,11 +80,50 @@ function roadLaid(scene: RoadScene, found: Set<string>): void {
   }
 }
 
+function riverLaid(scene: BoatScene, found: Set<string>): void {
+  const { riders, carries } = scene.boat;
+  found.add("a river");
+  if (carries !== null) found.add("a load");
+  if (riders.some(({ takes }) => takes > 1)) found.add("a rider on two seats");
+  if (riders.some(({ rows }) => !rows)) found.add("an oar");
+  if (scene.ways?.some(({ moves }) => moves.some((aboard) => Object.keys(aboard).length === 0))) {
+    found.add("a boat that comes back alone");
+  }
+}
+
+function rowLaid({ things: { look, count, up } }: ThingsScene, found: Set<string>): void {
+  found.add(`a row of ${look}s`);
+  if (up.length > 0) found.add("some up at first");
+  if (count > 8) found.add("a long row");
+}
+
+function trainLaid({ train, box, goal }: TrainScene, found: Set<string>): void {
+  found.add(`a train and a ${train.look}`);
+  if (train.letters.length > 0) found.add("letters of the place");
+  if (box !== null) found.add("a riddle's row");
+  if (train.places.length > 0) found.add("places on the way");
+  if (goal?.asks === "length") found.add(`the ${goal.of}'s length asked`);
+}
+
+function sceneLaid(scene: Scene, found: Set<string>): void {
+  if (scene.mode === "jugs") jugsLaid(scene, found);
+  else if (scene.mode === "road") roadLaid(scene, found);
+  else if (scene.mode === "train") trainLaid(scene, found);
+  else {
+    if (scene.mode === "boat") riverLaid(scene, found);
+    else rowLaid(scene, found);
+    if (scene.ways !== null) found.add("two ways of a river or a row");
+  }
+}
+
 /**
  * What a vector draws and plays, each thing a few words: the jugs, by their count, with the tap,
- * names and water at first, or two ways; the road, its pictures turned over or not, its names and
- * a late start, kilometres and hours, a riddle's row; the goal by its name; a scene with nothing to tap; and each move it plays to a
- * state. A vector the kind does not take, or with no start, draws nothing.
+ * names and water at first, or two ways; the road, its pictures turned over or not, its names and a
+ * late start, kilometres and hours, a riddle's row; the river, its load, a rider on two seats, an
+ * oar and a boat that comes back alone; the row by its look, some up at first, or a long one; the
+ * train, what it passes with its letters, places on its way and a length asked; the goal by its name; a scene with
+ * nothing to tap; and each move it plays to a state. A vector the kind does not take, or with no
+ * start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -73,8 +131,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = moves.read(vector.scene);
   if (!read.ok) return found;
   const { scene } = read;
-  if (scene.mode === "jugs") jugsLaid(scene, found);
-  else roadLaid(scene, found);
+  sceneLaid(scene, found);
   if (scene.goal !== null) found.add(`goal ${scene.goal.asks}`);
   if (moves.moves(scene, moves.start(scene)).length === 0) found.add("nothing to tap");
   for (const { move, state } of vector.sequences.flat()) {

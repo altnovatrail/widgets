@@ -1,0 +1,69 @@
+{
+  "description": "The drawing's gallery of pictures, the train, the hockey stick and the glass of water of grade 4's tables of three lists, each beside the pictures of the set nearest it: the bus, the tractor, the lorry and the ship, the ruler, and the milk, the juice box and the cup. A row only to look at, with no operation and no goal.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "train": {
+          "picture": "train"
+        },
+        "bus": {
+          "picture": "bus"
+        },
+        "tractor": {
+          "picture": "tractor"
+        },
+        "lorry": {
+          "picture": "lorry"
+        },
+        "ship": {
+          "picture": "ship"
+        },
+        "hockey-stick": {
+          "picture": "hockey-stick"
+        },
+        "ruler": {
+          "picture": "ruler"
+        },
+        "water": {
+          "picture": "water"
+        },
+        "milk": {
+          "picture": "milk"
+        },
+        "juice-box": {
+          "picture": "juice-box"
+        },
+        "cup": {
+          "picture": "cup"
+        }
+      },
+      "holds": [
+        "train",
+        "bus",
+        "tractor",
+        "lorry",
+        "ship",
+        "hockey-stick",
+        "ruler",
+        "water",
+        "milk",
+        "juice-box",
+        "cup"
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "description": "Heads that no tap swaps, five hits of 9 points and none missed: a scene to look at, with no goal, no total and no option.",
+  "scene": {
+    "points": {
+      "heads": 5,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 9
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -9
+        }
+      ],
+      "sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

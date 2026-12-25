@@ -1,0 +1,36 @@
+{
+  "description": "Pieces in one line the kind refuses: on a sheet that lies on the table, which lays its pieces nowhere apart.",
+  "scene": {
+    "sheet": {
+      "rows": 2,
+      "cols": 2
+    },
+    "pieces_line": true,
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "B1", "B2"]
+          }
+        ],
+        "pieces": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/pieces_line",
+        "message": "pieces in one line, which a scene seen flat lays, and the scene is on the table"
+      }
+    ]
+  }
+}

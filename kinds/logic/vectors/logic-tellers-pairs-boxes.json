@@ -1,0 +1,189 @@
+{
+  "description": "Three boxes with two signs each, one true and one false, in Russian: the ring is in box 1. A sentence says where the ring is from its own box, to one side or beside it.",
+  "scene": {
+    "truth": {
+      "look": "boxes",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "1",
+          "sentences": [
+            {
+              "text": "Кольцо здесь.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Кольцо в коробке 3.",
+              "says": {
+                "prize": "in",
+                "at": "c"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "2",
+          "sentences": [
+            {
+              "text": "Кольцо в коробке правее.",
+              "says": {
+                "prize": "right"
+              }
+            },
+            {
+              "text": "Кольцо в соседней коробке.",
+              "says": {
+                "prize": "next"
+              }
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "label": "3",
+          "sentences": [
+            {
+              "text": "Кольцо не здесь.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Кольцо в соседней коробке.",
+              "says": {
+                "prize": "next"
+              }
+            }
+          ]
+        }
+      ],
+      "prize": {
+        "picture": "ring"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "Кольцо в одной из коробок. На каждой одна надпись верна, другая нет."
+      }
+    },
+    "box": ["a", "b", "c"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-c"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-c"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-b"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-a"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "state": {
+          "chosen": "a",
+          "supposed": {
+            "case": "in-a"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-a"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a:1": true,
+            "a:2": false,
+            "b:1": false,
+            "b:2": true,
+            "c:1": true,
+            "c:2": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a:1": false,
+            "a:2": false,
+            "b:1": false,
+            "b:2": false,
+            "c:1": true,
+            "c:2": true
+          },
+          "breaks": "says:a"
+        },
+        {
+          "case": "in-c",
+          "truths": {
+            "a:1": false,
+            "a:2": true,
+            "b:1": true,
+            "b:2": true,
+            "c:1": false,
+            "c:2": false
+          },
+          "breaks": "says:b"
+        }
+      ]
+    }
+  }
+}

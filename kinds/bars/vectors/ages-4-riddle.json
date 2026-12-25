@@ -1,0 +1,78 @@
+{
+  "description": "The riddle of the lesson ages, grade 4: Tim is 6 and Mum 32; in how many years will she be twice as old? The bars are two ages of now, each a number of its own, with no brace and no goal, for a guess is not judged: a tap chooses an option, the same tap lets it go.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tim",
+          "label": "Tim",
+          "more": 6
+        },
+        {
+          "id": "mum",
+          "label": "Mum",
+          "more": 32
+        }
+      ],
+      "options": [
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "26",
+          "label": "26"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "chosen": "20"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

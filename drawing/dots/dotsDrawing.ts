@@ -3,22 +3,22 @@
 // bands checked lay, or sticks on a lattice with its empty places and the tally, or a text of
 // digits and signs laid with sticks, the stick the learner lifted on its disc and the empty places
 // of its number dashed, or a plane figure with its sides' lengths, ticks, the sides walked with the
-// ladybird and the steps pushed out, or a figure on squared paper with its halves joined;
-// the row of options of numbers or of sums; the line of copies; the line of figures
-// the tutor shows under it, the squares it shades under the sticks, the sticks it puts in green
-// and their ghosts, and the answer framed or ringed; the marks over them — the number
-// chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
-// learner's taps and keys as moves, a length by a tap on a side and one on its number; over a text
-// whose sticks move and over halves to join, the learner's undo and reset,
-// PanelDrawing's; and, under the panel, the line that says why the rules refused a tap. The stick lifted,
-// or the side chosen, is the part the learner chose for the next tap, which PanelDrawing keeps and
-// lets go. What lies
-// where and what a touch means is worked out in layout.ts, lattice.ts, sticks.ts, symbols.ts, copies.ts,
-// checked.ts, showing.ts, shown.ts, gesture.ts and marks.ts; the document, its touch, keys, camera
-// and the showings kept by their version are the panel's every kind shares, panelDrawing.ts; this
-// module lays what is the kind's own. No state and no showing moves a part: a copy kept past a full
-// line starts another under it, the figures shown lie under all, and the panel asks the height it
-// then takes.
+// ladybird and the steps pushed out, or a figure on squared paper with its halves joined, or a
+// figure to draw with its points, the lines drawn and the pencil's point; the row of options of
+// numbers or of sums; the line of copies; the line of figures the tutor shows under it, the squares
+// it shades under the sticks, the sticks it puts in green and their ghosts, and the answer framed
+// or ringed; the marks over them — the number chosen, a lesson's parts and its next tap, the
+// tutor's highlights and the keys' cursor —; the learner's taps and keys as moves, a length, or how
+// many short sides a side is, by a tap on a side and one on its number; over a text whose sticks
+// move, over halves to join and over a figure to draw, the learner's undo and reset,
+// PanelDrawing's; and, under the panel, the line that says why the rules refused a tap. The stick
+// lifted, or the side chosen, is the part the learner chose for the next tap, which PanelDrawing
+// keeps and lets go. What lies where and what a touch means is worked out in layout.ts, lattice.ts,
+// sticks.ts, symbols.ts, copies.ts, checked.ts, showing.ts, shown.ts, gesture.ts and marks.ts; the
+// document, its touch, keys, camera and the showings kept by their version are the panel's every
+// kind shares, panelDrawing.ts; this module lays what is the kind's own. No state and no showing
+// moves a part: a copy kept past a full line starts another under it, the figures shown lie under
+// all, and the panel asks the height it then takes.
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
@@ -35,11 +35,15 @@ import { refusal, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The panel's name for a screen reader: of a drawing, of sticks on a table, of digits, or of a figure's lengths. */
+/**
+ * The panel's name for a screen reader: of a drawing, of sticks on a table, of digits, of a
+ * figure's lengths, or of one to draw.
+ */
 function panelName(l: Layout, w: ReturnType<typeof said>): string {
   if (l.text !== null) return w.digitsPanel;
   if (l.plane !== null) return w.planePanel;
   if (l.squares !== null) return w.squaresPanel;
+  if (l.stroke !== null) return w.strokePanel;
   return l.sticks === null ? w.panel : w.sticksPanel;
 }
 
@@ -57,19 +61,22 @@ export class DotsDrawing extends ShowingPanelDrawing<
   }
 
   protected override undoes(scene: Scene): boolean {
-    // Two halves joined stay joined for a tap, as a stick laid does, so the undo parts them.
-    return undoes(scene) || scene.plays.has("join");
+    // Two halves joined stay joined for a tap, and a line drawn stays drawn, so the undo takes each
+    // back.
+    return undoes(scene) || scene.plays.has("join") || scene.plays.has("draw");
   }
 
   // The copies refuse a tap, and so does a place a stick is laid on already, where a tap lays one,
-  // and a side or a length of a plane figure whose sides take taps, a square whose halves do, and a
-  // sign of a text a stick goes across: a lattice or a figure too small for a finger keeps no line.
+  // and a side or a length of a plane figure whose sides take taps, a square whose halves do, a
+  // point of a figure to draw, and a sign of a text a stick goes across: a lattice or a figure too
+  // small for a finger keeps no line.
   protected override refuses(scene: Scene): boolean {
     return (
       scene.plays.has("keep") ||
       (this.layout?.lays ?? false) ||
       (this.layout?.plane?.taps.size ?? 0) > 0 ||
       (this.layout?.squares?.joins ?? false) ||
+      (this.layout?.stroke?.draws ?? false) ||
       crossed(this.layout)
     );
   }
@@ -154,9 +161,9 @@ export class DotsDrawing extends ShowingPanelDrawing<
 
   // A tap on a stick of a text lifts it, or puts it back where it is the one lifted, and one on a
   // side chooses it or lets it go: no move, the part's look changed, so the shell is owed word. A
-  // number tapped with no side chosen is refused as the rules refuse a move. Any other tap's move is
-  // played, a length written lets its side go, and the panel says what it did, or why, on the line
-  // under the panel too, where the rules refused it.
+  // number tapped with no side chosen is refused as the rules refuse a move. Any other tap's move
+  // is played, a length written, or a number, lets its side go, and the panel says what it did, or
+  // why, on the line under the panel too, where the rules refused it.
   protected entered(_view: Seen, _l: Layout, target: Target): void {
     let refused: string | undefined;
     if (target.refused !== undefined) {
@@ -169,7 +176,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
       const taken = this.surface.play(target.move);
       refused = taken.ok ? undefined : taken.reason;
       if (refused !== undefined) this.refuse(refusal(refused, this.lang));
-      else if ("write" in target.move) {
+      else if ("write" in target.move || "measure" in target.move) {
         this.chosen = undefined;
         this.owed = true;
       }
@@ -192,7 +199,7 @@ export class DotsDrawing extends ShowingPanelDrawing<
       view.lesson,
       this.highlights,
       cursor,
-      laid.side,
+      l.plane?.taps.has("measure") === true ? undefined : laid.side,
     );
     const parts = shownParts(l, held, laid, this.lang, told);
     return {

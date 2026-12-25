@@ -1,0 +1,102 @@
+{
+  "description": "The riddle once more at the lesson's end: the post has no length, so the front goes the train's own 80 metres, 4 seconds; after 1, the pace taken for all of it, 60 metres are still to go by.",
+  "scene": {
+    "train": {
+      "length": 80,
+      "speed": 20
+    },
+    "moves": ["second"],
+    "log": 2,
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 4
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "off"
+      }
+    ],
+    [
+      {
+        "move": {
+          "second": 4
+        },
+        "state": {
+          "second": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 4
+      }
+    ]
+  }
+}

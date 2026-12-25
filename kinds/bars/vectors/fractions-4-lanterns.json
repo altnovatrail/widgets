@@ -1,0 +1,274 @@
+{
+  "description": "The first and the last step of the key of the lesson fractions, grade 4: two fifths of the lanterns hang in the hall and 48 are left. The bar is cut into 5 and two parts crossed out, whichever were tapped, which meets the goal with no option chosen; one part, three or more do not. The 48 are 3 parts, so all the lanterns are 80. 240 is five parts of 48, 64 is 48 and one part more, 32 hang in the hall.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "lanterns",
+          "label": "All the lanterns",
+          "into": [
+            {
+              "parts": 5,
+              "taken": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "lanterns",
+          "number": "?"
+        },
+        {
+          "left": "lanterns",
+          "number": 48
+        }
+      ],
+      "options": [
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "64",
+          "label": "64"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        },
+        {
+          "id": "240",
+          "label": "240"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "lanterns": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [1]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "240"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "240"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "64"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "64"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "80"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "80"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "refused": "not-cut"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 3
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [3]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [4]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "refused": "none-left"
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": -3
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "refused": "all-cut"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 80,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "lanterns": 80
+      }
+    }
+  }
+}

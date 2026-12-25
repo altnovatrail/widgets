@@ -1,0 +1,97 @@
+{
+  "description": "The same tiles, one 30 cm all round, so a short side is 5 and the figure, 2 across and 3 down, 50.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [8, 12], [4, 12], [0, 12], [0, 4]],
+      "inner": [[[0, 4], [4, 4]], [[4, 4], [8, 4]], [[4, 4], [4, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "side-2", "inner-2", "inner-1", "side-7"],
+      "unit": "cm"
+    },
+    "box": [50, 90, 60, 30],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "perimeter": {
+        "part": 30
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "chosen": 50
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "sides": [10, 5, 10, 5, 5, 10, 5],
+      "steps": [
+        {
+          "side": 1,
+          "length": 10,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 5,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 10,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 5,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 5,
+          "length": 5,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 6,
+          "length": 10,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 7,
+          "length": 5,
+          "by": "scale",
+          "from": []
+        }
+      ],
+      "share": "3/5",
+      "short": "5",
+      "whole": [2, 1, 2, 1, 1, 2, 1],
+      "part": [2, 1, 1, 1, 1]
+    }
+  }
+}

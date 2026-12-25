@@ -1,0 +1,199 @@
+{
+  "description": "Ключ of grade 4's lesson of coins, step 1: 45 in coins of 10 and 5, plenty of both, a tray of ten and a table of seven lines, two more than the five ways. The 4, the most tens, is an option of an ID of its own, since the ring on it stays to the end of the stage; a tap marks a number, and the scene plays no choice. Four tens and a five kept, the line step 2 opens with; five tens are no payment.",
+  "scene": {
+    "coins": {
+      "strip": [10, 5],
+      "tray": 10,
+      "table": 7
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "most",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "9",
+        "label": "9"
+      }
+    ],
+    "moves": ["take", "keep"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 45
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 1]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "not-price"
+      },
+      {
+        "move": {
+          "choose": "most"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "coins": [10, 5],
+      "ways": [[4, 1], [3, 3], [2, 5], [1, 7], [0, 9]]
+    }
+  }
+}

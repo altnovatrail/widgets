@@ -1,0 +1,120 @@
+{
+  "description": "The fork of grade 4's lesson: which weekdays come five times in February of a leap year that begins on a Friday. The view opens on the month taken for one of 28 days, four whole weeks with the 29th left out; 29 is the month as it is, Friday alone; 30 adds a date February never has. A supposition meets no goal.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "first": "fri",
+      "length": 29
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "five-times": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "length": 28
+          }
+        },
+        "state": {
+          "supposed": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "length": 28
+          }
+        },
+        "state": {
+          "supposed": 28
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "length": 30
+          }
+        },
+        "state": {
+          "supposed": 30
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "length": 29
+          }
+        },
+        "state": {
+          "supposed": 29
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["fri"],
+    "asks": "parts",
+    "witness": {
+      "over": [29],
+      "days": [
+        {
+          "day": "fri",
+          "dates": [1, 8, 15, 22, 29]
+        }
+      ]
+    }
+  }
+}

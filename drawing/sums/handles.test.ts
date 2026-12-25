@@ -215,8 +215,8 @@ describe("the handles of sums through the shell", () => {
     await refused("sums-key", "choose", "op-not-in-scene", { number: 5 });
     await refused("sums-key", "suppose", "given", { at: "brick-3-1", number: 5 });
     await refused("sums-key", "fill", "bad-arguments", { at: "brick-5-1", number: 5 });
-    await refused("sums-key", "fill", "bad-arguments", { at: "brick-1-2", number: 1001 });
-    await refused("sums-key", "choose", "bad-arguments", { number: 1001 });
+    await refused("sums-key", "fill", "bad-arguments", { at: "brick-1-2", number: 10_001 });
+    await refused("sums-key", "choose", "bad-arguments", { number: 10_001 });
     await refused("number-puzzles-darts-score", "fill", "op-not-in-scene", {
       at: "brick-1-1",
       number: 5,

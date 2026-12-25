@@ -415,7 +415,7 @@ describe("the parts of the panel", () => {
           state = played.state;
           const now = flatParts(scene, state, laid, "en");
           // A card's squares and signs lie where it lies now, and a line of paper is a part while
-          // the paper folds along it.
+          // the paper folds along it, a slanting one half as long once the other is folded.
           const card = scene.operations.some(({ op }) => op.name === "card");
           // A leaf lifted into the row of the order has the box of its place there.
           const pile = scene.operations.some(({ op }) => op.name === "pile");
@@ -424,7 +424,7 @@ describe("the parts of the panel", () => {
             id !== "step" &&
             !(card && (id.startsWith("sign-") || /^[A-Z]\d+$/.test(id))) &&
             !(pile && id.startsWith("leaf-")) &&
-            !/^[vh]\d+$/.test(id);
+            !/^([vh]\d+|d[12])$/.test(id);
           expect(
             now.filter((p) => still(p.id)).map((p) => [p.id, p.box]),
             file,

@@ -1,0 +1,38 @@
+{
+  "description": "A rug 9 m long on a floor 7 m long.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [7, 0], [7, 5], [0, 5]],
+      "sides": [
+        {
+          "length": 7
+        },
+        {},
+        {},
+        {
+          "length": 5
+        }
+      ],
+      "unit": "m",
+      "inside": [
+        {
+          "from": [2, 1],
+          "to": [6, 4],
+          "across": 9,
+          "down": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides",
+        "message": "lengths the figure holds: rectangle 1 inside is 9 across, the figure 7"
+      }
+    ]
+  }
+}

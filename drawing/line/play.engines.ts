@@ -98,7 +98,8 @@ function toFill(scene: Vector["scene"], place: number): boolean {
  * where the scene has no posts to put, else a stroke across the line there; a jump's button
  * pressed; a fill as a place tapped and then the thing among the options; a choice as the thing in
  * the box tapped; a place crossed out as it tapped; a mark of a gear's way as the gear tapped and
- * then the way on the panel. Where the scene plays fills, a tap on a place to fill chooses it, so a
+ * then the way on the panel; a pair as its two cards tapped, one tap where they are joined and part;
+ * a list's next number as its last place tapped. Where the scene plays fills, a tap on a place to fill chooses it, so a
  * post there is a second tap. A supposition has no gesture — a lesson's fork plays it by its
  * option, the tutor by its handle —, so it is the handle's call, at the version the widget last
  * reported. A change of a queue as `change` sets it out.
@@ -116,6 +117,19 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
   if (op === "jump" && typeof inner !== "string") return byHandle(page, "jump", inner);
   if (op === "jump") return click(page, at.get(inner as string));
   if (op === "choose") return click(page, at.get(`box-${inner as string}`));
+  if (op === "pair") {
+    const [one, other] = inner as readonly [number, number];
+    await click(page, at.get(String(one)));
+    // On two cards joined already the first tap parts them.
+    const joined = [...at.keys()].includes(`pair-${Math.min(one, other)}-${Math.max(one, other)}`);
+    return joined ? undefined : click(page, at.get(String(other)));
+  }
+  if (op === "next") {
+    // Any place past the list's last number lays the next: the list's last place is one until it is full.
+    const { places, lists } = scene.line as { places: number; lists: readonly unknown[] };
+    const room = places / lists.length;
+    return click(page, at.get(String((scene.line.first ?? 0) + (inner as number) * room - 1)));
+  }
   const { at: number, thing, way } = inner as { at: number; thing?: string; way?: string };
   const place = String(number);
   if (op === "turn") {

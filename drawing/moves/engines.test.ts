@@ -70,6 +70,9 @@ bundleInEngines("moves", (on) => {
   });
 
   leavesButtons(on, road(), /^minute$/, ".button");
+  leavesButtons(on, named("moves-boat-key.json").scene, /^cross$/, ".button");
+  leavesButtons(on, named("moves-turned-key.json").scene, /^turn$/, ".button");
+  leavesButtons(on, named("moves-train-key.json").scene, /^second$/, ".button");
 
   wordsMoveNothing(on, ".bar-said", [
     { name: "what to tap next, and a jug empty", scene: key(), taps: ["jug-big", "sink"] },
@@ -96,7 +99,7 @@ bundleInEngines("moves", (on) => {
         if (!read.ok) throw new Error(`${file} is no scene of the kind`);
         const at = await parts();
         const { scene } = read;
-        for (const t of targetsOf(scene, moves.start(scene), layout(scene, PLAYED_AT))) {
+        for (const t of targetsOf({ scene, state: moves.start(scene) }, layout(scene, PLAYED_AT))) {
           expect(at.get(t.id)?.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
           expect(at.get(t.id)?.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(24);
         }

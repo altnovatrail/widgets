@@ -5,24 +5,24 @@
 
 /** The least and the greatest number a tile holds: every number in or out of a box. */
 export const minNumber = 0;
-export const maxNumber = 1000;
+export const maxNumber = 10_000;
 
 /** The most a box adds or takes away; a box never does nothing. */
-export const maxStep = 1000;
+export const maxStep = 10_000;
 
 /** An operation's text that adds or takes away, "+5" or "-3", the sign always written. */
-export const opPattern = /^[+-]([1-9]\d{0,2}|1000)$/;
+export const opPattern = /^[+-]([1-9]\d{0,3}|10000)$/;
 
 /** The signs of a box that multiplies and of one that divides, as a scene and the panel write them. */
 export const TIMES = "×";
 export const DIVIDE = "÷";
 
-/** The least and the most a box multiplies or divides by: the times table's, but 1, which does nothing. */
+/** The least and the most a box multiplies or divides by: the times table to 12, but 1, which does nothing. */
 export const minFactor = 2;
-export const maxFactor = 10;
+export const maxFactor = 12;
 
 /** An operation's text that multiplies or divides, "×3" or "÷4". */
-export const factorPattern = /^[×÷]([2-9]|10)$/;
+export const factorPattern = /^[×÷]([2-9]|1[0-2])$/;
 
 /** A box that multiplies or divides, by its text: its sign and the number. */
 export type Factor = `${typeof TIMES | typeof DIVIDE}${number}`;
@@ -88,7 +88,7 @@ function factors(op: Factor | OpWord): readonly [times: number, by: number] {
 }
 
 /**
- * A number through a box: added to, multiplied or divided; undefined where it leaves 0 to 1000 or,
+ * A number through a box: added to, multiplied or divided; undefined where it leaves 0 to 10,000 or,
  * divided, leaves something over, as a machine of whole numbers never divides so.
  */
 export function apply(op: Op, n: number): number | undefined {
@@ -114,8 +114,8 @@ export interface Untold {
 /**
  * The tiles of a run of known boxes from one given number: the given tile at index at, each tile
  * before it the one after through the box's opposite, each after it the one before through its
- * box; undefined where a number leaves 0 to 1000 or a division leaves something over — undone, a
- * box that multiplies divides the number after it, so one that does not divide never came out of it.
+ * box; undefined where a number leaves 0 to 10,000 or a division leaves something over — undone,
+ * a box that multiplies divides the number after it, so one that does not divide never came out of it.
  */
 function runFrom(ops: readonly Op[], at: number, n: number): number[] | undefined {
   const tiles = new Array<number | undefined>(ops.length + 1);
@@ -134,7 +134,7 @@ function runFrom(ops: readonly Op[], at: number, n: number): number[] | undefine
 /**
  * The tiles of a stretch of the chain between two boxes asked or its ends, told by the first
  * number given on it; a message where none is given, where another given number differs, or where
- * a number leaves 0 to 1000 or a division leaves something over.
+ * a number leaves 0 to 10,000 or a division leaves something over.
  */
 function stretch(ops: readonly Op[], tiles: readonly Tile[]): number[] | Untold {
   const at = tiles.findIndex((tile) => typeof tile === "number");
@@ -158,7 +158,7 @@ function stretch(ops: readonly Op[], tiles: readonly Tile[]): number[] | Untold 
  * Every tile's number and every box's operation, told by the numbers given and the known boxes:
  * with every box known, one number given tells the chain; with one box asked, a number given on
  * each side of it, the box what adds or takes the one before to the one after. Refused where
- * nothing tells a tile, where the given numbers disagree, where a number leaves 0 to 1000 or a
+ * nothing tells a tile, where the given numbers disagree, where a number leaves 0 to 10,000 or a
  * division leaves something over, or where an asked box would do nothing.
  */
 export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold {
@@ -180,11 +180,11 @@ export function tell(ops: readonly Box[], tiles: readonly Tile[]): Told | Untold
 
 /** A number laid in the tile in and run through the boxes, as a fork's option shows it. */
 export interface Run {
-  /** Each tile's number as the run makes it, null past a box that would leave 0 to 1000. */
+  /** Each tile's number as the run makes it, null past a box that would leave 0 to 10,000. */
   readonly tiles: readonly (number | null)[];
   /**
-   * The part the run breaks at: the first box that would leave 0 to 1000 or divide with something over,
-   * or the first tile the scene gives a number that the run's differs from, whichever comes first
+   * The part the run breaks at: the first box that would leave 0 to 10,000 or divide with something
+   * over, or the first tile the scene gives a number that the run's differs from, whichever comes first
    * along the chain; null where none does.
    */
   readonly ring: string | null;

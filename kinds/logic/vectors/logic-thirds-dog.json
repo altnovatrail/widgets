@@ -1,0 +1,223 @@
+{
+  "description": "A task of grade 4's topic ordering on three lists: Ema is first, Dev's hat is green, the parrot's child wears the red hat, the red hat is second and the cat's owner is not third, a clue of two things that never go together. Who has the dog: Dev.",
+  "scene": {
+    "who": [
+      {
+        "id": "ema",
+        "name": "Ema"
+      },
+      {
+        "id": "ola",
+        "name": "Ola"
+      },
+      {
+        "id": "dev",
+        "name": "Dev"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "parrot",
+        "picture": "parrot"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "ema-first",
+        "who": "ema",
+        "has": "first"
+      },
+      {
+        "id": "dev-green",
+        "who": "dev",
+        "has": "green"
+      },
+      {
+        "id": "parrot-red",
+        "thing": "parrot",
+        "with": "red"
+      },
+      {
+        "id": "red-second",
+        "thing": "red",
+        "with": "second"
+      },
+      {
+        "id": "cat-not-third",
+        "thing": "cat",
+        "not-with": "third"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["dev", "ema", "ola", "untold", "none"],
+    "goal": {
+      "match": {
+        "whose": "dog"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ola"
+        },
+        "state": {
+          "chosen": "ola"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dev"
+        },
+        "state": {
+          "chosen": "dev"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-dev"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "dev",
+          "lost": ["red", "blue"],
+          "left": ["green"],
+          "by": ["dev-green"]
+        },
+        {
+          "name": "dev",
+          "lost": ["parrot"],
+          "left": ["cat", "dog"],
+          "by": ["parrot-red"]
+        },
+        {
+          "name": "ema",
+          "lost": ["green"],
+          "left": ["red", "blue"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ola",
+          "lost": ["green"],
+          "left": ["red", "blue"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ema",
+          "lost": ["second", "third"],
+          "left": ["first"],
+          "by": ["ema-first"]
+        },
+        {
+          "name": "ema",
+          "lost": ["red"],
+          "left": ["blue"],
+          "by": ["red-second"]
+        },
+        {
+          "name": "ema",
+          "lost": ["parrot"],
+          "left": ["cat", "dog"],
+          "by": ["parrot-red"]
+        },
+        {
+          "name": "ola",
+          "lost": ["cat", "dog"],
+          "left": ["parrot"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ola",
+          "lost": ["blue"],
+          "left": ["red"],
+          "by": ["parrot-red"]
+        },
+        {
+          "name": "ola",
+          "lost": ["first", "third"],
+          "left": ["second"],
+          "by": ["red-second"]
+        },
+        {
+          "name": "dev",
+          "lost": ["first", "second"],
+          "left": ["third"],
+          "by": ["red-second", "one-each"]
+        },
+        {
+          "name": "dev",
+          "lost": ["cat"],
+          "left": ["dog"],
+          "by": ["cat-not-third"]
+        },
+        {
+          "name": "ema",
+          "lost": ["dog"],
+          "left": ["cat"],
+          "by": ["one-each"]
+        }
+      ]
+    }
+  }
+}

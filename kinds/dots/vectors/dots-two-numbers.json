@@ -1,0 +1,24 @@
+{
+  "description": "Two sticks moved beside a box of numbers.",
+  "scene": {
+    "text": "3+4=3",
+    "box": [5, 7],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "sums, each {\"id\", \"sum\"}: two sticks moved make a sum"
+      }
+    ]
+  }
+}

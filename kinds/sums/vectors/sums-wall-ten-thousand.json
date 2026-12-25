@@ -1,0 +1,116 @@
+{
+  "description": "A wall of numbers to 10 000 worked down from its top: 2024 on 1010 is 1014, and 512 under 1014 leaves 502, which with 508 under 1010 closes the wall. The box holds the sum taken for a part, 1512.",
+  "scene": {
+    "wall": [[2024], [1010, null], ["?", null, 512]],
+    "box": [508, 502, 1014, 1512],
+    "goal": {
+      "value": "brick-1-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-2-2",
+            "number": 1014
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-2-2": 1014
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 502
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 502,
+            "brick-2-2": 1014
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-1",
+            "number": 508
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-1": 508,
+            "brick-1-2": 502,
+            "brick-2-2": 1014
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "brick-1-1",
+            "number": 1512
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "brick-1-1",
+            "number": 1512
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 508,
+    "asks": "value",
+    "witness": {
+      "at": "brick-1-1",
+      "steps": [
+        {
+          "place": "brick-2-2",
+          "lost": 10000,
+          "left": [1014],
+          "by": ["brick-3-1"]
+        },
+        {
+          "place": "brick-1-2",
+          "lost": 10000,
+          "left": [502],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-1-1",
+          "lost": 10000,
+          "left": [508],
+          "by": ["brick-2-1"]
+        }
+      ]
+    }
+  }
+}

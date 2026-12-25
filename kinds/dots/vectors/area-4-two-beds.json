@@ -1,0 +1,67 @@
+{
+  "description": "Two beds in a garden 12 by 8, 24 and 12 squares: 60 are left between.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 12
+        },
+        {
+          "length": 8
+        },
+        {},
+        {}
+      ],
+      "unit": "m",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [5, 7],
+          "across": 4,
+          "down": 6
+        },
+        {
+          "from": [7, 1],
+          "to": [11, 4],
+          "across": 4,
+          "down": 3
+        }
+      ]
+    },
+    "goal": {
+      "area": {
+        "of": "between"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "sides": [12, 8, 12, 8],
+      "steps": [
+        {
+          "side": 3,
+          "length": 12,
+          "by": "across",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 8,
+          "by": "down",
+          "from": [2]
+        }
+      ],
+      "rectangles": [[12, 8]],
+      "inside": [[4, 6], [4, 3]]
+    }
+  }
+}

@@ -4,7 +4,16 @@
 // twice, or round the last post of an open line, past which a rail has no post to go to; and the
 // spacing with its unit, written over the gap between the first two places.
 
-import { beside, between, LABEL, type Layout, midway, type Point, UNIT_OFF } from "./layout.js";
+import {
+  beside,
+  between,
+  LABEL,
+  type Layout,
+  midway,
+  type Point,
+  TARGET,
+  UNIT_OFF,
+} from "./layout.js";
 import { indexOf, type Picture } from "./picture.js";
 import { BREAK_OUT } from "./suppose.js";
 
@@ -58,11 +67,13 @@ export function postsLaid(shown: Picture, l: Layout): PostsLaid {
   const [first, second] = l.spots;
   // Over a row of things with pictured posts the words would reach past the stage's top edge.
   const over = (point: Point): Point => ({ x: point.x, y: Math.max(LABEL / 2 + 1, point.y) });
+  // Where a learner hops over the gaps, the words stand over the hop.
+  const hopsTop = line.hops ? Math.max(TARGET, l.post) + l.pitch / 2 : l.post;
   const unit =
     line.unit === null || first === undefined || second === undefined
       ? undefined
       : {
-          at: over(beside(midway(l, 0, 1), l.out + l.post + UNIT_OFF)),
+          at: over(beside(midway(l, 0, 1), l.out + hopsTop + UNIT_OFF)),
           text: `${line.spacing} ${line.unit}`,
         };
   return { posts, rails, supposed, rings, ...(unit === undefined ? {} : { unit }) };

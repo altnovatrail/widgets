@@ -1,0 +1,48 @@
+{
+  "description": "Things alike with a letter twice, a card for a look and no room in the log, beside balances the learner cannot weigh them on, with a goal of another kind of scene: each refused.",
+  "scene": {
+    "alike": {
+      "look": {
+        "card": 3
+      },
+      "letters": ["A", "B", "A"],
+      "odd": "other",
+      "log": 0
+    },
+    "balances": [],
+    "goal": {
+      "which": "heaviest"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/alike/look",
+        "message": "a bead, a shape or a picture with no name"
+      },
+      {
+        "path": "/alike/letters/2",
+        "message": "each thing's letter once"
+      },
+      {
+        "path": "/alike/odd",
+        "message": "heavier or lighter"
+      },
+      {
+        "path": "/alike/log",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal laid, weighed or possible: the weighing's own"
+      }
+    ]
+  }
+}

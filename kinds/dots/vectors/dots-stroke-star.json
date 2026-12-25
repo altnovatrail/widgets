@@ -1,0 +1,123 @@
+{
+  "description": "A star of five points and five long lines: two lines meet at each point, so a stroke begins at any and comes home to it.",
+  "scene": {
+    "points": {
+      "A": [10, 0],
+      "B": [20, 7],
+      "C": [16, 19],
+      "D": [4, 19],
+      "E": [0, 7]
+    },
+    "lines": [["A", "C"], ["C", "E"], ["E", "B"], ["B", "D"], ["D", "A"]],
+    "operations": {
+      "draw": {}
+    },
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "drawn": [],
+      "pencil": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:C-E"],
+          "pencil": "E"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:C-E", "seg:E-B"],
+          "pencil": "B"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:C-E", "seg:E-B", "seg:B-D"],
+          "pencil": "D"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": ["seg:C-E", "seg:E-B", "seg:B-D", "seg:D-A"],
+          "pencil": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:A-C", "seg:C-E", "seg:E-B", "seg:B-D", "seg:D-A"],
+          "pencil": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "draw": "A"
+        },
+        {
+          "draw": "C"
+        },
+        {
+          "draw": "E"
+        },
+        {
+          "draw": "B"
+        },
+        {
+          "draw": "D"
+        },
+        {
+          "draw": "A"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "drawn": ["seg:A-C", "seg:C-E", "seg:E-B", "seg:B-D", "seg:D-A"],
+        "pencil": null
+      }
+    ]
+  }
+}

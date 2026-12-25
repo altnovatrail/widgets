@@ -24,12 +24,16 @@ import {
 } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { askedValueOf, foundOf } from "./box.js";
+import { reducedOf } from "./reduced.js";
 import {
   askedNumbersOf,
   type Balance,
+  boxAnswers,
+  commonRowNumber,
   type Extreme,
   type Item,
   maxNumber,
+  maxRowNumber,
   numberMostOf,
   type Scene,
   signOf,
@@ -47,15 +51,21 @@ export const maxWeight = 12;
  * The heaviest weight the core gives a thing of a scene: maxWeight, or the most of a thing on a
  * pan where it is more, so that a melon of twenty pears fits while a scene of a few of each keeps
  * the bound its keys were proven at; or, where the scene's pans hold numbers, maxNumber, the most
- * a pan's numbers come to where the balances move, and maxRowNumber on rows beside a box, whose shape
- * may be the sum of two numbers no row passes. A shape of a chain of rows may stand for more than any number of the
- * rows — a triangle of two squares, a square and 3 of 10, is 14 —, and a bound that the rows
- * cannot reach is what lets a row that leaves a shape open, as a triangle of a square and 11, be
- * told from one that fixes it.
+ * a pan's numbers come to where the balances move, and on rows beside a box commonRowNumber, or
+ * maxRowNumber where a side's numbers come to more, whose shape may be the sum of two numbers no
+ * row passes. A shape of a chain of rows may stand for more than any number of the rows — a
+ * triangle of two squares, a square and 3 of 10, is 14 —, and a bound that the rows cannot reach is
+ * what lets a row that leaves a shape open, as a triangle of a square and 11, be told from one that
+ * fixes it.
  */
 export function topOf(scene: Scene): number {
   const numbers = scene.balances.flatMap((b) => [...b.numbers.left, ...b.numbers.right]);
-  if (numbers.length > 0) return numberMostOf(scene);
+  if (numbers.length > 0) {
+    if (!boxAnswers(scene)) return maxNumber;
+    const sides = scene.balances.flatMap((b) => [b.numbers.left, b.numbers.right]);
+    const told = Math.max(...sides.map((side) => side.reduce((sum, n) => sum + Math.abs(n), 0)));
+    return told > commonRowNumber ? maxRowNumber : commonRowNumber;
+  }
   const counts = scene.balances.flatMap((b) => [...b.left, ...b.right].map((item) => item.count));
   return Math.max(maxWeight, ...counts);
 }
@@ -147,9 +157,6 @@ export function toldBy(scene: Scene, steps: readonly Step[], which: Extreme): st
   );
 }
 
-/** Whether the scene's numbers pass a pan's, as those of rows beside a box may. */
-const laysHundreds = (scene: Scene): boolean => numberMostOf(scene) > maxNumber;
-
 /** The least and the most a thing can weigh. */
 type Bounds = readonly [low: number, high: number];
 
@@ -199,13 +206,14 @@ function boundsOf(
 
 /**
  * The balances as a problem of the core: a variable for each thing, in the scene's order, its
- * weight from 1 to top, or on rows beside a box, whose top is ten times a pan's, what the rows
- * leave it of that, so that the order the shapes stand in costs the search nothing; each balance the
- * left pan's things, each times its count, less the right pan's — the right pan's numbers less the
- * left's where it is level, more where the left pan is lower, less where the right is. A thing on both pans counts once, by what it adds less
- * what it takes; a thing or a number a row takes away, "square − circle", by its own sign.
- * Undefined where a balance whose things all come off both pans still does not hang as its numbers
- * do — tips with the same on both pans, or holds unlike numbers level —, which no weights fit.
+ * weight from 1 to top, or on rows beside a box, whose top is ten times a pan's and more, what the
+ * rows leave it of that, so that the order the shapes stand in costs the search nothing; each
+ * balance the left pan's things, each times its count, less the right pan's — the right pan's
+ * numbers less the left's where it is level, more where the left pan is lower, less where the right
+ * is. A thing on both pans counts once, by what it adds less what it takes; a thing or a number a
+ * row takes away, "square − circle", by its own sign. Undefined where a balance whose things all
+ * come off both pans still does not hang as its numbers do — tips with the same on both pans, or
+ * holds unlike numbers level —, which no weights fit.
  */
 export function problemOf(scene: Scene, top = topOf(scene)): Problem | undefined {
   const ids = [...scene.things.keys()];
@@ -240,7 +248,11 @@ export function problemOf(scene: Scene, top = topOf(scene)): Problem | undefined
     });
   }
   const every: readonly Bounds[] = ids.map(() => [1, top]);
-  const bounds = laysHundreds(scene) ? boundsOf(constraints, ids.length, top) : every;
+  // Past the hundreds a search over two rows that share a shape would pass the core's limit.
+  if (boxAnswers(scene) && top > commonRowNumber) {
+    constraints.push(...reducedOf(constraints, ids.length));
+  }
+  const bounds = boxAnswers(scene) ? boundsOf(constraints, ids.length, top) : every;
   // Where the rows leave a thing no weight, the core has none to give and finds none that fit.
   const domains = ids.map((_, at) => {
     const [low, high] = bounds?.[at] ?? [1, 0];
@@ -341,7 +353,8 @@ export function answerOf(
   which: Extreme | null,
   asked?: readonly Item[],
 ): Answer | Refusal | null {
-  const problem = problemOf(scene);
+  const common = topOf(scene);
+  let problem = problemOf(scene, common);
   if (problem === undefined) {
     return {
       path: "/balances",
@@ -351,7 +364,7 @@ export function answerOf(
   }
   let work = 0;
   // The first solution with the constraints more, within what is left of the core's one limit.
-  const first = (more: readonly Constraint[], of = problem): Solution | null | undefined => {
+  const first = (more: readonly Constraint[], of: Problem): Solution | null | undefined => {
     const solved = solve(
       { domains: of.domains, constraints: [...of.constraints, ...more] },
       constraintsLimit - work,
@@ -362,14 +375,21 @@ export function answerOf(
   const within = "balances the core of constraints decides within its limit of work";
   // Shapes the rows leave open cost the search their top each, so weights a pan's numbers reach are
   // looked for first, and larger ones where none of those fit.
-  const near = laysHundreds(scene) ? problemOf(scene, maxNumber) : undefined;
-  const small = near === undefined ? null : first([], near);
-  const any = small === null ? first([]) : small;
+  const rows = boxAnswers(scene);
+  const near = rows ? problemOf(scene, maxNumber) : undefined;
+  let any = near === undefined ? null : first([], near);
+  if (any === null) any = first([], problem);
+  // A shape that several others make may weigh more than any number the rows tell.
+  const top = rows ? maxRowNumber : common;
+  if (any === null && top > common) {
+    problem = problemOf(scene, top) as Problem;
+    any = first([], problem);
+  }
   if (any === undefined) return { path: "/balances", message: within };
   if (any === null) {
-    const top = topOf(scene);
     return { path: "/balances", message: `balances that some weights from 1 to ${top} fit` };
   }
+  const fitting = problem;
   const ids = [...scene.things.keys()];
   if (asked !== undefined) {
     // The things asked weigh one number where no weights that fit weigh them less, nor more.
@@ -378,8 +398,13 @@ export function answerOf(
       factor: signOf(item) * item.count,
     }));
     const value = terms.reduce((sum, t) => sum + t.factor * (any[t.variable] as number), 0);
-    // Rows beside a box that tell the things asked fix their number, with no search for another.
-    const read = scene.box.length > 0 && askedValueOf(scene, foundOf(scene)) !== undefined;
+    // Rows beside a box that tell the things asked, one after another or all together, fix their
+    // number, with no search for another.
+    const factors = new Map<number, number>();
+    for (const t of terms) factors.set(t.variable, (factors.get(t.variable) ?? 0) + t.factor);
+    const read =
+      scene.box.length > 0 &&
+      (askedValueOf(scene, foundOf(scene)) !== undefined || follows(fitting, factors));
     const negated = terms.map((t) => ({ variable: t.variable, factor: -t.factor }));
     for (const [side, total] of read
       ? []
@@ -387,7 +412,7 @@ export function answerOf(
           [terms, value],
           [negated, -value],
         ] as const)) {
-      const other = first([{ kind: "linear", terms: side, relation: "less", total }]);
+      const other = first([{ kind: "linear", terms: side, relation: "less", total }], fitting);
       if (other === undefined) return { path: "/goal", message: within };
       if (other !== null) {
         return { path: "/goal", message: "things asked that the balances give one number" };
@@ -432,7 +457,7 @@ export function answerOf(
             },
           ],
     );
-    const solution = first(more);
+    const solution = first(more, fitting);
     if (solution === undefined) return { path: "/goal", message: within };
     if (solution !== null) found.push(solution);
     if (found.length === 2) return { untold: [found[0] as Solution, found[1] as Solution] };

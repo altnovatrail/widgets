@@ -8,11 +8,13 @@ import { isObject } from "../../cores/json.js";
 import { hiddenOf } from "../../kinds/solids/count.js";
 import { solids } from "../../kinds/solids/index.js";
 import { type State, supposition } from "../../kinds/solids/kind.js";
+import { isPaintSuppose, plainPaint } from "../../kinds/solids/paint.js";
 import type { Goal } from "../../kinds/solids/scene.js";
+import { isDieSuppose } from "../../kinds/solids/track.js";
 
 /**
- * What a goal asks, by the member that names it; the goals of dice as one, since the panel lays
- * them alike, a card chosen.
+ * What a goal asks, by the member that names it; the goals of dice as one, on a track and in a
+ * tower too, since the panel lays them alike, a card chosen.
  */
 const goalName = (goal: Goal, net: boolean): string => {
   const own = ["view", "side", "building", "count", "plan", "complete"];
@@ -24,6 +26,9 @@ const goalName = (goal: Goal, net: boolean): string => {
     "most",
     "net",
     "cube",
+    "painted",
+    "sawn",
+    "square",
     ...(net ? ["opposite"] : []),
   ];
   const name = [...own, ...more].find((k) => k in goal);
@@ -46,6 +51,10 @@ export const SAMPLE: readonly string[] = [
   "nets-3-no-net.json",
   "nets-3-which-cube.json",
   "nets-3-which-shape.json",
+  "nets-4-fork-first.json",
+  "nets-4-key-rolled.json",
+  "nets-4-prints.json",
+  "nets-4-tower-faces-that-touch.json",
   "solids-block-cases.json",
   "solids-cubes-key.json",
   "solids-cubes-plan.json",
@@ -58,6 +67,8 @@ export const SAMPLE: readonly string[] = [
   "views-3-fork.json",
   "views-3-key-lift.json",
   "views-3-most-cubes.json",
+  "views-4-block-on-the-grass.json",
+  "views-4-key-sawn.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
   "views-front-and-above-cubes.json",
@@ -68,16 +79,16 @@ export const PLAYED_AT = 640;
 
 /**
  * What a vector draws and plays, each thing a few words: the building by its rows, a building
- * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan, the plan given and
- * the room kept;
- * each sort of view and each sort of thing of the row of options; a die in view or from above and a flat
- * face of "?" or of dots; a block of cubes, its cuts and its glass box; a net and the cube beside
- * it; the goal; and each tap it plays to a state — a square painted or emptied,
- * a choice, a choice in place of another and one let go, a number written and another in its
- * place, a cube put on, a cut taken or put back, a layer lifted or laid back, a square folded or
- * unfolded; and a look and a supposition, one that a face in sight breaks and one that
- * none does, which the tutor's handles play. A vector the kind does not take, or with no start,
- * draws nothing.
+ * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan, the plan given and the
+ * room kept; each sort of view and each sort of thing of the row of options; a die in view or from
+ * above and a flat face of "?" or of dots; a track, its prints and the row of dice under it; a
+ * tower of dice; a block of cubes, its cuts, its glass box, its paint, blue or of a colour the scene names, and that it is to saw; a net
+ * and the cube beside it; the goal; and each tap it plays to a state — a square painted or emptied,
+ * a choice, a choice in place of another and one let go, a number written and another in its place,
+ * a cube put on, a cut taken or put back, a layer lifted or laid back, a square folded or unfolded,
+ * a block sawn apart or put together, a die rolled on or back; and a look and a supposition, of
+ * dots one that a face in sight breaks and one that none does, of cubes tinted and of a die, which
+ * the tutor's handles play. A vector the kind does not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -135,7 +146,16 @@ export function things(vector: Sampled): ReadonlySet<string> {
     add("a block's arrow", scene.words.arrow !== undefined);
     add("a cut to take", scene.block.cuts.length > 0);
     add("cubes in a glass box", scene.block.glass);
+    add("paint on a block", scene.block.paint.length > 0);
+    add("paint of a colour named", scene.block.color !== plainPaint);
+    add("a block to saw", scene.block.saw);
   }
+  if (scene.track !== null) {
+    found.add("a track");
+    add("prints on a track", scene.track.prints);
+    add("the row of dice under a track", scene.track.log);
+  }
+  add("a tower of dice", scene.tower !== null);
   if (scene.net !== null) {
     const look = scene.net.squares[0]?.look ?? null;
     const shows = look === null ? "nothing" : "color" in look ? "colours" : "pictures";
@@ -147,6 +167,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     let chosen: unknown = null;
     let filled: Readonly<Record<string, unknown>> = {};
     let painted: Readonly<Record<string, unknown>> = {};
+    let square = 1;
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
       const move = step.move;
@@ -175,8 +196,17 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if (typeof move.fold === "string" && Array.isArray(folded)) {
         found.add(folded.includes(move.fold) ? "a square folded" : "a square unfolded");
       }
+      if ("saw" in move) {
+        found.add(step.state.sawn === true ? "a block sawn apart" : "a block put together");
+      }
+      if (typeof move.roll === "number") {
+        found.add(move.roll > square ? "a die rolled on" : "a die rolled back");
+        square = move.roll;
+      }
       if ("look" in move) found.add("a look");
-      if ("suppose" in move) {
+      if (isPaintSuppose(move.suppose)) found.add("cubes tinted by a supposition");
+      else if (isDieSuppose(move.suppose)) found.add("a die supposed");
+      else if ("suppose" in move) {
         const broken = supposition(scene, step.state as State)?.breaks.length ?? 0;
         found.add(broken > 0 ? "a supposition broken" : "a supposition");
       }

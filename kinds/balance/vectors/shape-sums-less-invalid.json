@@ -1,0 +1,92 @@
+{
+  "description": "A new row where a row comes off a row beside a row with a number at its left and one that takes a circle away: both refused, as where rows are added.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle",
+            "count": 2
+          },
+          {
+            "thing": "circle",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 84
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "number": 5
+          }
+        ],
+        "right": [
+          {
+            "number": 17
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle",
+            "minus": true
+          }
+        ],
+        "right": [
+          {
+            "number": 12
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [12, 24, 36, 48],
+    "join": "less",
+    "goal": {
+      "weight": [
+        {
+          "thing": "triangle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/balances/1",
+        "message": "shapes added on the left and numbers added on the right: a row to be joined"
+      },
+      {
+        "path": "/balances/2",
+        "message": "shapes added on the left and numbers added on the right: a row to be joined"
+      }
+    ]
+  }
+}

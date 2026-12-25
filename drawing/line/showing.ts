@@ -6,6 +6,7 @@
 
 import { queueIn } from "../../kinds/line/change.js";
 import { type Way, wayPart, ways } from "../../kinds/line/gears.js";
+import { hopped } from "../../kinds/line/hops.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
 import { LETTERS } from "../../kinds/line/parts.js";
@@ -27,6 +28,7 @@ import {
   DIGIT,
   gapOutline,
   isOmitted,
+  LABEL,
   type Layout,
   letterRoom,
   midway,
@@ -35,7 +37,9 @@ import {
   roundedBox,
   type Spot,
 } from "./layout.js";
+import { listNamed, placeLaid } from "./lists.js";
 import { logMark, PATH_OFF } from "./log.js";
+import { pairsLaid } from "./pairs.js";
 import {
   boxCentre,
   boxPart,
@@ -116,7 +120,8 @@ export interface Told {
  * laid, or the one given —, the name's place and the place just in front of it for a pass, the two
  * names' places for a swap, the name's place for a leaving, and the first empty place behind the
  * queue and the name's thing of the box for a joining; for a mark of a gear's way the gear and the
- * way of the panel — so a move's mark goes where a tap or a key plays it.
+ * way of the panel; for a pair its two cards, and for a list's next number the place it goes on — so a
+ * move's mark goes where a tap or a key plays it.
  */
 export function moveParts(
   shown: Picture,
@@ -134,6 +139,11 @@ export function moveParts(
     typeof thing === "string" && shown.box.includes(thing) ? [boxPart(thing)] : [];
   if (Object.hasOwn(move, "choose")) return inBox(move.choose);
   if (Object.hasOwn(move, "turn")) return turnParts(shown, move.turn);
+  if (Array.isArray(move.pair)) return move.pair.map(String);
+  if (Object.hasOwn(move, "next")) {
+    const laid = placeLaid(shown.line, move.next, stage.state);
+    return laid === undefined ? [] : [String(laid)];
+  }
   const inner = (move.post ?? move.cut ?? move.cross_out ?? move.fill) as
     | { readonly at?: unknown; readonly thing?: unknown }
     | undefined;
@@ -252,9 +262,14 @@ const RING: Readonly<Record<string, number>> = {
   hint: 5,
 };
 
-/** How far a path's number lies from its place, beyond the place's own number. */
+/**
+ * How far a path's number lies from its place, beyond the place's own number; on lists of numbers
+ * at the foot of the place, which holds no card yet where a next number goes, under the tile's dots.
+ */
 export const pathOff = (l: Layout): number =>
-  l.numberOff + (l.log === undefined ? 15 : PATH_OFF) + letterRoom(l.letters);
+  l.lists !== undefined
+    ? l.thing / 2 - 8
+    : l.numberOff + (l.log === undefined ? 15 : PATH_OFF) + letterRoom(l.letters);
 
 /**
  * Whether a number at a point stands clear of every number kept so far, by its width and theirs
@@ -328,7 +343,8 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
   const labels: { at: Point; text: string }[] = [];
   // Only a line of things or of gears groups its places: a fence's neighbouring places keep their
   // rings, which its posts stand clear of. Gears apart are never one group.
-  const groups = shown.held === null && shown.gears === null ? [] : GROUPED;
+  const bare = shown.held === null && shown.gears === null && shown.lists === null;
+  const groups = bare ? [] : GROUPED;
   const apart = new Set((shown.gears?.gears.apart ?? []).map((place) => indexOf(line, place)));
   // A pole's inner places are not drawn, but a solver's showing on one says where a cut goes.
   const placeOf = (id: string) =>
@@ -419,7 +435,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       continue;
     }
     const gap = shown.gaps.find((g) => gapId(g) === mark.id);
-    if (gap !== undefined) {
+    if (gap !== undefined && !hopped(line, gap)) {
       laid.push({
         kind: mark.kind,
         band: between(l, indexOf(line, gap[0]), indexOf(line, gap[1])),
@@ -440,7 +456,9 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
     const framed =
       bracesOf(shown, l).find((brace) => brace.id === mark.id)?.box ??
-      squaresLaid(shown, l).find((square) => square.id === mark.id)?.box;
+      squaresLaid(shown, l).find((square) => square.id === mark.id)?.box ??
+      pairsLaid(shown, l).arcs.find((arc) => arc.id === mark.id)?.box ??
+      l.lists?.boxes[listNamed(mark.id, l.lists.boxes)];
     if (framed !== undefined) {
       laid.push({ kind: mark.kind, outline: roundedBox(framed, 4) });
       continue;
@@ -540,7 +558,8 @@ export const GAP_COUNT = 13;
  * from 1 — on a ring the gap past the last post last —, each where it is counted: a post's beyond
  * its top, a gap's out from the middle of its rail, under a row of things; where a number would
  * overlap one written before it, as on a dense line, it is left out, so the numbers written still
- * read in order.
+ * read in order. Where two hops may meet on a post's top, its number stands under the line, past the
+ * places' own.
  */
 export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): readonly Counted[] {
   const line = shown.line;
@@ -551,9 +570,11 @@ export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): 
     if (standsClear(before, at, text)) out.push({ what: counting, text, at });
   };
   if (what.has("posts")) {
+    const under = l.numberOff + (l.labelled.includes(true) ? LABEL : 0);
+    const off = line.hops ? -under : l.post + POST_COUNT + l.out;
     shown.posts.forEach((place, i) => {
       const spot = l.spots[indexOf(line, place)];
-      if (spot !== undefined) add("posts", beside(spot, l.post + POST_COUNT + l.out), i);
+      if (spot !== undefined) add("posts", beside(spot, off), i);
     });
   }
   if (what.has("gaps")) {

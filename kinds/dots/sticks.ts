@@ -17,9 +17,8 @@ import { type Drawing, drawingOf, type Point } from "./pieces.js";
 export const maxPlaces = 2 * maxPegs * (maxPegs - 1);
 
 /**
- * The fewest and the most squares of the row a goal asks: the most are those whose sticks a box
- * holds the number of, 100, more than any lattice shows, as the row drawn is the start of a longer
- * one that a child counts on to.
+ * The fewest and the most squares of the row a goal asks: the most take 100 sticks, more than any
+ * lattice shows, as the row drawn is the start of a longer one that a child counts on to.
  */
 export const minRow = 1;
 export const maxRow = 33;

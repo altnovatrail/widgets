@@ -29,7 +29,7 @@
     "errors": [
       {
         "path": "/goal/pattern/at",
-        "message": "a whole number from 7 to 1000"
+        "message": "a whole number from 7 to 10000"
       }
     ]
   }

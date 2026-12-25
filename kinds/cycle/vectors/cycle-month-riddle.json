@@ -1,0 +1,33 @@
+{
+  "description": "The last stage of grade 4's lesson on what is left past four weeks, its riddle asked again on a page: a month of 30 days that begins on a Wednesday has five Wednesdays and five Thursdays, the days of the 29th and the 30th.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "first": "wed",
+      "length": 30
+    },
+    "goal": { "five-times": {} }
+  },
+  "seed": "0",
+  "start": { "state": {}, "goal": false },
+  "sequences": [],
+  "proof": {
+    "key": ["thu", "wed"],
+    "asks": "parts",
+    "witness": {
+      "over": [29, 30],
+      "days": [
+        { "day": "wed", "dates": [1, 8, 15, 22, 29] },
+        { "day": "thu", "dates": [2, 9, 16, 23, 30] }
+      ]
+    }
+  }
+}

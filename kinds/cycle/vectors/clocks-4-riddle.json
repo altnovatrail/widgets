@@ -1,0 +1,96 @@
+{
+  "description": "The riddle of grade 4's lesson of clocks: a clock that gains 5 minutes in every hour and was right at 8:00 is guessed at 11:00 among three, 11:05 of one hour's minutes, 11:15 of three hours' and 10:45 of a clock that loses. 11:15 alone meets the goal.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "p",
+          "time": "11:05"
+        },
+        {
+          "id": "q",
+          "time": "11:15"
+        },
+        {
+          "id": "s",
+          "time": "10:45"
+        }
+      ],
+      "rows": [["p", "q", "s"]]
+    },
+    "operations": {
+      "choose": {
+        "among": ["p", "q", "s"]
+      }
+    },
+    "goal": {
+      "which": {
+        "time": "11:15"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "p"
+        },
+        "state": {
+          "chosen": "p"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "q"
+        },
+        "state": {
+          "chosen": "q"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "s"
+        },
+        "state": {
+          "chosen": "s"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["q"],
+    "asks": "parts",
+    "witness": {
+      "time": [11, 15],
+      "long": 3,
+      "short": [11, 12],
+      "clocks": [
+        {
+          "id": "p",
+          "shows": [11, 5]
+        },
+        {
+          "id": "q",
+          "shows": [11, 15]
+        },
+        {
+          "id": "s",
+          "shows": [10, 45]
+        }
+      ]
+    }
+  }
+}

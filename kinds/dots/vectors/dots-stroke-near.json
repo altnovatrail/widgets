@@ -1,0 +1,30 @@
+{
+  "description": "A figure to draw with a line that passes a point it does not name so near that the line would seem to meet it.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [24, 1],
+      "C": [12, 1],
+      "D": [12, 12],
+      "E": [0, 12]
+    },
+    "lines": [["A", "B"], ["C", "D"], ["D", "E"], ["E", "A"], ["B", "D"]],
+    "operations": {
+      "draw": {}
+    },
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "C further from the line from A to B, which passes it by: a third at least of the way between the two nearest points"
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "description": "A game with no goal: every take and mark is free, and there is nothing to prove.",
+  "scene": {
+    "heap": 5,
+    "take": [1, 3],
+    "thing": {
+      "shape": "circle",
+      "color": "green"
+    },
+    "table": 5,
+    "moves": ["take", "mark"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 5,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 3
+        },
+        "state": {
+          "left": 1,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 2
+        },
+        "state": {
+          "left": 1,
+          "turn": "child",
+          "bad": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "other",
+          "bad": [2]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "not-allowed"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

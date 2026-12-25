@@ -1,0 +1,21 @@
+{
+  "description": "A colour the paint has not, white, which bare wood has.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "color": "white"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/color",
+        "message": "a colour of paint: red, orange, yellow, blue, purple, pink"
+      }
+    ]
+  }
+}

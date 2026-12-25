@@ -1,0 +1,33 @@
+{
+  "description": "The perimeter of a part asked of a figure that names none.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 12
+        },
+        {},
+        {},
+        {}
+      ],
+      "scaled": true
+    },
+    "goal": {
+      "perimeter": {
+        "of": "part"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeter",
+        "message": "a figure drawn to scale with a \"part\" by its sides"
+      }
+    ]
+  }
+}

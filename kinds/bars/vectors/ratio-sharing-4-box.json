@@ -1,0 +1,115 @@
+{
+  "description": "Step 1 of the last stage of the lesson ratio-sharing, grade 4, the riddle's nuts again: 7 equal parts are 70, so 10 is written in every part of both strips. 35 is 70 shared by the 2 squirrels, 70 is all the parts together, 7 is how many parts there are.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tik",
+          "label": "Tik",
+          "units": 3
+        },
+        {
+          "id": "tuk",
+          "label": "Tuk",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 70
+        },
+        {
+          "over": "tik",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [7, 10, 35, 70]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 35
+        },
+        "state": {
+          "written": 35
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 70
+        },
+        "state": {
+          "written": 70
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 7
+        },
+        "state": {
+          "written": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 10
+        },
+        "state": {
+          "written": 10
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 10
+        },
+        "state": {
+          "written": 10
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 10
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "tik": 30,
+        "tuk": 40
+      }
+    }
+  }
+}

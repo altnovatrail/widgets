@@ -412,8 +412,84 @@ describe("the schema of two circles", () => {
     ["neither groups nor circles", {}, false, false],
     ["one circle", { circles: { sets: [{ label: "a" }] } }, false, false],
     [
-      "a total past 100",
-      { circles: { sets: [{ label: "a", total: 101 }, { label: "b" }] } },
+      "three circles",
+      { circles: { sets: ["a", "b", "c"].map((label) => ({ label })) } },
+      true,
+      true,
+    ],
+    [
+      "four circles",
+      { circles: { sets: ["a", "b", "c", "d"].map((label) => ({ label })) } },
+      false,
+      false,
+    ],
+    [
+      "a total of parts",
+      { circles: { ...two, totals: [{ label: "x", regions: ["in-1", "in-2"], total: 1000 }] } },
+      true,
+      true,
+    ],
+    [
+      "a total of parts asked",
+      { circles: { ...two, totals: [{ label: "x", regions: ["in-1"], total: "?" }] } },
+      true,
+      true,
+    ],
+    ["no total of parts", { circles: { ...two, totals: [] } }, false, false],
+    [
+      "a total of no parts",
+      { circles: { ...two, totals: [{ label: "x", regions: [], total: 3 }] } },
+      false,
+      false,
+    ],
+    [
+      "a total of a part twice",
+      { circles: { ...two, totals: [{ label: "x", regions: ["in-1", "in-1"], total: 3 }] } },
+      false,
+      false,
+    ],
+    [
+      "a total of a circle",
+      { circles: { ...two, totals: [{ label: "x", regions: ["circle-1"], total: 3 }] } },
+      false,
+      false,
+    ],
+    [
+      "a total of parts with no number",
+      { circles: { ...two, totals: [{ label: "x", regions: ["in-1"] }] } },
+      false,
+      false,
+    ],
+    [
+      "a total of parts with no words",
+      { circles: { ...two, totals: [{ regions: ["in-1"], total: 3 }] } },
+      false,
+      false,
+    ],
+    [
+      "a total of parts past 1000",
+      { circles: { ...two, totals: [{ label: "x", regions: ["in-1"], total: 1001 }] } },
+      false,
+      false,
+    ],
+    [
+      "more totals of parts than the panel lays",
+      {
+        circles: {
+          ...two,
+          totals: ["in-1", "in-1-2", "in-2", "in-1", "in-2", "in-1-2"].map((at) => ({
+            label: "x",
+            regions: [at],
+            total: 3,
+          })),
+        },
+      },
+      false,
+      false,
+    ],
+    [
+      "a total past 1000",
+      { circles: { sets: [{ label: "a", total: 1001 }, { label: "b" }] } },
       false,
       false,
     ],
@@ -430,7 +506,7 @@ describe("the schema of two circles", () => {
       false,
     ],
     ["a part no circle has", { circles: { ...two, regions: { middle: 1 } } }, false, false],
-    ["a count past 100", { circles: { ...two, regions: { "in-1": 101 } } }, false, false],
+    ["a count past 1000", { circles: { ...two, regions: { "in-1": 1001 } } }, false, false],
     [
       "a box of no numbers",
       { circles: { ...two, fill: { at: ["in-1"], numbers: [] } } },
@@ -476,8 +552,8 @@ describe("the schema of two circles", () => {
       false,
     ],
     [
-      "a number card past 100",
-      { groups: [{ id: "g", cards: [{ id: "a", number: 101 }] }], circles: two },
+      "a number card past 1000",
+      { groups: [{ id: "g", cards: [{ id: "a", number: 1001 }] }], circles: two },
       false,
       false,
     ],
@@ -486,7 +562,7 @@ describe("the schema of two circles", () => {
     ["a way of no part", { circles: { ...two, suppose: [{}] } }, false, false],
     ["a way of words", { circles: { ...two, suppose: ["in-1"] } }, false, false],
     ["a way of no circle's part", { circles: { ...two, suppose: [{ box: 3 }] } }, false, false],
-    ["a way past 100", { circles: { ...two, suppose: [{ "in-1": 101 }] } }, false, false],
+    ["a way past 1000", { circles: { ...two, suppose: [{ "in-1": 1001 }] } }, false, false],
     ["a way twice", { circles: { ...two, suppose: [{ "in-1": 3 }, { "in-1": 3 }] } }, false, false],
     [
       "more ways than a fork offers",
@@ -514,13 +590,13 @@ describe("the schema of two circles", () => {
     expect(stateValid({ chosen: [], supposed: { "in-1": 14 } })).toBe(true);
     expect(stateValid({ chosen: [], supposed: { "circle-1": 14 } })).toBe(false);
     expect(stateValid({ chosen: [], filled: {} })).toBe(false);
-    expect(stateValid({ chosen: [], filled: { "in-1": 101 } })).toBe(false);
+    expect(stateValid({ chosen: [], filled: { "in-1": 1001 } })).toBe(false);
     expect(keyValid("untold")).toBe(true);
     expect(keyValid("told")).toBe(false);
   });
 });
 
-describe("the steps of grade 3's lesson on signs that wait on a state", () => {
+describe("the steps of the lessons on signs that wait on a state", () => {
   const scene = (name: string) =>
     (
       JSON.parse(readFileSync(new URL(`./vectors/${name}.json`, import.meta.url), "utf8")) as {
@@ -529,7 +605,8 @@ describe("the steps of grade 3's lesson on signs that wait on a state", () => {
     ).scene;
   const state = (filled: Record<string, number>): State => ({ chosen: [], filled });
 
-  // Each step's own goal, which a lesson may give beside the scene's, names every part the step fills.
+  // Each step's own goal, which a lesson may give beside the scene's, names every part the step
+  // fills.
   const steps: readonly {
     readonly step: string;
     readonly name: string;
@@ -566,7 +643,61 @@ describe("the steps of grade 3's lesson on signs that wait on a state", () => {
         { "in-1": 7, "in-1-2": 15 },
       ],
     },
+    {
+      step: "the middle of three circles first",
+      name: "attributes-4-key",
+      goal: ["in-1-2-3"],
+      value: 6,
+      right: { "in-1-2-3": 6 },
+      wrong: [
+        ...[13, 10, 4, 7].map((n) => ({ "in-1-2-3": n })),
+        { "in-1-2": 6 },
+        { "in-1-3": 6 },
+        { "in-1-2": 7, "in-1-3": 4 },
+      ],
+    },
+    {
+      step: "the last part beside the middle, by the scene's own goal",
+      name: "attributes-4-key",
+      goal: ["in-1-2", "in-1-3", "in-1-2-3"],
+      value: 17,
+      right: { "in-1-2": 7, "in-1-3": 4, "in-1-2-3": 6 },
+      wrong: [
+        { "in-1-2": 7, "in-1-2-3": 6 },
+        ...[10, 13, 6, 7].map((n) => ({ "in-1-2": 7, "in-1-3": n, "in-1-2-3": 6 })),
+        { "in-1-2": 4, "in-1-3": 7, "in-1-2-3": 6 },
+        { "in-1-2": 7, "in-1-3": 6, "in-1-2-3": 4 },
+      ],
+    },
+    {
+      step: "the kites' middle and the part above it",
+      name: "attributes-4-box",
+      goal: ["in-1-2", "in-1-2-3"],
+      value: 14,
+      right: { "in-1-2": 8, "in-1-2-3": 6 },
+      wrong: [
+        { "in-1-2-3": 6 },
+        { "in-1-2": 14, "in-1-2-3": 6 },
+        { "in-1-2": 14 },
+        { "in-1-2": 20, "in-1-2-3": 6 },
+        { "in-1-2-3": 14 },
+        { "in-1-2": 6, "in-1-2-3": 8 },
+        { "in-1-2": 8 },
+      ],
+    },
   ];
+
+  test("break what the words of grade 4's fork say each way breaks", () => {
+    const fork = read(scene("attributes-4-fork"));
+    const broken = fork.circles?.suppose.map((way) =>
+      brokenBy(fork, way).map(({ id, holds, total }) => `${id}: ${holds}, not ${total}`),
+    );
+    expect(broken).toEqual([
+      [],
+      ["circle-1: 23, not 18"],
+      ["circle-1: 23, not 18", "circle-2: 20, not 15", "circle-3: 16, not 11", "total-1: 0, not 7"],
+    ]);
+  });
 
   test.each(steps)("take $step, and none of the wrong ones, by the step's own goal", (step) => {
     const own = read({ ...scene(step.name), goal: { regions: step.goal } });

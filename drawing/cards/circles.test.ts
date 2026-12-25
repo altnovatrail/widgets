@@ -1,5 +1,5 @@
-// Two circles on the panel of cards: each part's room inside the circles it lies in and clear of
-// the other, its cards within it, every target a finger's size and apart, on an iPad and on a
+// Circles on the panel of cards, two or three: each part's room and its cards inside the circles it
+// lies in and clear of the others, every target a finger's size and apart, on an iPad and on a
 // phone's sheet; a tap on a slot and a number of the box; the parts' labels and what they show;
 // and the counts the tutor's answer writes.
 import { readdirSync, readFileSync } from "node:fs";
@@ -28,7 +28,7 @@ import { refusal, text } from "./text.ts";
 
 const folder = new URL("../../kinds/cards/vectors/", import.meta.url);
 
-/** The scenes of two circles the kind takes, by their files' names. */
+/** The scenes of circles the kind takes, by their files' names. */
 const vectors = readdirSync(folder)
   .filter((file) => file.endsWith(".json"))
   .sort()
@@ -59,7 +59,7 @@ describe("two circles", () => {
   });
 
   // The phone's sheet is 306 wide on a phone of 390.
-  for (const width of [PAGE_WIDTH, PHONE_WIDTH, 306]) {
+  for (const width of [PAGE_WIDTH, PHONE_WIDTH, 306, 298]) {
     test(`at ${width} CSS px lay each part inside its circles, its cards within it, every target a finger's size, none over another`, {
       timeout: 60_000,
     }, () => {
@@ -78,31 +78,28 @@ describe("two circles", () => {
           }
         }
         for (const region of c.regions) {
-          if (region.id !== "out") {
-            const [inA, inB] = regionIn[region.id];
-            c.circles.forEach((circle, i) => {
-              const inside = i === 0 ? inA : inB;
-              for (const [x, y] of corners(region.box)) {
-                const d = Math.hypot(
-                  (x as number) - circle.centre.x,
-                  (y as number) - circle.centre.y,
-                );
-                if (inside) expect(d, `${file}: ${region.id}`).toBeLessThanOrEqual(circle.radius);
-              }
-              if (!inside) {
-                const b = region.box;
-                const nx = Math.min(Math.max(circle.centre.x, b.x), b.x + b.width);
-                const ny = Math.min(Math.max(circle.centre.y, b.y), b.y + b.height);
-                const d = Math.hypot(nx - circle.centre.x, ny - circle.centre.y);
-                expect(d, `${file}: ${region.id}`).toBeGreaterThanOrEqual(circle.radius);
-              }
-            });
-          } else {
+          if (region.id === "out") {
             expect(within(region.box, c.box), `${file}: out`).toBe(true);
           }
-          for (const card of region.cards) {
-            expect(within(card.box, region.box), `${file}: ${card.id}`).toBe(true);
-            expect(card.box.width, `${file}: ${card.id}`).toBeGreaterThanOrEqual(TARGET);
+          for (const { id, box } of [{ id: "", box: region.box }, ...region.cards]) {
+            if (id !== "") expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
+            expect(within(box, region.box), `${file}: ${id}`).toBe(true);
+            // Of three circles the box round a part's cards may reach over its arcs, no card may.
+            if (id === "" && c.circles.length === 3 && region.cards.length > 0) continue;
+            c.circles.forEach(({ centre, radius }, i) => {
+              const at = `${file}: ${region.id} ${id}`;
+              if (regionIn[region.id][i]) {
+                for (const [x, y] of corners(box)) {
+                  const d = Math.hypot((x as number) - centre.x, (y as number) - centre.y);
+                  expect(d, at).toBeLessThanOrEqual(radius);
+                }
+              } else if (region.id !== "out") {
+                const nx = Math.min(Math.max(centre.x, box.x), box.x + box.width);
+                const ny = Math.min(Math.max(centre.y, box.y), box.y + box.height);
+                const d = Math.hypot(nx - centre.x, ny - centre.y);
+                expect(d, at).toBeGreaterThanOrEqual(radius);
+              }
+            });
           }
           if (region.written !== null) {
             expect(within(region.written.box, region.box), `${file}: ${region.id}`).toBe(true);

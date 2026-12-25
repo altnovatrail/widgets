@@ -1,0 +1,130 @@
+{
+  "description": "The riddle and the box of the lesson nets of grade 4: a die with 1 on top, 2 in front and 3 on the right rolls once to the right, and what is on top. The left face comes up, 7 less 3: 4.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right"]
+    },
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "lands": {
+        "face": "top",
+        "square": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null,
+          "square": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "roll": 1
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null,
+          "square": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null,
+          "square": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 1,
+          "front": 2,
+          "right": 3
+        },
+        {
+          "top": 4,
+          "front": 2,
+          "right": 1
+        }
+      ]
+    }
+  }
+}

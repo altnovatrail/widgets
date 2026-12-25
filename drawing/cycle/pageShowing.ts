@@ -8,7 +8,7 @@
 // eased at both ends and its number written as it lands: a whole week, one row down a page, in one
 // motion, a day a hop of its own.
 
-import { datePart } from "../../kinds/cycle/page.js";
+import { datePart, headPart } from "../../kinds/cycle/page.js";
 import { pageHops } from "../../kinds/cycle/pagePlay.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
 import { pegPart } from "../../kinds/cycle/wheel.js";
@@ -17,7 +17,7 @@ import { HOP_MS } from "../line/layout.js";
 import { circle, type Drawn, words } from "../line/shapes.js";
 import { eased, type StagePart } from "../panel.js";
 import { dateHopBox, datePegBox, laidDate, type PageLayout, pageParts, shownDate } from "./page.js";
-import { countLook, type Language, wheelSaid } from "./text.js";
+import { countLook, type Language, pageSaid, said, wheelSaid } from "./text.js";
 import { wheelButtonParts } from "./wheel.js";
 import { legsOf } from "./wheelShowing.js";
 
@@ -164,10 +164,23 @@ export function pageShownParts(
             box: datePegBox(l, start + held.hops),
           },
         ];
+  // What the dates' own laying says: the day the 1st was laid under, a date a month supposed leaves
+  // out.
+  const laid = new Map([
+    ...l.heads.flatMap((h) =>
+      h.begun ? [[headPart(h.day.id), pageSaid(lang).first] as const] : [],
+    ),
+    ...l.dates.flatMap((d) =>
+      d.off === null ? [] : [[datePart(d.date), said(lang).off] as const],
+    ),
+  ]);
   return [
     ...pageParts(l, lang).map((p) => {
       const t = trail.get(p.id);
-      return { ...p, look: t === undefined ? "" : countLook(t.count, t.on, lang) };
+      return {
+        ...p,
+        look: t === undefined ? (laid.get(p.id) ?? "") : countLook(t.count, t.on, lang),
+      };
     }),
     ...peg,
     ...wheelButtonParts(l, lang).map((p) => ({ ...p, look: "" })),

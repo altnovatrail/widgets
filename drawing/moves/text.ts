@@ -7,7 +7,7 @@
 // language it lacks falls back to English.
 import type { Line, Water } from "../../kinds/moves/jugs.js";
 import type { Mover, Unit, Way } from "../../kinds/moves/road.js";
-import type { JugScene, MoverPicture, Scene } from "../../kinds/moves/scene.js";
+import type { JugScene, MoverPicture, RoadScene } from "../../kinds/moves/scene.js";
 import { type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -170,7 +170,7 @@ const refusals = {
 } as const;
 
 /** What the line under the panel says of a refusal: of a road by what it is told in. */
-export function refusalSaid(scene: Scene, reason: string, lang: Language): string {
+export function refusalSaid(scene: JugScene | RoadScene, reason: string, lang: Language): string {
   if (scene.mode === "road") return roadRefusal(scene.unit, reason, lang);
   const w = jugsSaid(scene, lang);
   return reason === "empty" || reason === "full" ? w[reason] : "";
@@ -181,9 +181,16 @@ function roadRefusal(unit: Unit, reason: string, lang: Language): string {
   return reason === "met" || reason === "road-ends" ? refusals[lang][reason] : "";
 }
 
-/** That the line just written stands in the log already, by its number. */
-export const repeatedSaid = (line: number, lang: Language): string =>
-  lang === "ru" ? `Такая строка уже есть: № ${line}.` : `The log has this line already: #${line}.`;
+/**
+ * That the line just written stands in the log already, by its number; or, once the log has pushed
+ * that line out of sight, that it was there: a child told that it is would look for it in vain.
+ */
+export function repeatedSaid(line: number, gone: boolean, lang: Language): string {
+  if (lang === "ru") return `Такая строка уже ${gone ? "была" : "есть"}: № ${line}.`;
+  return gone
+    ? `The log had this line before: #${line}.`
+    : `The log has this line already: #${line}.`;
+}
 
 /** What to tap next once a jug is chosen first, by the moves the scene plays. */
 export function jugFirstSaid(scene: JugScene, lang: Language): string {
@@ -202,7 +209,7 @@ export const jugWords = (scene: JugScene, lang: Language): readonly string[] => 
     ...(scene.moves.includes("fill") ? [w.fillWhich] : []),
     jugFirstSaid(scene, lang),
     ...(empties ? [w.chooseFirst] : []),
-    ...(scene.goal?.asks === "after" ? [w.otherMove] : [repeatedSaid(88, lang)]),
+    ...(scene.goal?.asks === "after" ? [w.otherMove] : [repeatedSaid(88, false, lang)]),
     ...[w.empty, w.full],
   ];
 };

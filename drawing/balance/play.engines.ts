@@ -5,7 +5,8 @@
 
 import { balance } from "../../kinds/balance/index.ts";
 import { rowItemsOf } from "../../kinds/balance/parts.ts";
-import { parts as partsOf } from "../../template/harness.ts";
+import { isTrial } from "../../kinds/balance/trial.ts";
+import { parts as partsOf, statesSent } from "../../template/harness.ts";
 import {
   byHandle,
   click,
@@ -16,6 +17,7 @@ import {
   type Tab,
 } from "../play.engines.ts";
 import { isDrawn, SAMPLE } from "./sample.ts";
+import { trialTapOn } from "./trialGesture.ts";
 
 type WeighMove =
   | { off: string; balance: number; count?: number }
@@ -35,7 +37,10 @@ type Move =
   | { take: { thing: string; row: number } }
   | { suppose: { take: string | number; from: string; row: number } }
   | { join: number }
-  | { halve: true };
+  | { halve: true }
+  | { share: true }
+  | { put: number; on: "left" | "right" | "beside" }
+  | { weigh: true | { left: number[]; right: number[] } };
 export type Vector = Played<unknown, Move>;
 
 /**
@@ -58,7 +63,7 @@ function firstCopy(vector: Vector, shape: string): string {
 
 /** Whether a move is one on the balances of things: off, share, or a swap of a thing. */
 const isWeigh = (move: Move): move is WeighMove =>
-  "off" in move || "share" in move || ("swap" in move && typeof move.swap === "string");
+  "off" in move || "balance" in move || ("swap" in move && typeof move.swap === "string");
 
 /**
  * The first copy of a thing on a pan the widget reports, by the pan's part: the thing once on it,
@@ -122,6 +127,32 @@ async function weighTouch(page: Tab, things: readonly string[], move: WeighMove)
   await click(page, (await partsOf(page)).get(`b${move.balance}-share`));
 }
 
+/**
+ * A move of the learner's weighing: a tap on the thing where a tap makes that move at the state last
+ * sent, and on the button; a thing put elsewhere, and pans laid and weighed at once, are their
+ * handles' calls.
+ */
+async function trialTouch(
+  page: Tab,
+  vector: Vector,
+  move: Extract<Move, { put: unknown } | { weigh: unknown }>,
+): Promise<void> {
+  const parts = await partsOf(page);
+  if ("weigh" in move) {
+    if (move.weigh !== true) return byHandle(page, "weigh", move.weigh);
+    return click(page, parts.get("weigh"));
+  }
+  const read = balance.read(vector.scene);
+  if (!read.ok || !isTrial(read.scene))
+    throw new Error("the vector's scene weighs no things alike");
+  const sent = (await statesSent(page)).at(-1)?.params as { readonly state?: unknown } | undefined;
+  const id = `thing-${move.put}`;
+  const box = { x: 0, y: 0, width: 0, height: 0 };
+  const tapped = trialTapOn(read.scene, sent?.state, { id, box, alike: move.put });
+  if ("on" in tapped && tapped.on === move.on) return click(page, parts.get(id));
+  return byHandle(page, "put", { thing: move.put, on: move.on });
+}
+
 /** The scene vector of a file. */
 export const named = namedIn(vectors);
 
@@ -129,8 +160,8 @@ export const named = namedIn(vectors);
  * A move as the learner makes it, on the parts the widget reports: a choice or a supposition by a
  * tap on its option, a thing put on the row by a tap on its place and then on its option; on rows,
  * a number chosen by a tap on it in the row of options, and a number written in a shape by a tap on the
- * shape's first copy and then on the number, a row added into the new row by a tap on it and half of
- * the new row taken by a tap on its button. On a fork a tap on a thing's option supposes it, so a
+ * shape's first copy and then on the number, a row added into the new row or taken off it by a tap on it
+ * and half of the new row or its share taken by a tap on its button. On a fork a tap on a thing's option supposes it, so a
  * choice of a thing there is no tap's and fails. Beside the box, a take off both sides of a row and
  * a supposition off one side have no gesture — a lesson's fork plays them by its options, the tutor
  * by their handles —, so each is its handle's call; so are several of a thing off both pans at once
@@ -138,9 +169,11 @@ export const named = namedIn(vectors);
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   const scene = vector.scene as { suppose?: unknown; things?: Record<string, unknown> };
+  if ("put" in move || "weigh" in move) return trialTouch(page, vector, move);
   if (isWeigh(move)) return weighTouch(page, Object.keys(scene.things ?? {}), move);
-  if ("join" in move || "halve" in move) {
-    await click(page, (await partsOf(page)).get("join" in move ? `row-${move.join}` : "halve"));
+  if ("join" in move || "halve" in move || "share" in move) {
+    const button = "halve" in move ? "halve" : "share";
+    await click(page, (await partsOf(page)).get("join" in move ? `row-${move.join}` : button));
     return;
   }
   if ("take" in move) return byHandle(page, "take", move.take);

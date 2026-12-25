@@ -1,0 +1,49 @@
+{
+  "description": "The number on the farthest place that may be asked: cards 1, 2, 3, 4 grow by 1, and place 10 000 holds 10 000.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "c1": {
+          "card": 1
+        },
+        "c2": {
+          "card": 2
+        },
+        "c3": {
+          "card": 3
+        },
+        "c4": {
+          "card": 4
+        }
+      },
+      "holds": ["c1", "c2", "c3", "c4"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 10000
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 10000,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1
+      },
+      "row": [1, 2, 3, 4]
+    }
+  }
+}

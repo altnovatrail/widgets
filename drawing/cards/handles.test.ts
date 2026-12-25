@@ -165,7 +165,7 @@ describe("the arguments of the handles of cards", () => {
     const properties = specs.find((h) => h.name === "fill")?.inputSchema.properties as Node;
     expect(Object.keys(properties)).toEqual(["at", "number"]);
     expect(properties.at).toMatchObject({ type: "string", pattern: defs.id.pattern });
-    expect(properties.number).toMatchObject({ type: "integer", minimum: 0, maximum: 100 });
+    expect(properties.number).toMatchObject({ type: "integer", minimum: 0, maximum: 1000 });
   });
 
   test("name the parts supposed as the kind's schema does", () => {

@@ -8,11 +8,13 @@
 // card's dots, bands, signs and letters, "sign-<n>", the scene's mirror, "mirror", and ⟳, "turn"; the
 // leaves of a pile, "leaf-<id>", the places of its row from the bottom, "place-1", and "It cannot
 // be told", "pile-untold"; the clear cards laid on the sheet, "card-2" the first; the button that
-// opens a fold of paper which opens fold by fold, "unfold", and the arrow back beside it, "undo"; a task's
+// opens a fold of paper which opens fold by fold, "unfold", and the arrow back beside it, "undo", and
+// before them the slanting lines it folds along, "d1" and "d2", where it has no other; a task's
 // options, "option-<id>"; the walkers, "figure", and "step" for the piece that steps beside a
 // strip's figure; and the pieces of a polyomino, "figure-<id>" of a set and "shape-<n>" of the shapes. They follow the scene
 // alone, never the layout: a card's parts lie where the card lies now, but which they are the
-// scene says. The lines paper folds along come and go with the state, and are the drawing's alone.
+// scene says. The straight lines paper folds along come and go with the state, and are the drawing's
+// alone, as are the slanting ones that wait for a straight one to be folded.
 //
 // A lesson's step may hide the row of options whole, of things or of arrows, by "box", or a thing of it by its
 // own name; an option by its own; a piece by its own; and "It cannot be told" beside a pile, so
@@ -43,7 +45,10 @@ export type Part =
   | { readonly id: string; readonly of: "row" | "column" }
   | { readonly id: string; readonly of: "arrow" | "run" | "play" | "box" | "walker" | "piece" }
   | { readonly id: string; readonly of: "sign" | "mirror" | "turn" }
-  | { readonly id: string; readonly of: "leaf" | "place" | "untold" | "card" | "unfold" };
+  | {
+      readonly id: string;
+      readonly of: "leaf" | "place" | "untold" | "card" | "crease" | "unfold";
+    };
 
 /**
  * The part of a dot, a band, a sign or a letter of the card, by its place from 1: every mark but a
@@ -122,7 +127,8 @@ export const cardPart = (n: number): string => `card-${n}`;
 /**
  * The parts of a pile, its leaves in the scene's order, the places of its row and "It cannot be
  * told", of the clear cards laid on the sheet, each card, and, of paper which opens fold by fold,
- * the button that opens a fold and the arrow back, but where the paper is only shown.
+ * the slanting lines of paper folded along no straight one or laid folded from the start, and the
+ * button that opens a fold and the arrow back, but where the paper is only shown.
  */
 function layerParts(scene: Scene): Part[] {
   const pile = optionsOf(scene, PILE) as PileOptions | undefined;
@@ -135,6 +141,9 @@ function layerParts(scene: Scene): Part[] {
       : []),
     ...(pile?.untold === true ? [{ id: UNTOLD_PART, of: "untold" } as const] : []),
     ...(cards?.cards ?? []).map((_, i): Part => ({ id: cardPart(i + 2), of: "card" })),
+    ...(paper?.drawn?.length === 0 || paper?.laid !== undefined ? (paper.slants ?? []) : []).map(
+      (id): Part => ({ id, of: "crease" }),
+    ),
     ...(paper?.unfold === undefined || paper.shown === true
       ? []
       : [UNFOLD_PART, UNDO_PART].map((id): Part => ({ id, of: "unfold" }))),
@@ -230,7 +239,7 @@ export function laysBoard(scene: Scene, pieces: { readonly lays: boolean } | und
     (sheet.holds?.size ?? 0) === 0;
   return (
     !blank ||
-    scene.goal?.goal.name === "shape_fills" ||
+    ["shape_fills", "shape_left"].includes(scene.goal?.goal.name ?? "") ||
     scene.operations.some(({ op }) => op.name !== LAY_ON)
   );
 }

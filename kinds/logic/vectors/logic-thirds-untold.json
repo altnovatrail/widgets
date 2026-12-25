@@ -1,0 +1,134 @@
+{
+  "description": "Three lists whose clues leave the cat's owner open: the witness gives each name its thing of every list. The place Ida has, of the list the options hold, cannot be told either.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "table": true,
+    "clues": [
+      {
+        "id": "owl-red",
+        "thing": "owl",
+        "with": "red"
+      },
+      {
+        "id": "red-third",
+        "thing": "red",
+        "with": "third"
+      },
+      {
+        "id": "jo-not-third",
+        "who": "jo",
+        "one-of": ["first", "second"]
+      }
+    ],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["first", "second", "third", "untold"],
+    "goal": {
+      "match": {
+        "what": "ida"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "second"
+        },
+        "state": {
+          "chosen": "second"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "matches": [
+        {
+          "ida": ["cat", "blue", "first"],
+          "jo": ["dog", "white", "second"],
+          "kai": ["owl", "red", "third"]
+        },
+        {
+          "ida": ["cat", "blue", "second"],
+          "jo": ["dog", "white", "first"],
+          "kai": ["owl", "red", "third"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "description": "A river only to look at: nothing to tap and no goal.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "rows": false
+        },
+        {
+          "id": "dog",
+          "picture": "dog",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "girl": 0,
+        "cat": 0,
+        "dog": 0,
+        "hen": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "girl": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

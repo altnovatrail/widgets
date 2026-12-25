@@ -1,0 +1,168 @@
+{
+  "description": "Sentences of two parts among knights and liars: Ned says that Ola and Pia both lie, Ola that Ned lies or Pia lies, Pia that Ola lies. Ola alone tells the truth: an \"and\" falls by one part, an \"or\" stands by one.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ned",
+          "label": "Ned",
+          "picture": "boy",
+          "text": "Ola and Pia both lie.",
+          "says": {
+            "and": [
+              {
+                "is": "liar",
+                "of": "ola"
+              },
+              {
+                "is": "liar",
+                "of": "pia"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ola",
+          "label": "Ola",
+          "picture": "girl",
+          "text": "Ned lies or Pia lies.",
+          "says": {
+            "or": [
+              {
+                "is": "liar",
+                "of": "ned"
+              },
+              {
+                "is": "liar",
+                "of": "pia"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pia",
+          "label": "Pia",
+          "picture": "girl",
+          "text": "Ola lies.",
+          "says": {
+            "is": "liar",
+            "of": "ola"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "Each of the three always tells the truth or always lies."
+      },
+      "sets": [
+        {
+          "id": "ola-pia",
+          "of": ["ola", "pia"],
+          "words": "Ola and Pia"
+        }
+      ]
+    },
+    "table": true,
+    "words": {
+      "none": "Nobody"
+    },
+    "box": ["ned", "ola", "pia", "ola-pia", "none"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "true-ned"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "true-ned"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "false-ned"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "false-ned"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ola-pia"
+        },
+        "state": {
+          "chosen": "ola-pia",
+          "supposed": {
+            "case": "false-ned"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ola"
+        },
+        "state": {
+          "chosen": "ola",
+          "supposed": {
+            "case": "false-ned"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ola"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-ned",
+          "truths": {
+            "ned": true,
+            "ola": false,
+            "pia": false
+          },
+          "breaks": "says:ola"
+        },
+        {
+          "case": "false-ned",
+          "truths": {
+            "ned": false,
+            "ola": true,
+            "pia": false
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

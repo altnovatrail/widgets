@@ -1,0 +1,188 @@
+{
+  "description": "The twin of the task calendar-bees-fly-out-after-snow: 14 March of a leap year is a Wednesday, and 7 January, 67 days before it, was a Saturday, nine whole weeks and four days back.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "wed",
+      "start": "wed",
+      "sheets": [
+        {
+          "at": "wed",
+          "tag": "14 March"
+        }
+      ]
+    },
+    "operations": {
+      "hop": {
+        "week": true
+      }
+    },
+    "goal": {
+      "before": {
+        "days": 67
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": -63
+          }
+        },
+        "state": {
+          "hops": -63
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -4
+          }
+        },
+        "state": {
+          "hops": -67
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": -4
+          }
+        },
+        "state": {
+          "hops": -4
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["sat"],
+    "asks": "parts",
+    "witness": {
+      "from": "wed",
+      "by": -67,
+      "lands": [
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat",
+        "fri",
+        "thu",
+        "wed",
+        "tue",
+        "mon",
+        "sun",
+        "sat"
+      ],
+      "day": "sat",
+      "start": "wed",
+      "hops": -67
+    }
+  }
+}

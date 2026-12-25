@@ -1,15 +1,19 @@
 // What the solver's showings of solids lay, read off the scene with no search, worked out with no
-// DOM: the thing among the options that answers, ringed, and where the goal asks a view from a side or
-// from above, that view painted faded in each grid of its side to paint or asked, where it asks the
-// plan, each square's number, and where it asks the dots across from a face, the dots on the flat
-// face asked, or the squares of a net asked and across from it, or those to fold, outlined; and what makes a view, each column's tower outlined and the towers the view does not
-// show faded. What the showings of the count lay is counting.ts's. A showing is the scene's, so it
-// shows whatever the state; it lies over what the learner painted, wrote or chose, so the drawing
-// lets it go once it lays another version.
-import { layerPart } from "../../kinds/solids/block.js";
+// DOM: the thing among the options that answers, ringed, and where the goal asks a view from a side
+// or from above, that view painted faded in each grid of its side to paint or asked, where it asks
+// the plan, each square's number, and where it asks the dots across from a face, the dots on the
+// flat face asked, or the squares of a net asked and across from it, or those to fold, outlined,
+// and so are the cubes of a painted block it counts, the button that saws it and the square of a
+// track it names; and what makes a view, each column's tower outlined and the towers the view does
+// not show faded. What the showings of the count lay is counting.ts's. A showing is the scene's, so
+// it shows whatever the state; it lies over what the learner painted, wrote or chose, so the
+// drawing lets it go once it lays another version.
+import { blockCube, layerPart } from "../../kinds/solids/block.js";
 import { towersOf } from "../../kinds/solids/count.js";
 import { netPart } from "../../kinds/solids/net.js";
+import { paintedOf, sawPart } from "../../kinds/solids/paint.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
+import { trackSquare } from "../../kinds/solids/track.js";
 import { type From, makersOf, squaresOf } from "../../kinds/solids/views.js";
 import type { Box } from "../frame.js";
 import type { Mark } from "../solver.js";
@@ -18,10 +22,11 @@ import { markBox as panelMarkBox } from "./showing.js";
 /**
  * What a showing lays: the things of the box ringed, by their parts; for each view by its ID, the
  * squares of the answer painted faded in its grid, "<column>-<level>"; the towers outlined, by
- * their parts, as the makers of a view, or the squares of a net across from each other or to fold, or the layers of a block to lift; the towers faded, which the view does not show; the
- * number of each square of the plan, by its tower's part; the dots of a flat face, by its ID; the
- * cubes brought out beside their building, by their parts; and the number each cube is counted
- * as, by its part.
+ * their parts, as the makers of a view, or the squares of a net across from each other or to fold,
+ * or the layers of a block to lift, its cubes counted by their paint, its button, or a square of a
+ * track; the towers faded, which the view does not show; the number of each square of the plan, by
+ * its tower's part; the dots of a flat face, by its ID; the cubes brought out beside their
+ * building, by their parts; and the number each cube is counted as, by its part.
  */
 export interface Showing {
   readonly things: readonly string[];
@@ -60,13 +65,17 @@ export const none: Showing = {
  * the view painted in each grid of its side to paint or asked with "?"; on a goal of the dots
  * across from a face, those dots on the flat face asked, or, on a net, that square and the one
  * across from it outlined; and on the goals no thing answers, each tower's height on its square of
- * the plan, or the layers to lift or the squares to fold outlined. Refused where the scene has no goal.
+ * the plan, or the layers to lift, the squares to fold, the button to saw by or the square to roll
+ * to outlined; the cubes counted by their paint and the square a face of the die is asked on are
+ * outlined beside the card. Refused where the scene has no goal.
  */
 export function answerShown(scene: Scene): Showing | "no-goal" {
   const { goal, rows, answer } = scene;
   if (goal === null) return "no-goal";
   if ("lifted" in goal) return { ...none, makers: goal.lifted.map(layerPart) };
   if ("folded" in goal) return { ...none, makers: goal.folded.map(netPart) };
+  if ("sawn" in goal) return { ...none, makers: [sawPart] };
+  if ("square" in goal) return { ...none, makers: [trackSquare(goal.square)] };
   // The goal of the plan has no thing that answers it either: its answer is its squares written.
   if (answer === null) return { ...none, plan: rows === null ? {} : towersOf(rows) };
   const squares: Record<string, readonly string[]> = {};
@@ -78,9 +87,19 @@ export function answerShown(scene: Scene): Showing | "no-goal" {
     }
   }
   const dots = "opposite" in goal && answer.value !== null ? { [goal.opposite]: answer.value } : {};
-  const makers =
-    "opposite" in goal && scene.net !== null ? [netPart(goal.opposite), netPart(answer.thing)] : [];
+  const makers = outlinedBy(scene, goal, answer.thing);
   return { ...none, things: [boxPart(answer.thing)], squares, dots, makers };
+}
+
+/** What the answer outlines on the figure beside its thing among the options. */
+function outlinedBy(scene: Scene, goal: NonNullable<Scene["goal"]>, thing: string): string[] {
+  const { block, net } = scene;
+  if ("opposite" in goal && net !== null) return [netPart(goal.opposite), netPart(thing)];
+  if ("lands" in goal) return [trackSquare(goal.lands.square)];
+  if (!("painted" in goal) || block === null) return [];
+  return block.cubes
+    .filter((c) => paintedOf(block, block.paint, c).length === goal.painted)
+    .map(blockCube);
 }
 
 /**

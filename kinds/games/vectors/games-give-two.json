@@ -1,0 +1,25 @@
+{
+  "description": "Refused: two bad numbers among the heaps to give.",
+  "scene": {
+    "heap": 12,
+    "take": [1, 2],
+    "table": 12,
+    "moves": ["mark"],
+    "goal": {
+      "give": {
+        "among": [6, 7, 9]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/give/among",
+        "message": "numbers of which one alone is bad"
+      }
+    ]
+  }
+}

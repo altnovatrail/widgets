@@ -1,0 +1,69 @@
+{
+  "description": "A task of Сам of the lesson compare-groups, grade 4: the green path is 1 part, the blue one 2 parts and 60 metres, the red one as long as both, 3 parts and 60, each strip in its own colour; 1020 in all, so without the two 60s 6 parts are 900, and the blue path is 360. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "green",
+          "label": "Green",
+          "units": 1,
+          "color": "green"
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "units": 2,
+          "more": 60,
+          "color": "blue"
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "units": 3,
+          "more": 60,
+          "color": "red"
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 1020
+        },
+        {
+          "over": "blue",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "360"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 360,
+    "asks": "value",
+    "witness": {
+      "unit": 150,
+      "bars": {
+        "green": 150,
+        "blue": 360,
+        "red": 510
+      }
+    }
+  }
+}

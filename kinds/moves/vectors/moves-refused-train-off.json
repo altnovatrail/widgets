@@ -1,0 +1,29 @@
+{
+  "description": "A train whose last carriage is off between two seconds, over a bridge nine times as long as it.",
+  "scene": {
+    "train": {
+      "length": 20,
+      "speed": 30,
+      "bridge": 180
+    },
+    "moves": ["second"],
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/bridge",
+        "message": "a bridge and a train neither over 8 times as long as the other"
+      },
+      {
+        "path": "/train/speed",
+        "message": "the last carriage off at a whole second, 60 at most"
+      }
+    ]
+  }
+}

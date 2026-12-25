@@ -1,0 +1,112 @@
+{
+  "description": "Steps 4 and 5 of the key of the lesson ratio-sharing, grade 4: 14 stands in every part, and the 7 parts of both strips are 98 tiles. 70 is the yellow tiles alone, 56 is 4 parts, 112 is 70 with the 42 counted again. Step 4 hides the options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "blue",
+          "label": "Blue",
+          "units": 2,
+          "color": "blue"
+        },
+        {
+          "id": "yellow",
+          "label": "Yellow",
+          "units": 5,
+          "color": "yellow"
+        }
+      ],
+      "unit": 14,
+      "braces": [
+        {
+          "more": "yellow",
+          "than": "blue",
+          "number": 42
+        },
+        {
+          "all": true,
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "56",
+          "label": "56"
+        },
+        {
+          "id": "70",
+          "label": "70"
+        },
+        {
+          "id": "98",
+          "label": "98"
+        },
+        {
+          "id": "112",
+          "label": "112"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "70"
+        },
+        "state": {
+          "chosen": "70"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "56"
+        },
+        "state": {
+          "chosen": "56"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "112"
+        },
+        "state": {
+          "chosen": "112"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "98"
+        },
+        "state": {
+          "chosen": "98"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 98,
+    "asks": "value",
+    "witness": {
+      "unit": 14,
+      "bars": {
+        "blue": 28,
+        "yellow": 70
+      }
+    }
+  }
+}

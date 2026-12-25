@@ -1,0 +1,31 @@
+{
+  "description": "A page whose 1st a tap lays with a name hidden, a peg and a goal of a date's day.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "length": 30,
+      "askDays": ["mon"],
+      "start": 5
+    },
+    "operations": { "begin": {} },
+    "goal": { "weekday": { "date": 30 } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/page/askDays", "message": "no day hidden on a page whose 1st a tap lays" },
+      { "path": "/page/start", "message": "no peg on a page whose 1st a tap lays" },
+      { "path": "/goal/weekday", "message": "the goal first, as the dates move with the 1st" }
+    ]
+  }
+}

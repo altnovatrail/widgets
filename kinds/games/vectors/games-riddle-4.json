@@ -1,0 +1,84 @@
+{
+  "description": "The riddle's heap: 4 stones, one or two at a time, the last one wins. The one first move sure to win is 1, which leaves 3.",
+  "scene": {
+    "heap": 4,
+    "take": [1, 2],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 4,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 2,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "other"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 2,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "leaves": 3
+    }
+  }
+}

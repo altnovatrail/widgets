@@ -1,0 +1,42 @@
+{
+  "description": "A rectangle that stands out of the notch of an L.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [6, 3], [11, 3], [11, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 6
+        },
+        {},
+        {},
+        {
+          "length": 5
+        },
+        {
+          "length": 11
+        },
+        {
+          "length": 8
+        }
+      ],
+      "unit": "m",
+      "inside": [
+        {
+          "from": [4, 1],
+          "to": [8, 5]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/inside/0",
+        "message": "a rectangle inside the figure"
+      }
+    ]
+  }
+}

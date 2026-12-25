@@ -1,0 +1,46 @@
+{
+  "description": "A rule with a gap, one, three or four from 19: take 3, which leaves 16.",
+  "scene": {
+    "heap": 19,
+    "take": [1, 3, 4],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 19,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 3
+        },
+        "state": {
+          "left": 15,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "not-allowed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "leaves": 16
+    }
+  }
+}

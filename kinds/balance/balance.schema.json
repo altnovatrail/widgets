@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.18/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.21/balance.schema.json",
   "title": "A scene of the widget kind balance",
   "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -75,7 +75,7 @@
         "description": "A number.",
         "type": "integer",
         "minimum": 1,
-        "maximum": 1000
+        "maximum": 10000
       },
       "minItems": 2,
       "maxItems": 6,
@@ -133,19 +133,325 @@
       ]
     },
     "join": {
-      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. No number is written in a shape there and nothing supposed. All the rows together hold at most 4 shapes, 12 of each and 1000. False where left out.",
-      "type": "boolean"
+      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. All the rows together hold at most 4 shapes, 12 of each and 10000. \"less\", a row less a row: the first row tapped is the new row, and tapped again leaves it empty; any other row it holds whole comes off it, with no half before, and off already goes back; and the button, there \"Share\", the part \"share\", leaves one of the one shape left, with its share of the number, and once more gives the share back. No number is written in a shape beside a new row and nothing supposed. False where left out.",
+      "oneOf": [
+        {
+          "description": "Whether rows are added in it, and halved.",
+          "type": "boolean"
+        },
+        {
+          "description": "A row comes off a row in it.",
+          "const": "less"
+        }
+      ]
     },
     "goal": {
-      "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds.",
+      "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds; or, of a weighing of the learner's own, things laid on the pans, how many can still be the one, or the one found.",
       "$ref": "#/$defs/goal",
+      "unevaluatedProperties": false
+    },
+    "alike": {
+      "description": "Things that look alike, one of them heavier or lighter than the rest, which weigh the same, and an empty balance on which the learner weighs them, in place of the scene's things and balances. A thing is the part \"thing-<n>\", by its place among the letters from 1. A tap puts one beside the balance on the pan with fewer, the left on a tie, and takes one on a pan off it; the button \"Weigh\", the part \"weigh\", weighs pans that hold as many. The balance answers against the learner: with the answer after which the most weighings are still needed, of equal ones the one that leaves the most things possible, and level before a tilt. The things stay on the pans for the answer to be seen, and the next one tapped empties the pans and starts another weighing. The log under the balance writes each weighing with its answer, the part \"log-<n>\", and marks none of the things.",
+      "type": "object",
+      "properties": {
+        "look": {
+          "description": "How each of the things looks: a bead, a shape or a picture with no name.",
+          "oneOf": [
+            {
+              "description": "A bead of a colour.",
+              "type": "object",
+              "properties": {
+                "bead": {
+                  "description": "The colour.",
+                  "enum": [
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "blue",
+                    "purple",
+                    "pink",
+                    "white"
+                  ]
+                }
+              },
+              "required": [
+                "bead"
+              ]
+            },
+            {
+              "description": "A shape of a colour.",
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "description": "The shape.",
+                  "enum": [
+                    "circle",
+                    "square",
+                    "triangle",
+                    "diamond",
+                    "star",
+                    "moon",
+                    "heart"
+                  ]
+                },
+                "color": {
+                  "description": "The colour.",
+                  "enum": [
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "blue",
+                    "purple",
+                    "pink",
+                    "white"
+                  ]
+                }
+              },
+              "required": [
+                "shape",
+                "color"
+              ]
+            },
+            {
+              "description": "A picture of the set.",
+              "type": "object",
+              "properties": {
+                "picture": {
+                  "description": "The picture.",
+                  "enum": [
+                    "balloon",
+                    "bell",
+                    "bicycle",
+                    "boat",
+                    "bus",
+                    "car",
+                    "drum",
+                    "flag",
+                    "gift",
+                    "helicopter",
+                    "kite",
+                    "robot",
+                    "ship",
+                    "teddy-bear",
+                    "tractor",
+                    "trophy",
+                    "trumpet",
+                    "dress",
+                    "t-shirt",
+                    "lemon",
+                    "pear",
+                    "maple-leaf",
+                    "rock",
+                    "shell",
+                    "house",
+                    "tent",
+                    "juice-box",
+                    "girl",
+                    "boy",
+                    "bear",
+                    "camel",
+                    "chick",
+                    "cow",
+                    "crab",
+                    "duck",
+                    "elephant",
+                    "fox",
+                    "frog",
+                    "giraffe",
+                    "goat",
+                    "grasshopper",
+                    "hedgehog",
+                    "kangaroo",
+                    "koala",
+                    "monkey",
+                    "owl",
+                    "panda",
+                    "pig",
+                    "rabbit",
+                    "sheep",
+                    "tiger",
+                    "zebra",
+                    "egg",
+                    "cake",
+                    "pie",
+                    "apple",
+                    "banana",
+                    "peach",
+                    "strawberry",
+                    "hat",
+                    "boot",
+                    "scarf",
+                    "rocket",
+                    "nesting-doll",
+                    "guitar",
+                    "basketball",
+                    "brick",
+                    "cat",
+                    "mouse",
+                    "alarm-clock",
+                    "paperclip",
+                    "key",
+                    "pencil",
+                    "crayon",
+                    "ruler",
+                    "carrot",
+                    "pineapple",
+                    "teapot",
+                    "cup",
+                    "spoon",
+                    "basket",
+                    "melon",
+                    "potato",
+                    "cucumber",
+                    "onion",
+                    "book",
+                    "notebook",
+                    "green-apple",
+                    "kiwi",
+                    "mango",
+                    "watermelon",
+                    "tomato",
+                    "croissant",
+                    "doughnut",
+                    "rose",
+                    "football",
+                    "volleyball",
+                    "tennis-ball",
+                    "scooter",
+                    "bee",
+                    "bird",
+                    "butterfly",
+                    "fish",
+                    "hen",
+                    "horse",
+                    "parrot",
+                    "swan",
+                    "cupcake",
+                    "lollipop",
+                    "umbrella",
+                    "cap",
+                    "yo-yo",
+                    "turtle",
+                    "tulip",
+                    "sunflower",
+                    "castle",
+                    "island",
+                    "mountain",
+                    "aubergine",
+                    "broccoli",
+                    "corn",
+                    "garlic",
+                    "mushroom",
+                    "pepper",
+                    "bread",
+                    "clover",
+                    "cactus",
+                    "penguin",
+                    "snail",
+                    "blueberries",
+                    "cherries",
+                    "coconut",
+                    "grapes",
+                    "biscuit",
+                    "cheese",
+                    "honey",
+                    "milk",
+                    "pizza",
+                    "cloud",
+                    "fir-tree",
+                    "rainbow",
+                    "snowflake",
+                    "sun",
+                    "dog",
+                    "dolphin",
+                    "octopus",
+                    "whale",
+                    "gloves",
+                    "socks",
+                    "lion",
+                    "bucket",
+                    "candle",
+                    "crown",
+                    "lantern",
+                    "lorry",
+                    "ladybird",
+                    "palm-tree",
+                    "puzzle-piece",
+                    "tree",
+                    "snowman",
+                    "moon",
+                    "glasses",
+                    "shoe",
+                    "backpack",
+                    "ring",
+                    "button",
+                    "aeroplane",
+                    "cherry",
+                    "nut",
+                    "log",
+                    "star",
+                    "envelope",
+                    "chestnut",
+                    "flower",
+                    "saucer",
+                    "daisy",
+                    "medal",
+                    "magnet",
+                    "die",
+                    "scissors",
+                    "orange",
+                    "train",
+                    "hockey-stick",
+                    "water"
+                  ]
+                }
+              },
+              "required": [
+                "picture"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "letters": {
+          "description": "Each thing's letter, in the lesson's language, as \"A\", written on it: 3 to 12 letters, each once, a thing for each.",
+          "type": "array",
+          "items": {
+            "description": "A letter of 1 to 2 characters, not only spaces.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2,
+            "pattern": "\\S"
+          },
+          "minItems": 3,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "odd": {
+          "description": "Which way the one differs from the rest.",
+          "enum": [
+            "heavier",
+            "lighter"
+          ]
+        },
+        "log": {
+          "description": "How many weighings the log has room for, a line each from the first step: past it none is made.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "look",
+        "letters",
+        "odd",
+        "log"
+      ],
       "unevaluatedProperties": false
     }
   },
-  "required": [
-    "things",
-    "balances"
-  ],
   "dependentRequired": {
     "words": [
       "options"
@@ -155,6 +461,241 @@
     ]
   },
   "allOf": [
+    {
+      "description": "Things and balances with what stands beside them, or things alike with what their weighing is asked.",
+      "anyOf": [
+        {
+          "description": "Things and balances.",
+          "properties": {
+            "things": {
+              "description": "The things."
+            },
+            "balances": {
+              "description": "The balances."
+            }
+          },
+          "required": [
+            "things",
+            "balances"
+          ],
+          "not": {
+            "description": "What a weighing of the learner's own takes.",
+            "anyOf": [
+              {
+                "description": "Things alike.",
+                "properties": {
+                  "alike": {
+                    "description": "Things alike."
+                  }
+                },
+                "required": [
+                  "alike"
+                ]
+              },
+              {
+                "properties": {
+                  "goal": {
+                    "description": "A goal of such a weighing.",
+                    "anyOf": [
+                      {
+                        "description": "A goal laid-goal.",
+                        "$ref": "#/$defs/laid-goal"
+                      },
+                      {
+                        "description": "A goal weighed-goal.",
+                        "$ref": "#/$defs/weighed-goal"
+                      },
+                      {
+                        "description": "A goal possible-goal.",
+                        "$ref": "#/$defs/possible-goal"
+                      }
+                    ],
+                    "unevaluatedProperties": false
+                  }
+                },
+                "required": [
+                  "goal"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Things alike alone.",
+          "properties": {
+            "alike": {
+              "description": "Things alike alone."
+            }
+          },
+          "required": [
+            "alike"
+          ],
+          "allOf": [
+            {
+              "description": "No member of balances the scene lays.",
+              "not": {
+                "description": "One of them.",
+                "anyOf": [
+                  {
+                    "description": "The member things.",
+                    "properties": {
+                      "things": {
+                        "description": "The member things."
+                      }
+                    },
+                    "required": [
+                      "things"
+                    ]
+                  },
+                  {
+                    "description": "The member balances.",
+                    "properties": {
+                      "balances": {
+                        "description": "The member balances."
+                      }
+                    },
+                    "required": [
+                      "balances"
+                    ]
+                  },
+                  {
+                    "description": "The member options.",
+                    "properties": {
+                      "options": {
+                        "description": "The member options."
+                      }
+                    },
+                    "required": [
+                      "options"
+                    ]
+                  },
+                  {
+                    "description": "The member moves.",
+                    "properties": {
+                      "moves": {
+                        "description": "The member moves."
+                      }
+                    },
+                    "required": [
+                      "moves"
+                    ]
+                  },
+                  {
+                    "description": "The member fixed.",
+                    "properties": {
+                      "fixed": {
+                        "description": "The member fixed."
+                      }
+                    },
+                    "required": [
+                      "fixed"
+                    ]
+                  },
+                  {
+                    "description": "The member box.",
+                    "properties": {
+                      "box": {
+                        "description": "The member box."
+                      }
+                    },
+                    "required": [
+                      "box"
+                    ]
+                  },
+                  {
+                    "description": "The member words.",
+                    "properties": {
+                      "words": {
+                        "description": "The member words."
+                      }
+                    },
+                    "required": [
+                      "words"
+                    ]
+                  },
+                  {
+                    "description": "The member order.",
+                    "properties": {
+                      "order": {
+                        "description": "The member order."
+                      }
+                    },
+                    "required": [
+                      "order"
+                    ]
+                  },
+                  {
+                    "description": "The member suppose.",
+                    "properties": {
+                      "suppose": {
+                        "description": "The member suppose."
+                      }
+                    },
+                    "required": [
+                      "suppose"
+                    ]
+                  },
+                  {
+                    "description": "The member join.",
+                    "properties": {
+                      "join": {
+                        "description": "The member join."
+                      }
+                    },
+                    "required": [
+                      "join"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "description": "A goal of their weighing, or none.",
+              "anyOf": [
+                {
+                  "description": "No goal.",
+                  "not": {
+                    "properties": {
+                      "goal": {
+                        "description": "No goal."
+                      }
+                    },
+                    "required": [
+                      "goal"
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "goal": {
+                      "description": "A goal of theirs.",
+                      "anyOf": [
+                        {
+                          "description": "A goal laid-goal.",
+                          "$ref": "#/$defs/laid-goal"
+                        },
+                        {
+                          "description": "A goal weighed-goal.",
+                          "$ref": "#/$defs/weighed-goal"
+                        },
+                        {
+                          "description": "A goal possible-goal.",
+                          "$ref": "#/$defs/possible-goal"
+                        }
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "required": [
+                    "goal"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "description": "A goal of the chain needs the row.",
       "anyOf": [
@@ -989,7 +1530,10 @@
             "properties": {
               "join": {
                 "description": "The place of a new row.",
-                "const": true
+                "enum": [
+                  true,
+                  "less"
+                ]
               }
             },
             "required": [
@@ -1187,7 +1731,10 @@
           "properties": {
             "join": {
               "description": "The place of a new row.",
-              "const": true
+              "enum": [
+                true,
+                "less"
+              ]
             }
           },
           "required": [
@@ -1631,7 +2178,7 @@
         {
           "properties": {
             "goal": {
-              "description": "A goal of a count, a number, the shapes' numbers or the new row.",
+              "description": "A goal of a count, a number, the shapes' numbers, the new row or things alike.",
               "anyOf": [
                 {
                   "description": "A goal count-goal.",
@@ -1648,6 +2195,18 @@
                 {
                   "description": "A goal joined-goal.",
                   "$ref": "#/$defs/joined-goal"
+                },
+                {
+                  "description": "A goal laid-goal.",
+                  "$ref": "#/$defs/laid-goal"
+                },
+                {
+                  "description": "A goal weighed-goal.",
+                  "$ref": "#/$defs/weighed-goal"
+                },
+                {
+                  "description": "A goal possible-goal.",
+                  "$ref": "#/$defs/possible-goal"
                 }
               ],
               "unevaluatedProperties": false
@@ -1656,7 +2215,7 @@
           "required": [
             "goal"
           ],
-          "description": "A goal of a count, a number, the shapes' numbers or the new row."
+          "description": "A goal of a count, a number, the shapes' numbers, the new row or things alike."
         },
         {
           "description": "Options.",
@@ -1966,7 +2525,10 @@
                 "magnet",
                 "die",
                 "scissors",
-                "orange"
+                "orange",
+                "train",
+                "hockey-stick",
+                "water"
               ]
             },
             "name": {
@@ -2007,14 +2569,14 @@
       ]
     },
     "number": {
-      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99 where the balances move and 1000 on a row beside a box. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
+      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99 where the balances move and 10000 on a row beside a box. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
       "type": "object",
       "properties": {
         "number": {
           "description": "The number.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 10000
         },
         "minus": {
           "description": "The number is taken away, as the 3 of square − 3.",
@@ -2184,7 +2746,7 @@
       ]
     },
     "weight-goal": {
-      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.",
+      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum, or else one row less another, shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.",
       "type": "object",
       "properties": {
         "weight": {
@@ -2257,8 +2819,53 @@
         "joined"
       ]
     },
+    "laid-goal": {
+      "description": "So many things laid on each pan, whichever they are. A state meets it where each pan holds as many, weighed or not; the key is the fewest moves to it.",
+      "type": "object",
+      "properties": {
+        "laid": {
+          "description": "How many on each pan, at most half of the things.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "laid"
+      ]
+    },
+    "weighed-goal": {
+      "description": "How many things can still be the one, whatever the balance answers, once so many on each pan are weighed. A state meets it where the first weighing of its log was of so many; the key is that number, those on a pan or those beside the balance, whichever are more, read off the scene with no search.",
+      "type": "object",
+      "properties": {
+        "weighed": {
+          "description": "How many on each pan, at most half of the things.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        }
+      },
+      "required": [
+        "weighed"
+      ]
+    },
+    "possible-goal": {
+      "description": "Weighings until at most so many things can still be the one, with 1 the one found. A state meets it where its log leaves so many; the key is the fewest weighings that are sure whatever the balance answers, by the core of games, or \"unreachable\" where the log has no room for them.",
+      "type": "object",
+      "properties": {
+        "possible": {
+          "description": "How many can still be the one, fewer than the things.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 11
+        }
+      },
+      "required": [
+        "possible"
+      ]
+    },
     "goal": {
-      "description": "A goal, one of seven.",
+      "description": "A goal, one of ten.",
       "oneOf": [
         {
           "description": "The heaviest or the lightest thing.",
@@ -2287,6 +2894,18 @@
         {
           "description": "The new row.",
           "$ref": "#/$defs/joined-goal"
+        },
+        {
+          "description": "Things alike laid on the pans.",
+          "$ref": "#/$defs/laid-goal"
+        },
+        {
+          "description": "How many can still be the one.",
+          "$ref": "#/$defs/weighed-goal"
+        },
+        {
+          "description": "The one found.",
+          "$ref": "#/$defs/possible-goal"
         }
       ]
     },
@@ -2331,8 +2950,87 @@
       "maxItems": 5
     },
     "move": {
-      "description": "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; or a move of the box.",
+      "description": "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; a move of the box; or a move of the learner's own weighing.",
       "oneOf": [
+        {
+          "description": "One of the things alike put on a pan, or beside the balance, from wherever it lies; after a weighing the pans are emptied first.",
+          "type": "object",
+          "properties": {
+            "put": {
+              "description": "The thing, by its place among the letters.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "on": {
+              "description": "Where it is put.",
+              "enum": [
+                "left",
+                "right",
+                "beside"
+              ]
+            }
+          },
+          "required": [
+            "put",
+            "on"
+          ]
+        },
+        {
+          "description": "What lies on the pans weighed, as many on each; or things laid there at once.",
+          "type": "object",
+          "properties": {
+            "weigh": {
+              "description": "What lies there, or the things laid.",
+              "oneOf": [
+                {
+                  "description": "What lies there.",
+                  "const": true
+                },
+                {
+                  "description": "The things on each pan, as many on one as on the other.",
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "description": "The left pan.",
+                      "type": "array",
+                      "items": {
+                        "description": "A thing, by its place among the letters.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      },
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    },
+                    "right": {
+                      "description": "The right pan.",
+                      "type": "array",
+                      "items": {
+                        "description": "A thing, by its place among the letters.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      },
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right"
+                  ]
+                }
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "weigh"
+          ]
+        },
         {
           "description": "A tap on an option, or on a number of the box.",
           "type": "object",
@@ -2348,7 +3046,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 }
               ]
             }
@@ -2373,7 +3071,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 }
               },
               "required": [
@@ -2418,7 +3116,7 @@
           ]
         },
         {
-          "description": "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back.",
+          "description": "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back. Where a row comes off a row, the row the new one begins as, or a row taken off it or given back.",
           "type": "object",
           "properties": {
             "join": {
@@ -2443,6 +3141,19 @@
           },
           "required": [
             "halve"
+          ]
+        },
+        {
+          "description": "Where a row comes off a row, what is left of the new row, one shape, shared among its copies, so that one is left with its number; shared already, the share given back.",
+          "type": "object",
+          "properties": {
+            "share": {
+              "description": "Its share.",
+              "const": true
+            }
+          },
+          "required": [
+            "share"
           ]
         },
         {
@@ -2649,8 +3360,101 @@
       ]
     },
     "state": {
-      "description": "The option chosen, or the balances as the learner's moves leave them.",
+      "description": "The option chosen, the balances as the learner's moves leave them, or the learner's own weighings.",
       "oneOf": [
+        {
+          "description": "Where the learner weighs things alike, those on each pan, in the order of their letters, and the weighings made.",
+          "type": "object",
+          "properties": {
+            "left": {
+              "description": "The left pan.",
+              "type": "array",
+              "items": {
+                "description": "A thing, by its place among the letters.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "minItems": 0,
+              "maxItems": 6,
+              "uniqueItems": true
+            },
+            "right": {
+              "description": "The right pan.",
+              "type": "array",
+              "items": {
+                "description": "A thing, by its place among the letters.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "minItems": 0,
+              "maxItems": 6,
+              "uniqueItems": true
+            },
+            "weighed": {
+              "description": "Whether the pans still hold the last weighing of the log: true from the weighing until the next thing is put, which empties them.",
+              "type": "boolean"
+            },
+            "log": {
+              "description": "The weighings made, the first first.",
+              "type": "array",
+              "items": {
+                "description": "A weighing: its pans and the balance's answer.",
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "description": "The left pan.",
+                    "type": "array",
+                    "items": {
+                      "description": "A thing, by its place among the letters.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "uniqueItems": true
+                  },
+                  "right": {
+                    "description": "The right pan.",
+                    "type": "array",
+                    "items": {
+                      "description": "A thing, by its place among the letters.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    },
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "uniqueItems": true
+                  },
+                  "tilt": {
+                    "description": "The lower pan, or level.",
+                    "enum": [
+                      "left",
+                      "right",
+                      "level"
+                    ]
+                  }
+                },
+                "required": [
+                  "left",
+                  "right",
+                  "tilt"
+                ],
+                "unevaluatedProperties": false
+              },
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "left",
+            "right",
+            "weighed",
+            "log"
+          ]
+        },
         {
           "description": "The new row, where the rows are joined.",
           "type": "object",
@@ -2666,7 +3470,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 },
                 {
                   "description": "None.",
@@ -2685,7 +3489,7 @@
                 "description": "The number written in it.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 1000
+                "maximum": 10000
               },
               "maxProperties": 8
             },
@@ -2775,7 +3579,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 },
                 {
                   "description": "None.",
@@ -2784,44 +3588,90 @@
               ]
             },
             "joined": {
-              "description": "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
-              "type": "object",
-              "properties": {
-                "rows": {
-                  "description": "The rows in it, counted from 1, in order.",
-                  "type": "array",
-                  "items": {
-                    "description": "A row.",
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 6
+              "description": "The new row.",
+              "oneOf": [
+                {
+                  "description": "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "description": "The rows in it, counted from 1, in order.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    },
+                    "halves": {
+                      "description": "How many times it was halved.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "off": {
+                      "description": "The rows off the half, counted from 1, in order.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    }
                   },
-                  "maxItems": 6,
-                  "uniqueItems": true
+                  "required": [
+                    "rows",
+                    "halves",
+                    "off"
+                  ]
                 },
-                "halves": {
-                  "description": "How many times it was halved.",
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 3
-                },
-                "off": {
-                  "description": "The rows off the half, counted from 1, in order.",
-                  "type": "array",
-                  "items": {
-                    "description": "A row.",
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 6
+                {
+                  "description": "Where a row comes off a row: the row the new one begins as, the rows off it, and into how many equal parts the one shape left is shared, by the number of its copies, 1 for the whole.",
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "description": "The row it begins as, counted from 1, or none.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 1,
+                      "uniqueItems": true
+                    },
+                    "off": {
+                      "description": "The rows off it, counted from 1, in order.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    },
+                    "shared": {
+                      "description": "Into how many equal parts it is shared.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    }
                   },
-                  "maxItems": 6,
-                  "uniqueItems": true
+                  "required": [
+                    "rows",
+                    "off",
+                    "shared"
+                  ]
                 }
-              },
-              "required": [
-                "rows",
-                "halves",
-                "off"
               ],
               "unevaluatedProperties": false
             }
@@ -2920,7 +3770,7 @@
               "description": "A number.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 1000
+              "maximum": 10000
             }
           ]
         },
@@ -3024,7 +3874,7 @@
           "description": "The number supposed.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 10000
         }
       },
       "required": [
@@ -3033,7 +3883,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; of things alike the learner weighs, the fewest moves that lay so many on each pan, how many can still be the one after a weighing, or the fewest weighings that are sure whatever the balance answers; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",

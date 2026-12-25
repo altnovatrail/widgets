@@ -1,0 +1,158 @@
+{
+  "description": "The task true-and-false-uma-speaks-about-herself of olympiad-tasks-4 with its options in order: Uma, Kai, Ada and Teo each always tell the truth or always lie; Uma's sentence has a part about herself, which no liar can say. The table tries Uma both ways: a liar, she breaks on her own words; a knight, all fits. Ada and Teo, who lie, meet nothing; Uma and Kai the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "uma",
+          "label": "Uma",
+          "picture": "girl",
+          "text": "I lie, or Kai tells the truth, or both.",
+          "says": {
+            "or": [
+              {
+                "is": "liar",
+                "of": "uma"
+              },
+              {
+                "is": "knight",
+                "of": "kai"
+              }
+            ]
+          }
+        },
+        {
+          "id": "kai",
+          "label": "Kai",
+          "picture": "boy",
+          "text": "Ada lies, or Teo lies, or both of them do.",
+          "says": {
+            "or": [
+              {
+                "is": "liar",
+                "of": "ada"
+              },
+              {
+                "is": "liar",
+                "of": "teo"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ada",
+          "label": "Ada",
+          "picture": "girl",
+          "text": "Teo tells the truth.",
+          "says": {
+            "is": "knight",
+            "of": "teo"
+          }
+        },
+        {
+          "id": "teo",
+          "label": "Teo",
+          "picture": "boy",
+          "text": "Uma and Ada both tell the truth.",
+          "says": {
+            "and": [
+              {
+                "is": "knight",
+                "of": "uma"
+              },
+              {
+                "is": "knight",
+                "of": "ada"
+              }
+            ]
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "A knight always tells the truth. A liar always lies."
+      },
+      "sets": [
+        {
+          "id": "ada-teo",
+          "of": ["ada", "teo"],
+          "words": "Ada and Teo"
+        },
+        {
+          "id": "uma-ada-teo",
+          "of": ["uma", "ada", "teo"],
+          "words": "Uma, Ada and Teo"
+        },
+        {
+          "id": "uma-kai",
+          "of": ["uma", "kai"],
+          "words": "Uma and Kai"
+        }
+      ],
+      "try": "uma"
+    },
+    "table": true,
+    "box": ["uma", "kai", "ada-teo", "uma-ada-teo", "uma-kai"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ada-teo"
+        },
+        "state": {
+          "chosen": "ada-teo"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "uma-kai"
+        },
+        "state": {
+          "chosen": "uma-kai"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-uma-kai"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-uma",
+          "truths": {
+            "uma": true,
+            "kai": true,
+            "ada": false,
+            "teo": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "false-uma",
+          "truths": {
+            "uma": false,
+            "kai": true,
+            "ada": false,
+            "teo": false
+          },
+          "breaks": "says:uma"
+        }
+      ]
+    }
+  }
+}

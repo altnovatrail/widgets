@@ -9,12 +9,14 @@
 // nothing moved, a wrong coin taken back by the widget's undo and the purse laid again by its
 // reset, the buttons hidden with their room kept where the host takes every touch, the fork's coin
 // of 2 played on by taps, a purse chosen by its frame, a kind tried on the hidden coins and let go,
-// and the brief's sizes on a phone's panel; and, on the narrower panel of a sheet drawn back, a tray
-// of eight whole, a coin taken past its disc, the choices in one line and a card grown by a tap
-// above its cell. The scene vectors themselves are played by the files of
-// their shares, `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the
-// widget sends is held to the protocol by the test host. The engines are those the environment's
-// ENGINES names, all three without it.
+// the ways of a table kept by taps, a payment that is not the price or stands already refused in
+// the words under the panel, whose room moves nothing, and a line laid on the tray by its handle;
+// and the brief's sizes on a phone's panel; and, on the narrower panel of a sheet drawn back, a
+// tray of eight whole, a coin taken past its disc, the choices in one line and a card grown by a
+// tap above its cell. The scene vectors themselves are played by the files of their shares,
+// `vectors-<n>.engines.test.ts`, as play.engines.ts splits them. Every message the widget sends is
+// held to the protocol by the test host. The engines are those the environment's ENGINES names, all
+// three without it.
 
 import { beforeAll, expect, test } from "vitest";
 import { tree } from "../../kinds/tree/index.ts";
@@ -387,6 +389,55 @@ bundleInEngines("tree", (on) => {
       expect(await status()).toBe("hidden, guess 2");
       await tapOn("strip-2");
       expect(await stateAt(2)).toEqual({ guess: null, chosen: null });
+    },
+  );
+
+  test(
+    "keeps the ways of the key by taps, says why a payment is none, and moves nothing",
+    slow,
+    async () => {
+      await open(named("tree-coins-ways-forty.json").scene);
+      const f = await frame();
+      const wide = await frameWidth(tab, "298px");
+      try {
+        await quiet(tab);
+        const before = boxesOf(await parts());
+        const height = await f.locator("main").evaluate((e) => e.getBoundingClientRect().height);
+        const said = f.locator(".bar-said");
+        // With no coin in the tray the button takes no tap.
+        await tapOn("keep");
+        expect(await said.textContent()).toBe("");
+        await tapOn("strip-10");
+        await stateAt(1);
+        await tapOn("keep");
+        expect(await said.textContent()).toBe("That is not the price. Count the tray again.");
+        for (const n of [2, 3, 4]) {
+          await tapOn("strip-10");
+          await stateAt(n);
+        }
+        expect(await said.textContent()).toBe("");
+        await tapOn("keep");
+        expect(await stateAt(5)).toEqual({ taken: {}, kept: [[4, 0]] });
+        expect(await status()).toBe("way 1, 10: 4, 5: 0");
+        for (const n of [6, 7, 8, 9]) {
+          await tapOn("strip-10");
+          await stateAt(n);
+        }
+        await tapOn("keep");
+        expect(await said.textContent()).toBe("This way is in the table already.");
+        await f.locator("rect.way-again").waitFor();
+        await f.locator("button.undo").click();
+        await stateAt(10);
+        await f.locator("rect.way-again").waitFor({ state: "detached" });
+        expect(await said.textContent()).toBe("");
+        expect(boxesOf(await parts())).toEqual(before);
+        expect(await f.locator("main").evaluate((e) => e.getBoundingClientRect().height)).toBe(
+          height,
+        );
+      } finally {
+        await frameWidth(tab, wide);
+        await settled(tab);
+      }
     },
   );
 

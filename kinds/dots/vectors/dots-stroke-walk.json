@@ -1,0 +1,49 @@
+{
+  "description": "A walk along every path of a park, each once, begins at one of the two places where three paths meet, C and E, and ends at the other: a path added between them would bring it home.",
+  "scene": {
+    "points": {
+      "A": [2, 0],
+      "B": [8, 0],
+      "C": [10, 4],
+      "D": [5, 4],
+      "E": [0, 4],
+      "F": [2, 8],
+      "G": [8, 8]
+    },
+    "lines": [
+      ["B", "C"],
+      ["C", "G"],
+      ["G", "F"],
+      ["F", "E"],
+      ["E", "A"],
+      ["E", "D", "C"],
+      ["A", "D"],
+      ["B", "D"]
+    ],
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["point:C", "point:E"],
+    "asks": "parts",
+    "witness": {
+      "lines": {
+        "A": 2,
+        "B": 2,
+        "C": 3,
+        "D": 4,
+        "E": 3,
+        "F": 2,
+        "G": 2
+      },
+      "odd": ["C", "E"]
+    }
+  }
+}

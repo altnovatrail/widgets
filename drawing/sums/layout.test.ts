@@ -420,6 +420,8 @@ describe("every vector of a wall or a magic figure", () => {
       const boxes: Box[] = [
         ...l.places.map((p) => p.box),
         ...l.tags.map((t) => t.box),
+        ...l.lines.flatMap((line) => line.end ?? []),
+        ...l.rows.map((row) => row.box),
         ...l.cards.map((c) => c.cell),
       ];
       for (const [i, a] of boxes.entries()) {
@@ -429,11 +431,13 @@ describe("every vector of a wall or a magic figure", () => {
       for (const line of l.lines) expect(within(line.box, panel), at).toBe(true);
       if (l.box !== null) {
         expect(within(l.box.box, panel), at).toBe(true);
-        // Under the figure, or, on a phone beside a column or a grid it fits beside, at its right.
+        // Under the figure, or, on a phone beside a figure it fits beside, at its right.
         const beside = l.box.box.x > right(l.figure);
-        if (l.form === "column" && l.device === "phone") expect(beside, at).toBe(true);
+        if ((l.form === "column" || scene.number?.given === true) && l.device === "phone") {
+          expect(beside, at).toBe(true);
+        }
         if (beside) {
-          expect(["column", "grid"], at).toContain(l.form);
+          expect(["column", "grid", "number"], at).toContain(l.form);
           expect(l.device, at).toBe("phone");
           expect(l.box.rule.from, at).toBeGreaterThan(right(l.figure));
           expect(l.box.box.x, at).toBeGreaterThan(l.box.rule.to);

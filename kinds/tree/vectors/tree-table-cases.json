@@ -1,0 +1,450 @@
+{
+  "description": "What a payment kept is, on two purses of three kinds: lines stand from the most coins of the biggest kind down whatever the order they were kept in; a 10 of one purse and a 10 of the other make one way; an empty tray, a payment short and a way kept already are refused; a line supposed takes the coins from the tray, supposed again it goes, and one of another number of kinds, of no coin or past the tray is none; and the option chosen answers over the table.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "A",
+          "look": "purse",
+          "coins": [20, 10, 5, 5]
+        },
+        {
+          "id": "B",
+          "look": "purse",
+          "coins": [10, 5, 5]
+        }
+      ],
+      "tray": 6,
+      "table": 5
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "moves": ["take", "keep", "suppose", "choose"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 30
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "kept": [],
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "A.2"
+        },
+        "state": {
+          "taken": {
+            "A": [10]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "B.1"
+        },
+        "state": {
+          "taken": {
+            "A": [10],
+            "B": [10]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.3"
+        },
+        "state": {
+          "taken": {
+            "A": [10, 5],
+            "B": [10]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "B.2"
+        },
+        "state": {
+          "taken": {
+            "A": [10, 5],
+            "B": [10, 5]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[0, 2, 2]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20]
+          },
+          "kept": [[0, 2, 2]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "B.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20],
+            "B": [10]
+          },
+          "kept": [[0, 2, 2]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[1, 1, 0], [0, 2, 2]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20]
+          },
+          "kept": [[1, 1, 0], [0, 2, 2]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.2"
+        },
+        "state": {
+          "taken": {
+            "A": [20, 10]
+          },
+          "kept": [[1, 1, 0], [0, 2, 2]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "kept"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.2"
+        },
+        "state": {
+          "taken": {
+            "A": [20, 10]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[1, 1, 0]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20]
+          },
+          "kept": [[1, 1, 0]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "B.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20],
+            "B": [10]
+          },
+          "kept": [[1, 1, 0]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "kept"
+      },
+      {
+        "move": {
+          "take": "B.2"
+        },
+        "state": {
+          "taken": {
+            "A": [20],
+            "B": [10, 5]
+          },
+          "kept": [[1, 1, 0]],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "not-price"
+      }
+    ],
+    [
+      {
+        "move": {
+          "keep": false
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "keep": 1
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": [1, 1]
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "suppose": [0, 0, 0]
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "suppose": [0, 0, 7]
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "suppose": "1,1,0"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": [3, 0, 0]
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": [3, 0, 0],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": [1, 1, 0]
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": [1, 1, 0],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": [1, 1, 0]
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "A.1"
+        },
+        "state": {
+          "taken": {
+            "A": [20]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": [0, 3, 0]
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": [0, 3, 0],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": [0, 3, 0],
+          "chosen": "4"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": "B.1"
+        },
+        "state": {
+          "taken": {
+            "B": [10]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": "4"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "taken": {
+            "B": [10]
+          },
+          "kept": [],
+          "supposed": null,
+          "chosen": "3"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "coins": [20, 10, 5],
+      "ways": [[1, 1, 0], [1, 0, 2], [0, 2, 2], [0, 1, 4]]
+    }
+  }
+}

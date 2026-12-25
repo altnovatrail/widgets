@@ -5,35 +5,44 @@
 // shaded as a copy and lets them go, and a copy, drop, which lets it go, as a notebook draws the
 // figure again for each one found; taps an empty place of sticks, lay, which lays a stick there;
 // lifts a stick of a digit and puts it on another place of its number, or, where a stick goes
-// across the text, of any digit or sign, move; and taps a thing of
-// the row of options, choose, the guess of a riddle or the answer of a task. On a scene of bands,
-// check lays the sides and the square corners of the bands it names, as a fork's option plays it.
-// On a plane figure a learner taps the side that leads on from the ladybird, walk, which takes her
-// along it to its far corner, till she is back where she began; taps a side and then a length of
-// the box, write, which writes it on the side; and taps a step of a staircase, push, which pushes
-// every step of its way out to the side of the figure's box they face, as a fork's option does too.
-// On a figure drawn on squared paper she taps a half of a square and then another, join, and the two
-// make a square. A fork's option lays how it reads the picture over it, suppose: the sides it
-// counts, the way it takes the halves, or the sticks it moves.
-// The goal asks how many triangles, squares or rectangles the drawing holds, the big ones made of
-// several pieces too, or only those made of so many pieces, as a lesson's step asks the small ones
-// or the halves: its answer is the count of count.ts, read as the scene is read, on a graph of
-// picks alone, so that the key is the same whatever the scene plays, with every figure in the order
-// a child counts them as its witness; or how many of the bands are the shape, read off their
-// corners; or, of sticks, how many lie, how many a row of squares takes or how many squares they
-// make, read off the sticks the scene gives, whatever is laid since; or, of digits, which thing of
-// the box one stick moved makes, read off the text; or the fewest moves to another text, which the
-// search finds; or the perimeter of a plane figure, or the length of its side asked, from the
-// lengths the scene writes on it, as plane.ts tells them, or the perimeter of a sheet of squared
-// paper, its cells' sides all round it; or the area of a figure on squared paper, its whole squares
-// and its halves two by two. A state meets a goal where the thing chosen is the answer,
-// where the copies kept are every figure the goal counts and nothing else, where the sticks laid
-// have grown the row asked, where the sticks read as the text to reach, or where the lengths
-// written are every side's the figure tells, or the side's asked. Three goals ask for the moves
-// themselves, their key the fewest: every side of a plane figure walked, round, the steps of both
-// ways pushed out, rectangle, and every half joined, pairs.
+// across the text, of any digit or sign, move; and taps a thing of the row of options, choose, the
+// guess of a riddle or the answer of a task. On a scene of bands, check lays the sides and the
+// square corners of the bands it names, as a fork's option plays it. On a plane figure a learner
+// taps the side that leads on from the ladybird, walk, which takes her along it to its far corner,
+// till she is back where she began; taps a side and then a length of the box, write, which writes
+// it on the side, or, on a figure drawn to scale, a side and how many of the short ones it is,
+// measure; and taps a step of a staircase, push, which pushes every step of its way out to the side
+// of the figure's box they face, as a fork's option does too. On a figure drawn on squared paper
+// she taps a half of a square and then another, join, and the two make a square. A fork's option
+// lays how it reads the picture over it, suppose: the sides it counts, the outer rectangle it
+// reckons with, the way it takes the halves, or the sticks it moves. The goal asks how many
+// triangles, squares or rectangles the drawing holds, the big ones made of several pieces too, or
+// only those made of so many pieces, as a lesson's step asks the small ones or the halves: its
+// answer is the count of count.ts, read as the scene is read, on a graph of picks alone, so that
+// the key is the same whatever the scene plays, with every figure in the order a child counts them
+// as its witness; or how many of the bands are the shape, read off their corners; or, of sticks,
+// how many lie, how many a row of squares takes or how many squares they make, read off the sticks
+// the scene gives, whatever is laid since; or, of digits, which thing of the box one stick moved
+// makes, or two, read off the text; or the fewest moves to another text, which the search finds; or
+// the perimeter of a plane figure, or the length of its side asked, from the lengths the scene
+// writes on it, as plane.ts tells them, or as scaled.ts does where it is drawn to scale, the part
+// of it too, and how many short sides go round; or the perimeter of a sheet of squared paper, its
+// cells' sides all round it; or the area of a figure on squared paper, its whole squares and its
+// halves two by two, or of a plane figure by its lengths, as areas.ts works it out. A state meets a
+// goal where the thing chosen is the answer, where the copies kept are every figure the goal counts
+// and nothing else, where the sticks laid have grown the row asked, where the sticks read as the
+// text to reach or as the sum two of them moved make, where the lengths written are every side's
+// the figure tells, or the side's asked, or where every side is said by the short ones it is. Three
+// goals ask for the moves themselves, their key the fewest: every side of a plane figure walked,
+// round, the steps of both ways pushed out, rectangle, and every half joined, pairs. On a figure of
+// points and lines a tap on a point, draw, sets the pencil down, and one on a neighbour draws the
+// line there, never twice. The goal asks the figure drawn whole in one stroke, its key how many
+// lines the stroke draws, or that none does; or the two points it begins and ends at, how many
+// points an odd number of lines meets at, or the fewest strokes, all three read off how many lines
+// meet at each point, as stroke.ts tells them.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
+import { type AreaOf, areaAsked, misfit, sideByArea } from "./areas.js";
 import { bandIs, type Laid, laidOf } from "./bands.js";
 import { byPieces, type Copy, holds, isCopy } from "./copies.js";
 import { type Figure, figuresOf } from "./count.js";
@@ -51,6 +60,15 @@ import {
   sumHolds,
   towards,
 } from "./digits.js";
+import {
+  allMeasured,
+  type Measures,
+  measure,
+  measuresOf,
+  nextMeasure,
+  roundShorts,
+  unmeasuredOf,
+} from "./measured.js";
 import { cornersOf, outlineOf, toggled } from "./pieces.js";
 import {
   isLength,
@@ -60,9 +78,11 @@ import {
   stepJson,
   type Told,
   told,
+  unlaid,
   type Way,
   ways,
 } from "./plane.js";
+import { measuredSides, roundAsked } from "./scaled.js";
 import {
   type Area,
   boxPart,
@@ -70,8 +90,10 @@ import {
   maxNumber,
   type OperationName,
   operationNames,
+  type Round,
   readScene,
   type Scene as SceneRead,
+  type SideLength,
 } from "./scene.js";
 import { allHalves, halvesOf, join, type Squares, type SquaresFigure } from "./squares.js";
 import {
@@ -85,7 +107,20 @@ import {
   tallyOf,
   tallyUnder,
 } from "./sticks.js";
+import {
+  countedLines,
+  type Drawn,
+  drawTo,
+  endParts,
+  fewestStrokes,
+  isWhole,
+  nextPoint,
+  oddPoints,
+  readDrawn,
+  undrawnYet,
+} from "./stroke.js";
 import { movedOf, type Supposed, sameSupposed, supposition } from "./suppose.js";
+import { type Mended, twoMoves } from "./twoSticks.js";
 
 /**
  * What a goal counts on a scene of sticks or of digits, or the area it asks of a figure on squared
@@ -97,8 +132,8 @@ export interface StickCount {
 }
 
 /**
- * What one stick moved makes on a scene of digits: the thing of the box, a number or a sum by its
- * ID, and the witness that shows it, the move and the text it makes.
+ * What one stick moved makes on a scene of digits, or two: the thing of the box, a number or a sum
+ * by its ID, and the witness that shows it, the move or the two and the text they make.
  */
 export interface Made {
   readonly thing: number | string;
@@ -106,22 +141,34 @@ export interface Made {
 }
 
 /**
- * A scene of dots as the kind reads it, with what its goal counts: the figures of a drawing, or
- * the bands that are the shape asked, by their IDs in the scene's order, or the count of a scene
- * of sticks or of digits with its witness, or the thing one stick moved makes; each null with no
- * goal and where the goal asks another.
+ * A scene of dots as the kind reads it, with what its goal counts: the figures of a drawing, or the
+ * bands that are the shape asked, by their IDs in the scene's order, or the count of a scene of
+ * sticks or of digits with its witness, or the thing one stick moved makes, or two, and the one sum
+ * two of them make, or the fewest strokes that draw a figure or how many of its points an odd number
+ * of lines meets at, both `strokes`, or the two ends of the one stroke that draws it; each null
+ * with no goal and where the goal asks another.
  */
 export type Scene = SceneRead & {
   readonly figures: readonly Figure[] | null;
   readonly counted: readonly string[] | null;
   readonly stickCount: StickCount | null;
   readonly made: Made | null;
+  readonly mended: Mended | null;
   readonly lengths: Measured | null;
   readonly area: StickCount | null;
+  readonly strokes: StickCount | null;
+  readonly ends: Ends | null;
 };
 
+/** The points a figure's one stroke begins and ends at, by their parts, and the witness. */
+export interface Ends {
+  readonly parts: readonly string[];
+  readonly witness: { readonly [member: string]: Json };
+}
+
 /**
- * What a goal of lengths asks: the perimeter or the side's length, with the witness that shows
+ * What a goal of lengths asks: the perimeter, the side's length, the short sides round or the area
+ * by the lengths, with the witness that shows
  * it; and on a plane figure each side's length the scene's lengths tell, null where they do not,
  * which a state's lengths written are held to.
  */
@@ -138,10 +185,13 @@ export interface Measured {
  * where it plays lay on a lattice; where it plays lay or move on a text, each symbol's places that
  * hold a stick, in that order too, and the count of sticks moved and laid; the sides of a plane
  * figure walked, by their numbers in the order walked, where it plays walk; the lengths written,
- * one for each side, and the ways pushed, where it plays write and push; the halves of squares
- * joined, by their cells' parts in rows, where it plays join, as a set that names no pair; the
- * supposition laid over the picture, or null, where it plays suppose; and the thing of the box
- * chosen, a number or a sum by its ID, or null, where it plays choose.
+ * one for each side, and the ways pushed, where it plays write and push; how many short sides each
+ * side round the part, or the figure, is said to be, or null, where it plays measure; the halves of
+ * squares joined, by their cells' parts in rows, where it plays join, as a set that names no pair;
+ * the lines drawn, by their parts in the scene's order, and the point the pencil stands at, or
+ * null, where it plays draw; the supposition laid over the picture, or null, where it plays
+ * suppose; and the thing of the box chosen, a number or a sum by its ID, or null, where it plays
+ * choose.
  */
 export type State = {
   readonly picked?: readonly number[];
@@ -152,8 +202,11 @@ export type State = {
   readonly moves?: number;
   readonly walked?: readonly number[];
   readonly written?: readonly (number | null)[];
+  readonly measured?: Measures;
   readonly pushed?: readonly Way[];
   readonly joined?: readonly string[];
+  readonly drawn?: readonly string[];
+  readonly pencil?: string | null;
   readonly supposed?: Supposed | null;
   readonly chosen?: number | string | null;
 };
@@ -162,8 +215,9 @@ export type State = {
  * A tap on a piece, by its number; a tap on the empty copy; a tap on a copy, by its pieces as the
  * state holds them; bands checked, by their IDs; a tap on an empty place, by its name; a stick
  * lifted from one place of a text and put on another; a side of a plane figure walked, by its
- * number, a length written on one, a staircase's steps of a way pushed out; two halves of squares
- * joined, by their cells' parts; how an option reads the picture; a tap on a thing of the box.
+ * number, a length written on one, one said by the short ones, a staircase's steps of a way pushed
+ * out; two halves of squares joined, by their cells' parts; the point of a figure the pencil is set
+ * down at or led to; how an option reads the picture; a tap on a thing of the box.
  */
 export type Move =
   | { readonly pick: number }
@@ -174,8 +228,10 @@ export type Move =
   | { readonly move: { readonly from: string; readonly to: string } }
   | { readonly walk: number }
   | { readonly write: { readonly side: number; readonly length: number } }
+  | { readonly measure: { readonly side: string; readonly shorts: number } }
   | { readonly push: Way }
   | { readonly join: readonly [string, string] }
+  | { readonly draw: string }
   | { readonly suppose: Supposed }
   | { readonly choose: number | string };
 
@@ -347,6 +403,12 @@ export function writtenOf(scene: Scene, state: State): (number | null)[] {
   });
 }
 
+/**
+ * How many short sides a state holds each side said to be; none on a scene that plays no measure.
+ */
+export const measuredOf = (scene: Scene, state: State): Measures =>
+  measuresOf(scene, isObject(state) ? state.measured : undefined);
+
 /** The ways whose steps a state holds pushed out, in their order; from outside what is no way counts as none. */
 export function pushedOf(scene: Scene, state: State): Way[] {
   const value: unknown = isObject(state) ? state.pushed : undefined;
@@ -362,6 +424,14 @@ export function joinedOf(scene: Scene, state: State): string[] {
   const joined = halvesOf(scene.squares, value);
   // Halves are joined two by two: an odd one, from outside the kind, is joined to none.
   return joined.slice(0, joined.length - (joined.length % 2));
+}
+
+/**
+ * What a state holds drawn of a figure; from outside what no one stroke draws counts as nothing.
+ */
+export function drawnOf(scene: Scene, state: State): Drawn {
+  if (!scene.plays.has("draw") || !isObject(state)) return undrawnYet;
+  return readDrawn(scene.drawing, state.drawn, state.pencil);
 }
 
 /** The supposition a state holds laid over the picture; from outside what is none counts as none. */
@@ -403,8 +473,10 @@ interface Held {
   readonly moves: number;
   readonly walked: readonly number[];
   readonly written: readonly (number | null)[];
+  readonly measured: Measures;
   readonly pushed: readonly Way[];
   readonly joined: readonly string[];
+  readonly drawn: Drawn;
   readonly supposed: Supposed | null;
   readonly chosen: number | string | null;
 }
@@ -418,8 +490,10 @@ const heldOf = (scene: Scene, state: State): Held => ({
   moves: movesOf(scene, state),
   walked: walkedOf(scene, state),
   written: writtenOf(scene, state),
+  measured: measuredOf(scene, state),
   pushed: pushedOf(scene, state),
   joined: joinedOf(scene, state),
+  drawn: drawnOf(scene, state),
   supposed: supposedOf(scene, state),
   chosen: chosenOf(scene, state),
 });
@@ -435,8 +509,10 @@ function stateOf(scene: Scene, held: Held): State {
     ...(shifts(scene) ? { symbols: Object.fromEntries(symbols), moves: held.moves } : {}),
     ...(scene.plays.has("walk") ? { walked: held.walked } : {}),
     ...(scene.plays.has("write") ? { written: held.written } : {}),
+    ...(scene.plays.has("measure") ? { measured: held.measured } : {}),
     ...(scene.plays.has("push") ? { pushed: held.pushed } : {}),
     ...(scene.plays.has("join") ? { joined: held.joined } : {}),
+    ...(scene.plays.has("draw") ? { drawn: held.drawn.lines, pencil: held.drawn.pencil } : {}),
     ...(scene.plays.has("suppose") ? { supposed: held.supposed } : {}),
     ...(scene.plays.has("choose") ? { chosen: held.chosen } : {}),
   };
@@ -449,6 +525,7 @@ const countOf = (scene: Scene): number | null =>
   scene.stickCount?.value ??
   scene.lengths?.value ??
   scene.area?.value ??
+  scene.strokes?.value ??
   null;
 
 /**
@@ -547,6 +624,28 @@ function nextJoins(scene: Scene, state: State): Move[] {
 }
 
 /**
+ * Whether a state meets the goal by the figure drawn whole: it is the goal itself, and it shows the
+ * two points a stroke begins and ends at where the goal asks them. The fewest strokes and the
+ * points of an odd number of lines are a number, which no one stroke shows.
+ */
+const drawsWhole = (scene: Scene): boolean =>
+  scene.goal !== null &&
+  "stroke" in scene.goal &&
+  ["one-stroke", "ends"].includes(scene.goal.stroke);
+
+/**
+ * The next point of a stroke that draws the rest of the figure, under a goal the figure drawn whole
+ * meets, and else none: one of the many such strokes, so that the graph grows by the lines drawn
+ * and not by every way round them. A state off it, as one begun at another point, is no state of
+ * the graph.
+ */
+function nextDraws(scene: Scene, state: State): Move[] {
+  if (!drawsWhole(scene) || !scene.plays.has("draw")) return [];
+  const next = nextPoint(scene.drawing, drawnOf(scene, state));
+  return next === undefined ? [] : [{ draw: next }];
+}
+
+/**
  * Whether the sticks laid have grown the row the goal asks: one stick or more is laid, and the
  * sticks that lie are those of a row of that many squares side by side and no other. A row the
  * scene gives whole is met by the choice alone, never before a move.
@@ -626,6 +725,20 @@ function write(scene: Scene, held: Held, value: unknown): Played<State> {
   return { ok: true, state: stateOf(scene, { ...held, written }) };
 }
 
+/** A side said by the short ones, as measured.ts holds the rule. */
+function measureSide(scene: Scene, held: Held, value: unknown): Played<State> {
+  const measured = measure(scene, held.measured, value);
+  return typeof measured === "string"
+    ? refuse(measured)
+    : { ok: true, state: stateOf(scene, { ...held, measured }) };
+}
+
+/** The next side in order said by the short ones it is, the one measure the solver tries. */
+function nextMeasured(scene: Scene, state: State): Move[] {
+  const next = nextMeasure(scene, measuredOf(scene, state));
+  return scene.plays.has("measure") && next !== undefined ? [{ measure: next }] : [];
+}
+
 /** A staircase's steps of a way pushed out, or brought back where they were pushed already. */
 function push(scene: Scene, held: Held, value: unknown): Played<State> {
   if (!isWay(value)) return refuse("not-a-move");
@@ -642,6 +755,14 @@ function joinHalves(scene: Scene, held: Held, value: unknown): Played<State> {
   return typeof joined === "string"
     ? refuse(joined)
     : { ok: true, state: stateOf(scene, { ...held, joined }) };
+}
+
+/** The pencil set down at a point of the figure, or led along a line to it. */
+function drawLine(scene: Scene, held: Held, value: unknown): Played<State> {
+  const drawn = drawTo(scene.drawing, held.drawn, value);
+  return typeof drawn === "string"
+    ? refuse(drawn)
+    : { ok: true, state: stateOf(scene, { ...held, drawn }) };
 }
 
 /** How an option reads the picture laid over it, in place of any before; the very same let go. */
@@ -724,8 +845,10 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
   if ("move" in m) return move(scene, held, m.move);
   if ("walk" in m) return walk(scene, held, m.walk);
   if ("write" in m) return write(scene, held, m.write);
+  if ("measure" in m) return measureSide(scene, held, m.measure);
   if ("push" in m) return push(scene, held, m.push);
   if ("join" in m) return joinHalves(scene, held, m.join);
+  if ("draw" in m) return drawLine(scene, held, m.draw);
   if ("suppose" in m) return suppose(scene, held, m.suppose);
   if ("pick" in m) {
     if (!isPiece(scene, m.pick)) return refuse("no-piece");
@@ -753,7 +876,13 @@ function play(scene: Scene, state: State, played: Move): Played<State> {
 }
 
 function asks(scene: Scene): Ask<State> {
-  const { figures, counted, stickCount, made, lengths, area } = scene;
+  const { figures, counted, stickCount, made, lengths, area, strokes, ends, goal } = scene;
+  if (goal !== null && "stroke" in goal && goal.stroke === "one-stroke") {
+    // Every state that meets it has every line drawn: the greatest count is the only one.
+    return { key: "max", measure: (state) => drawnOf(scene, state).lines.length };
+  }
+  if (strokes !== null) return { key: "value", ...strokes };
+  if (ends !== null) return { key: "parts", ...ends };
   if (area !== null) return { key: "value", ...area };
   if (lengths !== null) return { key: "value", value: lengths.value, witness: lengths.witness };
   if (figures !== null) {
@@ -769,16 +898,49 @@ function asks(scene: Scene): Ask<State> {
   return { key: "fewest" };
 }
 
-type Counted = Pick<Scene, "figures" | "counted" | "stickCount" | "made" | "lengths" | "area">;
+type Counted = Pick<
+  Scene,
+  "figures" | "counted" | "stickCount" | "made" | "mended" | "lengths" | "area" | "strokes" | "ends"
+>;
 
 const nothing: Counted = {
   figures: null,
   counted: null,
   stickCount: null,
   made: null,
+  mended: null,
   lengths: null,
   area: null,
+  strokes: null,
+  ends: null,
 };
+
+/**
+ * What a goal of a figure to draw asks by how many lines meet at each point: the fewest strokes,
+ * how many of the points have an odd number, or the two points one stroke begins and ends at, each
+ * with those counts as its witness.
+ * Undefined with its error added where the ends are asked of a figure that has no such two.
+ */
+function strokesOf(
+  scene: SceneRead,
+  asked: "ends" | "odd" | "strokes",
+  errors: SceneError[],
+): Pick<Counted, "strokes" | "ends"> | undefined {
+  const odd = oddPoints(scene.drawing);
+  const witness = { lines: countedLines(scene.drawing), odd };
+  if (asked !== "ends") {
+    const value = asked === "odd" ? odd.length : fewestStrokes(scene.drawing);
+    return { ends: null, strokes: { value, witness } };
+  }
+  if (odd.length !== 2) {
+    errors.push({
+      path: "/goal/ends",
+      message: `a figure with two points of an odd number of lines, where its one stroke begins and ends: it has ${odd.length === 0 ? "none, and begins at any" : odd.length}`,
+    });
+    return undefined;
+  }
+  return { strokes: null, ends: { parts: endParts(scene.drawing), witness } };
+}
 
 /**
  * The area of a figure on squared paper, in its squares, or how many more one takes than the other,
@@ -841,36 +1003,90 @@ function paperPerimeter(scene: SceneRead, errors: SceneError[]): Measured | unde
   return { value, witness: { corners: corners.map((p) => p.name), runs }, told: [] };
 }
 
+/** The sides' lengths told and the steps that told them, as a goal's witness gives them. */
+const witnessed = (read: Told) => ({
+  sides: [...read.lengths],
+  steps: read.steps.map(stepJson),
+});
+
 /**
- * What a goal of lengths asks of a plane figure: its perimeter, or its side asked, from what the
+ * What the lengths of a figure tell with the ways round the statement gives; undefined with its
+ * error added where the two do not fit.
+ */
+function toldWith(
+  plane: Plane,
+  whole: number | null,
+  part: number | null,
+  path: string,
+  errors: SceneError[],
+): Told | undefined {
+  const read = told(plane, whole, part);
+  if (typeof read !== "string") return read;
+  errors.push({ path, message: read });
+  return undefined;
+}
+
+/**
+ * How many short sides go round a figure drawn to scale, or round the part of it the scene names,
+ * with each side's own as the witness: undefined with its error added where one is no whole number
+ * of them.
+ */
+function shortsRound(plane: Plane, errors: SceneError[]): Measured | undefined {
+  const shorts = roundShorts(plane);
+  const read = toldWith(plane, null, null, "/plane", errors);
+  if (shorts === null || read === undefined) {
+    errors.push({ path: "/goal/shorts", message: "sides each a whole number of the shortest" });
+    return undefined;
+  }
+  const sides = measuredSides(plane).map(({ id }) => id);
+  const value = shorts.reduce((a, b) => a + b, 0);
+  return { value, witness: { sides, shorts: [...shorts] }, told: read.lengths };
+}
+
+/** The area of a plane figure the goal asks, by the lengths told. */
+function planeArea(plane: Plane, of: AreaOf, errors: SceneError[]): Measured | undefined {
+  const read = toldWith(plane, null, null, "/plane", errors);
+  const asked = read && areaAsked(plane, read, of, errors);
+  if (read === undefined || asked === undefined) return undefined;
+  return {
+    value: asked.value,
+    witness: { ...witnessed(read), ...asked.witness },
+    told: read.lengths,
+  };
+}
+
+/**
+ * The length of the side asked, from the lengths given and what the statement gives beside: the way
+ * round the figure or its part, or the area of a rectangle.
+ */
+function sideAsked(plane: Plane, given: SideLength, errors: SceneError[]): Measured | undefined {
+  const path = `/goal/side-length/${given.part === null ? "perimeter" : "part"}`;
+  const round = toldWith(plane, given.perimeter, given.part, path, errors);
+  if (round === undefined) return undefined;
+  const read = given.area === null ? round : sideByArea(plane, round, given.area, errors);
+  if (read === undefined) return undefined;
+  const side = plane.asked as number;
+  const length = read.lengths[side - 1] ?? null;
+  if (length === null) {
+    errors.push({ path: "/goal/side-length", message: 'a "?" the lengths given tell' });
+    return undefined;
+  }
+  return { value: length, witness: { side, ...witnessed(read) }, told: read.lengths };
+}
+
+/**
+ * What a goal of the way round asks of a plane figure: its perimeter, or its part's, from what the
  * lengths the scene writes tell, as plane.ts works it out, with each side's length told and the
  * steps that told it as the witness, and on a figure whose every side runs across or down what
  * the sides of each way add up to all round. Undefined with its error added where they do not
  * tell it.
  */
-function planeLengths(
-  plane: Plane,
-  goal: SceneRead["goal"],
-  errors: SceneError[],
-): Measured | undefined {
-  const total = goal !== null && "sideLength" in goal ? goal.sideLength.perimeter : null;
-  const read = told(plane, total);
-  if (typeof read === "string") {
-    errors.push({ path: "/goal/side-length/perimeter", message: read });
-    return undefined;
-  }
-  const witnessed = (r: Told) => ({ sides: [...r.lengths], steps: r.steps.map(stepJson) });
-  if (goal !== null && "sideLength" in goal) {
-    const length = read.lengths[(plane.asked as number) - 1] ?? null;
-    if (length === null) {
-      errors.push({ path: "/goal/side-length", message: 'a "?" the lengths given tell' });
-      return undefined;
-    }
-    return {
-      value: length,
-      witness: { side: plane.asked as number, ...witnessed(read) },
-      told: read.lengths,
-    };
+function planeRound(plane: Plane, asked: Round, errors: SceneError[]): Measured | undefined {
+  const read = toldWith(plane, asked.whole, asked.part, "/goal/perimeter", errors);
+  if (read === undefined) return undefined;
+  if (plane.scaled) {
+    const round = roundAsked(plane, read, asked.of, asked, errors);
+    return round && { ...round, told: read.lengths };
   }
   const perimeter = perimeterOf(plane, read);
   if (perimeter === undefined) {
@@ -883,6 +1099,39 @@ function planeLengths(
   const ways: { [member: string]: Json } =
     perimeter.across === null ? {} : { across: perimeter.across, down: perimeter.down as number };
   return { value: perimeter.value, witness: { ...witnessed(read), ...ways }, told: read.lengths };
+}
+
+/**
+ * What a goal of lengths asks of a scene: of a sheet of squared paper its perimeter, of a plane
+ * figure any.
+ */
+function lengthsOf(
+  scene: SceneRead,
+  goal: Extract<
+    SceneRead["goal"],
+    { perimeter: Round } | { sideLength: SideLength } | { shorts: true } | { planeArea: AreaOf }
+  >,
+  errors: SceneError[],
+): Measured | undefined {
+  const { plane } = scene;
+  if (plane === null) return paperPerimeter(scene, errors);
+  if ("shorts" in goal) return shortsRound(plane, errors);
+  const measured =
+    "sideLength" in goal
+      ? sideAsked(plane, goal.sideLength, errors)
+      : "planeArea" in goal
+        ? planeArea(plane, goal.planeArea, errors)
+        : planeRound(plane, goal.perimeter, errors);
+  if (measured === undefined) return undefined;
+  // What the goal gives, a perimeter or an area, may tell a length the figure alone does not.
+  const unfit = misfit(plane, measured.told);
+  const error =
+    unfit === undefined
+      ? unlaid(plane, measured.told)
+      : { path: `/goal/${"sideLength" in goal ? "side-length" : "perimeter"}`, message: unfit };
+  if (error === undefined) return measured;
+  errors.push(error);
+  return undefined;
 }
 
 /** What the kind's limits do not hold, said at the goal. */
@@ -966,9 +1215,47 @@ function madeOf(scene: SceneRead, errors: SceneError[]): Made | undefined {
 }
 
 /**
+ * The sum two sticks moved make true, and the thing of the box it is where the scene has one: the
+ * scene is one a learner can answer only where the text is not true as it stands, no one stick
+ * mends it, and two make one sum, of the box where there is one. Undefined with its error added
+ * otherwise.
+ */
+function mendedOf(
+  scene: SceneRead,
+  errors: SceneError[],
+): Pick<Scene, "made" | "mended"> | undefined {
+  // The goal is read on a sum alone.
+  const digits = scene.digits as Digits;
+  const refused = (path: string, message: string) => {
+    errors.push({ path, message });
+    return undefined;
+  };
+  const one = oneMoves(digits).find(({ text }) => sumHolds(text));
+  if (sumHolds(digits.text)) return refused("/text", "a sum that is not true yet");
+  if (one !== undefined) {
+    return refused("/text", `a sum one stick moved leaves untrue: one makes ${one.text}`);
+  }
+  const boxed = scene.sums.length > 0;
+  const things = (text: string) => scene.sums.filter(({ sum }) => sum === text);
+  const made = twoMoves(digits).filter(({ text }) => !boxed || things(text).length > 0);
+  const [mended, ...more] = made;
+  if (mended === undefined || more.length > 0) {
+    const makes =
+      mended === undefined ? "" : `: they make ${made.map(({ text }) => text).join(" and ")}`;
+    return boxed
+      ? refused("/box", `a box that holds one sum two sticks moved make${makes}`)
+      : refused("/goal/move-two", `a sum two sticks moved make true one way${makes}`);
+  }
+  const { text, moves } = mended;
+  const [thing] = things(text);
+  const witness = { moves: moves.map(({ from, to }) => ({ from, to })), text };
+  return { mended, made: thing === undefined ? null : { thing: thing.id, witness } };
+}
+
+/**
  * What the goal counts or makes, as the scene is read; undefined with its error added where the
- * kind's limits do not hold the count, the sticks cut pieces it does not read, or one stick moved
- * makes no one thing of the box.
+ * kind's limits do not hold the count, the sticks cut pieces it does not read, or one stick moved,
+ * or two, make no one thing.
  */
 function countedOf(
   scene: SceneRead,
@@ -979,17 +1266,23 @@ function countedOf(
   const { goal } = scene;
   if (goal === null || "reach" in goal || "round" in goal || "rectangle" in goal) return nothing;
   if ("pairs" in goal) return nothing;
+  if ("stroke" in goal) {
+    if (goal.stroke === "one-stroke") return nothing;
+    const read = strokesOf(scene, goal.stroke, errors);
+    return read === undefined ? undefined : { ...nothing, ...read };
+  }
   if ("area" in goal) {
     // The goal is read on squared paper alone.
     const area = areaOf(scene.squares as Squares, goal.area, errors);
     return area === undefined ? undefined : { ...nothing, area };
   }
-  if ("perimeter" in goal || "sideLength" in goal) {
-    const lengths =
-      scene.plane === null
-        ? paperPerimeter(scene, errors)
-        : planeLengths(scene.plane, goal, errors);
+  if ("perimeter" in goal || "sideLength" in goal || "shorts" in goal || "planeArea" in goal) {
+    const lengths = lengthsOf(scene, goal, errors);
     return lengths === undefined ? undefined : { ...nothing, lengths };
+  }
+  if ("moveTwo" in goal) {
+    const mended = mendedOf(scene, errors);
+    return mended === undefined ? undefined : { ...nothing, ...mended };
   }
   if ("moveOne" in goal) {
     const made = madeOf(scene, errors);
@@ -1042,40 +1335,49 @@ function countedOf(
 }
 
 /**
- * The moves of sticks the solver tries on a text: under a text to reach, those that bring the
- * sticks nearer to it, and under any other goal none, since no stick moved brings a state nearer
- * to a thing chosen. A state counts its moves, so every move listed leads to a new state, and a
- * state reached by a longer way than the fewest is outside the scene's graph.
+ * The moves of sticks the solver tries on a text: under a text to reach, or a sum two sticks make
+ * that the learner lays, those that bring the sticks nearer to it, and under any other goal none,
+ * since no stick moved brings a state nearer to a thing chosen. A state counts its moves, so every
+ * move listed leads to a new state, and a state reached by a longer way than the fewest is outside
+ * the scene's graph.
  */
 function stickMoves(scene: Scene, state: State): readonly Move[] {
   const { digits, goal } = scene;
-  if (digits === null || goal === null || !("reach" in goal)) return [];
+  const target =
+    goal !== null && "reach" in goal
+      ? goal.reach
+      : scene.made === null
+        ? (scene.mended?.layout ?? null)
+        : null;
+  if (digits === null || target === null) return [];
   const plays = { move: scene.plays.has("move"), lay: scene.plays.has("lay") };
-  return towards(digits, layoutAt(scene, state), goal.reach, plays);
+  return towards(digits, layoutAt(scene, state), target, plays);
 }
 
 /**
  * The kind dots with its limits of states and of work, which hold the scene's own graph and the
  * graph of picks the count reads alike. It refuses what is no move, not-a-move — a push of no way
- * and a length written in another form among them —; a side walked, or a length written on one, that
- * the figure lacks, no-side; a side walked that does not lead on from the ladybird, not-next, or
- * once she has gone all round, walked-round; a length written before she has, walk-first, or on a
- * side whose length is given, given; a move of an
- * operation the scene does not play, op-not-in-scene, a copy let go being of the operation keep;
- * a pick of no piece of the drawing, no-piece; a copy kept of no piece shaded, none-picked, or of
- * the pieces of a copy kept already, kept; a copy let go that the state does not hold, no-copy;
- * bands checked that are no list of one or more, or name one twice, not-a-move, or name what is
- * no band of the scene, no-band; a stick laid where one lies, taken, or on what is no empty place
- * of the scene and no place of its text, no-place; a stick lifted from a place that holds none,
- * no-stick, or put on a place of another number or of a sign, other-number; where a stick goes
- * across, the stick of an equals, equals-stays, and the last one of a symbol, last-stick; two
- * halves joined that are no two cells of the sheet, not-a-move or no-cell, one of them no half,
- * no-half, or joined already, joined; a supposition of another form than the picture takes,
- * not-a-move, or of a side the figure lacks, no-side, or of a stick that cannot be moved so, by the
- * code of its move; and a choice of a
- * thing the box lacks, not-in-box. A piece picked again is let go, and so are the thing chosen
- * and the very bands checked, and the very supposition laid; a stick laid stays, and so do two
- * halves joined.
+ * and a length written in another form among them —; a side walked, or a length written on one,
+ * that the figure lacks, no-side; a side walked that does not lead on from the ladybird, not-next,
+ * or once she has gone all round, walked-round; a length written before she has, walk-first, or on
+ * a side whose length is given, given; a side said by the short ones that the part has not,
+ * not-in-part; a move of an operation the scene does not play, op-not-in-scene, a copy let go being
+ * of the operation keep; a pick of no piece of the drawing, no-piece; a copy kept of no piece
+ * shaded, none-picked, or of the pieces of a copy kept already, kept; a copy let go that the state
+ * does not hold, no-copy; bands checked that are no list of one or more, or name one twice,
+ * not-a-move, or name what is no band of the scene, no-band; a stick laid where one lies, taken, or
+ * on what is no empty place of the scene and no place of its text, no-place; a stick lifted from a
+ * place that holds none, no-stick, or put on a place of another number or of a sign, other-number;
+ * where a stick goes across, the stick of an equals, equals-stays, and the last one of a symbol,
+ * last-stick; two halves joined that are no two cells of the sheet, not-a-move or no-cell, one of
+ * them no half, no-half, or joined already, joined; the pencil led to no point of the figure,
+ * no-point, to the one it stands at, here, where no line leads from there, no-line, or along a line
+ * drawn, drawn, or to any once the figure is whole, whole; a supposition of another form than the
+ * picture takes, not-a-move, or of a side the figure lacks, no-side, of an outer rectangle no path
+ * makes, no-outer, or of a stick or a stroke that cannot go so, by the code of its move; and a
+ * choice of a thing the box lacks, not-in-box. A piece picked again is let go, and so are the thing
+ * chosen and the very bands checked, and the very supposition laid; a stick laid stays, and so do
+ * two halves joined and a line drawn.
  */
 export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -1091,8 +1393,11 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (counted === undefined) return { ok: false, errors };
       const scene: Scene = { ...read.scene, ...counted };
       const count = countOf(scene);
-      // A box of lengths to write holds what the sides take, not the answer.
-      const boxed = scene.box.length + scene.sums.length > 0 && !scene.plays.has("write");
+      // A box of lengths to write, or of short sides, holds what the sides take, not the answer.
+      const boxed =
+        scene.box.length + scene.sums.length > 0 &&
+        !scene.plays.has("write") &&
+        !scene.plays.has("measure");
       if (count !== null && boxed && count > maxNumber) {
         // No box can hold such a count, so the scene is told that, not that its box lacks it.
         return refused({
@@ -1103,7 +1408,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (count !== null && boxed && !scene.box.includes(count)) {
         return refused({ path: "/box", message: "a box that holds the count" });
       }
-      const unwritable = unwritableOf(scene);
+      const unwritable = unwritableOf(scene) ?? unmeasuredOf(scene);
       return unwritable === undefined ? { ok: true, scene } : refused(unwritable);
     },
 
@@ -1117,8 +1422,10 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         moves: 0,
         walked: [],
         written: scene.plane?.sides.map(() => null) ?? [],
+        measured: measuresOf(scene, null),
         pushed: [],
         joined: [],
+        drawn: undrawnYet,
         supposed: null,
         chosen: null,
       }),
@@ -1129,11 +1436,12 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
     // Each piece in the order of the numbers; the copy of the next figure of the count in order,
     // where the pieces shaded are it; each empty place with no stick laid, in the order of the
     // names' code units; the moves of a text's sticks towards the text to reach; the side that
-    // leads on from the ladybird; the length of the next side to write in order; the steps not
-    // pushed yet, where the goal is their rectangle; each two halves not joined yet, where the goal
-    // is every one joined; then each thing of the box in its order. No copy is let go, no band is
-    // checked, no reading supposed and under any other goal no step pushed and no half joined: each
-    // lays what a figure is and brings no state to the goal.
+    // leads on from the ladybird; the length of the next side to write in order, or the short sides
+    // of the next one to say; the steps not pushed yet, where the goal is their rectangle; each two
+    // halves not joined yet, where the goal is every one joined; the next point of a stroke that
+    // draws the rest of the figure, where the goal is one; then each thing of the box in its
+    // order. No copy is let go, no band is checked, no reading supposed and under any other goal no
+    // step pushed and no half joined: each lays what a figure is and brings no state to the goal.
     moves(scene: Scene, state: State): readonly Move[] {
       const laid = laidPlaces(scene, state);
       return [
@@ -1150,8 +1458,10 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         ...stickMoves(scene, state),
         ...nextWalk(scene, state),
         ...nextWrite(scene, state),
+        ...nextMeasured(scene, state),
         ...nextPushes(scene, state),
         ...nextJoins(scene, state),
+        ...nextDraws(scene, state),
         ...(scene.plays.has("choose")
           ? [...scene.box, ...scene.sums.map((sum) => sum.id)].map(
               (thing): Move => ({ choose: thing }),
@@ -1169,8 +1479,14 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
       if (goal !== null && "rectangle" in goal) {
         return pushedOf(scene, state).length === ways.length;
       }
+      if (drawsWhole(scene)) return isWhole(scene.drawing, drawnOf(scene, state));
       if (goal !== null && "pairs" in goal) {
         return joinedOf(scene, state).length === allHalves(scene.squares as Squares).length;
+      }
+      // The sum two sticks make is met as they lie, however a learner came to it.
+      const { mended } = scene;
+      if (mended !== null && shifts(scene) && sameLayout(layoutAt(scene, state), mended.layout)) {
+        return true;
       }
       const answer = scene.made?.thing ?? countOf(scene);
       if (answer === null) return false;
@@ -1178,6 +1494,7 @@ export function dotsKind(limit: number, workLimit: number): Kind<Scene, State, M
         chosenOf(scene, state) === answer ||
         (scene.figures !== null && everyFigure(scene.figures, keptOf(scene, state))) ||
         rowGrown(scene, state) ||
+        allMeasured(scene, measuredOf(scene, state)) ||
         writtenMeets(scene, state)
       );
     },

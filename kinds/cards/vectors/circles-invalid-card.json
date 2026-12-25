@@ -1,5 +1,5 @@
 {
-  "description": "Number cards the reading refuses as their schema does: a number and a picture on one card, a number past 100.",
+  "description": "Number cards the reading refuses as their schema does: a number and a picture on one card, a number past 1000.",
   "scene": {
     "groups": [
       {
@@ -12,7 +12,7 @@
           },
           {
             "id": "y",
-            "number": 101
+            "number": 1001
           }
         ]
       }
@@ -40,7 +40,7 @@
       },
       {
         "path": "/groups/0/cards/1/number",
-        "message": "a whole number from 0 to 100"
+        "message": "a whole number from 0 to 1000"
       }
     ]
   }

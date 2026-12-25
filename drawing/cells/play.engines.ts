@@ -310,6 +310,8 @@ export async function touch(page: Tab, scene: Vector["scene"], move: Move): Prom
       // the line is its own.
       const band = at.get(fold.line);
       if (band === undefined) throw new Error(`the widget reports no line ${fold.line}`);
+      // A slanting line runs from corner to corner of its part's box, and no other crosses it there.
+      if (/^d/.test(fold.line)) return click(page, band);
       const across = band.width >= band.height;
       return page.mouse.click(
         band.x + band.width * (across ? 0.25 : 0.5),

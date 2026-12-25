@@ -177,11 +177,11 @@ describe("the handles of expr through the shell", () => {
     await refused("expr-lesson-key", "choose", "not-in-box", { card: 11 });
     await refused("expr-lesson-key", "suppose", "op-not-in-scene", { number: 10 });
     await refused("rules-mouse-eight-runs", "fill", "op-not-in-scene", { at: "tile-1", card: 1 });
-    await refused("expr-lesson-fork", "suppose", "bad-arguments", { number: 1001 });
+    await refused("expr-lesson-fork", "suppose", "bad-arguments", { number: 10_001 });
     await refused("expr-lesson-3-fork", "suppose", "not-a-number", { number: 100 });
     await refused("expr-lesson-key", "fill", "bad-arguments", { at: "box-10", card: 10 });
-    await refused("expr-lesson-key", "choose", "bad-arguments", { card: "+1001" });
-    await refused("expr-lesson-3-key", "choose", "bad-arguments", { card: "×11" });
+    await refused("expr-lesson-key", "choose", "bad-arguments", { card: "+10001" });
+    await refused("expr-lesson-3-key", "choose", "bad-arguments", { card: "×13" });
     await refused("expr-lesson-3-key", "fill", "not-in-box", { at: "turn-op-1", card: "÷4" });
     await refused("expr-lesson-key", "choose", "bad-arguments", { card: "triple" });
     await refused("expr-double-key", "fill", "wrong-card", { at: "turn-op-1", card: 14 });

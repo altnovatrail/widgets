@@ -1,23 +1,26 @@
 // What the learner's touch and keys mean on the panel of tree, with no DOM: a touch that starts and
 // ends on the same target is a tap there, and each target plays one move. In the mode of ways a
 // node laid and not grown with children to grow, anywhere in its cell, plays grow, where the scene
-// plays it; an option plays choose, which the rules let go at a second tap on the option chosen.
-// In either mode a target takes a finger a little past its box, where nothing else laid is in its way.
+// plays it; an option plays choose, which the rules let go at a second tap on the option chosen. In
+// either mode a target takes a finger a little past its box, where nothing else laid is in its way.
 // The root grown, a node grown, a leaf, a tick cell, a group of the choices and its things take no
 // tap: they are the pen's, or the state's. The move of a fork's option, grow-all, is no tap: a
 // lesson's fork plays it by its view. In the mode of coins a coin of a holder left, any of its
 // value, plays take, and a kind of the strip take or guess, as the scene plays them, but for a tray
-// full; a holder an option names, anywhere on its label or frame but a coin that takes, and an
-// option play choose. A good, its tag and the tray take no tap, nor a coin taken or hidden but as
-// part of a holder that chooses. The arrows move a cursor along the targets
-// — the nodes top down, then the options; each holder's coins and the holder, the strip, the
-// options —, and Enter or Space taps there. What the panel says after a tap is the part it acted
-// on as it stands: the node grown, the option or the holder chosen or let go, the tray a take fills
-// — the coin taken where the scene has no tray —, the hidden coins a guess tries.
+// full; the button beside the table plays keep once a coin lies in the tray, whatever it makes, so
+// that the rules say why it is no payment; a holder an option names, anywhere on its label or frame
+// but a coin that takes, and an option play choose. A good, its tag and the tray take no tap, nor a
+// coin taken or hidden but as part of a holder that chooses. The arrows move a cursor along the
+// targets — the nodes top down, then the options; each holder's coins and the holder, the strip,
+// the options —, and Enter or Space taps there. What the panel says after a tap is the part it
+// acted on as it stands: the node grown, the option or the holder chosen or let go, the tray a take
+// fills — the coin taken where the scene has no tray —, the hidden coins a guess tries, the line of
+// the table a payment kept becomes.
 
 import { coinAt, coinPart, HIDDEN, kindPart, TRAY, takenCount } from "../../kinds/tree/coins.js";
-import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
+import { keptIn, type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
+import { inTable, KEEP, kindsOf, lineOf, wayPart } from "../../kinds/tree/table.js";
 import type { Box } from "../frame.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import type { CoinsLayout } from "./coinsLayout.js";
@@ -51,8 +54,10 @@ export function targets(l: Layout, scene: Scene, state: State): readonly Target[
  * What a tap may land on at a state of coins, in the keys' order: where the scene plays take and
  * the tray has room, each coin of a holder not taken and not hidden, in its place; each holder an
  * option names, where it plays choose, after its coins, so a tap on a coin takes it; the strip's
- * kinds, where it plays take and the tray has room, or guess; and the options, where it plays
- * choose. Each move is one the rules take.
+ * kinds, where it plays take and the tray has room, or guess; the button that keeps the tray's
+ * payment, where the panel lays it and a coin lies in the tray; and the options, where it plays
+ * choose. Each move is one the rules take, but a payment kept that is not the price or stands in
+ * the table already.
  */
 export function coinTargets(l: CoinsLayout, scene: Scene, state: State): readonly Target[] {
   const coins = scene.coins;
@@ -84,13 +89,19 @@ export function coinTargets(l: CoinsLayout, scene: Scene, state: State): readonl
     if (scene.guess) return [{ id: k.id, box: k.box, move: { guess: k.value }, said: hidden?.id }];
     return [];
   });
+  const line = lineOf(kindsOf(coins), taken);
+  const above = keptIn(scene, state).filter((way) => inTable(way, line) < 0).length;
+  const keep: Target[] =
+    l.keep === null || takenCount(taken) === 0
+      ? []
+      : [{ id: KEEP, box: l.keep, move: { keep: true }, said: wayPart(above + 1) }];
   const options = scene.choose
     ? l.options.map((o): Target => {
         const id = optionPart(o.option.id);
         return { id, box: o.box, move: { choose: o.option.id } };
       })
     : [];
-  return [...holders, ...strip, ...options];
+  return [...holders, ...strip, ...keep, ...options];
 }
 
 /**
@@ -174,14 +185,15 @@ export const reachOf = (l: TreeLayout, scene: Scene, state: State): readonly Tar
 /**
  * The parts a move acts on, by their IDs: a lesson's next tap marks them — the node a grow grows,
  * the option a choice chooses, the coin or the kind a take takes, any coin of a holder's value by
- * the first of them, which stays laid while one of its value is left, the kind a guess tries. A
- * fork's grow-all is no tap and marks none.
+ * the first of them, which stays laid while one of its value is left, the kind a guess tries, the
+ * button that keeps a payment. A fork's grow-all and a line it supposes are no taps and mark none.
  */
 export function movedParts(stage: { readonly move: Move }, scene?: Scene): readonly string[] {
   const { move } = stage;
   if ("grow" in move) return [move.grow];
   if ("choose" in move) return [optionPart(move.choose)];
   if ("guess" in move) return [kindPart(move.guess)];
+  if ("keep" in move) return [KEEP];
   if (!("take" in move)) return [];
   const coin = scene?.coins ? coinAt(scene.coins, move.take) : null;
   if (coin === null || coin.value === HIDDEN) return [move.take];

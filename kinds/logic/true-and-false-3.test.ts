@@ -195,7 +195,8 @@ describe("a person's sentence", () => {
     for (const name of people) {
       const { look, tellers } = truthOf(sceneOf(name));
       expect(look, name).toBe("people");
-      for (const { text } of tellers) expect(text, name).not.toMatch(/\b(left|right)\b/);
+      for (const { text } of tellers.flatMap((t) => t.sentences))
+        expect(text, name).not.toMatch(/\b(left|right)\b/);
     }
   });
 });

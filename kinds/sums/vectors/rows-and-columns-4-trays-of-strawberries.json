@@ -1,0 +1,169 @@
+{
+  "description": "The fourth task of the lesson's own of grade 4's rows and columns, the twin of rows-and-columns-trays-of-strawberries: a magic square with 47 and 25 at the ends of a diagonal, so 36 in the middle, and 30 under 47: 77 is 36 and 41. 53 on the \"?\"; then 36, 31 in the corner and 41; 108, a whole line, chosen, then 41.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[47, null, "?"], [30, null, null], [null, null, 25]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [31, 36, 41, 53, 108],
+    "goal": {
+      "value": "slot-3"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 53
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 53
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 36
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 53,
+            "slot-5": 36
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 31
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 53,
+            "slot-5": 36,
+            "slot-7": 31
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 41
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 41,
+            "slot-5": 36,
+            "slot-7": 31
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 108
+        },
+        "state": {
+          "filled": {},
+          "chosen": 108
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 41
+        },
+        "state": {
+          "filled": {},
+          "chosen": 41
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 41,
+    "asks": "value",
+    "witness": {
+      "at": "slot-3",
+      "steps": [
+        {
+          "place": "slot-6",
+          "lost": 10000,
+          "left": [42],
+          "by": ["line-row-2", "line-diagonal-1"],
+          "shared": ["slot-5"],
+          "rests": [30, 72]
+        },
+        {
+          "place": "slot-2",
+          "lost": 10000,
+          "left": [20],
+          "by": ["line-row-1", "line-column-3"],
+          "shared": ["slot-3"],
+          "rests": [47, 67]
+        },
+        {
+          "place": "slot-8",
+          "lost": 10000,
+          "left": [52],
+          "by": ["line-row-2", "line-column-2"],
+          "shared": ["slot-5"],
+          "rests": [72, 20]
+        },
+        {
+          "place": "slot-3",
+          "lost": 10000,
+          "left": [41],
+          "by": ["line-row-1", "line-row-2", "line-row-3", "line-diagonal-2"]
+        },
+        {
+          "place": "slot-5",
+          "lost": 10000,
+          "left": [36],
+          "by": ["line-row-1", "line-row-2"],
+          "shared": [],
+          "rests": [108, 72]
+        },
+        {
+          "place": "slot-7",
+          "lost": 10000,
+          "left": [31],
+          "by": ["line-row-1", "line-row-3"],
+          "shared": [],
+          "rests": [108, 77]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "description": "A task of Сам of the lesson ages, grade 4: nine years ago the parrot was 1 part, Sami 2 and the tortoise 6, and each has 9 years more now, 90 in all. Without the three 9s 9 parts are 63, a part is 7, and Sami is 23. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "parrot",
+          "label": "Parrot",
+          "units": 1,
+          "more": 9
+        },
+        {
+          "id": "sami",
+          "label": "Sami",
+          "units": 2,
+          "more": 9
+        },
+        {
+          "id": "tortoise",
+          "label": "Tortoise",
+          "units": 6,
+          "more": 9
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 90
+        },
+        {
+          "over": "sami",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "23"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 23,
+    "asks": "value",
+    "witness": {
+      "unit": 7,
+      "bars": {
+        "parrot": 16,
+        "sami": 23,
+        "tortoise": 51
+      }
+    }
+  }
+}

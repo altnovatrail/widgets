@@ -1,0 +1,136 @@
+{
+  "description": "The second step of the key of grade 4's lesson on what never changes, a goal of its own: two cups more of the five, so that four stand, two moves from the start and one from the step's. Two that stand turned back, or one of each, is no way to it.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 5,
+      "turn": 2
+    },
+    "moves": ["turn"],
+    "log": 5,
+    "goal": {
+      "up": 4
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 4
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 2,
+            "down": 0
+          }
+        },
+        "state": {
+          "up": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 1
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "up": 4
+      }
+    ]
+  }
+}

@@ -7,19 +7,22 @@
 // sides, "row-1-left", each item by its place on its side, "row-1-left-2", its "=", "row-1-eq", and
 // each number of the box, "number-4". Where the scene joins its rows, the place of the new row is
 // "sum", under the rows and over the "?" row, and what the state has in it its sides, items and "=" as
-// a row's, "sum-left-3", with no number of its own; the button that halves it is "halve". They follow the scene alone, never the layout, so a part
+// a row's, "sum-left-3", with no number of its own; the button that halves it is "halve", and
+// where a row comes off a row the button that shares it is "share". They follow the scene alone, never the layout, so a part
 // keeps its ID on an iPad and on a phone; on a scene of moves the things on the pans follow the
 // state, as the moves leave them, and the balance of the "?" a goal of a count asks is "asked": the
 // things asked on its "asked-left", "asked-left-book", and what the swaps make of them on its
 // "asked-right", "asked-right-apple-3", or a "?" there where no swap lays on it. The numbers beside
-// balances are "number-4" as beside rows.
+// balances are "number-4" as beside rows. Where the learner weighs things alike, each is "thing-3", by
+// its place among the letters, wherever it lies; those off the balance lie in "beside"; the balance is
+// "b1" with its pans, the button that weighs "weigh", and a row of the log "log-2".
 //
 // A lesson's step may hide the row of the chain, whole, by naming any of its places or gaps, so that
 // the row comes on one scene from a later step with every part above it where it stood; the balance
 // of the "?" a swap lays on, whole, by naming it or either pan, its room kept; an option,
 // by its ID, and every option once each is named; and a number among the options, by its ID, and
 // the box whole once each is named — the box has no part of its own to name; and the button "halve",
-// by its ID, its room kept. Nothing else of the kind hides.
+// "share" or "weigh", by its ID, its room kept. Nothing else of the kind hides.
 import { hiddenSection } from "../hidden.js";
 import { type Holds, heldIn, heldInAll, joinedOf } from "./join.js";
 import type { Scene } from "./kind.js";
@@ -33,6 +36,7 @@ import {
   numberPart,
   optionPart,
 } from "./scene.js";
+import { isTrial } from "./trial.js";
 
 export { isRows };
 
@@ -48,15 +52,34 @@ export type Part =
   | { readonly id: string; readonly of: "gap"; readonly places: readonly [number, number] }
   | { readonly id: string; readonly of: "item"; readonly n: number; readonly side: Side }
   | { readonly id: string; readonly of: "eq"; readonly n: number }
-  | { readonly id: string; readonly of: "sum" | "halve" }
+  | { readonly id: string; readonly of: "alike" | "log"; readonly n: number }
+  | { readonly id: string; readonly of: "sum" | "button" | "beside" }
   | { readonly id: string; readonly of: "number"; readonly number: number };
 
 /** The part of the pill under a balance's foot that shares both its pans, the balance from 1. */
 export const sharePart = (n: number): string => `b${n}-share`;
 
-/** The part of the place of the new row, which leads its sides' and items' too, and of its button. */
+/**
+ * The part of the place of the new row, which leads its sides' and items' too, and of its button: the
+ * one that halves it, or, where a row comes off a row, the one that shares what is left.
+ */
 export const SUM = "sum";
 export const HALVE = "halve";
+export const SHARE = "share";
+export const buttonPart = (scene: Pick<Given, "joinLess">): string =>
+  scene.joinLess ? SHARE : HALVE;
+
+/**
+ * The parts of a scene whose learner weighs things alike: a thing by its place among the letters and
+ * a weighing of the log, both from 1, the things' room beside the balance, and the button.
+ */
+export const trialPart = (n: number): string => `thing-${n}`;
+export const logPart = (n: number): string => `log-${n}`;
+export const TRAY = "beside";
+export const WEIGH = "weigh";
+
+/** Whether the button that weighs is laid: the step does not hide it. */
+export const weighLaid = (hidden: readonly string[]): boolean => !hidden.includes(WEIGH);
 
 /** The part of a place of the row of the chain, from 1. */
 export const placePart = (place: number): string => `order-${place}`;
@@ -175,13 +198,15 @@ function writtenHeld(holds: Holds): Written | null {
 export const writtenSum = (scene: Given, state?: unknown): Written | null =>
   scene.join ? writtenHeld(heldIn(scene, joinedOf(scene, state))) : null;
 
-/** The new row with every row of the scene in it, the widest it is, where the scene lays its place. */
+/** The new row with the most it may hold, the widest it is, where the scene lays its place. */
 export const fullSum = (scene: Given): Written | null =>
   scene.join ? writtenHeld(heldInAll(scene)) : null;
 
-/** Whether the panel lays the button that halves the new row: its place laid, and the step not hiding it. */
-export const halveLaid = (scene: Pick<Given, "join">, hidden: readonly string[]): boolean =>
-  scene.join && !hidden.includes(HALVE);
+/** Whether the panel lays the new row's button: its place laid, and the step not hiding it. */
+export const buttonLaid = (
+  scene: Pick<Given, "join" | "joinLess">,
+  hidden: readonly string[],
+): boolean => scene.join && !hidden.includes(buttonPart(scene));
 
 /** The items of every row in order: each row's left side, then its right. */
 export const rowItemsOf = (scene: Pick<Scene, "balances" | "goal">): readonly RowItem[] =>
@@ -232,7 +257,7 @@ export const hiddenNumbers = (
 
 /**
  * The parts of rows of shapes and numbers, in order: each row, its sides, items and "=", the place of
- * the new row before the "?" row with what the state has in it, the button that halves it, then the
+ * the new row before the "?" row with what the state has in it, its button, then the
  * numbers of the box but those the step hides.
  */
 function rowsParts(scene: Scene, hidden: readonly string[], state: unknown): Part[] {
@@ -254,13 +279,27 @@ function rowsParts(scene: Scene, hidden: readonly string[], state: unknown): Par
     ...(scene.join ? [{ id: SUM, of: "sum" } as const] : []),
     ...(sum === null ? [] : within(sum)),
     ...rows.filter((r) => r.asked).flatMap(rowOf),
-    ...(halveLaid(scene, hidden) ? [{ id: HALVE, of: "halve" } as const] : []),
+    ...(buttonLaid(scene, hidden) ? [{ id: buttonPart(scene), of: "button" } as const] : []),
     ...scene.box.flatMap((number): Part[] => {
       const id = numberPart(number);
       return gone.has(id) ? [] : [{ id, of: "number", number }];
     }),
   ];
 }
+
+/** The parts of the learner's weighing: the things, their room, the balance, the button and the log. */
+const trialParts = (letters: number, log: number, hidden: readonly string[]): Part[] => [
+  ...Array.from(
+    { length: letters },
+    (_, i): Part => ({ id: trialPart(i + 1), of: "alike", n: i + 1 }),
+  ),
+  { id: TRAY, of: "beside" },
+  { id: "b1", of: "balance", n: 1 },
+  { id: "b1-left", of: "pan", n: 1, side: "left" },
+  { id: "b1-right", of: "pan", n: 1, side: "right" },
+  ...(weighLaid(hidden) ? [{ id: WEIGH, of: "button" } as const] : []),
+  ...Array.from({ length: log }, (_, i): Part => ({ id: logPart(i + 1), of: "log", n: i + 1 })),
+];
 
 /** The things of a pan of a state, as items: its numbers lie on no pan of balances drawn. */
 export const heldItems = (pan: Pan): Item[] =>
@@ -316,9 +355,11 @@ export const ASKED = "asked";
  * hides; the "?" of a goal of a count, unless the step hides it; the options but those the step's
  * hidden parts hide; each place of the row followed by the gap after it, none of them where the
  * step's hidden parts hide the row. On a scene of moves the things are those the state holds. Rows
- * of shapes and numbers give their own, those of a new row the state's. Any other ID hides nothing.
+ * of shapes and numbers give their own, those of a new row the state's, and so does the learner's
+ * weighing. Any other ID hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state?: unknown): Part[] {
+  if (isTrial(scene)) return trialParts(scene.alike.letters.length, scene.alike.log, hidden);
   if (isRows(scene)) return rowsParts(scene, hidden, state);
   const held = pansOf(scene, state);
   const shares = scene.moves.includes("share");

@@ -1,0 +1,185 @@
+{
+  "description": "A die that leaves a print of its lowest face on every square, right, to the front twice and right twice: 3, 5, 1, 2, 4 and 5, 20 in all.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 4,
+        "front": 1,
+        "right": 5
+      }
+    ],
+    "track": {
+      "ways": ["right", "front", "front", "right", "right"],
+      "prints": true
+    },
+    "box": [
+      {
+        "number": 15
+      },
+      {
+        "number": 17
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 21
+      }
+    ],
+    "goal": {
+      "prints": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 1
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 4
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 5
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 6
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "20",
+          "eye": null,
+          "square": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 4,
+          "front": 1,
+          "right": 5
+        },
+        {
+          "top": 2,
+          "front": 1,
+          "right": 4
+        },
+        {
+          "top": 6,
+          "front": 2,
+          "right": 4
+        },
+        {
+          "top": 5,
+          "front": 6,
+          "right": 4
+        },
+        {
+          "top": 3,
+          "front": 6,
+          "right": 5
+        },
+        {
+          "top": 2,
+          "front": 6,
+          "right": 3
+        }
+      ],
+      "prints": [3, 5, 1, 2, 4, 5]
+    }
+  }
+}

@@ -23,7 +23,7 @@ import { optionPart, ringPart } from "../../kinds/sums/targets.js";
 import type { Point } from "../frame.js";
 import { type Aimed, cursorSaid, inAimed, type StagePart } from "../panel.js";
 import type { Layout } from "./layout.js";
-import { targetsOf } from "./shown.js";
+import { ofDigits, targetsOf } from "./shown.js";
 import { type Language, said } from "./text.js";
 
 /** A ring a tap throws a dart into: its board's ID, its number from 1, the centre, and its edges. */
@@ -133,6 +133,10 @@ export function tapOn(
   return { move: held === target.card ? { take: put } : { fill: put }, place: null };
 }
 
+/** Whether a 0 of the box may be tapped into a number's first place, which the rules refuse. */
+const mayStartWithZero = ({ number, places, box }: Scene): boolean =>
+  number !== null && typeof places[0]?.holds !== "number" && box?.includes(0) === true;
+
 /**
  * Whether a tap on a scene may be refused, on the line under the panel that only such a scene keeps:
  * by the rules, a choice of a card of a pool whose every card is in a place, a 0 first in a number,
@@ -140,7 +144,10 @@ export function tapOn(
  * scene takes no choice.
  */
 export const mayRefuse = (scene: Scene): boolean =>
-  scene.once || scene.throws > 0 || (scene.box !== null && !scene.chooses);
+  scene.once ||
+  mayStartWithZero(scene) ||
+  scene.throws > 0 ||
+  (scene.box !== null && !scene.chooses);
 
 /** The words a tap on a scene may bring to the line under the panel, by what may be refused there. */
 export function refusalWords(scene: Scene, lang: Language): readonly string[] {
@@ -148,10 +155,10 @@ export function refusalWords(scene: Scene, lang: Language): readonly string[] {
   const w = said(lang);
   return [
     ...(scene.once ? [w.used] : []),
-    ...(scene.number !== null && scene.box?.includes(0) === true ? [w.firstZero] : []),
+    ...(mayStartWithZero(scene) ? [w.firstZero] : []),
     ...(scene.throws > 0 ? [w.noDart] : []),
     ...(scene.box !== null && !scene.chooses
-      ? [scene.column === null ? w.placeFirst : w.placeFirstDigit]
+      ? [ofDigits(scene) ? w.placeFirstDigit : w.placeFirst]
       : []),
     w.refused,
   ];
@@ -191,7 +198,7 @@ export const dartsLeft = (scene: Scene, state: State): number =>
  * spent, a 0 first in a number, every dart thrown, or another reason —; or the part it
  * acted on as it stands, the place a fill filled or a take emptied, the card or option a choice chose or let go; after
  * a throw its ring and the darts left, which no later throw renumbers as it does the darts' parts;
- * nothing where it let a place go. Beside a column the cards are digits, and it says so.
+ * nothing where it let a place go. Beside a column, and a number with digits given, the cards are digits, and it says so.
  */
 export function tapSaid(
   tap: Tap,

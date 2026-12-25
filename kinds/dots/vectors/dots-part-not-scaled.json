@@ -1,0 +1,22 @@
+{
+  "description": "A part named on a figure that is not drawn to scale, whose lengths would tell none of it.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/part",
+        "message": "a figure drawn to scale, \"scaled\""
+      }
+    ]
+  }
+}

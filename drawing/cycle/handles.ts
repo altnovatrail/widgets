@@ -1,17 +1,19 @@
 // The handles of cycle beside the shell's, all of the class solve: the taps of the panel — a clock
 // of a dial that turns hopped by whole hours or by five minutes, or by the one the call says where
 // it turns by both, the peg of a wheel, a page or a
-// strip hopped by whole days, a clock or a day chosen — as the learner makes them, a hop of any
-// count but 0 as a fork's option makes it; a clock supposed turned with its hour kept, a fork's
-// option alone; and the solver's showings, the way the goal counts and the answer, both read off
-// the scene with no search. One handle a move serves every mode, its forms by `oneOf`: a clock
-// named is a dial's form, a day or the days alone the others'. A clock supposed names its clock,
-// and is no wheel's or page's. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part.
+// strip hopped by whole days, both of two clocks that part hopped by whole hours, a clock or a day
+// chosen, the 1st of a page laid under a day — as the learner makes them, a hop of any count but 0
+// as a fork's option makes it; what a fork's option alone supposes, a clock turned with its hour
+// kept, a wrong clock at a time, a month of another length; and the solver's showings, the way the
+// goal counts and the answer, both read off the scene with no search. One handle a move serves
+// every mode, its forms by `oneOf`: a clock named is a dial's form, a day or the hops alone the
+// others'. What is supposed is told by its own arguments: a clock on a dial, a time beside two
+// clocks that part, a length on a page. The kind has no handle of the class show of its own: the
+// shell's highlight shows a part.
 
 import file from "../../kinds/cycle/cycle.handles.json" with { type: "json" };
 import { clockPart, type HopMinutes } from "../../kinds/cycle/dial.js";
-import { type Move, onPage, onWheel, type Scene, type State } from "../../kinds/cycle/kind.js";
+import { type Move, onDial, type Scene, type State } from "../../kinds/cycle/kind.js";
 import { keptHour } from "../../kinds/cycle/scene.js";
 import type { Arguments, Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, sceneHandle, specIn } from "../handles.js";
@@ -33,8 +35,8 @@ function formHandle(name: string, made: (args: Arguments) => Move): CycleHandle 
   return {
     ...handle,
     run(args, hand) {
-      const dial = !onWheel(hand.scene) && !onPage(hand.scene);
-      if ((args.clock !== undefined) !== dial) return { ok: false, reason: "not-a-move" };
+      if ((args.clock !== undefined) !== onDial(hand.scene))
+        return { ok: false, reason: "not-a-move" };
       return handle.run(args, hand);
     },
   };
@@ -47,7 +49,7 @@ function formHandle(name: string, made: (args: Arguments) => Move): CycleHandle 
  */
 function hiddenClock(hand: Parameters<CycleHandle["run"]>[1], clock: unknown): boolean {
   const scene = hand.scene;
-  if (onWheel(scene) || onPage(scene) || typeof clock !== "string") return false;
+  if (!onDial(scene) || typeof clock !== "string") return false;
   return (
     hand.parts.length > 0 &&
     scene.among?.includes(clock) === true &&
@@ -78,9 +80,14 @@ export const cycleHandles: readonly CycleHandle[] = [
     return { hop: { clock: args.clock as string, by, ...minutes } };
   }),
   chooseHandle(),
-  formHandle("suppose", (args) => ({
-    suppose: { clock: args.clock as string, by: args.by as number, hour: keptHour },
-  })),
+  moveHandle(spec("begin"), (args): Move => ({ begin: args.day as string })),
+  formHandle("suppose", (args): Move => {
+    if (args.length !== undefined) return { suppose: { length: args.length as number } };
+    const by = args.by as number;
+    return args.clock === undefined
+      ? { suppose: { by, time: args.time as string } }
+      : { suppose: { clock: args.clock as string, by, hour: keptHour } };
+  }),
   sceneHandle(spec("show_best_path"), (scene: Scene) => wayShown(scene)),
   sceneHandle(spec("show_answer"), (scene: Scene) => answerShown(scene)),
 ];

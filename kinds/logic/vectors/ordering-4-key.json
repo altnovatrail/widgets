@@ -1,0 +1,230 @@
+{
+  "description": "The Key of grade 4's lesson ordering: Ida, Jo and Kai have a pet, a cap and a place in a queue each, three lists with a table each. The owl's child wears the red cap and the red cap is third, two clues that name nobody; Ida's cap is blue, Jo is not third, Ida has no cat, and the dog's child is not first. Who is first: Jo. The steps carry a cross from one table into the next and, once Kai is third, the ticks back.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "owl-red",
+        "thing": "owl",
+        "with": "red"
+      },
+      {
+        "id": "red-third",
+        "thing": "red",
+        "with": "third"
+      },
+      {
+        "id": "ida-blue",
+        "who": "ida",
+        "has": "blue"
+      },
+      {
+        "id": "jo-not-third",
+        "who": "jo",
+        "not": "third"
+      },
+      {
+        "id": "ida-no-cat",
+        "who": "ida",
+        "not": "cat"
+      },
+      {
+        "id": "dog-not-first",
+        "thing": "dog",
+        "not-with": "first"
+      }
+    ],
+    "table": true,
+    "box": ["ida", "jo", "kai"],
+    "goal": {
+      "match": {
+        "whose": "first"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ida"
+        },
+        "state": {
+          "chosen": "ida"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "kai"
+        },
+        "state": {
+          "chosen": "kai"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "jo"
+        },
+        "state": {
+          "chosen": "jo"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-jo"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ida",
+          "lost": ["cat"],
+          "left": ["dog", "owl"],
+          "by": ["ida-no-cat"]
+        },
+        {
+          "name": "ida",
+          "lost": ["red", "white"],
+          "left": ["blue"],
+          "by": ["ida-blue"]
+        },
+        {
+          "name": "ida",
+          "lost": ["owl"],
+          "left": ["dog"],
+          "by": ["owl-red"]
+        },
+        {
+          "name": "jo",
+          "lost": ["dog"],
+          "left": ["cat", "owl"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "kai",
+          "lost": ["dog"],
+          "left": ["cat", "owl"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "jo",
+          "lost": ["blue"],
+          "left": ["red", "white"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "kai",
+          "lost": ["blue"],
+          "left": ["red", "white"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ida",
+          "lost": ["first", "third"],
+          "left": ["second"],
+          "by": ["red-third", "dog-not-first"]
+        },
+        {
+          "name": "jo",
+          "lost": ["second", "third"],
+          "left": ["first"],
+          "by": ["jo-not-third", "one-each"]
+        },
+        {
+          "name": "jo",
+          "lost": ["red"],
+          "left": ["white"],
+          "by": ["red-third"]
+        },
+        {
+          "name": "jo",
+          "lost": ["owl"],
+          "left": ["cat"],
+          "by": ["owl-red"]
+        },
+        {
+          "name": "kai",
+          "lost": ["cat"],
+          "left": ["owl"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "kai",
+          "lost": ["white"],
+          "left": ["red"],
+          "by": ["owl-red"]
+        },
+        {
+          "name": "kai",
+          "lost": ["first", "second"],
+          "left": ["third"],
+          "by": ["red-third"]
+        }
+      ]
+    }
+  }
+}

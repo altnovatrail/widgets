@@ -1,0 +1,172 @@
+{
+  "description": "The twin of the task clocks-alarm-clock-beach-day: the watch at 6:00, five hours after an alarm clock that gains 9 minutes in every hour was set right, and the clock 45 minutes ahead of it, 6:45.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "6:00"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [45]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 9,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 9,
+              "60": 0
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -3,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -3,
+              "60": 1
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 4,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 4,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [6, 45],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [6, 0],
+      "minutes": 45,
+      "hops": {
+        "5": 9,
+        "60": 0
+      },
+      "lands": [[6, 5], [6, 10], [6, 15], [6, 20], [6, 25], [6, 30], [6, 35], [6, 40], [6, 45]],
+      "time": [6, 45],
+      "long": 9,
+      "short": [6, 7]
+    }
+  }
+}

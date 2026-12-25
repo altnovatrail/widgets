@@ -10,6 +10,7 @@
 import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { isObject } from "../../cores/json.ts";
 import { buttonPart, hourButtonPart, hourMinutes } from "../../kinds/cycle/dial.ts";
+import { headPart } from "../../kinds/cycle/page.ts";
 import {
   conformance,
   parts as partsOf,
@@ -101,6 +102,9 @@ type Move =
   | { hop: { clock: string; by: number; minutes?: number } }
   | { hop: { by: number } }
   | { suppose: { clock: string; by: number; hour: "kept" } }
+  | { suppose: { by: number; time: string } }
+  | { suppose: { length: number } }
+  | { begin: string }
   | { choose: string };
 export type Vector = Played<unknown, Move>;
 
@@ -121,10 +125,12 @@ const weekly = (scene: unknown): boolean =>
  * The parts a move's taps land on, in turn: a clock's button, of the move's hop where it turns by
  * both, the way it turns, a tap a hop; the
  * peg's «+7» for each week on where the scene has it, then «+1» or «−1» a day a tap; or the clock or
- * the day to choose. No tap supposes: the tutor's handle does.
+ * the day to choose, or the heading the 1st is laid under. No tap supposes: the tutor's handle
+ * does.
  */
 export function tapsOf(move: Move, scene?: unknown): string[] {
   if ("choose" in move) return [move.choose];
+  if ("begin" in move) return [headPart(move.begin)];
   if ("suppose" in move) return [];
   const { hop } = move;
   const days = Math.abs(hop.by);
@@ -154,7 +160,9 @@ export const taps = (move: Move, scene?: unknown): number =>
 /** A move as it is made: a tap on each part it names in turn, or the tutor's call at once. */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("suppose" in move) {
-    return byHandle(page, "suppose", { clock: move.suppose.clock, by: move.suppose.by });
+    // The handle takes a clock and its hops: that the hour is kept is the move's own word.
+    const { hour: _kept, ...args } = { hour: "kept", ...move.suppose };
+    return byHandle(page, "suppose", args);
   }
   if (atOnce(move, vector.scene)) return byHandle(page, "hop", move.hop);
   const at = await partsOf(page);

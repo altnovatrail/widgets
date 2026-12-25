@@ -153,6 +153,9 @@ export const cellsHandles: readonly CellsHandle[] = [
   move("paper_unfold", (args) => ({
     paper: { unfold: args as { readonly [name: string]: Json } },
   })),
+  move("paper_suppose", (args) => ({
+    paper: { suppose: args as { readonly [name: string]: Json } },
+  })),
   // The strip's two moves, an arrow put and the next arrow done, are a handle each.
   shownOnly(
     "strip_fill",

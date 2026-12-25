@@ -1,0 +1,101 @@
+{
+  "description": "A task of Сам: nine lamps, the fifth lit, exactly four switched at a move; eight are off, so two moves, the lit one left alone.",
+  "scene": {
+    "things": {
+      "look": "lamp",
+      "count": 9,
+      "up": [5],
+      "turn": 4
+    },
+    "moves": ["turn"],
+    "log": 4,
+    "goal": {
+      "up": 9
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        "state": {
+          "up": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        "state": {
+          "up": 9
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 3
+          }
+        },
+        "state": {
+          "up": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        "state": {
+          "up": 7
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "up": 9
+      }
+    ]
+  }
+}

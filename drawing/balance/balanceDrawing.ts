@@ -4,16 +4,18 @@
 // struck; the option chosen, the thing supposed with the balances that break it, the place chosen,
 // the number and the shape chosen, and the "=" of a tipped row, marked over the panel; on a scene
 // of moves the balances as the moves leave them, the thing chosen marked, what a fork supposes off
-// a pan or on it, and the line under the panel saying why the rules refused a move; the learner's
+// a pan or on it; where the learner weighs, the things with their letters, the balance's answer and the
+// log; and the line under the panel saying why the rules refused a move; the learner's
 // taps and keys as moves; and the marks of a lesson's step, the tutor's highlights and the keys'
 // cursor; and the solver's showings the tutor asks for — the lower pans and the option that answers
 // ringed, the chain laid faded on the row, on rows the shapes' numbers and the number asked written
 // in the solver's colour. What lies where and what a touch means is worked out in layout.ts,
-// rows.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts, rowShowing.ts and answer.ts; the
+// rows.ts, trialLayout.ts, picture.ts, gesture.ts, rowGesture.ts, showing.ts, rowShowing.ts and answer.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isRows, parts } from "../../kinds/balance/parts.js";
+import { isTrial, type TrialScene } from "../../kinds/balance/trial.js";
 import type { Surface, View } from "../../shell/widget.js";
 import type { Box } from "../frame.js";
 import type { Drawn } from "../line/shapes.js";
@@ -30,7 +32,7 @@ import {
 } from "./answer.js";
 import { type Target, tapOn, targets } from "./gesture.js";
 import { type Layout, layout, placed } from "./layout.js";
-import { rowFigures, type Shown, shownFigures } from "./picture.js";
+import { letteredFigures, rowFigures, type Shown, shownFigures } from "./picture.js";
 import {
   drawnItems,
   heldUnder,
@@ -51,7 +53,10 @@ import {
   rowThings,
   shownParts,
 } from "./showing.js";
-import { refusedSaid, said, tapSaid, weighSaid, weighWords } from "./text.js";
+import { refusedSaid, said, tapSaid, trialWords, weighSaid, weighWords } from "./text.js";
+import { type TrialTarget, trialTapOn } from "./trialGesture.js";
+import { buttonWords } from "./trialLayout.js";
+import { trialSaid } from "./trialShowing.js";
 import { type Held, weighTapOn } from "./weighGesture.js";
 
 type Seen = View<Scene, State, Move>;
@@ -69,8 +74,11 @@ type Chosen = {
 /** Whether a scene is of moves on the balances of things, laid at the pans its state holds. */
 const weighing = (scene: Scene): boolean => scene.moves.length > 0 && !isRows(scene);
 
+/** Whether the learner tries moves on a balance: those of the scene, or a weighing of things alike. */
+const tries = (scene: Scene): boolean => weighing(scene) || isTrial(scene);
+
 /** Whether what a scene's state holds changes the parts laid: on the pans, or in the new row. */
-const laidByState = (scene: Scene): boolean => weighing(scene) || scene.join;
+const laidByState = (scene: Scene): boolean => tries(scene) || scene.join;
 
 export class BalanceDrawing
   extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
@@ -94,21 +102,21 @@ export class BalanceDrawing
   }
 
   protected override buttons(scene: Scene): readonly string[] {
-    return parts(scene).flatMap(({ id, of }) => (of === "share" || of === "halve" ? [id] : []));
+    return parts(scene).flatMap(({ id, of }) => (of === "share" || of === "button" ? [id] : []));
   }
 
   // A move on the balances the rules refuse is said under the panel, and its undo and reset lie
   // over it, as a learner tries several moves.
   protected override refuses(scene: Scene): boolean {
-    return weighing(scene);
+    return tries(scene);
   }
 
   protected override barWords(scene: Scene): readonly string[] {
-    return weighWords(scene, this.lang);
+    return isTrial(scene) ? trialWords(this.lang) : weighWords(scene, this.lang);
   }
 
   protected override undoes(scene: Scene): boolean {
-    return weighing(scene);
+    return tries(scene);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -139,6 +147,10 @@ export class BalanceDrawing
   // A tap on a target: its move played, or the place or the shape it chooses and what the panel
   // says of it.
   protected entered(view: Seen, l: Layout, target: Target): void {
+    if ("alike" in target || "weigh" in target) {
+      this.#weighed(view, target);
+      return;
+    }
     if ("held" in target || "share" in target) {
       const laid = l.balances.some((b) => b.asked);
       const next = weighTapOn(view.scene, view.state, target, this.chosen?.held ?? null, laid);
@@ -166,8 +178,16 @@ export class BalanceDrawing
     this.lay();
   }
 
+  // A tap where the learner weighs: the pans' answer said once they are weighed, or why not.
+  #weighed(view: Seen, target: TrialTarget): void {
+    const taken = this.surface.play(trialTapOn(view.scene as TrialScene, view.state, target));
+    const laid = this.layout?.trial;
+    if (!taken.ok) this.tell(refusedSaid(taken.reason, this.lang), true);
+    else if (laid) this.tell(trialSaid(laid, "weigh" in target, this.lang), false);
+    this.lay();
+  }
+
   protected draw(view: Seen, l: Layout, cursor: string | undefined): Laid {
-    const w = said(this.lang);
     const scene = view.scene;
     const held = heldOf(scene, view.state);
     const showing = this.showing(view);
@@ -180,12 +200,7 @@ export class BalanceDrawing
       ...heldMarks(l, picked),
       ...panelMarks(scene, held, place, view.lesson, this.highlights, cursor),
     ];
-    const [label, keys] =
-      l.rows !== null
-        ? [w.rows, scene.join ? w.joinKeys : w.rowKeys]
-        : weighing(scene)
-          ? [w.panel, w.weighKeys]
-          : [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];
+    const [label, keys] = this.#told(scene, l);
     const out: SVGElement[] = l.figures.map((drawn) => this.figure(drawn));
     for (const thing of [...placed(l), ...rowThings(scene, held, l)]) {
       const look = "look" in thing && thing.look !== undefined ? ` ${thing.look}` : "";
@@ -198,6 +213,12 @@ export class BalanceDrawing
         this.rect("told-ground", ground, p.width / 6 - 1),
         this.#thing(told.shown, told.box, "thing told"),
       );
+    }
+    if (l.trial !== null) {
+      for (const thing of l.trial.things) {
+        out.push(this.#group(letteredFigures(thing.look, thing.letter), thing.box, "thing"));
+      }
+      out.push(...buttonWords(l.trial, this.lang).map((d) => this.figure(d)));
     }
     if (l.rows !== null) {
       for (const item of drawnItems(scene, l.rows, rowsHeld as RowsHeld)) {
@@ -222,10 +243,21 @@ export class BalanceDrawing
     for (const option of l.options) out.push(...option.lines.map((drawn) => this.figure(drawn)));
     out.push(
       ...this.marked(marks, partBoxes(scene, l, this.lang), (mark, box) =>
-        markBox(mark.id, box, mark.kind, scene.join),
+        markBox(mark.id, box, mark.kind, scene.join || l.trial !== null),
       ),
     );
     return { label, keys, figures: out };
+  }
+
+  // The panel's name and what its keys do, by what the scene lays.
+  #told(scene: Scene, l: Layout): readonly [string, string] {
+    const w = said(this.lang);
+    if (l.trial !== null) return [w.trial, w.trialKeys];
+    if (l.rows !== null) {
+      return [w.rows, scene.joinLess ? w.lessKeys : scene.join ? w.joinKeys : w.rowKeys];
+    }
+    if (weighing(scene)) return [w.panel, w.weighKeys];
+    return [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];
   }
 
   // A thing drawn in its square of 100 scaled to its box.
@@ -233,10 +265,10 @@ export class BalanceDrawing
     return this.#group(shownFigures(shown), box, className);
   }
 
-  // Figures of a square of 100 scaled to a box.
+  // Figures of a square of 100 scaled to a box's height: a number's may be wider.
   #group(figures: readonly Drawn[], box: Box, className: string): SVGElement {
     const g = this.el("g", className, {
-      transform: placedAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.width),
+      transform: placedAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.height),
     });
     g.append(...figures.map((drawn) => this.figure(drawn)));
     return g;

@@ -1,0 +1,143 @@
+{
+  "description": "The third task: twice toward the reader and once to the left, and the face that lies on the last square, the left one all the way, 2.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 4,
+        "front": 1,
+        "right": 5
+      }
+    ],
+    "track": {
+      "ways": ["front", "front", "left"]
+    },
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "lands": {
+        "face": "bottom",
+        "square": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null,
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "2",
+          "eye": null,
+          "square": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 4
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 4
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 4,
+          "front": 1,
+          "right": 5
+        },
+        {
+          "top": 6,
+          "front": 4,
+          "right": 5
+        },
+        {
+          "top": 3,
+          "front": 6,
+          "right": 5
+        },
+        {
+          "top": 5,
+          "front": 6,
+          "right": 4
+        }
+      ]
+    }
+  }
+}

@@ -152,8 +152,8 @@ describe("the scene", () => {
     const one = (input: unknown, path: string, message: string) =>
       expect(errorsOf(input), `${path}: ${message}`).toEqual([{ path, message }]);
     one(null, "", "an object");
-    one({}, "", "one mode, jugs or road");
-    one({ ...key, ...key84 }, "", "one mode, jugs or road");
+    one({}, "", "one mode, jugs or road or boat or things or train");
+    one({ ...key, ...key84 }, "", "one mode, jugs or road or boat or things or train");
     one({ ...key, shown: 1 }, "/shown", "no member of this name is allowed here");
     one({ ...key, tap: 1, moves: ["pour"] }, "/tap", "true or false");
     one({ ...key, jugs: [jug("a", 1)] }, "/jugs", "an array of 2 to 3 items");
@@ -258,7 +258,7 @@ describe("the scene", () => {
     expect(paths({ box: [4] })).toEqual(["/box"]);
     expect(paths({ box: [1, 2, 3, 4, 5, 6, 7] })).toEqual(["/box"]);
     expect(paths({ box: [4, 4] })).toEqual(["/box/1"]);
-    expect(paths({ box: [4, 1001, "6"] })).toEqual(["/box/1", "/box/2"]);
+    expect(paths({ box: [4, 10001, "6"] })).toEqual(["/box/1", "/box/2"]);
     expect(errorsOf({ ...key, box: [4, 6] }).map((e) => e.path)).toEqual(["/box"]);
   });
 
@@ -411,6 +411,25 @@ describe("the road", () => {
     expect([0, 4, 5, 10].map((minute) => gapAt(late, minute))).toEqual([0, 240, 200, 0]);
     expect(metAt(late, 0)).toBe(false);
     expect(run(late, 0, 10)).toBe(10);
+  });
+
+  test("is ten kilometres long at most, and a car goes a kilometre of it a minute", () => {
+    const far = {
+      ...key84,
+      road: {
+        length: 9600,
+        movers: [mover("car", 0, 1000, "right"), mover("bike", 9600, 200, "left")],
+      },
+      goal: { meet: true },
+    };
+    expect(metAt(roadOf(far).road, 8)).toBe(true);
+    const refused = (length: number, speed: number) =>
+      errorsOf({
+        ...far,
+        road: { length, movers: [mover("car", 0, speed, "right"), far.road.movers[1]] },
+      }).map((e) => e.path);
+    expect(refused(10_000, 1001)).toContain("/road/movers/0/speed");
+    expect(refused(10_001, 1000)).toContain("/road/length");
   });
 
   test("ends at the road's end and at an hour", () => {
@@ -661,7 +680,7 @@ describe("the schema", () => {
       { minute: 61 },
       { fill: "big", empty: "big" },
       { pour: { from: "a" } },
-      { choose: 1001 },
+      { choose: 10001 },
       { choose: 6, minute: 1 },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
@@ -699,4 +718,18 @@ test("the handles name an ID and count minutes as the kind's schema does", () =>
   });
   const { minimum, maximum } = schema.properties.box.items;
   expect(props("choose").number).toMatchObject({ minimum, maximum });
+  // A move of a river counts a sort's riders as the state does, and one of things as many as a row.
+  const { cross } = schema.$defs.aboard.properties;
+  const { minimum: least, maximum: most } = cross.additionalProperties;
+  expect(props("cross").riders).toMatchObject({
+    propertyNames: { pattern, maxLength },
+    additionalProperties: { minimum: least, maximum: most },
+  });
+  const { up, down } = schema.$defs.turned.properties.turn.properties;
+  for (const [name, side] of Object.entries({ up, down })) {
+    expect(props("turn")[name], name).toMatchObject({
+      minimum: side.minimum,
+      maximum: side.maximum,
+    });
+  }
 });

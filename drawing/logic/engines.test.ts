@@ -286,19 +286,31 @@ bundleInEngines("logic", (on) => {
   );
 
   test(
-    "on two lists at a phone's width lays both tables clear of each other, a tap's size every cell, and names the child left with nothing under the table it is in",
+    "on several lists and on tellers of two sentences at a phone's width lays every cell and square a tap's size and every word in its room, and names the child left with nothing under the table it is in",
     slow,
     async () => {
       await open(named("who-has-what-3-fork.json").scene);
       const wide = await width("298px");
       try {
-        for (const file of ["who-has-what-3-fork.json", "logic-lists-four.json"]) {
+        for (const [file, count] of [
+          ["who-has-what-3-fork.json", 18],
+          ["logic-lists-four.json", 32],
+          ["ordering-4-key.json", 27],
+          ["true-and-false-4-key.json", 18],
+          ["logic-tellers-pairs-marks.json", 6],
+          ["logic-tellers-pairs-four.json", 32],
+          ["logic-tellers-pairs-boxes.json", 0],
+        ] as const) {
           await open(named(file).scene);
           await width("298px");
           await quiet(tab);
-          for (const [id, box] of await parts()) {
-            if (!id.startsWith("cell:")) continue;
+          const taps = [...(await parts())].filter(([id]) => /^(cell|mark):/.test(id));
+          expect(taps, file).toHaveLength(count);
+          for (const [id, box] of taps) {
             expect(Math.min(box.width, box.height), `${file}: ${id}`).toBeGreaterThanOrEqual(24);
+          }
+          for (const w of await roomed()) {
+            expect(w.width, `${file}: ${w.text}`).toBeLessThanOrEqual(w.room + 0.5);
           }
         }
         await open(named("who-has-what-3-fork.json").scene);

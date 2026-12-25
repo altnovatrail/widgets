@@ -1,0 +1,38 @@
+{
+  "description": "Three circles told by their totals alone: how many are in all three stays open, and the kind names two counts.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 18
+        },
+        {
+          "label": "b",
+          "total": 15
+        },
+        {
+          "label": "c",
+          "total": 11
+        }
+      ]
+    },
+    "goal": {
+      "regions": ["in-1-2-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "counts": [8, 7]
+    }
+  }
+}

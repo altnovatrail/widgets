@@ -1,0 +1,39 @@
+{
+  "description": "A strip 40 cm all round on a square whose side is given, 18: its strip would be 48.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [
+        {},
+        {},
+        {},
+        {
+          "length": 18
+        },
+        {},
+        {},
+        {},
+        {}
+      ],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    },
+    "goal": {
+      "perimeter": {
+        "part": 40
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeter",
+        "message": "lengths in the scale the figure is drawn to: the way round the part would be 48"
+      }
+    ]
+  }
+}

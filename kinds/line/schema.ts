@@ -12,13 +12,17 @@ import { cluesSchema } from "./clues.js";
 import { eachSchema } from "./each.js";
 import { squaresSchema } from "./figure.js";
 import { gearsSchema } from "./gears.js";
+import { hopsRules, hopsSceneRules, hopsSchema } from "./hops.js";
 import { besideBody, besideSquares, maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
+import { listsRules, listsSchema } from "./lists.js";
 import { lookSchema, maxBodyPlaces } from "./look.js";
 import { onwardRules, onwardSchema } from "./onward.js";
 import { allows, holding, type Registry, type Schema } from "./operation.js";
-import { lineCounters } from "./posts.js";
+import { pairsRules, pairsSchema } from "./pairs.js";
+import { lineCounters, ofEveryRow } from "./posts.js";
 import { ringRules, ringSchema } from "./ring.js";
+import { rowsRules, rowsSceneRules, rowsSchema } from "./rows.js";
 import { storySchema } from "./story.js";
 import { idPattern, thingsSchema, UNTOLD } from "./things.js";
 
@@ -127,6 +131,49 @@ export function lineSchema(registry: Registry): Schema {
           },
         },
         required: ["line", "operations"],
+      },
+    },
+    ...(
+      [
+        [
+          "On a row joined in pairs pair, choose and suppose alone.",
+          holding("Joined in pairs.", "pairs", { description: "True.", const: true }),
+          ["pair", "choose", "suppose"],
+        ],
+        [
+          "On lists of numbers next, choose and suppose alone.",
+          holding("With lists.", "lists", { description: "Given." }),
+          ["next", "choose", "suppose"],
+        ],
+      ] as const
+    ).map(
+      ([description, line, plays]): Json => ({
+        description,
+        not: {
+          properties: {
+            line,
+            operations: {
+              description: "Allowing another operation.",
+              not: { propertyNames: { description: "An operation it plays.", enum: [...plays] } },
+            },
+          },
+          required: ["line", "operations"],
+        },
+      }),
+    ),
+    ...rowsSceneRules(),
+    ...hopsSceneRules(),
+    {
+      description: "Of lists of numbers the goal common alone.",
+      not: {
+        properties: {
+          line: holding("With lists.", "lists", { description: "Given." }),
+          goal: {
+            description: "Another goal.",
+            not: { propertyNames: { description: "The goal of lists.", const: "common" } },
+          },
+        },
+        required: ["line", "goal"],
       },
     },
     ...["unseen", "after"].map(
@@ -280,6 +327,10 @@ export function lineSchema(registry: Registry): Schema {
           braces: bracesSchema(),
           squares: squaresSchema,
           goes_on: onwardSchema,
+          pairs: pairsSchema,
+          lists: listsSchema(),
+          rows: rowsSchema,
+          hops: hopsSchema,
           ...lookSchema(),
           ...ringSchema(maxPlaces),
         },
@@ -291,11 +342,16 @@ export function lineSchema(registry: Registry): Schema {
           end_words: ["holds"],
           squares: ["things"],
           goes_on: ["holds"],
+          pairs: ["holds"],
         },
         allOf: [
           ...ringRules(),
           ...bracesRules(),
           ...onwardRules(),
+          ...pairsRules(),
+          ...listsRules(),
+          ...rowsRules(ofEveryRow(registry)),
+          ...hopsRules(),
           ...(
             [
               ["closed", { description: "A ring.", const: true }],

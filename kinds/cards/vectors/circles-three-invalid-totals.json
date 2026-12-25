@@ -1,0 +1,68 @@
+{
+  "description": "Totals of parts the reading refuses: a part outside with no box, a part of no circle, a total of no part, and the same parts twice in another order.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a"
+        },
+        {
+          "label": "b"
+        },
+        {
+          "label": "c"
+        }
+      ],
+      "totals": [
+        {
+          "label": "a",
+          "regions": ["out"],
+          "total": 3
+        },
+        {
+          "label": "b",
+          "regions": ["middle"],
+          "total": 3
+        },
+        {
+          "label": "c",
+          "regions": [],
+          "total": 3
+        },
+        {
+          "label": "d",
+          "regions": ["in-1-2", "in-1-2-3"],
+          "total": 3
+        },
+        {
+          "label": "e",
+          "regions": ["in-1-2-3", "in-1-2"],
+          "total": 4
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/totals/0/regions/0",
+        "message": "a part of the circles"
+      },
+      {
+        "path": "/circles/totals/1/regions/0",
+        "message": "a part of the circles"
+      },
+      {
+        "path": "/circles/totals/2/regions",
+        "message": "an array of 1 to 7 items"
+      },
+      {
+        "path": "/circles/totals/4/regions",
+        "message": "these parts are given twice"
+      }
+    ]
+  }
+}

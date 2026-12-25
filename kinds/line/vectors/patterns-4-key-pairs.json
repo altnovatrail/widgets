@@ -1,0 +1,106 @@
+{
+  "description": "The key's fourth step: all four pairs joined by the step's view, and how many pairs there are among the options, 4, beside 8, the cards, and 7, the gaps between them. The step's mark judges the card tapped, so the scene has no goal.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n13": {
+          "card": 13
+        },
+        "n16": {
+          "card": 16
+        },
+        "n19": {
+          "card": 19
+        },
+        "n22": {
+          "card": 22
+        },
+        "n25": {
+          "card": 25
+        },
+        "p4": {
+          "card": 4
+        },
+        "p7": {
+          "card": 7
+        },
+        "p8": {
+          "card": 8
+        }
+      },
+      "holds": ["n4", "n7", "n10", "n13", "n16", "n19", "n22", "n25"],
+      "box": ["p4", "p7", "p8"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 6], [4, 5]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

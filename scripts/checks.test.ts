@@ -3,7 +3,9 @@
 // file of tests no recipe takes in an engine, would pass unseen — every check that does run green.
 import { readdirSync, readFileSync } from "node:fs";
 import { matchesGlob } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { BaseSequencer, type TestSpecification, type Vitest } from "vitest/node";
 import { parse } from "yaml";
 import { ENGINES } from "../template/harness.ts";
 
@@ -47,11 +49,18 @@ function variables(text: string): Map<string, string> {
   );
 }
 
-/** A run of Vitest as a recipe's line writes it: its engine, its filters and what it excludes. */
+/** A part of the files a run would take, as --shard=<index>/<count> names it. */
+interface Shard {
+  readonly index: number;
+  readonly count: number;
+}
+
+/** A run of Vitest as a recipe's line writes it: its engine, its filters, what it excludes and its part. */
 interface Run {
   readonly engine: string;
   readonly filters: string[];
   readonly excluded: string[];
+  readonly shard?: Shard;
 }
 
 /** The runs of Vitest among a recipe's lines, the justfile's variables laid in. */
@@ -64,17 +73,30 @@ function runs(lines: readonly string[], set: ReadonlyMap<string, string>): Run[]
     const words = (run[2] ?? "").split(/\s+/).filter((word) => word !== "");
     const excluded = words.flatMap((word, i) => (words[i - 1] === "--exclude" ? [word] : []));
     const filters = words.filter((word) => !word.startsWith("--") && !excluded.includes(word));
-    found.push({ engine: run[1] ?? "", filters, excluded });
+    const part = /^--shard=(\d+)\/(\d+)$/.exec(
+      words.find((word) => word.startsWith("--shard")) ?? "",
+    );
+    const shard =
+      part === null ? {} : { shard: { index: Number(part[1]), count: Number(part[2]) } };
+    found.push({ engine: run[1] ?? "", filters, excluded, ...shard });
   }
   return found;
 }
 
+/** The files of a shard, dealt by the pinned Vitest's own sequencer, as its --shard deals them. */
+async function dealt(shard: Shard, files: readonly string[]): Promise<string[]> {
+  const folder = fileURLToPath(root).replace(/\/$/, "");
+  const sequencer = new BaseSequencer({ config: { root: folder, shard } } as unknown as Vitest);
+  const specs = files.map((file) => ({ moduleId: `${folder}/${file}` }) as TestSpecification);
+  return (await sequencer.shard(specs)).map((spec) => spec.moduleId.slice(folder.length + 1));
+}
+
 /**
  * The files a run of Vitest takes: by a filter, a part of the path or the files the shell lays out
- * of a glob, and by none every one.
+ * of a glob, and by none every one; of a run with a shard, its part of them.
  */
-const taken = (run: Run, files: readonly string[]) =>
-  files.filter(
+async function taken(run: Run, files: readonly string[]): Promise<string[]> {
+  const found = files.filter(
     (file) =>
       (run.filters.length === 0 ||
         run.filters.some((part) =>
@@ -82,6 +104,17 @@ const taken = (run: Run, files: readonly string[]) =>
         )) &&
       !run.excluded.some((glob) => matchesGlob(file, glob)),
   );
+  return run.shard === undefined ? found : dealt(run.shard, found);
+}
+
+/** The files that no run of Vitest takes, and those that more than one does. */
+async function misdealt(played: readonly Run[], files: readonly string[]) {
+  const all = (await Promise.all(played.map((run) => taken(run, files)))).flat();
+  return {
+    leftOut: files.filter((file) => !all.includes(file)),
+    twice: files.filter((file) => all.indexOf(file) !== all.lastIndexOf(file)),
+  };
+}
 
 /** The files of the tests in the browsers, from the root. */
 const inBrowsers = ["drawing", "scripts", "template"].flatMap((folder) =>
@@ -94,7 +127,7 @@ const all = recipes(justfile);
 const checks = inOrder([...all.keys()].filter((name) => name.startsWith("ci-")));
 
 describe("the checks of CI and the justfile's recipes", () => {
-  test("reads a justfile's recipes, variables and runs of Vitest", () => {
+  test("reads a justfile's recipes, variables and runs of Vitest", async () => {
     const text = [
       'here := "a/*.ts"',
       'bin := "tools"',
@@ -119,14 +152,32 @@ describe("the checks of CI and the justfile's recipes", () => {
     ]);
     const [run] = runs(recipes(text).get("a")?.lines ?? [], variables(text));
     expect(run).toEqual({ engine: "webkit", filters: ["x.test"], excluded: ["a/*.ts"] });
-    expect(taken(run as Run, ["a/x.test.ts", "b/x.test.ts", "b/y.test.ts"])).toEqual([
+    expect(await taken(run as Run, ["a/x.test.ts", "b/x.test.ts", "b/y.test.ts"])).toEqual([
       "b/x.test.ts",
     ]);
-    expect(taken({ engine: "", filters: [], excluded: [] }, ["a.ts"])).toEqual(["a.ts"]);
-    const lessons = { engine: "", filters: ["a/*[!0-9].test.ts"], excluded: [] };
-    expect(taken(lessons, ["a/x.test.ts", "a/x-2.test.ts", "b/x.test.ts"])).toEqual([
-      "a/x.test.ts",
+    expect(await taken({ engine: "", filters: [], excluded: [] }, ["a.ts"])).toEqual(["a.ts"]);
+    const lessons = { engine: "", filters: ["a/*.test.ts"], excluded: ["a/!(y).test.ts"] };
+    expect(await taken(lessons, ["a/x.test.ts", "a/y.test.ts", "b/y.test.ts"])).toEqual([
+      "a/y.test.ts",
     ]);
+  });
+
+  test("tells a file the parts leave out from one two of them take", async () => {
+    const line = (part: string) => `ENGINES=webkit {{ bin }}/vitest run --shard=${part} a/*.ts`;
+    const files = ["a/1.ts", "a/2.ts", "a/3.ts", "a/4.ts", "a/5.ts"];
+    const parts = runs([line("1/3"), line("2/3"), line("3/3")], new Map([["bin", "tools"]]));
+    expect(parts.map((run) => run.shard)).toEqual([1, 2, 3].map((index) => ({ index, count: 3 })));
+    expect(await misdealt(parts, files)).toEqual({ leftOut: [], twice: [] });
+    const [first, second, third] = await Promise.all(parts.map((run) => taken(run, files)));
+    expect([first, second, third].map((part) => part?.length)).toEqual([2, 2, 1]);
+    expect(await misdealt(parts.slice(1), files)).toEqual({
+      leftOut: files.filter((file) => first?.includes(file)),
+      twice: [],
+    });
+    expect(await misdealt([...parts, ...parts.slice(2)], files)).toEqual({
+      leftOut: [],
+      twice: third,
+    });
   });
 
   test("each recipe of a check is one CI runs: the shared checks', or one of its input checks", () => {
@@ -149,16 +200,14 @@ describe("the checks of CI and the justfile's recipes", () => {
     expect(inOrder([...reached].filter((name) => name.startsWith("ci-")))).toEqual(checks);
   });
 
-  test("every file of the tests in the browsers is run in each engine, by one check alone", () => {
+  test("every file of the tests in the browsers is run in each engine, by one check alone", async () => {
     expect(inBrowsers.length).toBeGreaterThan(30);
     const set = variables(justfile);
     const played = checks.flatMap((name) => runs(all.get(name)?.lines ?? [], set));
     expect(inOrder(new Set(played.map((run) => run.engine)))).toEqual(inOrder(ENGINES));
     for (const engine of ENGINES) {
-      const files = played
-        .filter((run) => run.engine === engine)
-        .flatMap((run) => taken(run, inBrowsers));
-      expect(inOrder(files), engine).toEqual(inOrder(inBrowsers));
+      const own = played.filter((run) => run.engine === engine);
+      expect(await misdealt(own, inBrowsers), engine).toEqual({ leftOut: [], twice: [] });
     }
   });
 

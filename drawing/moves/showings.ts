@@ -1,29 +1,36 @@
 // The tutor's showings on the panel of moves, worked out with no DOM from the scene, the state and
 // what the solver finds from it. The next move: the two it goes between ringed, or the button of a
-// minute. The answer: the lines the log still lacks to the goal, and the number asked ringed. What a
-// minute does to the gap: the paces added where they bring the two together or apart both at once,
-// taken from each other where one follows the other. What a showing lays is laid by shown.ts.
+// minute. The answer: the lines the log still lacks to the goal, and the number asked ringed. What
+// a minute does to the gap: the paces added where they bring the two together or apart both at
+// once, taken from each other where one follows the other. The way of a train: the bridge and its
+// own length. On a river and of things turned over the next move is shown on those who go, which
+// hang on where each one stands. What a showing lays is laid by shown.ts.
 import type { Water } from "../../kinds/moves/jugs.js";
-import { type Move, minuteOf, type State } from "../../kinds/moves/kind.js";
-import { GAP, jugPart, MINUTE, SINK, TAP } from "../../kinds/moves/parts.js";
+import { type Move, minuteOf, type State, secondOf, upOf } from "../../kinds/moves/kind.js";
+import { GAP, jugPart, MINUTE, SECOND, SINK, TAP } from "../../kinds/moves/parts.js";
 import { placeAt, type Road, run } from "../../kinds/moves/road.js";
-import type { RoadScene, Scene } from "../../kinds/moves/scene.js";
+import type { RoadScene, Scene, ThingsScene, TrainScene } from "../../kinds/moves/scene.js";
+import { reached } from "../../kinds/moves/things.js";
+import { lasts } from "../../kinds/moves/train.js";
 import type { Lesson, Solved, Stage } from "../../shell/widget.js";
 import { followed, type Seen } from "./rows.js";
+import { sideMoves } from "./sides.js";
 import type { Minute } from "./text.js";
 
 /** The lines of the answer still to make: the solver's moves, the moves told, or minutes. */
 export type Answer = { readonly path: readonly Stage<State, Move>[] };
 
 export interface Showing {
-  /** The parts of the next move, ringed. */
-  readonly next: readonly string[];
+  /** The next move, whose parts are ringed. */
+  readonly next: Move | null;
   readonly answer: Answer | null;
   /** Whether the words of what a minute does are laid. */
   readonly minute: boolean;
+  /** Whether the whole way of a train is laid. */
+  readonly way: boolean;
 }
 
-export const NOTHING: Showing = { next: [], answer: null, minute: false };
+export const NOTHING: Showing = { next: null, answer: null, minute: false, way: false };
 
 type Solver = () => Solved<State, Move>;
 
@@ -35,12 +42,13 @@ export function waterParts(move: Water): readonly [string, string] {
 }
 
 /**
- * The parts of a move toward a goal; a minute's its button and, where none is laid, the gap it
- * changes. No goal stands beside two ways or a riddle's row, so a move there has none.
+ * The parts a showing rings of a move of water or a minute toward a goal: a minute's its button
+ * and, where none is laid, the gap it changes. No goal stands beside two ways or a riddle's row.
  */
-function partsOfMove(move: Move): readonly string[] {
+export function nextParts(move: Move): readonly string[] {
   if ("minute" in move) return [MINUTE, GAP];
-  return "lay" in move || "choose" in move ? [] : waterParts(move);
+  if ("second" in move) return [SECOND];
+  return "fill" in move || "empty" in move || "pour" in move ? waterParts(move) : [];
 }
 
 /** The moves told still to make, where the learner keeps to them; undefined off them. */
@@ -57,6 +65,31 @@ function toldPath(seen: Seen): Answer | undefined {
 }
 
 /**
+ * The moves that bring the number asked among those told, from where the things stood at first; once
+ * a move is made another number may stand up, and the way told is left.
+ */
+function comingPath(scene: ThingsScene, seen: Seen): Answer | undefined {
+  const { goal, things } = scene;
+  if (goal?.asks !== "comes" || sideMoves(seen).length > 0) return undefined;
+  let up = upOf(scene, seen.state);
+  if (up !== things.up.length) return undefined;
+  const path = (reached(things, goal.after).get(goal.number) ?? []).map((turn) => {
+    up += turn.down - turn.up;
+    return { move: { turn }, state: { up } };
+  });
+  return { path };
+}
+
+/** The seconds a train still goes until it is off, from which its length and the bridge's follow. */
+function secondsLeft(scene: TrainScene, state: State): Answer["path"] {
+  const from = secondOf(scene, state);
+  return Array.from({ length: lasts(scene.train) - from }, (_, i) => ({
+    move: { second: 1 },
+    state: { second: from + i + 1 },
+  }));
+}
+
+/**
  * The lesson of a view, its best path on the goal of moves told the moves told: the solver's
  * shortest way to what the jugs hold at the end may be another.
  */
@@ -64,20 +97,34 @@ export function toldLesson(
   view: Seen & { readonly lesson?: Lesson<State, Move> },
 ): Lesson<State, Move> | undefined {
   const { lesson, scene } = view;
-  if (lesson?.solver === undefined || scene.goal?.asks !== "after") return lesson;
-  return { ...lesson, solver: { ...lesson.solver, best: toldPath(view)?.path ?? [] } };
+  if (lesson?.solver === undefined) return lesson;
+  const { solver } = lesson;
+  const led = (path: Answer | undefined) => ({
+    ...lesson,
+    solver: { ...solver, best: path?.path ?? [] },
+  });
+  if (scene.goal?.asks === "after") return led(toldPath(view));
+  if (scene.mode !== "things" || scene.goal?.asks !== "comes") return lesson;
+  return scene.goal.after === null ? lesson : led(comingPath(scene, view));
 }
 
 /**
  * The moves from a state to the goal: the solver's on an amount and a meeting, the moves told from
- * where the state stands among them, the minutes left to the one asked. Refused with no goal,
- * `no-goal`; where nothing reaches it, `no-answer`; at a state off the moves told, `other-way`; past
- * the minute asked, `past`.
+ * where the state stands among them, the minutes left to the one asked, the seconds left till a
+ * train whose length or whose bridge's is asked is off, and on a number that can come the moves
+ * that bring it; none where the goal asks which crossing told breaks a rule. Refused with no goal,
+ * `no-goal`; where nothing reaches it, `no-answer`, as a number that never comes; at a state off
+ * the moves told, `other-way`; past the minute asked, `past`.
  */
 function pathTo(seen: Seen, solver: Solver): Answer | string {
   const { scene, state } = seen;
   if (scene.goal === null) return "no-goal";
   if (scene.goal.asks === "after") return toldPath(seen) ?? "other-way";
+  if (scene.goal.asks === "breaks") return { path: [] };
+  if (scene.goal.asks === "never") return "no-answer";
+  if (scene.goal.asks === "comes") {
+    return comingPath(scene as ThingsScene, seen) ?? "other-way";
+  }
   if (scene.goal.asks === "apart") {
     const [from, to] = [minuteOf(scene as RoadScene, state), scene.goal.at];
     if (from > to) return "past";
@@ -87,17 +134,18 @@ function pathTo(seen: Seen, solver: Solver): Answer | string {
     }));
     return { path };
   }
+  if (scene.goal.asks === "length") return { path: secondsLeft(scene as TrainScene, state) };
   const solved = solver();
   if (!solved.ok) return solved.reason;
   return solved.answers.distance === null ? "no-answer" : { path: solved.answers.best };
 }
 
-/** The next move to the goal from a state, by its parts; refused as `pathTo`, and at the goal. */
+/** The next move to the goal from a state; refused as `pathTo`, and at the goal. */
 export function nextShown(seen: Seen, solver: Solver): Showing | string {
   const found = pathTo(seen, solver);
   if (typeof found === "string") return found;
   const [first] = found.path;
-  return first === undefined ? "no-answer" : { ...NOTHING, next: partsOfMove(first.move) };
+  return first === undefined ? "no-answer" : { ...NOTHING, next: first.move };
 }
 
 /** The answer from a state: the lines still to make to the goal, and the number asked. */
@@ -132,21 +180,26 @@ const passing = ({ movers: [a, b] }: Road, minute: number): boolean =>
   (placeAt(a, minute) - placeAt(b, minute)) * (placeAt(a, minute + 1) - placeAt(b, minute + 1)) < 0;
 
 /**
- * What the next minute does to the gap; refused on jugs, `no-road`; where the road runs no further,
- * by the rules' reason; and in a minute the two pass each other in, `passing`, which brings them
- * together and apart again, so that no sum of the paces is what it does.
+ * What the next minute does to the gap; refused off a road, `no-road`; where the road runs no
+ * further, by the rules' reason; and in a minute the two pass each other in, `passing`, which
+ * brings them together and apart again, so that no sum of the paces is what it does.
  */
 export function minuteShown(scene: Scene, state: State): Showing | string {
-  if (scene.mode === "jugs") return "no-road";
+  if (scene.mode !== "road") return "no-road";
   const minute = minuteOf(scene, state);
   const next = run(scene.road, minute, 1);
   if (typeof next === "string") return next;
   return passing(scene.road, minute) ? "passing" : { ...NOTHING, minute: true };
 }
 
+/** The whole way of a train's front; refused with no train, `no-train`. */
+export const wayShown = (scene: Scene): Showing | string =>
+  scene.mode === "train" ? { ...NOTHING, way: true } : "no-train";
+
 /** Two showings of one version together. */
 export const joined = (before: Showing, showing: Showing): Showing => ({
-  next: showing.next.length > 0 ? showing.next : before.next,
+  next: showing.next ?? before.next,
   answer: showing.answer ?? before.answer,
   minute: before.minute || showing.minute,
+  way: before.way || showing.way,
 });

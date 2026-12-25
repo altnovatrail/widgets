@@ -1,0 +1,166 @@
+{
+  "description": "The second question of the same fork: the track turns to the right, and what is on top at its end, the left face, 3. Rolled to the left the die would have 4 on top, and 2 is the lowest face before the roll.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 6,
+        "front": 2,
+        "right": 4
+      }
+    ],
+    "track": {
+      "ways": ["front", "right"],
+      "log": true
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "lands": {
+        "face": "top",
+        "square": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "top": 4,
+            "front": 6
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "top": 4,
+            "front": 6
+          },
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "top": 2,
+            "front": 6
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "top": 2,
+            "front": 6
+          },
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "square": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null,
+          "supposed": null,
+          "square": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "supposed": null,
+          "square": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 6,
+          "front": 2,
+          "right": 4
+        },
+        {
+          "top": 5,
+          "front": 6,
+          "right": 4
+        },
+        {
+          "top": 3,
+          "front": 6,
+          "right": 5
+        }
+      ]
+    }
+  }
+}

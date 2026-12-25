@@ -1,0 +1,76 @@
+{
+  "description": "The second: a stage 9 m by 7 with a gap at the front, 5 by 4 by its equal arms, 63 less 20, 43.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 7], [7, 7], [7, 3], [2, 3], [2, 7], [0, 7]],
+      "sides": [
+        {
+          "length": 9
+        },
+        {},
+        {
+          "ticks": 1
+        },
+        {
+          "length": 4,
+          "ticks": 2
+        },
+        {},
+        {
+          "ticks": 2
+        },
+        {
+          "length": 2,
+          "ticks": 1
+        },
+        {
+          "length": 7
+        }
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 43,
+    "asks": "value",
+    "witness": {
+      "sides": [9, 7, 2, 4, 5, 4, 2, 7],
+      "steps": [
+        {
+          "side": 3,
+          "length": 2,
+          "by": "ticks",
+          "from": [7]
+        },
+        {
+          "side": 6,
+          "length": 4,
+          "by": "ticks",
+          "from": [4]
+        },
+        {
+          "side": 5,
+          "length": 5,
+          "by": "across",
+          "from": [1, 3, 7]
+        },
+        {
+          "side": 2,
+          "length": 7,
+          "by": "down",
+          "from": [4, 6, 8]
+        }
+      ],
+      "rectangles": [[9, 3], [2, 4], [2, 4]]
+    }
+  }
+}

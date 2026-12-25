@@ -1,0 +1,43 @@
+{
+  "description": "Tracks the kind refuses: two dice, one of them seen from above, and a goal of dice that stand still.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      },
+      {
+        "id": "low",
+        "face": 2
+      }
+    ],
+    "track": {
+      "ways": ["right"]
+    },
+    "box": [
+      {
+        "number": 3
+      }
+    ],
+    "goal": {
+      "seen": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a goal of a track: lands, prints, square"
+      },
+      {
+        "path": "/dice",
+        "message": "one die in view, which rolls along the track"
+      }
+    ]
+  }
+}

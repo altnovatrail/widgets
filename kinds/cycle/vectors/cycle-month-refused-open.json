@@ -1,0 +1,30 @@
+{
+  "description": "Five Mondays alone leave the 1st of a month of 30 days two days, Sunday and Monday.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "length": 30
+    },
+    "operations": { "begin": {} },
+    "goal": { "first": { "five": ["mon"] } }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/first",
+        "message": "days that come five times, or four, in a month whose 1st they leave one day alone"
+      }
+    ]
+  }
+}

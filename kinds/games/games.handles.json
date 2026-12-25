@@ -1,0 +1,187 @@
+{
+  "handles": [
+    {
+      "name": "highlight",
+      "description": "Highlight parts of the widget, by the IDs its parts carry, so that the learner looks there. A highlight stays until clear, until your next reply, or until its part changes.",
+      "inputSchema": {
+        "description": "The parts to highlight.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["parts"],
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "camera",
+      "description": "Turn the widget's camera to frame the parts named, by their IDs, or the whole widget where none are named. The state does not change.",
+      "inputSchema": {
+        "description": "The parts to frame; none for the whole widget.",
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The IDs of the parts, as the widget's parts give them.",
+            "type": "array",
+            "items": {
+              "description": "A part's ID.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "clear",
+      "description": "Take away every highlight and showing your calls laid on the widget. The state does not change.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "show"
+    },
+    {
+      "name": "undo",
+      "description": "Bring back the widget's state from before its last change: the learner's last move, an earlier call of this reply, or the whole of an earlier reply of yours. Refused where there is no change to undo.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "reset",
+      "description": "Lay again the state the widget started from: the scene's own, or in a lesson the view of the step shown. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "rewind"
+    },
+    {
+      "name": "take",
+      "description": "Take so many from the heap, or move the counter so many cells on along the strip, as the learner does by a tap on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, where the turn is the opponent's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it, the take and its answer together.",
+      "inputSchema": {
+        "description": "How many to take.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many, a number of the rule; its button is \"take-<count>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          }
+        },
+        "required": ["count"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "answer",
+      "description": "Let the opponent make its own take, as the learner does by a tap on its button, where the turn is the opponent's: at the start of a game it begins. Refused where the turn is the learner's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "mark",
+      "description": "Mark a number of the table bad, or a cell of the strip, as the learner does by a tap on it; one marked is let go. Refused for a number the scene has not, for 0 and for the strip's last cell, which end the game, for a cell no further than the counter's first, while the lesson's step hides the table, and on a scene that does not play mark. The learner can undo it.",
+      "inputSchema": {
+        "description": "The number to mark.",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "A number of the table, its part \"number-<number>\", or a cell of the strip, its part \"cell-<number>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36
+          }
+        },
+        "required": ["number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Play a first take as a lesson's fork supposes it: the take, the opponent's best answer and, where one is sure to win, the learner's reply to it, so that it ends at the number one of the two is left with. The log gains them all, and one undo takes them back whole. Refused as take is, and on a scene that does not play suppose.",
+      "inputSchema": {
+        "description": "The take to suppose.",
+        "type": "object",
+        "properties": {
+          "take": {
+            "description": "How many, a number of the rule.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          }
+        },
+        "required": ["take"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_next",
+      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the button, or the table the number lies on.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_answer",
+      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the button, the log or the table it lies on.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "show_number",
+      "description": "Show why a number is bad or not, in green: the number ringed, and in the row the numbers its takes lead to — a bad one among them where the number is not bad. It stays until clear, your next reply or the next change of the state. Refused for a number the scene has not, on a heap with no table, and while the lesson's step hides the table.",
+      "inputSchema": {
+        "description": "The number to show.",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "A number of the table, or a cell of the strip.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36
+          }
+        },
+        "required": ["number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    }
+  ]
+}

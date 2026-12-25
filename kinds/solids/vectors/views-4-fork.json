@@ -1,0 +1,175 @@
+{
+  "description": "The fork of the lesson views of grade 4: the cube of 3 by 3 by 3 stands on the table with no paint on its bottom, and how many cubes have one painted face. As if painted all over a learner counts 6, the middles of the faces; the four of the lowest edges have one too, and the middle of the bottom has none, so there are 9.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "label": "no paint on the bottom",
+      "paint": ["top", "front", "back", "left", "right"],
+      "saw": true
+    },
+    "box": [
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 9
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "painted": 1
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "sawn": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "painted": [1],
+            "all": true
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [1],
+            "all": true
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [1]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [1]
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "9",
+          "eye": null,
+          "supposed": null,
+          "sawn": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "painted": [1]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [1]
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [1],
+            "all": true
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [1],
+            "all": true
+          },
+          "sawn": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [1]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [1]
+          },
+          "sawn": true
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "whole": 27,
+      "painted": [2, 9, 12, 4],
+      "places": {
+        "corners": [0, 0, 4, 4],
+        "edges": [0, 4, 8, 0],
+        "middles": [1, 5, 0, 0],
+        "inside": [1, 0, 0, 0]
+      }
+    }
+  }
+}

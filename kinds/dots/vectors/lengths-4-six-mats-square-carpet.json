@@ -1,0 +1,103 @@
+{
+  "description": "A task of the learner's own of the fourth year's lesson of lengths: six equal mats in a square, three along it and two down, the perimeter of one written in it on two lines, 300 cm; a mat is 2 steps by 3, 10 round it of 30, and the square 24 of them: 720.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [2, 0], [4, 0], [6, 0], [6, 3], [6, 6], [4, 6], [2, 6], [0, 6], [0, 3]],
+      "inner": [
+        [[2, 0], [2, 3]],
+        [[4, 0], [4, 3]],
+        [[0, 3], [2, 3]],
+        [[2, 3], [4, 3]],
+        [[4, 3], [6, 3]],
+        [[2, 3], [2, 6]],
+        [[4, 3], [4, 6]]
+      ],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
+      "unit": "cm",
+      "scaled": true,
+      "part": ["side-1", "inner-1", "inner-3", "side-10"],
+      "told": true
+    },
+    "goal": {
+      "perimeter": {
+        "part": 300
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 720,
+    "asks": "value",
+    "witness": {
+      "sides": [60, 60, 60, 90, 90, 60, 60, 60, 90, 90],
+      "steps": [
+        {
+          "side": 1,
+          "length": 60,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 60,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 60,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 90,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 5,
+          "length": 90,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 6,
+          "length": 60,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 7,
+          "length": 60,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 8,
+          "length": 60,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 9,
+          "length": 90,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 10,
+          "length": 90,
+          "by": "scale",
+          "from": []
+        }
+      ],
+      "share": "5/12"
+    }
+  }
+}

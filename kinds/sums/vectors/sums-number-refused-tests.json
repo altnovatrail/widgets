@@ -1,0 +1,21 @@
+{
+  "description": "Tests the kind has not: by 4, one named twice, and three.",
+  "scene": {
+    "number": {
+      "places": [5, 3, "?"],
+      "by": [4, 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/number/by/0",
+        "message": "one of 2, 3, 5, 9, 10"
+      }
+    ]
+  }
+}

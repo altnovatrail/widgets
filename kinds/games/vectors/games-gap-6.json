@@ -1,0 +1,40 @@
+{
+  "description": "One, two or six from 18: take 1, which leaves 17.",
+  "scene": {
+    "heap": 18,
+    "take": [1, 2, 6],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 18,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 15,
+          "turn": "child"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "leaves": 17
+    }
+  }
+}

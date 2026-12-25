@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.1/moves.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.4/moves.schema.json",
   "title": "A scene of the widget kind moves",
-  "description": "A puzzle of moves with a log, a line for each move. A scene of one of two modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", the button \"minute\" and a number of the row \"number-6\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\"; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A puzzle of moves with a log, a line for each move. A scene of one of five modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes, or a tunnel or a tree; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is; or, in place of the move, the log and the goal, a row of numbers to guess among, as beside a road. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", the button \"minute\" and a number of the row \"number-6\"; of a river the banks are \"near\" and \"far\", the boat \"boat\", a rider \"rider-goat-1\" and the button \"cross\"; of things each is \"thing-1\", … from the left and the button \"turn\"; of a train it is \"train\", its length \"train-length\", the bridge \"bridge\", its length \"bridge-length\", the post \"post\", a place on the way \"place-1\", … from the left, the button \"second\" and a number of the row \"number-4\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\", of a river \"log.1.near\", \"log.1.boat\" and \"log.1.far\", of things \"log.1.row\" and \"log.1.up\", of a train \"log.1.front\", how far its front has gone, and \"log.1.rest\", how much of it is not off yet; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, of a boat and of things, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "jugs": {
@@ -49,7 +49,7 @@
       "type": "boolean"
     },
     "ways": {
-      "description": "Two ways told side by side, each with a log of its own, on two jugs: the move lay lays one whole from the scene as given, so that a fork's options are played and their moves counted. The scene then plays no other move and has no goal.",
+      "description": "Two ways told side by side, each with a log of its own, on two jugs, a river or things: the move lay lays one whole from the scene as given, so that a fork's options are played and their moves counted. The scene then plays no other move and has no goal.",
       "type": "array",
       "items": {
         "description": "A way.",
@@ -66,11 +66,10 @@
             "maxLength": 24
           },
           "moves": {
-            "description": "The way's moves, from the scene as given.",
+            "description": "The way's moves, from the scene as given; on a river one with nobody aboard is laid too, the mistake of a boat that comes back by itself.",
             "type": "array",
             "items": {
-              "description": "A move, which must move some water where it is played.",
-              "$ref": "#/$defs/water"
+              "description": "A move of the scene's mode, which its rules take."
             },
             "minItems": 1,
             "maxItems": 12
@@ -94,7 +93,7 @@
           "description": "The road's length in its unit, drawn whole: no mover passes its ends.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 10000
         },
         "unit": {
           "description": "What the road is told in: m, metres and minutes, where left out; km, kilometres and hours — a pace is then so many kilometres each hour, and every minute of the scene, of a move and of a state is an hour.",
@@ -153,13 +152,13 @@
                 "description": "Where it stands at first, in the road's unit from its left end, on the road.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 1000
+                "maximum": 10000
               },
               "speed": {
                 "description": "How many metres it goes each minute, or kilometres each hour.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 200
+                "maximum": 1000
               },
               "goes": {
                 "description": "Which way it goes.",
@@ -194,21 +193,601 @@
       ],
       "unevaluatedProperties": false
     },
+    "boat": {
+      "description": "The boat and those it takes over a river, all on the near bank at first, which is drawn on the left. A crossing takes at most as many as there are seats for and no more than the boat carries, and somebody aboard rows, back too.",
+      "type": "object",
+      "properties": {
+        "seats": {
+          "description": "How many seats the boat has.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "carries": {
+          "description": "How many kilograms the boat carries at most, every rider then with a weight; no bound where left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "riders": {
+          "description": "Those who cross, by their sorts, at most 7 in all, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.",
+          "type": "array",
+          "items": {
+            "description": "A sort of riders.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The sort's ID, a rider's part \"rider-<id>-1\", \"rider-<id>-2\", ….",
+                "$ref": "#/$defs/id"
+              },
+              "picture": {
+                "description": "How they look: one picture for all, or some dealt to them in turn.",
+                "oneOf": [
+                  {
+                    "description": "A picture of the line's set.",
+                    "enum": [
+                      "balloon",
+                      "bell",
+                      "bicycle",
+                      "boat",
+                      "bus",
+                      "car",
+                      "drum",
+                      "flag",
+                      "gift",
+                      "helicopter",
+                      "kite",
+                      "robot",
+                      "ship",
+                      "teddy-bear",
+                      "tractor",
+                      "trophy",
+                      "trumpet",
+                      "dress",
+                      "t-shirt",
+                      "lemon",
+                      "pear",
+                      "maple-leaf",
+                      "rock",
+                      "shell",
+                      "house",
+                      "tent",
+                      "juice-box",
+                      "girl",
+                      "boy",
+                      "bear",
+                      "camel",
+                      "chick",
+                      "cow",
+                      "crab",
+                      "duck",
+                      "elephant",
+                      "fox",
+                      "frog",
+                      "giraffe",
+                      "goat",
+                      "grasshopper",
+                      "hedgehog",
+                      "kangaroo",
+                      "koala",
+                      "monkey",
+                      "owl",
+                      "panda",
+                      "pig",
+                      "rabbit",
+                      "sheep",
+                      "tiger",
+                      "zebra",
+                      "egg",
+                      "cake",
+                      "pie",
+                      "apple",
+                      "banana",
+                      "peach",
+                      "strawberry",
+                      "hat",
+                      "boot",
+                      "scarf",
+                      "rocket",
+                      "nesting-doll",
+                      "guitar",
+                      "basketball",
+                      "brick",
+                      "cat",
+                      "mouse",
+                      "alarm-clock",
+                      "paperclip",
+                      "key",
+                      "pencil",
+                      "crayon",
+                      "ruler",
+                      "carrot",
+                      "pineapple",
+                      "teapot",
+                      "cup",
+                      "spoon",
+                      "basket",
+                      "melon",
+                      "potato",
+                      "cucumber",
+                      "onion",
+                      "book",
+                      "notebook",
+                      "green-apple",
+                      "kiwi",
+                      "mango",
+                      "watermelon",
+                      "tomato",
+                      "croissant",
+                      "doughnut",
+                      "rose",
+                      "football",
+                      "volleyball",
+                      "tennis-ball",
+                      "scooter",
+                      "bee",
+                      "bird",
+                      "butterfly",
+                      "fish",
+                      "hen",
+                      "horse",
+                      "parrot",
+                      "swan",
+                      "cupcake",
+                      "lollipop",
+                      "umbrella",
+                      "cap",
+                      "yo-yo",
+                      "turtle",
+                      "tulip",
+                      "sunflower",
+                      "castle",
+                      "island",
+                      "mountain",
+                      "aubergine",
+                      "broccoli",
+                      "corn",
+                      "garlic",
+                      "mushroom",
+                      "pepper",
+                      "bread",
+                      "clover",
+                      "cactus",
+                      "penguin",
+                      "snail",
+                      "blueberries",
+                      "cherries",
+                      "coconut",
+                      "grapes",
+                      "biscuit",
+                      "cheese",
+                      "honey",
+                      "milk",
+                      "pizza",
+                      "cloud",
+                      "fir-tree",
+                      "rainbow",
+                      "snowflake",
+                      "sun",
+                      "dog",
+                      "dolphin",
+                      "octopus",
+                      "whale",
+                      "gloves",
+                      "socks",
+                      "lion",
+                      "bucket",
+                      "candle",
+                      "crown",
+                      "lantern",
+                      "lorry",
+                      "ladybird",
+                      "palm-tree",
+                      "puzzle-piece",
+                      "tree",
+                      "snowman",
+                      "moon",
+                      "glasses",
+                      "shoe",
+                      "backpack",
+                      "ring",
+                      "button",
+                      "aeroplane",
+                      "cherry",
+                      "nut",
+                      "log",
+                      "star",
+                      "envelope",
+                      "chestnut",
+                      "flower",
+                      "saucer",
+                      "daisy",
+                      "medal",
+                      "magnet",
+                      "die",
+                      "scissors",
+                      "orange",
+                      "train",
+                      "hockey-stick",
+                      "water"
+                    ]
+                  },
+                  {
+                    "description": "The pictures, dealt in turn.",
+                    "type": "array",
+                    "items": {
+                      "description": "A picture of the line's set.",
+                      "enum": [
+                        "balloon",
+                        "bell",
+                        "bicycle",
+                        "boat",
+                        "bus",
+                        "car",
+                        "drum",
+                        "flag",
+                        "gift",
+                        "helicopter",
+                        "kite",
+                        "robot",
+                        "ship",
+                        "teddy-bear",
+                        "tractor",
+                        "trophy",
+                        "trumpet",
+                        "dress",
+                        "t-shirt",
+                        "lemon",
+                        "pear",
+                        "maple-leaf",
+                        "rock",
+                        "shell",
+                        "house",
+                        "tent",
+                        "juice-box",
+                        "girl",
+                        "boy",
+                        "bear",
+                        "camel",
+                        "chick",
+                        "cow",
+                        "crab",
+                        "duck",
+                        "elephant",
+                        "fox",
+                        "frog",
+                        "giraffe",
+                        "goat",
+                        "grasshopper",
+                        "hedgehog",
+                        "kangaroo",
+                        "koala",
+                        "monkey",
+                        "owl",
+                        "panda",
+                        "pig",
+                        "rabbit",
+                        "sheep",
+                        "tiger",
+                        "zebra",
+                        "egg",
+                        "cake",
+                        "pie",
+                        "apple",
+                        "banana",
+                        "peach",
+                        "strawberry",
+                        "hat",
+                        "boot",
+                        "scarf",
+                        "rocket",
+                        "nesting-doll",
+                        "guitar",
+                        "basketball",
+                        "brick",
+                        "cat",
+                        "mouse",
+                        "alarm-clock",
+                        "paperclip",
+                        "key",
+                        "pencil",
+                        "crayon",
+                        "ruler",
+                        "carrot",
+                        "pineapple",
+                        "teapot",
+                        "cup",
+                        "spoon",
+                        "basket",
+                        "melon",
+                        "potato",
+                        "cucumber",
+                        "onion",
+                        "book",
+                        "notebook",
+                        "green-apple",
+                        "kiwi",
+                        "mango",
+                        "watermelon",
+                        "tomato",
+                        "croissant",
+                        "doughnut",
+                        "rose",
+                        "football",
+                        "volleyball",
+                        "tennis-ball",
+                        "scooter",
+                        "bee",
+                        "bird",
+                        "butterfly",
+                        "fish",
+                        "hen",
+                        "horse",
+                        "parrot",
+                        "swan",
+                        "cupcake",
+                        "lollipop",
+                        "umbrella",
+                        "cap",
+                        "yo-yo",
+                        "turtle",
+                        "tulip",
+                        "sunflower",
+                        "castle",
+                        "island",
+                        "mountain",
+                        "aubergine",
+                        "broccoli",
+                        "corn",
+                        "garlic",
+                        "mushroom",
+                        "pepper",
+                        "bread",
+                        "clover",
+                        "cactus",
+                        "penguin",
+                        "snail",
+                        "blueberries",
+                        "cherries",
+                        "coconut",
+                        "grapes",
+                        "biscuit",
+                        "cheese",
+                        "honey",
+                        "milk",
+                        "pizza",
+                        "cloud",
+                        "fir-tree",
+                        "rainbow",
+                        "snowflake",
+                        "sun",
+                        "dog",
+                        "dolphin",
+                        "octopus",
+                        "whale",
+                        "gloves",
+                        "socks",
+                        "lion",
+                        "bucket",
+                        "candle",
+                        "crown",
+                        "lantern",
+                        "lorry",
+                        "ladybird",
+                        "palm-tree",
+                        "puzzle-piece",
+                        "tree",
+                        "snowman",
+                        "moon",
+                        "glasses",
+                        "shoe",
+                        "backpack",
+                        "ring",
+                        "button",
+                        "aeroplane",
+                        "cherry",
+                        "nut",
+                        "log",
+                        "star",
+                        "envelope",
+                        "chestnut",
+                        "flower",
+                        "saucer",
+                        "daisy",
+                        "medal",
+                        "magnet",
+                        "die",
+                        "scissors",
+                        "orange",
+                        "train",
+                        "hockey-stick",
+                        "water"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 7
+                  }
+                ]
+              },
+              "count": {
+                "description": "How many there are; one where left out.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "takes": {
+                "description": "How many seats each takes; one where left out.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "weighs": {
+                "description": "How many kilograms each weighs, only where the boat carries so much.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "rows": {
+                "description": "Whether each of them can row; they can where left out. Where some cannot, an oar is drawn by those who can.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "picture"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "contains": {
+            "description": "A sort that rows.",
+            "not": {
+              "description": "A sort that cannot row.",
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "description": "It cannot.",
+                  "const": false
+                }
+              },
+              "required": [
+                "rows"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "seats",
+        "riders"
+      ],
+      "unevaluatedProperties": false
+    },
+    "things": {
+      "description": "A row of things alike, each of which stands up or not and is turned over by a move. How many stand up is all a state says.",
+      "type": "object",
+      "properties": {
+        "look": {
+          "description": "What stands there: cup, upright or upside down; card, face up or face down; lamp, lit or out; disc, red or blue side up.",
+          "enum": [
+            "cup",
+            "card",
+            "lamp",
+            "disc"
+          ]
+        },
+        "count": {
+          "description": "How many there are.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "up": {
+          "description": "The places, from 1 at the left, of those that stand up at first — upright, face up, lit, red —; none where left out.",
+          "type": "array",
+          "items": {
+            "description": "A place.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "turn": {
+          "description": "How many are turned over at a move, exactly.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      },
+      "required": [
+        "look",
+        "count",
+        "turn"
+      ],
+      "unevaluatedProperties": false
+    },
+    "train": {
+      "description": "A train that passes a bridge or a post, its front at it at first. It is long: its last carriage is off the bridge once the front has gone the bridge and the train's own length.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "description": "The train's own length, in metres.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "speed": {
+          "description": "How many metres it goes each second; its last carriage is off at a whole second, 60 at most.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "bridge": {
+          "description": "The bridge's length, in metres; a post, which has none, where left out. Neither it nor the train is over 8 times as long as the other.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "look": {
+          "description": "What it passes, as the panel draws and names it: a bridge or a tunnel where the scene gives the length bridge, the first where left out; else a post or a tree, the first where left out. The parts, the goals and the length keep the names of a bridge and of a post.",
+          "enum": [
+            "bridge",
+            "tunnel",
+            "post",
+            "tree"
+          ]
+        },
+        "letters": {
+          "description": "The letters a task names the place by, in the lesson's language, written beside it: the two ends of the bridge or the tunnel, the one the train comes to first, or the one of the post or the tree; none where left out.",
+          "type": "array",
+          "items": {
+            "description": "A letter.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "places": {
+          "description": "Places on the way to pick one among, each in metres from where the front stands at first, drawn as flags with no number; none where left out. They are the parts place-1, place-2, … from the left, whatever order they are given in.",
+          "type": "array",
+          "items": {
+            "description": "A place, no farther than the front goes.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "minItems": 2,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "length",
+        "speed"
+      ],
+      "unevaluatedProperties": false
+    },
     "box": {
-      "description": "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute, keeps no log and has no goal.",
+      "description": "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road or a train: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute and no second, keeps no log and has no goal.",
       "type": "array",
       "items": {
         "description": "A number of the row.",
         "type": "integer",
         "minimum": 0,
-        "maximum": 1000
+        "maximum": 10000
       },
       "minItems": 2,
       "maxItems": 6,
       "uniqueItems": true
     },
     "moves": {
-      "description": "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. None where left out, a scene only to look at and mark with the pen.",
+      "description": "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. On a river: cross, the boat taken over with those seated. Of things: turn, those tapped turned over. Of a train: second, a second run. None where left out, a scene only to look at and mark with the pen.",
       "type": "array",
       "items": {
         "description": "A move.",
@@ -216,7 +795,10 @@
           "fill",
           "empty",
           "pour",
-          "minute"
+          "minute",
+          "cross",
+          "turn",
+          "second"
         ]
       },
       "minItems": 1,
@@ -230,7 +812,7 @@
       "maximum": 12
     },
     "goal": {
-      "description": "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute.",
+      "description": "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute. On a river: across, all on the far bank in the fewest crossings, or unreachable; stands, all standing as told; breaks, which of the crossings told is the first that breaks a rule. Of things: up, so many standing up in the fewest moves, or unreachable; comes, which of the numbers told can stand up; never, which of them never can. Of a train: off, the second its last carriage is off the bridge or past the post; length, how long the bridge or the train is.",
       "type": "object",
       "properties": {
         "amount": {
@@ -297,6 +879,139 @@
             "at"
           ],
           "unevaluatedProperties": false
+        },
+        "across": {
+          "description": "All on the far bank.",
+          "const": true
+        },
+        "stands": {
+          "description": "All standing as told, a place on the way.",
+          "type": "object",
+          "properties": {
+            "far": {
+              "description": "How many of each sort are on the far bank; none of a sort left out.",
+              "type": "object",
+              "propertyNames": {
+                "description": "A sort of riders.",
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "description": "How many of them.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "maxProperties": 4
+            },
+            "boat": {
+              "description": "The bank the boat is at.",
+              "enum": [
+                "near",
+                "far"
+              ]
+            }
+          },
+          "required": [
+            "far",
+            "boat"
+          ],
+          "unevaluatedProperties": false
+        },
+        "breaks": {
+          "description": "Which of the crossings told, counted from 1, is the first that breaks a rule: nobody who rows aboard, more than the seats, or more than the boat carries. The log lists them, and the scene plays no moves.",
+          "type": "object",
+          "properties": {
+            "moves": {
+              "description": "The crossings told, from the scene as given.",
+              "type": "array",
+              "items": {
+                "description": "A crossing.",
+                "$ref": "#/$defs/aboard",
+                "unevaluatedProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "moves"
+          ],
+          "unevaluatedProperties": false
+        },
+        "up": {
+          "description": "How many are to stand up.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "comes": {
+          "description": "Which of some numbers of things can stand up.",
+          "type": "object",
+          "properties": {
+            "among": {
+              "description": "The numbers, exactly one of which answers.",
+              "type": "array",
+              "items": {
+                "description": "A number of things standing up.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "minItems": 2,
+              "maxItems": 6,
+              "uniqueItems": true
+            },
+            "after": {
+              "description": "After exactly how many moves; after any number of them, none too, where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "among"
+          ],
+          "unevaluatedProperties": false
+        },
+        "never": {
+          "description": "Which of some numbers of things never can stand up.",
+          "type": "object",
+          "properties": {
+            "among": {
+              "description": "The numbers, exactly one of which answers.",
+              "type": "array",
+              "items": {
+                "description": "A number of things standing up.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "minItems": 2,
+              "maxItems": 6,
+              "uniqueItems": true
+            },
+            "after": {
+              "description": "After exactly how many moves; after any number of them, none too, where left out.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "among"
+          ],
+          "unevaluatedProperties": false
+        },
+        "off": {
+          "description": "The last carriage is off the bridge, or past the post.",
+          "const": true
+        },
+        "length": {
+          "description": "How long the bridge or the train is, in metres, which the panel writes as a question mark.",
+          "enum": [
+            "bridge",
+            "train"
+          ]
         }
       },
       "minProperties": 1,
@@ -331,13 +1046,38 @@
               "after"
             ]
           }
+        },
+        "ways": {
+          "description": "The ways of the mode.",
+          "items": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A way of the mode.",
+                "properties": {
+                  "moves": {
+                    "description": "Its moves.",
+                    "items": {
+                      "description": "What the condition says of it.",
+                      "allOf": [
+                        {
+                          "description": "A move of the mode.",
+                          "$ref": "#/$defs/water"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
         }
       },
       "required": [
         "jugs"
       ],
       "not": {
-        "description": "A scene that gives road or box.",
+        "description": "A scene that gives road or box or boat or things or train.",
         "anyOf": [
           {
             "description": "A scene that gives road.",
@@ -359,6 +1099,39 @@
             },
             "required": [
               "box"
+            ]
+          },
+          {
+            "description": "A scene that gives boat.",
+            "properties": {
+              "boat": {
+                "description": "The member boat."
+              }
+            },
+            "required": [
+              "boat"
+            ]
+          },
+          {
+            "description": "A scene that gives things.",
+            "properties": {
+              "things": {
+                "description": "The member things."
+              }
+            },
+            "required": [
+              "things"
+            ]
+          },
+          {
+            "description": "A scene that gives train.",
+            "properties": {
+              "train": {
+                "description": "The member train."
+              }
+            },
+            "required": [
+              "train"
             ]
           }
         ]
@@ -394,7 +1167,7 @@
         "road"
       ],
       "not": {
-        "description": "A scene that gives jugs or tap or ways.",
+        "description": "A scene that gives jugs or tap or ways or boat or things or train.",
         "anyOf": [
           {
             "description": "A scene that gives jugs.",
@@ -427,6 +1200,394 @@
             },
             "required": [
               "ways"
+            ]
+          },
+          {
+            "description": "A scene that gives boat.",
+            "properties": {
+              "boat": {
+                "description": "The member boat."
+              }
+            },
+            "required": [
+              "boat"
+            ]
+          },
+          {
+            "description": "A scene that gives things.",
+            "properties": {
+              "things": {
+                "description": "The member things."
+              }
+            },
+            "required": [
+              "things"
+            ]
+          },
+          {
+            "description": "A scene that gives train.",
+            "properties": {
+              "train": {
+                "description": "The member train."
+              }
+            },
+            "required": [
+              "train"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A scene of a river.",
+      "properties": {
+        "boat": {
+          "description": "The member boat."
+        },
+        "moves": {
+          "description": "The moves of the mode.",
+          "items": {
+            "description": "A move of the mode.",
+            "enum": [
+              "cross"
+            ]
+          }
+        },
+        "goal": {
+          "description": "The goal of the mode.",
+          "propertyNames": {
+            "description": "A goal of the mode.",
+            "enum": [
+              "across",
+              "stands",
+              "breaks"
+            ]
+          }
+        },
+        "ways": {
+          "description": "The ways of the mode.",
+          "items": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A way of the mode.",
+                "properties": {
+                  "moves": {
+                    "description": "Its moves.",
+                    "items": {
+                      "description": "What the condition says of it.",
+                      "allOf": [
+                        {
+                          "description": "A move of the mode.",
+                          "$ref": "#/$defs/aboard"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "boat"
+      ],
+      "not": {
+        "description": "A scene that gives jugs or tap or road or box or things or train.",
+        "anyOf": [
+          {
+            "description": "A scene that gives jugs.",
+            "properties": {
+              "jugs": {
+                "description": "The member jugs."
+              }
+            },
+            "required": [
+              "jugs"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives road.",
+            "properties": {
+              "road": {
+                "description": "The member road."
+              }
+            },
+            "required": [
+              "road"
+            ]
+          },
+          {
+            "description": "A scene that gives box.",
+            "properties": {
+              "box": {
+                "description": "The member box."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          },
+          {
+            "description": "A scene that gives things.",
+            "properties": {
+              "things": {
+                "description": "The member things."
+              }
+            },
+            "required": [
+              "things"
+            ]
+          },
+          {
+            "description": "A scene that gives train.",
+            "properties": {
+              "train": {
+                "description": "The member train."
+              }
+            },
+            "required": [
+              "train"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A scene of things turned over.",
+      "properties": {
+        "things": {
+          "description": "The member things."
+        },
+        "moves": {
+          "description": "The moves of the mode.",
+          "items": {
+            "description": "A move of the mode.",
+            "enum": [
+              "turn"
+            ]
+          }
+        },
+        "goal": {
+          "description": "The goal of the mode.",
+          "propertyNames": {
+            "description": "A goal of the mode.",
+            "enum": [
+              "up",
+              "comes",
+              "never"
+            ]
+          }
+        },
+        "ways": {
+          "description": "The ways of the mode.",
+          "items": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A way of the mode.",
+                "properties": {
+                  "moves": {
+                    "description": "Its moves.",
+                    "items": {
+                      "description": "What the condition says of it.",
+                      "allOf": [
+                        {
+                          "description": "A move of the mode.",
+                          "$ref": "#/$defs/turned"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "things"
+      ],
+      "not": {
+        "description": "A scene that gives jugs or tap or road or box or boat or train.",
+        "anyOf": [
+          {
+            "description": "A scene that gives jugs.",
+            "properties": {
+              "jugs": {
+                "description": "The member jugs."
+              }
+            },
+            "required": [
+              "jugs"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives road.",
+            "properties": {
+              "road": {
+                "description": "The member road."
+              }
+            },
+            "required": [
+              "road"
+            ]
+          },
+          {
+            "description": "A scene that gives box.",
+            "properties": {
+              "box": {
+                "description": "The member box."
+              }
+            },
+            "required": [
+              "box"
+            ]
+          },
+          {
+            "description": "A scene that gives boat.",
+            "properties": {
+              "boat": {
+                "description": "The member boat."
+              }
+            },
+            "required": [
+              "boat"
+            ]
+          },
+          {
+            "description": "A scene that gives train.",
+            "properties": {
+              "train": {
+                "description": "The member train."
+              }
+            },
+            "required": [
+              "train"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A scene of a train.",
+      "properties": {
+        "train": {
+          "description": "The member train."
+        },
+        "moves": {
+          "description": "The moves of the mode.",
+          "items": {
+            "description": "A move of the mode.",
+            "enum": [
+              "second"
+            ]
+          }
+        },
+        "goal": {
+          "description": "The goal of the mode.",
+          "propertyNames": {
+            "description": "A goal of the mode.",
+            "enum": [
+              "off",
+              "length"
+            ]
+          }
+        }
+      },
+      "required": [
+        "train"
+      ],
+      "not": {
+        "description": "A scene that gives jugs or tap or ways or road or boat or things.",
+        "anyOf": [
+          {
+            "description": "A scene that gives jugs.",
+            "properties": {
+              "jugs": {
+                "description": "The member jugs."
+              }
+            },
+            "required": [
+              "jugs"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives ways.",
+            "properties": {
+              "ways": {
+                "description": "The member ways."
+              }
+            },
+            "required": [
+              "ways"
+            ]
+          },
+          {
+            "description": "A scene that gives road.",
+            "properties": {
+              "road": {
+                "description": "The member road."
+              }
+            },
+            "required": [
+              "road"
+            ]
+          },
+          {
+            "description": "A scene that gives boat.",
+            "properties": {
+              "boat": {
+                "description": "The member boat."
+              }
+            },
+            "required": [
+              "boat"
+            ]
+          },
+          {
+            "description": "A scene that gives things.",
+            "properties": {
+              "things": {
+                "description": "The member things."
+              }
+            },
+            "required": [
+              "things"
             ]
           }
         ]
@@ -484,7 +1645,7 @@
       }
     },
     {
-      "description": "A riddle's row takes the place of the minutes, the goal and the log.",
+      "description": "A riddle's row takes the place of the minutes or the seconds, the goal and the log.",
       "not": {
         "description": "The row.",
         "properties": {
@@ -601,6 +1762,142 @@
       }
     },
     {
+      "description": "The goal across, whose key is crossings the learner makes, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal across.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "across": {
+                "description": "across."
+              }
+            },
+            "required": [
+              "across"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "The goal stands, whose key is crossings the learner makes, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal stands.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "stands": {
+                "description": "stands."
+              }
+            },
+            "required": [
+              "stands"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "The goal up, whose key is moves the learner makes, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal up.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "up": {
+                "description": "up."
+              }
+            },
+            "required": [
+              "up"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "The goal off, whose key is seconds the learner runs, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal off.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "off": {
+                "description": "off."
+              }
+            },
+            "required": [
+              "off"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
       "description": "fill only beside a tap.",
       "if": {
         "description": "A scene that plays fill.",
@@ -658,6 +1955,255 @@
         "required": [
           "tap"
         ]
+      }
+    },
+    {
+      "description": "The riders have weights where the boat carries so much, and only there.",
+      "if": {
+        "description": "A boat that carries so much.",
+        "properties": {
+          "boat": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "type": "object",
+                "description": "The boat.",
+                "properties": {
+                  "carries": {
+                    "description": "The member carries."
+                  }
+                },
+                "required": [
+                  "carries"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "boat"
+        ]
+      },
+      "then": {
+        "description": "Weights.",
+        "properties": {
+          "boat": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "The boat.",
+                "type": "object",
+                "properties": {
+                  "riders": {
+                    "description": "The riders.",
+                    "items": {
+                      "description": "What the condition says of it.",
+                      "allOf": [
+                        {
+                          "description": "A sort with a weight.",
+                          "properties": {
+                            "weighs": {
+                              "description": "The member weighs."
+                            }
+                          },
+                          "required": [
+                            "weighs"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "description": "No weights.",
+        "properties": {
+          "boat": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "The boat.",
+                "type": "object",
+                "properties": {
+                  "riders": {
+                    "description": "The riders.",
+                    "items": {
+                      "description": "What the condition says of it.",
+                      "allOf": [
+                        {
+                          "description": "A sort with no weight.",
+                          "not": {
+                            "description": "A sort with a weight.",
+                            "properties": {
+                              "weighs": {
+                                "description": "The member weighs."
+                              }
+                            },
+                            "required": [
+                              "weighs"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "description": "Crossings told to find the one that breaks a rule stand beside no moves.",
+      "not": {
+        "description": "Such crossings beside moves.",
+        "properties": {
+          "moves": {
+            "description": "Moves."
+          },
+          "goal": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "type": "object",
+                "description": "The goal breaks.",
+                "properties": {
+                  "breaks": {
+                    "description": "The member breaks."
+                  }
+                },
+                "required": [
+                  "breaks"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "moves",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "At most 8 things beside two ways, whose logs are narrow.",
+      "if": {
+        "description": "Two ways.",
+        "properties": {
+          "ways": {
+            "description": "The member ways."
+          }
+        },
+        "required": [
+          "ways"
+        ]
+      },
+      "then": {
+        "description": "So many things at most.",
+        "properties": {
+          "things": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "The things.",
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "description": "So many.",
+                    "type": "integer",
+                    "maximum": 8
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "description": "A bridge and a tunnel have a length and two ends; a post and a tree have neither.",
+      "if": {
+        "description": "A train that passes what has a length.",
+        "properties": {
+          "train": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "With a length to go over.",
+                "properties": {
+                  "bridge": {
+                    "description": "The member bridge."
+                  }
+                },
+                "required": [
+                  "bridge"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "train"
+        ]
+      },
+      "then": {
+        "description": "A bridge or a tunnel.",
+        "properties": {
+          "train": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A bridge or a tunnel.",
+                "properties": {
+                  "look": {
+                    "description": "Its look.",
+                    "enum": [
+                      "bridge",
+                      "tunnel"
+                    ]
+                  },
+                  "letters": {
+                    "description": "Its letters.",
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "description": "A post or a tree.",
+        "properties": {
+          "train": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A post or a tree.",
+                "properties": {
+                  "look": {
+                    "description": "Its look.",
+                    "enum": [
+                      "post",
+                      "tree"
+                    ]
+                  },
+                  "letters": {
+                    "description": "Its letters.",
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     }
   ],
@@ -728,8 +2274,64 @@
         }
       ]
     },
+    "aboard": {
+      "description": "The boat taken over to the other bank with those aboard.",
+      "type": "object",
+      "properties": {
+        "cross": {
+          "description": "How many of each sort are aboard, by its ID.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A sort of riders.",
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "description": "How many of them.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "maxProperties": 4
+        }
+      },
+      "required": [
+        "cross"
+      ]
+    },
+    "turned": {
+      "description": "Things turned over, as many as the scene says a move turns.",
+      "type": "object",
+      "properties": {
+        "turn": {
+          "description": "How many of them stood up, and how many did not.",
+          "type": "object",
+          "properties": {
+            "up": {
+              "description": "How many that stood up.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "down": {
+              "description": "How many that did not.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "up",
+            "down"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "turn"
+      ]
+    },
     "move": {
-      "description": "A move of water, a way laid whole, minutes run, or a number of the row chosen.",
+      "description": "A move of water, a way laid whole, minutes run, a number of the row chosen, the boat taken over, things turned over, or seconds run.",
       "oneOf": [
         {
           "description": "A move of water.",
@@ -771,11 +2373,34 @@
               "description": "The number.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 1000
+              "maximum": 10000
             }
           },
           "required": [
             "choose"
+          ]
+        },
+        {
+          "description": "The boat taken over.",
+          "$ref": "#/$defs/aboard"
+        },
+        {
+          "description": "Things turned over.",
+          "$ref": "#/$defs/turned"
+        },
+        {
+          "description": "Seconds run one after another, one by a tap; several at once as a fork's option plays them, taken back whole by one undo.",
+          "type": "object",
+          "properties": {
+            "second": {
+              "description": "How many seconds.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "second"
           ]
         }
       ]
@@ -801,7 +2426,7 @@
           "maxProperties": 3
         },
         "laid": {
-          "description": "On two ways told, those laid, in the order laid; the jugs stand as the last leaves them.",
+          "description": "On two ways told, those laid, in the order laid; the jugs, the riders or the things stand as the last leaves them.",
           "type": "array",
           "items": {
             "description": "A way.",
@@ -817,13 +2442,48 @@
           "maximum": 60
         },
         "chosen": {
-          "description": "On a road with a riddle's row, the number chosen, or null for none.",
+          "description": "On a road or of a train with a riddle's row, the number chosen, or null for none.",
           "type": [
             "integer",
             "null"
           ],
           "minimum": 0,
-          "maximum": 1000
+          "maximum": 10000
+        },
+        "far": {
+          "description": "On a river, how many riders of each sort are on the far bank, by its ID.",
+          "type": "object",
+          "propertyNames": {
+            "description": "A sort of riders.",
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "description": "How many of them.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "maxProperties": 4,
+          "minProperties": 1
+        },
+        "boat": {
+          "description": "On a river, the bank the boat is at.",
+          "enum": [
+            "near",
+            "far"
+          ]
+        },
+        "up": {
+          "description": "Of things turned over, how many stand up.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "second": {
+          "description": "Of a train, how many seconds it has gone.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
         }
       }
     },

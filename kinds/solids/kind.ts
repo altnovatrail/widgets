@@ -1,35 +1,41 @@
 // The kind solids: a building of cubes and its views. A learner paints the squares of a view's grid
-// the scene gives to paint, a tap a square at a time, and chooses a thing among the options by a tap;
-// where the scene names a view to lay the eye's view beside, the move look turns the building to a
-// side; where it lays the plan, a learner writes a card's number on a square of the ground, and
-// where its goal is a wall, puts a cube on a tower of the row; where it lays dice and names the
+// the scene gives to paint, a tap a square at a time, and chooses a thing among the options by a
+// tap; where the scene names a view to lay the eye's view beside, the move look turns the building
+// to a side; where it lays the plan, a learner writes a card's number on a square of the ground,
+// and where its goal is a wall, puts a cube on a tower of the row; where it lays dice and names the
 // supposition, the move suppose lays dots on a flat face, which no tap makes and the fork's options
 // play, the next move clearing it; where it lays a block of cubes, a learner takes a cut the scene
-// names out of it, or puts it back, and lifts a layer off the one below; and where it lays a net on
-// its bottom, folds a square whose neighbour stands already. A goal asks which picture shows the building from a side or from
-// above, which side a view is seen from, which building gives every view, how many cubes there are
-// or how many make the row a wall, how many are left of a block or missing to the full box, the most
-// two views allow, the dots across from a face, in sight or out of it, or a net's square across from
-// another, the shape that folds into a cube or the cube a net makes, read off
-// the scene with no search, or the plan filled; a state meets it where the thing that answers is
-// chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall
+// names out of it, or puts it back, lifts a layer off the one below, and saws a painted one apart
+// into its cubes or puts it together; where it lays a net on its bottom, folds a square whose
+// neighbour stands already; and where it lays a track, rolls the die to the next square or back to
+// the one before. A goal asks which picture shows the building from a side or from above, which
+// side a view is seen from, which building gives every view, how many cubes there are or how many
+// make the row a wall, how many are left of a block or missing to the full box, the most two views
+// allow, the dots across from a face, in sight or out of it, or a net's square across from another,
+// the shape that folds into a cube or the cube a net makes, how many cubes have so many painted
+// faces, what a rolling die shows on a square or leaves on them all, or a tower's lying faces, read
+// off the scene with no search, or the plan filled; a state meets it where the thing that answers
+// is chosen, or, for a picture, where a grid of that side is painted as the view shows, for a wall
 // where the cubes added make it, for the plan where each square holds its tower's height, and for
-// layers lifted or squares folded where those alone are, whatever is chosen. The
-// state graph is every way of painting the grids, filling the plan, adding cubes, supposing
-// dots, taking cuts, lifting layers and folding squares, with the thing chosen and, where the scene names a view to look at, the eye — five times
-// the states, which is why a scene looks only where it names one —, which the search core still
-// lays and holds within the kind's limits, so that a hint leads to the answer from wherever the
-// learner is. A grid larger than the lesson's of nine squares, where every painting of the
-// scene's grids beside the box passes the limit, is no grid of every painting: the graph paints
-// it toward the goal's view alone, a square at a time in the order of a state's list, and the
-// goal is met on the state as on any grid, so a grid of three columns by five squares keeps the
-// graph small, a learner's painting in another order lying outside it.
+// layers lifted or squares folded where those alone are, for a block sawn apart where it is and for
+// a square of a track where the die stands on it, whatever is chosen. The state graph is every way
+// of painting the grids, filling the plan, adding cubes, supposing dots, taking cuts, lifting
+// layers, sawing, folding squares and rolling, with the thing chosen and, where the scene names a
+// view to look at, the eye — five times the states, which is why a scene looks only where it names
+// one —, which the search core still lays and holds within the kind's limits, so that a hint leads
+// to the answer from wherever the learner is. A grid larger than the lesson's of nine squares,
+// where every painting of the scene's grids beside the box passes the limit, is no grid of every
+// painting: the graph paints it toward the goal's view alone, a square at a time in the order of a
+// state's list, and the goal is met on the state as on any grid, so a grid of three columns by five
+// squares keeps the graph small, a learner's painting in another order lying outside it.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Kind, Played, Read } from "../../cores/kind.js";
 import { addsOf, floorOf, towersOf } from "./count.js";
 import { breaksOf, facePart, maxDots } from "./dice.js";
 import { foldedNext, foldRefusal, isFolded } from "./net.js";
+import { isPaintSuppose, type PaintSupposed, paintSupposed } from "./paint.js";
 import { boxPart, cardsOf, planMost, readScene, type Scene, type Side, sides } from "./scene.js";
+import { type DieSupposed, dieOn, isDieSuppose, turnedTo } from "./track.js";
 import { bySquare, gridOf, ringOf, sideView, squareName, squaresOf } from "./views.js";
 
 export type { Scene } from "./scene.js";
@@ -51,14 +57,18 @@ export type State = {
   readonly filled?: { readonly [square: string]: number };
   /** The towers a cube was put on, by their parts, in the order of the wall's places. */
   readonly added?: { readonly [tower: string]: number };
-  /** On a scene that names the supposition, the dots supposed on a flat face, or null. */
-  readonly supposed?: Supposed | null;
+  /** On a scene that names the supposition, what is supposed, or null. */
+  readonly supposed?: AnySupposed | null;
   /** On a block that names cuts, those taken out, by their IDs, in the order of the scene. */
   readonly taken?: readonly string[];
   /** On a block whose layers lift, the levels lifted off the one below, from the table up. */
   readonly lifted?: readonly number[];
   /** On a net laid on its bottom, the squares folded, by their faces' IDs, in reading order. */
   readonly folded?: readonly string[];
+  /** On a block a learner saws, whether it is sawn apart. */
+  readonly sawn?: boolean;
+  /** On a scene with a track, the square the die stands on, by its number from 1. */
+  readonly square?: number;
 };
 
 /** Dots supposed on a flat face of "?", by the face's ID. */
@@ -68,12 +78,22 @@ export type Supposed = {
 };
 
 /**
- * A tap on a square of a grid to paint, by the square's part, or on a thing among the options; the eye
- * put at a side, which no tap of a learner makes; a card's number written on a square of the plan,
- * a tap on the square and then on the card; a cube put on a tower of a wall; dots supposed on a
- * flat face, which no tap of a learner makes; a cut taken out of a block or put back, by its ID; a
- * layer lifted off the one below or laid back, by its level; or a square of a net folded from its
- * neighbour, or unfolded with those that hang from it, by its face's ID.
+ * What a supposition lays, each on a scene of its own: dots on a flat face, a tint on the cubes of
+ * a painted block with so many painted faces, or the die standing otherwise on the next square.
+ */
+export type AnySupposed = Supposed | PaintSupposed | DieSupposed;
+
+/** The square of the track the die stands on: the first at the start and with no track. */
+export const squareOf = (state: State): number => state.square ?? 1;
+
+/**
+ * A tap on a square of a grid to paint, by the square's part, or on a thing among the options; the
+ * eye put at a side, which no tap of a learner makes; a card's number written on a square of the
+ * plan, a tap on the square and then on the card; a cube put on a tower of a wall; a supposition,
+ * which no tap of a learner makes; a cut taken out of a block or put back, by its ID; a layer
+ * lifted off the one below or laid back, by its level; a square of a net folded from its neighbour,
+ * or unfolded with those that hang from it, by its face's ID; a painted block sawn apart, or put
+ * together again; or the die rolled to a square next to its own on the track.
  */
 export type Move =
   | { readonly paint: string }
@@ -81,30 +101,34 @@ export type Move =
   | { readonly look: Side }
   | { readonly fill: { readonly at: string; readonly number: number } }
   | { readonly add: string }
-  | { readonly suppose: Supposed }
+  | { readonly suppose: AnySupposed }
   | { readonly take: string }
   | { readonly lift: number }
-  | { readonly fold: string };
+  | { readonly fold: string }
+  | { readonly saw: true }
+  | { readonly roll: number };
 
 /**
- * The supposition the panel lays: the flat face's part, the dots faded on it, and the faces in
- * sight that break it, by their parts — the face across where the two do not make 7, and a face
- * that shows the same dots —, the flat face ringed with them where any does; null where nothing
- * is supposed. A flat face whose dots are laid rings nothing, as the lesson's brief rings faces in
- * sight alone, the dots a fork tries standing against the die drawn.
+ * The supposition of dots the panel lays: the flat face's part, the dots faded on it, and the faces
+ * in sight that break it, by their parts — the face across where the two do not make 7, and a face
+ * that shows the same dots —, the flat face ringed with them where any does; null where no dots
+ * are. A flat face whose dots are laid rings nothing, as the lesson's brief rings faces in sight
+ * alone, the dots a fork tries standing against the die drawn.
  */
 export function supposition(
   scene: Scene,
   state: State,
 ): { readonly face: string; readonly dots: number; readonly breaks: readonly string[] } | null {
   const supposed = state.supposed ?? null;
-  const face = scene.faces.find((f) => f.id === supposed?.face);
+  if (supposed === null || !("face" in supposed)) return null;
+  const face = scene.faces.find((f) => f.id === supposed.face);
   const die = scene.dice.find((d) => d.id === face?.of);
-  if (supposed === null || face === undefined || die === undefined) return null;
+  if (face === undefined || die === undefined) return null;
+  const stands = scene.track === null ? die : dieOn(die, scene.track, squareOf(state));
   return {
     face: facePart(face.id),
     dots: supposed.dots,
-    breaks: breaksOf(die, face.face, supposed.dots),
+    breaks: breaksOf(stands, face.face, supposed.dots),
   };
 }
 
@@ -218,6 +242,13 @@ const needsOf = (scene: Scene) =>
 const cutsOf = (scene: Scene): readonly string[] => (scene.block?.cuts ?? []).map((cut) => cut.id);
 const levelsOf = (scene: Scene): readonly number[] => scene.block?.lifts ?? [];
 
+/** Whether a learner saws the scene's block apart. */
+const saws = (scene: Scene): boolean => scene.block?.saw === true;
+
+/** Whether a value is the number of a square of a track so many squares long. */
+const isSquare = (squares: number, value: unknown): value is number =>
+  Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= squares;
+
 /** Whether the scene lays a net on its bottom, for a learner to fold. */
 const folds = (scene: Scene): boolean => scene.net !== null && scene.net.bottom !== null;
 
@@ -257,25 +288,29 @@ function ordered(map: { readonly [m: string]: number | undefined }, order: reado
  * plan; no eye, or a side on a scene
  * that names a view to look at; where the scene lays the plan or a wall, the squares written on
  * and the cubes added, each in order and within what the plan's cards and the wall take; where
- * it names the supposition, nothing supposed or dots a supposition may lay; the cuts taken and the
- * layers lifted of a block, each once and in order; and the squares of a net folded as moves fold
- * them.
+ * it names the supposition, nothing supposed or what a supposition may lay; the cuts taken and the
+ * layers lifted of a block, each once and in order; the squares of a net folded as moves fold
+ * them; a block to saw, sawn or not; and a square of the track.
  */
 function isState(scene: Scene, state: unknown): state is State {
   if (!isObject(state)) return false;
   const lays = [scene.plan, scene.wall !== null, scene.suppose, cutsOf(scene).length > 0];
-  const more = [...lays, levelsOf(scene).length > 0, folds(scene)].filter(Boolean).length;
+  const { track } = scene;
+  const own = [levelsOf(scene).length > 0, folds(scene), saws(scene), track !== null];
+  const more = [...lays, ...own].filter(Boolean).length;
   if (Object.keys(state).length !== 3 + more) return false;
   if (cutsOf(scene).length > 0 && !isPart(cutsOf(scene), state.taken)) return false;
   if (levelsOf(scene).length > 0 && !isPart(levelsOf(scene), state.lifted)) return false;
   if (folds(scene) && (scene.net === null || !isFolded(scene.net, state.folded))) return false;
+  if (saws(scene) && typeof state.sawn !== "boolean") return false;
+  if (track !== null && !isSquare(track.squares.length, state.square)) return false;
   const { painted, chosen, eye } = state;
   if (eye !== null && (scene.look === null || !sides.includes(eye as Side))) return false;
   if (scene.suppose && state.supposed !== null) {
     const s = state.supposed;
-    if (!isSuppose(s) || Object.keys(s)[0] !== "face" || supposeRefusal(scene, s) !== null) {
-      return false;
-    }
+    if (!isAnySuppose(s)) return false;
+    const laid = supposedOn(scene, (state.square as number | undefined) ?? 1, s);
+    if (typeof laid === "string" || JSON.stringify(laid) !== JSON.stringify(s)) return false;
   }
   if (chosen !== null && !scene.box.some((thing) => thing.id === chosen)) return false;
   if (chosen !== null && scene.goal !== null && "plan" in scene.goal) return false;
@@ -367,6 +402,31 @@ function supposeRefusal(scene: Scene, { face, dots }: Supposed): string | null {
   return dots >= 1 && dots <= maxDots ? null : "not-dots";
 }
 
+/** Whether a move's value is a supposition of any form. */
+const isAnySuppose = (value: unknown): value is AnySupposed =>
+  isSuppose(value) || isPaintSuppose(value) || isDieSuppose(value);
+
+/**
+ * What a supposition lays, as a state keeps it, the die on a square of the track, or the refusal of
+ * one that cannot be. A tint asks a painted block and a die a track, op-not-in-scene; a tint names
+ * numbers of painted faces, each once from the least, not-a-count; and the die needs a square after
+ * its own, no-next, and two faces a die has side by side, not-a-die.
+ */
+function supposedOn(scene: Scene, square: number, supposed: AnySupposed): AnySupposed | string {
+  if (!scene.suppose) return "op-not-in-scene";
+  if ("face" in supposed) {
+    return supposeRefusal(scene, supposed) ?? { face: supposed.face, dots: supposed.dots };
+  }
+  if ("painted" in supposed) {
+    const paint = scene.block?.paint ?? [];
+    return paint.length === 0 ? "op-not-in-scene" : paintSupposed(paint, supposed);
+  }
+  if (scene.track === null) return "op-not-in-scene";
+  if (square >= scene.track.squares.length) return "no-next";
+  if (turnedTo(scene.track, supposed) === null) return "not-a-die";
+  return { top: supposed.top, front: supposed.front };
+}
+
 /** The flat faces of "?" a supposition lays dots on, each with every number of dots. */
 const supposes = (scene: Scene): Move[] =>
   scene.suppose
@@ -379,14 +439,16 @@ const supposes = (scene: Scene): Move[] =>
 
 const moveNames = [
   ...["paint", "choose", "look", "fill", "add", "suppose"],
-  ...["take", "lift", "fold"],
+  ...["take", "lift", "fold", "saw", "roll"],
 ];
 
 /** The form of a move's value, by its name; a string where it is not named here. */
 const forms: Readonly<Record<string, (value: unknown) => boolean>> = {
   fill: isFill,
-  suppose: isSuppose,
+  suppose: isAnySuppose,
   lift: (value) => Number.isSafeInteger(value),
+  saw: (value) => value === true,
+  roll: (value) => Number.isSafeInteger(value),
 };
 
 /**
@@ -427,6 +489,18 @@ function fold(scene: Scene, state: State, square: string): Played<State> {
   return { ok: true, state: { ...state, folded: foldedNext(net, folded, square) } };
 }
 
+/**
+ * The die rolled to the next square of the track, or back to the one before. It refuses a scene
+ * with no track, op-not-in-scene; a number of no square, no-square; and a square that is not next
+ * to the die's, not-next.
+ */
+function roll(scene: Scene, state: State, square: number): Played<State> {
+  if (scene.track === null) return refuse("op-not-in-scene");
+  if (!isSquare(scene.track.squares.length, square)) return refuse("no-square");
+  if (Math.abs(square - squareOf(state)) !== 1) return refuse("not-next");
+  return { ok: true, state: { ...state, square } };
+}
+
 /** The kind solids with its limits of states and of work. */
 export function solidsKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -445,19 +519,22 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       ...(cutsOf(scene).length > 0 ? { taken: [] } : {}),
       ...(levelsOf(scene).length > 0 ? { lifted: [] } : {}),
       ...(folds(scene) ? { folded: [] } : {}),
+      ...(saws(scene) ? { sawn: false } : {}),
+      ...(scene.track === null ? {} : { square: 1 }),
     }),
 
     /**
      * A tap on a square of a grid to paint paints it, and on a painted one empties it; a tap on a
      * thing of the box chooses it, another in its place, and the one chosen again lets it go; a
-     * look puts the eye at a side, the same side again leaving it; a fill writes a card's number
-     * on a square of the plan, and an add puts a cube on a tower of the wall; a supposition lays
-     * dots on a flat face, the same again leaving it, and any other move clears it; a take, a lift
-     * and a fold each go back the same way they went. It refuses what
-     * is no move, not-a-move; a state that is none of the scene's, not-a-state; a square of no view
-     * or past its grid, no-part; a square of a view not given to paint, not-to-paint; a thing the
-     * box lacks, not-in-box; a choice where the goal is the plan, which no thing answers, and a look
-     * on a scene that names no view to look at, op-not-in-scene, and from no side, no-side; and a
+     * look puts the eye at a side, the same side again leaving it; a fill writes a card's number on
+     * a square of the plan, and an add puts a cube on a tower of the wall; a supposition lays dots
+     * on a flat face, a tint on cubes or the die on the next square, the same again leaving it, and
+     * any other move clears it; a take, a lift, a fold and a saw each go back the same way they
+     * went, and a roll goes to a square next to the die's. It refuses what is no move, not-a-move;
+     * a state that is none of the scene's, not-a-state; a square of no view or past its grid,
+     * no-part; a square of a view not given to paint, not-to-paint; a thing the box lacks,
+     * not-in-box; a choice where the goal is the plan, which no thing answers, and a look on a
+     * scene that names no view to look at, op-not-in-scene, and from no side, no-side; and a
      * supposition as its refusal names. The kind draws nothing at random.
      */
     play(scene: Scene, state: State, move: Move): Played<State> {
@@ -470,10 +547,10 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       if (form === undefined ? typeof value !== "string" : !form(value))
         return refuse("not-a-move");
       if (!isState(scene, state)) return refuse("not-a-state");
-      if (isSuppose(value)) {
-        const refusal = supposeRefusal(scene, value);
-        if (refusal !== null) return refuse(refusal);
-        return { ok: true, state: { ...state, supposed: { face: value.face, dots: value.dots } } };
+      if (isAnySuppose(value)) {
+        const supposed = supposedOn(scene, squareOf(state), value);
+        if (typeof supposed === "string") return refuse(supposed);
+        return { ok: true, state: { ...state, supposed } };
       }
       const played = playOther(scene, state, name, value);
       return played.ok && scene.suppose
@@ -495,7 +572,21 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       ...cutsOf(scene).map((cut) => ({ take: cut })),
       ...levelsOf(scene).map((level) => ({ lift: level })),
       ...(folds(scene) ? (scene.net?.squares ?? []).map(({ id }) => ({ fold: id })) : []),
+      ...(saws(scene) ? [{ saw: true } as const] : []),
+      ...[squareOf(state) - 1, squareOf(state) + 1]
+        .filter((square) => scene.track !== null && isSquare(scene.track.squares.length, square))
+        .map((square) => ({ roll: square })),
     ],
+
+    /**
+     * A tint and a die on the next square are a showing made a move: no goal reads them and no move
+     * listed lays them, so the graph holds the state without one. Dots on a flat face are listed,
+     * six to a face.
+     */
+    graphState: (_scene: Scene, state: State): State =>
+      state.supposed === undefined || state.supposed === null || "face" in state.supposed
+        ? state
+        : { ...state, supposed: null },
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
@@ -505,6 +596,8 @@ export function solidsKind(limit: number, workLimit: number): Kind<Scene, State,
       if ("plan" in goal) return JSON.stringify(state.filled) === JSON.stringify(heightsOf(scene));
       if ("lifted" in goal) return JSON.stringify(state.lifted) === JSON.stringify(goal.lifted);
       if ("folded" in goal) return JSON.stringify(state.folded) === JSON.stringify(goal.folded);
+      if ("sawn" in goal) return state.sawn === true;
+      if ("square" in goal) return state.square === goal.square;
       if (answer === null) return false;
       if (state.chosen === answer.thing) return true;
       if ("complete" in goal) {
@@ -539,6 +632,11 @@ function playOther(scene: Scene, state: State, name: string, value: unknown): Pl
   if (name === "take") return take(scene, state, value as string);
   if (name === "lift") return lift(scene, state, value as number);
   if (name === "fold") return fold(scene, state, value as string);
+  if (name === "roll") return roll(scene, state, value as number);
+  if (name === "saw") {
+    if (!saws(scene)) return refuse("op-not-in-scene");
+    return { ok: true, state: { ...state, sawn: state.sawn !== true } };
+  }
   if (name === "look") {
     if (scene.look === null) return refuse("op-not-in-scene");
     if (!sides.includes(value as Side)) return refuse("no-side");

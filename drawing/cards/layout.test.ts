@@ -24,6 +24,7 @@ import {
 } from "./layout.ts";
 import { CARD_SIZES, reckon } from "./picture.ts";
 import { chosenTag } from "./showing.ts";
+import { text } from "./text.ts";
 
 const folder = new URL("../../kinds/cards/vectors/", import.meta.url);
 
@@ -172,6 +173,30 @@ describe("the panel's sections", () => {
     const tag = chosenTag(first.box, "мой выбор", "phone", LESSON).box;
     const line = first.lines[0] as { y: number; size: number };
     expect(tag.y + tag.height).toBeLessThanOrEqual(line.y - line.size / 2);
+  });
+
+  test("keep the first line of a task a tap chooses clear of its tag, before a tap as after", {
+    timeout: 60_000,
+  }, () => {
+    let beside = 0;
+    for (const { file, scene } of vectors.filter((v) =>
+      v.scene.groups.some((g) => g.cards.some((c) => c.text !== null)),
+    )) {
+      for (const width of [LESSON, PHONE_WIDTH, 390, PAGE_WIDTH]) {
+        const l = layout(scene, width);
+        for (const card of l.cards.filter((c) => c.choosable && c.lines[0]?.look === "text")) {
+          const first = card.lines[0] as { y: number; size: number };
+          // The ink of a capital rises less than 0.4 of its type over the middle of its line.
+          const ink = first.y - first.size * 0.4;
+          for (const lang of ["en", "ru"] as const) {
+            const tag = chosenTag(card.box, text(lang).chosenTag, l.device, l.width).box;
+            expect(tag.y + tag.height, `${file} ${width} ${card.id}`).toBeLessThanOrEqual(ink);
+          }
+          if (l.device === "phone" && card.box.width < 120) beside += 1;
+        }
+      }
+    }
+    expect(beside).toBeGreaterThan(0);
   });
 
   test("keep tasks side by side where each line holds its words", () => {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/solids/1.5/solids.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/solids/1.6/solids.schema.json",
   "title": "A scene of the widget kind solids",
-  "description": "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, or the shape of the box that folds into a cube. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; one die that rolls along a track of squares, and the supposition of it standing otherwise on the next; a tower of dice; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts, or with paint on its faces, which a learner saws apart, and the supposition that tints cubes by their painted faces; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, the shape of the box that folds into a cube, how many cubes of a painted block have so many painted faces, the block sawn apart, what the die shows on a square of its track, the prints it leaves added up, the square it has come to, or the dots on the lying faces of a tower. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "building": {
@@ -96,7 +96,7 @@
       ]
     },
     "block": {
-      "description": "A block of cubes by its three sizes, in place of a building, 36 cubes at most: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.",
+      "description": "A block of cubes by its three sizes, in place of a building, 36 cubes at most, or 96 painted with nothing to saw or lift: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.",
       "type": "object",
       "properties": {
         "size": {
@@ -357,6 +357,39 @@
           "minItems": 1,
           "maxItems": 4
         },
+        "paint": {
+          "description": "The faces of the whole block with paint, each once and in this order, a block 2 cubes at least along each side; with a face out of sight — the bottom, the back, the left — left out, the block's label tells it. A cube has a painted face for each of them it lies on.",
+          "type": "array",
+          "items": {
+            "description": "A face of the block.",
+            "enum": [
+              "top",
+              "bottom",
+              "front",
+              "back",
+              "left",
+              "right"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "color": {
+          "description": "The colour of the paint, blue where the scene names none; no orange or yellow beside suppose, whose tint is amber.",
+          "enum": [
+            "red",
+            "orange",
+            "yellow",
+            "blue",
+            "purple",
+            "pink"
+          ]
+        },
+        "saw": {
+          "description": "A learner saws the painted block apart by the move saw, every layer laid beside the others as seen from above with the paint of each cube, and puts it together by it again; its button's part is saw.",
+          "const": true
+        },
         "glass": {
           "description": "The whole block drawn as a glass box round the cubes that stand in it.",
           "const": true
@@ -368,11 +401,77 @@
       "dependentRequired": {
         "glass": [
           "holds"
+        ],
+        "saw": [
+          "paint"
+        ],
+        "color": [
+          "paint"
         ]
       },
       "not": {
-        "description": "The cubes that stand beside what is gone or a cut, or a layer to lift in a glass box.",
+        "description": "The cubes that stand beside what is gone or a cut, a layer to lift in a glass box or off a block to saw, or paint on a block not whole.",
         "anyOf": [
+          {
+            "description": "A block to saw, and layers to lift.",
+            "properties": {
+              "saw": {
+                "description": "The block sawn."
+              },
+              "lift": {
+                "description": "The layers to lift."
+              }
+            },
+            "required": [
+              "saw",
+              "lift"
+            ]
+          },
+          {
+            "description": "Paint, and the member out.",
+            "properties": {
+              "paint": {
+                "description": "The paint."
+              },
+              "out": {
+                "description": "The member out."
+              }
+            },
+            "required": [
+              "paint",
+              "out"
+            ]
+          },
+          {
+            "description": "Paint, and the member cuts.",
+            "properties": {
+              "paint": {
+                "description": "The paint."
+              },
+              "cuts": {
+                "description": "The member cuts."
+              }
+            },
+            "required": [
+              "paint",
+              "cuts"
+            ]
+          },
+          {
+            "description": "Paint, and the member holds.",
+            "properties": {
+              "paint": {
+                "description": "The paint."
+              },
+              "holds": {
+                "description": "The member holds."
+              }
+            },
+            "required": [
+              "paint",
+              "holds"
+            ]
+          },
           {
             "description": "Cubes given, and cubes gone.",
             "properties": {
@@ -420,6 +519,86 @@
           }
         ]
       },
+      "unevaluatedProperties": false
+    },
+    "tower": {
+      "description": "A tower of dice, one on another, in place of a building, 2 to 4 of them: each shows its front and its right, and the highest its top. Its parts are tower, each die from the table up tower-<place>, and each face in sight tower-<place>-<face>.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Its caption in the lesson's language.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "\\S"
+        },
+        "dice": {
+          "description": "The dice from the table up.",
+          "type": "array",
+          "items": {
+            "description": "The faces in sight of a die, not alike and not across.",
+            "type": "object",
+            "properties": {
+              "front": {
+                "description": "The dots on its front.",
+                "$ref": "#/$defs/dots"
+              },
+              "right": {
+                "description": "The dots on its right.",
+                "$ref": "#/$defs/dots"
+              }
+            },
+            "required": [
+              "front",
+              "right"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 4
+        },
+        "top": {
+          "description": "The dots on the top of the highest die.",
+          "$ref": "#/$defs/dots"
+        }
+      },
+      "required": [
+        "dice",
+        "top"
+      ],
+      "unevaluatedProperties": false
+    },
+    "track": {
+      "description": "The track the scene's one die in view rolls along over its edges by the move roll, a square at a time, 6 rolls at most: its squares have their numbers from 1, where the die stands at the start. Its parts are track, each square track-<number>, and the buttons roll and roll-back.",
+      "type": "object",
+      "properties": {
+        "ways": {
+          "description": "The way of each roll as the reader sees it, the front toward the reader; no square twice, and none two rows back and one place to the left of the first, which the die hides.",
+          "type": "array",
+          "items": {
+            "description": "A way.",
+            "enum": [
+              "right",
+              "left",
+              "front",
+              "back"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "prints": {
+          "description": "Each square the die has left shows the dots of the face that lay on it. The last square then has none the die left right behind it, nor behind that, nor one place to the left of either, whose print it would hide.",
+          "const": true
+        },
+        "log": {
+          "description": "The die is drawn once more for each square it has come to, in a row under the track.",
+          "const": true
+        }
+      },
+      "required": [
+        "ways"
+      ],
       "unevaluatedProperties": false
     },
     "net": {
@@ -624,7 +803,10 @@
                   "magnet",
                   "die",
                   "scissors",
-                  "orange"
+                  "orange",
+                  "train",
+                  "hockey-stick",
+                  "water"
                 ]
               },
               "color": {
@@ -928,7 +1110,7 @@
                 "description": "The number.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 40
+                "maximum": 96
               }
             },
             "required": [
@@ -1208,11 +1390,11 @@
       "maxItems": 6
     },
     "suppose": {
-      "description": "The move suppose lays dots on a flat face of \"?\", as a fork's options play it, and the next move clears them.",
+      "description": "The move suppose lays dots on a flat face of \"?\", a tint on the cubes of a painted block with so many painted faces, or the die standing otherwise on the next square of its track, as a fork's options play it, and the next move clears it.",
       "const": true
     },
     "goal": {
-      "description": "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted and of squares folded is the fewest moves to them.",
+      "description": "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one, how many cubes of a painted block have so many painted faces, the block sawn apart, what a die shows on a square of its track or leaves on them all, the square it has come to, or the dots on the lying faces of a tower. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted, of squares folded, of a block sawn apart and of a square come to is the fewest moves to them.",
       "oneOf": [
         {
           "description": "The picture of a side.",
@@ -1277,6 +1459,30 @@
         {
           "description": "The squares folded.",
           "$ref": "#/$defs/folded-goal"
+        },
+        {
+          "description": "The cubes with so many painted faces.",
+          "$ref": "#/$defs/painted-goal"
+        },
+        {
+          "description": "The block sawn apart.",
+          "$ref": "#/$defs/sawn-goal"
+        },
+        {
+          "description": "A face of the die on a square.",
+          "$ref": "#/$defs/lands-goal"
+        },
+        {
+          "description": "The prints of the die added up.",
+          "$ref": "#/$defs/prints-goal"
+        },
+        {
+          "description": "The square the die has come to.",
+          "$ref": "#/$defs/square-goal"
+        },
+        {
+          "description": "The lying faces of a tower.",
+          "$ref": "#/$defs/lying-goal"
         }
       ],
       "unevaluatedProperties": false
@@ -1298,11 +1504,200 @@
     "faces": [
       "dice"
     ],
-    "suppose": [
-      "faces"
+    "track": [
+      "dice"
     ]
   },
   "allOf": [
+    {
+      "description": "A supposition lays dots on a flat face, a tint on a painted block or a die on a track.",
+      "not": {
+        "description": "The member suppose.",
+        "properties": {
+          "suppose": {
+            "description": "The member suppose."
+          }
+        },
+        "required": [
+          "suppose"
+        ],
+        "not": {
+          "description": "A flat face, a track or a painted block.",
+          "anyOf": [
+            {
+              "description": "The member faces.",
+              "properties": {
+                "faces": {
+                  "description": "The member faces."
+                }
+              },
+              "required": [
+                "faces"
+              ]
+            },
+            {
+              "description": "The member track.",
+              "properties": {
+                "track": {
+                  "description": "The member track."
+                }
+              },
+              "required": [
+                "track"
+              ]
+            },
+            {
+              "description": "A painted block.",
+              "properties": {
+                "block": {
+                  "description": "The block.",
+                  "anyOf": [
+                    {
+                      "description": "The member paint.",
+                      "properties": {
+                        "paint": {
+                          "description": "The member paint."
+                        }
+                      },
+                      "required": [
+                        "paint"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "block"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "One die rolls along the track, in view, no part of the track in its ID.",
+      "not": {
+        "description": "The member track.",
+        "properties": {
+          "track": {
+            "description": "The member track."
+          }
+        },
+        "required": [
+          "track"
+        ],
+        "not": {
+          "description": "One die in view.",
+          "properties": {
+            "dice": {
+              "description": "The dice.",
+              "maxItems": 1,
+              "items": {
+                "description": "The die.",
+                "allOf": [
+                  {
+                    "description": "The member top.",
+                    "properties": {
+                      "top": {
+                        "description": "The member top."
+                      }
+                    },
+                    "required": [
+                      "top"
+                    ]
+                  },
+                  {
+                    "description": "Its ID.",
+                    "properties": {
+                      "id": {
+                        "description": "No part of the track.",
+                        "not": {
+                          "description": "A part's start.",
+                          "pattern": "^(track|roll)(-|$)"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "dice"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A track asks what its die does, and no dots of a die that stands still.",
+      "not": {
+        "description": "The member track.",
+        "properties": {
+          "track": {
+            "description": "The member track."
+          }
+        },
+        "required": [
+          "track"
+        ],
+        "anyOf": [
+          {
+            "description": "The goal opposite.",
+            "properties": {
+              "goal": {
+                "description": "The goal opposite.",
+                "anyOf": [
+                  {
+                    "description": "The goal opposite.",
+                    "$ref": "#/$defs/opposite-goal"
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "The goal seen.",
+            "properties": {
+              "goal": {
+                "description": "The goal seen.",
+                "anyOf": [
+                  {
+                    "description": "The goal seen.",
+                    "$ref": "#/$defs/seen-goal"
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          },
+          {
+            "description": "The goal hidden.",
+            "properties": {
+              "goal": {
+                "description": "The goal hidden.",
+                "anyOf": [
+                  {
+                    "description": "The goal hidden.",
+                    "$ref": "#/$defs/hidden-goal"
+                  }
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "goal"
+            ]
+          }
+        ]
+      }
+    },
     {
       "description": "The plan to fill frames the ground the statement names.",
       "not": {
@@ -1793,6 +2188,102 @@
       }
     },
     {
+      "description": "What a die shows on a square is asked of a track.",
+      "not": {
+        "description": "The goal lands with no track.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "$ref": "#/$defs/lands-goal",
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member track.",
+          "anyOf": [
+            {
+              "description": "The member track.",
+              "properties": {
+                "track": {
+                  "description": "The member track."
+                }
+              },
+              "required": [
+                "track"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "The prints are left on a track.",
+      "not": {
+        "description": "The goal prints with no track.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "$ref": "#/$defs/prints-goal",
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member track.",
+          "anyOf": [
+            {
+              "description": "The member track.",
+              "properties": {
+                "track": {
+                  "description": "The member track."
+                }
+              },
+              "required": [
+                "track"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "description": "The square the die has come to is a track's.",
+      "not": {
+        "description": "The goal square with no track.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "$ref": "#/$defs/square-goal",
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member track.",
+          "anyOf": [
+            {
+              "description": "The member track.",
+              "properties": {
+                "track": {
+                  "description": "The member track."
+                }
+              },
+              "required": [
+                "track"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "description": "The dots out of sight ask every die in view.",
       "not": {
         "description": "The goal of the dots out of sight beside a die seen from above alone.",
@@ -1829,7 +2320,7 @@
   ],
   "oneOf": [
     {
-      "description": "A building, and no goal of a building its views stand for or of a shape, and no dice, block or net.",
+      "description": "A building, and no goal of a building its views stand for or of a shape, and no dice, tower, block or net.",
       "properties": {
         "building": {
           "description": "The building."
@@ -1839,7 +2330,7 @@
         "building"
       ],
       "not": {
-        "description": "Such a goal, dice, a block or a net.",
+        "description": "Such a goal, dice, a tower, a block or a net.",
         "anyOf": [
           {
             "description": "A goal of no building laid.",
@@ -1876,6 +2367,17 @@
             },
             "required": [
               "dice"
+            ]
+          },
+          {
+            "description": "The member tower.",
+            "properties": {
+              "tower": {
+                "description": "The member tower."
+              }
+            },
+            "required": [
+              "tower"
             ]
           },
           {
@@ -1923,6 +2425,18 @@
             {
               "description": "The goal hidden.",
               "$ref": "#/$defs/hidden-goal"
+            },
+            {
+              "description": "The goal lands.",
+              "$ref": "#/$defs/lands-goal"
+            },
+            {
+              "description": "The goal prints.",
+              "$ref": "#/$defs/prints-goal"
+            },
+            {
+              "description": "The goal square.",
+              "$ref": "#/$defs/square-goal"
             }
           ]
         }
@@ -1964,6 +2478,130 @@
             },
             "required": [
               "room"
+            ]
+          },
+          {
+            "description": "The member tower.",
+            "properties": {
+              "tower": {
+                "description": "The member tower."
+              }
+            },
+            "required": [
+              "tower"
+            ]
+          },
+          {
+            "description": "The member block.",
+            "properties": {
+              "block": {
+                "description": "The member block."
+              }
+            },
+            "required": [
+              "block"
+            ]
+          },
+          {
+            "description": "The member net.",
+            "properties": {
+              "net": {
+                "description": "The member net."
+              }
+            },
+            "required": [
+              "net"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A tower of dice in place of a building, alone, and its goal where the scene gives one.",
+      "properties": {
+        "tower": {
+          "description": "The member tower."
+        },
+        "goal": {
+          "description": "A goal of its own.",
+          "anyOf": [
+            {
+              "description": "The goal lying.",
+              "$ref": "#/$defs/lying-goal"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tower"
+      ],
+      "not": {
+        "description": "Another thing beside it.",
+        "anyOf": [
+          {
+            "description": "The member building.",
+            "properties": {
+              "building": {
+                "description": "The member building."
+              }
+            },
+            "required": [
+              "building"
+            ]
+          },
+          {
+            "description": "The member views.",
+            "properties": {
+              "views": {
+                "description": "The member views."
+              }
+            },
+            "required": [
+              "views"
+            ]
+          },
+          {
+            "description": "The member room.",
+            "properties": {
+              "room": {
+                "description": "The member room."
+              }
+            },
+            "required": [
+              "room"
+            ]
+          },
+          {
+            "description": "The member plan.",
+            "properties": {
+              "plan": {
+                "description": "The member plan."
+              }
+            },
+            "required": [
+              "plan"
+            ]
+          },
+          {
+            "description": "The member dice.",
+            "properties": {
+              "dice": {
+                "description": "The member dice."
+              }
+            },
+            "required": [
+              "dice"
+            ]
+          },
+          {
+            "description": "The member suppose.",
+            "properties": {
+              "suppose": {
+                "description": "The member suppose."
+              }
+            },
+            "required": [
+              "suppose"
             ]
           },
           {
@@ -2015,6 +2653,14 @@
             {
               "description": "The goal lifted.",
               "$ref": "#/$defs/lifted-goal"
+            },
+            {
+              "description": "The goal painted.",
+              "$ref": "#/$defs/painted-goal"
+            },
+            {
+              "description": "The goal sawn.",
+              "$ref": "#/$defs/sawn-goal"
             }
           ]
         }
@@ -2078,6 +2724,17 @@
             },
             "required": [
               "dice"
+            ]
+          },
+          {
+            "description": "The member tower.",
+            "properties": {
+              "tower": {
+                "description": "The member tower."
+              }
+            },
+            "required": [
+              "tower"
             ]
           },
           {
@@ -2180,6 +2837,28 @@
             ]
           },
           {
+            "description": "The member tower.",
+            "properties": {
+              "tower": {
+                "description": "The member tower."
+              }
+            },
+            "required": [
+              "tower"
+            ]
+          },
+          {
+            "description": "The member suppose.",
+            "properties": {
+              "suppose": {
+                "description": "The member suppose."
+              }
+            },
+            "required": [
+              "suppose"
+            ]
+          },
+          {
             "description": "The member block.",
             "properties": {
               "block": {
@@ -2269,6 +2948,17 @@
             ]
           },
           {
+            "description": "The member tower.",
+            "properties": {
+              "tower": {
+                "description": "The member tower."
+              }
+            },
+            "required": [
+              "tower"
+            ]
+          },
+          {
             "description": "The member block.",
             "properties": {
               "block": {
@@ -2350,7 +3040,7 @@
         "views"
       ],
       "not": {
-        "description": "A building, dice, a block or a net.",
+        "description": "A building, dice, a tower, a block or a net.",
         "anyOf": [
           {
             "description": "The member building.",
@@ -2372,6 +3062,17 @@
             },
             "required": [
               "dice"
+            ]
+          },
+          {
+            "description": "The member tower.",
+            "properties": {
+              "tower": {
+                "description": "The member tower."
+              }
+            },
+            "required": [
+              "tower"
             ]
           },
           {
@@ -2670,6 +3371,112 @@
         "folded"
       ]
     },
+    "painted-goal": {
+      "description": "How many cubes of the painted block have exactly so many painted faces, none of them too: met where the card of that number is chosen.",
+      "type": "object",
+      "properties": {
+        "painted": {
+          "description": "How many painted faces.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "painted"
+      ]
+    },
+    "sawn-goal": {
+      "description": "The painted block sawn apart, as a step of a lesson asks before the count: met whatever is chosen, the key the fewest moves to it.",
+      "type": "object",
+      "properties": {
+        "sawn": {
+          "description": "The block sawn asked.",
+          "const": true
+        }
+      },
+      "required": [
+        "sawn"
+      ]
+    },
+    "lands-goal": {
+      "description": "How many dots a face of the die shows on a square of the track, once it has rolled there: met where the card of that number is chosen, wherever the die stands.",
+      "type": "object",
+      "properties": {
+        "lands": {
+          "description": "The face and the square.",
+          "type": "object",
+          "properties": {
+            "face": {
+              "description": "The face, as the die stands on the square.",
+              "enum": [
+                "top",
+                "front",
+                "right",
+                "bottom",
+                "back",
+                "left"
+              ]
+            },
+            "square": {
+              "description": "The square, by its number.",
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "face",
+            "square"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "lands"
+      ]
+    },
+    "prints-goal": {
+      "description": "The dots of the lowest face of the die on every square of the track added up, the first and the last too: met where the card of that number is chosen.",
+      "type": "object",
+      "properties": {
+        "prints": {
+          "description": "The prints asked.",
+          "const": true
+        }
+      },
+      "required": [
+        "prints"
+      ]
+    },
+    "square-goal": {
+      "description": "The die come to this square of the track, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",
+      "type": "object",
+      "properties": {
+        "square": {
+          "description": "The square, by its number.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 7
+        }
+      },
+      "required": [
+        "square"
+      ]
+    },
+    "lying-goal": {
+      "description": "How many dots the lying faces of the tower's dice have in all, the top and the bottom of each but the top of the highest: met where the card of that number is chosen.",
+      "type": "object",
+      "properties": {
+        "lying": {
+          "description": "The lying faces asked.",
+          "const": true
+        }
+      },
+      "required": [
+        "lying"
+      ]
+    },
     "seen-goal": {
       "description": "How many dots the faces of the dice in sight have in all: met where the card of that number is chosen.",
       "type": "object",
@@ -2785,7 +3592,7 @@
       "pattern": "^[1-5]-[1-5]$"
     },
     "move": {
-      "description": "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; dots supposed on a flat face; a cut taken out of a block or put back; a layer of it lifted or laid back; or a square of a net folded or unfolded.",
+      "description": "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; dots supposed on a flat face; a cut taken out of a block or put back; a layer of it lifted or laid back; a square of a net folded or unfolded; a painted block sawn apart or put together; or the die rolled to a square next to its own.",
       "oneOf": [
         {
           "description": "A tap on a square of a grid to paint.",
@@ -2892,11 +3699,11 @@
           "maxProperties": 1
         },
         {
-          "description": "Dots supposed on a flat face of \"?\", which no tap makes: the same again leaves them, and the next move clears them.",
+          "description": "Dots supposed on a flat face of \"?\", cubes tinted by their painted faces or the die supposed on the next square, which no tap makes: the same again leaves it, and the next move clears it.",
           "type": "object",
           "properties": {
             "suppose": {
-              "description": "The face and the dots.",
+              "description": "What is supposed.",
               "$ref": "#/$defs/supposed",
               "unevaluatedProperties": false
             }
@@ -2947,6 +3754,36 @@
             "fold"
           ],
           "maxProperties": 1
+        },
+        {
+          "description": "A tap on the button: the painted block sawn apart, or put together.",
+          "type": "object",
+          "properties": {
+            "saw": {
+              "description": "The block.",
+              "const": true
+            }
+          },
+          "required": [
+            "saw"
+          ],
+          "maxProperties": 1
+        },
+        {
+          "description": "A tap on a button: the die rolled over its edge to the next square of the track, or back to the one before.",
+          "type": "object",
+          "properties": {
+            "roll": {
+              "description": "The square it comes to, by its number.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "roll"
+          ],
+          "maxProperties": 1
         }
       ]
     },
@@ -2968,25 +3805,74 @@
       "uniqueItems": true
     },
     "supposed": {
-      "description": "Dots supposed on a flat face.",
-      "type": "object",
-      "properties": {
-        "face": {
-          "description": "The flat face's ID.",
-          "$ref": "#/$defs/id"
+      "description": "What a fork's option supposes.",
+      "oneOf": [
+        {
+          "description": "Dots on a flat face.",
+          "type": "object",
+          "properties": {
+            "face": {
+              "description": "The flat face's ID.",
+              "$ref": "#/$defs/id"
+            },
+            "dots": {
+              "description": "The dots supposed.",
+              "$ref": "#/$defs/dots"
+            }
+          },
+          "required": [
+            "face",
+            "dots"
+          ]
         },
-        "dots": {
-          "description": "The dots supposed.",
-          "$ref": "#/$defs/dots"
+        {
+          "description": "A tint on the cubes of a painted block with so many painted faces.",
+          "type": "object",
+          "properties": {
+            "painted": {
+              "description": "How many painted faces, each number once from the least.",
+              "type": "array",
+              "items": {
+                "description": "Painted faces.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true
+            },
+            "all": {
+              "description": "Counted as if every face of the block had paint.",
+              "const": true
+            }
+          },
+          "required": [
+            "painted"
+          ]
+        },
+        {
+          "description": "The die standing otherwise on the next square, its right face told by the two.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The dots on its top.",
+              "$ref": "#/$defs/dots"
+            },
+            "front": {
+              "description": "The dots on its front.",
+              "$ref": "#/$defs/dots"
+            }
+          },
+          "required": [
+            "top",
+            "front"
+          ]
         }
-      },
-      "required": [
-        "face",
-        "dots"
       ]
     },
     "state": {
-      "description": "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; on a scene that names the supposition, the dots supposed; on a block, the cuts taken where it names some and the layers lifted where they lift; and on a net with a bottom, the squares folded.",
+      "description": "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; on a scene that names the supposition, the dots supposed; on a block, the cuts taken where it names some and the layers lifted where they lift, or whether a painted one is sawn apart; on a net with a bottom, the squares folded; and on a track, the square the die stands on.",
       "type": "object",
       "properties": {
         "painted": {
@@ -3067,10 +3953,10 @@
           "maxProperties": 5
         },
         "supposed": {
-          "description": "On a scene that names the supposition, the dots supposed on a flat face, or null where none are.",
+          "description": "On a scene that names the supposition, what is supposed, or null where nothing is.",
           "anyOf": [
             {
-              "description": "The dots supposed.",
+              "description": "What is supposed.",
               "$ref": "#/$defs/supposed"
             },
             {
@@ -3109,6 +3995,16 @@
           },
           "maxItems": 5,
           "uniqueItems": true
+        },
+        "sawn": {
+          "description": "Whether the painted block is sawn apart.",
+          "type": "boolean"
+        },
+        "square": {
+          "description": "The square of the track the die stands on, by its number.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
         }
       },
       "required": [
@@ -3118,7 +4014,7 @@
       ]
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted or to the squares folded; or unreachable, where no moves reach it.",
+      "description": "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted, to the squares folded, to the block sawn apart or to the square come to; or unreachable, where no moves reach it.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",

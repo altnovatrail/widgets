@@ -1,5 +1,5 @@
 {
-  "description": "Two circles the reading refuses: three sets, and a box round them that is no object.",
+  "description": "Two circles the reading refuses: four sets, and a box round them that is no object.",
   "scene": {
     "circles": {
       "sets": [
@@ -11,6 +11,9 @@
         },
         {
           "label": "c"
+        },
+        {
+          "label": "d"
         }
       ],
       "outside": 3
@@ -23,7 +26,7 @@
     "errors": [
       {
         "path": "/circles/sets",
-        "message": "an array of exactly 2 items"
+        "message": "an array of 2 to 3 items"
       },
       {
         "path": "/circles/outside",

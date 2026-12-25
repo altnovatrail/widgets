@@ -56,7 +56,11 @@ describe("a number of digit cards", () => {
       ["place-2", null],
       ["place-1", null],
     ]);
-    expect([scene.number, scene.once, scene.asked]).toEqual([{ places: 4 }, true, null]);
+    expect([scene.number, scene.once, scene.asked]).toEqual([
+      { places: 4, given: false, by: [], digitSum: false },
+      true,
+      null,
+    ]);
     expect(parts(scene).map((part) => part.id)).toEqual([
       ...["place-4", "place-3", "place-2", "place-1", "box"],
       ...["box-1", "box-2", "box-3", "box-4"],
@@ -222,8 +226,9 @@ describe("a digit supposed in a number", () => {
       [0, 5],
       [1, 5],
     ]);
-    const keeps = { first: true, parity: null };
-    expect(numberOf(2, [5, 6], "largest", laidTwice, keeps)).toBe(null);
+    const keeps = { first: true, parity: null, by: [] };
+    const cards = { box: [5, 6], once: true };
+    expect(numberOf(2, cards, "largest", laidTwice, keeps)).toBe(null);
   });
 });
 
@@ -314,5 +319,197 @@ describe("the schema of a number", () => {
     const state = play(scene, sums.start(scene), fill("place-2", 9), suppose("place-3", 0));
     expect(stateValid(state)).toBe(true);
     expect(keyValid(9999)).toBe(true);
+  });
+});
+
+const every = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const given = (places: readonly unknown[], by: readonly number[], goal?: unknown, more = {}) => ({
+  number: { places, by, digit_sum: true, ...more },
+  box: every,
+  ...(goal === undefined ? {} : { goal }),
+});
+/** 53? shared by 2 and 3, the key of grade 4's lesson of divisibility. */
+const shared = given([5, 3, "?"], [2, 3], { value: "place-1" });
+
+describe("a number with digits given and tests", () => {
+  test('tells the digit on its "?", with the tests that tell it', () => {
+    expect(sums.asks?.(read(shared))).toMatchObject({ key: "value", value: 4 });
+    const steps = JSON.stringify(sums.asks?.(read(shared)));
+    for (const part of ["test-2", "test-3", "digit-sum"]) expect(steps).toContain(part);
+    expect(parts(read(shared)).map((part) => part.id)).toEqual([
+      "place-3",
+      "place-2",
+      "place-1",
+      "digit-sum",
+      "test-2",
+      "test-3",
+      "box",
+      ...every.map((n) => `box-${n}`),
+    ]);
+  });
+
+  test("agrees with every number of its places tried in turn", () => {
+    // Each pair of tests over a number with one digit hidden and, in half of them, a second one.
+    const tests = [2, 3, 5, 9, 10];
+    const pairs = tests.flatMap((a, i) => [[a], ...tests.slice(i + 1).map((b) => [a, b])]);
+    let told = 0;
+    for (const by of pairs) {
+      for (const places of [
+        [4, "?", 0],
+        [1, 2, 7, "?"],
+        ["?", 5, 0],
+        [3, "?", null],
+        [null, "?", 5],
+      ]) {
+        const fits = new Set<number>();
+        for (let n = 10 ** (places.length - 1); n < 10 ** places.length; n++) {
+          const row = [...String(n)].map(Number);
+          const held = places.every((p, i) => typeof p !== "number" || p === row[i]);
+          if (held && by.every((k) => n % k === 0)) fits.add(row[places.indexOf("?")] as number);
+        }
+        const at = `place-${places.length - places.indexOf("?")}`;
+        const r = sums.read(given(places, by, { value: at }));
+        expect(r.ok, `${places} by ${by}`).toBe(fits.size === 1);
+        if (!r.ok) continue;
+        told++;
+        expect(sums.asks?.(r.scene)).toMatchObject({ value: [...fits][0] });
+      }
+    }
+    expect(told).toBeGreaterThan(5);
+  });
+
+  test("makes the largest and the smallest that its tests pass, of digits and of cards", () => {
+    for (const by of [[3], [9], [2, 9], [5, 3], [10]]) {
+      for (const box of [every, [2, 4, 5, 7, 9]]) {
+        for (const pool of [true, false]) {
+          const made: number[] = [];
+          for (let n = 100; n < 1000; n++) {
+            const row = [...String(n)].map(Number);
+            const cards = row.every((digit) => box.includes(digit));
+            const once = !pool || new Set(row).size === 3;
+            if (cards && once && by.every((k) => n % k === 0)) made.push(n);
+          }
+          for (const asks of ["largest", "smallest"] as const) {
+            const places = pool ? 3 : [null, null, null];
+            const r = sums.read({ number: { places, by }, box, goal: { [asks]: true } });
+            expect(r.ok, `${by} of ${box}`).toBe(made.length > 0);
+            if (!r.ok) continue;
+            const best = asks === "largest" ? Math.max(...made) : Math.min(...made);
+            expect(sums.asks?.(r.scene)).toMatchObject({ value: best });
+          }
+        }
+      }
+    }
+  });
+
+  test("answers each test for a digit supposed, and rings every one that fails", () => {
+    const scene = read(shared);
+    const tried = (number: number) =>
+      supposition(scene, play(scene, sums.start(scene), suppose("place-1", number)));
+    expect(tried(4)).toEqual({
+      at: "place-1",
+      number: 4,
+      forced: [],
+      ring: null,
+      tests: [
+        { by: 2, holds: true },
+        { by: 3, holds: true },
+      ],
+    });
+    expect(tried(6)).toMatchObject({ ring: "test-3" });
+    expect(tried(6)?.also).toBeUndefined();
+    expect(tried(5)).toMatchObject({ ring: "test-2", also: ["test-3"] });
+    // A place still open answers nothing.
+    const open = read(given([4, "?", null], [9, 10], { value: "place-2" }));
+    const half = supposition(open, play(open, sums.start(open), suppose("place-2", 5)));
+    expect(half).toEqual({ at: "place-2", number: 5, forced: [], ring: null });
+    const whole = play(open, sums.start(open), fill("place-1", 0), suppose("place-2", 5));
+    expect(supposition(open, whole)?.tests).toHaveLength(2);
+  });
+
+  test("lets a test go where the digit supposed leaves no number that passes both", () => {
+    const scene = read(given([null, null, null], [2, 9], { smallest: true }));
+    const tried = (at: string, number: number) =>
+      supposition(scene, play(scene, sums.start(scene), suppose(at, number)));
+    // An odd digit in the ones: the smallest that 9 shares round it, the test of 2 failed.
+    expect(tried("place-1", 7)).toMatchObject({ ring: "test-2" });
+    expect(tried("place-1", 7)?.forced.map((f) => f.number)).toEqual([1, 1]);
+    // A 0 first is supposed too, its place ringed before any test.
+    expect(tried("place-3", 0)).toMatchObject({ ring: "place-3" });
+  });
+
+  test("shows the digit asked and rings what tells it", () => {
+    const scene = read(shared);
+    expect(solvingSteps(scene)).toEqual([
+      { at: "place-1", number: 4, by: null, ring: ["test-2", "test-3", "digit-sum"] },
+    ]);
+    expect(answer(scene)).toEqual({ numbers: { "place-1": 4 }, asked: "place-1" });
+    // Another place the tests settle comes first, with the test that tells it.
+    const open = read(given([4, "?", null], [9, 10], { value: "place-2" }));
+    expect(solvingSteps(open)).toEqual([
+      { at: "place-1", number: 0, by: null, ring: ["test-10"] },
+      { at: "place-2", number: 5, by: null, ring: ["test-9", "digit-sum"] },
+    ]);
+    expect(answer(open)?.numbers).toEqual({ "place-1": 0, "place-2": 5 });
+    const ones = read(given([5, 1, "?"], [10], { value: "place-1" }, { digit_sum: false }));
+    expect(solvingSteps(ones)?.[0]?.ring).toEqual(["test-10"]);
+  });
+
+  test("takes a digit as often as it is tapped, and is met by the digit asked", () => {
+    const scene = read(given([4, "?", null], [9, 10], { value: "place-2" }));
+    expect(scene.once).toBe(false);
+    const both = play(scene, sums.start(scene), fill("place-2", 5), fill("place-1", 5));
+    expect(both.filled).toEqual({ "place-2": 5, "place-1": 5 });
+    expect(sums.meets(scene, both)).toBe(true);
+    expect(sums.moves(scene, sums.start(scene))[0]).toEqual(fill("place-2", 0));
+    const graph = stateGraph(sums, { ...shared, choose: false }, "0");
+    if (!graph.ok) throw new Error(graph.undecided);
+    expect(graph.graph.nodes.length).toBeLessThan(limit / 20);
+    expect(graph.graph.work).toBeLessThan(workLimit / 20);
+  });
+
+  test("holds the widest, four open places, well within the limits of states", () => {
+    const widest = given([null, null, null, null], [3, 9], { smallest: true });
+    const graph = stateGraph(sums, widest, "0");
+    if (!graph.ok) throw new Error(graph.undecided);
+    expect(graph.graph.nodes.length).toBeLessThan(limit / 20);
+    expect(graph.graph.nodes.some((node) => node.goal)).toBe(true);
+  });
+
+  const at = (input: unknown) => errorsOf(input).map((error) => error.path);
+  test.each([
+    ["a 0 first", given([0, 3, "?"], [2]), ["/number/places/0"]],
+    ["two of ?", given(["?", 3, "?"], [2]), ["/number/places/2"]],
+    ["a letter", given([5, "A", "?"], [2]), ["/number/places/1"]],
+    ["one place", given([5], [2]), ["/number/places"]],
+    ["a test by 4", given([5, "?"], [4]), ["/number/by/0"]],
+    ["a test twice", given([5, "?"], [3, 3]), ["/number/by/1"]],
+    ["three tests", given([5, "?"], [2, 3, 5]), ["/number/by"]],
+    [
+      "a sum of digits by a word",
+      given([5, "?"], [2], undefined, { digit_sum: 1 }),
+      ["/number/digit_sum"],
+    ],
+    ["a pool", { ...shared, once: true }, ["/once"]],
+    ["a digit untold", given([4, "?", 3], [3], { value: "place-2" }), ["/goal/value"]],
+    ["no digit at all", given([4, "?", 3], [2], { value: "place-2" }), ["/goal/value"]],
+    ["another place", given([4, "?", 3], [9], { value: "place-1" }), ["/goal/value"]],
+    ["no ?", given([4, null, 3], [9], { value: "place-2" }), ["/goal/value"]],
+    ["a box with no answer", { ...shared, box: [1, 2] }, ["/box"]],
+    ["nothing open", given([4, 5, 3], [], undefined), ["/number/by"]],
+    [
+      "the largest with nothing open",
+      { number: { places: [4, 5] }, box: every, goal: { largest: true } },
+      ["/goal/largest"],
+    ],
+    ["two goals", { ...shared, goal: { value: "place-1", largest: true } }, ["/goal"]],
+    ["the ? asked of cards", of(3, [1, 2, 3], { value: "place-1" }), ["/goal/value"]],
+    [
+      "no number its tests pass",
+      { ...of(2, [1, 3], { largest: true }), number: { places: 2, by: [2] } },
+      ["/goal/largest"],
+    ],
+  ])("refuses %s", (_, input, paths) => {
+    expect(at(input)).toEqual(paths);
   });
 });

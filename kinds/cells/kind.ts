@@ -40,10 +40,20 @@ import type { StripOptions } from "./strip.js";
 export const views = ["flat"] as const;
 export type View = (typeof views)[number];
 
+/**
+ * The member of a scene seen flat by which its pieces — the figures of its polyomino, or of its
+ * options — lie in one line under the sheet, true its one value: a board and its set that a phone
+ * then holds in sight together, the pieces smaller than the board where they have to be. No rule
+ * of an operation and no goal reads it.
+ */
+export const PIECES_LINE = "pieces_line";
+
 export interface Scene {
   readonly sheet: Sheet;
   /** How the sheet is seen, where the scene says. */
   readonly view?: View;
+  /** Whether its pieces lie in one line under the sheet, as the scene says. */
+  readonly piecesLine?: true;
   /** The operations the scene allows, with their parameters, in the registry's order. */
   readonly operations: readonly { readonly op: Operation; readonly options: unknown }[];
   /** The goal, read with the operations of the option that leads to it where the scene has options. */
@@ -549,6 +559,7 @@ export function cellsKind(
         : found?.fitsAmong?.(
             sheet,
             readings.map((goal) => goal?.options),
+            ids,
           );
     const told = each.flatMap(({ id, at, goal, shown }, i) => {
       const fits =
@@ -563,7 +574,10 @@ export function cellsKind(
                 ? goal.goal.fits?.(sheet, goal.options)
                 : goal.goal.fitsSheet?.(sheet, goal.options, shown);
       if (fits !== undefined && "refused" in fits) {
-        errors.push({ path: pointer(at, "sheet"), message: fits.refused });
+        errors.push({
+          path: among === undefined ? pointer(at, "sheet") : at,
+          message: fits.refused,
+        });
         return [];
       }
       return goal === null || fits === undefined ? [] : [{ id, goal, ...fits }];
@@ -620,7 +634,7 @@ export function cellsKind(
         "",
         errors,
         ["sheet", "operations"],
-        ["goal", "options", "view", OPTIONS_TAP],
+        ["goal", "options", "view", OPTIONS_TAP, PIECES_LINE],
       );
       if (o === undefined) {
         return { ok: false, errors };
@@ -716,12 +730,37 @@ export function cellsKind(
         }
       }
 
+      if (o[PIECES_LINE] !== undefined) {
+        const path = `/${PIECES_LINE}`;
+        // Where the operations or the options are no list, which pieces the scene meant is unknown.
+        const pieces =
+          own.allows.has("polyomino") ||
+          (o.options !== undefined &&
+            (told?.every(({ allows }) => allows.has("polyomino")) ?? true));
+        if (o[PIECES_LINE] !== true) {
+          errors.push({ path, message: "true, its one value: the pieces lie in one line" });
+        } else if (o.view === undefined) {
+          errors.push({
+            path,
+            message:
+              "pieces in one line, which a scene seen flat lays, and the scene is on the table",
+          });
+        } else if (!pieces) {
+          errors.push({
+            path,
+            message:
+              "pieces in one line, and neither the scene nor each of its options allows a polyomino",
+          });
+        }
+      }
+
       // An operation that reads more of the scene than its own parameters is bound by a scene that
       // has read whole, so its errors never stand beside those of what it reads.
       const chosen = new Map(own.chosen);
       if (errors.length === 0 && sheet !== undefined) {
         const beside: Beside = {
           sheet,
+          ...(flat ? { flat } : {}),
           operations: own.chosen,
           ...(told === undefined
             ? {}
@@ -743,6 +782,7 @@ export function cellsKind(
         scene: {
           sheet,
           ...(view === undefined ? {} : { view }),
+          ...(o[PIECES_LINE] === true ? { piecesLine: true as const } : {}),
           operations: inRegistryOrder(registry.operations, chosen),
           goal,
           ...(options === undefined ? {} : { options }),

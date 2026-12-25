@@ -47,8 +47,20 @@ describe("a sign", () => {
       "sun-eye",
       "sun-smile",
     ]);
-    for (const sign of ["star", "heart", "diamond"] as const) {
+    for (const sign of ["star", "heart", "diamond", "square", "cross"] as const) {
       expect(signFigures(sign).map((f) => f.look)).toEqual(["shape"]);
+    }
+  });
+
+  test("lays a square and a cross alike on every layer", () => {
+    const points = (sign: "square" | "cross", turned: number) =>
+      laidSign({ sign, turned, mirrored: true }).map((drawn) =>
+        "d" in drawn ? (drawn.d.match(/\d+ \d+/g) ?? []).sort((a, b) => (a < b ? -1 : 1)) : drawn,
+      );
+    for (const sign of ["square", "cross"] as const) {
+      for (const turned of [1, 2, 3]) {
+        expect(points(sign, turned)).toEqual(points(sign, 0));
+      }
     }
   });
 

@@ -1,16 +1,17 @@
 // The handles of dots beside the shell's, all of the class solve: the taps of the panel — a piece
-// shaded or let go, the pieces shaded kept as a copy, a copy let go, a stick laid on an empty place,
-// a stick of a text lifted and put on another place, a side of a plane figure walked, a length
-// written on one, a staircase's steps pushed out, two halves of squares joined, a number among the options chosen — as the learner
-// makes them; the bands checked, a stick laid on a text and a reading of the picture supposed, which
-// a lesson's fork plays by its option and no tap makes; and the solver's showings: the figures of the count, of a size or all;
-// the sticks shared and the squares counted; the move that makes the answer; and the answer of any
-// goal. All but the move of a text to reach are read off the scene with no search; that one is the
-// solver's best path at the state now. No handle shows a state's distance or a move's outcome: the
-// solver keeps copies in the count's order alone, so a distance would read a figure kept out of
-// that order as a step back. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part. A thing of the row of options that a lesson's step hides is refused as
-// `bad-arguments`, as the panel lays no tap on it.
+// shaded or let go, the pieces shaded kept as a copy, a copy let go, a stick laid on an empty
+// place, a stick of a text lifted and put on another place, a side of a plane figure walked, a
+// length written on one, or how many short sides it is, a staircase's steps pushed out, two halves
+// of squares joined, the pencil led to a point of a figure, a number among the options chosen — as
+// the learner makes them; the bands checked, a stick laid on a text and a reading of the picture
+// supposed, which a lesson's fork plays by its option and no tap makes; and the solver's showings:
+// the figures of the count, of a size or all; the sticks shared and the squares counted; the move
+// that makes the answer; and the answer of any goal. All but the move of a text to reach are read
+// off the scene with no search; that one is the solver's best path at the state now. No handle
+// shows a state's distance or a move's outcome: the solver keeps copies in the count's order alone,
+// so a distance would read a figure kept out of that order as a step back. The kind has no handle
+// of the class show of its own: the shell's highlight shows a part. A thing of the row of options
+// that a lesson's step hides is refused as `bad-arguments`, as the panel lays no tap on it.
 
 import type { Copy } from "../../kinds/dots/copies.js";
 import file from "../../kinds/dots/dots.handles.json" with { type: "json" };
@@ -66,8 +67,12 @@ export const dotsHandles: readonly DotsHandle[] = [
   moveHandle(spec("write"), (args) => ({
     write: { side: args.side as number, length: args.length as number },
   })),
+  moveHandle(spec("measure"), (args) => ({
+    measure: { side: args.side as string, shorts: args.shorts as number },
+  })),
   moveHandle(spec("push"), (args) => ({ push: args.steps as Way })),
   moveHandle(spec("join"), (args) => ({ join: args.halves as [string, string] })),
+  moveHandle(spec("draw"), (args) => ({ draw: args.point as string })),
   moveHandle(spec("suppose"), (args) => ({ suppose: args as unknown as Supposed })),
   choose,
   sceneHandle(spec("show_figures"), (scene: Scene, args) => figuresShown(scene, args.size)),

@@ -142,6 +142,8 @@ describe("the marks", () => {
     // The answer lies within its card, inside the ring of the card chosen, which hugs its face
     // within every other mark.
     expect(markBox(box, "answer").width).toBeLessThan(box.width);
+    // On the least card, whose number fills it, the ring runs along its edge.
+    expect(markBox({ x: 0, y: 0, width: 24, height: 24 }, "answer", 5).x).toBe(0.5);
     expect(markBox(box, "ring")).toEqual({ x: 98.5, y: 48.5, width: 107, height: 119, r: 15.5 });
     expect(markBox(box, "ring").width).toBeLessThan(markBox(box, "cursor").width);
     // On a tile the answer lies inside its edge, nearer it than on a card: its stroke of 2.5 clear

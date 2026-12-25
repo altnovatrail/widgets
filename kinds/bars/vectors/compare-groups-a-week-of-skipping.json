@@ -1,0 +1,65 @@
+{
+  "description": "A task of Сам of the lesson compare-groups, grade 4: Omar's skips are 1 part, Rita's 3 and Vic's 5; Vic's 2 parts more than Rita's are 240, so a part is 120 and the 9 parts together are 1080. The brace by all the strips asks. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "omar",
+          "label": "Omar",
+          "units": 1
+        },
+        {
+          "id": "rita",
+          "label": "Rita",
+          "units": 3
+        },
+        {
+          "id": "vic",
+          "label": "Vic",
+          "units": 5
+        }
+      ],
+      "braces": [
+        {
+          "more": "vic",
+          "than": "rita",
+          "number": 240
+        },
+        {
+          "all": true,
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "1080"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1080,
+    "asks": "value",
+    "witness": {
+      "unit": 120,
+      "bars": {
+        "omar": 120,
+        "rita": 360,
+        "vic": 600
+      }
+    }
+  }
+}

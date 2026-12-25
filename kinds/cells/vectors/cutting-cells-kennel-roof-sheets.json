@@ -1,0 +1,140 @@
+{
+  "description": "A task of grade 4's lesson of cutting solved alone, the twin of the task kennel-roof-sheets: a roof of twenty squares seen flat, 6 by 4 with four cut out, and five sheets of tin, each an option that gives the polyomino one shape, turned and turned over; four of them cover the roof. The goal asks which is left over: A's and D's others have eighteen squares together, B's, C's and E's twenty, and only C's cover the roof, so C is the key. The sequence chooses B, then C.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 4,
+      "holes": ["A1", "A2", "B1", "F1"]
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A4", "B1", "B2", "B3", "B4"]]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B2", "B3"]]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "B1", "B2", "B3"]]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A2", "A3", "A4", "B1", "B2", "B3"]]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B1", "B2"]]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "shape_left": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "option": "b"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "c"
+        },
+        "state": {
+          "marks": {},
+          "option": "c"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-c"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "together": 18
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "together": 20
+        },
+        {
+          "option": "c",
+          "fits": true,
+          "together": 20,
+          "laid": [
+            {
+              "figure": "e",
+              "cells": ["A3", "A4", "B3", "B4"]
+            },
+            {
+              "figure": "d",
+              "cells": ["B2", "C1", "C2", "D1", "D2", "E1"]
+            },
+            {
+              "figure": "a",
+              "cells": ["C3", "C4", "D4", "E4", "F3", "F4"]
+            },
+            {
+              "figure": "b",
+              "cells": ["D3", "E2", "E3", "F2"]
+            }
+          ]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "together": 18
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "together": 20
+        }
+      ]
+    }
+  }
+}

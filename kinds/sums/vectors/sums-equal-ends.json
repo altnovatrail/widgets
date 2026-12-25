@@ -1,0 +1,96 @@
+{
+  "description": "The middle of a magic square from the ends of its diagonal, 14 and 12: half of 26, 13, as every line makes three of the middle. No two lines alone tell it: the rules are solved together, and 14 there, which no two lines tell wrong, is ringed itself.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[14, null, null], [null, "?", null], [null, null, 12]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [12, 13, 14, 26],
+    "choose": false,
+    "goal": {
+      "value": "slot-5"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-5",
+            "number": 13
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-5",
+            "number": 13
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-5",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-5",
+            "number": 14
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 13
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-5": 13
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "at": "slot-5",
+      "steps": [
+        {
+          "place": "slot-5",
+          "lost": 10000,
+          "left": [13],
+          "by": ["line-row-1", "line-row-3", "line-column-2", "line-diagonal-2"]
+        }
+      ]
+    }
+  }
+}

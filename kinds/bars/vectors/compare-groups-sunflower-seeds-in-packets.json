@@ -1,0 +1,67 @@
+{
+  "description": "A task of Сам of the lesson compare-groups, grade 4: packet A is 1 part, B 2 parts and 80 seeds, C 3 times B, 6 parts and 240; what C has more than A, 5 parts and the 240, is 840, so a part is 120 and B holds 320. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "a",
+          "label": "A",
+          "units": 1
+        },
+        {
+          "id": "b",
+          "label": "B",
+          "units": 2,
+          "more": 80
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "units": 6,
+          "more": 240
+        }
+      ],
+      "braces": [
+        {
+          "more": "c",
+          "than": "a",
+          "number": 840
+        },
+        {
+          "over": "b",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "320"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 320,
+    "asks": "value",
+    "witness": {
+      "unit": 120,
+      "bars": {
+        "a": 120,
+        "b": 320,
+        "c": 960
+      }
+    }
+  }
+}

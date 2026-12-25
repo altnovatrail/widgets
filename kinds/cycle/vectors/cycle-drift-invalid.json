@@ -1,0 +1,25 @@
+{
+  "description": "Two clocks that part with every error at its place: a face of no way, a start that is no time, a clock that both gains and loses, an operation with a member, one of no such name, and a goal with no time.",
+  "scene": {
+    "drift": { "face": "roman", "start": "24:00", "gains": 5, "loses": 5, "within": 13 },
+    "operations": { "hop": { "by": 1 }, "choose": {} },
+    "goal": { "wrong-at": {} }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      { "path": "/drift/face", "message": "one of numbers, quarters, ticks" },
+      { "path": "/drift/start", "message": "a time, as \"9:30\"" },
+      { "path": "/drift/within", "message": "a whole number from 1 to 12" },
+      {
+        "path": "/drift",
+        "message": "the minutes the wrong clock gains or loses in an hour, one of the two"
+      },
+      { "path": "/operations/choose", "message": "no member of this name is allowed here" },
+      { "path": "/operations/hop/by", "message": "no member of this name is allowed here" },
+      { "path": "/goal/wrong-at", "message": "the member \"time\" is missing" }
+    ]
+  }
+}

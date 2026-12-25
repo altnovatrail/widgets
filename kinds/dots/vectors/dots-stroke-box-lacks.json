@@ -1,0 +1,30 @@
+{
+  "description": "A box that lacks the fewest strokes.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 6],
+      "D": [0, 6]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+    "box": [1, 3],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds the count"
+      }
+    ]
+  }
+}

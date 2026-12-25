@@ -22,10 +22,13 @@ export interface Sampled {
 export const SAMPLE: readonly string[] = [
   "cases.json",
   "digits-3-key.json",
+  "divisibility-4-key.json",
+  "missing-digits-4-factor.json",
   "number-puzzles-kai-two-darts.json",
   "number-puzzles-most-points.json",
   "number-puzzles-nadia-two-darts.json",
   "number-puzzles-triangle-own-sums.json",
+  "rows-and-columns-4-key-sum.json",
   "sums-column-number.json",
   "sums-column-stars.json",
   "sums-cross-two.json",
@@ -89,7 +92,7 @@ function laidTarget(scene: Scene, found: Set<string>): void {
 
 /**
  * What a scene lays, each thing a few words: its figure — a wall by its rows, a triangle by its
- * side, a cross by its arm, a grid and its diagonals, a column by its sign, with a star and a letter where it holds one, or a number of digit cards —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
+ * side, a cross by its arm, a grid, of equal lines or not, and its diagonals, a column by its sign, with a star and a letter where it holds one, or a number of digit cards or with digits given, its sum and its tests —, a place asked and an empty one, the tags of lines' own sums, the row of options, a pool and a
  * number twice in it, and the goal by what it asks, a column's own alike; or a target, as `laidTarget` reads it.
  */
 function laid(scene: Scene, found: Set<string>): void {
@@ -104,12 +107,14 @@ function laid(scene: Scene, found: Set<string>): void {
     if (scene.places.some((p) => p.holds === STAR)) found.add("a star");
     if (scene.places.some((p) => isLetter(p.holds))) found.add("a letter");
   } else if (scene.number !== null) {
-    found.add("a number of digit cards");
+    found.add(scene.number.given ? "a number with digits given" : "a number of digit cards");
+    if (scene.number.digitSum) found.add("a sum of digits");
+    if (scene.number.by.length > 0) found.add("a test of a number");
   } else if (magic === null) {
     const rows = Math.max(0, ...scene.places.map((p) => Number(p.id.split("-")[1])));
     found.add(`a wall of ${rows} rows`);
   } else if (magic.shape === "grid") {
-    found.add("a grid");
+    found.add(magic.equal ? "a grid of equal lines" : "a grid");
     if (magic.lines.length > magic.size + magic.columns) found.add("a grid's diagonals");
   } else found.add(`a magic ${magic.shape} of ${magic.size}`);
   if (scene.asked !== null) found.add("a place asked");
@@ -173,7 +178,15 @@ export function things(vector: Sampled): ReadonlySet<string> {
     let before: Record<string, unknown> = isObject(start) ? start : {};
     for (const step of sequence) {
       if (!isObject(step.state) || !isObject(step.move)) continue;
-      found.add(played(step.move, before, step.state));
+      const plays = played(step.move, before, step.state);
+      found.add(plays);
+      // A supposition writes out two equal lines' sums, and answers a number's tests.
+      if (plays === "a supposition" && read.scene.magic?.equal === true) {
+        found.add("two equal lines written out");
+      }
+      if (plays === "a supposition" && (read.scene.number?.by.length ?? 0) > 0) {
+        found.add("a test answered");
+      }
       before = step.state;
     }
   }

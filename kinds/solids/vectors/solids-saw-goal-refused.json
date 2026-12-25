@@ -1,0 +1,31 @@
+{
+  "description": "The goal of a block sawn apart on one no learner saws.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"]
+    },
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "sawn": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block",
+        "message": "the member \"saw\" is missing: the goal sawn asks of it"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "description": "Lists of numbers that name no words, a step of nothing and more numbers than their room.",
+  "scene": {
+    "line": {
+      "places": 15,
+      "first": 1,
+      "lists": [
+        {
+          "label": "  ",
+          "first": 3,
+          "step": 5
+        },
+        {
+          "label": "By 6",
+          "first": 1,
+          "step": 0
+        },
+        {
+          "label": "By 7",
+          "first": 1,
+          "step": 7,
+          "given": 6
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lists/0/label",
+        "message": "words of 1 to 40 characters, not only spaces"
+      },
+      {
+        "path": "/line/lists/1/step",
+        "message": "a whole number from 1 to 10000"
+      },
+      {
+        "path": "/line/lists/2/given",
+        "message": "a whole number from 1 to 5"
+      }
+    ]
+  }
+}

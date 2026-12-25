@@ -1,0 +1,74 @@
+{
+  "description": "A task of Сам: eight cups, three upright, two turned over at a move; the number that stand stays odd, so of 6, 7, 1, 5 and 3 six never comes, and the start itself is one of the others.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 8,
+      "up": [2, 5, 7],
+      "turn": 2
+    },
+    "moves": ["turn"],
+    "log": 4,
+    "goal": {
+      "never": {
+        "among": [6, 7, 1, 5, 3]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 3
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 7
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 2,
+            "down": 0
+          }
+        },
+        "state": {
+          "up": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "up": [1, 3, 5, 7]
+    }
+  }
+}

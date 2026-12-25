@@ -1,0 +1,144 @@
+{
+  "description": "The fourth task of the lesson's own of grade 4's number figures, the twin of number-puzzles-ten-boxes-of-buttons: a wall of four rows worked down from its top, 9600, 4300 and 2800 and 1350 under it, to the last brick of the bottom row, 750. 1050 there, the brick beside it, then 1450, 1050 and 750 along the bottom row.",
+  "scene": {
+    "wall": [[9600], [null, 4300], [2800, null, null], [1350, null, null, "?"]],
+    "box": [450, 750, 850, 1050, 1450],
+    "goal": {
+      "value": "brick-1-4"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-4",
+            "number": 1050
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-4": 1050
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-2",
+            "number": 1450
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 1450,
+            "brick-1-4": 1050
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-3",
+            "number": 1050
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 1450,
+            "brick-1-3": 1050,
+            "brick-1-4": 1050
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "brick-1-4",
+            "number": 750
+          }
+        },
+        "state": {
+          "filled": {
+            "brick-1-2": 1450,
+            "brick-1-3": 1050,
+            "brick-1-4": 750
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 750
+        },
+        "state": {
+          "filled": {},
+          "chosen": 750
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 750,
+    "asks": "value",
+    "witness": {
+      "at": "brick-1-4",
+      "steps": [
+        {
+          "place": "brick-1-2",
+          "lost": 10000,
+          "left": [1450],
+          "by": ["brick-2-1"]
+        },
+        {
+          "place": "brick-3-1",
+          "lost": 10000,
+          "left": [5300],
+          "by": ["brick-4-1"]
+        },
+        {
+          "place": "brick-2-2",
+          "lost": 10000,
+          "left": [2500],
+          "by": ["brick-3-1"]
+        },
+        {
+          "place": "brick-1-3",
+          "lost": 10000,
+          "left": [1050],
+          "by": ["brick-2-2"]
+        },
+        {
+          "place": "brick-2-3",
+          "lost": 10000,
+          "left": [1800],
+          "by": ["brick-3-2"]
+        },
+        {
+          "place": "brick-1-4",
+          "lost": 10000,
+          "left": [750],
+          "by": ["brick-2-3"]
+        }
+      ]
+    }
+  }
+}

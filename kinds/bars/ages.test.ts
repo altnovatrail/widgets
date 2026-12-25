@@ -3,16 +3,20 @@
 // sum-of-ages, years-until and years-ago, their answers, their witnesses and the states that meet
 // them; what the reading refuses of both, held to the schema where a schema can say it; and the
 // lesson of ages of grade 2: the state each of its steps awaits and those it has words for, the
-// parts its taps mark and its hints name, the parts its views hide, and the keys of its tasks.
+// parts its taps mark and its hints name, the parts its views hide, and the keys of its tasks; and
+// the lesson of ages of grade 4, two ages on strips: the number each of its steps awaits and those
+// it has words for, the parts of its steps, and the keys of its scenes and of its tasks.
 import { readdirSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { countsJson, countsOf, yearsOf, yearsRange } from "./counts.ts";
-import { things as bars, limit, workLimit } from "./index.ts";
+import { bars as allModes, things as bars, limit, workLimit } from "./index.ts";
 import type { Move, Scene, State } from "./kind.ts";
+import { type AnyMove, type AnyState, isStrips } from "./modes.ts";
 import { parts } from "./parts.ts";
 import { barsSchema } from "./schema.ts";
+import { stripsParts } from "./stripsParts.ts";
 
 const valid = new Ajv2020({ strict: true, strictTypes: false }).compile(barsSchema());
 
@@ -341,13 +345,24 @@ describe("the reading and the schema", () => {
   });
 });
 
+const vectors = new URL("./vectors/", import.meta.url);
+
+const vector = (name: string) =>
+  JSON.parse(readFileSync(new URL(`${name}.json`, vectors), "utf8")) as {
+    readonly scene: object;
+    readonly proof: unknown;
+  };
+
+/** The vectors of the topic whose scene holds the member that makes a mode. */
+const vectorsOf = (mode: "bars" | "strips") =>
+  new Set(
+    readdirSync(vectors)
+      .filter((file) => file.startsWith("ages-"))
+      .map((file) => file.replace(/\.json$/, ""))
+      .filter((name) => mode in vector(name).scene),
+  );
+
 describe("the lesson of ages of grade 2", () => {
-  const vectors = new URL("./vectors/", import.meta.url);
-  const vector = (name: string) =>
-    JSON.parse(readFileSync(new URL(`${name}.json`, vectors), "utf8")) as {
-      readonly scene: unknown;
-      readonly proof: unknown;
-    };
   const lesson = (name: string) => read(vector(`ages-2-${name}`).scene);
   const some = (who: string, from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_, i) => `${who}-${from + i}`);
@@ -430,9 +445,105 @@ describe("the lesson of ages of grade 2", () => {
       expect(proved, name).toEqual(proof);
       expect(proved, name).toMatchObject({ key });
     }
-    const files = readdirSync(vectors)
-      .filter((file) => file.startsWith("ages-"))
-      .map((file) => file.replace(/\.json$/, ""));
-    expect(new Set(files)).toEqual(new Set(Object.keys({ ...own, ...tasks })));
+    expect(vectorsOf("bars")).toEqual(new Set(Object.keys({ ...own, ...tasks })));
+  });
+});
+
+describe("the lesson of ages of grade 4", () => {
+  const lesson = (name: string) => {
+    const r = allModes.read(vector(`ages-4-${name}`).scene);
+    if (!r.ok || !isStrips(r.scene)) throw new Error(`no scene of strips: ${name}`);
+    return r.scene;
+  };
+  const stateAfter = (scene: ReturnType<typeof lesson>, move: AnyMove): AnyState => {
+    const r = allModes.play(scene, allModes.start(scene), move, { version: 0, seed: "0" });
+    if (!r.ok) throw new Error(r.reason);
+    return r.state;
+  };
+
+  test("awaits one number or option of each step, and has words for the others", () => {
+    for (const [name, right, wrong] of [
+      ["key", 16, [12, 19, 48]],
+      ["box", 26, [13, 16, 52]],
+    ] as const) {
+      const scene = lesson(name);
+      expect(allModes.start(scene)).toEqual({ written: null });
+      expect(allModes.meets(scene, allModes.start(scene))).toBe(false);
+      for (const n of [right, ...wrong]) {
+        const state = stateAfter(scene, { write: n });
+        expect(state).toEqual({ written: n });
+        expect(allModes.meets(scene, state), `${name}: ${n}`).toBe(n === right);
+      }
+    }
+    for (const [name, right, wrong] of [
+      ["ages", 48, [52, 57, 66]],
+      ["years", 7, [3, 16, 25]],
+      ["ago", 6, [11, 15, 36]],
+      ["tim", 20, [10, 26, 32]],
+    ] as const) {
+      const scene = lesson(name);
+      expect(allModes.meets(scene, allModes.start(scene))).toBe(false);
+      for (const n of [right, ...wrong]) {
+        const state = stateAfter(scene, { choose: String(n) });
+        expect(allModes.meets(scene, state), `${name}: ${n}`).toBe(n === right);
+      }
+    }
+  });
+
+  test("judges neither the riddle's guess nor a way of the fork", () => {
+    const guess = stateAfter(lesson("riddle"), { choose: "20" });
+    expect(guess).toEqual({ chosen: "20" });
+    expect(allModes.meets(lesson("riddle"), guess)).toBe(false);
+    for (const unit of [10, 17, 15]) {
+      const state = stateAfter(lesson("fork"), { suppose: { unit } });
+      expect(state).toEqual({ supposed: { unit } });
+      expect(allModes.meets(lesson("fork"), state)).toBe(false);
+    }
+  });
+
+  test("marks and names parts of its steps, and hides what would tell them", () => {
+    const ids = (name: string, hidden: readonly string[] = []) =>
+      stripsParts(lesson(name), hidden).map((p) => p.id);
+    const numbers = [12, 16, 19, 48].map((n) => `number-${n}`);
+    const units = ["sam-1", "gran-1", "gran-2", "gran-3", "gran-4"];
+    // The braces would show which parts are the gap.
+    const found = ids("key", ["brace-1", "brace-2", ...numbers]);
+    expect(found).toEqual(expect.arrayContaining(["sam", "gran", ...units]));
+    for (const id of ["brace-1", "brace-2", ...numbers]) {
+      expect(found).not.toContain(id);
+      expect(ids("key")).toContain(id);
+    }
+    const box = ids("box", ["brace-1"]);
+    expect(box).toEqual(expect.arrayContaining(["mum-2", "brace-2", "number-26"]));
+    expect(box).not.toContain("brace-1");
+    const reasons = [10, 20, 26, 32].map((n) => `option-${n}`);
+    expect(ids("tim")).toEqual(expect.arrayContaining(["brace-1", ...reasons]));
+    for (const id of reasons) expect(ids("tim", reasons)).not.toContain(id);
+  });
+
+  test("proves the keys of its scenes and of its tasks", { timeout: 60_000 }, () => {
+    const keys: Readonly<Record<string, number | null>> = {
+      "ages-4-riddle": null,
+      "ages-4-ages": 48,
+      "ages-4-key": 16,
+      "ages-4-years": 7,
+      "ages-4-fork": null,
+      "ages-4-ago": 6,
+      "ages-4-box": 26,
+      "ages-4-tim": 20,
+      // Each task of On your own by its name, with the option its task answers by.
+      "ages-juan-and-gran-later": 68,
+      "ages-violin-teacher-and-jonas": 18,
+      "ages-kenji-and-daughter-aiko": 46,
+      "ages-tortoise-sami-and-parrot": 23,
+    };
+    for (const [name, key] of Object.entries(keys)) {
+      const { scene, proof } = vector(name);
+      expect(valid(scene), name).toBe(true);
+      const proved = proofJson(prove(allModes, scene, "0"));
+      expect(proved, name).toEqual(proof);
+      expect(proved, name).toMatchObject(key === null ? { undecided: "no-goal" } : { key });
+    }
+    expect(vectorsOf("strips")).toEqual(new Set(Object.keys(keys)));
   });
 });

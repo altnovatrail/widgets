@@ -1,0 +1,140 @@
+{
+  "description": "What three hidden digits come to in a take-away of four places over a 0, 8_02 − 36_7 = _425: 1, 7 and 4, 12. The digits filled from the ones with each ten lent; a sum no state meets, as a child says it.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [[8, null, 0, 2], [3, 6, null, 7]],
+      "result": [null, 4, 2, 5]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "hidden-sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 1,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-3": 1,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-4",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-4": 1,
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-3": 1,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-4",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-4": 1,
+            "carry-3": 1,
+            "carry-2": 1,
+            "cell-1-3": 1,
+            "cell-2-2": 7,
+            "cell-3-4": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-3", "cell-2-2", "cell-3-4"],
+      "fillings": 1
+    }
+  }
+}

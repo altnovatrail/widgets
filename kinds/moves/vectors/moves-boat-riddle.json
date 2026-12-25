@@ -1,0 +1,192 @@
+{
+  "description": "The riddle of grade 4's lesson on crossings: three friends and a boat for two, somebody rowing it back, so three crossings and not two. An empty boat and three aboard are refused.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "friend",
+          "picture": ["girl", "boy"],
+          "count": 3
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 3,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "friend": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "friend": 2
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 1
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 2
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 3
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {}
+        },
+        "refused": "nobody"
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 3
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 1
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 1
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 2
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 1
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 2
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 3
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "friend": 2
+          }
+        },
+        {
+          "cross": {
+            "friend": 1
+          }
+        },
+        {
+          "cross": {
+            "friend": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "friend": 3
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

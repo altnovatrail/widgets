@@ -1,0 +1,158 @@
+{
+  "description": "The last stage's first step, back to the riddle's boats: the learner lays both lists to their ends, 24 the fifth above and the fourth below.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Ferry: every 6 minutes",
+          "first": 0,
+          "step": 6,
+          "given": 2
+        },
+        {
+          "label": "Motorboat: every 8 minutes",
+          "first": 0,
+          "step": 8,
+          "given": 2
+        }
+      ]
+    },
+    "operations": {
+      "next": {}
+    },
+    "goal": {
+      "common": {
+        "from": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "lengths": [2, 2]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [3, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [5, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [5, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [5, 4]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [5, 5]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "refused": "list-full"
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [3, 5]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "lists": [[0, 6, 12, 18, 24], [0, 8, 16, 24]]
+    }
+  }
+}

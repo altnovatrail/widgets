@@ -1,22 +1,29 @@
 // A block of cubes by its three sizes, in place of a building of towers: whole or with cubes gone
 // from the start, with cuts the scene names — corners, tunnels, cubes — that a learner takes out,
-// and layers, every one or those the scene names, lifted off the one below; or the cubes that stand in it so far, in a glass box where
-// the scene says so. Cubes are told by their places from the left, rows from the back and levels
-// from the table. A tunnel goes through the whole block, so what it takes inside is told by its
-// mouth in sight; a cube two crossing tunnels share is taken once. The reading refuses what no
-// learner could tell: a cut none of whose cubes is in sight, and, where the cubes that stand are
-// given, a tower whose top is out of sight or room for a cube unseen with every layer lifted that lifts.
+// and layers, every one or those the scene names, lifted off the one below; or the cubes that stand
+// in it so far, in a glass box where the scene says so; or a whole one painted on faces the scene
+// names, which a learner saws apart. Cubes are told by their places from the left, rows from the
+// back and levels from the table. A tunnel goes through the whole block, so what it takes inside is
+// told by its mouth in sight; a cube two crossing tunnels share is taken once. The reading refuses
+// what no learner could tell: a cut none of whose cubes is in sight, and, where the cubes that
+// stand are given, a tower whose top is out of sight or room for a cube unseen with every layer
+// lifted that lifts.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { type Card, cardOf } from "./count.js";
+import { type BlockFace, type PaintColor, plainPaint, readPaint, readPaintColor } from "./paint.js";
 import { readId, readWords } from "./read.js";
 import { type Cube, sight } from "./sight.js";
 
-/** The most cubes along a block, across it and up, and the most in all. */
+/**
+ * The most cubes along a block, across it and up, and the most in all; a painted block neither to
+ * saw nor to lift, drawn only whole, takes every size.
+ */
 export const maxLong = 6;
 export const maxWide = 4;
 export const maxHigh = 4;
 export const maxBlock = 36;
+export const maxWhole = maxLong * maxWide * maxHigh;
 
 /** The most cuts a scene names, the most kinds of cubes gone from the start, and the most cubes named one by one in one. */
 export const maxCuts = 4;
@@ -50,6 +57,12 @@ export interface Block {
   readonly glass: boolean;
   /** Whether the scene gives the cubes that stand, not what is gone from the whole block. */
   readonly given: boolean;
+  /** The faces of the whole block with paint, in their order; none where it has none. */
+  readonly paint: readonly BlockFace[];
+  /** The colour of the paint. */
+  readonly color: PaintColor;
+  /** Whether a learner saws the block apart by the move, and puts it together again. */
+  readonly saw: boolean;
 }
 
 /** The part of a cube of a block, "cube-<place>-<row>-<level>", each from 1. */
@@ -96,15 +109,20 @@ export const raised = (
     z: c.z + liftOf(block) * lifted.filter((level) => level <= c.z + 1).length,
   }));
 
-function readSize(value: unknown, path: string, errors: SceneError[]): Size | undefined {
+function readSize(
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+  most: number,
+): Size | undefined {
   const items = array(value, path, errors, 3, 3);
   if (items === undefined) return undefined;
-  const [long, wide, high] = [maxLong, maxWide, maxHigh].map((most, i) =>
-    integer(items[i], pointer(path, i), errors, 1, most),
+  const [long, wide, high] = [maxLong, maxWide, maxHigh].map((side, i) =>
+    integer(items[i], pointer(path, i), errors, 1, side),
   );
   if (long === undefined || wide === undefined || high === undefined) return undefined;
-  if (long * wide * high > maxBlock) {
-    errors.push({ path, message: `${maxBlock} cubes at most` });
+  if (long * wide * high > most) {
+    errors.push({ path, message: `${most} cubes at most` });
     return undefined;
   }
   return { long, wide, high };
@@ -303,11 +321,13 @@ function untold(cubes: readonly Cube[], size: Size, lifts: readonly number[]): s
 /** A block of cubes, or undefined with every error it names. */
 export function readBlock(value: unknown, errors: SceneError[]): Block | undefined {
   const path = "/block";
-  const members = ["label", "out", "cuts", "lift", "holds", "glass"];
+  const members = ["label", "out", "cuts", "lift", "holds", "glass", "paint", "color", "saw"];
   const o = object(value, path, errors, ["size"], members);
   if (o === undefined) return undefined;
   const before = errors.length;
-  const size = readSize(o.size, pointer(path, "size"), errors);
+  const onlyWhole = o.paint !== undefined && o.saw === undefined && o.lift === undefined;
+  const most = onlyWhole ? maxWhole : maxBlock;
+  const size = readSize(o.size, pointer(path, "size"), errors, most);
   const label =
     o.label === undefined ? null : (readWords(o.label, pointer(path, "label"), errors) ?? null);
   if (o.glass !== undefined && o.glass !== true) {
@@ -329,7 +349,24 @@ export function readBlock(value: unknown, errors: SceneError[]): Block | undefin
   if (o.glass === true && o.lift !== undefined) {
     errors.push({ path: pointer(path, "lift"), message: "no layer lifted in a glass box" });
   }
+  for (const member of ["out", "cuts", "holds"].filter((m) => o.paint !== undefined && m in o)) {
+    errors.push({ path: pointer(path, member), message: "none: the block painted is whole" });
+  }
+  if (o.color !== undefined && o.paint === undefined) {
+    errors.push({ path, message: 'the member "paint" is missing: the colour is the paint\'s' });
+  }
+  const color = readPaintColor(o.color, errors) ?? plainPaint;
+  if (o.saw !== undefined && o.saw !== true) {
+    errors.push({ path: pointer(path, "saw"), message: "true" });
+  }
+  if (o.saw === true && o.paint === undefined) {
+    errors.push({ path, message: 'the member "paint" is missing: a painted block is sawn' });
+  }
+  if (o.saw === true && o.lift !== undefined) {
+    errors.push({ path: pointer(path, "lift"), message: "no layer lifted off a block sawn apart" });
+  }
   if (size === undefined || errors.length > before) return undefined;
+  const paint = o.paint === undefined ? [] : readPaint(o.paint, errors, size, label);
   const lifts = readLifts(o.lift, errors, size.high);
   let cubes: readonly Cube[] | undefined;
   let cuts: Cut[] = [];
@@ -343,8 +380,9 @@ export function readBlock(value: unknown, errors: SceneError[]): Block | undefin
       cuts = readCuts(o.cuts, errors, size, cubes);
     }
   }
-  if (cubes === undefined || errors.length > before) return undefined;
-  const block = { ...size, label, cubes, cuts, lifts, glass: o.glass === true, given };
+  if (cubes === undefined || paint === undefined || errors.length > before) return undefined;
+  const own = { label, cubes, cuts, lifts, glass: o.glass === true, given };
+  const block = { ...size, ...own, paint, color, saw: o.saw === true };
   const left = standing(
     block,
     cuts.map((cut) => cut.id),

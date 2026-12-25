@@ -1,0 +1,95 @@
+{
+  "description": "The fork's heap: 10 stones, one, two or three at a time. The options as a lesson plays them: 3 leaves 7 and the other leaves the bad 4; 2 leaves the bad 8; and 1 leaves 9.",
+  "scene": {
+    "heap": 10,
+    "take": [1, 2, 3],
+    "table": 10,
+    "moves": ["take", "suppose"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 10,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": 3
+        },
+        "state": {
+          "left": 4,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 2
+        },
+        "state": {
+          "left": 4,
+          "turn": "other"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 1
+        },
+        "state": {
+          "left": 8,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 7,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": 2
+        },
+        "state": {
+          "left": 4,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 4
+        },
+        "refused": "not-allowed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "leaves": 8
+    }
+  }
+}

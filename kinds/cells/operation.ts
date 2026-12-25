@@ -14,6 +14,8 @@ export type Schema = { readonly [keyword: string]: Json };
 /** What an operation that reads more of the scene than its own parameters is bound by. */
 export interface Beside {
   readonly sheet: Sheet;
+  /** Whether the scene is seen flat; left out on the table. */
+  readonly flat?: true;
   /** The scene's own operations, each by its name with its parameters as read. */
   readonly operations: ReadonlyMap<string, unknown>;
   /**
@@ -33,6 +35,11 @@ export interface Operation<Options = unknown> {
   readonly schema: {
     /** The operation's parameters in a scene, under "operations". */
     readonly options: Schema;
+    /**
+     * Parameters only a scene seen flat gives, as a schema they pass: the operation refuses them on
+     * the table by its checkBeside, and the kind's schema says the same of the scene's own.
+     */
+    readonly flatOptions?: Schema;
     /** What a move of the operation holds, under the operation's name. */
     readonly move: Schema;
     /**
@@ -192,12 +199,11 @@ export interface Goal<Options = unknown> {
    * like the others, and what shows it: each option's parameters as the goal reads them with the
    * option's operations, in the scene's order, and one answer for each. A goal that gives it, in
    * place of fits, stands beside options alone, and the kind refuses it on a scene with none. Only
-   * a scene whose every option reads is asked.
+   * a scene whose every option reads is asked. The options' IDs come beside, in the same order, for
+   * a witness that names them; a goal that cannot tell an option says why, which the kind refuses
+   * at it.
    */
-  fitsAmong?(
-    sheet: Sheet,
-    each: readonly Options[],
-  ): readonly { readonly fits: boolean; readonly witness: Witness }[];
+  fitsAmong?(sheet: Sheet, each: readonly Options[], ids: readonly string[]): readonly Told[];
   /**
    * The ID of the option the goal names, as read with that option's operations or its picture: a
    * goal that gives it stands beside options, in place of fits, the option it names the key, and a
@@ -222,6 +228,10 @@ export interface ShownOption {
 
 /** What shows a key read off the scene, in the kind's own form. */
 export type Witness = { readonly [member: string]: Json };
+
+/** Whether an option leads to a goal, and what shows it; or why the goal cannot tell it. */
+export type Told =
+  { readonly fits: boolean; readonly witness: Witness } | { readonly refused: string };
 
 /** The operations and goals of the kind, and the version of its schema they make. */
 export interface Registry {

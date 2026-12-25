@@ -38,7 +38,9 @@ import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout, nameCell, nameRoom, shownBox, type Wide } from "./box.js";
 import { type BraceLaid, ringBraces, rowBraces, rowRoom } from "./braces.js";
 import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
+import { type ListsLaid, listsLayout } from "./lists.js";
 import { type LogSize, logSize, logStrip } from "./log.js";
+import { arcsRoom } from "./pairs.js";
 import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
 import { FIGURE, figureSize, labelOff, thingSize } from "./thing.js";
 import { LEAST_NAME, NAME, NAME_AFTER, NAME_GAP, untoldCell, wordsWidth } from "./words.js";
@@ -93,8 +95,8 @@ export interface Layout {
   readonly post: number;
   /**
    * Whether the frame of a gap runs from the middle of one place to the middle of the next, with the
-   * room for a hop over it kept over the things: a row of figures of squares that are no parts, or
-   * of things under braces.
+   * room for a hop over it kept over the things: a row of figures of squares that are no parts, of
+   * things under braces, or of posts a learner hops along.
    */
   readonly strides?: true;
   /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
@@ -129,6 +131,10 @@ export interface Layout {
   readonly lines?: LinesLaid;
   /** The middle of the sign that a row of things goes on past its last place, where it does. */
   readonly onward?: Point;
+  /** Lists of numbers: each one's words and its whole box. */
+  readonly lists?: ListsLaid;
+  /** Whether a row keeps the room of the arcs over the pairs its cards are joined in. */
+  readonly arcs?: true;
   /** A line drawn as a log or a pole: its size. */
   readonly log?: LogSize;
   /** Which places an unseen ring or a pole leaves out of the drawing, by their indices, where it is one. */
@@ -521,6 +527,7 @@ export function layout(
 ): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
   if (line.body !== null) return logLayout(line, line.body, width, hidden);
+  if (line.lists !== null) return listsStage(line, listsLayout(line, line.lists, width), hidden);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -551,7 +558,7 @@ export function layout(
     const drawn = holdsFigures(line);
     const s = Math.min(drawn ? FIGURE.slot : SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
     thing = drawn ? figureSize(s) : thingSize(s);
-    const over = overThings(line, s);
+    const over = Math.max(overThings(line, s), line.pairs ? arcsRoom(line) : 0);
     const y = thing / 2 + (raised ? Math.max(RAISED, over) : over);
     const x0 = (width - all * s) / 2;
     if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
@@ -674,6 +681,16 @@ export function layout(
     height += down.y;
     if (onward !== undefined) onward = add(onward, down);
   }
+  // The hops over a row of posts take room over their tops, the spacing's words over the hops.
+  if (line.hops) {
+    const y = (spots[0] as Spot).at.y;
+    const top = Math.max(TARGET, postReach(line, pitch, 0)) + pitch / 2;
+    const over = line.unit === null ? HOP_OVER : UNIT_OFF + LABEL / 2 + 1;
+    const down = { x: 0, y: Math.max(0, top + over - y) };
+    spots = spots.map((spot) => ({ ...spot, at: add(spot.at, down) }));
+    centre = add(centre, down);
+    height += down.y;
+  }
   // The places an unseen ring draws lie as far apart as they are, not as its places would.
   const unseen =
     line.unseen === null ? undefined : spots.map((spot) => unseenAt(line, spot.number));
@@ -713,7 +730,7 @@ export function layout(
     out: side / 2,
     picture,
     post: picture > 0 ? POST_PICTURE.off + picture : POST,
-    ...(shape === "row" && holds && strides(line) ? { strides: true } : {}),
+    ...(line.hops || (shape === "row" && holds && strides(line)) ? { strides: true } : {}),
     under,
     ...(letters === undefined ? {} : { letters }),
     ...(names === undefined ? {} : { names }),
@@ -722,6 +739,43 @@ export function layout(
     ...(braces === undefined ? {} : { braces }),
     ...(unseen === undefined ? {} : { unseen }),
     ...(after === undefined ? {} : { after }),
+    ...(line.pairs ? { arcs: true } : {}),
+  };
+}
+
+/**
+ * Lists of numbers as a stage: each list's places a line of a row laid in lines, so that the keys go
+ * along a list and from one to the other, no number of a place written, and the row of options under
+ * them.
+ */
+function listsStage(line: Line, lists: ListsLaid, hidden: readonly string[]): Layout {
+  const { slot, thing, height } = lists;
+  const width = 2 * ((lists.boxes[0]?.x ?? 0) + (lists.boxes[0]?.width ?? 0) / 2);
+  const each = line.places / lists.boxes.length;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? height,
+    spots: lists.spots.map((at, i) => ({ number: line.first + i, at, normal: { x: 0, y: -1 } })),
+    centre: { x: width / 2, y: height / 2 },
+    radius: 0,
+    pitch: slot,
+    thing,
+    numberOff: 0,
+    labelled: lists.spots.map(() => false),
+    out: thing / 2,
+    picture: 0,
+    post: POST,
+    under: thing / 2 + HAIR,
+    lines: {
+      slot,
+      rows: lists.boxes.map((_, k) => [k * each, (k + 1) * each - 1] as const),
+      lead: 0,
+      omitted: null,
+    },
+    lists,
+    ...(box === undefined ? {} : { box }),
   };
 }
 
@@ -1166,6 +1220,11 @@ export function placeBox(l: Layout, index: number): Box {
   }
   // A figure of squares is larger than the reach, and takes a touch wherever it is drawn.
   const side = Math.min(l.pitch, Math.max(REACH, l.thing));
+  // Over a card of a list lie the list's words, and over one joined in pairs the arcs.
+  if (l.lists !== undefined || l.arcs) {
+    const high = Math.max(TARGET, l.thing + 2 * HAIR);
+    return { x: at.x - side / 2, y: at.y - high / 2, width: side, height: high };
+  }
   const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row") {
     // A line of a row laid in lines takes a touch no higher than its own top.
@@ -1243,7 +1302,8 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
 /**
  * The frame of the gap between a place and the next, by the first's index, round a ring past the
  * last: on a line of things between the things, on a row of figures from the middle of one place to
- * the middle of the next, so that a hop over it is a stride from stage to stage, on a line of posts
+ * the middle of the next, so that a hop over it is a stride from stage to stage, as on a row of posts
+ * a learner hops along, there up to the posts' tops, on another line of posts
  * between the posts — as high as a post, out from the line, and along it the room between their
  * pictures, at least `GAP_LEAST`.
  */
@@ -1258,6 +1318,11 @@ export function gapFrame(l: Layout, index: number): Frame {
     return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
   }
   const d = sub(b.at, a.at);
+  // Over posts the hop starts from their tops, where the frame ends.
+  if (l.strides && l.thing === 0) {
+    const high = Math.max(TARGET, l.post);
+    return turnedFrame(add(add(a.at, d, 0.5), a.normal, high / 2), unit(d), length(d), high);
+  }
   if (l.strides) {
     return turnedFrame(add(a.at, d, 0.5), unit(d), length(d), Math.max(TARGET, l.thing));
   }

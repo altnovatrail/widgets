@@ -1,0 +1,133 @@
+{
+  "description": "Step 4 of the key of the lesson equal-groups, grade 4: the boxes of tent pegs with 14 told in every one, and how many the 7 boxes hold. 98 meets the goal; 42, the three extra boxes, is the trap, 56 the 4 boxes and 84 six of the 7.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "four",
+          "label": "4 boxes",
+          "units": 4
+        },
+        {
+          "id": "seven",
+          "label": "7 boxes",
+          "units": 7
+        }
+      ],
+      "unit": 14,
+      "braces": [
+        {
+          "more": "seven",
+          "than": "four",
+          "number": 42
+        },
+        {
+          "over": "seven",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "42",
+          "label": "42"
+        },
+        {
+          "id": "56",
+          "label": "56"
+        },
+        {
+          "id": "84",
+          "label": "84"
+        },
+        {
+          "id": "98",
+          "label": "98"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "42"
+        },
+        "state": {
+          "chosen": "42"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "56"
+        },
+        "state": {
+          "chosen": "56"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "84"
+        },
+        "state": {
+          "chosen": "84"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "98"
+        },
+        "state": {
+          "chosen": "98"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "98"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "14"
+        },
+        "refused": "no-option"
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 98,
+    "asks": "value",
+    "witness": {
+      "unit": 14,
+      "bars": {
+        "four": 56,
+        "seven": 98
+      }
+    }
+  }
+}

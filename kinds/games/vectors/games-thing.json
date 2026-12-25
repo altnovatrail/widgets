@@ -1,0 +1,22 @@
+{
+  "description": "Refused: a name on the heap's things, which are all alike.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "thing": {
+      "bead": "red",
+      "name": "a red one"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/thing/name",
+        "message": "no name: every thing of the game is alike"
+      }
+    ]
+  }
+}

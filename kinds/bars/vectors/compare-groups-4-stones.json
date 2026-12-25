@@ -1,0 +1,115 @@
+{
+  "description": "Steps 3 and 4 of the last stage of the lesson compare-groups, grade 4: 9 stands in every part, and Dot's 3 parts are 27 stones. 9 is Zip's one part, 24 is 72 shared by the 3 robots, 36 is Max's 4 parts. Step 4 hides the options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "zip",
+          "label": "Zip",
+          "units": 1
+        },
+        {
+          "id": "dot",
+          "label": "Dot",
+          "units": 3
+        },
+        {
+          "id": "max",
+          "label": "Max",
+          "units": 4
+        }
+      ],
+      "unit": 9,
+      "braces": [
+        {
+          "all": true,
+          "number": 72
+        },
+        {
+          "over": "dot",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "9",
+          "label": "9"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "27",
+          "label": "27"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "9"
+        },
+        "state": {
+          "chosen": "9"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": "36"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "27"
+        },
+        "state": {
+          "chosen": "27"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 27,
+    "asks": "value",
+    "witness": {
+      "unit": 9,
+      "bars": {
+        "zip": 9,
+        "dot": 27,
+        "max": 36
+      }
+    }
+  }
+}

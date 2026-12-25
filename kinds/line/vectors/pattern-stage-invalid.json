@@ -31,7 +31,7 @@
     "errors": [
       {
         "path": "/goal/pattern/stage",
-        "message": "a number the step puts on a place, at most place 1000"
+        "message": "a number the step puts on a place, at most place 10000"
       }
     ]
   }

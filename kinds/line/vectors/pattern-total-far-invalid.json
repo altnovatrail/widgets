@@ -1,0 +1,49 @@
+{
+  "description": "The sum of a row that comes to less than nothing before the length asked.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n9": {
+          "card": 9
+        },
+        "n6": {
+          "card": 6
+        },
+        "n3": {
+          "card": 3
+        },
+        "n18": {
+          "card": 18
+        },
+        "n20": {
+          "card": 20
+        }
+      },
+      "holds": ["n9", "n6", "n3"],
+      "box": ["n18", "n20"],
+      "numbers": "none"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 5
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "a length to whose end the step puts a card from 0 to 10000, not -3"
+      }
+    ]
+  }
+}

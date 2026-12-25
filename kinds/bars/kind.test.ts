@@ -1190,6 +1190,21 @@ describe("the tasks of the topic", () => {
     "legs-and-ears-paper-stars-window": "7",
     "legs-and-ears-ant-and-mouse-puppets": "6",
     "legs-and-ears-short-and-long-trains": "6",
+    // Grade 4, heads that give points and take them away.
+    "legs-and-ears-lift-in-tall-tower": "7",
+    "legs-and-ears-children-at-rain-barrel": "9",
+    "legs-and-ears-dominoes-for-beans": "8",
+    "legs-and-ears-animal-quiz-four-left-out": "17",
+    // Grade 4, on three strips, one of them told by another.
+    "compare-groups-fish-of-little-tiles": "50",
+    "compare-groups-a-week-of-skipping": "1080",
+    "compare-groups-paths-through-the-wood": "360",
+    "compare-groups-sunflower-seeds-in-packets": "320",
+    // Grade 4, on strips of which none is one part.
+    "ratio-sharing-paper-cranes-of-two": "270",
+    "ratio-sharing-canoes-on-a-lake": "24",
+    "ratio-sharing-drink-in-a-barrel": "300",
+    "ratio-sharing-letters-and-parcels-in-a-van": "660",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -1208,9 +1223,9 @@ describe("the tasks of the topic", () => {
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
-      // The lessons of grades 2 and 3 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups)-[23]-/.test(file))
+      .filter((file) => /^(legs-and-ears|compare-groups|ratio-sharing)-/.test(file))
+      // The lessons of grades 2 to 4 name their own vectors by the topic and the grade.
+      .filter((file) => !/^(legs-and-ears|compare-groups|ratio-sharing)-[234]-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });
@@ -1826,7 +1841,7 @@ describe("the schema", () => {
     for (const k of [
       1,
       14,
-      1000,
+      10000,
       ["yard"],
       ["joss"],
       ["saucers-7"],
@@ -1837,7 +1852,7 @@ describe("the schema", () => {
     }
     for (const k of [
       0,
-      1001,
+      10001,
       2.5,
       ["yard", "pen"],
       ["big-yard"],

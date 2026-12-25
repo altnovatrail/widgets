@@ -266,8 +266,8 @@ describe("the reading", () => {
     expect(errorsOf({ ...key, more: 1 })).toEqual([
       { path: "/more", message: "no member of this name is allowed here" },
     ]);
-    expect(errorsOf({ ...key, box: [6, 101] })).toEqual([
-      { path: "/box/1", message: "a whole number from 0 to 100" },
+    expect(errorsOf({ ...key, box: [6, 10001] })).toEqual([
+      { path: "/box/1", message: "a whole number from 0 to 10000" },
     ]);
     expect(errorsOf({ ...key, box: [1, 2, 3, 4, 5, 6, 7] })).toEqual([
       { path: "/box", message: "an array of 2 to 6 items" },
@@ -286,7 +286,7 @@ describe("the reading", () => {
       {
         path: "/goal",
         message:
-          'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle", "area", "pairs"',
+          'one member: "count", "move-one", "move-two", "reach", "perimeter", "side-length", "shorts", "round", "rectangle", "area", "pairs", "one-stroke", "ends", "odd", "strokes"',
       },
     ]);
     expect(errorsOf({ ...key, goal: { count: {} } })).toEqual([
@@ -1405,7 +1405,7 @@ describe("the schema", () => {
     ["a line of a point twice", { ...line, lines: [["A", "B", "A"]] }, false, false],
     ["a box of one number", { ...key, box: [6] }, false, false],
     ["a box of seven", { ...key, box: [0, 1, 2, 3, 4, 5, 6] }, false, false],
-    ["a number of 101", { ...key, box: [6, 101] }, false, false],
+    ["a number of 10001", { ...key, box: [6, 10001] }, false, false],
     ["a number twice", { ...key, box: [6, 6, 3] }, false, false],
     ["an operation of another name", { ...key, operations: { shade: {} } }, false, false],
     ["an operation's parameter", { ...key, operations: { pick: { size: 2 } } }, false, false],
@@ -1455,7 +1455,7 @@ describe("the schema", () => {
       { pick: 0 },
       { pick: 25 },
       { pick: "1" },
-      { choose: 101 },
+      { choose: 10001 },
       { choose: null },
       { pick: 1, choose: 6 },
       { pick: 1, more: 1 },
@@ -1503,7 +1503,7 @@ describe("the schema", () => {
       { picked: [0] },
       { picked: [1, 1] },
       { picked: 1 },
-      { chosen: 101 },
+      { chosen: 10001 },
       { chosen: "6" },
       { kept: [1] },
       { kept: [[]] },

@@ -1,0 +1,78 @@
+{
+  "description": "The second task: a block of 6 by 3 by 3 painted all over, 54 cubes, drawn whole alone, and how many have one painted face, the middles of its faces, 18.",
+  "scene": {
+    "block": {
+      "size": [6, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"]
+    },
+    "box": [
+      {
+        "number": 9
+      },
+      {
+        "number": 14
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 18
+      },
+      {
+        "number": 24
+      }
+    ],
+    "goal": {
+      "painted": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "18"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "18",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "whole": 54,
+      "painted": [4, 18, 24, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 24, 0],
+        "middles": [0, 18, 0, 0],
+        "inside": [4, 0, 0, 0]
+      }
+    }
+  }
+}

@@ -166,7 +166,7 @@ describe("a person's sentence", () => {
     for (const name of ["2-riddle", "2-cases", "2-fork", "drum-one-lying", "nobody-lies-ken"]) {
       const { look, tellers } = truthOf(sceneOf(`true-and-false-${name}`));
       expect(look).toBe("people");
-      for (const { says, text } of tellers) {
+      for (const { says, text } of tellers.flatMap((t) => t.sentences)) {
         expect(says, name).not.toHaveProperty("prize", "left");
         expect(says, name).not.toHaveProperty("prize", "right");
         expect(text, name).not.toMatch(/\b(left|right)\b/);

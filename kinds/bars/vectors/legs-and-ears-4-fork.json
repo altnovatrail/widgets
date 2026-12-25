@@ -1,0 +1,89 @@
+{
+  "description": "The fork of grade 4's lesson legs-and-ears: eleven questions, 3 points for a right answer, 2 taken away for a wrong one, 18 points told where eleven right ones make 33. The 15 lost shared by the 3 a wrong answer does not bring give 5 wrong ones, 8 points, too few; by the 5 a swap costs, 3 wrong ones, 18 points. Shared by 1, what 3 and 2 differ by, they are 15 wrong ones of eleven, which no move lays.",
+  "scene": {
+    "points": {
+      "heads": 11,
+      "kinds": [
+        {
+          "id": "right",
+          "label": "Right",
+          "worth": 3
+        },
+        {
+          "id": "wrong",
+          "label": "Wrong",
+          "worth": -2
+        }
+      ],
+      "label": "Points",
+      "sum": true,
+      "total": 18
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "wrong"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 5
+          }
+        },
+        "state": {
+          "swapped": 5
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 3
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 15
+          }
+        },
+        "refused": "no-heads"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "supposed": 33,
+      "off": 15,
+      "swap": 5,
+      "heads": {
+        "right": 8,
+        "wrong": 3
+      }
+    }
+  }
+}

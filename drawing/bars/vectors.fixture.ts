@@ -3,7 +3,8 @@
 // and the widths a panel is tried at.
 import { bars, things } from "../../kinds/bars/index.ts";
 import type { Scene } from "../../kinds/bars/kind.ts";
-import { isStrips } from "../../kinds/bars/modes.ts";
+import { isPoints, isStrips } from "../../kinds/bars/modes.ts";
+import type { PointsScene, PointsState } from "../../kinds/bars/points.ts";
 import type { StripsScene, StripsState } from "../../kinds/bars/stripsKind.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 import { inParts } from "./layout.ts";
@@ -37,6 +38,14 @@ export const stripsVectors = vectorsOf(folder, bars).flatMap(({ file, scene, sta
 
 /** The scene of a vector of the mode of strips, by its file's name without the extension. */
 export const namedStrips = (file: string): StripsScene => namedIn(stripsVectors, file);
+
+/** Every vector of the mode of points, with the states its sequences reach. */
+export const pointsVectors = vectorsOf(folder, bars).flatMap(({ file, scene, states }) =>
+  isPoints(scene) ? [{ file, scene, states: states as readonly PointsState[] }] : [],
+);
+
+/** The scene of a vector of the mode of points, by its file's name without the extension. */
+export const namedPoints = (file: string): PointsScene => namedIn(pointsVectors, file);
 
 export { overlap, within } from "../boxes.fixture.ts";
 export { PANEL };

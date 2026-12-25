@@ -46,6 +46,7 @@ import {
   paperAt,
   punchable,
   punchTapped,
+  slantTaps,
   unfoldMove,
   unfolds,
 } from "./flatPaper.js";
@@ -64,8 +65,8 @@ import type { TapSaid } from "./text.js";
  * pieces are laid on, by its index, a piece, by its place among the pieces, or a part whose move
  * the target holds — ⟳ and the mirror of the card, a line the paper folds along, a cell of the
  * paper, the button that opens a fold, a leaf of a pile, a place of its row, "It cannot be told", a clear card —,
- * or the arrow that takes the last move back, by the shell and no move of the kind. A leaf is
- * tapped within its shape, a convex polygon within its box.
+ * or the arrow that takes the last move back, by the shell and no move of the kind. A leaf and a
+ * slanting line are tapped within their shape, a convex polygon within its box.
  */
 export type Target = {
   readonly id: string;
@@ -157,6 +158,7 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
       return plays === undefined ? [] : [{ id: line.name, box, plays }];
     },
   );
+  const aslant = paper === undefined || state === undefined ? [] : slantTaps(scene, state, l.cells);
   const punches = (
     paper === undefined || state === undefined ? [] : punchable(scene, state, paper)
   ).flatMap((at): Target[] => {
@@ -208,7 +210,17 @@ export function targets(scene: Scene, l: FlatLayout, state?: State): readonly Ta
   const back: Target[] =
     l.unfold === null ? [] : [{ id: UNDO_PART, box: l.unfold.back, back: true }];
   const cells = [
-    ...[...sides, ...folds, ...chosen, ...blanks, ...stepped, ...walked, ...places, ...punches],
+    ...[
+      ...sides,
+      ...folds,
+      ...aslant,
+      ...chosen,
+      ...blanks,
+      ...stepped,
+      ...walked,
+      ...places,
+      ...punches,
+    ],
     ...[...card, ...puts, ...layers, ...back],
   ];
   const options = stripOf(scene);

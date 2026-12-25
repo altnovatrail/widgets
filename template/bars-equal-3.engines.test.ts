@@ -9,7 +9,7 @@
 import { describe, expect, test } from "vitest";
 import { frameWidth } from "../drawing/play.engines.ts";
 import { bars } from "../kinds/bars/index.ts";
-import { isStrips } from "../kinds/bars/modes.ts";
+import { isStrips, isThings } from "../kinds/bars/modes.ts";
 import type { StripsMove, StripsState } from "../kinds/bars/stripsKind.ts";
 import { engines, parts, quiet } from "./harness.ts";
 import { scenarios, sceneOf, slow, vectorScene } from "./scenarios.engines.ts";
@@ -189,7 +189,9 @@ describe.each(engines())("the lesson of equal groups on strips in %s", (engine) 
     await open({ scene: vectorScene("bars", name), mode: "child" });
     await narrowed();
     const scene = sceneOf(bars, vectorScene("bars", name));
-    const ids = (isStrips(scene) ? scene.strips : scene.groups).map(({ id }) => id);
+    const laidOut = isStrips(scene) ? scene.strips : isThings(scene) ? scene.groups : [];
+    const ids = laidOut.map(({ id }) => id);
+    expect(ids).not.toEqual([]);
     const laid = await parts(tab());
     for (const id of ids) expect(laid.has(id), id).toBe(true);
     await tapOn(...ids);

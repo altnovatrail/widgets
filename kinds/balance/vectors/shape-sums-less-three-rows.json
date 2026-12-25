@@ -1,0 +1,251 @@
+{
+  "description": "Three rows: a triangle + a circle = 1200, the circle + a square = 1500, two triangles + two circles + a square = 3600, the \"?\" the triangle. Row 3 less rows 1 and 2 holds one triangle, 900, in either order of the taps; row 2 off row 3 leaves two triangles and a circle, with no share, and one shape alone has none. The square cannot come out: row 1 twice is no move.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 1200
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "circle"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 1500
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle",
+            "count": 2
+          },
+          {
+            "thing": "circle",
+            "count": 2
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 3600
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [300, 900, 1200, 2100],
+    "join": "less",
+    "goal": {
+      "weight": [
+        {
+          "thing": "triangle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [3],
+            "off": [1],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [3],
+            "off": [1, 2],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "refused": "one-left"
+      },
+      {
+        "move": {
+          "choose": 900
+        },
+        "state": {
+          "chosen": 900,
+          "joined": {
+            "rows": [3],
+            "off": [1, 2],
+            "shared": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [3],
+            "off": [2],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "refused": "two-shapes"
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [3],
+            "off": [1, 2],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 900,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [3],
+          "less": 1,
+          "shared": 1,
+          "off": 2,
+          "thing": "triangle",
+          "number": 900
+        },
+        {
+          "row": 1,
+          "thing": "circle",
+          "number": 300
+        },
+        {
+          "row": 2,
+          "thing": "square",
+          "number": 1200
+        }
+      ]
+    }
+  }
+}

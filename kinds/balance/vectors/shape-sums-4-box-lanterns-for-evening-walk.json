@@ -1,0 +1,149 @@
+{
+  "description": "The task shape-sums-lanterns-for-evening-walk of Сам with the row of options, two balances of weights in grams, the kilogram written 1000: two lanterns + two candles = 720, two lanterns + six candles = 1000, the \"?\" the lantern; the box 70, 180, 290, 360 and 580. Row 1 off row 2 leaves four candles, 280, and one is 70, so a lantern is the key, 290, the module's.",
+  "scene": {
+    "things": {
+      "lantern": {
+        "picture": "lantern",
+        "name": "lantern"
+      },
+      "candle": {
+        "picture": "candle",
+        "name": "candle"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "lantern",
+            "count": 2
+          },
+          {
+            "thing": "candle",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 720
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "lantern",
+            "count": 2
+          },
+          {
+            "thing": "candle",
+            "count": 6
+          }
+        ],
+        "right": [
+          {
+            "number": 1000
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [70, 180, 290, 360, 580],
+    "goal": {
+      "weight": [
+        {
+          "thing": "lantern"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 70
+        },
+        "state": {
+          "chosen": 70,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 180
+        },
+        "state": {
+          "chosen": 180,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 360
+        },
+        "state": {
+          "chosen": 360,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 580
+        },
+        "state": {
+          "chosen": 580,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 290
+        },
+        "state": {
+          "chosen": 290,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 290,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [2],
+          "less": 1,
+          "shared": 4,
+          "thing": "candle",
+          "number": 70
+        },
+        {
+          "row": 1,
+          "thing": "lantern",
+          "number": 290
+        }
+      ]
+    }
+  }
+}

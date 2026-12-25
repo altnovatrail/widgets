@@ -1,0 +1,102 @@
+{
+  "description": "Шкатулка of grade 4's lesson of games: the riddle's 4 stones played to the end. 1 leaves the bad 3, and 2 wins; the greedy 2 loses at once, and so does 1 taken twice.",
+  "scene": {
+    "heap": 4,
+    "take": [1, 2],
+    "moves": ["take"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 4,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 2,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "other"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 2,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": 1
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": 0,
+        "turn": "other"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "description": "A rectangle drawn three times as long as wide with no part named: the short sides go round the figure itself, 3, 1, 3 and 1.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 4], [0, 4]],
+      "sides": [{}, {}, {}, {}],
+      "scaled": true
+    },
+    "box": [3, 1],
+    "operations": {
+      "measure": {}
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "measured": [null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "sides": ["side-1", "side-2", "side-3", "side-4"],
+      "shorts": [3, 1, 3, 1]
+    }
+  }
+}

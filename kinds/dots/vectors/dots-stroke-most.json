@@ -1,0 +1,155 @@
+{
+  "description": "The most a figure to draw takes, nine points and fourteen lines, beside a box of six that is chosen from: no point has an odd number of lines, and the graph is one stroke long.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 4],
+      "E": [4, 4],
+      "F": [8, 4],
+      "G": [0, 8],
+      "H": [4, 8],
+      "I": [8, 8]
+    },
+    "lines": [
+      ["A", "B", "C"],
+      ["D", "E", "F"],
+      ["G", "H", "I"],
+      ["A", "D", "G"],
+      ["B", "E", "H"],
+      ["C", "F", "I"],
+      ["B", "D"],
+      ["F", "H"]
+    ],
+    "box": [1, 2, 3, 4, 5, 6],
+    "operations": {
+      "draw": {},
+      "choose": {}
+    },
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "drawn": [],
+      "pencil": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "A",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B"],
+          "pencil": "B",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C"],
+          "pencil": "C",
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "draw": "A"
+        },
+        {
+          "draw": "B"
+        },
+        {
+          "draw": "C"
+        },
+        {
+          "draw": "F"
+        },
+        {
+          "draw": "E"
+        },
+        {
+          "draw": "D"
+        },
+        {
+          "draw": "G"
+        },
+        {
+          "draw": "H"
+        },
+        {
+          "draw": "I"
+        },
+        {
+          "draw": "F"
+        },
+        {
+          "draw": "H"
+        },
+        {
+          "draw": "E"
+        },
+        {
+          "draw": "B"
+        },
+        {
+          "draw": "D"
+        },
+        {
+          "draw": "A"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "drawn": [
+          "seg:A-B",
+          "seg:B-C",
+          "seg:D-E",
+          "seg:E-F",
+          "seg:G-H",
+          "seg:H-I",
+          "seg:A-D",
+          "seg:D-G",
+          "seg:B-E",
+          "seg:E-H",
+          "seg:C-F",
+          "seg:F-I",
+          "seg:B-D",
+          "seg:F-H"
+        ],
+        "pencil": null,
+        "chosen": null
+      }
+    ]
+  }
+}

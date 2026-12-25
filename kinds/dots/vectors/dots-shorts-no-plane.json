@@ -1,0 +1,20 @@
+{
+  "description": "The short sides asked of a text.",
+  "scene": {
+    "text": "5",
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shorts",
+        "message": "a plane figure, whose sides it counts"
+      }
+    ]
+  }
+}

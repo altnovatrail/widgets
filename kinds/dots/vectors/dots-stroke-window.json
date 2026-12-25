@@ -1,0 +1,78 @@
+{
+  "description": "A window of four panes has four points of three lines, so two strokes draw it and not one.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 4],
+      "E": [4, 4],
+      "F": [8, 4],
+      "G": [0, 8],
+      "H": [4, 8],
+      "I": [8, 8]
+    },
+    "lines": [
+      ["A", "B", "C"],
+      ["D", "E", "F"],
+      ["G", "H", "I"],
+      ["A", "D", "G"],
+      ["B", "E", "H"],
+      ["C", "F", "I"]
+    ],
+    "box": [1, 2, 3, 4],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "lines": {
+        "A": 2,
+        "B": 3,
+        "C": 2,
+        "D": 3,
+        "E": 4,
+        "F": 3,
+        "G": 2,
+        "H": 3,
+        "I": 2
+      },
+      "odd": ["B", "D", "F", "H"]
+    }
+  }
+}

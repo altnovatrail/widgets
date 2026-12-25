@@ -3,10 +3,11 @@
 // run —, played by touch on the parts the widget reports: every target a finger's size, the key's
 // grid painted by taps to the brief's state, the plan written on by a square and a card, a card no
 // tower is as high as, a cube put on a wall by a tap on its tower's faces and on an empty place,
-// the towers and cubes with their faces in sight as their outline and no part for a cube hidden,
-// the fork's look and the dice's supposition on a widget resumed at them, the keys, the tutor's
-// camera and highlights, the brief's sizes at a phone's width, and the settings. The scene vectors
-// themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
+// the towers and cubes with their faces in sight as their outline and no part for a cube hidden, a
+// painted block sawn and a die rolled by their buttons, which a host with no moves of the learner's
+// leaves out, the fork's look and the dice's supposition on a widget resumed at them, the keys, the
+// tutor's camera and highlights, the brief's sizes at a phone's width, and the settings. The scene
+// vectors themselves are played by the files of their shares, `vectors-<n>.engines.test.ts`, as
 // play.engines.ts splits them. Every message the widget sends is held to the protocol by the test
 // host. The engines are those the environment's ENGINES names, all three without it.
 
@@ -26,6 +27,7 @@ import {
   choosing,
   click,
   laysSettings,
+  leavesButtons,
   playedIn,
   type Tab,
 } from "../play.engines.ts";
@@ -64,6 +66,8 @@ bundleInEngines("solids", (on) => {
     mark: "rect.plan-chosen",
     next: { part: "box-2", state: null },
   });
+  leavesButtons(on, named("views-4-key.json").scene, /^saw$/, ".button");
+  leavesButtons(on, named("nets-4-key.json").scene, /^roll/, ".button");
   const states = async () => (await sentBy(tab)).filter((m) => m.method === "state");
   const tapOn = async (id: string) => click(tab, (await parts()).get(id));
   const width = (to: string) =>
@@ -213,6 +217,58 @@ bundleInEngines("solids", (on) => {
       const frame = await widgetFrame(tab);
       expect(await frame.locator(".die-dot.faded").count()).toBe(3);
       expect(await frame.locator(".ring").count()).toBe(2);
+    },
+  );
+
+  test(
+    "saws a painted block by its button and puts it together, each word on the button as the state has it",
+    slow,
+    async () => {
+      await open(named("views-4-key.json").scene);
+      const frame = await widgetFrame(tab);
+      const face = frame.locator(".button-face");
+      expect(await face.textContent()).toBe("Saw apart");
+      expect((await parts()).has("cube-2-2-1")).toBe(false);
+      await tapOn("saw");
+      expect(await stateAt(1)).toEqual({ ...start, supposed: null, sawn: true });
+      expect(await face.textContent()).toBe("Put together");
+      expect((await parts()).has("cube-2-2-1")).toBe(true);
+      await tapOn("saw");
+      expect(await stateAt(2)).toEqual({ ...start, supposed: null, sawn: false });
+    },
+  );
+
+  test(
+    "rolls the die on and back by two buttons, the one with no square before it faded and dead",
+    slow,
+    async () => {
+      await open(named("nets-4-key.json").scene);
+      const frame = await widgetFrame(tab);
+      expect(await frame.locator("rect.button.off").count()).toBe(1);
+      await tapOn("roll-back");
+      await settled(tab);
+      expect(await states()).toHaveLength(0);
+      await tapOn("roll");
+      expect(await stateAt(1)).toEqual({ ...start, supposed: null, square: 2 });
+      expect(await frame.locator("rect.button.off").count()).toBe(0);
+      await tapOn("roll-back");
+      expect(await stateAt(2)).toEqual({ ...start, supposed: null, square: 1 });
+    },
+  );
+
+  test(
+    "keeps the keys' cursor on the button that rolls, and at the track's end on the one that rolls back",
+    slow,
+    async () => {
+      await open(named("nets-4-key.json").scene);
+      const frame = await widgetFrame(tab);
+      await frame.locator("main.solids > svg").focus();
+      await tab.keyboard.press("Home");
+      for (const square of [2, 3, 4, 3, 2, 1, 2]) {
+        const sent = (await states()).length;
+        await tab.keyboard.press("Enter");
+        expect(await stateAt(sent + 1)).toEqual({ ...start, supposed: null, square });
+      }
     },
   );
 

@@ -1,0 +1,130 @@
+{
+  "description": "The third step of the key of the lesson fractions, grade 4: the bar of the lanterns, two parts of 5 crossed out, and how many lanterns are in one part, 16, 24 or 48. The answer is not the number of the \"?\", so the scene has no goal.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "lanterns",
+          "label": "All the lanterns",
+          "into": [
+            {
+              "parts": 5,
+              "taken": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "over": "lanterns",
+          "number": "?"
+        },
+        {
+          "left": "lanterns",
+          "number": 48
+        }
+      ],
+      "options": [
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        }
+      ]
+    },
+    "operations": {
+      "cut": {},
+      "take": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "cuts": {
+        "lanterns": []
+      },
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "lanterns",
+            "count": 1
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [0]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "bar": "lanterns",
+            "count": 2
+          }
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "48"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "cuts": {
+            "lanterns": [2]
+          },
+          "chosen": "16"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

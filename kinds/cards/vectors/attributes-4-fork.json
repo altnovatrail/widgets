@@ -1,0 +1,166 @@
+{
+  "description": "The fork of grade 4's lesson on signs: lists of 18, 15 and 11 names, 7 children on exactly two and 5 on all three, and how many children there are, 27. Three ways to lay the parts: the right one; 32, the middle taken off once and left in the first list's own part; and 44, each list whole in its own part and nobody on two. A way breaks each list whose parts do not add up to it, and those on exactly two. How the 7 share out is open, and the sum asked is not.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "chess",
+          "total": 18
+        },
+        {
+          "label": "clay",
+          "total": 15
+        },
+        {
+          "label": "music",
+          "total": 11
+        }
+      ],
+      "regions": {
+        "in-1-2-3": 5
+      },
+      "totals": [
+        {
+          "label": "exactly two",
+          "regions": ["in-1-2", "in-1-3", "in-2-3"],
+          "total": 7
+        }
+      ],
+      "suppose": [
+        {
+          "in-1": 8,
+          "in-1-2": 3,
+          "in-2": 5,
+          "in-1-3": 2,
+          "in-2-3": 2,
+          "in-3": 2
+        },
+        {
+          "in-1": 13,
+          "in-1-2": 3,
+          "in-2": 5,
+          "in-1-3": 2,
+          "in-2-3": 2,
+          "in-3": 2
+        },
+        {
+          "in-1": 18,
+          "in-1-2": 0,
+          "in-2": 15,
+          "in-1-3": 0,
+          "in-2-3": 0,
+          "in-3": 11
+        }
+      ]
+    },
+    "goal": {
+      "regions": ["in-1", "in-1-2", "in-2", "in-1-3", "in-1-2-3", "in-2-3", "in-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "in-1": 18,
+            "in-1-2": 0,
+            "in-2": 15,
+            "in-1-3": 0,
+            "in-2-3": 0,
+            "in-3": 11
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 18,
+            "in-1-2": 0,
+            "in-2": 15,
+            "in-1-3": 0,
+            "in-2-3": 0,
+            "in-3": 11
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 13,
+            "in-1-2": 3,
+            "in-2": 5,
+            "in-1-3": 2,
+            "in-2-3": 2,
+            "in-3": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 13,
+            "in-1-2": 3,
+            "in-2": 5,
+            "in-1-3": 2,
+            "in-2-3": 2,
+            "in-3": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 8,
+            "in-1-2": 3,
+            "in-2": 5,
+            "in-1-3": 2,
+            "in-2-3": 2,
+            "in-3": 2
+          }
+        },
+        "state": {
+          "chosen": [],
+          "supposed": {
+            "in-1": 8,
+            "in-1-2": 3,
+            "in-2": 5,
+            "in-1-3": 2,
+            "in-2-3": 2,
+            "in-3": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "in-1": 8
+          }
+        },
+        "refused": "not-supposable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 27,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": null,
+        "in-1-2": null,
+        "in-2": null,
+        "in-1-3": null,
+        "in-1-2-3": 5,
+        "in-2-3": null,
+        "in-3": null
+      }
+    }
+  }
+}

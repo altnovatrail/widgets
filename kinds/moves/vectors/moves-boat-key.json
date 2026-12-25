@@ -1,0 +1,270 @@
+{
+  "description": "The key of the lesson: a bear who takes both seats of the boat and two rabbits who take one each. Both rabbits first, one brings the boat back, the bear crosses, the other rabbit brings it back, and both cross again: five. Then the bear sent first, who has to come back himself; a bear beside a rabbit, more than the seats; and riders who stand on the other bank.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "bear",
+          "picture": "bear",
+          "takes": 2
+        },
+        {
+          "id": "rabbit",
+          "picture": "rabbit",
+          "count": 2
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 5,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "bear": 0,
+        "rabbit": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "rabbit": 2
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "rabbit": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "rabbit": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "bear": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 2
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 2
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "bear": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 0
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "bear": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "rabbit": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 2
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "rabbit": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "bear": 1,
+            "rabbit": 1
+          }
+        },
+        "refused": "too-many"
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "rabbit": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "bear": 1
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 2
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "cross": {
+            "rabbit": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "rabbit": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "goat": 1
+          }
+        },
+        "refused": "no-rider"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "rabbit": 2
+          }
+        },
+        {
+          "cross": {
+            "rabbit": 1
+          }
+        },
+        {
+          "cross": {
+            "bear": 1
+          }
+        },
+        {
+          "cross": {
+            "rabbit": 1
+          }
+        },
+        {
+          "cross": {
+            "rabbit": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "bear": 1,
+          "rabbit": 2
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "description": "Загадка and Шкатулка of grade 4's lesson of working backwards: half the apples are eaten and then 2 more, 7 are left. A guess by a tap on a card — 16, the trap of doubling before the 2 come back, 9, the half that stayed, 14, the 2 forgotten —, then 18; a card chosen again is let go.",
+  "scene": {
+    "chain": {
+      "ops": ["÷2", "-2"],
+      "tiles": ["?", null, 7]
+    },
+    "box": [16, 18, 9, 14],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "filled": {},
+          "chosen": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 9
+        },
+        "state": {
+          "filled": {},
+          "chosen": 9
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 14
+        },
+        "state": {
+          "filled": {},
+          "chosen": 14
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "filled": {},
+          "chosen": 18
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "tiles": [18, 9, 7],
+      "ops": ["÷2", -2]
+    }
+  }
+}

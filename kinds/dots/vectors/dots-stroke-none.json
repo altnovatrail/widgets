@@ -1,0 +1,109 @@
+{
+  "description": "A square with both diagonals is drawn in no one stroke, as three lines meet at each of its four points.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 6],
+      "D": [0, 6]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+    "operations": {
+      "draw": {}
+    },
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "drawn": [],
+      "pencil": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B"],
+          "pencil": "B"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C"],
+          "pencil": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:C-D"],
+          "pencil": "D"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-A"],
+          "pencil": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-A", "seg:A-C"],
+          "pencil": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "refused": "drawn"
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "refused": "drawn"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1]
+    },
+    "ends": []
+  }
+}

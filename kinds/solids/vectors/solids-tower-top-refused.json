@@ -1,0 +1,37 @@
+{
+  "description": "A tower whose highest die shows its top on its front too.",
+  "scene": {
+    "tower": {
+      "dice": [
+        {
+          "front": 2,
+          "right": 3
+        },
+        {
+          "front": 1,
+          "right": 3
+        }
+      ],
+      "top": 1
+    },
+    "box": [
+      {
+        "number": 3
+      }
+    ],
+    "goal": {
+      "lying": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tower/top",
+        "message": "a top the highest die can have beside its front and its right"
+      }
+    ]
+  }
+}

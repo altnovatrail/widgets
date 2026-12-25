@@ -1,7 +1,7 @@
 // The panel's words in the text language: the parts' labels for a screen reader and the log
 // of calls — a balance by its number, a pan by its side and whether it is lower, higher or level, a
 // thing by its word, a place of the row and the gap between two, a row of shapes, its sides, its
-// "=" and its "?", the new row with its button —, the words of the options that
+// "=" and its "?", the new row with its button, a weighing the learner makes —, the words of the options that
 // are no thing where the scene gives none, what a part shows of the state, and what the panel says
 // to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language it
 // lacks falls back to English.
@@ -58,13 +58,18 @@ const words = {
     newRow: "New row",
     half: "Half",
     emptyRow: "the added rows go here",
+    emptyLess: "new row",
     joined: "in the new row",
     offHalf: "taken off the half",
+    offRow: "taken off the new row",
     holdsRow: (shapes: number, number: number) => `shapes: ${shapes}, together ${number}`,
     halved: (times: number) => (times === 1 ? "half taken" : `half taken, times: ${times}`),
+    sharedBy: (parts: number) => `shared by ${parts}`,
     notNow: "not now",
     joinKeys:
       "Arrows move among the rows, the button “Half” and the numbers; Enter or Space on a row adds it into the new row or takes it out, on a number chooses it.",
+    lessKeys:
+      "Arrows move among the rows, the button “Share” and the numbers; Enter or Space on a row puts it in the empty new row, and on another takes that one off; on a number chooses it.",
     question: "Question",
     askedPan: { left: "the things asked", right: "how many" },
     share: "Share",
@@ -88,12 +93,30 @@ const words = {
       "empty-pan": "A pan would be left empty.",
       "same-balance": "Put it by what balances it on another balance.",
       "no-thing": "That thing does not lie there.",
-      "nothing-joined": "The new row is empty: tap the rows to add them first.",
+      "nothing-joined": "The new row is empty: tap a row to put it there first.",
       "not-even": "Not every count in the new row is even: it has no half.",
       "row-off": "A row is taken off the half: tap it to put it back first.",
-      "not-held": "This row cannot be taken off the half.",
+      "not-held":
+        "This row cannot be taken off: the new row lacks some of its shapes, or nothing would be left.",
+      "row-shared": "The new row is shared: tap “Share” to give the share back first.",
+      "two-shapes": "The new row holds different shapes: take a row off it first.",
+      "one-left": "One shape is left in the new row: there is nothing to share.",
+      "pan-full": "The pans are full: weigh what lies there, or take a thing off.",
+      "pans-empty": "The pans are empty: tap a thing to put it there.",
+      "unlike-pans": "The pans hold different numbers of things: put as many on each.",
+      "weighed-already": "This is weighed already: tap a thing to start the next weighing.",
+      "log-full": "No weighings are left: undo one to weigh in another way.",
     },
     minus: "minus",
+    trial: "A balance and things to weigh.",
+    trialKeys:
+      "Arrows move among the things and the button “Weigh”; Enter or Space puts a thing on the pan with fewer, and takes one off a pan.",
+    weigh: "Weigh",
+    weighing: "Weighing",
+    tilts: { level: "Level", left: "The left pan is lower", right: "The right pan is lower" },
+    beside: "Beside the balance",
+    onPan: { left: "on the left pan", right: "on the right pan" },
+    against: "against",
   },
   ru: {
     balance: "Весы",
@@ -132,13 +155,18 @@ const words = {
     newRow: "Новый ряд",
     half: "Половина",
     emptyRow: "сюда складываются ряды",
+    emptyLess: "новый ряд",
     joined: "в новом ряду",
     offHalf: "снят с половины",
+    offRow: "вычтен из нового ряда",
     holdsRow: (shapes: number, number: number) => `фигур: ${shapes}, вместе ${number}`,
     halved: (times: number) => (times === 1 ? "взята половина" : `половина взята, раз: ${times}`),
+    sharedBy: (parts: number) => `поделено на ${parts}`,
     notNow: "сейчас нельзя",
     joinKeys:
       "Стрелки ведут по рядам, кнопке «Половина» и числам; Enter или пробел на ряду складывает его в новый ряд или убирает, на числе выбирает его.",
+    lessKeys:
+      "Стрелки ведут по рядам, кнопке «Поделить» и числам; Enter или пробел на ряду ставит его в пустой новый ряд, на другом ряду вычитает тот из нового, на числе выбирает его.",
     question: "Вопрос",
     askedPan: { left: "что взвешиваем", right: "сколько" },
     share: "Поделить",
@@ -162,12 +190,29 @@ const words = {
       "empty-pan": "Чаша осталась бы пустой.",
       "same-balance": "Положи вместо неё то, что её уравновешивает на других весах.",
       "no-thing": "Этой вещи там нет.",
-      "nothing-joined": "Новый ряд пуст: сначала нажми на ряды, чтобы сложить их в него.",
+      "nothing-joined": "Новый ряд пуст: сначала нажми на ряд, чтобы он встал туда.",
       "not-even": "В новом ряду не всё чётно: половины у него нет.",
       "row-off": "С половины снят ряд: сначала нажми на него, чтобы вернуть.",
-      "not-held": "Этот ряд с половины не снять.",
+      "not-held": "Этот ряд не вычесть: в новом ряду не хватает его фигур или ничего не останется.",
+      "row-shared": "Новый ряд поделён: сначала нажми «Поделить», чтобы вернуть его.",
+      "two-shapes": "В новом ряду разные фигуры: сначала вычти из него ряд.",
+      "one-left": "В новом ряду одна фигура: делить нечего.",
+      "pan-full": "Чаши полны: взвесь или сними что-нибудь с чаши.",
+      "pans-empty": "Чаши пусты: нажми на вещь, чтобы положить её туда.",
+      "unlike-pans": "На чашах не поровну: положи на каждую одинаковое число вещей.",
+      "weighed-already": "Это уже взвешено: нажми на вещь, чтобы начать новое взвешивание.",
+      "log-full": "Взвешиваний не осталось: отмени одно, чтобы взвесить по-другому.",
     },
     minus: "минус",
+    trial: "Весы и вещи для взвешивания.",
+    trialKeys:
+      "Стрелки ведут по вещам и кнопке «Взвесить»; Enter или пробел кладёт вещь на чашу, где их меньше, и снимает вещь с чаши.",
+    weigh: "Взвесить",
+    weighing: "Взвешивание",
+    tilts: { level: "Поровну", left: "Левая чаша ниже", right: "Правая чаша ниже" },
+    beside: "Рядом с весами",
+    onPan: { left: "на левой чаше", right: "на правой чаше" },
+    against: "против",
   },
 } as const;
 
@@ -184,6 +229,22 @@ export const balanceLabel = (n: number, lang: Language): string => `${words[lang
 export function panLabel(n: number, side: Side, tilt: Tilt, lang: Language): string {
   const w = words[lang];
   return `${balanceLabel(n, lang)}, ${w.pan[side]}, ${w.hang[hangOf(side, tilt)]}`;
+}
+
+/** A pan of the balance the learner weighs on. */
+export const trialPanLabel = (side: Side, lang: Language): string =>
+  `${words[lang].balance}, ${words[lang].pan[side]}`;
+
+/** Why the rules refuse a tap where the learner weighs: the words the line under the panel may hold. */
+export function trialWords(lang: Language): readonly string[] {
+  const { why } = words[lang];
+  return [
+    why["pan-full"],
+    why["pans-empty"],
+    why["unlike-pans"],
+    why["weighed-already"],
+    why["log-full"],
+  ];
 }
 
 /** A place of the row of the chain, counted from 1. */

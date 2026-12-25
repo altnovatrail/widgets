@@ -8,10 +8,12 @@
 // part shows of the state, a band checked and its sides' steps among it, and of the tutor's showing,
 // the answer, the figures shown, a stick shared, a cell of a square shown and a stick's place a
 // move puts it on or takes it from —, and a side's length, given, asked or written, its ticks and
-// the steps pushed out, and a side walked; the panel's name and its keys; and what it says of a tap
+// the steps pushed out, and a side walked, a line of a figure drawn, its number in a stroke shown
+// and the point the pencil stands at; the panel's name and its keys; and what it says of a tap
 // the rules refuse. A point's name is said as the scene gives it. A language it lacks falls back
 // to English.
 
+import type { Strip } from "../../kinds/dots/areas.js";
 import type { BandColor as Color, Laid, Look, Side } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
 import { gearColour, type Language } from "../line/text.js";
@@ -86,6 +88,16 @@ const words = {
     run: "Sides",
     insideSide: "This side has gone inside: it is not on the edge.",
     counted: "counted",
+    planePart: "Part",
+    insideRectangle: "Rectangle inside",
+    strip: "Path",
+    top: "top",
+    right: "right",
+    bottom: "bottom",
+    left: "left",
+    shorts: "short sides",
+    sideFirst: "First tap a side, then a number.",
+    notInPart: "Tap a side of the tinted part.",
     whole: "whole square",
     half: "half a square",
     part: "part of a square",
@@ -100,6 +112,14 @@ const words = {
     "as-wholes": "each half counted as a whole square",
     "left-out": "halves not counted",
     "in-twos": "two halves counted as one square",
+    strokePanel: "A figure of points and lines.",
+    drawn: "drawn",
+    pencil: "draw from here",
+    order: "line of the stroke",
+    here: "The pencil is here. Tap a point that a line leads to.",
+    noLine: "No line leads there from here.",
+    drawnAlready: "This line is drawn.",
+    drawnWhole: "Every line is drawn.",
   },
   ru: {
     piece: "Кусок",
@@ -168,6 +188,16 @@ const words = {
     run: "Стороны",
     insideSide: "Эта сторона ушла внутрь: на краю её нет.",
     counted: "посчитана",
+    planePart: "Часть",
+    insideRectangle: "Прямоугольник внутри",
+    strip: "Дорожка",
+    top: "сверху",
+    right: "справа",
+    bottom: "снизу",
+    left: "слева",
+    shorts: "коротких сторон",
+    sideFirst: "Сначала нажми на сторону, потом на число.",
+    notInPart: "Нажми на сторону закрашенной части.",
     whole: "целая клетка",
     half: "половинка",
     part: "часть клетки",
@@ -182,6 +212,14 @@ const words = {
     "as-wholes": "каждая половинка посчитана как целая клетка",
     "left-out": "половинки не посчитаны",
     "in-twos": "две половинки посчитаны как одна клетка",
+    strokePanel: "Фигура из точек и линий.",
+    drawn: "проведён",
+    pencil: "веди отсюда",
+    order: "линия росчерка",
+    here: "Карандаш уже здесь. Нажми на точку, куда ведёт линия.",
+    noLine: "Отсюда туда линия не ведёт.",
+    drawnAlready: "Эта линия уже есть.",
+    drawnWhole: "Все линии уже проведены.",
   },
 } as const;
 
@@ -190,9 +228,10 @@ const words = {
  * shaded, or of pieces kept already, a stick laid where one lies, a length tapped with no side
  * chosen, and a length on a side whose length is given; a side walked that does not lead on from the
  * ladybird, or once she has gone all round, and a length before she has; a long or a tall side
- * tapped for a step, and a side inside the figure for one of its edge; a square that is no half, and
- * a half joined already; the last stick of a symbol and a stick of an equals; any other in general
- * words.
+ * tapped for a step, and a side inside the figure for one of its edge; a number tapped with no side
+ * chosen to say by it, and a side the tinted part has not; a square that is no half, and
+ * a half joined already; the last stick of a symbol and a stick of an equals; the pencil led where
+ * it stands, where no line leads, along a line drawn and once all are; any other in general words.
  */
 export function refusal(reason: string, lang: Language): string {
   const w = words[lang];
@@ -205,10 +244,16 @@ export function refusal(reason: string, lang: Language): string {
   if (reason === "walk-first") return w.walkFirst;
   if (reason === "no-step") return w.noStep;
   if (reason === "inside") return w.insideSide;
+  if (reason === "side-first") return w.sideFirst;
+  if (reason === "not-in-part") return w.notInPart;
   if (reason === "no-half") return w.noHalf;
   if (reason === "joined") return w.joinedAlready;
   if (reason === "last-stick") return w.lastStick;
   if (reason === "equals-stays") return w.equalsStays;
+  if (reason === "here") return w.here;
+  if (reason === "no-line") return w.noLine;
+  if (reason === "drawn") return w.drawnAlready;
+  if (reason === "whole") return w.drawnWhole;
   return reason === "kept" ? w.keptAlready : w.refused;
 }
 
@@ -345,6 +390,34 @@ export const innerLabel = (side: number, lang: Language): string => `${words[lan
 /** A run of sides told one length together, by its first side and its last: "Sides 1–3". */
 export const runLabel = (sides: readonly number[], lang: Language): string =>
   `${words[lang].run} ${sides[0]}–${sides[sides.length - 1]}`;
+
+/** A rectangle inside a plane figure, by its number: "Rectangle inside 1". */
+export const insideLabel = (number: number, lang: Language): string =>
+  `${words[lang].insideRectangle} ${number}`;
+
+/** A strip of the path, by where it lies: "Path: top". */
+export const stripLabel = (strip: Strip, lang: Language): string =>
+  `${words[lang].strip}: ${words[lang][strip]}`;
+
+/**
+ * How many short sides a side is said to be, "short sides: 3": the number follows a colon, so no
+ * language bends the words.
+ */
+export const shortsLook = (shorts: number, lang: Language): string =>
+  `${words[lang].shorts}: ${shorts}`;
+
+/** Two lengths of a rectangle, those said: "across 7 m, down 4 m". */
+export const spanLook = (
+  span: { readonly across: string | null; readonly down: string | null },
+  lang: Language,
+): string =>
+  (["across", "down"] as const)
+    .flatMap((way) => (span[way] === null ? [] : [`${words[lang][way]} ${span[way]}`]))
+    .join(", ");
+
+/** Which line of a stroke a line is, "line of the stroke: 3". */
+export const orderLook = (order: number, lang: Language): string =>
+  `${words[lang].order}: ${order}`;
 
 /** What a cell of squared paper shows of the figure: "half a square; joined", nothing outside it. */
 export function squareLook(

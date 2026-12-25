@@ -382,6 +382,25 @@ describe("the boxes", () => {
     expect(taskBox("Да?", 700, "ipad", true).height).toBe(48);
   });
 
+  test("of a task's card a tap chooses from leaves its tag room above the text on a phone alone", () => {
+    const text = "Which basket holds three apples and no pears?";
+    const still = taskBox(text, 96, "phone");
+    const picked = taskBox(text, 96, "phone", false, true);
+    const lower = (picked.lines[0]?.y ?? 0) - (still.lines[0]?.y ?? 0);
+    expect(lower).toBeGreaterThan(0);
+    expect(picked.height).toBeCloseTo(still.height + lower);
+    expect(picked.lines.map((l) => ({ ...l, y: l.y - lower }))).toEqual(
+      still.lines.map((l) => ({ ...l, y: expect.closeTo(l.y) })),
+    );
+    for (const [on, across] of [
+      ["phone", true],
+      ["ipad", true],
+      ["ipad", false],
+    ] as const) {
+      expect(taskBox(text, 230, on, across, true)).toEqual(taskBox(text, 230, on, across));
+    }
+  });
+
   test("of a task's card beside others tell whether it holds each word of its text", () => {
     expect(holdsWords("Add 27 and 45 in a column.", 92, "phone")).toBe(true);
     expect(holdsWords("Сложи 27 и 45 столбиком.", 92, "phone")).toBe(false);

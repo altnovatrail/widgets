@@ -1,0 +1,89 @@
+{
+  "description": "Развилка of grade 4's lesson of games: 8 stones and a new rule, one to four at a time. The options as the lesson plays them: 4 leaves 4, and the other takes them all; 3 leaves 5, which is bad here, and the learner takes the rest; 2, as in the game before, leaves 6, and the other leaves the 5. Then the 5 marked, as the second step's view lays it. The scene plays no take of its own.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2, 3, 4],
+    "table": 8,
+    "moves": ["mark", "suppose"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 8,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": 4
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 3
+        },
+        "state": {
+          "left": 0,
+          "turn": "other",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 2
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "left": 8,
+          "turn": "child",
+          "bad": [5]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 5
+        },
+        "refused": "not-allowed"
+      },
+      {
+        "move": {
+          "take": 3
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

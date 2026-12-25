@@ -1,0 +1,59 @@
+{
+  "description": "A path 2 m wide round a pool, with the outer lengths told, 24 by 14: the pool is 20 by 10, 200, the path taken off at both ends.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [
+        {
+          "length": 24
+        },
+        {
+          "length": 14
+        },
+        {},
+        {}
+      ],
+      "unit": "m",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5]
+        }
+      ],
+      "path": 2
+    },
+    "goal": {
+      "area": {
+        "of": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 200,
+    "asks": "value",
+    "witness": {
+      "sides": [24, 14, 24, 14],
+      "steps": [
+        {
+          "side": 3,
+          "length": 24,
+          "by": "across",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 14,
+          "by": "down",
+          "from": [2]
+        }
+      ],
+      "inside": [[20, 10]]
+    }
+  }
+}

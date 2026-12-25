@@ -11,14 +11,14 @@
 // the box's last lines hidden whole, the whole box with its hairline once every number is, take
 // none, so the panel grows at its bottom alone. Where the scene joins its rows, the place of the new
 // row lies between its rows and the "?" row, as wide and as high from the first state as every row
-// added takes, so that what the state has in it moves no other part, and the button that halves it
-// after the "?" row, or under it where the row leaves no room. Nothing here names the DOM.
+// added takes, so that what the state has in it moves no other part, and its button, which halves it
+// or shares it, after the "?" row, or under it where the row leaves no room. Nothing here names the DOM.
 
-import { canHalve, type Joined, joinedOf } from "../../kinds/balance/join.js";
+import { canShare, isShared, type Joined, joinedOf } from "../../kinds/balance/join.js";
 import {
+  buttonLaid,
+  buttonPart,
   fullSum,
-  HALVE,
-  halveLaid,
   hiddenNumbers,
   type RowItem,
   SUM,
@@ -131,7 +131,7 @@ export interface JoinSizes {
   readonly out: number;
   readonly over: number;
   /**
-   * The button that halves the new row, its gap after the "?" row, how much of the panel's right it
+   * The new row's button, its gap after the "?" row, how much of the panel's right it
    * leaves free on a task outside a lesson, and its type.
    */
   readonly half: {
@@ -192,6 +192,19 @@ export const JOIN_SIZES: Readonly<Record<Device, RowSizes & { readonly join: Joi
 /** The width of a digit in bold, in its type's size: a little more than the widest system face's. */
 const DIGIT = 0.62;
 
+/**
+ * How many items' squares wide a number of a row stands: past three digits a third of one more for
+ * each, so that a phone reads it as it reads three.
+ */
+export const spanOf = (n: number): number => Math.max(3, String(n).length) / 3;
+
+/**
+ * The side of a shape on a phone, and the least it shrinks to on any device, where a number of four
+ * digits may be written in it, so that its digits are read.
+ */
+const WIDE_ITEM = 36;
+const LEAST_WIDE = 32;
+
 /** The most a number's type may be, at most `size`, for its digits to lie within a width. */
 export const typeWithin = (n: number, width: number, size: number): number =>
   Math.min(size, width / (DIGIT * String(n).length));
@@ -250,17 +263,17 @@ export interface LaidSum {
   readonly box: Box;
   readonly row: LaidShapeRow | null;
   readonly sizes: JoinSizes;
-  /** The rows in it, its halves and the rows off the half, as the state holds them. */
+  /** The rows in it, the rows off it, and its halves or its share, as the state holds them. */
   readonly joined: Joined;
-  /** The button that halves it, or null where the step hides it, and what a tap on it finds. */
-  readonly halve: { readonly id: string; readonly box: Box; readonly look: HalveLook } | null;
+  /** The button that halves or shares it, or null where the step hides it, and what a tap on it finds. */
+  readonly button: { readonly id: string; readonly box: Box; readonly look: ButtonLook } | null;
 }
 
-/** The button "Half": a half taken that a tap gives back or halves, one that may be taken, or no tap now. */
-export type HalveLook = "done" | "can" | "cannot";
+/** The button: a half or a share taken, that a tap changes, one that may be taken, or no tap now. */
+export type ButtonLook = "done" | "can" | "cannot";
 
-/** The classes a button's look adds to its figures': none where half may be taken. */
-export const looksOf = (look: HalveLook): string => (look === "can" ? "" : ` ${look}`);
+/** The classes a button's look adds to its figures': none where a tap may take a half or a share. */
+export const looksOf = (look: ButtonLook): string => (look === "can" ? "" : ` ${look}`);
 
 /** The rows laid, the numbers among the options, and what stays as drawn whatever the state. */
 export interface LaidRows {
@@ -286,11 +299,28 @@ export interface LaidRows {
 export const rowsLaid = (laid: Pick<LaidRows, "rows" | "sum">): readonly LaidShapeRow[] =>
   laid.sum === null || laid.sum.row === null ? laid.rows : [...laid.rows, laid.sum.row];
 
-/** A row's width: its items and a sign's room between each two. */
-const rowWidth = (r: Written, s: { readonly item: number; readonly sign: number }): number => {
-  const count = r.left.length + r.right.length;
-  return count * s.item + (count - 1) * s.sign;
+/** A row's width: its items, each as wide as its token, and a sign's room between each two. */
+const rowWidth = (
+  r: Written,
+  s: { readonly item: number; readonly sign: number },
+  span: (token: Token) => number,
+): number => {
+  const items = [...r.left, ...r.right];
+  const wide = items.reduce((sum, { token }) => sum + span(token), 0);
+  return wide * s.item + (items.length - 1) * s.sign;
 };
+
+/**
+ * The sizes of a scene's rows, a shape larger where a number of four digits of the box may be written
+ * in it, and the least an item may shrink to.
+ */
+function sizesOf(scene: Scene, on: Device): { readonly s: RowSizes; readonly least: number } {
+  if (scene.join) return { s: JOIN_SIZES[on], least: TARGET };
+  const s = ROW_SIZES[on];
+  if (Math.max(0, ...scene.box) < 1000) return { s, least: TARGET };
+  const item = Math.max(s.item, WIDE_ITEM);
+  return { s: { ...s, item, height: s.height + item - s.item }, least: LEAST_WIDE };
+}
 
 /** A "+", a "−" or an "=" in the room of a sign, as bars, about its middle. */
 function sign(
@@ -387,7 +417,7 @@ export function layNumbers(
  * Where the scene supposes a shape's number the rows leave room at their right for the word of a
  * row it breaks, moved left of the middle by no more than that takes. Where it joins its rows, the
  * state fills the place of the new row, and nothing else of the layout reads it. Outside a
- * lesson, `closed`, the button that halves it leaves the panel's right free on a phone, where a host
+ * lesson, `closed`, its button leaves the panel's right free on a phone, where a host
  * lays the answer's own; `hosted`, where the host takes every touch of the task, the button is not
  * laid, nor its room.
  */
@@ -399,7 +429,11 @@ export function layRows(
   state?: unknown,
   { hosted = false, closed = false }: { readonly hosted?: boolean; readonly closed?: boolean } = {},
 ): LaidRows {
-  const s = scene.join ? JOIN_SIZES[on] : ROW_SIZES[on];
+  const { s, least } = sizesOf(scene, on);
+  // The "?" keeps room for any number of the box, one of which answers it.
+  const askedSpan = spanOf(Math.max(1, ...scene.box));
+  const span = (token: Token): number =>
+    "asked" in token ? askedSpan : "number" in token ? spanOf(token.number) : 1;
   const written = writtenRows(scene);
   const full = fullSum(scene);
   const join = JOIN_SIZES[on].join;
@@ -409,9 +443,9 @@ export function layRows(
   const beyond = tail + (full === null ? 0 : join.out);
   const room = inner - s.label - beyond;
   const widest = Math.max(
-    ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s)),
+    ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s, span)),
   );
-  const scale = Math.max(Math.min(1, TARGET / s.item), Math.min(1, room / widest));
+  const scale = Math.max(Math.min(1, least / s.item), Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);
@@ -429,14 +463,15 @@ export function layRows(
       list.forEach((it, j) => {
         const taken = "minus" in it.token && it.token.minus === true;
         const kind = j > 0 ? (taken ? "minus" : "plus") : first;
-        if (kind !== null && x + item > limit) {
+        const wide = item * span(it.token);
+        if (kind !== null && x + wide > limit) {
           line += item + s.between;
           x = start + signRoom;
         }
         if (kind === "eq") eq = { ...eq, box: { ...eq.box, x: x - signRoom, y: line } };
         if (kind !== null) out.push(...sign(kind, x - signRoom / 2, line + item / 2, s, scale));
-        items.push({ ...it, box: { x, y: line, width: item, height: item } });
-        x += item + signRoom;
+        items.push({ ...it, box: { x, y: line, width: wide, height: item } });
+        x += wide + signRoom;
       });
     lay(r.left, null);
     lay(r.right, "eq");
@@ -473,6 +508,8 @@ export function layRows(
   };
   const joined = scene.join ? joinedOf(scene, state) : null;
   const inSum = joined?.rows.filter((n) => !joined.off.includes(n)) ?? [];
+  // Where a row comes off a row, a ring tells the one taken off from the one it is taken off.
+  const offSum = scene.joinLess && joined !== null ? joined.off : [];
   let top = s.top;
   const rows: LaidShapeRow[] = [];
   const layGiven = (r: Written) => {
@@ -480,6 +517,7 @@ export function layRows(
     const [x, y] = [x0 + (full === null ? s.label : join.badge) / 2, top + item / 2];
     const held = inSum.includes(r.n);
     if (held) figures.push(circle("row-badge", x, y, join.badge / 2));
+    if (offSum.includes(r.n)) figures.push(circle("row-badge off", x, y, join.badge / 2 - 1));
     figures.push(words(`row-label${held ? " held" : ""}`, x, y, s.labelSize, String(r.n)));
     top += row.box.height + s.between;
     rows.push(row);
@@ -487,7 +525,7 @@ export function layRows(
   written.filter((r) => !r.asked).forEach(layGiven);
   let sum: LaidSum | null = null;
   if (full !== null && joined !== null) {
-    // The place is laid for every row added, in as many lines as those take.
+    // The place is laid for the most it may hold, in as many lines as that takes.
     const { height } = layRow(full, top, []).box;
     const box = {
       x: start - join.out,
@@ -500,7 +538,7 @@ export function layRows(
       rect(`sum-place${held === null ? " empty" : ""}`, box.x, box.y, box.width, box.height, 10),
     );
     const row = held === null ? null : layRow(held, top, figures);
-    sum = { id: SUM, box, row, sizes: join, joined, halve: null };
+    sum = { id: SUM, box, row, sizes: join, joined, button: null };
     top += height + s.between;
   }
   written.filter((r) => r.asked).forEach(layGiven);
@@ -515,10 +553,10 @@ export function layRows(
     const x = beside ? Math.min(last, end + join.half.gap) : last;
     const y = beside ? asked.box.y + (asked.box.height - h) / 2 : top;
     if (!beside) top += h + s.between;
-    if (halveLaid(scene, hidden)) {
-      const done = sum.joined.halves > 0 ? "done" : "can";
-      const look = canHalve(scene, sum.joined) ? done : "cannot";
-      sum = { ...sum, halve: { id: HALVE, box: { x, y, width: w, height: h }, look } };
+    if (buttonLaid(scene, hidden)) {
+      const done = isShared(sum.joined) ? "done" : "can";
+      const look = canShare(scene, sum.joined) ? done : "cannot";
+      sum = { ...sum, button: { id: buttonPart(scene), box: { x, y, width: w, height: h }, look } };
       figures.push(rect(`pill halve${looksOf(look)}`, x, y, w, h, h / 2));
     }
   }
@@ -607,9 +645,9 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
     ...(sum === null ? [] : [{ id: sum.id, label: w.newRow, box: sum.box }]),
     ...(sum === null || sum.row === null ? [] : within(sum.row)),
     ...laid.rows.filter((row) => row.asked).flatMap(rowOf),
-    ...(sum === null || sum.halve === null
+    ...(sum === null || sum.button === null
       ? []
-      : [{ id: sum.halve.id, label: w.half, box: sum.halve.box }]),
+      : [{ id: sum.button.id, label: scene.joinLess ? w.share : w.half, box: sum.button.box }]),
     ...laid.numbers.map((n) => ({ id: n.id, label: String(n.n), box: n.box })),
   ];
 }

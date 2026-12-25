@@ -64,6 +64,12 @@ const reasons: Record<Language, Record<string, string>> = {
     full: "There is no room left at the end of the line.",
     "not-a-name": "Only a name joins the line.",
     "no-form": "The line does not change that way here.",
+    "no-pair": "Join two different cards.",
+    paired: "That card is in a pair already.",
+    "no-pairs": "Suppose how many pairs, no more than the row has.",
+    "no-list": "There is no such list.",
+    "list-full": "There is no room left in this list.",
+    "no-number": "Suppose a number to look for in the lists.",
   },
   ru: {
     "no-place": "Такого места на линии нет.",
@@ -93,6 +99,12 @@ const reasons: Record<Language, Record<string, string>> = {
     full: "В конце очереди места больше нет.",
     "not-a-name": "В очередь встаёт только имя.",
     "no-form": "Здесь очередь так не меняется.",
+    "no-pair": "Пара — это две разные карточки.",
+    paired: "Эта карточка уже в паре.",
+    "no-pairs": "Догадка — сколько пар, не больше, чем есть в ряду.",
+    "no-list": "Такого списка нет.",
+    "list-full": "В этом списке места больше нет.",
+    "no-number": "Догадка — число, которое ищут в списках.",
   },
 };
 
@@ -144,12 +156,14 @@ const words = {
       `${shape === "upright" ? "An upright line" : shape === "row" ? "A line" : "A ring"} of ${places} places, from ${first} to ${last}.`,
     goesOn: "The row goes on past them.",
     keys: "Arrows move along the places.",
-    enter: (what: "post" | "cut" | "cross" | "jump"): string =>
+    enter: (what: "post" | "cut" | "cross" | "jump" | "pair" | "next"): string =>
       ({
         post: "Enter puts a post on the place.",
         cut: "Enter cuts the line at the place.",
         cross: "Enter crosses the place out, or takes its cross back.",
         jump: "Enter on a place the jumper lands on jumps there.",
+        pair: "Enter on a card chooses it, and then on another joins the two in a pair; on a card in a pair it parts them.",
+        next: "Enter past the last number of a list lays its next number.",
       })[what],
     shiftCut: "Shift and Enter cut the line at the place.",
     cutHow: "To cut the line, draw across it at a place.",
@@ -269,6 +283,21 @@ const words = {
     cutTried: "a cut tried here",
     leftWhole: "the cuts tried leave it whole",
     cutPast: "the cuts tried go on to it, where nothing is left to saw off",
+    pairOf: (sum: string) => `Pair: ${sum} together`,
+    pairedIn: (sum: number) => `in a pair, ${sum} together`,
+    pairedTwice: "in a pair with itself, counted twice",
+    pairedAlone: "added alone",
+    pairedNone: "left out of the pairs",
+    lists: (labels: readonly string[]) =>
+      `Lists of numbers, one under the other: ${labels.join("; ")}.`,
+    nextNumber: "Next number",
+    listMore: "and so on",
+    listRoom: "nothing yet",
+    numberTried: "the number tried stands here",
+    numberOut: (n: number, before: number | null, after: number | null) =>
+      before === null
+        ? `the number tried, ${n}, is less than the first`
+        : `the number tried, ${n}, falls between ${before} and ${after ?? ""}`,
   },
   ru: {
     undo: "Отменить",
@@ -290,12 +319,14 @@ const words = {
       `${shape === "upright" ? "Вертикальная линия" : shape === "row" ? "Линия" : "Кольцо"} из ${places} мест, от ${first} до ${last}.`,
     goesOn: "Ряд продолжается дальше.",
     keys: "Стрелки ведут по местам.",
-    enter: (what: "post" | "cut" | "cross" | "jump"): string =>
+    enter: (what: "post" | "cut" | "cross" | "jump" | "pair" | "next"): string =>
       ({
         post: "Enter ставит столб на место.",
         cut: "Enter пилит линию у места.",
         cross: "Enter зачёркивает место или убирает крест.",
         jump: "Enter на месте, куда прыгун попадает, — прыжок туда.",
+        pair: "Enter на карточке выбирает её, а потом на другой — соединяет две в пару; на карточке из пары — разъединяет их.",
+        next: "Enter за последним числом списка кладёт следующее число.",
       })[what],
     shiftCut: "Shift и Enter пилят линию у места.",
     cutHow: "Чтобы распилить линию, проведи поперёк неё у места.",
@@ -413,6 +444,20 @@ const words = {
     cutTried: "здесь пробный распил",
     leftWhole: "пробные распилы оставили её целой",
     cutPast: "сюда попал лишний пробный распил, отпиливать здесь нечего",
+    pairOf: (sum: string) => `Пара: вместе ${sum}`,
+    pairedIn: (sum: number) => `в паре, вместе ${sum}`,
+    pairedTwice: "в паре с самой собой, посчитана дважды",
+    pairedAlone: "прибавлена отдельно",
+    pairedNone: "осталась без пары",
+    lists: (labels: readonly string[]) => `Списки чисел друг под другом: ${labels.join("; ")}.`,
+    nextNumber: "Следующее число",
+    listMore: "и так далее",
+    listRoom: "пока пусто",
+    numberTried: "пробное число стоит здесь",
+    numberOut: (n: number, before: number | null, after: number | null) =>
+      before === null
+        ? `пробное число ${n} меньше первого`
+        : `пробное число ${n} попадает между ${before} и ${after ?? ""}`,
   },
 };
 
@@ -698,6 +743,9 @@ const pictureWords: Readonly<Record<Picture, readonly [en: string, ru: string]>>
   die: ["die", "игральный кубик"],
   scissors: ["scissors", "ножницы"],
   orange: ["orange", "апельсин"],
+  train: ["train", "поезд"],
+  "hockey-stick": ["hockey stick", "клюшка"],
+  water: ["glass of water", "стакан воды"],
 };
 
 // The Russian noun for dots after a number: 1 точка, 2–4 точки, 5–20 точек, 21 точка.

@@ -1,0 +1,51 @@
+{
+  "description": "What a train may not give: no pace, a bridge of no length, one place, a move and a goal of a road, both beside a row of numbers, and two ways.",
+  "scene": {
+    "train": {
+      "length": 90,
+      "bridge": 0,
+      "places": [90]
+    },
+    "box": [1, 2],
+    "ways": [],
+    "moves": ["minute"],
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ways",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/train",
+        "message": "the member \"speed\" is missing"
+      },
+      {
+        "path": "/moves",
+        "message": "no moves beside a row of numbers to guess"
+      },
+      {
+        "path": "/goal",
+        "message": "no goal beside a row of numbers to guess"
+      },
+      {
+        "path": "/moves/0",
+        "message": "one of second"
+      },
+      {
+        "path": "/goal/meet",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal",
+        "message": "one goal, off or length"
+      }
+    ]
+  }
+}

@@ -1002,6 +1002,21 @@ body {
   stroke-width: 1px;
   shape-rendering: crispEdges;
 }
+.flat-paper-half {
+  fill: var(--flat-back);
+}
+/* A slanting fold: the edge of the triangle while it is closed, a crease on the paper once opened. */
+.flat-crease {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.flat-crease.opened {
+  stroke-opacity: 0.45;
+  stroke-width: 1.5px;
+}
 .flat-fold-line {
   fill: none;
   stroke: var(--ink);

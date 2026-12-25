@@ -1,5 +1,5 @@
 {
-  "description": "Ways of two circles amiss: a part outside with no box, a part of no circle, a count past 100, no part named, and one way twice.",
+  "description": "Ways of two circles amiss: a part outside with no box, a part of no circle, a count past 1000, no part named, and one way twice.",
   "scene": {
     "circles": {
       "sets": [
@@ -14,7 +14,7 @@
         {
           "out": 3,
           "middle": 4,
-          "in-1": 101
+          "in-1": 1001
         },
         {},
         {
@@ -41,7 +41,7 @@
       },
       {
         "path": "/circles/suppose/0/in-1",
-        "message": "a whole number from 0 to 100"
+        "message": "a whole number from 0 to 1000"
       },
       {
         "path": "/circles/suppose/1",

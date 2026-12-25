@@ -89,8 +89,10 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
   // With no box, the place that gives the thing asked past the row says it: the place is like that one.
   const at =
     goal.thing !== null && line.box.length === 0 ? (firstGiven(line, goal.thing) ?? null) : goal.at;
+  // A sum is said by an option alone: the places to fill stay the row's.
+  const sums = goal.ask === "total";
   const places = Array.from({ length: line.places }, (_, i) => line.first + i).filter((place) =>
-    at === null ? toFill(line, place) : place === at,
+    sums ? false : at === null ? toFill(line, place) : place === at,
   );
   const chose = goal.at !== null && answers(line, goal, answerAt(line, goal.at, state));
   return {
@@ -104,7 +106,7 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
     box:
       goal.thing !== null
         ? [goal.thing]
-        : goal.at !== null && goal.value !== null
+        : (goal.at !== null || sums) && goal.value !== null
           ? line.box.filter((id) => numberOf(line.things.get(id))?.number === goal.value)
           : // The box of a row left to fill holds the row's own numbers, not places.
             goal.stage !== null && places.length === 0

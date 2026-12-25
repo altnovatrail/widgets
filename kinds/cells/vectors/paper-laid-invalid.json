@@ -1,0 +1,41 @@
+{
+  "description": "Paper laid folded that its own rules refuse: a second fold along the line it is folded along already.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1"],
+        "unfold": true,
+        "shown": true,
+        "laid": {
+          "folds": [
+            {
+              "line": "d1",
+              "lay": "top"
+            },
+            {
+              "line": "d1",
+              "lay": "top"
+            }
+          ],
+          "punches": ["C1"]
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/paper/laid/folds/1",
+        "message": "a move the paper takes, where it refuses no-line"
+      }
+    ]
+  }
+}

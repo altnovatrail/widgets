@@ -1,0 +1,42 @@
+{
+  "description": "One to three from 15, and the last one loses: take 2, which leaves 13, and so 9, 5 and 1.",
+  "scene": {
+    "heap": 15,
+    "take": [1, 2, 3],
+    "last": "loses",
+    "table": 15,
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 15,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 12,
+          "turn": "child"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "leaves": 13
+    }
+  }
+}

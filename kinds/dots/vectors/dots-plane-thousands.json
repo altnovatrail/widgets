@@ -1,0 +1,75 @@
+{
+  "description": "A garden of six sides in metres, 3000 long and 1200 along the short top: the side with the \"?\", 1800, is what the top leaves of the bottom.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 3], [10, 3], [10, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 1200
+        },
+        {},
+        {
+          "length": "?"
+        },
+        {},
+        {
+          "length": 3000
+        },
+        {}
+      ],
+      "unit": "m"
+    },
+    "box": [1800, 4200, 1200, 1500],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "side-length": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 4200
+        },
+        "state": {
+          "chosen": 4200
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1800
+        },
+        "state": {
+          "chosen": 1800
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1800,
+    "asks": "value",
+    "witness": {
+      "side": 3,
+      "sides": [1200, null, 1800, null, 3000, null],
+      "steps": [
+        {
+          "side": 3,
+          "length": 1800,
+          "by": "across",
+          "from": [1, 5]
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 // The panel's words in the text language: the tags of the card chosen and of a card the
 // tutor shows, what a thing's number and a faded thing say, the dots of a tile and its halves, a
-// joint, a gap chosen, a tile tried and a joint it breaks, the parts of two circles, a slot chosen
+// joint, a gap chosen, a tile tried and a joint it breaks, the parts of the circles, a slot chosen
 // for a number and the number filled in it, a part's count supposed and the circle it breaks, the
 // parts' labels for a screen reader and the log of calls, what the panel says to a screen reader of
 // the card the keys reach and of a tap the rules refused, and what it says of the solver where a
@@ -84,13 +84,15 @@ interface Phrases {
   readonly joint: string;
   /** A half's dots in words, 1 to 6 of them. */
   readonly dots: (n: number) => string;
-  /** What the keys and taps do besides, where a tap fills two circles. */
+  /** What the keys and taps do besides, where a tap fills the circles. */
   readonly keysFill: string;
   /** A part or a circle's total chosen to fill, and a number tapped with none chosen. */
   readonly partChosen: string;
   readonly partFirst: string;
   /** A part of two circles by the circles' labels: inside the first alone, both, the second alone, neither. */
   readonly region: (at: "in-1" | "in-1-2" | "in-2" | "out", a: string, b: string) => string;
+  /** A part of three circles by the labels of the circles it lies in and of the others. */
+  readonly regionOfThree: (within: readonly string[], without: readonly string[]) => string;
   /** The box of numbers to fill with, and a number filled in a part or a circle's total. */
   readonly numbers: string;
   readonly filled: string;
@@ -175,6 +177,14 @@ const words = {
           : at === "in-1-2"
             ? `both ${a} and ${b}`
             : `neither ${a} nor ${b}`,
+    regionOfThree: (within, without) => {
+      const [a, b, c] = within;
+      if (a === undefined) return `none of ${without.join(", ")}`;
+      if (b === undefined) return `${a}, not ${without.join(" and not ")}`;
+      return c === undefined
+        ? `both ${a} and ${b}, not ${without[0]}`
+        : `all of ${a}, ${b} and ${c}`;
+    },
     numbers: "Numbers",
     filled: "written",
     counted: "supposed",
@@ -222,6 +232,14 @@ const words = {
           : at === "in-1-2"
             ? `и ${a}, и ${b}`
             : `ни ${a}, ни ${b}`,
+    regionOfThree: (within, without) => {
+      if (within.length === 0) return without.map((one) => `ни ${one}`).join(", ");
+      if (within.length === 1) {
+        return `${within[0]}, но ${without.map((one) => `не ${one}`).join(" и ")}`;
+      }
+      const all = within.map((one) => `и ${one}`).join(", ");
+      return without.length === 0 ? all : `${all}, но не ${without[0]}`;
+    },
     numbers: "Числа",
     filled: "написано",
     counted: "предположено",

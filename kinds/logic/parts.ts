@@ -1,23 +1,25 @@
 // The parts of a scene of logic, each with its ID, which the widget's parts carry and a handle, a
 // mark and a lesson's step name: on a row each place by its number, "3"; in a table each name and
 // each thing at the head of its row or column, "head:kit" and "head:drum", each row, "row:kit",
-// each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's, on two lists a
-// row through both tables and the second's columns after the first's; each slot
-// of the group the scene fills, by the member it stands for, "slot:drum", that of a member the
-// scene gives among them, where the scene plays fill; the row of options, "box", and each item,
+// each column, "col:drum", and each cell, "cell:kit:drum", as cards names a table's, on several
+// lists a row through every table and a list's columns after those of the one before; each slot of
+// the group the scene fills, by the member it stands for, "slot:drum", that of a member the scene
+// gives among them, where the scene plays fill; the row of options, "box", and each item,
 // "box-remy", "box-untold". On tellers: the rule's words, "rule"; each teller, "teller:a", its
 // sentence, "says:a", and, where the scene asks squares for the learner's marks, its square,
-// "mark:a"; and in the table of the cases each case at the head of its row, "head:in-a",
-// each row, "row:in-a", each column under its teller, "col:a", and each cell, "cell:in-a:b". They follow the scene alone, never the layout, so a part keeps its ID
-// on an iPad and on a phone. No state changes them.
+// "mark:a"; of a teller of two sentences the two together, "says:a", and each, "says:a:1" and
+// "says:a:2", with its square, "mark:a:1"; and in the table of the cases each case at the head of
+// its row, "head:in-a", each row, "row:in-a", each sentence's column under its teller, "col:a" or
+// "col:a:1", and each cell, "cell:in-a:b". They follow the scene alone, never the layout, so a part
+// keeps its ID on an iPad and on a phone. No state changes them.
 //
 // A lesson's step may hide the row of options whole, by "box", or an item of it by its own name, so that the
 // box comes on one scene from a later step with every other part where it stood; a box whose every
 // item is hidden goes whole. No other part of logic hides.
 import { cellId, columnId, rowId } from "../cards/parts.js";
 import { hiddenSection } from "../hidden.js";
-import { boxPart, type Scene, thingsOf } from "./scene.js";
-import { casesOf, type Truth } from "./truth.js";
+import { boxPart, type Lists, type Scene, thingsOf } from "./scene.js";
+import { casesOf, sentencesOf, type Truth } from "./truth.js";
 
 export type Part = {
   readonly id: string;
@@ -48,11 +50,11 @@ export const RULE_PART = "rule";
 /** The part of a teller: "teller:<id>". */
 export const tellerPart = (teller: string): string => `teller:${teller}`;
 
-/** The part of a teller's sentence: "says:<id>". */
-export const saysPart = (teller: string): string => `says:${teller}`;
+/** The part of a sentence, by its key, or of a teller's two together, by the teller: "says:<id>". */
+export const saysPart = (key: string): string => `says:${key}`;
 
-/** The part of a teller's square for the learner's tick or cross: "mark:<id>". */
-export const markPart = (teller: string): string => `mark:${teller}`;
+/** The part of a sentence's square for the learner's tick or cross, by its key: "mark:<id>". */
+export const markPart = (key: string): string => `mark:${key}`;
 
 /** The part of the row of options, round its cells. */
 export const BOX_PART = "box";
@@ -66,7 +68,7 @@ export const BOX_PART = "box";
  * out; any other name hides nothing.
  */
 export function parts(
-  scene: Pick<Scene, "who" | "what" | "second" | "row" | "table" | "fill" | "box" | "truth">,
+  scene: Lists & Pick<Scene, "who" | "row" | "table" | "fill" | "box" | "truth">,
   hidden: readonly string[] = [],
 ): Part[] {
   const out: Part[] = [];
@@ -100,17 +102,21 @@ export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) 
 /** The parts of the tellers, and of the table of their cases where the panel draws it. */
 function truthParts(truth: Truth, table: boolean): Part[] {
   const out: Part[] = [{ id: RULE_PART, of: "rule" }];
-  const ids = truth.tellers.map((t) => t.id);
-  for (const id of ids) {
-    out.push({ id: tellerPart(id), of: "teller" }, { id: saysPart(id), of: "says" });
-    if (truth.marks) out.push({ id: markPart(id), of: "mark" });
+  const keys = sentencesOf(truth).map((sentence) => sentence.key);
+  for (const { id, sentences } of truth.tellers) {
+    out.push({ id: tellerPart(id), of: "teller" });
+    if (sentences.length > 1) out.push({ id: saysPart(id), of: "says" });
+    for (const { key } of sentences) {
+      out.push({ id: saysPart(key), of: "says" });
+      if (truth.marks) out.push({ id: markPart(key), of: "mark" });
+    }
   }
   if (!table) return out;
   const cases = casesOf(truth).map((c) => c.id);
   for (const id of cases) out.push({ id: headPart(id), of: "head" });
   for (const id of cases) out.push({ id: rowId(id), of: "row" });
-  for (const id of ids) out.push({ id: columnId(id), of: "column" });
-  for (const row of cases) for (const id of ids) out.push({ id: cellId(row, id), of: "cell" });
+  for (const key of keys) out.push({ id: columnId(key), of: "column" });
+  for (const row of cases) for (const key of keys) out.push({ id: cellId(row, key), of: "cell" });
   return out;
 }
 

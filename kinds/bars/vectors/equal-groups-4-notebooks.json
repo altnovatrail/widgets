@@ -1,0 +1,119 @@
+{
+  "description": "The second and third steps of the box of the lesson equal-groups, grade 4: the notebooks with 25 told in every one, and what the 4 cost, the smaller purchase where the key asks the larger. 100 meets the goal; 50, the two extra notebooks, is the trap, 125 five notebooks and 150 the six.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "four",
+          "label": "4 notebooks",
+          "units": 4
+        },
+        {
+          "id": "six",
+          "label": "6 notebooks",
+          "units": 6
+        }
+      ],
+      "unit": 25,
+      "braces": [
+        {
+          "more": "six",
+          "than": "four",
+          "number": 50
+        },
+        {
+          "over": "four",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "50",
+          "label": "50"
+        },
+        {
+          "id": "100",
+          "label": "100"
+        },
+        {
+          "id": "125",
+          "label": "125"
+        },
+        {
+          "id": "150",
+          "label": "150"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "50"
+        },
+        "state": {
+          "chosen": "50"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "125"
+        },
+        "state": {
+          "chosen": "125"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "150"
+        },
+        "state": {
+          "chosen": "150"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "100"
+        },
+        "state": {
+          "chosen": "100"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "100"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 100,
+    "asks": "value",
+    "witness": {
+      "unit": 25,
+      "bars": {
+        "four": 100,
+        "six": 150
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "description": "The row that goes on past its last place: what do the numbers from 1 to 100 come to together? 50 pairs of 101, 5050.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n4": {
+          "card": 4
+        },
+        "n5": {
+          "card": 5
+        },
+        "n500": {
+          "card": 500
+        },
+        "n5000": {
+          "card": 5000
+        },
+        "n5050": {
+          "card": 5050
+        }
+      },
+      "holds": ["n1", "n2", "n3", "n4", "n5"],
+      "box": ["n500", "n5000", "n5050"],
+      "numbers": "none"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 100
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n5000"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n5000"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n5050"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n5050"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5050,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1
+      },
+      "row": [1, 2, 3, 4, 5]
+    }
+  }
+}

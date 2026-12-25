@@ -7,16 +7,21 @@
 // the last of them lands — and the days left after them; on
 // a page that asks the day of a date, the dates over it up its column, from the nearest, as a
 // finger slides up to the heading, and on one that asks how many times a day comes, its dates down
-// the column. The answer: the day asked ringed, or the date asked and, on a page, its column's
-// heading, or that heading with each date under it. A number stands where a hop along the way
-// writes its own, and is left out wherever the state already writes one there: the same number
-// where the learner hopped along the way, else the state's own count, which keeps the place.
+// the column; on one that asks the days that come five times, the dates past four whole weeks; and
+// on one whose 1st a learner lays, whose dates move with it, the headings of the days those dates
+// come under, in their turn. The answer: the day asked ringed, or the date asked and, on a page,
+// its column's heading, or that heading with each date under it, or the headings of the days asked.
+// A number stands where a hop along the way writes its own, and is left out wherever the state
+// already writes one there: the same number where the learner hopped along the way, else the
+// state's own count, which keeps the place.
 
 import {
   datePart,
   datesOf,
   dayOfDate,
   headPart,
+  minLength,
+  type Page,
   landings as pageLandings,
 } from "../../kinds/cycle/page.js";
 import type { PageScene } from "../../kinds/cycle/pageScene.js";
@@ -68,11 +73,19 @@ export function wheelAnswer(scene: WheelScene): DaysShowing | string {
   return { landed: [], framed: [dayPart(scene.answer)] };
 }
 
+/** The dates of a page past its four whole weeks: those of the days that come five times. */
+const pastWeeks = (page: Page): readonly number[] => pageLandings(minLength, page.last - minLength);
+
+/** The heading a date comes under once the 1st stands under a day. */
+const dayUnder = (page: Page, firstDay: string | null, date: number): string =>
+  headPart(dayOfDate({ ...page, firstDay }, date));
+
 /**
  * The way of a page's or a strip's goal: each date on from the date counted from, by the days it
- * counts; of how many times a day comes, its dates down the column; or, of the day of a date, the
- * dates over it up its column, from the nearest. A reason
- * in place of it: no goal, `no-goal`; a date in the first row, with none over it, `no-hops`.
+ * counts; of how many times a day comes, its dates down the column; of the days that come five
+ * times, the dates past four whole weeks, and of the 1st the headings those dates come under; or,
+ * of the day of a date, the dates over it up its column, from the nearest. A reason in place of it:
+ * no goal, `no-goal`; a date in the first row, with none over it, `no-hops`.
  */
 export function pageWay(scene: PageScene): DaysShowing | string {
   const { goal, page, answer } = scene;
@@ -83,6 +96,13 @@ export function pageWay(scene: PageScene): DaysShowing | string {
   if (goal.asks === "how-many") {
     return { landed: numbered(datesOf(page, goal.day).map(datePart)), framed: [] };
   }
+  if (goal.asks === "five-times") {
+    return { landed: numbered(pastWeeks(page).map(datePart)), framed: [] };
+  }
+  if (goal.asks === "first") {
+    const heads = pastWeeks(page).map((date) => dayUnder(page, answer, date));
+    return { landed: numbered(heads), framed: [] };
+  }
   const up = datesOf(page, answer ?? dayOfDate(page, goal.date))
     .filter((date) => date < goal.date)
     .reverse();
@@ -91,13 +111,21 @@ export function pageWay(scene: PageScene): DaysShowing | string {
 
 /**
  * The answer of a page's or a strip's goal: the date asked and, on a page, its column's heading; of
- * how many times a day comes, its heading and each of its dates.
+ * how many times a day comes, its heading and each of its dates; of the days that come five times
+ * their headings, and of the 1st its day's.
  */
 export function pageAnswer(scene: PageScene): DaysShowing | string {
   const { goal, page, mode } = scene;
   if (goal === null) return "no-goal";
   if (goal.asks === "how-many") {
     return { landed: [], framed: [headPart(goal.day), ...datesOf(page, goal.day).map(datePart)] };
+  }
+  if (goal.asks === "five-times") {
+    const heads = pastWeeks(page).map((date) => headPart(dayOfDate(page, date)));
+    return { landed: [], framed: heads };
+  }
+  if (goal.asks === "first") {
+    return { landed: [], framed: scene.answer === null ? [] : [headPart(scene.answer)] };
   }
   const date = goal.asks === "weekday" ? goal.date : scene.date;
   if (date === null) return "no-goal";

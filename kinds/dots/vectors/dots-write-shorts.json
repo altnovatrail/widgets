@@ -1,0 +1,28 @@
+{
+  "description": "Lengths written where the goal counts the short sides.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [{}, {}, {}, {}],
+      "scaled": true
+    },
+    "box": [1, 2, 6],
+    "operations": {
+      "write": {}
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write",
+        "message": "a goal the lengths written answer: the perimeter or a side's length"
+      }
+    ]
+  }
+}

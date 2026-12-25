@@ -1,0 +1,111 @@
+{
+  "description": "A task of grade 4's lesson of cutting solved alone, the twin of the task dolls-house-window: a window of ten squares seen flat, 3 by 4 with A1 and B1 cut out, and a set of six pieces of four to six squares, turned and turned over, two at a time. The key is B and D. The sequence lays D, then B, turned over; a third piece is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 4,
+      "holes": ["A1", "B1"]
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A3", "B1", "B2", "B3", "B4"]
+          },
+          {
+            "id": "b",
+            "cells": ["A1", "A2", "B1", "B2", "B3"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "B2", "B3"]
+          },
+          {
+            "id": "d",
+            "cells": ["A2", "B2", "C1", "C2", "C3"]
+          },
+          {
+            "id": "e",
+            "cells": ["A1", "A2", "A3", "B2", "B3", "C3"]
+          },
+          {
+            "id": "f",
+            "cells": ["A3", "B1", "B2", "B3"]
+          }
+        ],
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "B2", "C1", "C2", "C3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "B2", "C1", "C2", "C3"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B3", "B4", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A2", "B2", "C1", "C2", "C3"], ["A3", "A4", "B3", "B4", "C4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A2", "A3", "B3", "B4"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-b", "figure-d"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "d",
+          "cells": ["A2", "B2", "C1", "C2", "C3"]
+        },
+        {
+          "figure": "b",
+          "cells": ["A3", "A4", "B3", "B4", "C4"]
+        }
+      ]
+    }
+  }
+}

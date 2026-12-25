@@ -1,0 +1,124 @@
+{
+  "description": "The last stage of grade 4's lesson of patterns, its first step: the riddle's six cards, joined from the ends inward by the learner alone, 32 on every arc, which meets the goal of the row's sum, 96; neighbours joined do not.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n10": {
+          "card": 10
+        },
+        "n14": {
+          "card": 14
+        },
+        "n18": {
+          "card": 18
+        },
+        "n22": {
+          "card": 22
+        },
+        "n26": {
+          "card": 26
+        }
+      },
+      "holds": ["n6", "n10", "n14", "n18", "n22", "n26"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 6], [2, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 6], [2, 5], [3, 4]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 4], [5, 6]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 96,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [6, 10, 14, 18, 22, 26]
+    }
+  }
+}

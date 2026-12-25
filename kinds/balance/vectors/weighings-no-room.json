@@ -1,0 +1,67 @@
+{
+  "description": "Nine rings with room for one weighing in the log: no weighing is sure to find the light one, so the goal is out of reach.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
+      "odd": "lighter",
+      "log": 1
+    },
+    "goal": {
+      "possible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [7],
+            "right": [8]
+          }
+        },
+        "refused": "log-full"
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 6]
+    },
+    "ends": []
+  }
+}

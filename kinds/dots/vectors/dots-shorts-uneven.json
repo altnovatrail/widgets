@@ -1,0 +1,27 @@
+{
+  "description": "The short sides asked round a tile 8 by 5.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [16, 0], [16, 5], [16, 10], [8, 10], [0, 10], [0, 5]],
+      "inner": [[[8, 0], [8, 5]], [[16, 5], [8, 5]], [[8, 10], [8, 5]], [[0, 5], [8, 5]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "inner-4", "side-8"],
+      "unit": "см"
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shorts",
+        "message": "sides each a whole number of the shortest"
+      }
+    ]
+  }
+}

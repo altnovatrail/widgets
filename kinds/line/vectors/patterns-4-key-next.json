@@ -1,0 +1,76 @@
+{
+  "description": "The key's second step: the pair from the ends joined by the step's view, and what the next two cards, 7 and 22, make among the options, 29 again, beside 26 and 32, one end's step of 3 left out. The step's mark judges the card tapped, so the scene has no goal; its options are named apart from the first step's.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n13": {
+          "card": 13
+        },
+        "n16": {
+          "card": 16
+        },
+        "n19": {
+          "card": 19
+        },
+        "n22": {
+          "card": 22
+        },
+        "n25": {
+          "card": 25
+        },
+        "i26": {
+          "card": 26
+        },
+        "i29": {
+          "card": 29
+        },
+        "i32": {
+          "card": 32
+        }
+      },
+      "holds": ["n4", "n7", "n10", "n13", "n16", "n19", "n22", "n25"],
+      "box": ["i26", "i29", "i32"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

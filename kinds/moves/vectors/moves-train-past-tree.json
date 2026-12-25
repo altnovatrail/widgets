@@ -1,0 +1,84 @@
+{
+  "description": "A task of Сам: a train of 280 metres past a tree at A, 40 metres a second, 7 seconds.",
+  "scene": {
+    "train": {
+      "length": 280,
+      "speed": 40,
+      "look": "tree",
+      "letters": ["A"]
+    },
+    "moves": ["second"],
+    "log": 1,
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 6
+        },
+        "state": {
+          "second": 7
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "off"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 7
+      }
+    ]
+  }
+}

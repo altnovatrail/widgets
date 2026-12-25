@@ -1,0 +1,96 @@
+{
+  "description": "The riddle of grade 4's lesson of motion: a train of 80 metres comes to a post, 20 metres a second, and a row of numbers to guess after how many seconds it is past it, 1, 4, 20 and 60. A tap chooses one, another moves the choice, the same lets it go; nothing is judged, no second runs and the scene has no goal.",
+  "scene": {
+    "train": {
+      "length": 80,
+      "speed": 20
+    },
+    "box": [1, 4, 20, 60]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 20
+        },
+        "state": {
+          "chosen": 20
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 60
+        },
+        "state": {
+          "chosen": 60
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 80
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": 4,
+          "second": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

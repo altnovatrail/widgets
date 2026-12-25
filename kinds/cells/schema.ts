@@ -5,7 +5,7 @@
 // for a reason a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
-import { views } from "./kind.js";
+import { PIECES_LINE, views } from "./kind.js";
 import type { Registry, Schema } from "./operation.js";
 import { having, OPTION, optionsSchema } from "./options.js";
 import { cellSignsSchema } from "./overlay.js";
@@ -125,6 +125,22 @@ export function cellsSchema(registry: Registry): Schema {
       }),
     ),
   );
+  // Parameters of an operation a scene on the table may not give, which the operation refuses too.
+  const flatOptions = Object.fromEntries(
+    registry.operations.flatMap((op) =>
+      op.schema.flatOptions === undefined
+        ? []
+        : [
+            [
+              op.name,
+              {
+                description: `The operation ${op.name} of a scene on the table.`,
+                not: op.schema.flatOptions,
+              },
+            ],
+          ],
+    ),
+  );
   // The operations that read the whole scene, which are the scene's own to allow: the kind refuses
   // one among an option's, which are never played.
   const whole = registry.operations.filter((op) => op.bind !== undefined).map((op) => op.name);
@@ -152,51 +168,9 @@ export function cellsSchema(registry: Registry): Schema {
   const things = cellThingsSchema();
   const quarters = quartersSchema(colors);
 
-  return {
-    $schema: "https://json-schema.org/draft/2020-12/schema",
-    $id: schemaId(registry.version),
-    title: "A scene of the widget kind cells",
-    description:
-      "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
-    type: "object",
-    properties: {
-      sheet: {
-        description:
-          "The sheet as the scene gives it, with no holes punched, which only an option's picture shows: paper punches the scene's.",
-        $ref: "#/$defs/sheet",
-        not: {
-          properties: { punches: { description: "The holes punched." } },
-          required: ["punches"],
-        },
-        unevaluatedProperties: false,
-      },
-      view: {
-        description:
-          "How the sheet is seen: flat, from straight above and still, its cells square, as a lesson's panel lays it under the learner's marks; a scene seen flat allows only the operations the flat panel lays. Where left out, the sheet lies on the table.",
-        enum: [...views],
-      },
-      operations: {
-        description:
-          "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
-        $ref: "#/$defs/operations",
-        ...(Object.keys(needs).length === 0 ? {} : { dependentRequired: needs }),
-        unevaluatedProperties: false,
-      },
-      options: optionsSchema.member,
-      options_tap: optionsSchema.tap,
-      goal: {
-        description: "What a state is to meet, one goal by its name with its parameters.",
-        type: "object",
-        properties: goals,
-        minProperties: 1,
-        maxProperties: 1,
-        unevaluatedProperties: false,
-      },
-    },
-    required: ["sheet", "operations"],
-    dependentRequired: { options_tap: ["options"] },
-    // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
-    // it. An option's are named under allOf: the option is closed where the scene lists it.
+  // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
+  // it. An option's are named under allOf: the option is closed where the scene lists it.
+  const seenFlat: Record<string, Json> = {
     if: {
       properties: { view: { description: "A scene seen flat.", const: "flat" } },
       required: ["view"],
@@ -223,6 +197,69 @@ export function cellsSchema(registry: Registry): Schema {
         },
       },
     },
+  };
+
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(registry.version),
+    title: "A scene of the widget kind cells",
+    description:
+      "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+    type: "object",
+    properties: {
+      sheet: {
+        description:
+          "The sheet as the scene gives it, with no holes punched, which only an option's picture shows: paper punches the scene's.",
+        $ref: "#/$defs/sheet",
+        not: {
+          properties: { punches: { description: "The holes punched." } },
+          required: ["punches"],
+        },
+        unevaluatedProperties: false,
+      },
+      view: {
+        description:
+          "How the sheet is seen: flat, from straight above and still, its cells square, as a lesson's panel lays it under the learner's marks; a scene seen flat allows only the operations the flat panel lays. Where left out, the sheet lies on the table.",
+        enum: [...views],
+      },
+      [PIECES_LINE]: {
+        description:
+          "true: the pieces of a scene seen flat, the figures of its polyomino or of its options, lie in one line under the sheet, so that a phone holds the board and every piece in sight together; where they pass one line even at the least cell a finger takes, they are drawn smaller than the board's cells. No rule and no goal reads it. Where left out, the pieces are drawn at the board's cells, in as many lines as they take.",
+        const: true,
+      },
+      operations: {
+        description:
+          "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
+        $ref: "#/$defs/operations",
+        ...(Object.keys(needs).length === 0 ? {} : { dependentRequired: needs }),
+        unevaluatedProperties: false,
+      },
+      options: optionsSchema.member,
+      options_tap: optionsSchema.tap,
+      goal: {
+        description: "What a state is to meet, one goal by its name with its parameters.",
+        type: "object",
+        properties: goals,
+        minProperties: 1,
+        maxProperties: 1,
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["sheet", "operations"],
+    dependentRequired: { options_tap: ["options"], [PIECES_LINE]: ["view"] },
+    ...seenFlat,
+    ...(Object.keys(flatOptions).length === 0
+      ? {}
+      : {
+          else: {
+            properties: {
+              operations: {
+                description: "The operations of a scene on the table.",
+                allOf: [{ description: "What the table lays of each.", properties: flatOptions }],
+              },
+            },
+          },
+        }),
     unevaluatedProperties: false,
     $defs: {
       operations: {

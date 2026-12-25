@@ -41,9 +41,10 @@ export type Shape = (typeof shapes)[number];
  * hold, with the cherry and the nut on the parts of a cake and a chocolate bar to share, the log
  * a frog hops by, the star and the envelope that mark a date of a month's page or a strip, and the
  * chestnut, the flower and the saucer of the rows of the topic of comparing groups, the daisy
- * of the topic of ways, and the medal, the magnet, the die, the scissors and the orange that the
- * balances of grade 2 weigh beside its log, biscuit, socks and lorry: the one set of every kind that draws a
- * picture, as one drawing draws each.
+ * of the topic of ways, the medal, the magnet, the die, the scissors and the orange that the
+ * balances of grade 2 weigh beside its log, biscuit, socks and lorry, and the train, the hockey
+ * stick and the glass of water of grade 4's tables of three lists: the one set of every kind that
+ * draws a picture, as one drawing draws each.
  */
 export const pictures = [
   ...["balloon", "bell", "bicycle", "boat", "bus", "car", "drum", "flag", "gift"],
@@ -71,6 +72,7 @@ export const pictures = [
   ...["snowman", "moon", "glasses", "shoe", "backpack", "ring", "button", "aeroplane"],
   ...["cherry", "nut", "log", "star", "envelope", "chestnut", "flower", "saucer"],
   ...["daisy", "medal", "magnet", "die", "scissors", "orange"],
+  ...["train", "hockey-stick", "water"],
 ] as const;
 export type Picture = (typeof pictures)[number];
 
@@ -105,7 +107,7 @@ export const maxCard = 100;
  * The greatest number a card of a line shows in figures: a rule of a row and a run of gaps come to
  * more than the hundred that the other kinds' cards go to.
  */
-export const maxLineCard = 1000;
+export const maxLineCard = 10_000;
 
 /** The greatest number a card shows in dots, which a child counts at a glance. */
 export const maxDots = 12;

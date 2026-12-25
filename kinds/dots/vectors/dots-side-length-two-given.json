@@ -1,0 +1,35 @@
+{
+  "description": "A side's length asked by the perimeter and by the area together.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "length": "?"
+        },
+        {
+          "length": 4
+        },
+        {},
+        {}
+      ]
+    },
+    "goal": {
+      "side-length": {
+        "perimeter": 24,
+        "area": 32
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length",
+        "message": "one member at most: \"perimeter\", \"part\" or \"area\""
+      }
+    ]
+  }
+}

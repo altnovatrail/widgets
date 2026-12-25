@@ -20,6 +20,8 @@ import {
   ROW_SIZES,
   rowParts,
   rowsLaid,
+  spanOf,
+  typeWithin,
 } from "./rows.ts";
 
 /** The sheet of the brief's phone of 390 CSS px, beside the tool bar. */
@@ -165,6 +167,48 @@ describe("the rows on a phone's sheet", () => {
     expect(hair?.el === "rect" && hair.y).toBeGreaterThan(bottom);
     expect(hair?.el === "rect" && hair.y).toBeLessThan(first.y);
     expect(rows.height).toBe(first.y + first.height + 8);
+  });
+
+  test("write four digits as large as three, in items as much wider, a shape larger to hold them", () => {
+    expect([7, 700, 1000, 10_000].map(spanOf)).toEqual([1, 1, 4 / 3, 5 / 3]);
+    const { scene } = vector("shape-sums-thousands");
+    for (const width of [SHEET, 634]) {
+      const rows = rowsOf(read(scene), width);
+      expect(rows.scale).toBe(1);
+      const [row] = rows.rows;
+      const [cube, , number] = row?.items ?? [];
+      const side = cube?.box.width as number;
+      expect(side).toBe(width === SHEET ? 36 : ROW_SIZES.ipad.item);
+      expect(number?.token).toEqual({ number: 3000 });
+      expect(number?.box.width).toBeCloseTo((side * 4) / 3, 9);
+      expect(number?.box.height).toBe(side);
+      // A number of the box written in the shape is one a child reads.
+      expect((typeWithin(2750, 72, 60) * side) / 100).toBeGreaterThan(10);
+      expect(right(row?.box as Box)).toBeLessThanOrEqual(width);
+    }
+    // The box's greatest number, which may answer the "?", tells its room.
+    const asked = { ...(scene as object), goal: { weight: [{ thing: "ball" }] } };
+    const last = rowsOf(read(asked), SHEET).rows.at(-1)?.items.at(-1);
+    expect(last?.token).toEqual({ asked: true });
+    expect(last?.box.width).toBeCloseTo((36 * 4) / 3, 9);
+  });
+
+  test("shrink a row of shapes that may hold four digits no further than they are read", () => {
+    const row = (left: number, number: number) => ({
+      left: [{ thing: "s", count: left }],
+      right: [{ number }],
+      tilt: "level",
+    });
+    const things = { s: { shape: "square", color: "green" } };
+    const rows = rowsOf(
+      read({ things, balances: [row(8, 8000), row(1, 1000)], box: [1000, 2000] }),
+      SHEET,
+    );
+    const [first] = rows.rows;
+    expect(first?.items[0]?.box.width).toBeCloseTo(32, 9);
+    // The row goes on to a second line, and stays within the sheet.
+    expect(new Set(first?.items.map((it) => it.box.y)).size).toBe(2);
+    for (const it of first?.items ?? []) expect(right(it.box)).toBeLessThanOrEqual(SHEET);
   });
 
   test("wrap a box wider than the sheet into lines", () => {
@@ -399,8 +443,11 @@ describe("every scene vector of rows", () => {
       expect(files.length).toBeGreaterThan(20);
       for (const { file, scene } of files) {
         const rows = rowsOf(scene, width);
-        // The new row, as wide as every row together, may shrink the rest a little.
-        if (rows.sum === null) expect(rows.scale, file).toBe(1);
+        // The new row, as wide as every row together, may shrink the rest a little, and a row of six
+        // items or more shrinks them as far as a finger's 24.
+        if (rows.rows.some((row) => row.items.length > 5))
+          expect(rows.sizes.item * rows.scale, file).toBeGreaterThanOrEqual(24);
+        else if (rows.sum === null) expect(rows.scale, file).toBe(1);
         else expect(rows.scale, file).toBeGreaterThan(0.92);
         const s = rows.sizes;
         for (const [i, row] of rows.rows.entries()) {
@@ -461,7 +508,7 @@ describe("the place of a new row", () => {
       for (const l of rest) {
         expect(l.height).toBe(first.height);
         expect(l.sum?.box).toEqual(first.sum.box);
-        expect(l.sum?.halve?.box).toEqual(first.sum.halve?.box);
+        expect(l.sum?.button?.box).toEqual(first.sum.button?.box);
         expect(l.rows).toEqual(first.rows);
         expect(l.numbers).toEqual(first.numbers);
         for (const it of l.sum?.row?.items ?? []) {
@@ -494,7 +541,7 @@ describe("the place of a new row", () => {
   test("keeps the panel of three rows 250 high on a phone, every target 24 and apart", () => {
     const l = layJoined(390, STATES[2]);
     expect(l.height).toBeLessThanOrEqual(250);
-    const targets = [...l.rows.slice(0, 3), ...(l.sum?.halve ? [l.sum.halve] : []), ...l.numbers];
+    const targets = [...l.rows.slice(0, 3), ...(l.sum?.button ? [l.sum.button] : []), ...l.numbers];
     expect(targets).toHaveLength(3 + 1 + 5);
     for (const [i, a] of targets.entries()) {
       expect(Math.min(a.box.width, a.box.height), a.id).toBeGreaterThanOrEqual(24);
@@ -503,7 +550,7 @@ describe("the place of a new row", () => {
   });
 
   test("says what a tap on the button finds, and lays it at the ? or under it, or not at all", () => {
-    expect(STATES.map((state) => layJoined(SHEET, state).sum?.halve?.look)).toEqual([
+    expect(STATES.map((state) => layJoined(SHEET, state).sum?.button?.look)).toEqual([
       "cannot",
       "cannot",
       "can",
@@ -511,16 +558,16 @@ describe("the place of a new row", () => {
       "cannot",
     ]);
     const beside = layJoined(390, STATES[0]);
-    expect(overlap(beside.sum?.halve?.box as Box, beside.rows[3]?.box as Box)).toBe(false);
+    expect(overlap(beside.sum?.button?.box as Box, beside.rows[3]?.box as Box)).toBe(false);
     const hidden = layJoined(390, STATES[0], ["halve"]);
-    expect(hidden.sum?.halve).toBeNull();
+    expect(hidden.sum?.button).toBeNull();
     expect(hidden.height).toBe(beside.height);
     // With no "?" the button lies on a line of its own.
     const { goal: _goal, ...free } = vector("shape-sums-3-key").scene as Record<string, unknown>;
     const alone = layJoined(390, STATES[0], [], read(free));
     const box = alone.sum?.box as Box;
-    expect(alone.sum?.halve?.box.y).toBeGreaterThanOrEqual(box.y + box.height);
-    expect(alone.numbers[0]?.box.y).toBeGreaterThan(alone.sum?.halve?.box.y ?? 0);
+    expect(alone.sum?.button?.box.y).toBeGreaterThanOrEqual(box.y + box.height);
+    expect(alone.numbers[0]?.box.y).toBeGreaterThan(alone.sum?.button?.box.y ?? 0);
   });
 
   test("leaves the panel's right free of the button on a phone outside a lesson, a line lower where it must", () => {
@@ -528,7 +575,7 @@ describe("the place of a new row", () => {
       const own = read(vector(`shape-sums-3-box-${name}`).scene);
       for (const width of [298, SHEET]) {
         const l = layRows(own, width, "phone", [], undefined, { closed: true });
-        const button = l.sum?.halve?.box as Box;
+        const button = l.sum?.button?.box as Box;
         expect(right(button), name).toBeLessThanOrEqual(width - 72);
         const others = [
           ...l.rows.map((r) => r.box),

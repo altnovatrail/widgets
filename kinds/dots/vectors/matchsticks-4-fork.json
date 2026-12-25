@@ -1,0 +1,254 @@
+{
+  "description": "The Fork of the fourth year's lesson of matchsticks: 3 + 3 = 2 with two sticks moved is 3 - 3 = 0. 3 + 3 = 6 is true, but its 6 takes a stick more than the 2 has, laid as a stick added; 3 + 3 = 5 moves two sticks inside the 2 and is false. Each option's reading lies over the text.",
+  "scene": {
+    "text": "3+3=2",
+    "box": [
+      {
+        "id": "six",
+        "sum": "3+3=6"
+      },
+      {
+        "id": "zero",
+        "sum": "3-3=0"
+      },
+      {
+        "id": "five",
+        "sum": "3+3=5"
+      }
+    ],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "to": "s5:lower-right"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "six"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": "six"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:middle",
+                "to": "s5:lower-right"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:middle",
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "zero"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:middle",
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": "zero"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:lower-left",
+                "to": "s5:lower-right"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:lower-left",
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "five"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:lower-left",
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": "five"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "to": "s5:top"
+              }
+            ]
+          }
+        },
+        "refused": "taken"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "to": "s9:top"
+              }
+            ]
+          }
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "at": "s1:top"
+              }
+            ]
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-zero"],
+    "asks": "parts",
+    "witness": {
+      "moves": [
+        {
+          "from": "s2:upright",
+          "to": "s5:upper-left"
+        },
+        {
+          "from": "s5:middle",
+          "to": "s5:lower-right"
+        }
+      ],
+      "text": "3-3=0"
+    }
+  }
+}

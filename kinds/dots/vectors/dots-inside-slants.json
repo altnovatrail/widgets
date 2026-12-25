@@ -1,0 +1,26 @@
+{
+  "description": "A rectangle inside a figure whose side slants, whose area its lengths do not tell.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 8]],
+      "sides": [{}, {}, {}],
+      "inside": [
+        {
+          "from": [6, 1],
+          "to": [7, 3]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/inside",
+        "message": "a figure whose every side runs across or down"
+      }
+    ]
+  }
+}

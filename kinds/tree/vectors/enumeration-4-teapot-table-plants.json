@@ -1,0 +1,102 @@
+{
+  "description": "Grade 4's lesson of ways, On your own, its fourth task, the twin of enumeration-teapot-table-plants: a plant, a holder and a paper animal, the sunflower in the bucket alone, the snail never with the teapot, 17 decorations of 24; the rows of the rose's branch alone are kept, for the pen.",
+  "scene": {
+    "things": {
+      "rose": {
+        "picture": "rose"
+      },
+      "tulip": {
+        "picture": "tulip"
+      },
+      "sunflower": {
+        "picture": "sunflower"
+      },
+      "cactus": {
+        "picture": "cactus"
+      },
+      "teapot": {
+        "picture": "teapot"
+      },
+      "boot": {
+        "picture": "boot"
+      },
+      "bucket": {
+        "picture": "bucket"
+      },
+      "snail": {
+        "picture": "snail"
+      },
+      "butterfly": {
+        "picture": "butterfly"
+      }
+    },
+    "levels": [
+      {
+        "things": ["rose", "tulip", "sunflower", "cactus"]
+      },
+      {
+        "things": ["teapot", "boot", "bucket"]
+      },
+      {
+        "things": ["snail", "butterfly"]
+      }
+    ],
+    "rules": [
+      {
+        "apart": ["sunflower", "teapot"]
+      },
+      {
+        "apart": ["sunflower", "boot"]
+      },
+      {
+        "apart": ["snail", "teapot"]
+      }
+    ],
+    "grows": ["rose", "rose.teapot", "rose.boot", "rose.bucket"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 17,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "rose.teapot.butterfly",
+        "rose.boot.snail",
+        "rose.boot.butterfly",
+        "rose.bucket.snail",
+        "rose.bucket.butterfly",
+        "tulip.teapot.butterfly",
+        "tulip.boot.snail",
+        "tulip.boot.butterfly",
+        "tulip.bucket.snail",
+        "tulip.bucket.butterfly",
+        "sunflower.bucket.snail",
+        "sunflower.bucket.butterfly",
+        "cactus.teapot.butterfly",
+        "cactus.boot.snail",
+        "cactus.boot.butterfly",
+        "cactus.bucket.snail",
+        "cactus.bucket.butterfly"
+      ],
+      "taken": {
+        "rose.teapot.snail": 2,
+        "tulip.teapot.snail": 2,
+        "sunflower.teapot.snail": 0,
+        "sunflower.teapot.butterfly": 0,
+        "sunflower.boot.snail": 1,
+        "sunflower.boot.butterfly": 1,
+        "cactus.teapot.snail": 2
+      }
+    }
+  }
+}

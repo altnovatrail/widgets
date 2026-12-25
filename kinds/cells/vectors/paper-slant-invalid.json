@@ -1,0 +1,35 @@
+{
+  "description": "Slanting lines the kind refuses: on paper that opens at its first punch, on a sheet with a hole, and a line d3, which is none.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "holes": ["B2"]
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1", "d3"]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/paper/lines/0",
+        "message": "a slanting line on paper that opens at its first punch, not fold by fold"
+      },
+      {
+        "path": "/operations/paper/lines/0",
+        "message": "a slanting line on a sheet with a hole"
+      },
+      {
+        "path": "/operations/paper/lines/1",
+        "message": "a line, v<k> or h<k>, d1 or d2"
+      }
+    ]
+  }
+}

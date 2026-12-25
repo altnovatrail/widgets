@@ -1,0 +1,159 @@
+// What the schema of moves says of a boat on a river: the boat with its riders, its goals, its move
+// and its state, and what holds between their members.
+import { pictures } from "../line/things.js";
+import { banks } from "./boat.js";
+import { maxLoad, maxRiders, maxSeats, maxSorts } from "./boatScene.js";
+import { maxTold } from "./reading.js";
+import { closed, having, partly, ref, type Schema, whole } from "./schemaParts.js";
+
+const picture: Schema = { description: "A picture of the line's set.", enum: [...pictures] };
+
+export const boatSchema: Schema = closed(
+  "The boat and those it takes over a river, all on the near bank at first, which is drawn on the left. A crossing takes at most as many as there are seats for and no more than the boat carries, and somebody aboard rows, back too.",
+  {
+    seats: whole("How many seats the boat has.", 1, maxSeats),
+    carries: whole(
+      "How many kilograms the boat carries at most, every rider then with a weight; no bound where left out.",
+      1,
+      maxLoad,
+    ),
+    riders: {
+      description: `Those who cross, by their sorts, at most ${maxRiders} in all, each sort with an ID of its own and somebody among them who rows. Riders of one sort are alike: a state counts them.`,
+      type: "array",
+      items: closed(
+        "A sort of riders.",
+        {
+          id: ref('The sort\'s ID, a rider\'s part "rider-<id>-1", "rider-<id>-2", ….', "id"),
+          picture: {
+            description: "How they look: one picture for all, or some dealt to them in turn.",
+            oneOf: [
+              { ...picture },
+              {
+                description: "The pictures, dealt in turn.",
+                type: "array",
+                items: { ...picture },
+                minItems: 1,
+                maxItems: maxRiders,
+              },
+            ],
+          },
+          count: whole("How many there are; one where left out.", 1, maxRiders),
+          takes: whole("How many seats each takes; one where left out.", 1, maxSeats),
+          weighs: whole(
+            "How many kilograms each weighs, only where the boat carries so much.",
+            1,
+            maxLoad,
+          ),
+          rows: {
+            description:
+              "Whether each of them can row; they can where left out. Where some cannot, an oar is drawn by those who can.",
+            type: "boolean",
+          },
+        },
+        ["id", "picture"],
+      ),
+      minItems: 1,
+      maxItems: maxSorts,
+      contains: {
+        description: "A sort that rows.",
+        not: {
+          description: "A sort that cannot row.",
+          type: "object",
+          properties: { rows: { description: "It cannot.", const: false } },
+          required: ["rows"],
+        },
+      },
+    },
+  },
+  ["seats", "riders"],
+);
+
+const counts = (description: string, minimum: number): Schema => ({
+  description,
+  type: "object",
+  propertyNames: ref("A sort of riders.", "id"),
+  additionalProperties: whole("How many of them.", minimum, maxRiders),
+  maxProperties: maxSorts,
+});
+
+const bank = (description: string): Schema => ({ description, enum: [...banks] });
+
+export const boatGoalSchemas: { readonly [goal: string]: Schema } = {
+  across: { description: "All on the far bank.", const: true },
+  stands: closed(
+    "All standing as told, a place on the way.",
+    {
+      far: counts("How many of each sort are on the far bank; none of a sort left out.", 0),
+      boat: bank("The bank the boat is at."),
+    },
+    ["far", "boat"],
+  ),
+  breaks: closed(
+    "Which of the crossings told, counted from 1, is the first that breaks a rule: nobody who rows aboard, more than the seats, or more than the boat carries. The log lists them, and the scene plays no moves.",
+    {
+      moves: {
+        description: "The crossings told, from the scene as given.",
+        type: "array",
+        items: { ...ref("A crossing.", "aboard"), unevaluatedProperties: false },
+        minItems: 1,
+        maxItems: maxTold,
+      },
+    },
+    ["moves"],
+  ),
+};
+
+export const aboardSchema: Schema = {
+  description: "The boat taken over to the other bank with those aboard.",
+  type: "object",
+  properties: { cross: counts("How many of each sort are aboard, by its ID.", 1) },
+  required: ["cross"],
+};
+
+export const boatStateSchemas: { readonly [member: string]: Schema } = {
+  far: {
+    ...counts("On a river, how many riders of each sort are on the far bank, by its ID.", 0),
+    minProperties: 1,
+  },
+  boat: bank("On a river, the bank the boat is at."),
+};
+
+/** A scene of a boat whose every sort of riders, or none, has a weight. */
+const weighed = (all: boolean): Schema => {
+  const sort = having("A sort with a weight.", ["weighs"]);
+  return partly({
+    description: "The boat.",
+    type: "object",
+    properties: {
+      riders: {
+        description: "The riders.",
+        items: partly(all ? sort : { description: "A sort with no weight.", not: sort }),
+      },
+    },
+  });
+};
+
+export const boatRules: readonly Schema[] = [
+  {
+    description: "The riders have weights where the boat carries so much, and only there.",
+    if: {
+      description: "A boat that carries so much.",
+      properties: { boat: partly({ type: "object", ...having("The boat.", ["carries"]) }) },
+      required: ["boat"],
+    },
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: { description: "Weights.", properties: { boat: weighed(true) } },
+    else: { description: "No weights.", properties: { boat: weighed(false) } },
+  },
+  {
+    description: "Crossings told to find the one that breaks a rule stand beside no moves.",
+    not: {
+      description: "Such crossings beside moves.",
+      properties: {
+        moves: { description: "Moves." },
+        goal: partly({ type: "object", ...having("The goal breaks.", ["breaks"]) }),
+      },
+      required: ["moves", "goal"],
+    },
+  },
+];

@@ -1,0 +1,53 @@
+{
+  "description": "The most who can be in all three of 4, 6 and 5: the least list whole, 4.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 4
+        },
+        {
+          "label": "b",
+          "total": 6
+        },
+        {
+          "label": "c",
+          "total": 5
+        }
+      ],
+      "regions": {
+        "in-1-2": 0,
+        "in-2-3": 1
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2-3"],
+      "bound": "most"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 0,
+        "in-1-2": 0,
+        "in-2": 1,
+        "in-1-3": 0,
+        "in-1-2-3": 4,
+        "in-2-3": 1,
+        "in-3": 0
+      },
+      "bound": "most"
+    }
+  }
+}

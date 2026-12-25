@@ -1,0 +1,39 @@
+{
+  "description": "A task of Сам: how long a tunnel is that a train of 240 metres, 40 metres a second, is out of after 25 seconds. The front goes 1000 metres, of which 760 are the tunnel's, written as a question mark; nothing runs.",
+  "scene": {
+    "train": {
+      "length": 240,
+      "speed": 40,
+      "bridge": 760,
+      "look": "tunnel"
+    },
+    "log": 1,
+    "goal": {
+      "length": "bridge"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 25
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 760,
+    "asks": "value",
+    "witness": {
+      "second": 25
+    }
+  }
+}

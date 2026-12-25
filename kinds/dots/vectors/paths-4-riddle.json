@@ -1,0 +1,90 @@
+{
+  "description": "The Riddle of the fourth year's lesson of paths: the fewest strokes that draw a house, a wide square with both diagonals and a roof. Three lines meet at each foot, A and E, and an even number everywhere else, so one stroke is enough.",
+  "scene": {
+    "points": {
+      "A": [0, 6],
+      "B": [0, 2],
+      "C": [5, 0],
+      "D": [10, 2],
+      "E": [10, 6]
+    },
+    "lines": [
+      ["A", "B"],
+      ["B", "C"],
+      ["C", "D"],
+      ["D", "E"],
+      ["A", "E"],
+      ["B", "D"],
+      ["A", "D"],
+      ["B", "E"]
+    ],
+    "box": [1, 2, 3, 4],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "chosen": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "chosen": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "lines": {
+        "A": 3,
+        "B": 4,
+        "C": 2,
+        "D": 4,
+        "E": 3
+      },
+      "odd": ["A", "E"]
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "description": "The strip: 12 cells, the counter on the second, one to three cells a move. The first move is 2, to cell 4, 8 cells from the end.",
+  "scene": {
+    "strip": {
+      "cells": 12,
+      "at": 2
+    },
+    "take": [1, 2, 3],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "at": 2,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "at": 5,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "at": 8,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 3
+        },
+        "state": {
+          "at": 8,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "leaves": 4
+    }
+  }
+}

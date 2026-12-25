@@ -1,0 +1,66 @@
+{
+  "description": "The Fork's other half: a square with both diagonals, which looks easy. Three lines meet at each of its four points, so one stroke is stuck with a line left, and the figure takes two.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 6],
+      "D": [0, 6]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          }
+        },
+        "state": {
+          "supposed": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "lines": {
+        "A": 3,
+        "B": 3,
+        "C": 3,
+        "D": 3
+      },
+      "odd": ["A", "B", "C", "D"]
+    }
+  }
+}

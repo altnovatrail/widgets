@@ -1,0 +1,85 @@
+{
+  "description": "How long the train is, from the seconds past a post: 25 metres a second and 6 seconds, 150 metres. The panel writes neither its length nor how much of it is still to pass.",
+  "scene": {
+    "train": {
+      "length": 150,
+      "speed": 25
+    },
+    "moves": ["second"],
+    "goal": {
+      "length": "train"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 6
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "second": 6
+    }
+  }
+}

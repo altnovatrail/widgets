@@ -17,6 +17,7 @@ import type { Shown } from "../solver.js";
 import { gearsGoal } from "./chain.js";
 import { roundGoal } from "./round.js";
 import { copiesOf, laysAnswer, ruleGoal } from "./rule.js";
+import { commonTold } from "./shared.js";
 import { type LineHandle, showCount, spec } from "./show.js";
 import { orderGoal, queueAnswer, queueStep } from "./told.js";
 
@@ -91,9 +92,9 @@ const showPeriod: LineHandle = {
 };
 
 /**
- * Lays the answer of the scene's goal of patterns, of a queue's, of gears' or of a ring's, read off
- * the scene with no search of moves: so it shows on a row only to look at, which no move can fill,
- * and past the kind's limit. Refused where the panel has nothing to show it on.
+ * Lays the answer of the scene's goal of patterns, of a queue's, of gears', of a ring's or of lists
+ * of numbers, read off the scene with no search of moves: so it shows on a row only to look at,
+ * which no move can fill, and past the kind's limit. Refused where the panel has nothing to show it on.
  */
 const showAnswer: LineHandle = {
   ...spec("show_answer"),
@@ -112,6 +113,12 @@ const showAnswer: LineHandle = {
     const round = roundGoal(hand.scene);
     if (typeof round !== "string") {
       hand.drawing.round(round, hand.version);
+      return { ok: true };
+    }
+    const shared = commonTold(hand.scene, hand.state);
+    if (shared === null) return { ok: false, reason: "no-rule" };
+    if (shared !== undefined) {
+      hand.drawing.told(shared, hand.version);
       return { ok: true };
     }
     const order = orderGoal(hand.scene);
@@ -164,6 +171,8 @@ export const lineHandles: readonly LineHandle[] = [
     (args) => wayPart(args.way as Way),
   ),
   move("cross_out", (args) => ({ cross_out: args })),
+  move("pair", (args) => ({ pair: args.places as Json })),
+  move("next", (args) => ({ next: args.list as Json })),
   showing("show_best_path", "best_path"),
   showing("show_outcomes", "outcomes"),
   showing("show_distance", "distance"),

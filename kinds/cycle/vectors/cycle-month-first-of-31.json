@@ -1,0 +1,34 @@
+{
+  "description": "The day of the 1st by two days that come five times alone: a month of 31 days with five Tuesdays and five Thursdays begins on a Tuesday. A mark and a \"?\" go with their dates.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "length": 31,
+      "marks": { "1": "star" },
+      "ask": 31
+    },
+    "operations": { "begin": {} },
+    "goal": { "first": { "five": ["thu", "tue"] } }
+  },
+  "seed": "0",
+  "start": { "state": { "first": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "begin": "wed" }, "state": { "first": "wed" }, "goal": false },
+      { "move": { "begin": "tue" }, "state": { "first": "tue" }, "goal": true }
+    ]
+  ],
+  "proof": {
+    "key": ["tue"],
+    "asks": "parts",
+    "witness": { "first": "tue", "over": [29, 30, 31], "five": ["tue", "wed", "thu"] }
+  }
+}

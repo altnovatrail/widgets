@@ -1,0 +1,127 @@
+{
+  "description": "Two squares side by side with their ends asked and the figure drawn: the points an odd number of lines meets at, B and E, are where the stroke begins and ends.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "operations": {
+      "draw": {}
+    },
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "drawn": [],
+      "pencil": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "E"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:B-E"],
+          "pencil": "B"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:B-E"],
+          "pencil": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:B-E", "seg:C-D"],
+          "pencil": "D"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:E-D", "seg:B-E", "seg:C-D"],
+          "pencil": "E"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "F"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:F-E", "seg:E-D", "seg:B-E", "seg:C-D"],
+          "pencil": "F"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
+          "pencil": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
+          "pencil": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["point:B", "point:E"],
+    "asks": "parts",
+    "witness": {
+      "lines": {
+        "A": 2,
+        "B": 3,
+        "C": 2,
+        "D": 2,
+        "E": 3,
+        "F": 2
+      },
+      "odd": ["B", "E"]
+    }
+  }
+}

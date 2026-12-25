@@ -1,0 +1,104 @@
+{
+  "description": "Which heap to give the other to begin with, one to three at a time: of 18, 19, 20, 21 and 23 only 20 is bad, and it is marked alone: with 5 beside it the goal is not met.",
+  "scene": {
+    "heap": 23,
+    "take": [1, 2, 3],
+    "table": 23,
+    "moves": ["mark"],
+    "goal": {
+      "give": {
+        "among": [18, 19, 20, 21, 23]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 20
+        },
+        "state": {
+          "bad": [20]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 19
+        },
+        "state": {
+          "bad": [19]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 20
+        },
+        "state": {
+          "bad": [19, 20]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 19
+        },
+        "state": {
+          "bad": [20]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "bad": [5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 20
+        },
+        "state": {
+          "bad": [5, 20]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "bad": [20]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "takes": {
+        "18": 2,
+        "19": 3,
+        "21": 1,
+        "23": 3
+      }
+    }
+  }
+}

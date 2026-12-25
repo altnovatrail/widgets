@@ -1,0 +1,29 @@
+{
+  "description": "Two squares side by side with no line between them: no stroke goes from one to the other.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [2, 0],
+      "C": [2, 2],
+      "D": [0, 2],
+      "E": [4, 0],
+      "F": [6, 0],
+      "G": [6, 2]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["E", "F"], ["F", "G"], ["G", "E"]],
+    "operations": {
+      "draw": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lines",
+        "message": "a figure to draw in one piece, lines leading from every point to every other"
+      }
+    ]
+  }
+}

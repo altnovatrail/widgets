@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.41/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.43/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -25,6 +25,10 @@
       "enum": [
         "flat"
       ]
+    },
+    "pieces_line": {
+      "description": "true: the pieces of a scene seen flat, the figures of its polyomino or of its options, lie in one line under the sheet, so that a phone holds the board and every piece in sight together; where they pass one line even at the least cell a finger takes, they are drawn smaller than the board's cells. No rule and no goal reads it. Where left out, the pieces are drawn at the board's cells, in as many lines as they take.",
+      "const": true
     },
     "operations": {
       "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
@@ -682,6 +686,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "shape_left": {
+          "description": "Beside a task's options, each of which gives the operation polyomino one shape, its figure: the option that leads to the goal is the one left over, whose others, each once, turned and turned over as each one's polyomino allows, cover the cells to fill — each that is no hole and carries no colour, nor has a quarter coloured or cut out — and no other. The scene gives options, and its sheet a cell to fill.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "thing_at": {
           "description": "The thing that lies where the statement says, one of five ways: in a cell; one step after another from a thing; between two things; the n-th thing from an end; or where the row of a thing meets the column of another. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
           "type": "object",
@@ -1041,12 +1050,12 @@
                 "type": "object",
                 "properties": {
                   "line": {
-                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1.",
+                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
                     "type": "string",
-                    "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                    "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
                   },
                   "lay": {
-                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
                     "enum": [
                       "left",
                       "right",
@@ -1075,12 +1084,14 @@
                     "$ref": "#/$defs/cell"
                   },
                   "sign": {
-                    "description": "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
+                    "description": "The shape the punch cuts, a sign, a square or a cross, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
                     "enum": [
                       "sun",
                       "star",
                       "heart",
                       "diamond",
+                      "square",
+                      "cross",
                       "corner"
                     ]
                   },
@@ -1151,6 +1162,9 @@
   "dependentRequired": {
     "options_tap": [
       "options"
+    ],
+    "pieces_line": [
+      "view"
     ]
   },
   "if": {
@@ -1721,6 +1735,41 @@
       }
     }
   },
+  "else": {
+    "properties": {
+      "operations": {
+        "description": "The operations of a scene on the table.",
+        "allOf": [
+          {
+            "description": "What the table lays of each.",
+            "properties": {
+              "paper": {
+                "description": "The operation paper of a scene on the table.",
+                "not": {
+                  "properties": {
+                    "lines": {
+                      "description": "Lines with a slanting one among them.",
+                      "type": "array",
+                      "contains": {
+                        "description": "A slanting line.",
+                        "enum": [
+                          "d1",
+                          "d2"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "lines"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
   "unevaluatedProperties": false,
   "$defs": {
     "operations": {
@@ -1867,6 +1916,58 @@
               "description": "Only true, on paper that opens fold by fold: the paper is only shown, as a lesson's step lays it or a fork's option opens it, with no button under it and no tap on it, and the search plays none of its moves; a goal then stands beside a task's options alone.",
               "const": true
             },
+            "laid": {
+              "description": "On paper only shown, how it lies at the start, folded and punched, for a scene no step lays and a task's picture shows so: a goal of paper as a statement leaves it then has these folds and punches.",
+              "type": "object",
+              "properties": {
+                "folds": {
+                  "description": "The folds made, in their order.",
+                  "type": "array",
+                  "items": {
+                    "description": "A fold made.",
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
+                        "type": "string",
+                        "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
+                      },
+                      "lay": {
+                        "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
+                        "enum": [
+                          "left",
+                          "right",
+                          "top",
+                          "bottom"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "lay"
+                    ],
+                    "unevaluatedProperties": false
+                  },
+                  "minItems": 1
+                },
+                "punches": {
+                  "description": "The places punched through every layer.",
+                  "type": "array",
+                  "items": {
+                    "description": "A place punched.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "folds",
+                "punches"
+              ],
+              "unevaluatedProperties": false
+            },
             "punches": {
               "description": "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
               "type": "integer",
@@ -1874,12 +1975,12 @@
               "maximum": 4
             },
             "lines": {
-              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the grid, and no slanting one, where the scene gives none. Their order is no order of the folds, but a slanting line is folded along once no straight one is left.",
               "type": "array",
               "items": {
-                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or, on paper that opens fold by fold on a sheet seen flat with no hole, a slanting line of the square the paper covers then, \"d1\" from its top left corner to its bottom right, \"d2\" from its top right to its bottom left.",
                 "type": "string",
-                "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
               },
               "minItems": 1,
               "uniqueItems": true
@@ -1890,6 +1991,37 @@
               "unfold"
             ],
             "shown": [
+              "unfold"
+            ],
+            "laid": [
+              "shown"
+            ]
+          },
+          "if": {
+            "properties": {
+              "lines": {
+                "description": "Lines with a slanting one among them.",
+                "type": "array",
+                "contains": {
+                  "description": "A slanting line.",
+                  "enum": [
+                    "d1",
+                    "d2"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "lines"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unfold": {
+                "description": "Paper that opens fold by fold."
+              }
+            },
+            "required": [
               "unfold"
             ]
           },
@@ -4160,7 +4292,10 @@
                 "magnet",
                 "die",
                 "scissors",
-                "orange"
+                "orange",
+                "train",
+                "hockey-stick",
+                "water"
               ]
             },
             "name": {
@@ -4201,12 +4336,14 @@
       "type": "object",
       "properties": {
         "sign": {
-          "description": "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
+          "description": "The shape the punch cuts, a sign, a square or a cross, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
           "enum": [
             "sun",
             "star",
             "heart",
             "diamond",
+            "square",
+            "cross",
             "corner"
           ]
         },
@@ -4306,20 +4443,20 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "A fold of the paper, the punch, or folds opened.",
+          "description": "A fold of the paper, the punch, folds opened, or an open sheet supposed.",
           "type": "object",
           "properties": {
             "fold": {
-              "description": "A fold along a line of the grid within the paper.",
+              "description": "A fold along a line within the paper.",
               "type": "object",
               "properties": {
                 "line": {
-                  "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                  "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
                   "type": "string",
-                  "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                  "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
                 },
                 "lay": {
-                  "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                  "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
                   "enum": [
                     "left",
                     "right",
@@ -4331,6 +4468,26 @@
               "required": [
                 "line",
                 "lay"
+              ],
+              "unevaluatedProperties": false
+            },
+            "suppose": {
+              "description": "The open sheet laid with holes where an option of a lesson's fork supposes them, on paper only shown, once it is punched: a guess, right or wrong, in place of the one before.",
+              "type": "object",
+              "properties": {
+                "holes": {
+                  "description": "The cells the holes are supposed on.",
+                  "type": "array",
+                  "items": {
+                    "description": "A cell with a hole.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "holes"
               ],
               "unevaluatedProperties": false
             },
@@ -4878,12 +5035,12 @@
                 "type": "object",
                 "properties": {
                   "line": {
-                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
                     "type": "string",
-                    "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                    "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
                   },
                   "lay": {
-                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
                     "enum": [
                       "left",
                       "right",
@@ -4913,6 +5070,16 @@
               "description": "On paper that opens fold by fold, how many folds are opened, the last first.",
               "type": "integer",
               "minimum": 0
+            },
+            "supposed": {
+              "description": "On paper only shown, the holes an option of a fork supposes on the open sheet, in reading order; every fold is then opened.",
+              "type": "array",
+              "items": {
+                "description": "A cell with a hole supposed.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           },
           "oneOf": [
@@ -4959,6 +5126,30 @@
                 "opened"
               ],
               "maxProperties": 3
+            },
+            {
+              "description": "Such paper open, its holes supposed.",
+              "properties": {
+                "folds": {
+                  "description": "The member folds."
+                },
+                "punches": {
+                  "description": "The member punches."
+                },
+                "opened": {
+                  "description": "The member opened."
+                },
+                "supposed": {
+                  "description": "The member supposed."
+                }
+              },
+              "required": [
+                "folds",
+                "punches",
+                "opened",
+                "supposed"
+              ],
+              "maxProperties": 4
             }
           ],
           "unevaluatedProperties": false

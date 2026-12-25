@@ -1,0 +1,122 @@
+{
+  "description": "The lesson's fork: four cups, three turned over at each move, two ways told. Two tries that end with two standing say nothing; four moves, 0, 3, 2, 1 and 4 standing, do it.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 4,
+      "turn": 3
+    },
+    "ways": [
+      {
+        "id": "tries",
+        "label": "Two tries",
+        "moves": [
+          {
+            "turn": {
+              "up": 0,
+              "down": 3
+            }
+          },
+          {
+            "turn": {
+              "up": 2,
+              "down": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "four",
+        "label": "To the end",
+        "moves": [
+          {
+            "turn": {
+              "up": 0,
+              "down": 3
+            }
+          },
+          {
+            "turn": {
+              "up": 2,
+              "down": 1
+            }
+          },
+          {
+            "turn": {
+              "up": 2,
+              "down": 1
+            }
+          },
+          {
+            "turn": {
+              "up": 0,
+              "down": 3
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 0,
+      "laid": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "tries"
+        },
+        "state": {
+          "up": 2,
+          "laid": ["tries"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "four"
+        },
+        "state": {
+          "up": 4,
+          "laid": ["tries", "four"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 3
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lay": "four"
+        },
+        "state": {
+          "up": 4,
+          "laid": ["four"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "four"
+        },
+        "refused": "laid"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -23,7 +23,7 @@ export const roundWays = ["clockwise", "anticlockwise"] as const;
 export type RoundWay = (typeof roundWays)[number];
 
 /** The most jumps a goal counts round a ring. */
-export const maxJumps = 1000;
+export const maxJumps = 10_000;
 
 /** What a goal of a ring asks of the place that answers: its number, or the thing on it. */
 const askNames = ["place", "thing"] as const;

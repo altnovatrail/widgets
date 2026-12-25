@@ -1,0 +1,328 @@
+// The JSON Schema 2020-12 of the kind games: its root a scene on one of two boards, and under $defs
+// a move, a state and the form of a scene's key. It follows the conventions of the module format's
+// schemas, so that a validator in Go reads it as one in JavaScript does; a scene the kind refuses
+// for a reason a schema cannot say — a counter past its strip, a first move where two are sure to
+// win, numbers of which none is bad — may still match it.
+import type { Json } from "../../cores/kind.js";
+import { searchKeySchema } from "../../cores/search.js";
+import { colors, lookForm, pictures, shapes } from "../line/things.js";
+import { turns } from "./game.js";
+import {
+  goals,
+  lasts,
+  maxAmong,
+  maxCells,
+  maxHeap,
+  maxTake,
+  maxTakes,
+  minAmong,
+  minCells,
+  minHeap,
+  operations,
+} from "./scene.js";
+
+/** The version of the kind's schema: a new member a scene may give is its next minor version. */
+export const version = "1.0";
+
+/** The $id of the kind's schema at a version: a name, which need not resolve. */
+export function schemaId(at: string): string {
+  return `https://altnovatrail.github.io/widgets/kinds/games/${at}/games.schema.json`;
+}
+
+type Schema = { readonly [keyword: string]: Json };
+
+const whole = (description: string, minimum: number, maximum: number): Schema => ({
+  description,
+  type: "integer",
+  minimum,
+  maximum,
+});
+
+const closed = (
+  description: string,
+  properties: { readonly [member: string]: Schema },
+  required: readonly string[],
+): Schema => ({
+  description,
+  type: "object",
+  properties,
+  required,
+  unevaluatedProperties: false,
+});
+
+const having = (description: string, members: readonly string[]): Schema => ({
+  description,
+  properties: Object.fromEntries(
+    members.map((name) => [name, { description: `The member ${name}.` }]),
+  ),
+  required: members,
+});
+
+/** A scene whose goal is the one named. */
+const asking = (goal: string): Schema => ({
+  description: `A scene with the goal ${goal}.`,
+  properties: {
+    goal: {
+      description: "The goal.",
+      properties: { [goal]: { description: `${goal}.` } },
+      required: [goal],
+      unevaluatedProperties: false,
+    },
+  },
+  required: ["goal"],
+});
+
+/** A scene that plays an operation. */
+const playing = (operation: string): Schema => ({
+  description: `A scene that plays ${operation}.`,
+  properties: {
+    moves: {
+      description: `With ${operation}.`,
+      contains: { description: `${operation}.`, const: operation },
+    },
+  },
+  required: ["moves"],
+});
+
+const provided = (description: string, given: Schema, then: Schema): Schema => ({
+  description,
+  if: given,
+  then,
+});
+
+const childStarts: Schema = {
+  description: "The learner starts.",
+  properties: { starts: { description: "No other.", const: "child" } },
+};
+
+const color: Schema = { description: "The colour.", enum: [...colors] };
+
+/** The kind's scene schema, assembled from its parts. */
+export function gamesSchema(): Schema {
+  return {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    $id: schemaId(version),
+    title: "A scene of the widget kind games",
+    description:
+      'A game of two in which the opponent answers every move of the learner at once with its best. On one of two boards: a heap of things, from which one takes so many at a time, with a table of numbers under it or none; or a strip of cells along which both move one counter towards the last cell. Whoever takes the last one, or brings the counter to the last cell, wins, or loses. A number is bad where whoever finds it cannot be sure to win. At most one goal: the one first move sure to win; the bad numbers; the one bad number of some, the heap to give the other; or the game won. The parts: whose turn it is, "turn"; the heap "heap", its things "thing-1", … and how many are left "left", or the cells "cell-1", … and the counter "counter"; a button "take-2", or "answer" where the turn is the opponent\'s; the table "table", its numbers "number-0", …; the log "log", a round "log.1" and its numbers "log.1.child-took", "log.1.child-left", "log.1.other-took" and "log.1.other-left". Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+    type: "object",
+    properties: {
+      heap: whole("How many things the heap has at first.", minHeap, maxHeap),
+      table: whole(
+        "The greatest number of a table laid under the heap, a row of numbers from 0 to mark bad; none where left out. 0 is the end of the game and takes no mark.",
+        1,
+        maxHeap,
+      ),
+      strip: closed(
+        "The strip: a row of cells numbered from 1, the last the end of the game, and the counter both move on. The cells ahead of the counter are what is left; the cells themselves are marked bad.",
+        {
+          cells: whole("How many cells.", minCells, maxCells),
+          at: whole(
+            "The cell the counter stands on at first, before the last; the first where left out.",
+            1,
+            maxCells - 1,
+          ),
+        },
+        ["cells"],
+      ),
+      thing: {
+        description:
+          "How every thing of the heap looks, or the counter on the strip; a rock, or a frog on a strip, where left out.",
+        type: "object",
+        oneOf: [
+          lookForm("A bead of a colour.", { bead: color }, ["bead"]),
+          lookForm(
+            "A shape of a colour.",
+            { shape: { description: "The shape.", enum: [...shapes] }, color },
+            ["shape", "color"],
+          ),
+          lookForm(
+            "A picture of the line's set.",
+            { picture: { description: "The picture.", enum: [...pictures] } },
+            ["picture"],
+          ),
+        ],
+        unevaluatedProperties: false,
+      },
+      take: {
+        description:
+          "How many one may take at a time, or how many cells one may move the counter, each number once and 1 among them, so that a move is always left.",
+        type: "array",
+        items: whole("A number.", 1, maxTake),
+        contains: { description: "One at a time.", const: 1 },
+        minItems: 1,
+        maxItems: maxTakes,
+        uniqueItems: true,
+      },
+      last: {
+        description: "What the last one brings to whoever takes it; wins where left out.",
+        enum: [...lasts],
+      },
+      starts: {
+        description:
+          "Who moves first: child, the learner, where left out; other, the opponent, whose first take is a move of its own, made by its button.",
+        enum: [...turns],
+      },
+      moves: {
+        description:
+          "What the scene plays: take, the learner's takes, each answered at once; mark, a number of the table or a cell of the strip marked bad; suppose, a first take a lesson's fork plays as its option, made by no tap. None where left out, a scene only to look at and mark with the pen.",
+        type: "array",
+        items: { description: "A move.", enum: [...operations] },
+        minItems: 1,
+        maxItems: operations.length,
+        uniqueItems: true,
+      },
+      goal: {
+        description:
+          "The goal, one: first, how many to take first to be sure to win, where one first take alone is; bad, the bad numbers up to a bound, or every bad cell ahead of the counter; give, the one number of some that is bad for whoever begins; win, the game won, its key the learner's moves against the best answers, or unreachable where the opponent can always win.",
+        type: "object",
+        properties: {
+          first: { description: "The one first take sure to win.", const: true },
+          bad: {
+            description: "The bad numbers.",
+            oneOf: [
+              {
+                description: "On a heap, those from 1 up to a bound.",
+                type: "object",
+                properties: { to: whole("The bound, a number of the table.", 1, maxHeap) },
+                required: ["to"],
+              },
+              {
+                description: "On a strip, the cells ahead of the counter but the last.",
+                const: true,
+              },
+            ],
+            unevaluatedProperties: false,
+          },
+          give: closed(
+            "The heap to give the other to begin with.",
+            {
+              among: {
+                description:
+                  "The numbers to choose among, of the table, of which one alone is bad.",
+                type: "array",
+                items: whole("A number.", 1, maxHeap),
+                minItems: minAmong,
+                maxItems: maxAmong,
+                uniqueItems: true,
+              },
+            },
+            ["among"],
+          ),
+          win: { description: "The game won.", const: true },
+        },
+        minProperties: 1,
+        maxProperties: 1,
+        unevaluatedProperties: false,
+      },
+    },
+    required: ["take"],
+    oneOf: [
+      {
+        ...having("A game on a heap.", ["heap"]),
+        not: having("A scene that gives a strip.", ["strip"]),
+      },
+      {
+        ...having("A game on a strip.", ["strip"]),
+        not: {
+          description: "A scene that gives heap or table, or the goal give.",
+          anyOf: [
+            having("A scene that gives heap.", ["heap"]),
+            having("A scene that gives table.", ["table"]),
+            asking("give"),
+          ],
+        },
+      },
+    ],
+    allOf: [
+      provided(
+        "A heap's numbers are marked on its table.",
+        {
+          description: "A heap that plays mark.",
+          allOf: [having("A heap.", ["heap"]), playing("mark")],
+        },
+        having("The table.", ["table"]),
+      ),
+      provided("A supposition is the learner's first take.", playing("suppose"), childStarts),
+      provided("A first move asked is the learner's.", asking("first"), childStarts),
+      ...goals.map((goal) => {
+        const needs = goal === "bad" || goal === "give" ? "mark" : "take";
+        return provided(
+          `The goal ${goal}, only where the scene plays ${needs}.`,
+          asking(goal),
+          playing(needs),
+        );
+      }),
+    ],
+    unevaluatedProperties: false,
+    $defs: {
+      move: {
+        description: "A take, the opponent's turn, a mark, or a first take supposed.",
+        oneOf: [
+          {
+            description:
+              "So many taken, or cells moved, with the opponent's best answer in the same move.",
+            type: "object",
+            properties: { take: whole("How many.", 1, maxTake) },
+            required: ["take"],
+          },
+          {
+            description:
+              "The opponent takes, where the turn is its own: at the start of a game it begins, or after a supposition.",
+            type: "object",
+            properties: { answer: { description: "Its one take.", const: 1 } },
+            required: ["answer"],
+          },
+          {
+            description: "A number of the table, or a cell, marked bad; one marked is let go.",
+            type: "object",
+            properties: { mark: whole("The number.", 1, maxHeap) },
+            required: ["mark"],
+          },
+          {
+            description:
+              "A take supposed, as a fork's option plays it: the take, the opponent's best answer and, where one is sure to win, the learner's reply to it, so that the option ends at the number one of the two is left with; taken back whole by one undo.",
+            type: "object",
+            properties: { suppose: whole("How many.", 1, maxTake) },
+            required: ["suppose"],
+          },
+        ],
+      },
+      state: {
+        description:
+          "A state: how many are left and whose turn it is, and the marks; never what each took, which the panel writes from the moves made.",
+        type: "object",
+        properties: {
+          left: whole("On a heap that plays the game, how many are left.", 0, maxHeap),
+          at: whole("On a strip that plays the game, the counter's cell.", 1, maxCells),
+          turn: {
+            description:
+              "Whose turn it is; once nothing is left, the turn of the one who did not make the last move.",
+            enum: [...turns],
+          },
+          bad: {
+            description:
+              "Where the scene plays mark, the numbers of the table or the cells marked bad, ascending.",
+            type: "array",
+            items: whole("A number.", 1, maxHeap),
+            uniqueItems: true,
+          },
+        },
+      },
+      key: {
+        description:
+          "The key of a scene: a whole number, how many to take first, the heap to give or the learner's moves to a win; unreachable, where the opponent can always win; or the bad numbers, ascending.",
+        oneOf: [
+          ...((searchKeySchema as { readonly oneOf: readonly Schema[] }).oneOf ?? []),
+          {
+            description: "The bad numbers of the goal bad, ascending.",
+            type: "array",
+            items: whole("A bad number.", 1, maxHeap),
+            minItems: 1,
+            uniqueItems: true,
+          },
+        ],
+      },
+    },
+  };
+}

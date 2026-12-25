@@ -1,0 +1,26 @@
+{
+  "description": "A rectangle inside given by its corners the other way round.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "inside": [
+        {
+          "from": [8, 5],
+          "to": [1, 1]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/inside/0",
+        "message": "a rectangle by its corners at the top left and at the bottom right"
+      }
+    ]
+  }
+}

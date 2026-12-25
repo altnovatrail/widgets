@@ -1,0 +1,51 @@
+{
+  "description": "A task of grade 4's topic attributes, 34 biscuits with honey, 13 of them with honey alone, 6 with nuts too and 4 with all three: how many have honey and seeds, but no nuts? The fourth part of one whole circle. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "nuts"
+        },
+        {
+          "label": "honey",
+          "total": 34
+        },
+        {
+          "label": "seeds"
+        }
+      ],
+      "regions": {
+        "in-1-2": 6,
+        "in-2": 13,
+        "in-1-2-3": 4,
+        "in-2-3": "?"
+      }
+    },
+    "goal": {
+      "regions": ["in-2-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": null,
+        "in-1-2": 6,
+        "in-2": 13,
+        "in-1-3": null,
+        "in-1-2-3": 4,
+        "in-2-3": 11,
+        "in-3": null
+      }
+    }
+  }
+}

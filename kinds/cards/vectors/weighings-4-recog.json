@@ -1,0 +1,144 @@
+{
+  "description": "Узнай of grade 4's lesson weighings: four cards of tasks, two of today's class, things alike with one that differs and a balance with no weights: the buns, th1, and the pens, th2, second and third, for a phone to show both. The plums' weights are told, two rows to compare; the nuts are a game of two.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "shape-sums",
+            "label": "Two rows, two shapes"
+          },
+          {
+            "id": "weighings",
+            "label": "Weighings"
+          },
+          {
+            "id": "games",
+            "label": "A game for two"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "2 plums and 3 figs weigh 130 g. 2 plums and 5 figs weigh 190 g. How much does one fig weigh?",
+            "signs": {
+              "class": "shape-sums"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "One of 5 buns has no raisins, so it is lighter. How many weighings are sure to find it?",
+            "signs": {
+              "class": "weighings"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "10 pens look alike, one is heavier. 4 lie on each pan, and the pans are level. Where is the heavy one?",
+            "signs": {
+              "class": "weighings"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "13 nuts lie in a row. Two friends take 1 or 2 in turn. The last nut wins. How many to take first?",
+            "signs": {
+              "class": "games"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {
+      "many": true
+    },
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "weighings"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th0", "th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th1", "th2"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1", "th2"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "weighings"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [true]
+        },
+        {
+          "card": "th3",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

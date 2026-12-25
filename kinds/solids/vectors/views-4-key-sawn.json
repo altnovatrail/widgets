@@ -1,0 +1,133 @@
+{
+  "description": "The fourth step of the same Key: the block sawn apart, whatever is chosen. The supposition of the step before goes with the saw.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "saw": true
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 24
+      }
+    ],
+    "goal": {
+      "sawn": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "sawn": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "painted": [2]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2]
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null,
+          "supposed": null,
+          "sawn": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "saw": true
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "supposed": null,
+        "sawn": true
+      }
+    ]
+  }
+}

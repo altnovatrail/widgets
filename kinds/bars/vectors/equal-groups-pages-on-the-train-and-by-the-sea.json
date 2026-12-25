@@ -1,0 +1,50 @@
+{
+  "description": "Eli reads as many pages every day, 3 days on a train and 8 by the sea, where he reads 225 pages more: two strips of one unit, 225 over what the sea has more and a \"?\" under the sea. The goal value asks the pages by the sea: 360, by 45 for a day.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "train",
+          "label": "Train",
+          "units": 3
+        },
+        {
+          "id": "sea",
+          "label": "Sea",
+          "units": 8
+        }
+      ],
+      "braces": [
+        {
+          "more": "sea",
+          "than": "train",
+          "number": 225
+        },
+        {
+          "over": "sea",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 360,
+    "asks": "value",
+    "witness": {
+      "unit": 45,
+      "bars": {
+        "train": 135,
+        "sea": 360
+      }
+    }
+  }
+}

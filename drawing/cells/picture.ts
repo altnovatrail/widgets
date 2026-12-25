@@ -12,7 +12,8 @@ import { type RectangleOptions, rectangleOf } from "../../kinds/cells/rectangle.
 import { cellAt, cellName, type Mark, marksOf, type State } from "../../kinds/cells/sheet.js";
 import { type GridNode, nodeAt, type Side, sideAt, sideCells } from "../../kinds/cells/side.js";
 import { countedOf, isLeft, type SieveOptions } from "../../kinds/cells/sieve.js";
-import { holesNow, isOpen, keptOf } from "../../kinds/cells/unfold.js";
+import type { QuarterSide } from "../../kinds/cells/slant.js";
+import { halfAt, holesNow, isOpen, keptOf } from "../../kinds/cells/unfold.js";
 import { type Edge, type GridLine, gridLines, type Toward } from "./geometry.js";
 
 /** A place of the sheet: a cell's own square, with what lies on it now. */
@@ -29,12 +30,16 @@ export interface Place {
    * back up; "none", the paper folded off it, or a hole.
    */
   readonly paper: "flat" | "back" | "none";
+  /** The quarters of the place the paper covers, where a slanting fold leaves it half a square. */
+  readonly half?: readonly QuarterSide[];
   /** How many layers of paper lie on the place. */
   readonly layers: number;
   /** The cell's mark, shown while its own face is up. */
   readonly mark?: Mark;
   /** A hole the punch made through the paper here. */
   readonly punched: boolean;
+  /** A hole an option of a fork supposes here, where the sheet opened has none. */
+  readonly wrong?: true;
   /** The goal names this cell: to carry the goal's colour, or a punch to go through it. */
   readonly goal: boolean;
   /** The goal names this cell for the path to pass on its way. */
@@ -152,7 +157,12 @@ function pieceNames(scene: Scene): readonly string[] {
 function lying(
   scene: Scene,
   state: State,
-): { readonly at: readonly number[]; readonly punched: ReadonlySet<number> } {
+): {
+  readonly at: readonly number[];
+  readonly punched: ReadonlySet<number>;
+  readonly half?: (place: number) => readonly QuarterSide[] | undefined;
+  readonly holes?: ReadonlySet<number>;
+} {
   const { sheet } = scene;
   const at = Array.from({ length: sheet.rows * sheet.cols }, (_, cell) =>
     sheet.holes.has(cell) ? -1 : cell,
@@ -160,7 +170,16 @@ function lying(
   const punched = new Set<number>();
   const paper = state.paper;
   const kept = keptOf(sheet, state);
-  if (kept !== undefined) return { at: kept.places, punched: new Set(holesNow(kept).keys()) };
+  if (kept !== undefined) {
+    const { laid, folds, opened, places, supposed } = kept;
+    const holes = new Set(holesNow(kept).keys());
+    return {
+      at: places,
+      punched: supposed ?? holes,
+      half: (place) => halfAt(sheet, laid, folds.length - opened, place),
+      holes,
+    };
+  }
   if (isObject(paper) && Array.isArray(paper.punched)) {
     for (const name of paper.punched) {
       const cell = typeof name === "string" ? cellAt(sheet, name) : undefined;
@@ -215,7 +234,7 @@ export function picture(scene: Scene, state: State): Picture {
   const path =
     drawnPath === undefined ? undefined : { cells: drawnPath, closed: isClosed(drawnPath) };
   const marks = marksOf(sheet, state);
-  const { at, punched } = lying(scene, state);
+  const { at, punched, half: halved, holes } = lying(scene, state);
   const layers = new Array<number>(sheet.rows * sheet.cols).fill(0);
   const covered = new Array<boolean>(sheet.rows * sheet.cols).fill(false);
   at.forEach((place, cell) => {
@@ -271,7 +290,10 @@ export function picture(scene: Scene, state: State): Picture {
   const places = Array.from({ length: sheet.rows * sheet.cols }, (_, index): Place => {
     const hole = sheet.holes.has(index);
     const count = layers[index] ?? 0;
-    const paper = hole || count === 0 ? "none" : covered[index] ? "back" : "flat";
+    // A cell a slanting fold runs through lies on itself, half of it over the other half.
+    const half = count === 0 ? undefined : halved?.(index);
+    const back = covered[index] === true || half !== undefined;
+    const paper = hole || count === 0 ? "none" : back ? "back" : "flat";
     const mark = paper === "flat" ? marks.get(index) : undefined;
     // A table's number is the cell's own, shown, as its mark, while its own face is up.
     const number = sheet.first === undefined || paper !== "flat" ? undefined : sheet.first + index;
@@ -292,9 +314,11 @@ export function picture(scene: Scene, state: State): Picture {
       col,
       hole,
       paper,
+      ...(half === undefined ? {} : { half }),
       layers: count,
       ...(mark === undefined ? {} : { mark }),
       punched: punched.has(index),
+      ...(punched.has(index) && holes?.has(index) === false ? { wrong: true as const } : {}),
       goal: goalCells.has(index),
       through: through.has(index),
       onPath: path?.cells.includes(index) === true,

@@ -1,0 +1,45 @@
+{
+  "description": "A path of four equal slabs is 2 metres long, and three more slabs are laid at its end: a strip of seven equal units, 200, the metres in centimetres, over the first four, and a \"?\" under it all. The goal value asks how long the path is now: 350, by 50 for a slab.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "path",
+          "label": "The path",
+          "units": 7
+        }
+      ],
+      "braces": [
+        {
+          "over": "path",
+          "from": 1,
+          "to": 4,
+          "number": 200
+        },
+        {
+          "over": "path",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 350,
+    "asks": "value",
+    "witness": {
+      "unit": 50,
+      "bars": {
+        "path": 350
+      }
+    }
+  }
+}

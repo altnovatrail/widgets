@@ -1,0 +1,212 @@
+{
+  "description": "Two lists of five that go on over options to choose from: the choice alone meets the goal, not the lists; past its last card a list refuses to go on, and a list that is none too.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "In rows of 5: 3 left over",
+          "first": 3,
+          "step": 5
+        },
+        {
+          "label": "In rows of 6: 1 left over",
+          "first": 1,
+          "step": 6
+        }
+      ],
+      "things": {
+        "n8": {
+          "card": 8
+        },
+        "n13": {
+          "card": 13
+        },
+        "n30": {
+          "card": 30
+        },
+        "n43": {
+          "card": 43
+        }
+      },
+      "box": ["n8", "n13", "n30", "n43"]
+    },
+    "operations": {
+      "choose": {},
+      "next": {}
+    },
+    "goal": {
+      "common": {
+        "to": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "lengths": [1, 1]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [3, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [3, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [3, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n30"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n30",
+          "lengths": [3, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n13"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n13",
+          "lengths": [3, 3]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [3, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [4, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [5, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "refused": "list-full"
+      },
+      {
+        "move": {
+          "next": 3
+        },
+        "refused": "no-list"
+      },
+      {
+        "move": {
+          "next": 0
+        },
+        "refused": "no-list"
+      },
+      {
+        "move": {
+          "next": "1"
+        },
+        "refused": "no-list"
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [5, 2]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "lists": [[3, 8, 13], [1, 7, 13]]
+    }
+  }
+}

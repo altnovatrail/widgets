@@ -31,7 +31,7 @@ import {
   hourPart,
   type Time,
 } from "../../kinds/cycle/dial.js";
-import { type DialScene, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
+import type { DialScene } from "../../kinds/cycle/kind.js";
 import { hiddenClocks } from "../../kinds/cycle/parts.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import { band } from "../dots/geometry.js";
@@ -367,7 +367,7 @@ function gapOf(centre: Point, size: number, from: number): LaidGap {
 }
 
 /** What a clock's face lays that no state changes: the face, its marks, its numbers, a "?". */
-function faceFigures(c: LaidClock): Drawn[] {
+export function faceFigures(c: LaidClock): Drawn[] {
   const { centre, size } = c;
   const figures: Drawn[] = [
     circle(c.chooses ? "face choosable" : "face", centre.x, centre.y, size / 2),
@@ -390,7 +390,7 @@ function faceFigures(c: LaidClock): Drawn[] {
 }
 
 /** The boxes of a pair of buttons. */
-const buttonBoxes = (boxes: Readonly<Record<Button, Box>>): Drawn[] =>
+export const buttonBoxes = (boxes: Readonly<Record<Button, Box>>): Drawn[] =>
   [boxes.back, boxes.on].map((b) => rect("button", b.x, b.y, b.width, b.height, 8));
 
 /** A clock's buttons, each a box with its arrow and its digit: the hour, or the five minutes. */
@@ -437,9 +437,6 @@ export function hoursFigure(
   return [words(of === "gone" ? "hours" : "way-hop", x, y, size, text)];
 }
 
-/** Whether a scene is a dial's: neither a wheel's nor a page's or a strip's. */
-export const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !onPage(scene);
-
 /**
  * The tag over a clock whose hands no time gives: its words' size, its height, margins and room
  * under, and the most a character of its words takes on the average, in their size. Those words
@@ -447,15 +444,6 @@ export const onDial = (scene: Scene): scene is DialScene => !onWheel(scene) && !
  * too small to read on a phone.
  */
 const TAG = { size: 11, height: 20, margin: 9, over: 4, advance: 0.65 } as const;
-
-/**
- * The panel of a scene neither the dial nor the wheel lays, a page's or a strip's, until its own
- * panel: bare, at a width and the room above and under a row, with no part.
- */
-export function unlaid(width: number): Layout {
-  const on = device(width);
-  return { device: on, width, height: 2 * sizesAt(width).top, clocks: [], figures: [] };
-}
 
 /** A box for either button, by the side of its clock's middle it lies on. */
 const sides = (box: (side: -1 | 1) => Box): Record<Button, Box> => ({ back: box(-1), on: box(1) });

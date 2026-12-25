@@ -1,0 +1,168 @@
+{
+  "description": "The last question of the box of the lesson of cutting of grade 4: the wall of cutting-4-riddle with its pieces A and B alone, beside the reasons of the tutor's panel. The key is B; the sequence chooses it.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 5,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A5": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "B4": {
+          "color": "blue"
+        },
+        "B5": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        },
+        "C3": {
+          "color": "blue"
+        },
+        "C4": {
+          "color": "blue"
+        },
+        "C5": {
+          "color": "blue"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "A3", "B1", "B3"]]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2", "B1", "B2", "C1"]]
+          }
+        }
+      }
+    ],
+    "goal": {
+      "shape_fills": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A5": {
+          "color": "blue"
+        },
+        "B1": {
+          "color": "blue"
+        },
+        "B4": {
+          "color": "blue"
+        },
+        "B5": {
+          "color": "blue"
+        },
+        "C1": {
+          "color": "blue"
+        },
+        "C2": {
+          "color": "blue"
+        },
+        "C3": {
+          "color": "blue"
+        },
+        "C4": {
+          "color": "blue"
+        },
+        "C5": {
+          "color": "blue"
+        }
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {
+            "A1": {
+              "color": "blue"
+            },
+            "A5": {
+              "color": "blue"
+            },
+            "B1": {
+              "color": "blue"
+            },
+            "B4": {
+              "color": "blue"
+            },
+            "B5": {
+              "color": "blue"
+            },
+            "C1": {
+              "color": "blue"
+            },
+            "C2": {
+              "color": "blue"
+            },
+            "C3": {
+              "color": "blue"
+            },
+            "C4": {
+              "color": "blue"
+            },
+            "C5": {
+              "color": "blue"
+            }
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "over": 1,
+          "bare": 1
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "over": 0,
+          "bare": 0
+        }
+      ]
+    }
+  }
+}

@@ -46,41 +46,68 @@ export type Layout = (typeof layouts)[number];
 export type Half = number | "?" | "cloud";
 export const hidden = ["?", "cloud"] as const;
 
-/** The greatest count of a part of two circles, a circle's total and a number card: numbers to 100. */
-export const maxCount = 100;
-/** The most numbers the box of numbers holds to fill a part of two circles with. */
+/** The greatest count of a part of the circles, a total of them and a number card. */
+export const maxCount = 1000;
+/** The most a part not told is looked for where nothing told of the circles passes it. */
+export const commonCount = 100;
+/** The most numbers the box of numbers holds to fill a part of the circles with. */
 export const maxBox = 8;
 /** The most cards a part of two circles holds, as many as a phone's part of a circle lays. */
 export const maxInRegion = 6;
-/** The most ways a fork supposes the parts of two circles, as many as a lesson's fork offers. */
+/** The most cards a part of three circles holds: in one circle alone or in none, and in two or all three. */
+export const maxInThree = { alone: 4, shared: 3 } as const;
+/** The most totals of parts together a scene of circles tells: each two of three circles, all three and one more. */
+export const maxTotals = 5;
+/** The most ways a fork supposes the parts of the circles, as many as a lesson's fork offers. */
 export const maxWays = 4;
 /** The most characters of a circle's label, which the panel writes in lines over half its width. */
 export const maxCircleLabel = 32;
 
 /**
- * The parts of two circles that overlap, by their IDs: only in the first, in both, only in the
- * second, and outside both, inside the box round them.
+ * The parts of circles that overlap, by their IDs, each the circles it lies in and no other, line
+ * by line as the panel lays them: of two circles those of the first two alone; `out`, outside every
+ * circle, inside the box round them.
  */
-export const regionIds = ["in-1", "in-1-2", "in-2", "out"] as const;
+export const regionIds = [
+  "in-1",
+  "in-1-2",
+  "in-2",
+  "in-1-3",
+  "in-1-2-3",
+  "in-2-3",
+  "in-3",
+  "out",
+] as const;
 export type RegionId = (typeof regionIds)[number];
-/** The two circles, each with its label and its total, by their IDs. */
-export const circleIds = ["circle-1", "circle-2"] as const;
+/** The circles, two or three, each with its label and its total, by their IDs. */
+export const circleIds = ["circle-1", "circle-2", "circle-3"] as const;
+export type CircleId = (typeof circleIds)[number];
+/** The part of the total of some parts together, by its place in the scene's list from 0. */
+export const totalId = (i: number): `total-${number}` => `total-${i + 1}`;
 /** The box of numbers to fill a part with, its part's ID; a number of it is `number-<n>`. */
 export const numberBox = "box";
 export const numberId = (n: number): string => `number-${n}`;
 
-/** Which of the two circles each part lies in: the first's, the second's. */
-export const regionIn: Readonly<Record<RegionId, readonly [boolean, boolean]>> = {
-  "in-1": [true, false],
-  "in-1-2": [true, true],
-  "in-2": [false, true],
-  out: [false, false],
+/** Which of the circles each part lies in: the first's, the second's, the third's. */
+export const regionIn: Readonly<Record<RegionId, readonly [boolean, boolean, boolean]>> = {
+  "in-1": [true, false, false],
+  "in-1-2": [true, true, false],
+  "in-2": [false, true, false],
+  "in-1-3": [true, false, true],
+  "in-1-2-3": [true, true, true],
+  "in-2-3": [false, true, true],
+  "in-3": [false, false, true],
+  out: [false, false, false],
 };
+
+/** The parts of so many circles, in their order, the part outside where a box is round them. */
+export const regionsOf = (circles: number, boxed: boolean): readonly RegionId[] =>
+  regionIds.filter((id) => (id === "out" ? boxed : circles === 3 || !regionIn[id][2]));
 
 /** A circle's total: a whole number, a "?" asked, or none written. */
 export type Total = number | "?" | null;
 
-/** One of two circles: its label, its total and the condition a card meets to lie in it. */
+/** One of the circles: its label, its total and the condition a card meets to lie in it. */
 export interface CircleSet {
   readonly label: string;
   readonly total: Total;
@@ -88,23 +115,35 @@ export interface CircleSet {
   readonly of: Condition | null;
 }
 
-/** A way a fork supposes two circles: a count for each part it names, in the order of the parts. */
+/** A way a fork supposes the circles: a count for each part it names, in the order of the parts. */
 export type Way = { readonly [at in RegionId]?: number };
 
+/** A total of some parts of the circles together: its words, the parts it adds, its number or a "?" asked. */
+export interface PartsTotal {
+  readonly label: string;
+  /** The parts it adds, one or more, in their order. */
+  readonly regions: readonly RegionId[];
+  readonly total: number | "?";
+}
+
 /**
- * Two circles that overlap, each with its label and its total, and a box round them for the
- * outside where the scene names one: the cards of a group laid in the parts their signs put them
- * in, a count or a "?" written in a part, the parts and totals a tap fills with a number of a box
- * of numbers, and the ways a fork supposes the parts.
+ * Two or three circles that overlap, each with its label and its total, and a box round them for
+ * the outside where the scene names one: the cards of a group laid in the parts their signs put
+ * them in, a count or a "?" written in a part, the totals of some parts together, the parts and
+ * the circles' totals a tap fills with a number of a box of numbers, and the ways a fork supposes
+ * the parts.
  */
 export interface Circles {
-  readonly sets: readonly [CircleSet, CircleSet];
+  /** The circles, two or three. */
+  readonly sets: readonly CircleSet[];
   /** The box round the circles, its label and its total; null for none, and no part outside. */
   readonly outside: { readonly label: string | null; readonly total: Total } | null;
   /** The group whose cards the circles lay, by its ID; null for none. */
   readonly cards: string | null;
   /** What a part shows written in it beside its cards: a count or a "?". */
   readonly regions: ReadonlyMap<RegionId, number | "?">;
+  /** The totals of some parts together, as in two of three circles or in exactly one; none where empty. */
+  readonly totals: readonly PartsTotal[];
   /** The parts and the circles' totals a tap fills, and the numbers of the box; null for none. */
   readonly fill: { readonly at: readonly string[]; readonly numbers: readonly number[] } | null;
   /** The ways a fork supposes the parts, each once, none where the scene names none. */
@@ -134,7 +173,7 @@ export interface Card {
   readonly picture: string | null;
   /** A domino tile: its two halves, left and right, or top and bottom where it stands; null for none. */
   readonly tile: readonly [Half, Half] | null;
-  /** A number card of two circles: its whole number, drawn on a small card; null for none. */
+  /** A number card of the circles: its whole number, drawn on a small card; null for none. */
   readonly number: number | null;
   /** The value the card gives each sign of the scene, by the sign's ID. */
   readonly signs: ReadonlyMap<string, string>;
@@ -203,7 +242,7 @@ export interface Choose {
   readonly number: boolean;
   /** Whether a tap chooses the options that lay no count as well. */
   readonly options: boolean;
-  /** Whether a tap chooses a part of two circles as well. */
+  /** Whether a tap chooses a part of the circles as well. */
   readonly regions: boolean;
 }
 
@@ -258,7 +297,7 @@ export type Goal =
   | { readonly counts: Counts; readonly among: readonly string[] }
   | { readonly domino: Domino; readonly among: readonly string[] }
   | {
-      /** The parts of two circles whose counts the goal adds, in the order of the parts. */
+      /** The parts of the circles whose counts the goal adds, in the order of the parts. */
       readonly regions: readonly RegionId[];
       /** The least or the most the parts can hold together, where the givens leave it open. */
       readonly bound: "least" | "most" | null;
@@ -1007,7 +1046,7 @@ function readDomino(
 }
 
 /**
- * A goal of the count in parts of two circles: the parts it adds, each once, and the least or the
+ * A goal of the count in parts of the circles: the parts it adds, each once, and the least or the
  * most they can hold where it asks one. Whether the scene has those parts is the circles' reading.
  */
 function readRegionsGoal(
@@ -1021,7 +1060,7 @@ function readRegionsGoal(
     "/goal/regions",
     errors,
     new Set(regionIds),
-    "a part of two circles",
+    "a part of the circles",
     regionIds.length,
   );
   const bound =
@@ -1037,7 +1076,7 @@ function readRegionsGoal(
   return { regions, bound, among: [] };
 }
 
-/** A total of a circle or of the box round them: a whole number to 100, or a "?" asked. */
+/** A total of a circle or of the box round them: a whole number, or a "?" asked. */
 function readTotal(value: unknown, path: string, errors: SceneError[]): Total | undefined {
   if (value === undefined) return null;
   if (value === "?") return "?";
@@ -1045,11 +1084,11 @@ function readTotal(value: unknown, path: string, errors: SceneError[]): Total | 
 }
 
 /**
- * Two circles, read against the scene's signs and groups: two sets, each with its label, its total
- * and, where the circles lay a group's cards, the condition a card meets to lie in it; the box
- * round them; what each part shows; the parts and totals a tap fills, with the numbers of the box;
- * and the ways a fork supposes the parts. What follows from the cards' signs — which part each card
- * lies in — is the kind's to check.
+ * Two or three circles, read against the scene's signs and groups: the sets, each with its label,
+ * its total and, where the circles lay a group's cards, the condition a card meets to lie in it;
+ * the box round them; what each part shows; the totals of some parts together; the parts and
+ * circles' totals a tap fills, with the numbers of the box; and the ways a fork supposes the parts.
+ * What follows from the cards' signs — which part each card lies in — is the kind's to check.
  */
 function readCircles(
   value: unknown,
@@ -1064,7 +1103,7 @@ function readCircles(
     path,
     errors,
     ["sets"],
-    ["outside", "cards", "regions", "fill", "suppose"],
+    ["outside", "cards", "regions", "totals", "fill", "suppose"],
   );
   if (o === undefined) return undefined;
   const group = o.cards === undefined ? null : groups.find((g) => g.id === o.cards);
@@ -1083,7 +1122,7 @@ function readCircles(
       }
     });
   }
-  const listed = array(o.sets, pointer(path, "sets"), errors, 2, 2);
+  const listed = array(o.sets, pointer(path, "sets"), errors, 2, circleIds.length);
   const sets: CircleSet[] = [];
   listed?.forEach((item, i) => {
     const at = pointer(pointer(path, "sets"), i);
@@ -1120,9 +1159,8 @@ function readCircles(
         ? undefined
         : { label: named, total };
   }
-  const parts: readonly RegionId[] = regionIds.filter(
-    (id) => id !== "out" || o.outside !== undefined,
-  );
+  const parts = regionsOf(Array.isArray(o.sets) ? o.sets.length : 2, o.outside !== undefined);
+  const slots = [...circleIds.slice(0, listed?.length ?? 2), ...parts];
   const regions = new Map<RegionId, number | "?">();
   if (o.regions !== undefined) {
     const given = map(o.regions, pointer(path, "regions"), errors);
@@ -1136,26 +1174,70 @@ function readCircles(
       if (read !== undefined) regions.set(id as RegionId, read);
     }
   }
-  const fill = o.fill === undefined ? null : readFill(o.fill, errors, parts);
+  const totals = o.totals === undefined ? [] : readTotals(o.totals, errors, parts);
+  const fill = o.fill === undefined ? null : readFill(o.fill, errors, slots);
   const suppose = o.suppose === undefined ? [] : readWays(o.suppose, errors, parts);
   if (
     group === undefined ||
     listed === undefined ||
-    sets.length !== 2 ||
+    sets.length !== listed.length ||
     outside === undefined ||
+    totals === undefined ||
     fill === undefined ||
     suppose === undefined
   ) {
     return undefined;
   }
   return {
-    sets: [sets[0] as CircleSet, sets[1] as CircleSet],
+    sets,
     outside,
     cards: group?.id ?? null,
     regions,
+    totals,
     fill,
     suppose,
   };
+}
+
+/** The totals of some parts together, each its words, one part or more and its number, no parts twice. */
+function readTotals(
+  value: unknown,
+  errors: SceneError[],
+  parts: readonly RegionId[],
+): readonly PartsTotal[] | undefined {
+  const path = "/circles/totals";
+  const items = array(value, path, errors, 1, maxTotals);
+  if (items === undefined) return undefined;
+  const before = errors.length;
+  const seen = new Set<string>();
+  const totals = items.flatMap((item, i): PartsTotal[] => {
+    const at = pointer(path, i);
+    const o = object(item, at, errors, ["label", "regions", "total"]);
+    if (o === undefined) return [];
+    const named = label(o.label, pointer(at, "label"), errors, maxCircleLabel);
+    const added = ids(
+      o.regions,
+      pointer(at, "regions"),
+      errors,
+      new Set<string>(parts),
+      "a part of the circles",
+      parts.length,
+    );
+    const total = readTotal(o.total, pointer(at, "total"), errors);
+    if (named === undefined || added === undefined || total === undefined || total === null) {
+      return [];
+    }
+    // The parts in their own order, so one total is one JSON whatever order the scene names them
+    // in.
+    const regions = parts.filter((id) => added.includes(id));
+    const key = regions.join(" ");
+    if (seen.has(key)) {
+      errors.push({ path: pointer(at, "regions"), message: "these parts are given twice" });
+    }
+    seen.add(key);
+    return [{ label: named, regions, total }];
+  });
+  return errors.length > before ? undefined : totals;
 }
 
 /** The ways a fork supposes the parts, each a count for one part or more, and no way twice. */
@@ -1196,11 +1278,11 @@ function readWays(
   return errors.length > before ? undefined : ways;
 }
 
-/** The slots a tap fills, parts and circles' totals each once, and the box's numbers, each once. */
+/** The slots a tap fills, circles' totals and parts each once, and the box's numbers, each once. */
 function readFill(
   value: unknown,
   errors: SceneError[],
-  parts: readonly RegionId[],
+  slots: readonly string[],
 ): Circles["fill"] | undefined {
   const path = "/circles/fill";
   const o = object(value, path, errors, ["at", "numbers"]);
@@ -1209,9 +1291,9 @@ function readFill(
     o.at,
     pointer(path, "at"),
     errors,
-    new Set<string>([...parts, ...circleIds]),
+    new Set(slots),
     "a part of the circles or a circle",
-    parts.length + circleIds.length,
+    slots.length,
   );
   const items = array(o.numbers, pointer(path, "numbers"), errors, 1, maxBox);
   const numbers: number[] = [];
@@ -1229,8 +1311,7 @@ function readFill(
   });
   if (at === undefined || items === undefined || numbers.length !== items.length) return undefined;
   // The slots in the order the panel lays them, so one state is one JSON.
-  const order = [...circleIds, ...parts] as readonly string[];
-  return { at: order.filter((id) => at.includes(id)), numbers };
+  return { at: slots.filter((id) => at.includes(id)), numbers };
 }
 
 /** The groups a goal ranges over: those named, or every group but the one it learns from. */
@@ -1281,7 +1362,7 @@ export function readScene(input: unknown): Read<Scene> {
     ["groups", "signs", "options", "choose", "table", "goal", "place", "circles"],
   );
   if (o === undefined) return { ok: false, errors };
-  // A scene of two circles may hold no group; any other holds one at least.
+  // A scene of circles may hold no group; any other holds one at least.
   if (o.groups === undefined && o.circles === undefined) {
     errors.push({ path: "", message: 'the member "groups" is missing' });
     return { ok: false, errors };
@@ -1331,15 +1412,19 @@ export function readScene(input: unknown): Read<Scene> {
   return { ok: true, scene: { signs, groups, options, choose, table, goal, place, circles } };
 }
 
-/** Whether an ID is one the circles keep for their parts: a part, a circle, the box or a number of it. */
-const keptByCircles = (id: string): boolean =>
-  (regionIds as readonly string[]).includes(id) ||
-  (circleIds as readonly string[]).includes(id) ||
+/**
+ * Whether an ID is one the circles keep for their parts: a part, a circle, the box or a number of
+ * it, and the total of some parts together where the scene tells any.
+ */
+const keptByCircles = (circles: Circles, id: string): boolean =>
+  (regionsOf(circles.sets.length, true) as readonly string[]).includes(id) ||
+  (circleIds.slice(0, circles.sets.length) as readonly string[]).includes(id) ||
   id === numberBox ||
-  /^number-/.test(id);
+  /^number-/.test(id) ||
+  circles.totals.some((_, i) => totalId(i) === id);
 
 /**
- * What stands only beside two circles, or never beside them: a number card only in the circles'
+ * What stands only beside circles, or never beside them: a number card only in the circles'
  * group; a tap that chooses a part, and a goal of parts, only on circles, the goal's parts those
  * the scene has; and on circles no card, group or option of an ID the circles keep for their parts.
  */
@@ -1361,16 +1446,19 @@ function besideCircles(
   });
   if (circles === null) {
     if (scene.choose?.regions === true) {
-      errors.push({ path: "/choose/regions", message: "parts to choose only on two circles" });
+      errors.push({ path: "/choose/regions", message: "parts to choose only on circles" });
     }
     if (scene.goal !== null && "regions" in scene.goal) {
-      errors.push({ path: "/goal/regions", message: "a goal of parts only on two circles" });
+      errors.push({ path: "/goal/regions", message: "a goal of parts only on circles" });
     }
     return;
   }
-  if (scene.goal !== null && "regions" in scene.goal && circles.outside === null) {
-    if (scene.goal.regions.includes("out")) {
-      errors.push({ path: "/goal/regions", message: "a part outside only in a box round them" });
+  if (scene.goal !== null && "regions" in scene.goal) {
+    const parts = regionsOf(circles.sets.length, circles.outside !== null);
+    for (const id of scene.goal.regions.filter((at) => !parts.includes(at))) {
+      const message =
+        id === "out" ? "a part outside only in a box round them" : "a part of three circles";
+      errors.push({ path: "/goal/regions", message });
     }
   }
   const ids = [
@@ -1384,7 +1472,8 @@ function besideCircles(
     ...scene.options.map((o, i) => ({ id: o.id, path: pointer(pointer("/options", i), "id") })),
   ];
   for (const { id, path } of ids) {
-    if (keptByCircles(id)) errors.push({ path, message: "an ID the circles keep for their parts" });
+    if (keptByCircles(circles, id))
+      errors.push({ path, message: "an ID the circles keep for their parts" });
   }
 }
 

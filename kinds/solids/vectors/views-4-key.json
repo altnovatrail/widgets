@@ -1,0 +1,171 @@
+{
+  "description": "The Key of the lesson views of grade 4: a block of 4 by 3 by 3 painted all over, and how many cubes have two painted faces. Those between the corners of the twelve edges, 16; with the corners a learner counts 24, one for each edge 12, on the long edges alone 8. The options of its third step tint those with two, and those with two or three.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "saw": true
+    },
+    "suppose": true,
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 24
+      }
+    ],
+    "goal": {
+      "painted": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "sawn": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "painted": [2, 3]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2, 3]
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [2]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2]
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "24",
+          "eye": null,
+          "supposed": null,
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null,
+          "supposed": null,
+          "sawn": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "whole": 36,
+      "painted": [2, 10, 16, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 16, 0],
+        "middles": [0, 10, 0, 0],
+        "inside": [2, 0, 0, 0]
+      }
+    }
+  }
+}

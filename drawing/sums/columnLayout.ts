@@ -19,6 +19,8 @@ export interface ColumnSizes {
   /** The room the sign takes beside the operands, and the room over and under the rule. */
   readonly sign: number;
   readonly rule: number;
+  /** What a column of four cells across takes in their place, where the device has no room for them. */
+  readonly wide?: Pick<ColumnSizes, "cell" | "gap" | "carry" | "sign">;
 }
 
 /** How far a column's band reaches past its cells' sides. */
@@ -37,6 +39,13 @@ export interface ColumnBand {
   readonly column: number;
   readonly outline: readonly Point[];
 }
+
+/**
+ * The sizes of a column of so many cells across: those of the device, or, past the digits its room
+ * holds a box beside, narrower ones.
+ */
+export const columnSizes = (sizes: ColumnSizes, width: number): ColumnSizes =>
+  width > 3 && sizes.wide !== undefined ? { ...sizes, ...sizes.wide } : sizes;
 
 export interface ColumnLaid {
   readonly places: readonly ColumnPlace[];
@@ -59,7 +68,7 @@ const ORIGIN: Point = { x: 0, y: 0 };
  */
 export function columnLaid(
   scene: Scene,
-  s: ColumnSizes,
+  sizes: ColumnSizes,
   type: number,
   at: Point = ORIGIN,
 ): ColumnLaid {
@@ -67,9 +76,10 @@ export function columnLaid(
   if (column === null) {
     return { places: [], bands: [], figures: [], round: { x: 0, y: 0, width: 0, height: 0 } };
   }
+  const width = column.width;
+  const s = columnSizes(sizes, width);
   const { width: w, height: h } = s.cell;
   const pitch = w + s.gap;
-  const width = column.width;
   const operands = column.rows.length - 1;
   const left = (c: number): number => at.x + (width - c) * pitch;
   const top = at.y;

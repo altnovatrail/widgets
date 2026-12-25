@@ -637,6 +637,30 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Each half of Chromium's shares ran 15 minutes, three quarters of the shared limit. With `cells` apart a half has about 1,980 s of files, 11 minutes, and `cells`' four files, near four minutes each on three workers, about 8; the odd half took 671 s there.
 - The image's build is as slow as `snapshot.ubuntu.com`, whose packages its last step installs: in that run from two and a half minutes to more than the 30 of a job, on runners started at the same second. A job cancelled so is rerun, not mended.
 
+### 5.7. The lessons in three parts an engine
+
+**The measurement.** On `main` after epic E59, the run of the workflow CI 51670907264, 2026-12-24, with the lessons of three grades: each job from its `startedAt` to its `completedAt`, Vitest's `Duration` and each file's time from the jobs' logs. The parts are worked out from those times: the files dealt by the pinned Vitest's `--shard`, each part's files three at once, the largest file first, as Vitest starts files whose times it does not know. Laid so, the five checks as they ran come out within 2% of their `Duration`: 751 s for 758, 770 for 780, 832 for 846, 449 for 452, 484 for 488. Thirty-six lessons more are grade 3's 33 files and three of grade 2's under new names, each at its model's time.
+
+| Check, as it ran | The job | Vitest's `Duration` | Its files' time together |
+|---|---|---|---|
+| "TypeScript / lessons", three grades, Chromium | 13 min 52 s | 758 s | 2,232 s, 90 files |
+| "TypeScript / engines", grades 2 and 3 in it, WebKit | 14 min 16 s | 780 s | 2,299 s, 85 files |
+| "TypeScript / firefox", grades 2 and 3 in it, Firefox | 15 min 10 s | 846 s | 2,494 s, 85 files |
+| "TypeScript / webkit-lessons", grade 1 | 8 min 51 s | 452 s | 1,004 s, 33 files |
+| "TypeScript / firefox-lessons", grade 1 | 9 min 5 s | 488 s | 1,044 s, 33 files |
+
+| Dealt anew, Vitest's time worked out | The lessons as they are, by parts | With thirty-six more, by parts |
+|---|---|---|
+| Chromium's lessons, spec's conformance tests among them | 236, 241, 331 s | 322, 338, 395 s |
+| WebKit's lessons | 267, 274, 252 s | 365, 384, 374 s |
+| Firefox's lessons | 272, 280, 255 s | 372, 390, 383 s |
+| "TypeScript / engines" without the lessons, with spec's conformance tests | 407 s | the same |
+| "TypeScript / firefox" without the lessons, with spec's conformance tests | 475 s | the same |
+
+- A job adds 57 to 79 s to Vitest's time, so with thirty-six lessons more the longest part of the lessons is a job of about 8 minutes of its 20, and "TypeScript / firefox" one of about 9: each under half.
+- A lesson's file takes 8 to 49 s in Chromium, and spec's conformance tests, one file, 190 s there, 201 in WebKit and 234 in Firefox.
+- The size of a lesson's file tells nothing of its time: over the 90 files the correlation is 0.10 in Chromium, 0.11 in WebKit and 0.08 in Firefox.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`
@@ -1216,3 +1240,27 @@ The showings:
 
 - The cuts and the layers multiply, 16 by 8, and a net's folds do not pass 24, each beside every option and none: the largest is under a fifth of the states and a sixth of the work the limits allow.
 - The times are of a loaded machine; even so every scene ends within a second.
+
+### 16.3. A painted block, a track and a tower of dice
+
+**The measurement.** As 16.1, on 2026-12-25, the load average 125, but by a script of Node's own with the kind's source: `stateGraph` on each scene, the median of five runs in a row, and the work the least limit under which the graph is laid. The scenes are the vectors of grade 4's lessons of views and of nets with two of the kind's cases; a painted block of 3 by 4 by 3 whose two upper layers lift, beside six cards; and a die on seven squares with three flat faces of it and a supposition of dots, beside six cards, the most of a track.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `views-4-box`, sawn or whole, four cards | 10 | 5,735 | 4.3 |
+| `views-4-key`, four cards and a supposition | 10 | 6,565 | 7.1 |
+| `views-4-fork`, four cards and a supposition | 10 | 6,545 | 1.0 |
+| `solids-paint-lift`, two layers, two cards | 12 | 5,564 | 2.1 |
+| `nets-4-riddle`, two squares, four cards | 10 | 5,660 | 1.8 |
+| `nets-4-key`, four squares, four cards, dots of a flat face supposed; its three other questions alike | 140 | 238,372 | 10.9 |
+| `nets-4-fork`, three squares, four cards and a supposition of the die | 15 | 10,336 | 0.5 |
+| `nets-4-prints`, six squares, four cards | 30 | 19,380 | 11.4 |
+| `nets-4-tower-faces-that-touch`, five cards | 6 | 3,085 | 0.5 |
+| `nets-4-foam-die-five-rolls`, six squares, five cards | 36 | 27,160 | 13.6 |
+| `solids-track-cases`, six squares, dots of a flat face supposed | 126 | 181,308 | 369.6 |
+| the painted block with two layers, six cards | 28 | 25,912 | 14.2 |
+| seven squares, three flat faces, a supposition, six cards | 343 | 696,192 | 201.8 |
+
+- A tint and a die supposed add no state: with them listed as moves `views-4-fork` had 310 states and 1.6 million units of work.
+- The largest is under a tenth of the states and of the work the limits allow.
+- The times are of a loaded machine, and scatter more than the scenes differ; the key, the fork, the tower and the foam die of `nets` were measured at a load average of 65.

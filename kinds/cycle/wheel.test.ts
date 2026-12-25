@@ -675,6 +675,9 @@ describe("the tasks of the topic", () => {
     "calendar-cycle-big-wheel-september-to-october": "Wednesday",
     "calendar-cycle-farm-cheese-hundred-days": "Sunday",
     "calendar-cycle-snow-hut-built-in-december": "Monday",
+    // Of grade 4, the twins of its tasks over a year and over 29 February.
+    "calendar-cycle-first-strawberries": "Friday",
+    "calendar-cycle-bees-fly-out-after-snow": "Saturday",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -963,10 +966,10 @@ describe("the schema", () => {
     ]) {
       expect(stateValid(state), JSON.stringify(state)).toBe(false);
     }
-    for (const k of [["tue"], ["Monday000012"]] as Json[]) {
+    for (const k of [["tue"], ["Monday000012"], ["tue", "wed"]] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(true);
     }
-    for (const k of [["tue", "wed"], ["tue-wed"], [], "tue"] as Json[]) {
+    for (const k of [["tue", "tue"], ["tue-wed"], [], "tue"] as Json[]) {
       expect(keyValid(k), JSON.stringify(k)).toBe(false);
     }
   });

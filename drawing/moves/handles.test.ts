@@ -43,7 +43,10 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("pour" in move) return { name: "pour", args: move.pour };
   if ("lay" in move) return { name: "lay", args: { way: move.lay } };
   if ("choose" in move) return { name: "choose", args: { number: move.choose } };
-  return { name: "minute", args: { minutes: move.minute } };
+  if ("cross" in move) return { name: "cross", args: { riders: move.cross } };
+  if ("turn" in move) return { name: "turn", args: move.turn };
+  if ("minute" in move) return { name: "minute", args: { minutes: move.minute } };
+  return { name: "second", args: { seconds: move.second } };
 }
 
 fileOfHandles("moves", file, new Handles(widget()).list(), movesHandles, { spec });
@@ -53,9 +56,13 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
   const taken: [string, Json][] = [
     ["minute", {}],
     ["minute", { minutes: 60 }],
+    ["second", {}],
+    ["second", { seconds: 60 }],
     ["pour", { from: "big", to: "small" }],
     ["lay", { way: "small-first" }],
     ["choose", { number: 90 }],
+    ["cross", { riders: { rabbit: 2, "big-bear": 1 } }],
+    ["turn", { up: 0, down: 12 }],
   ];
   for (const [handle, args] of taken) expect(handles.fits(handle, args), handle).toBe(true);
   const past: [string, Json][] = [
@@ -65,7 +72,15 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["pour", { from: "big" }],
     ["minute", { minutes: 0 }],
     ["minute", { minutes: 61 }],
+    ["second", { seconds: 0 }],
+    ["second", { seconds: 61 }],
     ["show_answer", { from: "start" }],
+    ["cross", {}],
+    ["cross", { riders: {} }],
+    ["cross", { riders: { rabbit: 0 } }],
+    ["cross", { riders: { Rabbit: 1 } }],
+    ["turn", { up: 1 }],
+    ["turn", { up: 13, down: 0 }],
   ];
   for (const [handle, args] of past) {
     expect(handles.fits(handle, args), `${handle} ${JSON.stringify(args)}`).toBe(false);
@@ -96,7 +111,10 @@ describe("the handles of moves through the shell", () => {
     expect(await key.call("show_next", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
     expect(await key.call("show_answer", {}, 1)).toMatchObject({ outcome: "done", version: 1 });
     const [next, answer] = key.stand().shown;
-    expect(next).toEqual({ showing: { ...NOTHING, next: ["jug-big", "jug-small"] }, version: 1 });
+    expect(next).toEqual({
+      showing: { ...NOTHING, next: { pour: { from: "big", to: "small" } } },
+      version: 1,
+    });
     expect(answer?.showing.answer?.path.map(({ state }) => state.holds)).toEqual([
       { small: 3, big: 5 },
       { small: 0, big: 5 },
@@ -107,6 +125,12 @@ describe("the handles of moves through the shell", () => {
     expect(await road.call("show_minute", {}, 1)).toMatchObject({ outcome: "done" });
     expect(await road.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
     expect(road.stand().shown.at(-1)?.showing.answer?.path).toHaveLength(10);
+    const guess = await opened({ scene: scene("moves-train-riddle") });
+    expect(await guess.call("choose", { number: 4 }, 0)).toMatchObject({ state: { chosen: 4 } });
+    const train = await opened({ scene: scene("moves-train-key") });
+    expect(await train.call("second", { seconds: 6 }, 0)).toMatchObject({ state: { second: 6 } });
+    expect(await train.call("show_way", {}, 1)).toMatchObject({ outcome: "done" });
+    expect(train.stand().shown.at(-1)?.showing.way).toBe(true);
   });
 
   test("refuse a showing with nothing to show and a move the rules refuse", async () => {
@@ -127,6 +151,16 @@ describe("the handles of moves through the shell", () => {
     await refused("moves-pouring-key", "lay", "op-not-in-scene", { way: "one" });
     await refused("moves-pouring-key", "minute", "not-a-move");
     await refused("moves-motion-key", "minute", "met", { minutes: 8 });
+    await refused("moves-boat-key", "cross", "too-many", { riders: { bear: 1, rabbit: 1 } });
+    await refused("moves-boat-key", "show_minute", "no-road");
+    await refused("moves-train-key", "show_minute", "no-road");
+    await refused("moves-train-key", "second", "off", { seconds: 10 });
+    await refused("moves-motion-key", "show_way", "no-train");
+    await refused("moves-boat-never", "show_next", "no-answer");
+    await refused("moves-boat-breaks", "show_next", "no-answer");
+    await refused("moves-boat-fork", "show_answer", "no-goal");
+    await refused("moves-turned-key", "turn", "not-so-many", { up: 0, down: 3 });
+    await refused("moves-turned-never", "show_answer", "no-answer");
   });
 
   test("lay a hint as a highlight of parts the panel lays, and refuse one it does not lay", async () => {
@@ -136,6 +170,8 @@ describe("the handles of moves through the shell", () => {
       ["moves-pouring-fork", ["way-small-first"]],
       ["moves-motion-key", ["gap", "log.0.gap", "mover-dog"]],
       ["moves-motion-riddle", ["gap", "number-6"]],
+      ["moves-train-riddle", ["train-length", "number-4"]],
+      ["moves-train-key", ["place-3", "log.0.rest", "log.1.rest", "log.2.rest"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
@@ -157,6 +193,8 @@ describe("the handles of moves through the shell", () => {
       pour: { from: "five", to: "three" },
       lay: { way: "one" },
       choose: { number: 6 },
+      cross: { riders: { rabbit: 1 } },
+      turn: { up: 1, down: 0 },
     };
     for (const handle of movesHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

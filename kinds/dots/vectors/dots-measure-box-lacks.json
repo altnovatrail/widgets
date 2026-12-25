@@ -1,0 +1,30 @@
+{
+  "description": "A box that lacks the 3 a long side of the strip is.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    },
+    "box": [1, 2],
+    "operations": {
+      "measure": {}
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds how many short sides each side is: one is 3"
+      }
+    ]
+  }
+}

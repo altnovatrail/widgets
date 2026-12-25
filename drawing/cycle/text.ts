@@ -2,7 +2,8 @@
 // and the log of calls — on a dial a clock by its label or its ID with the time it shows, an hour
 // of it, the gap from an hour to the next, its two hands and its two buttons; on a wheel a day, a
 // gap, a sheet, the peg, the buttons and a cell of the strip; on a page or a strip of dates a date,
-// a column's heading and a row of weeks — and what a part shows of the state;
+// a column's heading and a row of weeks; of two clocks that part each clock, its hands, a line of
+// their table and the buttons — and what a part shows of the state;
 // the panel's name and its keys; and what it says of a tap the rules refuse.
 // A clock's label, a day's name and a sheet's tag are said as the scene gives them. A language it
 // lacks falls back to English.
@@ -14,6 +15,7 @@ import {
   type Time,
   timeText,
 } from "../../kinds/cycle/dial.js";
+import type { DriftClock } from "../../kinds/cycle/drift.js";
 import type { Mark } from "../../kinds/cycle/page.js";
 import { monthHops, nearHops, type Unit, weekDays } from "../../kinds/cycle/wheel.js";
 import { colourName, type Language, thingName } from "../line/text.js";
@@ -166,10 +168,12 @@ export type Reach =
 /**
  * What the panel says of a tap the rules refused, by their short code: a clock turned further from
  * its start than its scene lets it, or the peg hopped further, by the reach given; the peg hopped
- * off the dates a page or a strip lays; any other in general words.
+ * off the dates a page or a strip lays; two clocks turned back past the time they were set at; any
+ * other in general words.
  */
 export function refusal(reason: string, lang: Language, reach?: Reach): string {
   if (reason === "off-page") return pageWords[lang].offPage;
+  if (reason === "before-start") return driftWords[lang].before;
   if (reason !== "too-far" || reach === undefined) return words[lang].refused;
   if ("hours" in reach) return clockTooFar(reach.hours, lang);
   if ("fives" in reach) return words[lang].wholeHour;
@@ -336,6 +340,7 @@ const pageWords = {
     panel: "A month's page.",
     strip: "Dates.",
     offPage: "The peg stays on the dates.",
+    first: "the 1st",
   },
   ru: {
     blot: "клякса",
@@ -344,6 +349,7 @@ const pageWords = {
     panel: "Страница месяца.",
     strip: "Даты.",
     offPage: "Прищепка не уходит с дат.",
+    first: "1-е число",
   },
 } as const;
 
@@ -371,3 +377,44 @@ export const headLabel = (name: string | null, column: number, lang: Language): 
 /** A row of weeks of a page, from 1 at the top: "Week 3". */
 export const weekLabel = (week: number, lang: Language): string =>
   `${pageWords[lang].week} ${week}`;
+
+// The words of two clocks that part. The heads of their table are short, for a phone's columns.
+const driftWords = {
+  en: {
+    right: "Right clock",
+    wrong: "Wrong clock",
+    heads: { hours: "h", right: "Right", wrong: "Wrong" },
+    start: "At the start",
+    after: "After",
+    panel: "Two clocks and a table.",
+    before: "Both clocks were set at the start: they go no further back.",
+  },
+  ru: {
+    right: "Верные",
+    wrong: "Неверные",
+    heads: { hours: "ч", right: "Верные", wrong: "Неверные" },
+    start: "В начале",
+    after: "Через",
+    panel: "Двое часов и таблица.",
+    before: "Раньше начала часы не идут.",
+  },
+} as const;
+
+/** The panel's words of two clocks that part that are no part's label, in a language. */
+export const driftSaid = (lang: Language) => driftWords[lang];
+
+/** One of the two clocks: "Right clock", «Верные часы». */
+export const driftName = (clock: DriftClock, lang: Language): string =>
+  lang === "ru" ? `${driftWords.ru[clock]} часы` : driftWords[lang][clock];
+
+/** A hand of one of the two: "Wrong clock, long hand". */
+export const driftHandLabel = (clock: DriftClock, hand: "short" | "long", lang: Language): string =>
+  `${driftName(clock, lang)}, ${words[lang][hand]}`;
+
+/** A button that hops both: "1 hour on". */
+export const driftButtonLabel = (button: "back" | "on", lang: Language): string =>
+  words[lang][button];
+
+/** A line of the table, by the hours gone: "At the start", "After 3 h". */
+export const lineLabel = (hours: number, lang: Language): string =>
+  hours === 0 ? driftWords[lang].start : `${driftWords[lang].after} ${hoursCount(hours, lang)}`;

@@ -1,0 +1,61 @@
+{
+  "description": "IDs three circles keep for their parts given to a group and an option: a part of the third circle and a total of parts.",
+  "scene": {
+    "groups": [
+      {
+        "id": "in-1-3",
+        "cards": [
+          {
+            "id": "x",
+            "number": 3
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "id": "total-1",
+        "label": "5"
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "draw"
+        },
+        {
+          "label": "sing"
+        },
+        {
+          "label": "dance"
+        }
+      ],
+      "totals": [
+        {
+          "label": "two",
+          "regions": ["in-1-2", "in-1-3", "in-2-3"],
+          "total": 5
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/groups/0/cards/0/number",
+        "message": "a number card only in the group the circles lay"
+      },
+      {
+        "path": "/groups/0/id",
+        "message": "an ID the circles keep for their parts"
+      },
+      {
+        "path": "/options/0/id",
+        "message": "an ID the circles keep for their parts"
+      }
+    ]
+  }
+}

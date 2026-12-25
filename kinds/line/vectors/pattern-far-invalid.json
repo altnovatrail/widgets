@@ -35,7 +35,7 @@
       },
       {
         "path": "/goal/pattern/length",
-        "message": "a length only where the goal asks \"count\""
+        "message": "a length only where the goal asks \"count\" or \"total\""
       }
     ]
   }

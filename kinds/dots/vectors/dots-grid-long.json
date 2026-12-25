@@ -1,0 +1,30 @@
+{
+  "description": "Squares of the unit on a figure 14 squares long, too many to be drawn large enough to count.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [14, 0], [14, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 14
+        },
+        {
+          "length": 8
+        },
+        {},
+        {}
+      ],
+      "grid": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/grid",
+        "message": "a figure no longer than 12 squares"
+      }
+    ]
+  }
+}

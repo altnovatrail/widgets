@@ -1,0 +1,29 @@
+{
+  "description": "A stroke supposed beside the learner's own.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "operations": {
+      "draw": {},
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "no draw beside it: it lays its stroke where the learner's would lie"
+      }
+    ]
+  }
+}

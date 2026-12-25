@@ -381,6 +381,22 @@ describe("the braces and the answer", () => {
     expect(broken(["brace-1", "brace-2"])).toEqual([]);
   });
 
+  test("write a brace's number of four figures whole, and the greatest supposed in the same room", () => {
+    const scene = namedStrips("strips-thousands-more");
+    const at = (state: StripsState) =>
+      laid(scene, state, 298).braces.map((b) => ({ text: b.text, size: b.number.size }));
+    const [before, after] = [at(start(scene)), at(reached(scene, { suppose: { asked: 10_000 } }))];
+    expect(before.map((b) => b.text)).toEqual(["2250", "3750", "?"]);
+    expect(after.at(-1)?.text).toBe("10000");
+    expect(after.at(-1)?.size).toBeCloseTo(((before.at(-1)?.size as number) * 4) / 5, 9);
+    expect(after.slice(0, 2)).toEqual(before.slice(0, 2));
+    const four = at(reached(scene, { suppose: { asked: 5000 } })).at(-1);
+    expect(four).toEqual({ text: "5000", size: before.at(-1)?.size });
+    // No strip moves for it.
+    const bars = (state: StripsState) => laid(scene, state, 298).strips.map((s) => s.box);
+    expect(bars(reached(scene, { suppose: { asked: 10_000 } }))).toEqual(bars(start(scene)));
+  });
+
   test("say a number supposed, what it makes and the one it breaks", () => {
     const scene = namedStrips("equal-groups-3-fork");
     expect(looks(scene, {})).toMatchObject({ "three-1": "", "brace-1": "60", "brace-2": "asked" });
@@ -589,5 +605,19 @@ describe("the words of strips", () => {
       ]),
     );
     expect(said.find((part) => part.id === "stickers-1-1")?.look).toBe("crossed out");
+  });
+});
+
+describe("a brace a number breaks", () => {
+  test("is ringed clear of the strip's name over it", () => {
+    const scene = namedStrips("fractions-4-fork");
+    for (const width of WIDTHS) {
+      const l = laid(scene, reached(scene, { suppose: { unit: 120 } }), width);
+      const ring = stripsFigures(l, scene, undefined).find((one) => one.look === "strip-broken");
+      const { y, size } = l.strips[0]?.name ?? { y: 0, size: 0 };
+      // Half the ring's stroke runs past its box.
+      const top = (ring !== undefined && "y" in ring ? Number(ring.y) : 0) - 1.25;
+      expect(top - (y + size / 2), String(width)).toBeGreaterThanOrEqual(1);
+    }
   });
 });

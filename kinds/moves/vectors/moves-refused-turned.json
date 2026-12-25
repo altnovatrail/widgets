@@ -1,0 +1,50 @@
+{
+  "description": "What a row may not give: a look the set has not, a place past its end and one named twice, more turned at a move than stand there, a move of water and a goal of a river.",
+  "scene": {
+    "things": {
+      "look": "door",
+      "count": 4,
+      "up": [5, 2, 2],
+      "turn": 5
+    },
+    "moves": ["pour"],
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/things/look",
+        "message": "one of cup, card, lamp, disc"
+      },
+      {
+        "path": "/things/turn",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/things/up/0",
+        "message": "a whole number from 1 to 4"
+      },
+      {
+        "path": "/things/up/2",
+        "message": "a number named once"
+      },
+      {
+        "path": "/moves/0",
+        "message": "one of turn"
+      },
+      {
+        "path": "/goal/across",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal",
+        "message": "one goal, up or comes or never"
+      }
+    ]
+  }
+}

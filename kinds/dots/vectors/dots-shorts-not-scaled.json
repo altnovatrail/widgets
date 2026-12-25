@@ -1,0 +1,23 @@
+{
+  "description": "The short sides asked of a figure not drawn to scale.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 4], [0, 4]],
+      "sides": [{}, {}, {}, {}]
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shorts",
+        "message": "a figure drawn to scale, \"scaled\", whose sides are as long as drawn"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "A digit its test leaves open: 4?3 is shared by 3 with 2, 5 and 8.",
+  "scene": {
+    "number": {
+      "places": [4, "?", 3],
+      "by": [3],
+      "digit_sum": true
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "place-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "a number shared by 3 that one digit alone makes: two may stand on \"?\""
+      }
+    ]
+  }
+}

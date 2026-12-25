@@ -1,0 +1,48 @@
+{
+  "description": "The third task of a child's own of the lesson: seven islands joined by bridges. A walk over every bridge once begins and ends at B and F, so a new bridge between the two brings it home.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [12, 0],
+      "D": [0, 6],
+      "E": [6, 6],
+      "F": [12, 6],
+      "G": [9, 9]
+    },
+    "lines": [
+      ["A", "B", "C"],
+      ["A", "D"],
+      ["D", "E", "F"],
+      ["B", "E"],
+      ["C", "F"],
+      ["F", "G"],
+      ["E", "G"]
+    ],
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["point:B", "point:F"],
+    "asks": "parts",
+    "witness": {
+      "lines": {
+        "A": 2,
+        "B": 3,
+        "C": 2,
+        "D": 2,
+        "E": 4,
+        "F": 3,
+        "G": 2
+      },
+      "odd": ["B", "F"]
+    }
+  }
+}

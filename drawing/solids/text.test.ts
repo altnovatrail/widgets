@@ -127,9 +127,15 @@ describe("the panel's words", () => {
     expect(blockCubeLabel(4, 1, 2, "ru")).toBe("Кубик: место 4, ряд сзади 1, слой 2");
     expect(cutLabel("the tunnel", "en")).toBe("The tunnel");
     expect(cutLabel(null, "ru")).toBe("Вырез");
-    expect(panelLabel({ block: {}, net: null }, "ru")).toBe("Блок из кубиков.");
-    expect(panelLabel({ block: null, net: {} }, "en")).toBe("A shape to fold into a cube.");
-    expect(panelLabel({ block: null, net: null }, "en")).toBe("A building of cubes.");
+    expect(panelLabel({ block: {}, net: null, track: null, tower: null }, "ru")).toBe(
+      "Блок из кубиков.",
+    );
+    expect(panelLabel({ block: null, net: {}, track: null, tower: null }, "en")).toBe(
+      "A shape to fold into a cube.",
+    );
+    expect(panelLabel({ block: null, net: null, track: null, tower: null }, "en")).toBe(
+      "A building of cubes.",
+    );
   });
 
   test("say a net's squares, the cube they make, a shape and a cube of the box", () => {

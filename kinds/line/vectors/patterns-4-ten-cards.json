@@ -1,0 +1,124 @@
+{
+  "description": "Ten cards, the longest row joined in pairs, 7, 13, 19 … 61: five pairs of 68, 340, 32 states of the pairs in the solver's graph.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n7": {
+          "card": 7
+        },
+        "n13": {
+          "card": 13
+        },
+        "n19": {
+          "card": 19
+        },
+        "n25": {
+          "card": 25
+        },
+        "n31": {
+          "card": 31
+        },
+        "n37": {
+          "card": 37
+        },
+        "n43": {
+          "card": 43
+        },
+        "n49": {
+          "card": 49
+        },
+        "n55": {
+          "card": 55
+        },
+        "n61": {
+          "card": 61
+        }
+      },
+      "holds": ["n7", "n13", "n19", "n25", "n31", "n37", "n43", "n49", "n55", "n61"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 10]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 10]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 9]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 10], [2, 9]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 10], [2, 9], [3, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 10], [2, 9], [3, 8], [4, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 10], [2, 9], [3, 8], [4, 7], [5, 6]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 340,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 6
+      },
+      "row": [7, 13, 19, 25, 31, 37, 43, 49, 55, 61]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "description": "The first task of the learner's own of the lesson views of grade 4: a block of 4 by 3 by 2 painted yellow but for its bottom, and how many cubes have three painted faces, the 4 corners of the top layer. As if painted all over a learner counts 8.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 2],
+      "label": "no paint on the bottom",
+      "paint": ["top", "front", "back", "left", "right"],
+      "color": "yellow"
+    },
+    "box": [
+      {
+        "number": 4
+      },
+      {
+        "number": 6
+      },
+      {
+        "number": 7
+      },
+      {
+        "number": 8
+      },
+      {
+        "number": 10
+      }
+    ],
+    "goal": {
+      "painted": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "whole": 24,
+      "painted": [2, 8, 10, 4],
+      "places": {
+        "corners": [0, 0, 4, 4],
+        "edges": [0, 6, 6, 0],
+        "middles": [2, 2, 0, 0],
+        "inside": [0, 0, 0, 0]
+      }
+    }
+  }
+}

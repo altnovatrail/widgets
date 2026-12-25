@@ -1,0 +1,91 @@
+{
+  "description": "The fourth: the side of three equal steps 120 cm long and 60 high, drawn to scale: 40 by 20, 40 by 40 and 40 by 60, 4800.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 6], [0, 4], [4, 4], [4, 2], [8, 2], [8, 0], [12, 0], [12, 6]],
+      "sides": [
+        {
+          "ticks": 2
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "ticks": 2
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "ticks": 2
+        },
+        {
+          "ticks": 1
+        },
+        {
+          "length": 60
+        },
+        {
+          "length": 120
+        }
+      ],
+      "unit": "cm",
+      "scaled": true
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4800,
+    "asks": "value",
+    "witness": {
+      "sides": [20, 40, 20, 40, 20, 40, 60, 120],
+      "steps": [
+        {
+          "side": 1,
+          "length": 20,
+          "by": "scale",
+          "from": [7]
+        },
+        {
+          "side": 2,
+          "length": 40,
+          "by": "scale",
+          "from": [7]
+        },
+        {
+          "side": 3,
+          "length": 20,
+          "by": "scale",
+          "from": [7]
+        },
+        {
+          "side": 4,
+          "length": 40,
+          "by": "scale",
+          "from": [7]
+        },
+        {
+          "side": 5,
+          "length": 20,
+          "by": "scale",
+          "from": [7]
+        },
+        {
+          "side": 6,
+          "length": 40,
+          "by": "scale",
+          "from": [7]
+        }
+      ],
+      "rectangles": [[40, 20], [80, 20], [120, 20]]
+    }
+  }
+}

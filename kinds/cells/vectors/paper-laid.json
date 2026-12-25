@@ -1,0 +1,108 @@
+{
+  "description": "Paper laid folded and punched from the start with no picture beside it: a strip of 1 by 4 folded in half to the right, a hole on its last square, only shown. A step may still open it, and an option of a fork may suppose its open sheet.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["v2"],
+        "unfold": true,
+        "shown": true,
+        "laid": {
+          "folds": [
+            {
+              "line": "v2",
+              "lay": "left"
+            }
+          ],
+          "punches": ["A4"]
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [
+          {
+            "line": "v2",
+            "lay": "left"
+          }
+        ],
+        "punches": ["A4"],
+        "opened": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v2",
+              "lay": "left"
+            }
+          }
+        },
+        "refused": "no-more-folds"
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v2",
+                "lay": "left"
+              }
+            ],
+            "punches": ["A4"],
+            "opened": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": ["A3", "A4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v2",
+                "lay": "left"
+              }
+            ],
+            "punches": ["A4"],
+            "opened": 1,
+            "supposed": ["A3", "A4"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

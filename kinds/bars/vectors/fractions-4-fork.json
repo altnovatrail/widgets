@@ -1,0 +1,94 @@
+{
+  "description": "The first step of the fork of the lesson fractions, grade 4: three eighths of the postcards are ready, 120 of them, how many in one part? The bar stands in 8 equal units, the 120 over the first 3. A part of 120 and a part of 15, an eighth of the 120, break the brace; a part of 40 fits. Nothing asks: the scene has no \"?\" and no goal, for the next step asks the whole.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "cards",
+          "label": "All the postcards",
+          "units": 8
+        }
+      ],
+      "braces": [
+        {
+          "over": "cards",
+          "from": 1,
+          "to": 3,
+          "number": 120
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 120
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 120
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 15
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 40
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 40
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 320
+          }
+        },
+        "refused": "not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "320"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -3,14 +3,16 @@
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
 // kind refuses for a reason a schema cannot say — rows of unlike lengths, more cubes than the
 // kind's limit, an ID given twice, two things alike, a view given from a side that is not the
-// building's from it, a view or a side of the box the words give no caption, a view to look at or
-// a goal's view that is not one given from a side, a floor the ground does not tell, a building
-// that hides three cubes, a tower's top cube or room for a cube more, a wall the row cannot
-// become, a die that shows two faces alike or across, a flat face of a die seen from above alone
-// or given twice, the dots across asked of no flat face of "?", a block of more cubes than its
-// limit, a cut past it or out of sight, a layer to lift with no cube, a shape of squares that do not
-// join, a net that does not close, two views of no one building, a goal no thing of the box answers
-// or two do — may still match it.
+// building's from it, a view or a side of the box the words give no caption, a view to look at or a
+// goal's view that is not one given from a side, a floor the ground does not tell, a building that
+// hides three cubes, a tower's top cube or room for a cube more, a wall the row cannot become, a
+// die that shows two faces alike or across, a flat face of a die seen from above alone or given
+// twice, the dots across asked of no flat face of "?", a block of more cubes than its limit, a
+// painted one with a side of one cube or a face out of sight with no paint and no caption, a
+// supposition beside paint of the tint's colour, a track that comes to a square twice or to one the die hides, a tower whose highest die is none, a cut
+// past it or out of sight, a layer to lift with no cube, a shape of squares that do not join, a net
+// that does not close, two views of no one building, a goal no thing of the box answers or two do —
+// may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { colors, idPattern, maxIdLength, maxWords, pictures } from "../line/things.js";
@@ -21,6 +23,7 @@ import {
   maxCuts,
   maxHigh,
   maxLong,
+  maxWhole,
   maxWide,
   tunnels,
 } from "./block.js";
@@ -28,10 +31,19 @@ import { maxWall } from "./count.js";
 import { maxDots, outOfSight } from "./dice.js";
 import { maxNetSide, squaresInNet } from "./net.js";
 import {
+  blockFaces,
+  leastPainted,
+  maxPainted,
+  nearTint,
+  paintColors,
+  plainPaint,
+} from "./paint.js";
+import {
   besideIdStart,
   dieIdRefused,
   maxBeside,
   maxBox,
+  maxBuilt,
   maxCard,
   maxColumn,
   maxCubes,
@@ -46,10 +58,12 @@ import {
   squarePattern,
   viewIdEnd,
 } from "./scene.js";
+import { leastTower, mostTower } from "./tower.js";
+import { dieFaces, maxRolls, trackIdRefused, ways } from "./track.js";
 import { froms } from "./views.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.5";
+export const version = "1.6";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -155,6 +169,21 @@ const view = (
 
 const label = words("The view's caption.");
 
+// Whole numbers of painted faces of a cube.
+const paintedFaces = (description: string): Schema => ({
+  description,
+  type: "integer",
+  minimum: 0,
+  maximum: maxPainted,
+});
+
+const squareOfTrack = (description: string, minimum: number): Schema => ({
+  description,
+  type: "integer",
+  minimum,
+  maximum: maxRolls + 1,
+});
+
 // A form of a cut: the corners of a block, a tunnel through it, or cubes named.
 const cutForms = (more: Schema = {}, required: readonly string[] = []): readonly Schema[] => [
   {
@@ -243,7 +272,7 @@ export function solidsSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind solids",
     description:
-      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, or the shape of the box that folds into a cube. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+      "A building of cubes on a floor of squares, its towers in one, two or three rows with an arrow at the front where the words give one, and a building beside it; the squares the statement names it stands on, and the plan, the floor seen from above, which a learner fills with the numbers of the cards to choose, or which is given with every tower's number in place of the building drawn; the views of it the scene lays — a grid a learner paints, a view asked, a dashed box with \"?\", or a view given —; the row of options, the things a tap chooses among, pictures of the building, sides, buildings and number cards; the scene's words for the arrow and the captions; the sides and the plan the panel keeps room for; the view given that the eye's view is laid beside, where the building may be looked at from a side; or, in place of a building and its views, dice standing still, flat faces beside them, and the supposition of dots on a flat face; one die that rolls along a track of squares, and the supposition of it standing otherwise on the next; a tower of dice; a block of cubes by its three sizes, with cuts a learner takes out and layers, every one or those named, a learner lifts, or with paint on its faces, which a learner saws apart, and the supposition that tints cubes by their painted faces; or a net of six squares, which a learner folds from its bottom; and at most one goal: which picture of the box shows the building from a side or from above, which side names where a view given is seen from, which building gives every view the scene lays, a scene that lays no building of its own, how many cubes there are, the plan filled, how many cubes make the row a wall, the dots across from a face, on the faces in sight or on those out of sight, how many cubes of a block are left or missing to the full box, which of its layers are lifted, the most cubes two views allow, the square of a net across from another, the cube a net makes, the squares of it folded, the shape of the box that folds into a cube, how many cubes of a painted block have so many painted faces, the block sawn apart, what the die shows on a square of its track, the prints it leaves added up, the square it has come to, or the dots on the lying faces of a tower. Under $defs, a move and a state of the kind, and the form of a scene's key.",
     type: "object",
     properties: {
       building: {
@@ -310,7 +339,7 @@ export function solidsSchema(): Schema {
         ],
       },
       block: {
-        description: `A block of cubes by its three sizes, in place of a building, ${maxBlock} cubes at most: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.`,
+        description: `A block of cubes by its three sizes, in place of a building, ${maxBlock} cubes at most, or ${maxWhole} painted with nothing to saw or lift: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.`,
         type: "object",
         properties: {
           size: {
@@ -378,17 +407,44 @@ export function solidsSchema(): Schema {
             minItems: 1,
             maxItems: maxWide,
           },
+          paint: {
+            description: `The faces of the whole block with paint, each once and in this order, a block ${leastPainted} cubes at least along each side; with a face out of sight — the bottom, the back, the left — left out, the block's label tells it. A cube has a painted face for each of them it lies on.`,
+            type: "array",
+            items: { description: "A face of the block.", enum: [...blockFaces] },
+            minItems: 1,
+            maxItems: blockFaces.length,
+            uniqueItems: true,
+          },
+          color: {
+            description: `The colour of the paint, ${plainPaint} where the scene names none; no ${nearTint.join(" or ")} beside suppose, whose tint is amber.`,
+            enum: [...paintColors],
+          },
+          saw: {
+            description:
+              "A learner saws the painted block apart by the move saw, every layer laid beside the others as seen from above with the paint of each cube, and puts it together by it again; its button's part is saw.",
+            const: true,
+          },
           glass: {
             description: "The whole block drawn as a glass box round the cubes that stand in it.",
             const: true,
           },
         },
         required: ["size"],
-        dependentRequired: { glass: ["holds"] },
+        dependentRequired: { glass: ["holds"], saw: ["paint"], color: ["paint"] },
         not: {
           description:
-            "The cubes that stand beside what is gone or a cut, or a layer to lift in a glass box.",
+            "The cubes that stand beside what is gone or a cut, a layer to lift in a glass box or off a block to saw, or paint on a block not whole.",
           anyOf: [
+            {
+              description: "A block to saw, and layers to lift.",
+              properties: { saw: named("The block sawn."), lift: named("The layers to lift.") },
+              required: ["saw", "lift"],
+            },
+            ...["out", "cuts", "holds"].map((member) => ({
+              description: `Paint, and the member ${member}.`,
+              properties: { paint: named("The paint."), [member]: named(`The member ${member}.`) },
+              required: ["paint", member],
+            })),
             {
               description: "Cubes given, and cubes gone.",
               properties: { holds: named("The cubes that stand."), out: named("What is gone.") },
@@ -406,6 +462,58 @@ export function solidsSchema(): Schema {
             },
           ],
         },
+        unevaluatedProperties: false,
+      },
+      tower: {
+        description: `A tower of dice, one on another, in place of a building, ${leastTower} to ${mostTower} of them: each shows its front and its right, and the highest its top. Its parts are tower, each die from the table up tower-<place>, and each face in sight tower-<place>-<face>.`,
+        type: "object",
+        properties: {
+          label: words("Its caption in the lesson's language."),
+          dice: {
+            description: "The dice from the table up.",
+            type: "array",
+            items: {
+              description: "The faces in sight of a die, not alike and not across.",
+              type: "object",
+              properties: {
+                front: dots("The dots on its front."),
+                right: dots("The dots on its right."),
+              },
+              required: ["front", "right"],
+              unevaluatedProperties: false,
+            },
+            minItems: leastTower,
+            maxItems: mostTower,
+          },
+          top: dots("The dots on the top of the highest die."),
+        },
+        required: ["dice", "top"],
+        unevaluatedProperties: false,
+      },
+      track: {
+        description: `The track the scene's one die in view rolls along over its edges by the move roll, a square at a time, ${maxRolls} rolls at most: its squares have their numbers from 1, where the die stands at the start. Its parts are track, each square track-<number>, and the buttons roll and roll-back.`,
+        type: "object",
+        properties: {
+          ways: {
+            description:
+              "The way of each roll as the reader sees it, the front toward the reader; no square twice, and none two rows back and one place to the left of the first, which the die hides.",
+            type: "array",
+            items: { description: "A way.", enum: [...ways] },
+            minItems: 1,
+            maxItems: maxRolls,
+          },
+          prints: {
+            description:
+              "Each square the die has left shows the dots of the face that lay on it. The last square then has none the die left right behind it, nor behind that, nor one place to the left of either, whose print it would hide.",
+            const: true,
+          },
+          log: {
+            description:
+              "The die is drawn once more for each square it has come to, in a row under the track.",
+            const: true,
+          },
+        },
+        required: ["ways"],
         unevaluatedProperties: false,
       },
       net: {
@@ -696,12 +804,12 @@ export function solidsSchema(): Schema {
       },
       suppose: {
         description:
-          'The move suppose lays dots on a flat face of "?", as a fork\'s options play it, and the next move clears them.',
+          'The move suppose lays dots on a flat face of "?", a tint on the cubes of a painted block with so many painted faces, or the die standing otherwise on the next square of its track, as a fork\'s options play it, and the next move clears it.',
         const: true,
       },
       goal: {
         description:
-          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted and of squares folded is the fewest moves to them.",
+          "Which thing of the row of options answers — the picture of a side, the side a view is seen from, or the building of the views —, how many cubes there are or make the row a wall, the plan filled, the layers of a block lifted, the squares of a net folded, how many dots a die has across from a face or on the faces in sight or out of sight, how many cubes of a block are left or missing, the most cubes two views allow, or the square of a net across from another, the cube it makes or the shape that is one, how many cubes of a painted block have so many painted faces, the block sawn apart, what a die shows on a square of its track or leaves on them all, the square it has come to, or the dots on the lying faces of a tower. A thing or a number is read off the scene with no search, and a state meets the goal where that thing, or the card of that number, is chosen, or, for a picture, where a grid of that side is painted as the view shows, and for a wall where the cubes added make it; the key of the plan, of layers lifted, of squares folded, of a block sawn apart and of a square come to is the fewest moves to them.",
         oneOf: [
           { description: "The picture of a side.", $ref: "#/$defs/view-goal" },
           { description: "The side of a view.", $ref: "#/$defs/side-goal" },
@@ -719,6 +827,12 @@ export function solidsSchema(): Schema {
           { description: "The shape that folds.", $ref: "#/$defs/net-goal" },
           { description: "The cube a net makes.", $ref: "#/$defs/cube-goal" },
           { description: "The squares folded.", $ref: "#/$defs/folded-goal" },
+          { description: "The cubes with so many painted faces.", $ref: "#/$defs/painted-goal" },
+          { description: "The block sawn apart.", $ref: "#/$defs/sawn-goal" },
+          { description: "A face of the die on a square.", $ref: "#/$defs/lands-goal" },
+          { description: "The prints of the die added up.", $ref: "#/$defs/prints-goal" },
+          { description: "The square the die has come to.", $ref: "#/$defs/square-goal" },
+          { description: "The lying faces of a tower.", $ref: "#/$defs/lying-goal" },
         ],
         unevaluatedProperties: false,
       },
@@ -729,9 +843,74 @@ export function solidsSchema(): Schema {
       beside: ["building"],
       ground: ["building"],
       faces: ["dice"],
-      suppose: ["faces"],
+      track: ["dice"],
     },
     allOf: [
+      {
+        description:
+          "A supposition lays dots on a flat face, a tint on a painted block or a die on a track.",
+        not: {
+          description: "A supposition with none of them.",
+          ...has("suppose"),
+          not: {
+            description: "A flat face, a track or a painted block.",
+            anyOf: [
+              has("faces"),
+              has("track"),
+              {
+                description: "A painted block.",
+                properties: {
+                  block: {
+                    description: "The block.",
+                    anyOf: [has("paint")],
+                  },
+                },
+                required: ["block"],
+              },
+            ],
+          },
+        },
+      },
+      {
+        description: "One die rolls along the track, in view, no part of the track in its ID.",
+        not: {
+          description: "A track with another die, or one seen from above alone.",
+          ...has("track"),
+          not: {
+            description: "One die in view.",
+            properties: {
+              dice: {
+                description: "The dice.",
+                maxItems: 1,
+                items: {
+                  description: "The die.",
+                  allOf: [
+                    has("top"),
+                    {
+                      description: "Its ID.",
+                      properties: {
+                        id: {
+                          description: "No part of the track.",
+                          not: { description: "A part's start.", pattern: trackIdRefused.source },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+            required: ["dice"],
+          },
+        },
+      },
+      {
+        description: "A track asks what its die does, and no dots of a die that stands still.",
+        not: {
+          description: "A track with such a goal.",
+          ...has("track"),
+          anyOf: ["opposite", "seen", "hidden"].map((goal) => goalOf(`The goal ${goal}.`, goal)),
+        },
+      },
       {
         description: "The plan to fill frames the ground the statement names.",
         not: {
@@ -797,6 +976,9 @@ export function solidsSchema(): Schema {
       needs("lifted", ["block"], "The layers lifted are a block's."),
       needs("cube", ["net"], "The cube asked is made of the net."),
       needs("folded", ["net"], "The squares folded are a net's."),
+      needs("lands", ["track"], "What a die shows on a square is asked of a track."),
+      needs("prints", ["track"], "The prints are left on a track."),
+      needs("square", ["track"], "The square the die has come to is a track's."),
       {
         description: "The dots out of sight ask every die in view.",
         not: {
@@ -819,40 +1001,46 @@ export function solidsSchema(): Schema {
     oneOf: [
       {
         description:
-          "A building, and no goal of a building its views stand for or of a shape, and no dice, block or net.",
+          "A building, and no goal of a building its views stand for or of a shape, and no dice, tower, block or net.",
         properties: { building: named("The building.") },
         required: ["building"],
         not: {
-          description: "Such a goal, dice, a block or a net.",
+          description: "Such a goal, dice, a tower, a block or a net.",
           anyOf: [
             goalOf("A goal of no building laid.", "building", "most", "net"),
-            ...["dice", "block", "net"].map(has),
+            ...["dice", "tower", "block", "net"].map(has),
           ],
         },
       },
       alone(
         "dice",
         "Dice in place of a building: no building, views or room, and a goal of dice where the scene gives one.",
-        ["building", "views", "room", "block", "net"],
-        ...["opposite", "seen", "hidden"],
+        ["building", "views", "room", "tower", "block", "net"],
+        ...["opposite", "seen", "hidden", "lands", "prints", "square"],
+      ),
+      alone(
+        "tower",
+        "A tower of dice in place of a building, alone, and its goal where the scene gives one.",
+        ["building", "views", "room", "plan", "dice", "suppose", "block", "net"],
+        "lying",
       ),
       alone(
         "block",
         "A block of cubes in place of a building, alone, and a goal of it where the scene gives one.",
-        ["building", "views", "room", "plan", "dice", "net"],
-        ...["left", "count", "missing", "lifted"],
+        ["building", "views", "room", "plan", "dice", "tower", "net"],
+        ...["left", "count", "missing", "lifted", "painted", "sawn"],
       ),
       alone(
         "net",
         "A net in place of a building, alone, and a goal of it where the scene gives one.",
-        ["building", "views", "room", "plan", "dice", "block"],
+        ["building", "views", "room", "plan", "dice", "tower", "suppose", "block"],
         ...["opposite", "cube", "folded"],
       ),
       {
         ...goalOf("Shapes of six squares among the options alone, one of them a net.", "net"),
         not: {
           description: "Another thing laid.",
-          anyOf: ["building", "views", "room", "plan", "dice", "block", "net"].map(has),
+          anyOf: ["building", "views", "room", "plan", "dice", "tower", "block", "net"].map(has),
         },
       },
       {
@@ -881,8 +1069,8 @@ export function solidsSchema(): Schema {
         },
         required: ["goal", "views"],
         not: {
-          description: "A building, dice, a block or a net.",
-          anyOf: ["building", "dice", "block", "net"].map(has),
+          description: "A building, dice, a tower, a block or a net.",
+          anyOf: ["building", "dice", "tower", "block", "net"].map(has),
         },
       },
     ],
@@ -1052,6 +1240,56 @@ export function solidsSchema(): Schema {
         },
         required: ["folded"],
       },
+      "painted-goal": {
+        description:
+          "How many cubes of the painted block have exactly so many painted faces, none of them too: met where the card of that number is chosen.",
+        type: "object",
+        properties: { painted: paintedFaces("How many painted faces.") },
+        required: ["painted"],
+      },
+      "sawn-goal": plainGoal(
+        "sawn",
+        "The painted block sawn apart, as a step of a lesson asks before the count: met whatever is chosen, the key the fewest moves to it.",
+        "The block sawn asked.",
+      ),
+      "lands-goal": {
+        description:
+          "How many dots a face of the die shows on a square of the track, once it has rolled there: met where the card of that number is chosen, wherever the die stands.",
+        type: "object",
+        properties: {
+          lands: {
+            description: "The face and the square.",
+            type: "object",
+            properties: {
+              face: {
+                description: "The face, as the die stands on the square.",
+                enum: [...dieFaces],
+              },
+              square: squareOfTrack("The square, by its number.", 2),
+            },
+            required: ["face", "square"],
+            unevaluatedProperties: false,
+          },
+        },
+        required: ["lands"],
+      },
+      "prints-goal": plainGoal(
+        "prints",
+        "The dots of the lowest face of the die on every square of the track added up, the first and the last too: met where the card of that number is chosen.",
+        "The prints asked.",
+      ),
+      "square-goal": {
+        description:
+          "The die come to this square of the track, as a step of a lesson asks before the question: met whatever is chosen, the key the fewest moves to it.",
+        type: "object",
+        properties: { square: squareOfTrack("The square, by its number.", 2) },
+        required: ["square"],
+      },
+      "lying-goal": plainGoal(
+        "lying",
+        "How many dots the lying faces of the tower's dice have in all, the top and the bottom of each but the top of the highest: met where the card of that number is chosen.",
+        "The lying faces asked.",
+      ),
       "seen-goal": {
         description:
           "How many dots the faces of the dice in sight have in all: met where the card of that number is chosen.",
@@ -1142,7 +1380,7 @@ export function solidsSchema(): Schema {
       },
       move: {
         description:
-          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; dots supposed on a flat face; a cut taken out of a block or put back; a layer of it lifted or laid back; or a square of a net folded or unfolded.",
+          "A tap on a square of a grid to paint, which paints it or empties it, or on a thing among the options, which chooses it, the one chosen again let go; the eye put at a side, on a scene that names a view to look at; a card's number written on a square of the plan; a cube put on a tower of a wall; dots supposed on a flat face; a cut taken out of a block or put back; a layer of it lifted or laid back; a square of a net folded or unfolded; a painted block sawn apart or put together; or the die rolled to a square next to its own.",
         oneOf: [
           {
             description: "A tap on a square of a grid to paint.",
@@ -1191,7 +1429,7 @@ export function solidsSchema(): Schema {
                     description: "The card's number.",
                     type: "integer",
                     minimum: 0,
-                    maximum: maxCard,
+                    maximum: maxBuilt,
                   },
                 },
                 required: ["at", "number"],
@@ -1216,11 +1454,11 @@ export function solidsSchema(): Schema {
           },
           {
             description:
-              'Dots supposed on a flat face of "?", which no tap makes: the same again leaves them, and the next move clears them.',
+              'Dots supposed on a flat face of "?", cubes tinted by their painted faces or the die supposed on the next square, which no tap makes: the same again leaves it, and the next move clears it.',
             type: "object",
             properties: {
               suppose: {
-                description: "The face and the dots.",
+                description: "What is supposed.",
                 $ref: "#/$defs/supposed",
                 unevaluatedProperties: false,
               },
@@ -1251,6 +1489,21 @@ export function solidsSchema(): Schema {
             required: ["fold"],
             maxProperties: 1,
           },
+          {
+            description: "A tap on the button: the painted block sawn apart, or put together.",
+            type: "object",
+            properties: { saw: { description: "The block.", const: true } },
+            required: ["saw"],
+            maxProperties: 1,
+          },
+          {
+            description:
+              "A tap on a button: the die rolled over its edge to the next square of the track, or back to the one before.",
+            type: "object",
+            properties: { roll: squareOfTrack("The square it comes to, by its number.", 1) },
+            required: ["roll"],
+            maxProperties: 1,
+          },
         ],
       },
       level: {
@@ -1268,17 +1521,51 @@ export function solidsSchema(): Schema {
         uniqueItems: true,
       },
       supposed: {
-        description: "Dots supposed on a flat face.",
-        type: "object",
-        properties: {
-          face: id("The flat face's ID."),
-          dots: dots("The dots supposed."),
-        },
-        required: ["face", "dots"],
+        description: "What a fork's option supposes.",
+        oneOf: [
+          {
+            description: "Dots on a flat face.",
+            type: "object",
+            properties: {
+              face: id("The flat face's ID."),
+              dots: dots("The dots supposed."),
+            },
+            required: ["face", "dots"],
+          },
+          {
+            description: "A tint on the cubes of a painted block with so many painted faces.",
+            type: "object",
+            properties: {
+              painted: {
+                description: "How many painted faces, each number once from the least.",
+                type: "array",
+                items: paintedFaces("Painted faces."),
+                minItems: 1,
+                maxItems: maxPainted + 1,
+                uniqueItems: true,
+              },
+              all: {
+                description: "Counted as if every face of the block had paint.",
+                const: true,
+              },
+            },
+            required: ["painted"],
+          },
+          {
+            description:
+              "The die standing otherwise on the next square, its right face told by the two.",
+            type: "object",
+            properties: {
+              top: dots("The dots on its top."),
+              front: dots("The dots on its front."),
+            },
+            required: ["top", "front"],
+          },
+        ],
       },
       state: {
         description:
-          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; on a scene that names the supposition, the dots supposed; on a block, the cuts taken where it names some and the layers lifted where they lift; and on a net with a bottom, the squares folded.",
+          "The squares painted on each grid to paint, the thing chosen and the side the building is looked at from; on a scene that lays the plan, the numbers written on it; on a scene whose goal is a wall, the cubes added; on a scene that names the supposition, the dots supposed; on a block, the cuts taken where it names some and the layers lifted where they lift, or whether a painted one is sawn apart; on a net with a bottom, the squares folded; and on a track, the square the die stands on.",
         type: "object",
         properties: {
           painted: {
@@ -1340,9 +1627,9 @@ export function solidsSchema(): Schema {
           },
           supposed: {
             description:
-              "On a scene that names the supposition, the dots supposed on a flat face, or null where none are.",
+              "On a scene that names the supposition, what is supposed, or null where nothing is.",
             anyOf: [
-              { description: "The dots supposed.", $ref: "#/$defs/supposed" },
+              { description: "What is supposed.", $ref: "#/$defs/supposed" },
               { description: "None.", type: "null" },
             ],
             unevaluatedProperties: false,
@@ -1368,12 +1655,14 @@ export function solidsSchema(): Schema {
             maxItems: squaresInNet - 1,
             uniqueItems: true,
           },
+          sawn: { description: "Whether the painted block is sawn apart.", type: "boolean" },
+          square: squareOfTrack("The square of the track the die stands on, by its number.", 1),
         },
         required: ["painted", "chosen", "eye"],
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted or to the squares folded; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the thing among the options that answers the goal, the one ID of the key; how many cubes there are or make a wall, or are left, missing or the most, read off the scene, or the fewest moves to the plan filled, to the layers lifted, to the squares folded, to the block sawn apart or to the square come to; or unreachable, where no moves reach it.",
         oneOf: [
           // The search core's whole number and its unreachable.
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,

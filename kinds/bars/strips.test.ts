@@ -8,7 +8,7 @@ import type { SceneError } from "../../cores/kind.ts";
 import { prove, stateGraph } from "../../cores/search.ts";
 import { tried } from "./amounts.ts";
 import { bars, limit, things } from "./index.ts";
-import { type AnyMove, isStrips } from "./modes.ts";
+import { type AnyMove, isStrips, isThings } from "./modes.ts";
 import { offered, parts } from "./parts.ts";
 import {
   played,
@@ -473,6 +473,58 @@ describe("what the numbers of a scene come to", () => {
     expect(errorsOf(more(10, 30))).toEqual([]);
     expect(errorsOf(more(10, 40))[0]?.message).toMatch(/12th/);
   });
+
+  test("refuse parts too thin for a number of four figures", () => {
+    const units = (count: number, whole: number, more: object = {}) => ({
+      strips: {
+        bars: [{ id: "a", units: count }],
+        braces: [
+          { over: "a", number: whole },
+          { over: "a", from: 1, to: 1, number: "?" },
+        ],
+      },
+      ...more,
+    });
+    const thin = (most: number) => ({
+      path: "/strips/bars/0",
+      message: `equal parts no thinner than a ${most}th of the longest strip`,
+    });
+    expect(errorsOf(units(9, 9900))).toEqual([]);
+    expect(errorsOf(units(10, 10_000))).toEqual([thin(9)]);
+    // Parts of three figures go on to twelve, but not where the learner may write four in them.
+    const write = (n: number) => ({ operations: { write: { numbers: [800, n] } } });
+    expect(errorsOf(units(12, 9600, write(700)))).toEqual([]);
+    for (const n of [1000, 1200]) {
+      expect(errorsOf(units(12, 9600, write(n)))).toEqual([thin(9)]);
+    }
+    // Beside a brace by all the strips, whose number takes of their width, fewer.
+    const beside = (count: number) => ({
+      strips: {
+        bars: [
+          { id: "a", units: count },
+          { id: "b", more: 1100 },
+        ],
+        unit: 1100,
+        braces: [{ all: true, number: "?" }],
+      },
+    });
+    expect(errorsOf(beside(7))).toEqual([]);
+    expect(errorsOf(beside(8))[0]).toEqual(thin(7));
+    // So are the pieces of a size and a part beside the units.
+    const by = (size: number) => ({
+      strips: { bars: [{ id: "a", by: size }], braces: [{ over: "a", number: 10_000 }] },
+    });
+    expect(errorsOf(by(1200))).toEqual([]);
+    expect(errorsOf(by(1000))).toEqual([thin(9)]);
+    const more = (n: number) => ({
+      strips: { bars: [{ id: "a", units: 1, more: n }], unit: 8900 },
+    });
+
+    expect(errorsOf(more(1100))[0]).toMatchObject({ path: "/strips/bars/0/more" });
+    expect(errorsOf({ strips: { bars: [{ id: "a", units: 1, more: 1100 }], unit: 8800 } })).toEqual(
+      [],
+    );
+  });
 });
 
 describe("the moves on strips", () => {
@@ -645,7 +697,7 @@ describe("the two modes as one kind", () => {
   test("answer a scene of things as its own kind does", () => {
     const one = bars.read(rows);
     expect(one).toEqual(things.read(rows));
-    if (!one.ok || isStrips(one.scene)) throw new Error("a scene of things");
+    if (!one.ok || !isThings(one.scene)) throw new Error("a scene of things");
     const { scene } = one;
     const start = things.start(scene);
     expect(bars.start(scene)).toEqual(start);
@@ -659,6 +711,7 @@ describe("the two modes as one kind", () => {
       { write: 3 },
       { cut: { bar: "a", count: 1 } },
       { take: { bar: "a", count: 1 } },
+      { swap: { count: 1 } },
     ]) {
       expect(bars.play(scene, start, move as AnyMove, at)).toEqual({
         ok: false,

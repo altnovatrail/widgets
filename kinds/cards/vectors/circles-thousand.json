@@ -1,0 +1,117 @@
+{
+  "description": "Two circles in a school of 1000: 640 children swim, 520 skate and 130 do neither, so 290 do both. Four figures stand in a part and in a slot of a phone.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "swim",
+          "total": 640
+        },
+        {
+          "label": "skate",
+          "total": 520
+        }
+      ],
+      "outside": {
+        "label": "a school",
+        "total": 1000
+      },
+      "regions": {
+        "out": 130
+      },
+      "fill": {
+        "at": ["in-1", "in-1-2", "in-2"],
+        "numbers": [230, 290, 350, 1000]
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 1000
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 1000
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 290
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 290
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 350
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 350,
+            "in-1-2": 290
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 230
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 350,
+            "in-1-2": 290,
+            "in-2": 230
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 290,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 350,
+        "in-1-2": 290,
+        "in-2": 230,
+        "out": 130
+      }
+    }
+  }
+}

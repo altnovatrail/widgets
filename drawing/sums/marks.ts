@@ -1,7 +1,7 @@
 // The marks of the panel of sums, worked out with no DOM: which parts are marked — the part a fork's
 // supposition breaks at, the place chosen for the next card, a lesson's parts and its next tap, the
 // tutor's highlights and the keys' cursor — and the shape each is drawn as round its part: a
-// circle round a circle of a magic figure, a pill round a sum's tag, the band of a line widened
+// circle round a circle of a magic figure, a pill round a sum's tag or a number's test, the band of a line widened
 // round it, a rectangle with its corners a little round round a brick, a card's cell or the box;
 // on a target a circle round a ring's outer edge or a dart, a pill round an option, a rectangle
 // round a board or its total.
@@ -16,7 +16,7 @@ import { allMarks, type Mark } from "../solver.js";
 import { movedParts } from "./gesture.js";
 
 /**
- * Every mark on the panel, in the order it lays them, the last over the others: the part a
+ * Every mark on the panel, in the order it lays them, the last over the others: the parts a
  * supposition breaks at, the place chosen — every cell of a letter, which its digit goes into at
  * once —, a lesson's parts and its next tap where the step shows
  * the best path, the tutor's highlights and the keys' cursor.
@@ -29,10 +29,10 @@ export function panelMarks(
   cursor: string | undefined,
   onTarget = false,
 ): readonly Mark[] {
-  const ring = laid?.ring ?? null;
+  const breaks = laid === null || laid.ring === null ? [] : [laid.ring, ...(laid.also ?? [])];
   const moved = (stage: { readonly move: Move }) => movedParts(stage, onTarget);
   return [
-    ...(ring === null ? [] : [{ id: ring, kind: "break" }]),
+    ...breaks.map((id) => ({ id, kind: "break" })),
     ...chosen.map((id) => ({ id, kind: "picked" })),
     ...allMarks(moved, lesson, undefined, highlights, cursor),
   ];
@@ -64,7 +64,8 @@ const OUT: Readonly<Record<string, number>> = {
 const TOUCHING = 4;
 
 /** The parts whose marks are drawn further in. */
-const CLOSE = /^((brick|box|cell|carry|column|place)-|line-(row|column|diagonal)-\d)/;
+const CLOSE =
+  /^((brick|box|cell|carry|column|place|test)-|digit-sum$|line-(row|column|diagonal)-\d)/;
 
 /** Whether a part's marks are drawn further in: a box of a grid is a slot with an outline. */
 const isClose = (part: Pick<StagePart, "id" | "outline">): boolean =>
@@ -120,6 +121,6 @@ export function markShape(
     },
     panel,
   );
-  const round = id.startsWith("slot-") || id.startsWith("sum-") || roundOnTarget;
+  const round = /^(slot|sum|test)-/.test(id) || roundOnTarget;
   return { rect: { ...rect, r: round ? Math.min(rect.width, rect.height) / 2 : CORNER + base } };
 }

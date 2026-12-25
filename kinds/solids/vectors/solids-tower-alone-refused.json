@@ -1,0 +1,49 @@
+{
+  "description": "A tower beside dice and with a goal of dice.",
+  "scene": {
+    "tower": {
+      "dice": [
+        {
+          "front": 2,
+          "right": 3
+        },
+        {
+          "front": 1,
+          "right": 3
+        }
+      ],
+      "top": 5
+    },
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "box": [
+      {
+        "number": 3
+      }
+    ],
+    "goal": {
+      "seen": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/dice",
+        "message": "none: the scene lays a tower of dice alone"
+      },
+      {
+        "path": "/goal",
+        "message": "a goal of a tower of dice: lying"
+      }
+    ]
+  }
+}

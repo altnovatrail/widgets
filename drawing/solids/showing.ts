@@ -1,20 +1,24 @@
 // What the panel of solids shows of the state where the layout lays each figure, worked out with no
 // DOM: the building from the eye, or the plan given in its place, the cubes put on a wall, the
-// squares painted, the eye's view with
-// its ring beside the view a look is laid beside, the numbers written on the plan and the square
-// chosen there, a supposition's dots and its rings on the dice, the cuts taken out of a block and
-// its layers lifted, the squares of a net folded and the cube they make so far, and over them what
-// a showing of the solver's lays; every part with its label, what it
-// shows of the state and, for a part drawn in depth, its faces in sight as its outline; and the
-// marks on parts — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and
-// the keys' cursor —, each round its part at a distance of its own. No part moves with the state but
-// a tower of a wall, which grows by the cubes put on it within the room of the whole wall, and what
-// a layer lifted takes up with it.
+// squares painted, the eye's view with its ring beside the view a look is laid beside, the numbers
+// written on the plan and the square chosen there, a supposition's dots and its rings on the dice,
+// the cuts taken out of a block and its layers lifted, a painted one sawn apart, the die where it
+// has rolled on its track, the squares of a net folded and the cube they make so far, and over them
+// what a showing of the solver's lays; every part with its label, what it shows of the state and,
+// for a part drawn in depth, its faces in sight as its outline; and the marks on parts — the thing
+// chosen, a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —, each
+// round its part at a distance of its own. No part moves with the state but a tower of a wall,
+// which grows by the cubes put on it within the room of the whole wall, what a layer lifted takes
+// up with it, the cubes of a block sawn apart and a die that rolls.
 
-import { cutPart, layerPart } from "../../kinds/solids/block.js";
-import { eyeView, type Move, type State, supposition } from "../../kinds/solids/kind.js";
+import { type Block, cutPart, layerPart } from "../../kinds/solids/block.js";
+import { facePart } from "../../kinds/solids/dice.js";
+import { eyeView, type Move, type State, squareOf, supposition } from "../../kinds/solids/kind.js";
 import { netPart } from "../../kinds/solids/net.js";
+import { type PaintSupposed, sawPart, supposesCube } from "../../kinds/solids/paint.js";
 import { boxPart, type Scene } from "../../kinds/solids/scene.js";
+import type { Cube } from "../../kinds/solids/sight.js";
+import { dieOn, rollBackPart, rollPart, turnedTo } from "../../kinds/solids/track.js";
 import { type Rows, rowName } from "../../kinds/solids/views.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Box, Point } from "../frame.js";
@@ -23,27 +27,38 @@ import { allMarks, type Mark } from "../solver.js";
 import type { Showing } from "./answer.js";
 import { layBlock } from "./block.js";
 import { type LaidBuilding, type LaidTower, layBuilding, polygon } from "./building.js";
+import { buttonFigures, layButtons } from "./buttons.js";
 import { countFigures } from "./counting.js";
-import { layDice } from "./die.js";
+import { type LaidDie, type LaidFlat, layDice, layFlat, outset, ringOff } from "./die.js";
 import { captionUnder, layEye, layView, rings } from "./grid.js";
 import { type Layout, PANEL } from "./layout.js";
 import { type Figure, layFold, layNet } from "./net.js";
 import { type LaidPlan, layPlan, planAnswer, planMakers, planPart } from "./plan.js";
+import { laySawn } from "./sawn.js";
 import {
   arrowLabel,
   blockCubeLabel,
   cubeLabel,
   cubesWords,
   cutLabel,
+  dieLabel,
+  faceLabel,
   foldedWords,
   foldLabel,
   type Language,
   layerLabel,
+  paintWords,
   said,
   squareName,
+  supposedSaid,
   supposedWords,
+  towerDieLabel,
   towerLabel,
+  trackSquareLabel,
+  trackWords,
 } from "./text.js";
+import { layDiceTower } from "./tower.js";
+import { layLog, layTrack } from "./track.js";
 import { layWall } from "./wall.js";
 
 export { inPanel, markBox } from "../expr/showing.js";
@@ -116,8 +131,21 @@ function shownBlock(
   const frame = l.block;
   if (frame === null) return { figures: [], parts: [] };
   const w = said(lang);
-  const now = { taken: state.taken ?? [], lifted: state.lifted ?? [] };
+  const { supposed: laidDown = null } = state;
+  const supposed = laidDown !== null && "painted" in laidDown ? laidDown : null;
+  const caption = captionUnder(frame.room, frame.caption, l.sizes).figures;
+  const buttons = shownButtons(scene, state, l, lang, outlined);
+  if (frame.sawn !== null && state.sawn === true) {
+    const own = shownSawn(frame.block, supposed, frame.sawn, l, lang, outlined);
+    return {
+      figures: [...own.figures, ...caption, ...buttons.figures],
+      parts: [...own.parts, ...buttons.parts],
+    };
+  }
+  const now = { taken: state.taken ?? [], lifted: state.lifted ?? [], supposed };
   const laid = layBlock(frame.block, now, frame.options, frame.at);
+  const counted = (cube: Cube) =>
+    supposed !== null && supposesCube(frame.block, frame.block.paint, supposed, cube);
   const parts: ShownPart[] = [
     ...laid.layers.map((layer) => ({
       id: layer.id,
@@ -131,7 +159,7 @@ function shownBlock(
       label: blockCubeLabel(cube.x + 1, cube.y + 1, cube.z + 1, lang),
       box,
       outline: faces,
-      look: "",
+      look: counted(cube) ? supposedSaid(lang) : "",
     })),
     ...laid.cuts.map((cut) => ({
       id: cut.id,
@@ -140,11 +168,192 @@ function shownBlock(
       outline: cut.faces,
       look: cut.taken ? w.taken : "",
     })),
+    ...buttons.parts,
     ...arrowPart(scene, laid, lang),
   ];
-  const caption = captionUnder(frame.laid.box, frame.caption, l.sizes).figures;
-  const outlines = makersOutlined(laid.layers, outlined);
-  return { figures: [...laid.figures, ...outlines, ...caption], parts };
+  const outlines = makersOutlined([...laid.layers, ...laid.cubes], outlined);
+  return { figures: [...laid.figures, ...outlines, ...caption, ...buttons.figures], parts };
+}
+
+/**
+ * The block sawn apart: its layers and every cube with its painted faces, those outlined and those
+ * supposed.
+ */
+function shownSawn(
+  block: Block,
+  supposed: PaintSupposed | null,
+  { at, width }: { readonly at: Point; readonly width: number },
+  l: Layout,
+  lang: Language,
+  outlined: readonly string[],
+): Shown {
+  const laid = laySawn(block, supposed, l.sizes, width, at, lang);
+  const parts: ShownPart[] = [
+    ...laid.layers.map((layer) => ({
+      id: layer.id,
+      label: layerLabel(layer.level, layer.cubes, lang),
+      box: layer.box,
+      outline: layer.faces,
+      look: "",
+    })),
+    ...laid.cubes.map(({ id, box, faces, cube, painted }) => {
+      const counted = supposed !== null && supposesCube(block, block.paint, supposed, cube);
+      const paint = paintWords(painted, lang);
+      return {
+        id,
+        label: blockCubeLabel(cube.x + 1, cube.y + 1, cube.z + 1, lang),
+        box,
+        outline: faces,
+        look: counted ? `${paint}, ${supposedSaid(lang)}` : paint,
+      };
+    }),
+  ];
+  return { figures: [...laid.figures, ...makersOutlined(laid.cubes, outlined)], parts };
+}
+
+/** The buttons that make a move, one a showing names outlined. */
+function shownButtons(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  outlined: readonly string[],
+): Shown {
+  const laid = layButtons(scene, state, l.buttons, lang);
+  return {
+    figures: laid.flatMap((button) => {
+      const { x, y, width, height } = button.box;
+      const own = buttonFigures(button, l.sizes);
+      return outlined.includes(button.id)
+        ? [...own, rect("maker", x, y, width, height, height / 2)]
+        : own;
+    }),
+    parts: laid.map(({ id, box, label }) => ({ id, box, label, look: "" })),
+  };
+}
+
+/** A die's parts: itself and its faces in sight, those that break a supposition said. */
+function dieParts(die: LaidDie, label: string, breaks: readonly string[], lang: Language) {
+  return [
+    { id: die.id, label, box: die.shape, outline: die.faces.map((f) => f.outline), look: "" },
+    ...die.faces.map((f) => ({
+      id: f.id,
+      label: f.label,
+      box: f.box,
+      outline: [f.outline],
+      look: breaks.includes(f.id) ? said(lang).breaks : "",
+    })),
+  ];
+}
+
+const flatPart = (flat: LaidFlat, lang: Language): ShownPart => ({
+  id: flat.id,
+  label: flat.label,
+  box: flat.shape,
+  look: flat.supposed === null ? "" : supposedWords(flat.supposed, lang),
+});
+
+/**
+ * The die on its track as the state has it: the track and its squares, the buttons that roll the
+ * die, the die and its flat faces, and the row of dice it was.
+ */
+function shownTrack(
+  scene: Scene,
+  state: State,
+  l: Layout,
+  lang: Language,
+  showing: Showing | undefined,
+): Shown {
+  const frame = l.track;
+  if (frame === null) return { figures: [], parts: [] };
+  const s = l.sizes;
+  const square = squareOf(state);
+  const laidDown = state.supposed ?? null;
+  const supposed = laidDown !== null && "top" in laidDown ? laidDown : null;
+  const { die, track } = frame;
+  const laid = layTrack(die, track, { square, supposed }, s, frame.edge, frame.at, lang);
+  const other = supposed === null ? null : turnedTo(track, supposed);
+  const buttons = shownButtons(scene, state, l, lang, showing?.makers ?? []);
+  const dots = supposition(scene, state);
+  const flats = frame.flats.map(({ face, at }) => {
+    const on = dots?.face === facePart(face.id) ? dots.dots : null;
+    return layFlat(face, dieOn(die, track, square), on, s, at, lang);
+  });
+  const off = ringOff(s);
+  const rung: Figure[] = [];
+  if (dots !== null && dots.breaks.length > 0) {
+    for (const { id, shape } of flats) {
+      if (id !== dots.face) continue;
+      const { x, y, width, height } = shape;
+      rung.push(rect("ring", x - off, y - off, width + 2 * off, height + 2 * off, 2 * off));
+    }
+    for (const face of laid.die.faces) {
+      if (dots.breaks.includes(face.id)) rung.push(polygon("ring", outset(face.outline, off)));
+    }
+  }
+  const squares = laid.squares.map((q) => ({ ...q, faces: [q.outline] }));
+  const log =
+    frame.log === null ? [] : layLog(die, track, square, s, frame.log.edge, frame.log.at, lang);
+  return {
+    figures: [
+      ...laid.figures,
+      ...makersOutlined(squares, showing?.makers ?? []),
+      ...captionUnder(frame.room, die.label, s).figures,
+      ...flats.flatMap((flat) => flat.figures),
+      ...rung,
+      ...log,
+      ...buttons.figures,
+    ],
+    parts: [
+      { id: laid.id, label: said(lang).track, box: laid.box, look: "" },
+      ...laid.squares.map((q) => ({
+        id: q.id,
+        label: trackSquareLabel(q.square, lang),
+        box: q.box,
+        outline: [q.outline],
+        look: trackWords(
+          {
+            here: q.square === square,
+            print: q.print,
+            supposed: q.square === laid.supposed?.square ? other : null,
+          },
+          lang,
+        ),
+      })),
+      ...buttons.parts,
+      ...dieParts(laid.die, dieLabel(die.label, lang), dots?.breaks ?? [], lang),
+      ...flats.map((flat) => flatPart(flat, lang)),
+    ],
+  };
+}
+
+/** The tower of dice, each die of it from the table with its faces in sight. */
+function shownDiceTower(l: Layout, lang: Language): Shown {
+  const frame = l.tower;
+  if (frame === null) return { figures: [], parts: [] };
+  const laid = layDiceTower(frame.tower, l.sizes, frame.at);
+  return {
+    figures: [...laid.figures, ...captionUnder(frame.room, frame.tower.label, l.sizes).figures],
+    parts: [
+      { id: laid.id, label: said(lang).tower, box: laid.box, look: "" },
+      ...laid.dice.flatMap((die) => [
+        {
+          id: die.id,
+          label: towerDieLabel(die.place, lang),
+          box: die.box,
+          outline: die.faces.map((f) => f.outline),
+          look: "",
+        },
+        ...die.faces.map((f) => ({
+          id: f.id,
+          label: faceLabel(f.face, f.dots, lang),
+          box: f.box,
+          outline: [f.outline],
+          look: "",
+        })),
+      ]),
+    ],
+  };
 }
 
 /** The net as the state has it, its squares a showing outlines, and the cube beside it. */
@@ -202,15 +411,16 @@ const arrowPart = (
 
 /**
  * The panel as the state shows it, the square of the plan chosen by a tap before a card, or none:
- * the figures where the layout lays them, and every part in order — the building's towers each
- * with its cubes in sight, its arrow, a building beside, or the plan given, its squares and its
- * arrow; a block's layers, cubes and cuts, or a net, its squares and the cube beside it; each view
- * and its squares, the eye's view; the plan and its squares; each die and its
- * faces in sight, the flat faces; the row of options and its things. A showing of the solver's,
- * where one is laid, fades the towers a view does not show, outlines the towers that make it over
- * the building, or their squares on the plan given, or a block's layers to lift, paints the squares of an answer faded over
- * their grid, writes the plan's numbers and lays a flat face's dots, brings the hidden cubes out
- * at their building's left and numbers the cubes counted. No showing adds a part or moves one.
+ * the figures where the layout lays them, and every part in order — the building's towers each with
+ * its cubes in sight, its arrow, a building beside, or the plan given, its squares and its arrow; a
+ * block's layers, cubes and cuts and the button that saws it, or a net, its squares and the cube
+ * beside it, a tower of dice, or a track, its squares, its buttons and its die; each view and its
+ * squares, the eye's view; the plan and its squares; each die and its faces in sight, the flat
+ * faces; the row of options and its things. A showing of the solver's, where one is laid, fades the
+ * towers a view does not show, outlines the towers that make it over the building, or their squares
+ * on the plan given, or a block's layers to lift, paints the squares of an answer faded over their
+ * grid, writes the plan's numbers and lays a flat face's dots, brings the hidden cubes out at their
+ * building's left and numbers the cubes counted. No showing adds a part or moves one.
  */
 export function shown(
   scene: Scene,
@@ -227,6 +437,8 @@ export function shown(
   for (const own of [
     shownBlock(scene, state, l, lang, showing?.makers ?? []),
     shownNet(state, l, lang, showing?.makers ?? []),
+    shownDiceTower(l, lang),
+    shownTrack(scene, state, l, lang, showing),
   ]) {
     figures.push(...own.figures);
     parts.push(...own.parts);
@@ -330,31 +542,11 @@ export function shown(
     const breaks = supposition(scene, state)?.breaks ?? [];
     for (const die of laid.dice) {
       figures.push(...die.figures);
-      parts.push({
-        id: die.id,
-        label: die.label,
-        box: die.shape,
-        outline: die.faces.map((f) => f.outline),
-        look: "",
-      });
-      for (const f of die.faces) {
-        parts.push({
-          id: f.id,
-          label: f.label,
-          box: f.box,
-          outline: [f.outline],
-          look: breaks.includes(f.id) ? w.breaks : "",
-        });
-      }
+      parts.push(...dieParts(die, die.label, breaks, lang));
     }
     for (const flat of laid.flats) {
       figures.push(...flat.figures);
-      parts.push({
-        id: flat.id,
-        label: flat.label,
-        box: flat.shape,
-        look: flat.supposed === null ? "" : supposedWords(flat.supposed, lang),
-      });
+      parts.push(flatPart(flat, lang));
     }
     // The rings lie over the dice and the flat faces they ring.
     figures.push(...laid.figures);
@@ -419,11 +611,12 @@ function answerSquares(grid: Box, squares: readonly string[], side: number): Dra
 
 /**
  * The parts a move acts on, as a tap makes it: the square it paints, the thing it chooses, the
- * square of the plan it writes on and the card it writes, the tower a cube goes on, the cut it takes,
- * the layer it lifts and the square of a net it folds. A look and a
- * supposition are a fork's options, no tap's, and mark no part.
+ * square of the plan it writes on and the card it writes, the tower a cube goes on, the cut it
+ * takes, the layer it lifts, the square of a net it folds and the button that saws or rolls. A look
+ * and a supposition are a fork's options, no tap's, and mark no part. The die stands on a square,
+ * the first where none is given, from which a roll goes on or back.
  */
-export function tapped(stage: { readonly move: Move }): readonly string[] {
+export function tapped(stage: { readonly move: Move }, square = 1): readonly string[] {
   const move = stage.move as Readonly<Record<string, unknown>>;
   const fill = move.fill as { readonly at?: unknown; readonly number?: unknown } | undefined;
   if (typeof fill?.at === "string" && typeof fill.number === "number") {
@@ -436,6 +629,8 @@ export function tapped(stage: { readonly move: Move }): readonly string[] {
   if (typeof move.take === "string") return [cutPart(move.take)];
   if (typeof move.lift === "number") return [layerPart(move.lift)];
   if (typeof move.fold === "string") return [netPart(move.fold)];
+  if (move.saw === true) return [sawPart];
+  if (typeof move.roll === "number") return [move.roll > square ? rollPart : rollBackPart];
   return [];
 }
 
@@ -452,6 +647,6 @@ export function panelMarks(
 ): readonly Mark[] {
   return [
     ...(state.chosen === null ? [] : [{ id: boxPart(state.chosen), kind: "chosen" }]),
-    ...allMarks(tapped, lesson, undefined, highlights, cursor),
+    ...allMarks((stage) => tapped(stage, squareOf(state)), lesson, undefined, highlights, cursor),
   ];
 }

@@ -1,0 +1,205 @@
+{
+  "description": "A bookmark of 8 rows of 4 folded along h4, the top half down, and the square of 4 by 4 left along its own d1, one round hole on H2 through four layers; the paper lies so from the start and is only shown. Five pictures, A the key, the slanting fold opened first; B both folds as straight, C one fold alone, D the top half turned half round, E one hole missing.",
+  "scene": {
+    "sheet": {
+      "rows": 8,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["h4", "d1"],
+        "unfold": true,
+        "shown": true,
+        "laid": {
+          "folds": [
+            {
+              "line": "h4",
+              "lay": "top"
+            },
+            {
+              "line": "d1",
+              "lay": "top"
+            }
+          ],
+          "punches": ["H2"]
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 8,
+          "cols": 4,
+          "punches": {
+            "H2": {},
+            "F4": {},
+            "A2": {},
+            "C4": {}
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 8,
+          "cols": 4,
+          "punches": {
+            "H2": {},
+            "E2": {},
+            "A2": {},
+            "D2": {}
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 8,
+          "cols": 4,
+          "punches": {
+            "H2": {},
+            "F4": {}
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 8,
+          "cols": 4,
+          "punches": {
+            "H2": {},
+            "F4": {},
+            "A3": {},
+            "C1": {}
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 8,
+          "cols": 4,
+          "punches": {
+            "H2": {},
+            "F4": {},
+            "A2": {}
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "h4",
+            "lay": "top"
+          },
+          {
+            "line": "d1",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "H2"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [
+          {
+            "line": "h4",
+            "lay": "top"
+          },
+          {
+            "line": "d1",
+            "lay": "top"
+          }
+        ],
+        "punches": ["H2"],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "h4",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["H2"],
+            "opened": 1
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["C4", "D2", "E2", "F4"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A2", "C4"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A2", "A3", "C1", "C4"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["C4"]
+        }
+      ]
+    }
+  }
+}

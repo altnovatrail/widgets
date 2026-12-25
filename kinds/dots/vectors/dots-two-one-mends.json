@@ -1,0 +1,25 @@
+{
+  "description": "Two sticks moved asked of a sum one stick moved mends.",
+  "scene": {
+    "text": "9-4=7",
+    "operations": {
+      "move": {
+        "across": true
+      }
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/text",
+        "message": "a sum one stick moved leaves untrue: one makes 3+4=7"
+      }
+    ]
+  }
+}

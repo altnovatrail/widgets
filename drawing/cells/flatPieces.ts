@@ -235,6 +235,11 @@ export interface PieceSizes {
   readonly edge: number;
   /** The room of a piece's letter under its slot. */
   readonly letter: number;
+  /**
+   * The tallest a board stands with its pieces in one line where they are smaller than its cells:
+   * what a lesson's sheet shows of a panel at once.
+   */
+  readonly line: number;
 }
 
 /**
@@ -245,8 +250,8 @@ export interface PieceSizes {
  * of three cells.
  */
 export const PIECE_SIZES: Readonly<Record<Device, PieceSizes>> = {
-  phone: { cell: 32, tall: 376, edge: 9, letter: 22 },
-  ipad: { cell: 48, tall: 390, edge: 14, letter: 28 },
+  phone: { cell: 32, tall: 376, edge: 9, letter: 22, line: 232 },
+  ipad: { cell: 48, tall: 390, edge: 14, letter: 28, line: 390 },
 };
 
 /**
@@ -278,10 +283,12 @@ export interface LaidPiece {
   readonly box: Box;
 }
 
-/** The pieces laid under the board, at a cell's side. */
+/** The pieces laid under the board, at a side of their own, the board's cells' but where one line asks a smaller. */
 export interface PiecesLaid {
   readonly lays: boolean;
+  /** The side of a square of a piece in its slot, and of one laid on the board, a cell's. */
   readonly side: number;
+  readonly board: number;
   readonly slots: readonly LaidPiece[];
   /** The room of a letter under each slot; none where no piece has one. */
   readonly letter: number;
@@ -306,6 +313,7 @@ export function piecesLayout(
   top: number,
   side: number,
   on: Device,
+  board = side,
 ): PiecesLaid {
   const letter = pieces.some((piece) => piece.letter !== "") ? PIECE_SIZES[on].letter : 0;
   const placed = inLines(
@@ -343,7 +351,7 @@ export function piecesLayout(
       },
     };
   });
-  return { lays, side, slots, letter, bottom: lines === 0 ? top : y - 2 * SLOT_PAD };
+  return { lays, side, board, slots, letter, bottom: lines === 0 ? top : y - 2 * SLOT_PAD };
 }
 
 /**
@@ -624,7 +632,8 @@ function laidOverFigures(
   const under = lay.on === null ? undefined : laid.slots[lay.on];
   const corner = under === undefined ? board : cornerOf(under, 0, laid.side);
   if (corner === null) return [];
-  return overFigures({ piece: "flat-over", ring: "flat-left" }, over, corner, laid.side);
+  const side = under === undefined ? laid.board : laid.side;
+  return overFigures({ piece: "flat-over", ring: "flat-left" }, over, corner, side);
 }
 
 /** The cell of a figure nearest the middle of its cells, the first in reading order of several. */
@@ -690,7 +699,7 @@ export function piecesShown(
     const mark = middleOf(boxes) ?? first;
     const letter = laid.slots[piece]?.piece.letter ?? "";
     return [
-      ...squaresFigures("flat-piece", squares, corner, laid.side),
+      ...squaresFigures("flat-piece", squares, corner, laid.board),
       ...(letter === ""
         ? []
         : [
@@ -698,7 +707,7 @@ export function piecesShown(
               "flat-piece-letter",
               mark.x + mark.width / 2,
               mark.y + mark.height / 2,
-              Math.round(laid.side * LAID_TYPE),
+              Math.round(laid.board * LAID_TYPE),
               letter,
             ),
           ]),

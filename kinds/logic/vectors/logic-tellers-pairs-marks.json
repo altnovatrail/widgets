@@ -1,0 +1,263 @@
+{
+  "description": "Tellers of two sentences each with no table and a square for each sentence, where the learner ticks and crosses: one of Ann, Ben, Cem and Dot has the bell, Ann, Ben and Cem each say one true thing and one false, and Dot says nothing. Supposed with Ben, his own two are both false; with Cem or with Dot, Ann's are; with Ann every pair holds. Ann the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Ben has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "ben"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "I do not have the bell.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Cem has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "cem"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cem",
+          "label": "Cem",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "Ann does not have the bell.",
+              "says": {
+                "prize": "not-in",
+                "at": "ann"
+              }
+            },
+            {
+              "text": "Ben does not have the bell.",
+              "says": {
+                "prize": "not-in",
+                "at": "ben"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dot",
+          "label": "Dot",
+          "picture": "girl"
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "One of the four has the bell. Each says one true thing and one false thing."
+      },
+      "marks": true
+    },
+    "box": ["ann", "ben", "cem", "dot"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-ben"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-ben"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-cem"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-cem"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-dot"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-dot"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-ann"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-dan"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-ann"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dot"
+        },
+        "state": {
+          "chosen": "dot",
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ann"
+        },
+        "state": {
+          "chosen": "ann",
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ann"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-ann",
+          "truths": {
+            "ann:1": true,
+            "ann:2": false,
+            "ben:1": true,
+            "ben:2": false,
+            "cem:1": false,
+            "cem:2": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-ben",
+          "truths": {
+            "ann:1": false,
+            "ann:2": true,
+            "ben:1": false,
+            "ben:2": false,
+            "cem:1": true,
+            "cem:2": false
+          },
+          "breaks": "says:ben"
+        },
+        {
+          "case": "in-cem",
+          "truths": {
+            "ann:1": false,
+            "ann:2": false,
+            "ben:1": true,
+            "ben:2": true,
+            "cem:1": true,
+            "cem:2": true
+          },
+          "breaks": "says:ann"
+        },
+        {
+          "case": "in-dot",
+          "truths": {
+            "ann:1": false,
+            "ann:2": false,
+            "ben:1": true,
+            "ben:2": false,
+            "cem:1": true,
+            "cem:2": true
+          },
+          "breaks": "says:ann"
+        }
+      ]
+    }
+  }
+}

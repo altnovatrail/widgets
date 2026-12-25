@@ -1,0 +1,82 @@
+{
+  "description": "A task of the learner's own of the fourth year's lesson of lengths: a hall 24 m by 16 m with a place cut 4 m into one wall and another 5 m into the next: 80 round the rectangle, 8 and 10 more, 98.",
+  "scene": {
+    "plane": {
+      "corners": [
+        [0, 0],
+        [9, 0],
+        [9, 4],
+        [15, 4],
+        [15, 0],
+        [24, 0],
+        [24, 16],
+        [0, 16],
+        [0, 12],
+        [6, 12],
+        [6, 6],
+        [0, 6]
+      ],
+      "sides": [
+        {},
+        {
+          "length": 4,
+          "ticks": 1
+        },
+        {},
+        {
+          "ticks": 1
+        },
+        {},
+        {
+          "length": 16
+        },
+        {
+          "length": 24
+        },
+        {},
+        {
+          "length": 5,
+          "ticks": 2
+        },
+        {},
+        {
+          "ticks": 2
+        },
+        {}
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 98,
+    "asks": "value",
+    "witness": {
+      "sides": [null, 4, null, 4, null, 16, 24, null, 5, null, 5, null],
+      "steps": [
+        {
+          "side": 4,
+          "length": 4,
+          "by": "ticks",
+          "from": [2]
+        },
+        {
+          "side": 11,
+          "length": 5,
+          "by": "ticks",
+          "from": [9]
+        }
+      ],
+      "across": 58,
+      "down": 40
+    }
+  }
+}

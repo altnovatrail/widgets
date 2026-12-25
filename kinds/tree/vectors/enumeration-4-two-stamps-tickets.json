@@ -1,0 +1,61 @@
+{
+  "description": "Grade 4's lesson of ways, On your own, its first task, the twin of enumeration-two-stamps-tickets: four places, a 2 or a 7 in each, 16 numbers; the rows of the 2's branch alone are kept, for the pen.",
+  "scene": {
+    "things": {
+      "two": {
+        "card": 2
+      },
+      "seven": {
+        "card": 7
+      }
+    },
+    "from": ["two", "seven"],
+    "pick": 4,
+    "repeat": true,
+    "ways": "lists",
+    "grows": [
+      "two",
+      "two.two",
+      "two.two.two",
+      "two.two.seven",
+      "two.seven",
+      "two.seven.two",
+      "two.seven.seven"
+    ],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "two.two.two.two",
+        "two.two.two.seven",
+        "two.two.seven.two",
+        "two.two.seven.seven",
+        "two.seven.two.two",
+        "two.seven.two.seven",
+        "two.seven.seven.two",
+        "two.seven.seven.seven",
+        "seven.two.two.two",
+        "seven.two.two.seven",
+        "seven.two.seven.two",
+        "seven.two.seven.seven",
+        "seven.seven.two.two",
+        "seven.seven.two.seven",
+        "seven.seven.seven.two",
+        "seven.seven.seven.seven"
+      ]
+    }
+  }
+}

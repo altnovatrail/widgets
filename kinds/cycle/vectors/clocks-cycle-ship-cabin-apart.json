@@ -1,0 +1,98 @@
+{
+  "description": "The twin of the task clocks-ship-cabin-apart: from 11:45, where one clock gains 8 minutes in every hour and another loses 12, four hours on, past 12, until they are 80 minutes apart, 3:45.",
+  "scene": {
+    "dial": {
+      "face": "numbers",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "11:45"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [240]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 4,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 4
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 2,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 2
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3, 45],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [11, 45],
+      "minutes": 240,
+      "hops": {
+        "5": 0,
+        "60": 4
+      },
+      "lands": [[12, 45], [1, 45], [2, 45], [3, 45]],
+      "time": [3, 45],
+      "long": 9,
+      "short": [3, 4]
+    }
+  }
+}

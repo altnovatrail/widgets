@@ -1,0 +1,68 @@
+{
+  "description": "An area of 10 000, the greatest number a box holds: a field 125 m by 80.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [10, 0], [10, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 125
+        },
+        {
+          "length": 80
+        },
+        {},
+        {}
+      ],
+      "unit": "м"
+    },
+    "box": [10000, 1000, 410, 205],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 10000
+        },
+        "state": {
+          "chosen": 10000
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10000,
+    "asks": "value",
+    "witness": {
+      "sides": [125, 80, 125, 80],
+      "steps": [
+        {
+          "side": 3,
+          "length": 125,
+          "by": "across",
+          "from": [1]
+        },
+        {
+          "side": 4,
+          "length": 80,
+          "by": "down",
+          "from": [2]
+        }
+      ],
+      "rectangles": [[125, 80]]
+    }
+  }
+}

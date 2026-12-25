@@ -16,7 +16,9 @@
 // balances a learner moves, who may then suppose things taken off one pan or put on it, as a fork
 // plays it; and a scene may fix its balances as they are laid, so that a swap changes the "?" alone.
 // Beside a box, a scene may lay the place of a new row, join: the learner adds rows into it, takes
-// half of it and takes a row off it, and a goal may ask which shapes it holds.
+// half of it and takes a row off it, and a goal may ask which shapes it holds; or, "less", takes a
+// row off another in it, with no half, and shares the one shape left among its copies.
+// In place of all of it, a scene may lay things alike that the learner weighs, alike, read by alike.ts.
 // The reading never reaches the core of constraints: that some
 // weights fit the balances, and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
@@ -30,6 +32,9 @@ import {
   pictures,
   readLook,
 } from "../line/things.js";
+import { type Alike, type AlikeGoal, type Odd, odds, readAlike, readAlikeGoal } from "./alike.js";
+
+export { type Odd, odds };
 
 /** The options that are no thing: "They weigh the same" and "It cannot be told". */
 export const words = ["same", "untold"] as const;
@@ -80,10 +85,16 @@ export const maxRowCount = 12;
 export const maxNumber = 99;
 
 /**
- * The most a side's numbers come to on a row beside a box, and the greatest number of the box: a
- * grade counts to a thousand, and the rows are read exactly, so a larger number adds no state.
+ * The most a side's numbers come to on a row beside a box, and the greatest number of the box: the
+ * rows are read exactly, so a larger number adds no state.
  */
-export const maxRowNumber = 1000;
+export const maxRowNumber = 10_000;
+
+/**
+ * The most a weight is looked for on rows that tell no greater number, where one fits: a shape the
+ * rows leave open costs the search its every weight.
+ */
+export const commonRowNumber = 1000;
 
 /** The most times the new row is halved: the most of a shape it holds, maxRowCount, has 8 in it at most. */
 export const maxHalves = 3;
@@ -108,10 +119,6 @@ export type Tilt = (typeof tilts)[number];
 /** What the goal asks: which thing is the heaviest, or the lightest. */
 export const extremes = ["heaviest", "lightest"] as const;
 export type Extreme = (typeof extremes)[number];
-
-/** Which way the one ball of like balls differs from the rest. */
-export const odds = ["heavier", "lighter"] as const;
-export type Odd = (typeof odds)[number];
 
 /**
  * The moves a learner may make on the balances, each keeping a level balance level: take one thing
@@ -158,8 +165,9 @@ export interface Balance {
  * many of one thing, count, weigh as much as the things
  * as, on a pan of their own, or as what is left of them once those of beside stay there as asked, a
  * step on the way; or which number the things of weight stand for together, with the
- * numbers beside them, as "a star + 5", on a pan of their own; the shapes' numbers written; or which
- * shapes the new row holds, so many of each and no other, as "one of each".
+ * numbers beside them, as "a star + 5", on a pan of their own; the shapes' numbers written; which
+ * shapes the new row holds, so many of each and no other, as "one of each"; or what the learner's own
+ * weighing of things alike asks.
  */
 export type Goal =
   | { readonly which: Extreme }
@@ -168,7 +176,8 @@ export type Goal =
   | { readonly count: string; readonly as: readonly Item[]; readonly beside?: readonly Item[] }
   | { readonly weight: readonly Item[]; readonly numbers: readonly number[] }
   | { readonly values: readonly Item[]; readonly numbers: readonly number[] }
-  | { readonly joined: readonly Item[] };
+  | { readonly joined: readonly Item[] }
+  | AlikeGoal;
 
 /**
  * The things asked, on the pan of the "?", where the goal asks a count or a number, or the shapes'
@@ -231,6 +240,10 @@ export interface Scene {
   readonly supposeNumber: boolean;
   /** Whether the scene lays the place of a new row, into which its rows are joined. */
   readonly join: boolean;
+  /** Whether the new row is one row less others, "join": "less", with no half taken. */
+  readonly joinLess: boolean;
+  /** The things alike the learner weighs, in place of things and balances; null for most scenes. */
+  readonly alike: Alike | null;
 }
 
 /** Whether the goal asks how many of one thing weigh as much as some things. */
@@ -242,16 +255,20 @@ export const asksCount = (goal: Goal | null): boolean => goal !== null && "count
  * stay balances, and so do those of a count with its numbers beside them.
  */
 export const isRows = (scene: Pick<Scene, "box" | "balances" | "goal">): boolean =>
-  (scene.box.length > 0 && !asksCount(scene.goal)) ||
+  boxAnswers(scene) ||
   scene.balances.some((b) => b.numbers.left.length > 0 || b.numbers.right.length > 0);
 
 /** The most of one thing on a pan of a scene: on rows of shapes and numbers maxRowCount, else maxCount. */
 export const countMostOf = (scene: Pick<Scene, "box" | "balances" | "goal">): number =>
   isRows(scene) ? maxRowCount : maxCount;
 
+/** Whether the scene is of rows beside a box whose numbers answer them, not a count of things. */
+export const boxAnswers = (scene: Pick<Scene, "box" | "goal">): boolean =>
+  scene.box.length > 0 && !asksCount(scene.goal);
+
 /** The most a scene's numbers come to on a side: on rows beside a box maxRowNumber, else maxNumber. */
 export const numberMostOf = (scene: Pick<Scene, "box" | "goal">): number =>
-  scene.box.length > 0 && !asksCount(scene.goal) ? maxRowNumber : maxNumber;
+  boxAnswers(scene) ? maxRowNumber : maxNumber;
 
 /** The part of an option on the widget, which a key of the kind names. */
 export const optionPart = (option: string): string => `option-${option}`;
@@ -705,7 +722,8 @@ function readBox(value: unknown, errors: SceneError[]): number[] {
  * Whether the scene lays the place of a new row, {"join": true}: beside a box of rows alone, with no
  * supposition and no numbers written, each row shapes added on its left and numbers added on its
  * right, so that any rows joined read "shapes = number"; two rows at least, and what all of them
- * hold together within a row's bounds, since the place is laid as wide as that.
+ * hold together within a row's bounds, since the place is laid as wide as that. Where a row comes off a
+ * row, {"join": "less"}, the new row holds one row at most, so the bounds are the rows' own.
  */
 function readJoin(
   o: Readonly<Record<string, unknown>>,
@@ -714,14 +732,16 @@ function readJoin(
   rows: boolean,
 ): boolean {
   const goal = (member: string) => isObject(o.goal) && Object.hasOwn(o.goal, member);
-  if (o.join !== undefined && typeof o.join !== "boolean") {
-    errors.push({ path: "/join", message: "true or false" });
+  const less = o.join === "less";
+  if (o.join !== undefined && typeof o.join !== "boolean" && !less) {
+    errors.push({ path: "/join", message: 'true, false or "less"' });
     return false;
   }
-  if (goal("joined") && o.join !== true) {
+  const lays = o.join === true || less;
+  if (goal("joined") && !lays) {
     errors.push({ path: "", message: 'the member "join": the new row the goal asks' });
   }
-  if (o.join !== true) return false;
+  if (!lays) return false;
   if (!rows) {
     errors.push({ path: "/join", message: 'the member "box" beside rows: they are joined there' });
     return true;
@@ -749,6 +769,7 @@ function readJoin(
       });
     }
   });
+  if (less) return true;
   const counts = new Map<string, number>();
   for (const item of balances.flatMap((b) => b.left)) {
     counts.set(item.thing, (counts.get(item.thing) ?? 0) + item.count);
@@ -813,6 +834,34 @@ function laysNumbers(value: unknown): boolean {
   );
 }
 
+/** A scene of things alike that the learner weighs: nothing beside them but what it asks. */
+function readTrial(input: unknown): Read<Scene> {
+  const errors: SceneError[] = [];
+  const o = object(input, "", errors, ["alike"], ["goal"]) as Readonly<Record<string, unknown>>;
+  const alike = readAlike(o.alike, errors);
+  const goal = readAlikeGoal(o.goal, errors, alike);
+  if (alike === undefined || errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    scene: {
+      things: new Map(),
+      balances: [],
+      options: [],
+      moves: [],
+      fixed: false,
+      box: [],
+      goal,
+      words: {},
+      places: 0,
+      suppose: false,
+      supposeNumber: false,
+      join: false,
+      joinLess: false,
+      alike,
+    },
+  };
+}
+
 /**
  * A scene of the kind, or every error it names. Options, moves and a box are one of the three: a
  * tap chooses the answer, the learner changes the balances, or a tap on the box answers rows of
@@ -820,9 +869,11 @@ function laysNumbers(value: unknown): boolean {
  * number asks, and nothing else. Beside a goal of a count a box may stand with moves too, and its
  * balances hold things alone. A goal of a count or a number needs moves or a box, of the shapes'
  * numbers a box, and any other goal options; a row beside a box is level. Rows beside a box may be
- * joined into a new one, which a goal may ask, and then no number is written and nothing supposed.
+ * joined into a new one, or one taken off another there, which a goal may ask, and then no number is
+ * written and nothing supposed. Things alike that the learner weighs stand in place of it all.
  */
 export function readScene(input: unknown): Read<Scene> {
+  if (isObject(input) && Object.hasOwn(input, "alike")) return readTrial(input);
   const errors: SceneError[] = [];
   const o = object(
     input,
@@ -889,6 +940,18 @@ export function readScene(input: unknown): Read<Scene> {
   if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
-    scene: { things, balances, options, moves, fixed, box, goal, ...beside, join },
+    scene: {
+      things,
+      balances,
+      options,
+      moves,
+      fixed,
+      box,
+      goal,
+      ...beside,
+      join,
+      joinLess: join && o.join === "less",
+      alike: null,
+    },
   };
 }

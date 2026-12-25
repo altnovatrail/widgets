@@ -435,7 +435,7 @@ describe("the reading of a block", () => {
       ),
     ).toEqual([]);
     expect(goal({ size }, "building")).toEqual([
-      "/goal: a goal of a block of cubes: left, count, missing, lifted",
+      "/goal: a goal of a block of cubes: left, count, missing, lifted, painted, sawn",
     ]);
   });
 });

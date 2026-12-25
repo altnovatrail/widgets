@@ -2,7 +2,9 @@
    letter; a piece shaded on a tint under them; the pegs or dots of a lattice, its bands and what a
    check lays on them; sticks, empty places and the tally; a text's sticks, the one lifted on the
    marks' violet disc; a plane figure, its ticks, its lengths and the steps pushed out; a figure on
-   squared paper, its halves joined and its squares counted; the hairlines of the row of options, and its sums; the line of copies, each a small
+   squared paper, its halves joined and its squares counted; a figure to draw, its points as discs,
+   the lines of a stroke and their numbers; the hairlines of the row of options, and its sums; the
+   line of copies, each a small
    drawing in its frame, the empty copy's frame dashed, a copy's pieces shaded as the drawing's
    are; the figures the tutor shows, copies in the solver's green, and the squares, the sticks put
    and the places left it shows of sticks; the marks over them — the number among the options chosen,
@@ -37,6 +39,7 @@
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   --plane: rgba(217, 136, 26, 0.13);
+  --strips: rgba(29, 122, 82, 0.2);
   --trail: rgba(0, 113, 227, 0.5);
   --lady: #d8362a;
   --lady-dark: #2a2422;
@@ -64,6 +67,7 @@
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   --plane: rgba(255, 176, 74, 0.13);
+  --strips: rgba(63, 174, 122, 0.25);
   --trail: rgba(79, 155, 255, 0.55);
   --lady: #f05a48;
   --lady-dark: #100c0b;
@@ -126,6 +130,30 @@ body {
   stroke: var(--ink);
   stroke-width: 2px;
   stroke-linejoin: round;
+}
+/* What lies within a figure: the tint of the part a scene names, of the path's strips and of a
+   rectangle inside, clear of the figure's own tint, and the room a length keeps clear of the squares;
+   and the outer rectangle an option reckons with, in violet. */
+.part {
+  fill: var(--shade);
+}
+.strips {
+  fill: var(--strips);
+  fill-rule: evenodd;
+}
+.inside {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.length-room {
+  fill: var(--surface);
+}
+.outer {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
 }
 .tick {
   fill: none;
@@ -362,6 +390,78 @@ body {
 .steps {
   fill: var(--ink);
   font-weight: 600;
+}
+/* A figure to draw in one stroke: each point a disc with its name; a line drawn, thick over the thin
+   one, and the disc the pencil stands at filled; the band of a stroke under its lines, an option's in
+   violet and the tutor's in the solver's green, each line's number on it and the disc it stops at
+   filled; and the points the tutor rings. */
+.node {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.node-name {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.drawn-line {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 5px;
+  stroke-linecap: round;
+}
+.node.pencil {
+  fill: var(--blue);
+  stroke: var(--blue);
+}
+.node.supposed {
+  fill: var(--violet);
+  stroke: var(--violet);
+}
+.node.shown {
+  fill: var(--green);
+  stroke: var(--green);
+}
+.node-name.pencil,
+.node-name.supposed,
+.node-name.shown {
+  fill: var(--surface);
+}
+.stroke-band {
+  fill: none;
+  stroke-opacity: 0.45;
+  stroke-width: 10px;
+  stroke-linecap: round;
+}
+.stroke-band.supposed {
+  stroke: var(--violet);
+}
+.stroke-band.shown {
+  stroke: var(--green);
+}
+.order {
+  fill: var(--surface);
+  stroke-width: 1.5px;
+}
+.order.supposed {
+  stroke: var(--violet);
+}
+.order.shown {
+  stroke: var(--green);
+}
+.order-number {
+  font-weight: 700;
+}
+.order-number.supposed {
+  fill: var(--violet);
+}
+.order-number.shown {
+  fill: var(--green);
+}
+.node-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3px;
 }
 /* Sticks on a lattice: a stick of wood with its head, an empty place the dashed outline of one,
    and the tally's numbers small under the squares. */

@@ -1,0 +1,130 @@
+{
+  "description": "The fork of grade 4's lesson of clocks: a clock that loses 5 minutes in every hour, right at 7:00, shows 12:30 at 1:00, six hours on and past 12. The minutes of one hour alone, 12:55, and the minutes added, 1:30, are supposed and meet nothing; the right option hops the six hours from the start.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "7:00",
+      "loses": 5,
+      "within": 7
+    },
+    "operations": {
+      "hop": {},
+      "suppose": {}
+    },
+    "goal": {
+      "wrong-at": {
+        "time": "1:00"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 6,
+            "time": "12:55"
+          }
+        },
+        "state": {
+          "hops": 6,
+          "supposed": "12:55"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 6,
+            "time": "1:30"
+          }
+        },
+        "state": {
+          "hops": 6,
+          "supposed": "1:30"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "by": 6,
+            "time": "12:30"
+          }
+        },
+        "state": {
+          "hops": 6,
+          "supposed": "12:30"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 6
+          }
+        },
+        "state": {
+          "hops": 6,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [12, 30],
+    "asks": "values",
+    "witness": {
+      "start": [7, 0],
+      "each": -5,
+      "hours": 6,
+      "table": [
+        {
+          "hours": 1,
+          "right": [8, 0],
+          "wrong": [7, 55]
+        },
+        {
+          "hours": 2,
+          "right": [9, 0],
+          "wrong": [8, 50]
+        },
+        {
+          "hours": 3,
+          "right": [10, 0],
+          "wrong": [9, 45]
+        },
+        {
+          "hours": 4,
+          "right": [11, 0],
+          "wrong": [10, 40]
+        },
+        {
+          "hours": 5,
+          "right": [12, 0],
+          "wrong": [11, 35]
+        },
+        {
+          "hours": 6,
+          "right": [1, 0],
+          "wrong": [12, 30]
+        }
+      ]
+    }
+  }
+}

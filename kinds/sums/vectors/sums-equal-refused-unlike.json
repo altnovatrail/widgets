@@ -1,0 +1,22 @@
+{
+  "description": "Two lines whose numbers given make unlike sums already, the first row 6 and the second 7.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[1, 2, 3], [1, 2, 4], ["?", null, null]],
+      "equal": true
+    },
+    "box": [2]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/magic/equal",
+        "message": "equal lines: past what they share, line-row-1 makes 6 and line-row-2 7"
+      }
+    ]
+  }
+}

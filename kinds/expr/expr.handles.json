@@ -96,17 +96,17 @@
                 "description": "A number card: its part is \"box-<number>\".",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 1000
+                "maximum": 10000
               },
               {
                 "description": "An operation card, by its text with its sign, \"+3\" or \"-3\": its part is \"box-add-3\" or \"box-take-3\".",
                 "type": "string",
-                "pattern": "^[+-]([1-9]\\d{0,2}|1000)$"
+                "pattern": "^[+-]([1-9]\\d{0,3}|10000)$"
               },
               {
                 "description": "A card of a box that multiplies or divides, by its text, \"×3\" or \"÷3\": its part is \"box-times-3\" or \"box-divide-3\".",
                 "type": "string",
-                "pattern": "^[×÷]([2-9]|10)$"
+                "pattern": "^[×÷]([2-9]|1[0-2])$"
               },
               {
                 "description": "A card of a box that doubles or halves, by its word, \"double\" or \"halve\": its part is \"box-double\" or \"box-halve\".",
@@ -134,17 +134,17 @@
                 "description": "A number card: its part is \"box-<number>\".",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 1000
+                "maximum": 10000
               },
               {
                 "description": "An operation card, by its text with its sign, \"+3\" or \"-3\": its part is \"box-add-3\" or \"box-take-3\".",
                 "type": "string",
-                "pattern": "^[+-]([1-9]\\d{0,2}|1000)$"
+                "pattern": "^[+-]([1-9]\\d{0,3}|10000)$"
               },
               {
                 "description": "A card of a box that multiplies or divides, by its text, \"×3\" or \"÷3\": its part is \"box-times-3\" or \"box-divide-3\".",
                 "type": "string",
-                "pattern": "^[×÷]([2-9]|10)$"
+                "pattern": "^[×÷]([2-9]|1[0-2])$"
               },
               {
                 "description": "A card of a box that doubles or halves, by its word, \"double\" or \"halve\": its part is \"box-double\" or \"box-halve\".",
@@ -160,7 +160,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a number went into the machine, as a lesson's fork does by its option: the number is laid faded in the tile in and run forward through the boxes, each tile it reaches written faded, and the part the run breaks at is ringed — the first box that would leave 0 to 1000 or divide with something left over, or the first tile the scene gives whose number the run's differs from; a number that fits rings nothing. It fills nothing; the next supposition takes its place, and any other move clears it. Only where the scene lets the learner suppose, and only a number the scene names for it or, where it names none, one from 0 to the ten at or above the greatest number the machine tells, 20 at least: 0 to 60 on a machine that gives out 52. The learner can undo it.",
+      "description": "Suppose a number went into the machine, as a lesson's fork does by its option: the number is laid faded in the tile in and run forward through the boxes, each tile it reaches written faded, and the part the run breaks at is ringed — the first box that would leave 0 to 10000 or divide with something left over, or the first tile the scene gives whose number the run's differs from; a number that fits rings nothing. It fills nothing; the next supposition takes its place, and any other move clears it. Only where the scene lets the learner suppose, and only a number the scene names for it or, where it names none, one from 0 to the ten at or above the greatest number the machine tells, 20 at least: 0 to 60 on a machine that gives out 52. The learner can undo it.",
       "inputSchema": {
         "description": "The number supposed.",
         "type": "object",
@@ -169,7 +169,7 @@
             "description": "The number laid in the tile in.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["number"],

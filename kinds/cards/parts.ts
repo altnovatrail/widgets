@@ -1,17 +1,26 @@
 // The parts of a scene of cards, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name: a card, a group and an option by the ID the scene gives
 // it; a tile's half by its card and its place, a joint of a chain or a ring by the two cards that
-// meet there; a row of the table by its card, a column by its own ID, a cell by both; two circles'
-// circles and parts by the IDs the circles keep, `circle-1`, `in-1-2`, `out`, and their box of
-// numbers, `box`, each number `number-<n>`. They follow the scene
+// meet there; a row of the table by its card, a column by its own ID, a cell by both; the circles
+// and their parts by the IDs they keep, `circle-1`, `in-1-2`, `out`, a total of some parts together
+// `total-<n>`, and their box of numbers, `box`, each number `number-<n>`. They follow the scene
 // alone, never the layout, so a part keeps its ID on an iPad and on a phone. A lesson's step may
 // hide an option; a column of the table, with its cells, and the whole table once every column is
-// hidden; the row of options, the group of tiles a tap lays in a gap, by its group's ID or by every tile
-// of it, with its tiles and their halves, or a tile of it alone, with its halves; and the box of
-// numbers of two circles, whole or a number of it. Nothing else of the kind hides.
+// hidden; the row of options, the group of tiles a tap lays in a gap, by its group's ID or by every
+// tile of it, with its tiles and their halves, or a tile of it alone, with its halves; a total of
+// some parts of the circles; and the box of numbers of the circles, whole or a number of it.
+// Nothing else of the kind hides.
 import { type HiddenSection, hiddenSection } from "../hidden.js";
 import { partsOf } from "./circles.js";
-import { circleIds, numberBox, numberId, type Option, type RegionId, type Scene } from "./scene.js";
+import {
+  circleIds,
+  numberBox,
+  numberId,
+  type Option,
+  type RegionId,
+  type Scene,
+  totalId,
+} from "./scene.js";
 import { halfId, joinId, joints } from "./tiles.js";
 
 export type Part =
@@ -20,8 +29,10 @@ export type Part =
   | { readonly id: string; readonly of: "half"; readonly card: string; readonly half: 1 | 2 }
   | { readonly id: string; readonly of: "join"; readonly cards: readonly [string, string] }
   | { readonly id: string; readonly of: "option" }
-  | { readonly id: string; readonly of: "circle"; readonly circle: 1 | 2 }
+  | { readonly id: string; readonly of: "circle"; readonly circle: 1 | 2 | 3 }
   | { readonly id: string; readonly of: "region"; readonly region: RegionId }
+  /** A total of some parts of the circles together, by its place in the scene's list from 0. */
+  | { readonly id: string; readonly of: "total"; readonly total: number }
   | { readonly id: string; readonly of: "numbers" }
   | { readonly id: string; readonly of: "number"; readonly number: number }
   | { readonly id: string; readonly of: "row"; readonly card: string }
@@ -59,9 +70,9 @@ export function hiddenOptions(
 }
 
 /**
- * What a step's hidden parts hide of the row of options, the group of tiles a tap lays in a gap: the group
- * whole, by its ID or by every tile of it, or which of its tiles. A scene that lays no tile has no
- * box, and nothing of it hides.
+ * What a step's hidden parts hide of the row of options, the group of tiles a tap lays in a gap:
+ * the group whole, by its ID or by every tile of it, or which of its tiles. A scene that lays no
+ * tile has no box, and nothing of it hides.
  */
 export function hiddenBox(
   scene: Pick<Scene, "groups" | "place">,
@@ -78,7 +89,20 @@ export function hiddenBox(
       );
 }
 
-/** What a step's hidden parts hide of the box of numbers of two circles: the box whole, or numbers of it. */
+/** What a step's hidden parts hide of the totals of parts of the circles: every one, or some. */
+export function hiddenTotals(
+  scene: Pick<Scene, "circles">,
+  hidden: readonly string[],
+): HiddenSection {
+  const totals = scene.circles?.totals ?? [];
+  return hiddenSection(
+    null,
+    totals.map((_, i) => totalId(i)),
+    hidden,
+  );
+}
+
+/** What a step's hidden parts hide of the box of numbers of the circles: the box whole, or numbers of it. */
 export function hiddenNumbers(
   scene: Pick<Scene, "circles">,
   hidden: readonly string[],
@@ -100,15 +124,16 @@ export function hiddenColumns(scene: Scene, hidden: readonly string[]): Readonly
 
 /**
  * Every part of the scene a step shows, in its order: each group and its cards, a tile followed by
- * its halves, the group's joints after its cards — the circles' group its cards alone —; the two
- * circles, their parts and their box of numbers; the options, in the order the panel lays them;
- * then the table's rows, columns and cells, row by row. The rows go in the order the table names
- * their groups, as the panel lays them. `hidden` is the step's hidden parts, by their IDs: an
- * option named goes; a column named goes with its cells, and once every column goes the table goes
- * whole, its rows too; the row of options named, or every tile of it, goes whole, its tiles and halves with
- * it, and a tile of it named goes with its halves — the box is a row, with no joints —; the box of
- * numbers named goes whole, and a number of it named alone; an ID of any other part,
- * or of none, is left out of the reckoning, and that part stays. With nothing hidden it is every part of the scene.
+ * its halves, the group's joints after its cards — the circles' group its cards alone —; the
+ * circles, their parts, the totals of some parts together and their box of numbers; the options, in
+ * the order the panel lays them; then the table's rows, columns and cells, row by row. The rows go
+ * in the order the table names their groups, as the panel lays them. `hidden` is the step's hidden
+ * parts, by their IDs: an option named goes; a column named goes with its cells, and once every
+ * column goes the table goes whole, its rows too; the row of options named, or every tile of it,
+ * goes whole, its tiles and halves with it, and a tile of it named goes with its halves — the box
+ * is a row, with no joints —; a total of parts named goes; the box of numbers named goes whole, and
+ * a number of it named alone; an ID of any other part, or of none, is left out of the reckoning,
+ * and that part stays. With nothing hidden it is every part of the scene.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const all: Part[] = [];
@@ -131,10 +156,15 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     }
   }
   if (circles !== null) {
-    circleIds.forEach((id, i) => {
-      all.push({ id, of: "circle", circle: (i + 1) as 1 | 2 });
+    circleIds.slice(0, circles.sets.length).forEach((id, i) => {
+      all.push({ id, of: "circle", circle: (i + 1) as 1 | 2 | 3 });
     });
     for (const region of partsOf(circles)) all.push({ id: region, of: "region", region });
+    const totals = hiddenTotals(scene, hidden).members;
+    circles.totals.forEach((_, i) => {
+      const id = totalId(i);
+      if (!totals.has(id)) all.push({ id, of: "total", total: i });
+    });
     const numbers = hiddenNumbers(scene, hidden);
     if (!numbers.whole && circles.fill !== null) {
       all.push({ id: numberBox, of: "numbers" });

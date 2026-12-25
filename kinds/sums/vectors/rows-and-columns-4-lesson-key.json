@@ -1,0 +1,196 @@
+{
+  "description": "The first scene of the key of grade 4's lesson of rows and columns: a magic square of 39 with 10, 12 and 8, its box what steps 1 to 3 offer. The corner crossed out, 22 is 8 and 14. The scene takes no choice, as step 3 compares the whole state: 22, 10 and 30 on the \"?\", each a wrong state the step answers, then 14, the state it expects; 14 put on another box and taken out again; a choice refused.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, 10, 12], [8, null, null], ["?", null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [10, 14, 22, 30],
+    "choose": false,
+    "goal": {
+      "value": "slot-7"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 22
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 22
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 10
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 10
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 30
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-9": 14
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "slot-9",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 14
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "value",
+    "witness": {
+      "at": "slot-7",
+      "steps": [
+        {
+          "place": "slot-7",
+          "lost": 10000,
+          "left": [14],
+          "by": ["line-row-1", "line-column-1"],
+          "shared": ["slot-1"],
+          "rests": [22, 8]
+        },
+        {
+          "place": "slot-6",
+          "lost": 10000,
+          "left": [18],
+          "by": ["line-row-2", "line-diagonal-2"],
+          "shared": ["slot-5"],
+          "rests": [8, 26]
+        },
+        {
+          "place": "slot-8",
+          "lost": 10000,
+          "left": [16],
+          "by": ["line-row-2", "line-column-2"],
+          "shared": ["slot-5"],
+          "rests": [26, 10]
+        },
+        {
+          "place": "slot-1",
+          "lost": 10000,
+          "left": [17],
+          "by": ["line-row-1", "line-row-2", "line-row-3", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-5",
+          "lost": 10000,
+          "left": [13],
+          "by": ["line-row-1", "line-row-2"],
+          "shared": [],
+          "rests": [39, 26]
+        },
+        {
+          "place": "slot-9",
+          "lost": 10000,
+          "left": [9],
+          "by": ["line-row-1", "line-row-3"],
+          "shared": [],
+          "rests": [39, 30]
+        }
+      ]
+    }
+  }
+}

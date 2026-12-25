@@ -1,0 +1,801 @@
+{
+  "description": "The ways to pay 40 in coins of 10 and 5, as many of each as it takes, a tray of eight and a table of seven lines. The most tens, four, kept first; then one ten fewer, 3 and 2; then the rest to no ten, 0 and 8: five ways, the goal met by the last kept alone. 30 and 45 in the tray are no payment, and four tens kept again stand in the table. No tap of the widget chooses a number: the scene plays no choice.",
+  "scene": {
+    "coins": {
+      "strip": [10, 5],
+      "tray": 8,
+      "table": 7
+    },
+    "options": [
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["take", "keep"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 5]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 5, 5]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 5]
+          },
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 5, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5, 5, 5, 5, 5, 5, 5, 5]
+          },
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0], [3, 2], [2, 4], [1, 6], [0, 8]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "not-price"
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "not-price"
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "not-price"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": [[4, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "kept"
+      },
+      {
+        "move": {
+          "suppose": [4, 0]
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 5, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 5, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 5, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": [[3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": [[3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": [[3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": [[3, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 0], [3, 2]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "coins": [10, 5],
+      "ways": [[4, 0], [3, 2], [2, 4], [1, 6], [0, 8]]
+    }
+  }
+}

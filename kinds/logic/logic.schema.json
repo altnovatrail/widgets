@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.12/logic.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/logic/1.13/logic.schema.json",
   "title": "A scene of the widget kind logic",
-  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene's key.",
+  "description": "Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options \"It cannot be told\" and \"Nobody\" or \"Nothing\"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name's place, its answer the core of constraints'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "who": {
@@ -221,7 +221,10 @@
                     "magnet",
                     "die",
                     "scissors",
-                    "orange"
+                    "orange",
+                    "train",
+                    "hockey-stick",
+                    "water"
                   ]
                 },
                 "count": {
@@ -288,6 +291,17 @@
       "minItems": 2,
       "maxItems": 4
     },
+    "third": {
+      "description": "A third list of things, as many as the names, which are then at most 3, beside a second: a table of its own beside the two. The places of a queue are such a list as any, cards of their numbers.",
+      "type": "array",
+      "items": {
+        "description": "A thing.",
+        "$ref": "#/$defs/thing",
+        "unevaluatedProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 3
+    },
     "given": {
       "description": "The pairs the scene gives, each by the name's ID with the thing's or the place's, each once: laid, and no move changes them. None where left out.",
       "type": "object",
@@ -302,7 +316,7 @@
       "maxProperties": 4
     },
     "clues": {
-      "description": "The clues of the statement, 1 to 6, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on two lists, also two things, one of each, that go together or never do; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.",
+      "description": "The clues of the statement, 1 to 6, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on several lists, also two things, each of a list of its own, that go together or never do; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.",
       "type": "array",
       "items": {
         "description": "A clue.",
@@ -366,7 +380,7 @@
                 "$ref": "#/$defs/member-id"
               },
               "one-of": {
-                "description": "The things, by their IDs, on two lists all of one.",
+                "description": "The things, by their IDs, on several lists all of one.",
                 "type": "array",
                 "items": {
                   "description": "A thing, by its ID.",
@@ -384,7 +398,7 @@
             ]
           },
           {
-            "description": "On two lists: one name has both things, \"the turtle lives in the green house\".",
+            "description": "On several lists: one name has both things, \"the turtle lives in the green house\".",
             "type": "object",
             "properties": {
               "id": {
@@ -392,11 +406,11 @@
                 "$ref": "#/$defs/clue-id"
               },
               "thing": {
-                "description": "A thing of either list, by its ID.",
+                "description": "A thing of any list, by its ID.",
                 "$ref": "#/$defs/member-id"
               },
               "with": {
-                "description": "The thing of the other list, by its ID.",
+                "description": "The thing of another list, by its ID.",
                 "$ref": "#/$defs/member-id"
               }
             },
@@ -407,7 +421,7 @@
             ]
           },
           {
-            "description": "On two lists: no name has both things, \"the star is not on the green notebook\".",
+            "description": "On several lists: no name has both things, \"the star is not on the green notebook\".",
             "type": "object",
             "properties": {
               "id": {
@@ -415,11 +429,11 @@
                 "$ref": "#/$defs/clue-id"
               },
               "thing": {
-                "description": "A thing of either list, by its ID.",
+                "description": "A thing of any list, by its ID.",
                 "$ref": "#/$defs/member-id"
               },
               "not-with": {
-                "description": "The thing of the other list, by its ID.",
+                "description": "The thing of another list, by its ID.",
                 "$ref": "#/$defs/member-id"
               }
             },
@@ -566,7 +580,7 @@
       "maxItems": 6
     },
     "truth": {
-      "description": "The tellers, in place of who, what and clues: two to four in a row, each with one sentence, true or false; what is hidden in one of them; and the rule of which sentences are true.",
+      "description": "The tellers, in place of who, what and clues: two to four in a row, each with one sentence, true or false, or two of which one is true; what is hidden in one of them; and the rule of which sentences are true.",
       "type": "object",
       "properties": {
         "look": {
@@ -776,7 +790,10 @@
                 "magnet",
                 "die",
                 "scissors",
-                "orange"
+                "orange",
+                "train",
+                "hockey-stick",
+                "water"
               ]
             }
           },
@@ -790,12 +807,13 @@
           "type": "object",
           "properties": {
             "is": {
-              "description": "\"all-false\", every sentence is false, on a scene that hides a prize; \"one-true\" or \"one-false\", exactly one is; \"knights-liars\", each teller's is one or the other, and the sentences alone decide. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.",
+              "description": "\"all-false\", every sentence is false, on a scene that hides a prize; \"one-true\" or \"one-false\", exactly one is; \"knights-liars\", each teller's is one or the other, and the sentences alone decide; \"half-true\", each teller who speaks says two sentences, one true and one false, on a scene that hides a prize, and none is a liar or a knight. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.",
               "enum": [
                 "all-false",
                 "one-true",
                 "one-false",
-                "knights-liars"
+                "knights-liars",
+                "half-true"
               ]
             },
             "text": {
@@ -857,7 +875,7 @@
           "maxItems": 4
         },
         "marks": {
-          "description": "A square for each teller, its part \"mark:<id>\", where a lesson's step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.",
+          "description": "A square for each sentence, its part \"mark:<id>\", or \"mark:<id>:1\" and \"mark:<id>:2\" of a teller's two, where a lesson's step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.",
           "const": true
         }
       },
@@ -869,7 +887,7 @@
       "unevaluatedProperties": false
     },
     "table": {
-      "description": "Whether the panel draws the table of names and things, or of the tellers' cases — a row for each teller with the prize, or, with none, for each teller as the one whose sentence is true or false by the rule, or the two cases of the teller tried —, its cells empty for the pen; it changes no rule. False where left out.",
+      "description": "Whether the panel draws the table of names and things, or of the tellers' cases — a row for each teller with the prize, or, with none, for each teller as the one whose sentence is true or false by the rule, or the two cases of the teller tried —, a column to each sentence, its cells empty for the pen; it changes no rule. False where left out.",
       "type": "boolean"
     },
     "words": {
@@ -894,7 +912,7 @@
       "unevaluatedProperties": false
     },
     "box": {
-      "description": "The row of options, in the order it shows its items, each once, each its part \"box-<id>\": members of one group, who, what or second, by their IDs — beside a row, names or cards of numbers —, or tellers and sets of them or cards of numbers, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.",
+      "description": "The row of options, in the order it shows its items, each once, each its part \"box-<id>\": members of one group, who, what, second or third, by their IDs — beside a row, names or cards of numbers —, or tellers and sets of them or cards of numbers, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.",
       "type": "array",
       "items": {
         "description": "An item.",
@@ -926,7 +944,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. On tellers it supposes a case of the table: the panel lays a tick or a cross for each sentence and rings the rule or the sentence that breaks. No parameters; on names and things, no goal beside it.",
+          "description": "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. On tellers it supposes a case of the table: the panel lays a tick or a cross for each sentence and rings the rule, the sentence or the two of a teller that breaks. No parameters; on names and things, no goal beside it.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -938,7 +956,7 @@
       "type": "object",
       "properties": {
         "match": {
-          "description": "A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, \"whose\", the name that has a thing, or \"what\", the thing a name has, on two lists of the one the row of options is of; on two lists also \"with\", the thing of the other list that goes with a thing, told even where its name is not; on a row, \"at\", the name at a place, or \"place-of\", the place of a name. The key is the answer's part of the row of options, which the box holds, or for \"place-of\" the place's number, whose card the box holds; \"untold\" where two matches that fit the clues answer apart, the box then holding \"untold\". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.",
+          "description": "A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, \"whose\", the name that has a thing, or \"what\", the thing a name has, on several lists of the one the row of options is of; on several also \"with\", the thing that goes with a thing, of the other list or, on three, of the one the row of options is of, told even where its name is not; on a row, \"at\", the name at a place, or \"place-of\", the place of a name. The key is the answer's part of the row of options, which the box holds, or for \"place-of\" the place's number, whose card the box holds; \"untold\" where two matches that fit the clues answer apart, the box then holding \"untold\". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.",
           "type": "object",
           "properties": {
             "whose": {
@@ -950,7 +968,7 @@
               "$ref": "#/$defs/member-id"
             },
             "with": {
-              "description": "The thing for which the goal asks what of the other list goes with it, by its ID.",
+              "description": "The thing for which the goal asks what of another list goes with it, by its ID.",
               "$ref": "#/$defs/member-id"
             },
             "at": {
@@ -1690,6 +1708,17 @@
                 ]
               },
               {
+                "description": "\"third\".",
+                "properties": {
+                  "third": {
+                    "description": "The member third."
+                  }
+                },
+                "required": [
+                  "third"
+                ]
+              },
+              {
                 "description": "\"given\".",
                 "properties": {
                   "given": {
@@ -1720,7 +1749,7 @@
       "description": "Beside a second list, a list of things, their table drawn, no pair given and no slot to fill; without one, no clue of two things and no goal of what goes with a thing.",
       "oneOf": [
         {
-          "description": "Two lists.",
+          "description": "Two lists, or three.",
           "properties": {
             "second": {
               "description": "The second list."
@@ -1839,7 +1868,7 @@
             }
           },
           "not": {
-            "description": "A second list.",
+            "description": "A second or a third list.",
             "anyOf": [
               {
                 "description": "\"second\".",
@@ -1851,8 +1880,211 @@
                 "required": [
                   "second"
                 ]
+              },
+              {
+                "description": "\"third\".",
+                "properties": {
+                  "third": {
+                    "description": "The member third."
+                  }
+                },
+                "required": [
+                  "third"
+                ]
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "description": "Under the rule that each teller says one true thing and one false, two sentences of a teller or none, a prize hidden and no goal of liars or knights; under any other, or with no tellers, one sentence of each.",
+      "oneOf": [
+        {
+          "description": "One true and one false of each teller.",
+          "properties": {
+            "truth": {
+              "description": "Tellers of two sentences.",
+              "allOf": [
+                {
+                  "properties": {
+                    "rule": {
+                      "description": "The rule.",
+                      "allOf": [
+                        {
+                          "properties": {
+                            "is": {
+                              "description": "Half true.",
+                              "const": "half-true"
+                            }
+                          },
+                          "required": [
+                            "is"
+                          ]
+                        }
+                      ]
+                    },
+                    "tellers": {
+                      "description": "Tellers of two sentences or none, one at least of two.",
+                      "type": "array",
+                      "items": {
+                        "description": "A teller.",
+                        "not": {
+                          "description": "One sentence.",
+                          "anyOf": [
+                            {
+                              "description": "\"text\".",
+                              "properties": {
+                                "text": {
+                                  "description": "The member text."
+                                }
+                              },
+                              "required": [
+                                "text"
+                              ]
+                            },
+                            {
+                              "description": "\"says\".",
+                              "properties": {
+                                "says": {
+                                  "description": "The member says."
+                                }
+                              },
+                              "required": [
+                                "says"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "contains": {
+                        "description": "A teller who speaks.",
+                        "anyOf": [
+                          {
+                            "description": "\"sentences\".",
+                            "properties": {
+                              "sentences": {
+                                "description": "The member sentences."
+                              }
+                            },
+                            "required": [
+                              "sentences"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "prize": {
+                      "description": "What is hidden."
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "prize"
+                  ]
+                }
+              ]
+            },
+            "goal": {
+              "description": "Where the prize is.",
+              "not": {
+                "description": "Liars or knights.",
+                "anyOf": [
+                  {
+                    "description": "\"which\".",
+                    "properties": {
+                      "which": {
+                        "description": "The member which."
+                      }
+                    },
+                    "required": [
+                      "which"
+                    ]
+                  },
+                  {
+                    "description": "\"how-many\".",
+                    "properties": {
+                      "how-many": {
+                        "description": "The member how-many."
+                      }
+                    },
+                    "required": [
+                      "how-many"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "truth"
+          ]
+        },
+        {
+          "description": "One sentence of each teller, or no tellers.",
+          "properties": {
+            "truth": {
+              "description": "Tellers of one sentence.",
+              "allOf": [
+                {
+                  "properties": {
+                    "rule": {
+                      "description": "Another rule.",
+                      "allOf": [
+                        {
+                          "properties": {
+                            "is": {
+                              "description": "Not half true.",
+                              "not": {
+                                "const": "half-true"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "tellers": {
+                      "description": "Tellers of one sentence.",
+                      "items": {
+                        "description": "A teller.",
+                        "allOf": [
+                          {
+                            "properties": {
+                              "text": {
+                                "description": "The sentence."
+                              },
+                              "says": {
+                                "description": "What it says."
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "says"
+                            ],
+                            "not": {
+                              "description": "Two sentences.",
+                              "anyOf": [
+                                {
+                                  "description": "\"sentences\".",
+                                  "properties": {
+                                    "sentences": {
+                                      "description": "The member sentences."
+                                    }
+                                  },
+                                  "required": [
+                                    "sentences"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       ]
@@ -1900,10 +2132,15 @@
       }
     }
   ],
+  "dependentRequired": {
+    "third": [
+      "second"
+    ]
+  },
   "unevaluatedProperties": false,
   "$defs": {
     "member-id": {
-      "description": "The ID of a member of who, what or second: kebab-case, at most 12 characters, once in all groups, never \"untold\" or \"none\", which the words keep; its part in the row of options is \"box-<id>\".",
+      "description": "The ID of a member of who, what, second or third: kebab-case, at most 12 characters, once in all groups, never \"untold\" or \"none\", which the words keep; its part in the row of options is \"box-<id>\".",
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 12,
@@ -1916,11 +2153,11 @@
       }
     },
     "teller": {
-      "description": "A teller: its ID, its label, its sentence in the lesson's language, and what the sentence says in the kind's terms, which alone decide.",
+      "description": "A teller: its ID, its label, its sentence in the lesson's language, and what the sentence says in the kind's terms, which alone decide; or, where each teller says one true thing and one false, its two sentences, or none where it says nothing.",
       "type": "object",
       "properties": {
         "id": {
-          "description": "The teller's ID; its part is \"teller:<id>\", its sentence's \"says:<id>\".",
+          "description": "The teller's ID; its part is \"teller:<id>\", its sentence's or its two sentences' together \"says:<id>\", and each of the two \"says:<id>:1\" and \"says:<id>:2\".",
           "$ref": "#/$defs/member-id"
         },
         "label": {
@@ -2113,7 +2350,10 @@
             "magnet",
             "die",
             "scissors",
-            "orange"
+            "orange",
+            "train",
+            "hockey-stick",
+            "water"
           ]
         },
         "text": {
@@ -2124,127 +2364,211 @@
           "pattern": "\\S"
         },
         "says": {
-          "description": "What the sentence says.",
+          "description": "What the sentence says: a plain thing, or two joined.",
           "oneOf": [
             {
-              "description": "Where the prize is from the teller itself.",
+              "description": "A plain thing.",
+              "$ref": "#/$defs/plain"
+            },
+            {
+              "description": "Two plain things joined by \"and\", true where both are.",
               "type": "object",
               "properties": {
-                "prize": {
-                  "description": "In this one, not in this one, in one anywhere to its left or to its right, or in one next to it.",
-                  "enum": [
-                    "here",
-                    "not-here",
-                    "left",
-                    "right",
-                    "next"
-                  ]
+                "and": {
+                  "description": "The two.",
+                  "type": "array",
+                  "items": {
+                    "description": "A plain thing.",
+                    "$ref": "#/$defs/plain",
+                    "unevaluatedProperties": false
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
                 }
               },
               "required": [
-                "prize"
+                "and"
               ]
             },
             {
-              "description": "Whether the prize is in the teller named.",
+              "description": "Two plain things joined by \"or\", true where one at least is, or both.",
               "type": "object",
               "properties": {
-                "prize": {
-                  "description": "In it, or not in it.",
-                  "enum": [
-                    "in",
-                    "not-in"
-                  ]
-                },
-                "at": {
-                  "description": "The teller named, by its ID.",
-                  "$ref": "#/$defs/member-id"
+                "or": {
+                  "description": "The two.",
+                  "type": "array",
+                  "items": {
+                    "description": "A plain thing.",
+                    "$ref": "#/$defs/plain",
+                    "unevaluatedProperties": false
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
                 }
               },
               "required": [
-                "prize",
-                "at"
-              ]
-            },
-            {
-              "description": "What a teller is, itself among them.",
-              "type": "object",
-              "properties": {
-                "is": {
-                  "description": "A liar or a knight.",
-                  "enum": [
-                    "liar",
-                    "knight"
-                  ]
-                },
-                "of": {
-                  "description": "The teller, by its ID.",
-                  "$ref": "#/$defs/member-id"
-                }
-              },
-              "required": [
-                "is",
-                "of"
-              ]
-            },
-            {
-              "description": "What the tellers next to it are.",
-              "type": "object",
-              "properties": {
-                "neighbours": {
-                  "description": "All of them liars, all knights, at least one a liar, at least one a knight, or some of each.",
-                  "enum": [
-                    "liars",
-                    "knights",
-                    "a-liar",
-                    "a-knight",
-                    "mixed"
-                  ]
-                }
-              },
-              "required": [
-                "neighbours"
-              ]
-            },
-            {
-              "description": "How many of all the tellers, itself among them, are liars.",
-              "type": "object",
-              "properties": {
-                "liars": {
-                  "description": "Exactly so many.",
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4
-                }
-              },
-              "required": [
-                "liars"
-              ]
-            },
-            {
-              "description": "How many of all the tellers, itself among them, are knights.",
-              "type": "object",
-              "properties": {
-                "knights": {
-                  "description": "Exactly so many.",
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 4
-                }
-              },
-              "required": [
-                "knights"
+                "or"
               ]
             }
           ],
           "unevaluatedProperties": false
+        },
+        "sentences": {
+          "description": "The two sentences, one true and one false, in place of text and says, under the rule \"half-true\" alone; none where the teller says nothing.",
+          "type": "array",
+          "items": {
+            "description": "A sentence.",
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "Its words, 1 to 40 characters, not only spaces.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S"
+              },
+              "says": {
+                "description": "What it says, a plain thing of the prize.",
+                "$ref": "#/$defs/plain",
+                "properties": {
+                  "prize": {
+                    "description": "Of the prize."
+                  }
+                },
+                "required": [
+                  "prize"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "text",
+              "says"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 2
         }
       },
       "required": [
         "id",
-        "label",
-        "text",
-        "says"
+        "label"
+      ]
+    },
+    "plain": {
+      "description": "What a plain sentence says, or a part of one of two.",
+      "oneOf": [
+        {
+          "description": "Where the prize is from the teller itself.",
+          "type": "object",
+          "properties": {
+            "prize": {
+              "description": "In this one, not in this one, in one anywhere to its left or to its right, or in one next to it.",
+              "enum": [
+                "here",
+                "not-here",
+                "left",
+                "right",
+                "next"
+              ]
+            }
+          },
+          "required": [
+            "prize"
+          ]
+        },
+        {
+          "description": "Whether the prize is in the teller named.",
+          "type": "object",
+          "properties": {
+            "prize": {
+              "description": "In it, or not in it.",
+              "enum": [
+                "in",
+                "not-in"
+              ]
+            },
+            "at": {
+              "description": "The teller named, by its ID.",
+              "$ref": "#/$defs/member-id"
+            }
+          },
+          "required": [
+            "prize",
+            "at"
+          ]
+        },
+        {
+          "description": "What a teller is, itself among them.",
+          "type": "object",
+          "properties": {
+            "is": {
+              "description": "A liar or a knight.",
+              "enum": [
+                "liar",
+                "knight"
+              ]
+            },
+            "of": {
+              "description": "The teller, by its ID.",
+              "$ref": "#/$defs/member-id"
+            }
+          },
+          "required": [
+            "is",
+            "of"
+          ]
+        },
+        {
+          "description": "What the tellers next to it are.",
+          "type": "object",
+          "properties": {
+            "neighbours": {
+              "description": "All of them liars, all knights, at least one a liar, at least one a knight, or some of each.",
+              "enum": [
+                "liars",
+                "knights",
+                "a-liar",
+                "a-knight",
+                "mixed"
+              ]
+            }
+          },
+          "required": [
+            "neighbours"
+          ]
+        },
+        {
+          "description": "How many of all the tellers, itself among them, are liars.",
+          "type": "object",
+          "properties": {
+            "liars": {
+              "description": "Exactly so many.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "liars"
+          ]
+        },
+        {
+          "description": "How many of all the tellers, itself among them, are knights.",
+          "type": "object",
+          "properties": {
+            "knights": {
+              "description": "Exactly so many.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "knights"
+          ]
+        }
       ]
     },
     "case-id": {
@@ -2272,7 +2596,7 @@
       "pattern": "^(1|2|3|4)$"
     },
     "member": {
-      "description": "A member of who, what or second by its ID, or a place of a row by its number.",
+      "description": "A member of who, what, second or third by its ID, or a place of a row by its number.",
       "anyOf": [
         {
           "description": "A member.",
@@ -2482,7 +2806,10 @@
             "magnet",
             "die",
             "scissors",
-            "orange"
+            "orange",
+            "train",
+            "hockey-stick",
+            "water"
           ]
         }
       },
@@ -2951,7 +3278,10 @@
                 "magnet",
                 "die",
                 "scissors",
-                "orange"
+                "orange",
+                "train",
+                "hockey-stick",
+                "water"
               ]
             },
             "name": {
@@ -3045,7 +3375,7 @@
                   "type": "object",
                   "properties": {
                     "pairs": {
-                      "description": "One or more pairs, each by the name's ID with the thing's, on two lists of either, or the place's, no member of a pair the scene gives and no thing or place twice.",
+                      "description": "One or more pairs, each by the name's ID with the thing's, on several lists of any, or the place's, no member of a pair the scene gives and no thing or place twice.",
                       "type": "object",
                       "propertyNames": {
                         "description": "A name.",

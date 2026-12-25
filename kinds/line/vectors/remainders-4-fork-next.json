@@ -1,0 +1,57 @@
+{
+  "description": "The fork's second step: the first number in both lists, 18, of four options; 54 stands in both too, but later, 9 in Rosa's alone and 15 in neither.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Ada: every 6 days",
+          "first": 6,
+          "step": 6,
+          "given": 4
+        },
+        {
+          "label": "Rosa: every 9 days",
+          "first": 9,
+          "step": 9,
+          "given": 4
+        }
+      ],
+      "things": {
+        "n9": {
+          "card": 9
+        },
+        "n15": {
+          "card": 15
+        },
+        "n18": {
+          "card": 18
+        },
+        "n54": {
+          "card": 54
+        }
+      },
+      "box": ["n9", "n15", "n18", "n54"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "lists": [[6, 12, 18], [9, 18]]
+    }
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "description": "The Key of the fourth year's lesson of matchsticks: two sticks moved make 3 + 4 = 3 true one way alone, 9 - 4 = 5, the plus's upright stick on the 3 and one stick moved inside the 3 of the answer; no one stick mends it. Its sequences reach the right sum in two moves, in three orders of them, and each state the lesson's last step answers in words of its own.",
+  "scene": {
+    "text": "3+4=3",
+    "operations": {
+      "move": {
+        "across": true
+      }
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "symbols": {
+        "s1": ["bottom", "lower-right", "middle", "top", "upper-right"],
+        "s2": ["across", "upright"],
+        "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+        "s4": ["lower", "upper"],
+        "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+      },
+      "moves": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 2
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 2
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 2
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s5:lower-right",
+            "to": "s5:lower-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-left", "middle", "top", "upper-right"]
+          },
+          "moves": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s5:lower-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-left", "lower-right", "middle", "top"]
+          },
+          "moves": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s5:lower-left",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 3
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-left",
+            "to": "s5:upper-right"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s5:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+            "s2": ["across"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+          },
+          "moves": 4
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "move": {
+            "from": "s4:upper",
+            "to": "s1:upper-left"
+          }
+        },
+        "refused": "equals-stays"
+      },
+      {
+        "move": {
+          "move": {
+            "from": "s1:top",
+            "to": "s1:upper-left"
+          }
+        },
+        "state": {
+          "symbols": {
+            "s1": ["bottom", "lower-right", "middle", "upper-left", "upper-right"],
+            "s2": ["across", "upright"],
+            "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+            "s4": ["lower", "upper"],
+            "s5": ["bottom", "lower-right", "middle", "top", "upper-right"]
+          },
+          "moves": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "move": {
+            "from": "s2:upright",
+            "to": "s1:upper-left"
+          }
+        },
+        {
+          "move": {
+            "from": "s5:upper-right",
+            "to": "s5:upper-left"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "symbols": {
+          "s1": ["bottom", "lower-right", "middle", "top", "upper-left", "upper-right"],
+          "s2": ["across"],
+          "s3": ["lower-right", "middle", "upper-left", "upper-right"],
+          "s4": ["lower", "upper"],
+          "s5": ["bottom", "lower-right", "middle", "top", "upper-left"]
+        },
+        "moves": 2
+      }
+    ]
+  }
+}

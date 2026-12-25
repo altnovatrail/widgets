@@ -1,5 +1,5 @@
 // The handles of tree through the shell, in Node with a panel that lays nothing: the file keeps the
-// schema of handles and leads with the shell's own, its arguments the kind's schema's; the five
+// schema of handles and leads with the shell's own, its arguments the kind's schema's; the seven
 // moves play every scene vector as the rules do; the ways and the answer give the panel what they
 // read off the scene, or off the solver's graph of coins, and the counting on what it reads off a
 // holder, or are refused; a hint is a highlight of a part the panel lays, by the briefs of the
@@ -51,6 +51,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("choose" in move) return { name: "choose", args: { option: move.choose } };
   if ("take" in move) return { name: "take", args: { part: move.take } };
   if ("guess" in move) return { name: "guess", args: { value: move.guess } };
+  if ("keep" in move && move.keep === true) return { name: "keep", args: {} };
+  if ("suppose" in move) return { name: "suppose", args: { line: move.suppose as Json } };
   return { name: "", args: {} };
 }
 
@@ -85,6 +87,13 @@ describe("the arguments of the handles of tree", () => {
       minimum: moveOf("guess")?.minimum,
       maximum: moveOf("guess")?.maximum,
     });
+    const line = schema.$defs.line;
+    expect(props("suppose").line).toMatchObject({
+      minItems: line.minItems,
+      maxItems: line.maxItems,
+      items: { minimum: line.items.minimum, maximum: line.items.maximum },
+    });
+    expect(props("keep")).toBeUndefined();
     const holder = schema.$defs["holder-id"];
     expect(props("show_count").holder).toMatchObject({
       pattern: holder.pattern,
@@ -112,6 +121,8 @@ describe("the arguments of the handles of tree", () => {
       expect(handles.fits("take", { part }), part).toBe(true);
     }
     expect(handles.fits("guess", { value: 20 })).toBe(true);
+    expect(handles.fits("keep", {})).toBe(true);
+    expect(handles.fits("suppose", { line: [1, 4] })).toBe(true);
     expect(handles.fits("show_count", {})).toBe(true);
     expect(handles.fits("show_count", { holder: "B" })).toBe(true);
     const past: [string, unknown][] = [
@@ -131,6 +142,11 @@ describe("the arguments of the handles of tree", () => {
       ["guess", { value: 0 }],
       ["guess", { value: 1000 }],
       ["guess", {}],
+      ["keep", { line: [1, 4] }],
+      ["suppose", {}],
+      ["suppose", { line: [] }],
+      ["suppose", { line: [1, 1, 1, 1, 1] }],
+      ["suppose", { line: [-1, 4] }],
       ["show_count", { holder: "Purse" }],
       ["show_ways", { order: "any" }],
       ["show_answer", { option: "6" }],
@@ -140,13 +156,15 @@ describe("the arguments of the handles of tree", () => {
     }
   });
 
-  test("are five moves and three showings, all of the class solve", () => {
+  test("are seven moves and three showings, all of the class solve", () => {
     expect(treeHandles.map((h) => [h.name, h.class])).toEqual([
       ["grow", "solve"],
       ["grow_all", "solve"],
       ["choose", "solve"],
       ["take", "solve"],
       ["guess", "solve"],
+      ["keep", "solve"],
+      ["suppose", "solve"],
       ["show_count", "solve"],
       ["show_ways", "solve"],
       ["show_answer", "solve"],
@@ -278,6 +296,7 @@ describe("the handles of tree through the shell", () => {
       choose: { option: "10" },
       take: { part: "hand.1" },
       guess: { value: 5 },
+      suppose: { line: [1, 4] },
     };
     for (const handle of treeHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

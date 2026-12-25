@@ -1,0 +1,105 @@
+{
+  "description": "Step 1 of the fork of the lesson compare-groups, grade 4: Ben has twice as many badges as Ava, Zoe 10 more than Ben, 85 in all. The scene has no goal, so that a number supposed tells no answer, and its ? stays a ?. 17 in a part, 85 shared by the 5 parts with the 10 left in, makes 95, and 25, 75 shared by the 3 children, makes 135: each breaks the brace of the 85; 15, 75 shared by the 5 parts, fits.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "ava",
+          "label": "Ava",
+          "units": 1
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "units": 2
+        },
+        {
+          "id": "zoe",
+          "label": "Zoe",
+          "units": 2,
+          "more": 10
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 85
+        },
+        {
+          "over": "ben",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 17
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 17
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 25
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 25
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 15
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 15
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "30"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": 15
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

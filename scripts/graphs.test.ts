@@ -274,6 +274,8 @@ describe("the page", () => {
       "@altnovatrail/widgets/kinds/dots/parts": "/lib/kinds/dots/parts.js",
       "@altnovatrail/widgets/kinds/expr": "/lib/kinds/expr/index.js",
       "@altnovatrail/widgets/kinds/expr/parts": "/lib/kinds/expr/parts.js",
+      "@altnovatrail/widgets/kinds/games": "/lib/kinds/games/index.js",
+      "@altnovatrail/widgets/kinds/games/parts": "/lib/kinds/games/parts.js",
       "@altnovatrail/widgets/kinds/line": "/lib/kinds/line/index.js",
       "@altnovatrail/widgets/kinds/line/parts": "/lib/kinds/line/parts.js",
       "@altnovatrail/widgets/kinds/logic": "/lib/kinds/logic/index.js",

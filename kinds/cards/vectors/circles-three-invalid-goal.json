@@ -1,0 +1,31 @@
+{
+  "description": "A goal that asks a part of a third circle where two circles stand.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 3
+        },
+        {
+          "label": "b",
+          "total": 4
+        }
+      ]
+    },
+    "goal": {
+      "regions": ["in-1-3"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/regions",
+        "message": "a part of three circles"
+      }
+    ]
+  }
+}

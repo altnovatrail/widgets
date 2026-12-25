@@ -1,0 +1,134 @@
+{
+  "description": "The twin of the task clocks-fox-photo-at-night, on a face with 12, 3, 6 and 9 alone: a camera's clock at 5:20 that has lost 5 minutes in each of eight hours, over midnight, so it is 40 minutes later, 6:00.",
+  "scene": {
+    "dial": {
+      "face": "quarters",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "5:20"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [40]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 7,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 7,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 8,
+              "60": 0
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 1
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -4,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": -4,
+              "60": 1
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [6, 0],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [5, 20],
+      "minutes": 40,
+      "hops": {
+        "5": 8,
+        "60": 0
+      },
+      "lands": [[5, 25], [5, 30], [5, 35], [5, 40], [5, 45], [5, 50], [5, 55], [6, 0]],
+      "time": [6, 0],
+      "long": 12,
+      "short": [6]
+    }
+  }
+}

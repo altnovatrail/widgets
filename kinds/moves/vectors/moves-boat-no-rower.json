@@ -1,0 +1,86 @@
+{
+  "description": "The first of the crossings told that has nobody who rows: the girl brings it back the first time, the dog cannot the second, so the fourth.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "girl",
+          "picture": "girl"
+        },
+        {
+          "id": "cat",
+          "picture": "cat",
+          "rows": false
+        },
+        {
+          "id": "dog",
+          "picture": "dog",
+          "rows": false
+        },
+        {
+          "id": "hen",
+          "picture": "hen",
+          "rows": false
+        }
+      ]
+    },
+    "goal": {
+      "breaks": {
+        "moves": [
+          {
+            "cross": {
+              "girl": 1,
+              "cat": 1
+            }
+          },
+          {
+            "cross": {
+              "girl": 1
+            }
+          },
+          {
+            "cross": {
+              "girl": 1,
+              "dog": 1
+            }
+          },
+          {
+            "cross": {
+              "dog": 1
+            }
+          },
+          {
+            "cross": {
+              "dog": 1,
+              "hen": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "girl": 0,
+        "cat": 0,
+        "dog": 0,
+        "hen": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "cross": {
+        "dog": 1
+      }
+    }
+  }
+}

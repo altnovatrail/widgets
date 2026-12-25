@@ -1,0 +1,244 @@
+{
+  "description": "Five rings, one heavier, with no goal: every refusal of the learner's weighing. Empty pans, and pans that hold unlike numbers; a ring where it lies already, beside the balance or on a pan; a pan with as many as the other can take; a ring the scene lacks and a place it lacks; the pans weighed already, and a weighing past the log's room. Taken off a pan just weighed a ring empties both.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E"],
+      "odd": "heavier",
+      "log": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": true
+        },
+        "refused": "pans-empty"
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "beside"
+        },
+        "refused": "there-already"
+      },
+      {
+        "move": {
+          "put": 6,
+          "on": "left"
+        },
+        "refused": "no-thing"
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "up"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "state": {
+          "left": [1],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "refused": "there-already"
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "refused": "unlike-pans"
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 2],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 3,
+          "on": "left"
+        },
+        "refused": "pan-full"
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "right"
+        },
+        "state": {
+          "left": [2],
+          "right": [1],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [2],
+          "right": [1],
+          "weighed": true,
+          "log": [
+            {
+              "left": [2],
+              "right": [1],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "refused": "weighed-already"
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "beside"
+        },
+        "state": {
+          "left": [],
+          "right": [],
+          "weighed": false,
+          "log": [
+            {
+              "left": [2],
+              "right": [1],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [3],
+            "right": [4]
+          }
+        },
+        "state": {
+          "left": [3],
+          "right": [4],
+          "weighed": true,
+          "log": [
+            {
+              "left": [2],
+              "right": [1],
+              "tilt": "level"
+            },
+            {
+              "left": [3],
+              "right": [4],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [2]
+          }
+        },
+        "refused": "log-full"
+      }
+    ],
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [1]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2],
+            "right": [3]
+          }
+        },
+        "refused": "unlike-pans"
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [],
+            "right": []
+          }
+        },
+        "refused": "pans-empty"
+      },
+      {
+        "move": {
+          "choose": "a"
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "put": 1
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

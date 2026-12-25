@@ -1,0 +1,61 @@
+{
+  "description": "A way whose move turns too few, one that turns more than stand, and a row too long beside two ways.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 9,
+      "turn": 3
+    },
+    "ways": [
+      {
+        "id": "a",
+        "label": "Two",
+        "moves": [
+          {
+            "turn": {
+              "up": 0,
+              "down": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "label": "Three",
+        "moves": [
+          {
+            "turn": {
+              "up": 0,
+              "down": 3
+            }
+          },
+          {
+            "turn": {
+              "up": 4,
+              "down": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/ways/0/moves/0",
+        "message": "a move that turns exactly as many as the scene says"
+      },
+      {
+        "path": "/ways/1/moves/1",
+        "message": "a move that turns exactly as many as the scene says"
+      },
+      {
+        "path": "/things/count",
+        "message": "at most 8 things beside two ways"
+      }
+    ]
+  }
+}

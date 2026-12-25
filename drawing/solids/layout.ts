@@ -1,33 +1,43 @@
-// Where the panel of solids lays each figure, in CSS pixels, from the scene and the width alone: the
-// building in depth, or the plan given in its place with its arrow, a building beside it, and right of them a column of the views, the eye's room
-// beside the view a look is laid beside, the room the scene keeps for a grid another step lays, and
-// the plan or its room; or the dice and their flat faces in centred lines; or a block of cubes; or
-// a net and beside it the cube it folds into; under them, past a
-// hairline, the row of options. The figures stand in lines, each centred in the panel, a line broken before a
-// figure that would pass it, the figures of a line standing on one middle. The state changes no
-// place here: a grid painted, a plan written on, a cube put on or a look lays its figures where the
-// scene does, so no part moves under a mark; what a state paints is showing.ts's. A building
-// whose drawing hides a cube keeps room at its left for the cube a showing brings out, so the
-// showing moves nothing either. A layer lifted off a block alone moves, within the block's room.
-// Nothing here names the DOM.
+// Where the panel of solids lays each figure, in CSS pixels, from the scene and the width alone:
+// the building in depth, or the plan given in its place with its arrow, a building beside it, and
+// right of them a column of the views, the eye's room beside the view a look is laid beside, the
+// room the scene keeps for a grid another step lays, and the plan or its room; or the dice and
+// their flat faces in centred lines; or a die on its track, its flat faces beside it and the row of
+// dice it was under them; or a tower of dice; or a block of cubes; or a net and beside it the cube
+// it folds into; under them the buttons that make a move, but on a child's task whose touches the
+// host takes; and past a hairline, the row of options. The figures stand in lines, each centred in
+// the panel, a line broken before a figure that would pass it, the figures of a line standing on
+// one middle. The state changes no place here: a grid painted, a plan written on, a cube put on or
+// a look lays its figures where the scene does, so no part moves under a mark; what a state paints
+// is showing.ts's. A building whose drawing hides a cube keeps room at its left for the cube a
+// showing brings out, so the showing moves nothing either. A layer lifted off a block alone moves,
+// within the block's room, and so does a die within its track's; a block sawn apart lies in the
+// room it had whole, the larger of the two kept. Nothing here names the DOM.
 
 import type { Block } from "../../kinds/solids/block.js";
+import type { Die, Face } from "../../kinds/solids/dice.js";
 import type { Net } from "../../kinds/solids/net.js";
-import { lookLevels } from "../../kinds/solids/parts.js";
+import { buttonLaid, lookLevels } from "../../kinds/solids/parts.js";
 import type { Scene, View } from "../../kinds/solids/scene.js";
 import { sides } from "../../kinds/solids/scene.js";
+import type { Tower } from "../../kinds/solids/tower.js";
+import type { Track } from "../../kinds/solids/track.js";
 import { type From, gridOf, type Rows } from "../../kinds/solids/views.js";
 import type { Box, Point } from "../frame.js";
 import { type BlockOptions, blockEdge, type LaidBlock, layBlock } from "./block.js";
 import { type LaidBox, layBox } from "./box.js";
 import { type BuildingOptions, type LaidBuilding, layBuilding } from "./building.js";
+import { buttonsOf, type PlacedButton, placeButtons } from "./buttons.js";
 import { outRoom } from "./counting.js";
-import { layDice } from "./die.js";
+import { layDice, layFlat, ringOff } from "./die.js";
 import { captionUnder, type LaidView, layView } from "./grid.js";
 import { foldSize, type LaidNet, layNet, netSize } from "./net.js";
 import { type LaidGivenPlan, type LaidPlan, layGivenPlan, layPlan } from "./plan.js";
+import { laySawn } from "./sawn.js";
 import { COMPACT, COMPACT_LOOK, type Device, device, SIZES, type Sizes } from "./sizes.js";
 import type { Language } from "./text.js";
+import { layDiceTower } from "./tower.js";
+import { logSize, trackEdge, trackSize } from "./track.js";
 import { type LaidWall, layWall } from "./wall.js";
 
 /** The panel's room above, beside and below its figures, between figures in a line and between lines. */
@@ -84,6 +94,32 @@ export interface BlockFrame {
   readonly options: BlockOptions;
   readonly caption: string | null;
   readonly laid: LaidBlock;
+  /**
+   * The room of the block and its caption's place under it: the larger of the block whole and sawn
+   * apart.
+   */
+  readonly room: Box;
+  /** Where the block sawn apart lies, and the width it has, where a learner saws it. */
+  readonly sawn: { readonly at: Point; readonly width: number } | null;
+}
+
+/** A track's place: its die, where it is laid from, at which edge, and the row of dice under it. */
+export interface TrackFrame {
+  readonly die: Die;
+  readonly track: Track;
+  readonly at: Point;
+  readonly edge: number;
+  readonly room: Box;
+  readonly log: { readonly at: Point; readonly edge: number } | null;
+  /** The die's flat faces, each where it is laid from. */
+  readonly flats: readonly { readonly face: Face; readonly at: Point }[];
+}
+
+/** A tower of dice's place. */
+export interface TowerFrame {
+  readonly tower: Tower;
+  readonly at: Point;
+  readonly room: Box;
 }
 
 /** A net's place, as laid with nothing folded, and the cube's beside it where a learner folds it. */
@@ -112,7 +148,12 @@ export interface Layout {
   /** The block of cubes or the net the scene lays in place of a building. */
   readonly block: BlockFrame | null;
   readonly net: NetFrame | null;
-  /** The top of the dice's lines, where the scene lays dice. */
+  /** The die on its track, or the tower of dice. */
+  readonly track: TrackFrame | null;
+  readonly tower: TowerFrame | null;
+  /** The buttons that make a move, but those a step hides; none on a child's task whose touches the host takes. */
+  readonly buttons: readonly PlacedButton[];
+  /** The top of the dice's lines, where the scene lays dice that stand still. */
   readonly dice: number | null;
   readonly box: LaidBox | null;
 }
@@ -357,7 +398,9 @@ type Laid = {
     | "plan"
     | "given"
     | "block"
-    | "net"]: Layout[part];
+    | "net"
+    | "track"
+    | "tower"]: Layout[part];
 } & { readonly beside: BuildingFrame[]; readonly views: ViewFrame[] };
 
 /** One way to lay the figures: the sizes, the panel's room and whether the views stand abreast. */
@@ -390,27 +433,90 @@ function waysOf(scene: Scene, on: Device): [Way, ...Way[]] {
   return [first, { ...compact, abreast: planGiven }, usual];
 }
 
-/** A block of cubes as a figure of a line, with its caption under it, its cubes as large as fit. */
+/**
+ * A block of cubes as a figure of a line, with its caption under it, its cubes as large as fit. Of
+ * one a learner saws, whose layers side by side need the room, the whole block is drawn larger too.
+ */
 function blockFigure(
   block: Block,
   { s, p }: Way,
   width: number,
   arrow: BlockOptions["arrow"],
+  lang: Language,
   out: Laid,
 ): Figure {
   const start = { taken: [], lifted: [] };
-  const options = { cube: blockEdge(block, s, width - 2 * p.side), arrow };
-  const room = layBlock(block, start, options, { x: 0, y: 0 }).box;
-  const captioned = captionUnder(room, block.label, s).box;
+  const across = width - 2 * p.side;
+  const none = { x: 0, y: 0 };
+  const sawn = block.saw ? laySawn(block, null, s, across, none, lang).box : null;
+  const most = block.saw ? { ...s, cube: s.sawCube } : s;
+  const options = { cube: blockEdge(block, most, across), arrow };
+  const whole = layBlock(block, start, options, none).box;
+  const room = {
+    width: Math.max(whole.width, sawn?.width ?? 0),
+    height: Math.max(whole.height, sawn?.height ?? 0),
+  };
+  const captioned = captionUnder({ ...none, ...room }, block.label, s).box;
   return {
     width: captioned.width,
     height: captioned.height,
     place: (to) => {
-      const at = { x: to.x + (captioned.width - room.width) / 2 - room.x, y: to.y - room.y };
-      const laid = layBlock(block, start, options, at);
-      out.block = { block, at, options, caption: block.label, laid };
+      const own = { x: to.x + (captioned.width - room.width) / 2, y: to.y, ...room };
+      const within = (box: { readonly width: number; readonly height: number }): Point => ({
+        x: own.x + (room.width - box.width) / 2,
+        y: own.y + (room.height - box.height) / 2,
+      });
+      const from = within(whole);
+      const at = { x: from.x - whole.x, y: from.y - whole.y };
+      out.block = {
+        block,
+        at,
+        options,
+        caption: block.label,
+        laid: layBlock(block, start, options, at),
+        room: own,
+        sawn: sawn === null ? null : { at: within(sawn), width: across },
+      };
     },
   };
+}
+
+/** A figure with a caption under it: its room's size, and the room where it is placed. */
+function captionedFigure(
+  size: { readonly width: number; readonly height: number },
+  caption: string | null,
+  s: Sizes,
+  done: (room: Box) => void,
+): Figure {
+  const { width, height } = captionUnder({ x: 0, y: 0, ...size }, caption, s).box;
+  return {
+    width,
+    height,
+    place: (at) => done({ x: at.x + (width - size.width) / 2, y: at.y, ...size }),
+  };
+}
+
+/** The die on its track, and each of its flat faces beside it. */
+function trackFigures(scene: Scene, track: Track, way: Way, width: number, out: Laid): Figure[] {
+  const { s, p } = way;
+  const die = scene.dice[0] as Die;
+  const edge = trackEdge(track, s, width - 2 * p.side);
+  const flats: { face: Face; at: Point }[] = [];
+  const own = captionedFigure(trackSize(track, edge), die.label, s, (room) => {
+    out.track = { die, track, at: { x: room.x, y: room.y }, edge, room, log: null, flats };
+  });
+  const off = ringOff(s);
+  const faces = scene.faces.map((face): Figure => {
+    const { box, shape } = layFlat(face, die, null, s, { x: 0, y: 0 }, "en");
+    return {
+      width: box.width + 2 * off,
+      height: box.height + 2 * off,
+      place: (at) => {
+        flats.push({ face, at: { x: at.x + off + shape.x - box.x, y: at.y + off } });
+      },
+    };
+  });
+  return [own, ...faces];
 }
 
 /** A net and the cube beside it as figures of a line; the net alone where a learner folds none. */
@@ -437,7 +543,17 @@ function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: L
     scene.words.arrow === undefined ? null : { sizes: s.arrow, word: scene.words.arrow };
   const figures: Figure[] = [];
   const rows = scene.rows;
-  if (scene.block !== null) return [blockFigure(scene.block, way, width, arrow, out)];
+  if (scene.block !== null) return [blockFigure(scene.block, way, width, arrow, lang, out)];
+  if (scene.track !== null) return trackFigures(scene, scene.track, way, width, out);
+  if (scene.tower !== null) {
+    const { tower } = scene;
+    const { width: across, height } = layDiceTower(tower, s, { x: 0, y: 0 }).box;
+    return [
+      captionedFigure({ width: across, height }, tower.label, s, (room) => {
+        out.tower = { tower, at: { x: room.x, y: room.y }, room };
+      }),
+    ];
+  }
   if (scene.net !== null) return netFigures(scene.net, s, out);
   if (rows !== null && scene.wall !== null) {
     const wall = scene.wall;
@@ -487,15 +603,17 @@ function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: L
 }
 
 /**
- * The panel laid for the scene at a width, its words in the text language, with the row of options or
- * its things that a lesson's step hides, by their parts, left out: where the box goes whole the
- * panel ends above it.
+ * The panel laid for the scene at a width, its words in the text language, with the row of options
+ * or its things that a lesson's step hides, by their parts, left out: where the box goes whole the
+ * panel ends above it. A button the step hides is not laid either, its room kept. `hosted`, on a child's task whose touches the host takes, the buttons that
+ * make a move are not laid, nor their room.
  */
 export function layout(
   scene: Scene,
   width: number,
   lang: Language,
   hidden: readonly string[] = [],
+  hosted = false,
 ): Layout {
   const on = device(width);
   const out: Laid = {
@@ -508,6 +626,8 @@ export function layout(
     given: null,
     block: null,
     net: null,
+    track: null,
+    tower: null,
   };
   let [way, ...others] = waysOf(scene, on);
   let figures = figuresOf(scene, way, width, lang, out);
@@ -518,8 +638,16 @@ export function layout(
   }
   const { s, p } = way;
   let bottom = inLines(figures, width, p.top, p);
+  if (out.track?.track.log) {
+    const { edge, width: across, height } = logSize(out.track.track, s, width - 2 * p.side);
+    const at = { x: (width - across) / 2, y: bottom + p.row };
+    out.track = { ...out.track, log: { at, edge } };
+    bottom = at.y + height;
+  }
+  const buttons = hosted ? [] : placeButtons(buttonsOf(scene), s, width, bottom + p.row);
+  if (buttons.length > 0) bottom += p.row + s.button.height;
   let dice: number | null = null;
-  if (scene.dice.length > 0) {
+  if (scene.dice.length > 0 && scene.track === null) {
     dice = p.top;
     const laid = layDice(scene, { painted: {}, chosen: null, eye: null }, s, width, dice, lang);
     bottom = laid.box.y + laid.box.height;
@@ -539,6 +667,9 @@ export function layout(
     given: out.given,
     block: out.block,
     net: out.net,
+    track: out.track,
+    tower: out.tower,
+    buttons: buttons.filter(({ id }) => buttonLaid(id, hidden)),
     dice,
     box,
   };

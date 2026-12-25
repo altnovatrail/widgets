@@ -1,0 +1,33 @@
+{
+  "description": "Lists of numbers with no whole room each: nine places for two.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "first": 1,
+      "lists": [
+        {
+          "label": "In rows of 5: 3 left over",
+          "first": 3,
+          "step": 5
+        },
+        {
+          "label": "In rows of 6: 1 left over",
+          "first": 1,
+          "step": 6
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/places",
+        "message": "room for 4 to 8 cards in each list, as many in every one"
+      }
+    ]
+  }
+}

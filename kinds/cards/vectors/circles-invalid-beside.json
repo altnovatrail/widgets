@@ -30,11 +30,11 @@
       },
       {
         "path": "/choose/regions",
-        "message": "parts to choose only on two circles"
+        "message": "parts to choose only on circles"
       },
       {
         "path": "/goal/regions",
-        "message": "a goal of parts only on two circles"
+        "message": "a goal of parts only on circles"
       }
     ]
   }

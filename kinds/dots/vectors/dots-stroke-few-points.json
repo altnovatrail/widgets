@@ -1,0 +1,25 @@
+{
+  "description": "A triangle, which every stroke draws: a figure to draw has four points at least.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [0, 4]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "A"]],
+    "operations": {
+      "draw": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "4 to 9 points of a figure to draw"
+      }
+    ]
+  }
+}

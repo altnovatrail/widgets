@@ -729,7 +729,7 @@ describe("a scene of digits", () => {
       { path: "/goal/reach", message: text },
     ]);
     const one =
-      'one member: "count", "move-one", "reach", "perimeter", "side-length", "round", "rectangle", "area", "pairs"';
+      'one member: "count", "move-one", "move-two", "reach", "perimeter", "side-length", "shorts", "round", "rectangle", "area", "pairs", "one-stroke", "ends", "odd", "strokes"';
     expect(errorsOf({ text: "8", goal: {} })).toEqual([{ path: "/goal", message: one }]);
     expect(errorsOf({ ...zero, goal: { ...moveOne, reach: { text: "6" } } })).toEqual([
       { path: "/goal", message: one },
@@ -932,7 +932,7 @@ describe("the schema of digits", () => {
       expect(keyValid(key), JSON.stringify(key)).toBe(true);
     }
     for (const key of [
-      ["box-101"],
+      ["box-10001"],
       ["box-01"],
       ["s2"],
       ["box-9", "box-6"],

@@ -398,26 +398,41 @@ export interface TaskBox {
   readonly lines: readonly TextLine[];
 }
 
-/** A task's card's sizes in CSS px: its type, the room around its text and the least it is high. */
+/**
+ * A task's card's sizes in CSS px: its type, the room around its text, the room above the text of a
+ * card a tap chooses, and the least it is high.
+ */
 interface TaskSize {
   readonly size: number;
   readonly pad: number;
+  readonly tagged: number;
   readonly least: number;
 }
 
 /**
  * A task's card beside others, at least as high as a large creature's with its ID, and one across
  * the panel, under others, at least as high as an option: on a phone the type is an option's too,
- * and the room keeps the tag on the top edge of the card chosen off the first line of its text.
+ * and the room above the text of a card a tap chooses keeps its tag, on the card's top edge, off the
+ * first line from the start, so that no line moves at the tap.
  */
 const TASK: Readonly<Record<Device, Readonly<Record<"beside" | "across", TaskSize>>>> = {
   ipad: {
-    beside: { size: 15, pad: 12, least: cardBox(CARD_SIZES.ipad.large, [], "A").height },
-    across: { size: 15, pad: 12, least: 48 },
+    beside: {
+      size: 15,
+      pad: 12,
+      tagged: 12,
+      least: cardBox(CARD_SIZES.ipad.large, [], "A").height,
+    },
+    across: { size: 15, pad: 12, tagged: 12, least: 48 },
   },
   phone: {
-    beside: { size: 11.5, pad: 6, least: cardBox(CARD_SIZES.phone.large, [], "A").height },
-    across: { size: 12.5, pad: 8, least: 36 },
+    beside: {
+      size: 11.5,
+      pad: 6,
+      tagged: 10,
+      least: cardBox(CARD_SIZES.phone.large, [], "A").height,
+    },
+    across: { size: 12.5, pad: 8, tagged: 8, least: 36 },
   },
 };
 
@@ -446,18 +461,26 @@ export function holdsWords(text: string, width: number, on: Device): boolean {
 /**
  * The box of a card of a task as wide as the panel gives it, a large creature's card at least,
  * and as high as one with its ID, or as its text needs: the text alone, with no picture of it.
- * One of tasks laid one under another lies `across` the panel, as high as its text alone needs.
+ * One of tasks laid one under another lies `across` the panel, as high as its text alone needs; one
+ * of a group a tap chooses from, `picks`, keeps the room of the tag above its text.
  */
-export function taskBox(text: string, width: number, on: Device, across = false): TaskBox {
-  const { size, pad, least } = TASK[on][across ? "across" : "beside"];
+export function taskBox(
+  text: string,
+  width: number,
+  on: Device,
+  across = false,
+  picks = false,
+): TaskBox {
+  const { size, pad, tagged, least } = TASK[on][across ? "across" : "beside"];
   const wide = taskWidth(width, on);
   const height = size * LEADING;
+  const top = picks ? tagged : pad;
   const lines = wrap(text, wide - 2 * pad, size).map((line, i) => ({
     look: "text" as const,
     text: line,
     x: pad,
-    y: pad + height * i + height / 2,
+    y: top + height * i + height / 2,
     size,
   }));
-  return { width: wide, height: Math.max(least, 2 * pad + height * lines.length), lines };
+  return { width: wide, height: Math.max(least, top + pad + height * lines.length), lines };
 }

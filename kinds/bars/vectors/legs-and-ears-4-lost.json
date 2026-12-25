@@ -1,0 +1,91 @@
+{
+  "description": "The second step of the key of grade 4's lesson legs-and-ears: 54 points if all nine hit, 26 told. How many are lost, 28, by a check of marks, so no goal; 26 is what Zoe has, 32 a slip, 80 the two added.",
+  "scene": {
+    "points": {
+      "heads": 9,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 6
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "label": "Points",
+      "sum": true,
+      "total": 26,
+      "options": [
+        {
+          "id": "26",
+          "label": "26"
+        },
+        {
+          "id": "28",
+          "label": "28"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "26"
+        },
+        "state": {
+          "chosen": "26"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "80"
+        },
+        "state": {
+          "chosen": "80"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "28"
+        },
+        "state": {
+          "chosen": "28"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

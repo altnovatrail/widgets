@@ -3,6 +3,8 @@
 // each jug holds after every move is a line of whole litres, the same for one move played by a tap
 // and for a way told by the scene.
 
+import { along, type Played } from "./reading.js";
+
 /** A jug: how much it takes and how much it holds as the scene is given, in whole litres. */
 export interface Jug {
   readonly id: string;
@@ -83,15 +85,5 @@ export function flow(jugs: readonly Jug[], line: Line, move: Water): Line | stri
  * The lines a way leaves, the scene's own first and one after each of its moves; or the place of
  * the first move that moves no water, from 0, and why.
  */
-export function linesOf(
-  jugs: readonly Jug[],
-  moves: readonly Water[],
-): { readonly lines: readonly Line[] } | { readonly stuck: number; readonly reason: string } {
-  const lines: Line[] = [startLine(jugs)];
-  for (const [i, move] of moves.entries()) {
-    const next = flow(jugs, lines[i] as Line, move);
-    if (typeof next === "string") return { stuck: i, reason: next };
-    lines.push(next);
-  }
-  return { lines };
-}
+export const linesOf = (jugs: readonly Jug[], moves: readonly Water[]): Played<Line> =>
+  along(startLine(jugs), moves, (line, move) => flow(jugs, line, move));

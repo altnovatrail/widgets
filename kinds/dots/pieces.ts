@@ -27,6 +27,10 @@ export const maxPieces = 24;
 /** A point's name: a capital letter and up to two digits. */
 export const namePattern = "^[A-Z][0-9]{0,2}$";
 
+/** The part of a point of a drawing, and of a stretch of a line between two neighbouring points. */
+export const pointPart = (name: string): string => `point:${name}`;
+export const stretchPart = (from: string, to: string): string => `seg:${from}-${to}`;
+
 /** The figures a set of pieces may make: a square is a rectangle too. */
 export const shapes = ["triangle", "square", "rectangle"] as const;
 export type Shape = (typeof shapes)[number];
@@ -350,12 +354,14 @@ const stretchesOf = (lines: readonly (readonly string[])[]): Omit<Stretch, "side
 
 /**
  * What the lines may not do, which no schema can say: leave a point on no line, pass a point they
- * do not name, draw one stretch twice, or cross where no point of both is.
+ * do not name, draw one stretch twice, or cross where no point of both is, but in a figure to draw
+ * in one stroke, whose pencil goes straight on there.
  */
 function checkLines(
   points: readonly Point[],
   byName: ReadonlyMap<string, Point>,
   stretches: readonly Omit<Stretch, "sides">[],
+  stroke: boolean,
   errors: SceneError[],
 ): void {
   const ends = (s: Omit<Stretch, "sides">) =>
@@ -380,7 +386,7 @@ function checkLines(
       const [c, d] = ends(t);
       if ((t.from === s.from && t.to === s.to) || (t.from === s.to && t.to === s.from)) {
         errors.push({ path, message: `a stretch drawn once: "${s.from}" to "${s.to}"` });
-      } else if (t.line !== s.line && crosses(a, b, c, d)) {
+      } else if (!stroke && t.line !== s.line && crosses(a, b, c, d)) {
         errors.push({
           path,
           message: `a point of both lines where "${s.from}" to "${s.to}" crosses "${t.from}" to "${t.to}"`,
@@ -432,12 +438,14 @@ export function drawingOf(
  * point on no line, a line that is not straight in its order, that passes a point it does not
  * name, that draws a stretch twice or crosses another where no point of both is, a part of the
  * drawing inside a piece of another part, a piece whose outline passes a point twice, and more
- * pieces than a drawing may cut.
+ * pieces than a drawing may cut. A figure to draw in one stroke is lines alone: they may cross
+ * anywhere, and no piece of it is worked out.
  */
 export function readDrawing(
   pointsIn: unknown,
   linesIn: unknown,
   errors: SceneError[],
+  stroke = false,
 ): Drawing | undefined {
   const before = errors.length;
   const points = readPoints(pointsIn, errors);
@@ -445,8 +453,13 @@ export function readDrawing(
   const byName = new Map(points.map((p) => [p.name, p]));
   const lines = readLines(linesIn, byName, errors);
   if (lines === undefined) return undefined;
-  checkLines(points, byName, stretchesOf(lines), errors);
+  const open = stretchesOf(lines);
+  checkLines(points, byName, open, stroke, errors);
   if (errors.length > before) return undefined;
+  if (stroke) {
+    const stretches = open.map((s): Stretch => ({ ...s, sides: [0, 0] }));
+    return { points, byName, lines, stretches, pieces: [] };
+  }
   return drawingOf(points, lines, "/lines", errors);
 }
 

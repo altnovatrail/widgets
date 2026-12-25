@@ -67,6 +67,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("write" in move) return { name: "write", args: move.write as unknown as Json };
   if ("push" in move) return { name: "push", args: { steps: move.push } };
   if ("join" in move) return { name: "join", args: { halves: move.join as unknown as Json } };
+  if ("draw" in move) return { name: "draw", args: { point: move.draw } };
+  if ("measure" in move) return { name: "measure", args: move.measure as unknown as Json };
   if ("suppose" in move) return { name: "suppose", args: move.suppose as unknown as Json };
   if ("choose" in move) return { name: "choose", args: { thing: move.choose } };
   return { name: "", args: {} };
@@ -115,7 +117,7 @@ describe("the arguments of the handles of dots", () => {
     expect(props("show_squares").square).toMatchObject({
       type: "integer",
       minimum: 1,
-      maximum: number.maximum,
+      maximum: 100,
     });
   });
 
@@ -188,11 +190,18 @@ describe("the arguments of the handles of dots", () => {
       ["write", { side: 0, length: 9 }],
       ["write", { side: 13, length: 9 }],
       ["write", { side: 1, length: 0 }],
-      ["write", { side: 1, length: 101 }],
+      ["write", { side: 1, length: 10_001 }],
       ["write", { side: 1 }],
+      ["measure", { side: 1, shorts: 3 }],
+      ["measure", { side: "side-0", shorts: 3 }],
+      ["measure", { side: "side-1", shorts: 10_001 }],
+      ["measure", { side: "side-1" }],
+      ["suppose", { outer: [9] }],
+      ["suppose", { outer: [9, 0] }],
+      ["suppose", { outer: [9, 6], count: 26 }],
       ["push", { steps: "up" }],
       ["push", {}],
-      ["choose", { thing: 101 }],
+      ["choose", { thing: 10_001 }],
       ["choose", { thing: -1 }],
       ["choose", { thing: "Sum" }],
       ["choose", { thing: "a-sum-far-too-long" }],
@@ -210,7 +219,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are twelve moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are fourteen moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -220,8 +229,10 @@ describe("the arguments of the handles of dots", () => {
       ["move", "solve"],
       ["walk", "solve"],
       ["write", "solve"],
+      ["measure", "solve"],
       ["push", "solve"],
       ["join", "solve"],
+      ["draw", "solve"],
       ["suppose", "solve"],
       ["choose", "solve"],
       ["show_figures", "solve"],
@@ -461,8 +472,10 @@ describe("the handles of dots through the shell", () => {
       move: { from: "s1:top", to: "s1:middle" },
       walk: { side: 1 },
       write: { side: 1, length: 9 },
+      measure: { side: "side-1", shorts: 3 },
       push: { steps: "across" },
       join: { halves: ["cell-0.0", "cell-1.0"] },
+      draw: { point: "B" },
       suppose: { halves: "in-twos" },
       choose: { thing: 3 },
       show_figures: { size: 1 },

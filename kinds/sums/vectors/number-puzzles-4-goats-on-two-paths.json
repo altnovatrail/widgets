@@ -1,0 +1,326 @@
+{
+  "description": "The second task of the lesson's own of grade 4's number figures, the twin of number-puzzles-goats-on-two-paths: a cross of nine empty circles, the cards 6 to 54 by sixes, each to use once, the row 162 and the column 144, each its tag: 270 against 306, so 36 in the middle. 42 in the middle, with which the row works and the column does not; then 36 and the whole cross.",
+  "scene": {
+    "magic": {
+      "shape": "cross",
+      "arm": 2,
+      "slots": [null, null, null, null, "?", null, null, null, null],
+      "sums": {
+        "row": 162,
+        "column": 144
+      }
+    },
+    "box": [6, 12, 18, 24, 30, 36, 42, 48, 54],
+    "once": true,
+    "goal": {
+      "value": "slot-5"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 42
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-5": 42
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 12,
+            "slot-5": 42
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 12,
+            "slot-4": 18,
+            "slot-5": 42
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 36
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 12,
+            "slot-4": 18,
+            "slot-5": 42,
+            "slot-6": 36
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 54
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 12,
+            "slot-4": 18,
+            "slot-5": 42,
+            "slot-6": 36,
+            "slot-7": 54
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 36
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-5": 36
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-3",
+            "number": 54
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 54,
+            "slot-5": 36
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-4",
+            "number": 48
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36,
+            "slot-6": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36,
+            "slot-6": 18,
+            "slot-7": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 42
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 42,
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36,
+            "slot-6": 18,
+            "slot-7": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-2",
+            "number": 30
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 42,
+            "slot-2": 30,
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36,
+            "slot-6": 18,
+            "slot-7": 6
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-8",
+            "number": 24
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 42,
+            "slot-2": 30,
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36,
+            "slot-6": 18,
+            "slot-7": 6,
+            "slot-8": 24
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-9",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 42,
+            "slot-2": 30,
+            "slot-3": 54,
+            "slot-4": 48,
+            "slot-5": 36,
+            "slot-6": 18,
+            "slot-7": 6,
+            "slot-8": 24,
+            "slot-9": 12
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "filled": {},
+          "chosen": 30
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 36
+        },
+        "state": {
+          "filled": {},
+          "chosen": 36
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "at": "slot-5",
+      "steps": [
+        {
+          "place": "slot-5",
+          "lost": [6, 12, 18, 24, 30, 42, 48, 54],
+          "left": [36],
+          "by": ["line-row", "line-column", "box"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "description": "The fewest moves on several rows alike: they would be those of one row, so the kind refuses the goal without max or min.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "rows": 2
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 8
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/counters",
+        "message": "of several rows alike no goal, or counters with max or min: any other answers for one row"
+      }
+    ]
+  }
+}

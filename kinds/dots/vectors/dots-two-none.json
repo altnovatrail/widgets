@@ -1,0 +1,25 @@
+{
+  "description": "A sum no two sticks moved make true.",
+  "scene": {
+    "text": "7=1",
+    "operations": {
+      "move": {
+        "across": true
+      }
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-two",
+        "message": "a sum two sticks moved make true one way"
+      }
+    ]
+  }
+}

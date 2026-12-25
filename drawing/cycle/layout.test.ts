@@ -5,7 +5,7 @@
 // and hands swapped; a clock to choose as one part; and, on every scene vector of a dial at every
 // width, every part within the panel, the frames of no two gaps overlapping, no clock's parts
 // overlapping another's, the buttons and the clocks to choose a finger's targets, and every
-// outline one the protocol takes; the bare panel of a scene the dial does not lay; and the clocks
+// outline one the protocol takes; and the clocks
 // to choose a lesson's step hides, unlaid, their room kept among the clocks shown and gone at the
 // panel's bottom.
 import { describe, expect, test } from "vitest";
@@ -26,13 +26,11 @@ import {
   type Layout,
   layout,
   linesOf,
-  onDial,
   SHARES,
   SIZED,
   SIZES,
   sizesAt,
   TARGET,
-  unlaid,
 } from "./layout.ts";
 import {
   dialOf,
@@ -528,19 +526,4 @@ describe("every scene vector of a dial", () => {
       });
     }
   }
-});
-
-test("lays a bare panel for a scene of a page or a strip, which waits for its own, and lays no wheel", () => {
-  expect(onDial(named("cycle-lesson-key"))).toBe(true);
-  for (const file of ["cycle-wheel-cases", "cycle-page-cases", "cycle-strip-cases"]) {
-    expect(onDial(dialOf(jsonIn(folder, file))), file).toBe(false);
-  }
-  expect(unlaid(PANEL)).toEqual({
-    device: "phone",
-    width: PANEL,
-    height: 16,
-    clocks: [],
-    figures: [],
-  });
-  expect(unlaid(640).height).toBe(24);
 });

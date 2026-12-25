@@ -10,7 +10,11 @@
 // upright, since the state keeps no fold to lay a layer by.
 // Paper that opens fold by fold stays folded once it is punched: a button under the sheet opens
 // its last fold, the holes copied across the line, until the sheet lies open, and each hole shows
-// its shape at every step as its layer lies, wherever the learner punched. How many layers lie on a
+// its shape at every step as its layer lies, wherever the learner punched. Such paper folds aslant
+// too: a line from corner to corner takes a tap along it, the triangle folded shows half of each
+// cell on the fold, and the fold stays drawn, an edge while it is closed and a crease once opened.
+// On paper only shown an option of a fork may lay the open sheet with its holes where it supposes
+// them, each where none comes ringed. How many layers lie on a
 // cell it does not say, since such a scene asks the learner to count them. An arrow beside the button
 // takes the learner's last move back, as far as the scene's start or a lesson's step laid the paper.
 // Paper only shown lays neither, keeps no room for them and takes no tap.
@@ -20,18 +24,19 @@ import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { PaperOptions } from "../../kinds/cells/paper.js";
 import { UNDO_PART, UNFOLD_PART } from "../../kinds/cells/parts.js";
 import { type PaperAs, shapeAt } from "../../kinds/cells/punch.js";
-import type { SignMark, State } from "../../kinds/cells/sheet.js";
-import { holesNow, isOpen, type Kept, keptOf, keptSteps } from "../../kinds/cells/unfold.js";
+import { type SignMark, type State, signLies } from "../../kinds/cells/sheet.js";
+import { isOpen, type Kept, keptOf, keptSteps } from "../../kinds/cells/unfold.js";
 import type { Device } from "../cards/picture.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
 import type { StagePart } from "../panel.js";
 import { holeStamp } from "./flatSigns.js";
 import type { Stamp } from "./flatThings.js";
 import { foldMove, tabSide } from "./fold.js";
 import { type GridLine, gridLine } from "./geometry.js";
-import { type Extent, type Picture, paperExtent, picture } from "./picture.js";
-import { flatWords, type Language, lineLabel, text } from "./text.js";
+import { type Extent, type Picture, type Place, paperExtent, picture } from "./picture.js";
+import { type Crease, creaseBand, creaseBox, creasePath, creasesOf, openedPath } from "./slants.js";
+import { flatWords, type Language, lineLabel, signLiesSaid, text } from "./text.js";
 
 /** Whether the scene allows paper. */
 export const papers = (scene: Scene): boolean =>
@@ -98,6 +103,36 @@ export function linesAt(shown: Picture, cells: readonly Box[]): readonly LineAt[
   });
 }
 
+/** How wide a slanting line's band is across it, on cells of a size. */
+const reachOf = (cells: readonly Box[]): number =>
+  Math.min(LINE_REACH, Math.floor((cells[0]?.width ?? 0) * LINE_SHARE));
+
+/**
+ * The slanting lines a tap folds the paper along, each with its band and its fold: the part the
+ * statement lays over there, or the upper one.
+ */
+export const slantTaps = (
+  scene: Scene,
+  state: State,
+  cells: readonly Box[],
+): readonly {
+  readonly id: string;
+  readonly box: Box;
+  readonly shape: readonly Point[];
+  readonly plays: Move;
+}[] =>
+  creasesOf(scene, state)
+    .filter(({ lies }) => lies === "ready")
+    .map((crease) => ({
+      id: crease.line,
+      ...creaseBand(crease, cells, reachOf(cells)),
+      plays: {
+        paper: {
+          fold: { line: crease.line, lay: statedPaper(scene)?.lays.get(crease.line) ?? "top" },
+        },
+      },
+    }));
+
 /** What the scene's statement folds and punches, where its goal is paper as it leaves it. */
 const statedPaper = (scene: Scene): PaperAs | undefined =>
   scene.goal?.goal.name === "paper_as" ? (scene.goal.options as PaperAs) : undefined;
@@ -161,18 +196,56 @@ export function holeShapes(scene: Scene, state: State): ReadonlyMap<number, Sign
 
 /**
  * The shape of each hole of paper that keeps its folds, by the place it shows on now: the shape the
- * statement cuts at the place punched, or its first where it punches elsewhere, as the layer lies.
+ * statement cuts at the place punched, or its first where it punches elsewhere, as the layer lies;
+ * a hole supposed where none comes, the first upright.
  */
 function keptShapes(scene: Scene, kept: Kept): ReadonlyMap<number, SignMark> {
   const cuts = statedPaper(scene)?.cuts;
   const [first = {}] = cuts?.values() ?? [];
-  return new Map(
-    [...holesNow(kept)].map(([now, place]) => [
-      now,
-      shapeAt(scene.sheet, now, place, cuts?.get(place) ?? first),
-    ]),
-  );
+  const { folds, laid, opened, packed, places, punches, supposed } = kept;
+  const shapes = new Map<number, SignMark>();
+  packed.forEach((place, cell) => {
+    if (!punches.includes(place)) return;
+    const cut = cuts?.get(place) ?? first;
+    const shape = shapeAt(folds, laid.stages, cell, folds.length - opened, cut);
+    shapes.set(places[cell] as number, shape);
+  });
+  return supposed === undefined
+    ? new Map([...shapes].sort(([a], [b]) => a - b))
+    : new Map([...supposed].map((cell) => [cell, shapes.get(cell) ?? first]));
 }
+
+/** The corners of a cell the side of each quarter runs between, from the left as it is seen. */
+const quarterCorners = {
+  top: [0, 1],
+  right: [1, 2],
+  bottom: [2, 3],
+  left: [3, 0],
+} as const;
+
+/** The part of a cell the paper covers where a slanting fold runs through it: a triangle or a quarter. */
+function halfFigure(half: NonNullable<Place["half"]>, { x, y, width: s }: Box): Drawn {
+  const corners = [
+    [x, y],
+    [x + s, y],
+    [x + s, y + s],
+    [x, y + s],
+  ] as const;
+  const quarters = half.map((side) => {
+    const [a, b] = quarterCorners[side];
+    return `M${corners[a].join(" ")}L${corners[b].join(" ")}L${x + s / 2} ${y + s / 2}Z`;
+  });
+  return path("flat-paper-half", quarters.join(""));
+}
+
+/** A slanting line as the paper lies: dashed to fold along, an edge while closed, a crease opened. */
+const creaseFigure = (crease: Crease, cells: readonly Box[]): Drawn =>
+  crease.lies === "opened"
+    ? path("flat-crease opened", openedPath(crease, cells))
+    : path(crease.lies === "ready" ? "flat-fold-line" : "flat-crease", creasePath(crease, cells));
+
+/** How far inside its cell the ring of a hole supposed where none comes lies, and its corners. */
+const WRONG = { inset: 2, r: 4 } as const;
 
 /** The size of a count of layers, as a share of a cell's side. */
 export const LAYERS_TYPE = 0.28;
@@ -181,7 +254,8 @@ export const LAYERS_TYPE = 0.28;
  * What the paper lays at a state over the sheet: each cell it is folded off, the stage under a
  * dashed outline; each a part is folded over, the part's back; a pill with the count of layers
  * where more than one lie, but on paper that opens fold by fold; each line it folds along, dashed
- * across it; and each hole, once it shows.
+ * across it, a slanting one as its fold lies; each hole, once it shows; and a ring on each hole
+ * supposed where none comes.
  */
 export function paperShown(
   scene: Scene,
@@ -196,7 +270,9 @@ export function paperShown(
   const figures = shown.places.flatMap((place): Drawn[] => {
     const box = cells[place.index];
     if (box === undefined || place.hole) return [];
-    if (place.paper === "none") return [rect("flat-paper-off", box.x, box.y, side, side)];
+    const bare = rect("flat-paper-off", box.x, box.y, side, side);
+    if (place.paper === "none") return [bare];
+    if (place.half !== undefined) return [bare, halfFigure(place.half, box)];
     const back = place.paper === "back" ? [rect("flat-paper-back", box.x, box.y, side, side)] : [];
     if (place.layers < 2 || !counts) return back;
     const text = `×${place.layers}`;
@@ -215,15 +291,35 @@ export function paperShown(
     const box = cells[cell];
     return box === undefined ? [] : [holeStamp(mark, box)];
   });
-  return { figures: [...figures, ...lines], stamps };
+  const creases = creasesOf(scene, state).map((crease) => creaseFigure(crease, cells));
+  const wrong = shown.places.flatMap(({ index, wrong: ringed }): Drawn[] => {
+    const box = cells[index];
+    const width = side - 2 * WRONG.inset;
+    return ringed !== true || box === undefined
+      ? []
+      : [rect("flat-stop", box.x + WRONG.inset, box.y + WRONG.inset, width, width, WRONG.r)];
+  });
+  return { figures: [...figures, ...lines, ...creases, ...wrong], stamps };
 }
 
-/** What a cell of the paper says of it: folded over, no paper, its layers where asked, punched. */
+/** The shape of a hole in words, as it lies; none of a round one. */
+function shapeSaid(mark: SignMark, lang: Language): readonly string[] {
+  const { turned, mirrored } = signLies(mark);
+  return mark.sign === undefined
+    ? []
+    : [flatWords(lang).signs[mark.sign], ...signLiesSaid(turned, mirrored, lang)];
+}
+
+/**
+ * What a cell of the paper says of it: folded over, no paper, its layers where asked, punched, and
+ * the shape of a hole that is not round, as it lies there.
+ */
 export function paperLook(
   shown: Picture | undefined,
   cell: number,
   lang: Language,
   counts = true,
+  shape: SignMark = {},
 ): string[] {
   const place = shown?.places[cell];
   if (place === undefined || place.hole) return [];
@@ -231,7 +327,9 @@ export function paperLook(
   return [
     ...(place.paper === "none" ? [said.off] : place.paper === "back" ? [said.folded] : []),
     ...(counts && place.layers > 1 ? [said.layers(place.layers)] : []),
-    ...(place.punched ? [said.punched] : []),
+    ...(place.half === undefined ? [] : [said.half]),
+    ...(place.wrong === true ? [said.wrongHole] : place.punched ? [said.punched] : []),
+    ...(place.punched ? shapeSaid(shape, lang) : []),
   ];
 }
 
@@ -249,6 +347,23 @@ export const linesParts = (
         look: "",
         box,
       }));
+
+/** The parts of the slanting lines the paper shows at a state, each its look how its fold lies. */
+export const creaseParts = (
+  scene: Scene,
+  state: State,
+  cells: readonly Box[],
+  lang: Language,
+): readonly StagePart[] =>
+  creasesOf(scene, state).map((crease) => {
+    const said = text(lang);
+    return {
+      id: crease.line,
+      label: said.slant[crease.line],
+      look: said.crease[crease.lies],
+      box: creaseBox(crease, cells),
+    };
+  });
 
 /** The button that opens a fold, in CSS px, as wide and as tall as the panel's other button of words. */
 export const UNFOLD_SIZES: Readonly<

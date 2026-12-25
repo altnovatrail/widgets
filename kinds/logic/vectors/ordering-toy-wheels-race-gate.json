@@ -1,0 +1,151 @@
+{
+  "description": "The task ordering-toy-wheels-race-gate of olympiad-tasks-4 with its options in order: Dina, Joel and Remy have a ride and a place at the finish each; the scooter comes in first, Dina rides the bicycle, Joel is not first. What Joel rides: the tractor.",
+  "scene": {
+    "who": [
+      {
+        "id": "dina",
+        "name": "Dina"
+      },
+      {
+        "id": "joel",
+        "name": "Joel"
+      },
+      {
+        "id": "remy",
+        "name": "Remy"
+      }
+    ],
+    "what": [
+      {
+        "id": "bicycle",
+        "picture": "bicycle"
+      },
+      {
+        "id": "scooter",
+        "picture": "scooter"
+      },
+      {
+        "id": "tractor",
+        "picture": "tractor"
+      }
+    ],
+    "second": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "scooter-first",
+        "thing": "scooter",
+        "with": "first"
+      },
+      {
+        "id": "dina-bicycle",
+        "who": "dina",
+        "has": "bicycle"
+      },
+      {
+        "id": "joel-not-first",
+        "who": "joel",
+        "not": "first"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "None of the three"
+    },
+    "box": ["scooter", "none", "tractor", "untold", "bicycle"],
+    "goal": {
+      "match": {
+        "what": "joel"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tractor"
+        },
+        "state": {
+          "chosen": "tractor"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-tractor"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "dina",
+          "lost": ["scooter", "tractor"],
+          "left": ["bicycle"],
+          "by": ["dina-bicycle"]
+        },
+        {
+          "name": "joel",
+          "lost": ["bicycle"],
+          "left": ["scooter", "tractor"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "remy",
+          "lost": ["bicycle"],
+          "left": ["scooter", "tractor"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "dina",
+          "lost": ["first"],
+          "left": ["second", "third"],
+          "by": ["scooter-first"]
+        },
+        {
+          "name": "joel",
+          "lost": ["first"],
+          "left": ["second", "third"],
+          "by": ["joel-not-first"]
+        },
+        {
+          "name": "joel",
+          "lost": ["scooter"],
+          "left": ["tractor"],
+          "by": ["scooter-first"]
+        },
+        {
+          "name": "remy",
+          "lost": ["tractor"],
+          "left": ["scooter"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "remy",
+          "lost": ["second", "third"],
+          "left": ["first"],
+          "by": ["scooter-first"]
+        }
+      ]
+    }
+  }
+}

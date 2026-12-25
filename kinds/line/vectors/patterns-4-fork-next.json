@@ -1,0 +1,92 @@
+{
+  "description": "The fork's second step, its two pairs joined by the step's view: the row's sum is asked, 55, two pairs of 22 and the middle 11 once, beside 44, the middle forgotten, 66, the middle twice, and 33, one pair and the middle. The step's mark judges the card tapped.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n5": {
+          "card": 5
+        },
+        "n8": {
+          "card": 8
+        },
+        "n11": {
+          "card": 11
+        },
+        "n14": {
+          "card": 14
+        },
+        "n17": {
+          "card": 17
+        },
+        "c33": {
+          "card": 33
+        },
+        "c44": {
+          "card": 44
+        },
+        "c55": {
+          "card": 55
+        },
+        "c66": {
+          "card": 66
+        }
+      },
+      "holds": ["n5", "n8", "n11", "n14", "n17"],
+      "box": ["c33", "c44", "c55", "c66"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 5], [2, 4]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 55,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [5, 8, 11, 14, 17]
+    }
+  }
+}

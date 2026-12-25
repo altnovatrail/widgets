@@ -1,0 +1,21 @@
+{
+  "description": "A painted block to saw takes no more cubes than any other: its layers stand side by side.",
+  "scene": {
+    "block": {
+      "size": [4, 4, 4],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "saw": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/size",
+        "message": "36 cubes at most"
+      }
+    ]
+  }
+}

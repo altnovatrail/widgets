@@ -28,7 +28,6 @@ export const SAMPLE: readonly string[] = [
   "gears-untold.json",
   "line-lesson-alternation-fork.json",
   "line-lesson-posts-fork.json",
-  "line-lesson-posts-key.json",
   "ordering-2-fork.json",
   "ordering-3-key-chain.json",
   "ordering-box.json",
@@ -41,6 +40,8 @@ export const SAMPLE: readonly string[] = [
   "patterns-2-fork.json",
   "patterns-3-key-squares.json",
   "patterns-3-staircase-stage.json",
+  "patterns-4-fork.json",
+  "patterns-4-key.json",
   "patterns-fork.json",
   "patterns-key.json",
   "patterns-key-notebook.json",
@@ -49,9 +50,13 @@ export const SAMPLE: readonly string[] = [
   "posts-and-gaps-2-fork.json",
   "posts-and-gaps-3-key.json",
   "posts-and-gaps-3-pond-other-way.json",
+  "posts-and-gaps-4-key-all.json",
   "posts-and-gaps-bean-stakes-pole.json",
   "queue-changes.json",
   "remainders-3-fork.json",
+  "remainders-4-fork.json",
+  "remainders-4-laid-and-chosen.json",
+  "remainders-4-riddle.json",
   "ring-every.json",
   "ring-jump.json",
   "round-2-fork.json",
@@ -100,7 +105,7 @@ const drawn = (name: string, value: unknown): boolean =>
       ? value !== 1
       : name === "posts"
         ? Array.isArray(value) && value.length > 0
-        : name !== "places" && value !== false && value !== undefined;
+        : name !== "places" && name !== "rows" && value !== false && value !== undefined;
 
 /**
  * What a vector draws and plays, each thing a few words: the line's shape and its members beyond

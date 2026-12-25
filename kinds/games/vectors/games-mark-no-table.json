@@ -1,0 +1,19 @@
+{
+  "description": "Refused: marks on a heap with no table under it.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "moves": ["mark"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "mark only beside a table"
+      }
+    ]
+  }
+}

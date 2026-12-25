@@ -154,10 +154,17 @@ test("refuses rows that tell no shape one row at a time", () => {
       square: { shape: "square", color: "red" },
     },
     balances: [
-      { left: [{ thing: "circle" }, { thing: "square" }], right: [{ number: 10 }], tilt: "level" },
       {
-        left: [{ thing: "circle", count: 2 }, { thing: "square" }],
-        right: [{ number: 14 }],
+        left: [
+          { thing: "circle", count: 2 },
+          { thing: "square", count: 5 },
+        ],
+        right: [{ number: 38 }],
+        tilt: "level",
+      },
+      {
+        left: [{ thing: "circle", count: 3 }, { thing: "square" }],
+        right: [{ number: 18 }],
         tilt: "level",
       },
     ],

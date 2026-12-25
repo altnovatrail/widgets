@@ -19,6 +19,8 @@ export const SAMPLE: readonly string[] = [
   "area-3-corners.json",
   "area-3-fork.json",
   "area-3-key-pairs.json",
+  "area-4-floor-in-an-l.json",
+  "area-4-fork.json",
   "dots-bands-cases.json",
   "dots-cases.json",
   "dots-loose-lines.json",
@@ -30,10 +32,16 @@ export const SAMPLE: readonly string[] = [
   "lengths-2-key-round.json",
   "lengths-3-fork.json",
   "lengths-3-run.json",
+  "lengths-4-key.json",
+  "lengths-4-run-round-four-courts.json",
   "matchsticks-3-fork.json",
-  "matchsticks-3-key.json",
+  "matchsticks-4-key.json",
   "matchsticks-lesson-fork.json",
   "matchsticks-lesson-key-notebook.json",
+  "paths-4-box.json",
+  "paths-4-fork-look.json",
+  "paths-4-fork.json",
+  "paths-4-red-beads-on-straws.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -55,13 +63,15 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * tally, a point on no piece's outline — a line that bounds nothing ends there —, the row of
  * options and the line of copies, a text of digits, its signs and a box of sums, a plane figure,
  * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
- * figures on squared paper, their letters and a side of another slope; the goal by its shape or its length; and each move it plays to a
- * state — a piece shaded and one let go, a copy kept and one let go, a band checked by a tap, one
- * let go and several checked at once, a stick laid on a lattice and one on a text, a stick of a
- * text moved within its symbol and to another, two halves of squares joined, an option's
- * reading laid by its form and one let go, a side walked, a length written and one let go, steps pushed out and brought back, a
- * choice, a choice in place of another and one let go. A vector the kind does not take, or with no
- * start, draws nothing.
+ * one drawn to scale, a part of it, the way round that, a rectangle inside it, a path and its
+ * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope; the goal by
+ * its shape or its length; and each move it plays to a state — a piece shaded and one let go, a
+ * copy kept and one let go, a band checked by a tap, one let go and several checked at once, a
+ * stick laid on a lattice and one on a text, a stick of a text moved within its symbol and to
+ * another, two halves of squares joined, the pencil set down and a line drawn, an option's reading
+ * laid by its form and one let go, a side walked, a length written and one let go, steps pushed out
+ * and brought back, a choice, a choice in place of another and one let go. A vector the kind does
+ * not take, or with no start, draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();
@@ -75,6 +85,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   else if (scene.digits !== null) found.add("a text of digits");
   else if (scene.plane !== null) found.add("a plane figure");
   else if (scene.squares !== null) found.add("a figure on squared paper");
+  else if (scene.stroke) found.add("a figure to draw in one stroke");
   else found.add(given.paper === undefined ? "a drawing of lines" : "a sheet of squared paper");
   if ((scene.sticks?.empty.length ?? 0) > 0) found.add("empty places");
   if (scene.tally) found.add("the tally");
@@ -85,10 +96,16 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if ((scene.plane?.inner.length ?? 0) > 0) found.add("a side inside");
   if (scene.plane?.equal) found.add("sides said to be equal");
   if ((scene.plane?.runs.length ?? 0) > 0) found.add("a run of sides");
+  if (scene.plane?.scaled) found.add("a figure drawn to scale");
+  if (scene.plane?.part) found.add("a part");
+  if (scene.plane?.told) found.add("a part's way round");
+  if ((scene.plane?.inside.length ?? 0) > 0) found.add("a rectangle inside");
+  if ((scene.plane?.path ?? null) !== null) found.add("a path");
+  if (scene.plane?.grid) found.add("squares on a figure");
   if (scene.squares?.figures.some((figure) => figure.rest.length > 0)) found.add("another slope");
   if (scene.squares?.figures.some((figure) => figure.label !== null)) found.add("a letter");
   const bounding = new Set(scene.drawing.pieces.flatMap((piece) => piece.outline));
-  if (scene.drawing.points.some((point) => !bounding.has(point.name))) {
+  if (!scene.stroke && scene.drawing.points.some((point) => !bounding.has(point.name))) {
     found.add("a point on no piece's outline");
   }
   if (scene.box.length > 0 || scene.sums.length > 0) found.add("Options");
@@ -100,6 +117,10 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if (scene.goal !== null && "rectangle" in scene.goal) found.add("goal rectangle");
   if (scene.goal !== null && "area" in scene.goal) found.add("goal area");
   if (scene.goal !== null && "pairs" in scene.goal) found.add("goal pairs");
+  if (scene.goal !== null && "stroke" in scene.goal) found.add(`goal ${scene.goal.stroke}`);
+  if (scene.goal !== null && "shorts" in scene.goal) found.add("goal shorts");
+  if (scene.goal !== null && "planeArea" in scene.goal) found.add("goal area by lengths");
+  if (scene.goal !== null && "moveTwo" in scene.goal) found.add("goal move-two");
   for (const sequence of vector.sequences) {
     let before: Record<string, unknown> = isObject(vector.start) ? vector.start : {};
     for (const step of sequence) {
@@ -112,6 +133,8 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("lay" in move) found.add(scene.digits === null ? "lay" : "a stick laid on a text");
       if (isObject(move.move)) found.add(toAnother(move.move) ? "move to another symbol" : "move");
       if ("join" in move) found.add("join");
+      if ("draw" in move)
+        found.add(before.pencil === null ? "the pencil set down" : "a line drawn");
       if (isObject(move.suppose)) {
         const [form] = Object.keys(move.suppose);
         found.add(state.supposed === null ? "a reading let go" : `a reading by ${form}`);
@@ -121,6 +144,13 @@ export function things(vector: Sampled): ReadonlySet<string> {
         const written = Array.isArray(state.written) ? state.written : [];
         const side = typeof move.write.side === "number" ? move.write.side : 0;
         found.add(written[side - 1] === move.write.length ? "write" : "a length let go");
+      }
+      if (isObject(move.measure)) {
+        const measured = Array.isArray(state.measured) ? state.measured : [];
+        const was = Array.isArray(before.measured) ? before.measured : [];
+        const said = measured.filter((shorts) => shorts !== null).length;
+        const last = was.filter((shorts) => shorts !== null).length;
+        found.add(said < last ? "a side's number let go" : "measure");
       }
       if (typeof move.push === "string") {
         const pushed = Array.isArray(state.pushed) ? state.pushed : [];

@@ -12,12 +12,15 @@ import {
   takeName,
 } from "../../cores/registry.js";
 import type { ChangeOptions } from "./change.js";
+import type { CountersOptions } from "./goals.js";
+import { underHops } from "./hops.js";
 import type { Jumper } from "./jump.js";
 import { type Line, lastPlace, readLine, type State } from "./line.js";
 import { type Count, countersOf, type Goal, type Operation, type Registry } from "./operation.js";
 import { type PatternOptions, pastRow } from "./pattern.js";
-import { lineCounters, ownCounters } from "./posts.js";
+import { lineCounters, ofEveryRow, ownCounters } from "./posts.js";
 import type { RoundOptions } from "./round.js";
+import { onRows, overRows, rowsAsked } from "./rows.js";
 
 export interface Scene {
   readonly line: Line;
@@ -31,6 +34,10 @@ const inLines = new Set(["fill", "choose", "suppose"]);
 
 /** The operations a line with braces plays: a jumper's arc would lie where they do, a cut move them. */
 const besideBrace = new Set(["post", "fill", "choose", "suppose"]);
+
+/** The operations a row of cards joined in pairs plays, and those lists of numbers do. */
+const onPairs = new Set(["pair", "choose", "suppose"]);
+const onLists = new Set(["next", "choose", "suppose"]);
 
 /** The operations a log or a pole plays: it has no room for a post, a jumper or a thing on it. */
 const onBody = new Set(["cut", "choose", "suppose"]);
@@ -68,11 +75,14 @@ function check(registry: Registry): void {
   }
 }
 
-/** The counters an operation adds to a scene, bound to its line and parameters, by their names. */
+/**
+ * The counters an operation adds to a scene, bound to its line and parameters, by their names: as a
+ * goal reads them, of every row where the line stands for several.
+ */
 function bound(op: Operation, line: Line, options: unknown): [string, Count][] {
   return countersOf(op, line, options).map(([named, counter]) => [
     named,
-    (state: State) => counter.value(line, options, state),
+    overRows(line.rows, counter, (state) => counter.value(line, options, state)),
   ]);
 }
 
@@ -110,7 +120,7 @@ export function lineKind(
           ? Object.keys(lineCounters).map((named) => [named, undefined])
           : ownCounters(line).map(([named, counter]) => [
               named,
-              (state: State) => counter.value(line, undefined, state),
+              overRows(line.rows, counter, (state) => counter.value(line, undefined, state)),
             ]),
       );
       const chosen = new Map<string, unknown>();
@@ -153,6 +163,25 @@ export function lineKind(
         }
       });
 
+      // One row's count beside a question of them all would be read as its answer.
+      if (line !== undefined && line.rows > 1) {
+        const ofAll = new Set(ofEveryRow(registry));
+        line.shown?.forEach((name, i) => {
+          if (!ofAll.has(name)) return;
+          errors.push({
+            path: pointer(pointer("/line", "shown"), i),
+            message: "no counter shown that counts several rows alike together",
+          });
+        });
+        for (const named of chosen.keys()) {
+          if (onRows.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation several rows alike play: post, cut, choose or suppose",
+          });
+        }
+      }
+
       const goal: Scene["goal"] = readGoal(
         o.goal,
         goals,
@@ -161,6 +190,11 @@ export function lineKind(
           ? undefined
           : (found: Goal, v, p, e) => found.read(v, line, p, e, counters),
       );
+
+      if (line !== undefined && line.rows > 1) {
+        const measures = (goal?.options as CountersOptions | undefined)?.asks !== undefined;
+        rowsAsked(goal === null ? null : { name: goal.goal.name, measures }, errors);
+      }
 
       if (line?.lines != null) {
         for (const named of chosen.keys()) {
@@ -178,6 +212,42 @@ export function lineKind(
           errors.push({
             path: pointer("/operations", named),
             message: "an operation a line with braces plays: post, fill, choose or suppose",
+          });
+        }
+      }
+
+      if (line?.pairs) {
+        for (const named of chosen.keys()) {
+          if (onPairs.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a row joined in pairs plays: pair, choose or suppose",
+          });
+        }
+      }
+
+      if (line?.hops) {
+        for (const named of chosen.keys()) {
+          if (underHops.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a row hopped over plays: post, choose or suppose",
+          });
+        }
+      }
+
+      if (line != null && line.lists !== null) {
+        for (const named of chosen.keys()) {
+          if (onLists.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation lists of numbers play: next, choose or suppose",
+          });
+        }
+        if (goal !== null && goal.goal.name !== "common") {
+          errors.push({
+            path: pointer("/goal", goal.goal.name),
+            message: "the goal lists of numbers ask: common",
           });
         }
       }
@@ -226,6 +296,15 @@ export function lineKind(
           errors.push({
             path: "/line/squares",
             message: "squares as parts only where the goal asks nothing past the row",
+          });
+        }
+      }
+      // The pairs join a row's ends, which a row that goes on past them has not.
+      if (line?.pairs && goal?.goal.name === "pattern") {
+        if (pastRow(line, goal.options as PatternOptions)) {
+          errors.push({
+            path: "/line/pairs",
+            message: "pairs only where the goal asks nothing past the row",
           });
         }
       }

@@ -1,0 +1,98 @@
+{
+  "description": "The Box of the fourth year's lesson of lengths: the Riddle's square again, each side of its strip said by the short ones: 1, 2, 1 and 2, 6 round it.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [12, 0], [12, 12], [6, 12], [0, 12]],
+      "inner": [[[6, 0], [6, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-5", "side-6"]
+    },
+    "box": [1, 2, 3],
+    "operations": {
+      "measure": {}
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "measured": [null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "measure": {
+            "side": "side-1",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "inner-1",
+            "shorts": 3
+          }
+        },
+        "state": {
+          "measured": [1, 3, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "inner-1",
+            "shorts": 2
+          }
+        },
+        "state": {
+          "measured": [1, 2, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-5",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, 2, 1, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-6",
+            "shorts": 2
+          }
+        },
+        "state": {
+          "measured": [1, 2, 1, 2]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "sides": ["side-1", "inner-1", "side-5", "side-6"],
+      "shorts": [1, 2, 1, 2]
+    }
+  }
+}

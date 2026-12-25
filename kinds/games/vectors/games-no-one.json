@@ -1,0 +1,19 @@
+{
+  "description": "Refused: a rule without 1, which could leave a number no move takes.",
+  "scene": {
+    "heap": 8,
+    "take": [2, 3],
+    "moves": ["take"]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/take",
+        "message": "1 among the numbers, so that a move is always left"
+      }
+    ]
+  }
+}

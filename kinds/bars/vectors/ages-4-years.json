@@ -1,0 +1,106 @@
+{
+  "description": "Step 5 of the key of the lesson ages, grade 4: Sam is 9 now and 16 in that year, 7 years on. 16 is his age then, 3 years make him 12 alone, 25 is 9 and 16 together.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "now",
+          "label": "Sam now",
+          "more": 9
+        },
+        {
+          "id": "then",
+          "label": "Sam that year",
+          "units": 1
+        }
+      ],
+      "unit": 16,
+      "braces": [
+        {
+          "more": "then",
+          "than": "now",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "7",
+          "label": "7"
+        },
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "25",
+          "label": "25"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "chosen": "3"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "25"
+        },
+        "state": {
+          "chosen": "25"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "7"
+        },
+        "state": {
+          "chosen": "7"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "unit": 16,
+      "bars": {
+        "now": 9,
+        "then": 16
+      }
+    }
+  }
+}

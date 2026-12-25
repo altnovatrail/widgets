@@ -1,0 +1,29 @@
+{
+  "description": "A tower the kind refuses: two faces of a die that are across from each other.",
+  "scene": {
+    "tower": {
+      "dice": [
+        {
+          "front": 2,
+          "right": 5
+        },
+        {
+          "front": 1,
+          "right": 3
+        }
+      ],
+      "top": 5
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/tower/dice/0",
+        "message": "two faces of a die side by side: not alike, not 7"
+      }
+    ]
+  }
+}

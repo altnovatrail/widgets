@@ -1,0 +1,393 @@
+{
+  "description": "Ключ of grade 4's lesson of working backwards, its fourth step: the round before, half the swallows and 3 more, 12 left, undone as the last one was, by \"×2\" and \"+3\", 2 moves, by way of the same wrong states.",
+  "scene": {
+    "chain": {
+      "ops": ["÷2", "-3"],
+      "tiles": ["?", null, 12]
+    },
+    "turned": [null, null],
+    "box": ["×2", "-3", "÷2", "+3"],
+    "goal": {
+      "turned": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "×2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "+3",
+            "turn-op-2": "×2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "÷2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "÷2",
+            "turn-op-2": "×2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "-3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "÷2",
+            "turn-op-2": "-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "÷2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "×2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "×2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "-3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "-3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "×2"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": "×2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "×2"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "-3"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": "-3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "-3"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "÷2"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": "÷2"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "÷2"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "+3"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": "+3"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "+3"
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "×2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "×2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "×2"
+        },
+        "state": {
+          "filled": {},
+          "chosen": "×2"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "×2"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2"
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        },
+        "state": {
+          "filled": {
+            "turn-op-1": "×2",
+            "turn-op-2": "+3"
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "fill": {
+            "at": "turn-op-1",
+            "card": "×2"
+          }
+        },
+        {
+          "fill": {
+            "at": "turn-op-2",
+            "card": "+3"
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "filled": {
+          "turn-op-1": "×2",
+          "turn-op-2": "+3"
+        },
+        "chosen": null
+      }
+    ]
+  }
+}

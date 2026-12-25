@@ -1,0 +1,95 @@
+{
+  "description": "The riddle of grade 4's lesson of divisibility: which of 1, 3, 6 and 8 stands in the middle of 2?5 so that 3 shares the number, 285 alone of the four, so the largest is the smallest too. The guess 3, chosen and let go; 6 chosen, and 8 in its place, which answers nothing by itself; the 8 laid, 285.",
+  "scene": {
+    "number": {
+      "places": [2, "?", 5],
+      "by": [3]
+    },
+    "box": [1, 3, 6, 8],
+    "goal": {
+      "largest": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 6
+        },
+        "state": {
+          "filled": {},
+          "chosen": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "filled": {},
+          "chosen": 8
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-2": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 285,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-2",
+          "lost": [],
+          "left": [8]
+        }
+      ]
+    }
+  }
+}

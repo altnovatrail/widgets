@@ -1,0 +1,30 @@
+{
+  "description": "Squares of the unit on a figure drawn 12 by 8 whose lengths are 15 and 10: a square drawn is no square metre.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 15
+        },
+        {
+          "length": 10
+        },
+        {},
+        {}
+      ],
+      "grid": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/grid",
+        "message": "a figure whose every length is as many squares as it is drawn"
+      }
+    ]
+  }
+}

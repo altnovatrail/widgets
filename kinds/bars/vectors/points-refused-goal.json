@@ -1,0 +1,46 @@
+{
+  "description": "A scene refused: a goal beside no total, which asks a kind whose number is told.",
+  "scene": {
+    "points": {
+      "heads": 6,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 3
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "kept": {
+        "id": "none",
+        "label": "Left out",
+        "worth": 0,
+        "count": 1
+      }
+    },
+    "goal": {
+      "count": {
+        "of": "none"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/count/of",
+        "message": "one of the first two kinds"
+      },
+      {
+        "path": "/points",
+        "message": "the member \"total\" beside a goal"
+      }
+    ]
+  }
+}

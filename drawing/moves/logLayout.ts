@@ -1,9 +1,12 @@
 // Where a log of moves lies, in CSS pixels, with no DOM: its title where it is a way's, its head,
 // the room of its lines one under another, and its columns — the line's number, on jugs the move,
-// and a number for each jug, or for each mover and the gap. Its room is the scene's alone, whatever
-// is written in it, so that nothing under a finger moves as the log fills.
-import { columns } from "../../kinds/moves/parts.js";
-import type { Scene, Told } from "../../kinds/moves/scene.js";
+// and a number for each jug, or for each mover and the gap; on a river those on each bank and those
+// aboard between them, of things the row and how many stand up, of a train how far its front has
+// gone and how much of it is not off yet. Its room is the scene's alone, whatever is written in it,
+// so that nothing under a finger moves as the log fills.
+import { columns, ridersOf } from "../../kinds/moves/parts.js";
+import type { Told } from "../../kinds/moves/reading.js";
+import type { Scene } from "../../kinds/moves/scene.js";
 import { wrap } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 
@@ -31,7 +34,7 @@ export interface LogSizes {
 }
 
 export interface LaidColumn {
-  /** The jug, the mover or `gap`. */
+  /** The column, as the kind's parts name it. */
   readonly id: string;
   /** Its middle and its width. */
   readonly x: number;
@@ -68,10 +71,26 @@ function titleLines(label: string, width: number, size: number): string[] {
 /** How wide the column of the moves is: two signs and the arrow between them. */
 const moveWidth = (s: LogSizes): number => 2 * s.sign + s.arrow + 4;
 
+/**
+ * How wide each column is within a width: as wide as any other, but on a river by the riders it may
+ * have to hold, the arrow beside those aboard, and of things all but the number to the row.
+ */
+function columnWidths(scene: Scene, ids: readonly string[], width: number, s: LogSizes): number[] {
+  if (scene.mode === "things") {
+    const number = s.sign + 10;
+    return [width - number, number];
+  }
+  if (scene.mode !== "boat" || ids.length === 1) return ids.map(() => width / ids.length);
+  const riders = Math.max(2, ridersOf(scene).length);
+  const shares = [riders, Math.max(2, scene.boat.seats) + 1, riders];
+  const all = shares.reduce((sum, n) => sum + n, 0);
+  return shares.map((share) => (width * share) / all);
+}
+
 /** A log laid from a top left within a width, with room for as many lines. */
 export function layLog(
   scene: Scene,
-  way: Told | null,
+  way: Pick<Told<unknown, unknown>, "id" | "label"> | null,
   at: { readonly x: number; readonly y: number; readonly width: number },
   lines: number,
   s: LogSizes,
@@ -80,10 +99,11 @@ export function layLog(
   const titleHeight = way === null ? 0 : TITLE_LINES * s.title + 4;
   const top = at.y + titleHeight;
   const jugs = scene.mode === "jugs";
-  const index = jugs ? s.index : s.minutes;
+  const index = scene.mode === "road" || scene.mode === "train" ? s.minutes : s.index;
   const left = at.x + index + (jugs ? moveWidth(s) : 0);
   const ids = columns(scene);
-  const width = (at.x + at.width - left) / ids.length;
+  const widths = columnWidths(scene, ids, at.x + at.width - left, s);
+  let x = left;
   const table: Box = { x: at.x, y: top, width: at.width, height: s.head + lines * s.row };
   return {
     way: way?.id ?? null,
@@ -105,7 +125,11 @@ export function layLog(
     ),
     index: { x: at.x + index / 2, width: index },
     move: jugs ? at.x + index + moveWidth(s) / 2 : null,
-    columns: ids.map((id, i) => ({ id, x: left + (i + 0.5) * width, width })),
+    columns: ids.map((id, i) => {
+      const width = widths[i] as number;
+      x += width;
+      return { id, x: x - width / 2, width };
+    }),
   };
 }
 

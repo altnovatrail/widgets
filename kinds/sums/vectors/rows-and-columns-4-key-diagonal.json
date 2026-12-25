@@ -1,0 +1,103 @@
+{
+  "description": "The diagonal of 14 and 12 held against the first row, whose 17, 10 and 12 make 39: the middle is 13. 14 there makes the diagonal 40, and each line's sum stands at its end.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[17, 10, 12], [8, "?", null], [14, null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [12, 13, 14],
+    "choose": false,
+    "goal": {
+      "value": "slot-5"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-5",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-5",
+            "number": 14
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 13
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-5": 13
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "at": "slot-5",
+      "steps": [
+        {
+          "place": "slot-5",
+          "lost": 10000,
+          "left": [13],
+          "by": ["line-row-1", "line-diagonal-2"],
+          "shared": ["slot-3"],
+          "rests": [27, 14]
+        },
+        {
+          "place": "slot-6",
+          "lost": 10000,
+          "left": [18],
+          "by": ["line-row-1", "line-row-2"],
+          "shared": [],
+          "rests": [39, 21]
+        },
+        {
+          "place": "slot-8",
+          "lost": 10000,
+          "left": [16],
+          "by": ["line-row-1", "line-column-2"],
+          "shared": ["slot-2"],
+          "rests": [29, 13]
+        },
+        {
+          "place": "slot-9",
+          "lost": 10000,
+          "left": [9],
+          "by": ["line-row-1", "line-row-3"],
+          "shared": [],
+          "rests": [39, 30]
+        }
+      ]
+    }
+  }
+}

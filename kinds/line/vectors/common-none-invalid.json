@@ -1,0 +1,38 @@
+{
+  "description": "Lists that share no number: the odd ones and the even ones.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Odd",
+          "first": 1,
+          "step": 2
+        },
+        {
+          "label": "Even",
+          "first": 2,
+          "step": 2
+        }
+      ]
+    },
+    "operations": {
+      "next": {}
+    },
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/common",
+        "message": "a number from 0 to 10000 that stands in every list"
+      }
+    ]
+  }
+}

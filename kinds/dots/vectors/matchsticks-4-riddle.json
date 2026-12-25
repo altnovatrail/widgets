@@ -1,0 +1,94 @@
+{
+  "description": "The Riddle of the fourth year's lesson of matchsticks: 1 + 1 = 0 with two sticks moved is 7 - 1 = 6, the plus's upright stick on the 1 and one stick moved inside the 0. Two of the other sums are true and take another count of sticks, and 7 - 1 = 9 is two sticks away and false.",
+  "scene": {
+    "text": "1+1=0",
+    "box": [
+      {
+        "id": "eight",
+        "sum": "7+1=8"
+      },
+      {
+        "id": "nine",
+        "sum": "7-1=9"
+      },
+      {
+        "id": "seven",
+        "sum": "7-1=6"
+      },
+      {
+        "id": "one",
+        "sum": "1-1=0"
+      }
+    ],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "eight"
+        },
+        "state": {
+          "chosen": "eight"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nine"
+        },
+        "state": {
+          "chosen": "nine"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "one"
+        },
+        "state": {
+          "chosen": "one"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "seven"
+        },
+        "state": {
+          "chosen": "seven"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-seven"],
+    "asks": "parts",
+    "witness": {
+      "moves": [
+        {
+          "from": "s2:upright",
+          "to": "s1:top"
+        },
+        {
+          "from": "s5:upper-right",
+          "to": "s5:middle"
+        }
+      ],
+      "text": "7-1=6"
+    }
+  }
+}

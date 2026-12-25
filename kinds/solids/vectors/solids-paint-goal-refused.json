@@ -1,0 +1,30 @@
+{
+  "description": "The goal of painted faces on a block with no paint.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3]
+    },
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "painted": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block",
+        "message": "the member \"paint\" is missing: the goal painted asks of it"
+      }
+    ]
+  }
+}

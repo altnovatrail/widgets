@@ -1,0 +1,46 @@
+{
+  "description": "The third task of the stage solved alone in grade 4's lesson of patterns, the twin of patterns-seats-of-a-round-hall: 7, 12 and 17 seats in the first rows; the goal asks the seats of eleven rows, five pairs of 64 and the middle row's 32, 352.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n7": {
+          "card": 7
+        },
+        "n12": {
+          "card": 12
+        },
+        "n17": {
+          "card": 17
+        }
+      },
+      "holds": ["n7", "n12", "n17"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 11
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 352,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 5
+      },
+      "row": [7, 12, 17]
+    }
+  }
+}

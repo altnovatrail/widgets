@@ -39,6 +39,7 @@ describe("the manifest", () => {
         "cycle",
         "dots",
         "expr",
+        "games",
         "line",
         "logic",
         "moves",
@@ -78,6 +79,7 @@ describe("the manifest", () => {
         "dial",
         "dots",
         "expr",
+        "games",
         "line",
         "logic",
         "moves",
@@ -241,9 +243,9 @@ describe("the form of a key", () => {
 
   test("a tile's number, an operation's signed number, a part of the box or the fewest moves, as the kind expr declares it", () => {
     const schema = tree.json("kinds/expr/expr.schema.json") as { $defs: { key: unknown } };
-    for (const key of [10, -3, 0, 2, ["box-leaf"], ["box-times-7"], "unreachable"])
+    for (const key of [10, -3, 0, 2, -10000, 10000, ["box-leaf"], ["box-times-7"], "unreachable"])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1001, 1.5, "untold", ["box-10"]]) {
+    for (const key of [-10001, 1.5, "untold", ["box-10"]]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
@@ -259,14 +261,14 @@ describe("the form of a key", () => {
 
   test("a count of figures by the search core's form, or the part of the box one stick moved makes, as the kind dots declares it", () => {
     const schema = tree.json("kinds/dots/dots.schema.json") as { $defs: { key: unknown } };
-    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-100"], ["box-s2"]])
+    for (const key of [0, 6, "unreachable", ["box-6"], ["box-20"], ["box-10000"], ["box-s2"]])
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(true);
-    for (const key of [-1, 1.5, "untold", ["box-101"], ["box-6", "box-9"], ["s2"], []]) {
+    for (const key of [-1, 1.5, "untold", ["box-10001"], ["box-6", "box-9"], ["s2"], []]) {
       expect(fits(schema.$defs.key, key, schema), JSON.stringify(key)).toBe(false);
     }
   });
 
-  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, or a number, the hours between two, with minutes or none, or a date, as the kind cycle declares it", () => {
+  test("a time, its hour and its minutes each at its place, the clock or the day that shows it, the days of a month asked, or a number, the hours between two, with minutes or none, or a date, as the kind cycle declares it", () => {
     const schema = tree.json("kinds/cycle/cycle.schema.json") as { $defs: { key: unknown } };
     for (const key of [
       [8, 0],
@@ -274,7 +276,9 @@ describe("the form of a key", () => {
       [8, 15],
       [1, 45],
       [0, 35],
+      [2, 12],
       ["D"],
+      ["mon", "sat", "sun"],
       ["x"],
       ["fri"],
       1,
@@ -287,11 +291,11 @@ describe("the form of a key", () => {
       [0, 0],
       [13, 0],
       [30, 8],
-      [8, 17],
+      [8, 60],
       [0, 60],
       [8],
       [8, 0, 0],
-      ["A", "B"],
+      ["A", "B", "C", "D"],
       ["A-9"],
       0,
       32,
@@ -358,6 +362,14 @@ describe("the consumer", () => {
       vectors: () => ["rules-machine-what-went-in.json", "rules-machine-lost-sticker.json"],
     };
     expect(await consumerProblems(["expr"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give games, and prove its keys of a first move, the bad numbers and a win", async () => {
+    const three = {
+      ...tree,
+      vectors: () => ["games-riddle-4.json", "games-bad-8.json", "games-heap-8.json"],
+    };
+    expect(await consumerProblems(["games"], three)).toEqual([]);
   });
 
   test("the tree's entry points give logic, and prove its keys of a part and untold", async () => {

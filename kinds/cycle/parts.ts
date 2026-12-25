@@ -8,9 +8,12 @@
 // reached, "date-fri", the peg, and the buttons "back", "on" and "week" where the scene plays the
 // hop. On a month's page or a strip of
 // dates: each date by its number, "12", a page's headings, "head-mon", and rows of weeks,
-// "week-2", the peg where the page gives a start, and the buttons. They follow the scene alone,
+// "week-2", the peg where the page gives a start, and the buttons. On two clocks that part: the
+// clocks, "right" and "wrong", each with its hands, "wrong-long", the lines of their table by the
+// hours gone, "line-0" to the last, and the buttons "back" and "on". They follow the scene alone,
 // never the layout, so a part keeps its ID on an iPad and on a phone. The cells of a wheel's strip
-// of the days counted come with the state and are the panel's alone.
+// of the days counted come with the state and are the panel's alone; and
+// the dates of a page whose 1st a learner lays stand on the panel once it is laid.
 //
 // A lesson's step may hide a clock to choose of a dial by its ID — the options a tap chooses
 // among —, so that a later step shows them on the same scene with every other part where it stood:
@@ -28,8 +31,10 @@ import {
   hourButtonPart,
   hourPart,
 } from "./dial.js";
-import { type DialScene, onPage, onWheel, type Scene } from "./kind.js";
-import { datePart, headPart, weekPart, weeksOf } from "./page.js";
+import { driftClocks, linePart } from "./drift.js";
+import type { DriftScene } from "./driftScene.js";
+import { type DialScene, onDrift, onPage, onWheel, type Scene } from "./kind.js";
+import { datePart, headPart, weekPart } from "./page.js";
 import type { PageScene } from "./pageScene.js";
 import {
   buttonParts as dayButtons,
@@ -60,7 +65,7 @@ export type Part =
   | { readonly id: string; readonly of: "button"; readonly clock?: string; readonly button: string }
   | {
       readonly id: string;
-      readonly of: "day" | "month" | "sheet" | "mark" | "peg" | "date" | "head" | "week";
+      readonly of: "day" | "month" | "sheet" | "mark" | "peg" | "date" | "head" | "week" | "line";
     };
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -137,10 +142,25 @@ function pageParts(scene: PageScene): Part[] {
     out.push({ id: datePart(date), of: "date" });
   if (scene.mode === "page") {
     for (const day of page.days ?? []) out.push({ id: headPart(day.id), of: "head" });
-    for (let week = 1; week <= weeksOf(page); week++) out.push({ id: weekPart(week), of: "week" });
+    for (let week = 1; week <= scene.weeks; week++) out.push({ id: weekPart(week), of: "week" });
   }
   if (page.start !== null) out.push({ id: pegPart, of: "peg" });
   return [...out, ...hopButtons(scene.hop)];
+}
+
+/** The parts of two clocks that part: each clock with its hands, the table's lines, the buttons. */
+function driftParts(scene: DriftScene): Part[] {
+  const lines = Array.from({ length: scene.drift.within + 1 }, (_, hours) => linePart(hours));
+  return [
+    ...driftClocks.flatMap((clock): Part[] => [
+      { id: clockPart(clock), of: "clock", clock },
+      ...(["short", "long"] as const).map(
+        (hand): Part => ({ id: handPart(clock, hand), of: "hand", clock, hand }),
+      ),
+    ]),
+    ...lines.map((id): Part => ({ id, of: "line" })),
+    ...hopButtons(scene.hops ? { week: false } : null),
+  ];
 }
 
 /**
@@ -155,12 +175,13 @@ export const hiddenClocks = (scene: DialScene, hidden: readonly string[]): Hidde
  * order of the rows, top down, each from the left, but a clock to choose the step's hidden parts
  * name; on a wheel the days, the gaps, the sheets, the marks of dates reached but one the step
  * hides, the peg and the buttons; on a page or a strip
- * the dates, the headings, the rows of weeks, the peg and the buttons. Any other name hides
- * nothing.
+ * the dates, the headings, the rows of weeks, the peg and the buttons; of two clocks that part the
+ * clocks with their hands, the lines of the table and the buttons. Any other name hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   if (onWheel(scene)) return wheelParts(scene, hidden);
   if (onPage(scene)) return pageParts(scene);
+  if (onDrift(scene)) return driftParts(scene);
   const gone = hiddenClocks(scene, hidden).members;
   return scene.dial.rows
     .flat()

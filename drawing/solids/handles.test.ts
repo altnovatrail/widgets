@@ -56,6 +56,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("take" in m) return { name: "take", args: { cut: m.take as Json } };
   if ("lift" in m) return { name: "lift", args: { layer: m.lift as Json } };
   if ("fold" in m) return { name: "fold", args: { square: m.fold as Json } };
+  if ("saw" in m) return { name: "saw", args: {} };
+  if ("roll" in m) return { name: "roll", args: { square: m.roll as Json } };
   return { name: "", args: {} };
 }
 
@@ -98,7 +100,9 @@ describe("the arguments of the handles of solids", () => {
     expect(props("fill").number).toMatchObject({ type: "integer", minimum, maximum });
     expect(props("add").tower).toMatchObject({ pattern: (ofMove("add") as Node).pattern });
     expect(ofMove("suppose")).toMatchObject({ $ref: "#/$defs/supposed" });
-    const supposed = (defs.supposed as { properties: Record<string, Node> }).properties;
+    const forms = (defs.supposed as unknown as { oneOf: { properties: Record<string, Node> }[] })
+      .oneOf;
+    const supposed = forms[0]?.properties as Record<string, Node>;
     expect(supposed.face).toMatchObject({ $ref: "#/$defs/id" });
     expect(props("suppose").face).toMatchObject({
       pattern: defs.id?.pattern,
@@ -110,6 +114,26 @@ describe("the arguments of the handles of solids", () => {
       minimum: defs.dots?.minimum,
       maximum: defs.dots?.maximum,
     });
+  });
+
+  test("suppose by one of the forms the kind's move has, and roll to its squares", () => {
+    const { supposed } = schema.$defs as unknown as Record<
+      string,
+      { oneOf: { properties: object; required: string[] }[] }
+    >;
+    const own = specs.find((h) => h.name === "suppose")?.inputSchema as unknown as {
+      properties: object;
+      oneOf: { properties: object; required: string[] }[];
+    };
+    expect(own.oneOf.map((form) => form.required)).toEqual(supposed?.oneOf.map((f) => f.required));
+    expect(own.oneOf.map((form) => Object.keys(form.properties))).toEqual(
+      supposed?.oneOf.map((form) => Object.keys(form.properties)),
+    );
+    const painted = supposed?.oneOf[1]?.properties as { painted: { items: Node } };
+    const { minimum, maximum } = painted.painted.items;
+    expect((props("suppose").painted as { items: Node }).items).toMatchObject({ minimum, maximum });
+    const roll = ofMove("roll") as Node;
+    expect(props("roll").square).toMatchObject({ minimum: roll.minimum, maximum: roll.maximum });
   });
 
   test("name a cut, a layer and a square of a net as the kind's moves do", () => {
@@ -130,7 +154,7 @@ describe("the arguments of the handles of solids", () => {
     });
   });
 
-  test("are nine moves and four showings, all of the class solve", () => {
+  test("are eleven moves and four showings, all of the class solve", () => {
     expect(solidsHandles.map((h) => [h.name, h.class])).toEqual([
       ["paint", "solve"],
       ["choose", "solve"],
@@ -141,6 +165,8 @@ describe("the arguments of the handles of solids", () => {
       ["take", "solve"],
       ["lift", "solve"],
       ["fold", "solve"],
+      ["saw", "solve"],
+      ["roll", "solve"],
       ["show_answer", "solve"],
       ["show_makers", "solve"],
       ["show_hidden", "solve"],
@@ -169,6 +195,8 @@ describe("the handles of solids through the shell", () => {
       take: { cut: "front" },
       lift: { layer: 2 },
       fold: { square: "star" },
+      saw: {},
+      roll: { square: 2 },
       show_makers: { from: "front" },
     };
     for (const handle of solidsHandles) {
@@ -347,6 +375,26 @@ describe("the handles of solids through the shell", () => {
       outcome: "refused",
       reason: "bad-arguments",
     });
+  });
+
+  test("on a step that hides a button, refuse the move it makes, and no other", async () => {
+    const step = (key: string, hidden: string[], moves: Json[] = []) => ({
+      mode: "child",
+      segment: { scenes: { key: scene(key) }, steps: [{ scene: "key", moves, hidden }] },
+    });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const sawn = await opened(step("views-4-key", ["saw"]));
+    expect(await sawn.call("saw", {}, 0)).toMatchObject(refusal);
+    expect(await sawn.call("suppose", { painted: [2] }, 0)).toMatchObject({ outcome: "done" });
+    const back = await opened(step("nets-4-key", ["roll-back"], [{ roll: 2 }]));
+    expect(await back.call("roll", { square: 1 }, 0)).toMatchObject(refusal);
+    expect(await back.call("roll", { square: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { square: 3 },
+    });
+    // On a scene with no such button the rules say why.
+    const other = await opened(step("views-3-key", ["saw"]));
+    expect(await other.call("saw", {}, 0)).toMatchObject({ reason: "op-not-in-scene" });
   });
 
   test("on a step of the plan that hides a card, refuse writing its number", async () => {

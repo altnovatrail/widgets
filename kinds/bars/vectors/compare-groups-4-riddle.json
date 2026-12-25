@@ -1,0 +1,105 @@
+{
+  "description": "The riddle of the lesson compare-groups, grade 4: Dot picks up 3 times as many moon stones as Zip, Max as many as both, 72 in all, so 8 equal parts are 72, a part is 9 and Dot's 3 are 27. The guess is a tap on an option, let go by the same tap: 9 is one part, 24 is 72 shared by the 3 robots, 36 is Max's 4 parts.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "zip",
+          "label": "Zip",
+          "units": 1
+        },
+        {
+          "id": "dot",
+          "label": "Dot",
+          "units": 3
+        },
+        {
+          "id": "max",
+          "label": "Max",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 72
+        },
+        {
+          "over": "dot",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "9",
+          "label": "9"
+        },
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "27",
+          "label": "27"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "27"
+        },
+        "state": {
+          "chosen": "27"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "27"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 27,
+    "asks": "value",
+    "witness": {
+      "unit": 9,
+      "bars": {
+        "zip": 9,
+        "dot": 27,
+        "max": 36
+      }
+    }
+  }
+}

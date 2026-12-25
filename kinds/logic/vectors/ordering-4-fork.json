@@ -1,0 +1,225 @@
+{
+  "description": "The fork of grade 4's lesson ordering: Eva, Sam and Leo have a toy, a ball and a place each; the mouse's child has the green ball, the green ball is first, Eva is not first, Sam's ball is purple. Its options suppose whose the mouse is: Eva's breaks in the third table, where her clue refuses the first place; Sam's in the second, where his ball is purple; Leo's fits, and fills his row and no other toy. The clue about the frog waits for the next scene, whose answer it would show. With no goal.",
+  "scene": {
+    "who": [
+      {
+        "id": "eva",
+        "name": "Eva"
+      },
+      {
+        "id": "sam",
+        "name": "Sam"
+      },
+      {
+        "id": "leo",
+        "name": "Leo"
+      }
+    ],
+    "what": [
+      {
+        "id": "frog",
+        "picture": "frog"
+      },
+      {
+        "id": "mouse",
+        "picture": "mouse"
+      },
+      {
+        "id": "fox",
+        "picture": "fox"
+      }
+    ],
+    "second": [
+      {
+        "id": "orange",
+        "bead": "orange"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "purple",
+        "bead": "purple"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "mouse-green",
+        "thing": "mouse",
+        "with": "green"
+      },
+      {
+        "id": "green-first",
+        "thing": "green",
+        "with": "first"
+      },
+      {
+        "id": "eva-not-first",
+        "who": "eva",
+        "not": "first"
+      },
+      {
+        "id": "sam-purple",
+        "who": "sam",
+        "has": "purple"
+      }
+    ],
+    "table": true,
+    "box": ["green", "orange", "purple", "untold"],
+    "words": {
+      "untold": "We can't tell"
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "eva": "mouse"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "eva": "mouse"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "leo": "mouse"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "leo": "mouse"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "sam": "mouse"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "sam": "mouse"
+            }
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "leo": "orange"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "leo": "orange"
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "eva": "third",
+              "sam": "second"
+            }
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "pairs": {
+              "eva": "third",
+              "sam": "second"
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "eva": "fourth"
+            }
+          }
+        },
+        "refused": "no-member"
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "pairs": {
+              "eva": "first",
+              "leo": "first"
+            }
+          }
+        },
+        "refused": "twice"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

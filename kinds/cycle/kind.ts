@@ -42,9 +42,21 @@ import {
   turnMinutes,
 } from "./dial.js";
 import {
+  type DriftMove,
+  type DriftState,
+  driftAsks,
+  driftGraphState,
+  driftMeets,
+  driftMoves,
+  driftPlay,
+  driftStart,
+} from "./driftPlay.js";
+import { type DriftScene, readDriftScene } from "./driftScene.js";
+import {
   type PageMove,
   type PageState,
   pageAsks,
+  pageGraphState,
   pageMeets,
   pageMoves,
   pagePlay,
@@ -87,8 +99,8 @@ export type DialScene = SceneRead & {
   readonly answer: string | null;
 };
 
-/** A scene of cycle as the kind reads it: a dial's, a wheel's, or a page's or a strip's. */
-export type Scene = DialScene | WheelScene | PageScene;
+/** A scene of cycle as the kind reads it: a dial's, a wheel's, a page's or a strip's, or two clocks'. */
+export type Scene = DialScene | WheelScene | PageScene | DriftScene;
 
 /** Whether a scene is a wheel's. */
 export const onWheel = (scene: Scene): scene is WheelScene => "wheel" in scene;
@@ -96,14 +108,22 @@ export const onWheel = (scene: Scene): scene is WheelScene => "wheel" in scene;
 /** Whether a scene is a month's page's or a strip's. */
 export const onPage = (scene: Scene): scene is PageScene => "page" in scene;
 
+/** Whether a scene is of two clocks that part. */
+export const onDrift = (scene: Scene): scene is DriftScene => "drift" in scene;
+
+/** Whether a scene is a dial's. */
+export const onDial = (scene: Scene): scene is DialScene => "dial" in scene;
+
 /** What the kind does on a scene of each mode. */
 function byMode<T>(
   scene: Scene,
   dial: (scene: DialScene) => T,
   wheel: (scene: WheelScene) => T,
   page: (scene: PageScene) => T,
+  drift: (scene: DriftScene) => T,
 ): T {
   if (onWheel(scene)) return wheel(scene);
+  if (onDrift(scene)) return drift(scene);
   return onPage(scene) ? page(scene) : dial(scene);
 }
 
@@ -128,8 +148,11 @@ export type DialState = {
   readonly supposed?: Supposed | null;
 };
 
-/** A state of cycle: a dial's, or a wheel's or a page's, whose hops are the days of its one peg. */
-export type State = DialState | WheelState | PageState;
+/**
+ * A state of cycle: a dial's; a wheel's or a page's, whose hops are the days of its one peg; or of
+ * two clocks that part, whose hops are the hours both have gone.
+ */
+export type State = DialState | WheelState | PageState | DriftState;
 
 /**
  * A hop of a clock that turns, by so many of its hops on or back, on a clock that turns by both with
@@ -146,8 +169,8 @@ export type DialMove =
   | { readonly choose: string }
   | { readonly suppose: Supposed };
 
-/** A move of cycle: a dial's, a wheel's or a page's. */
-export type Move = DialMove | WheelMove | PageMove;
+/** A move of cycle: a dial's, a wheel's, a page's or of two clocks that part. */
+export type Move = DialMove | WheelMove | PageMove | DriftMove;
 
 const refuse = (reason: string): Played<DialState> => ({ ok: false, reason });
 
@@ -503,7 +526,8 @@ function askedOf(scene: SceneRead): Pick<DialScene, "time" | "by" | "byHours" | 
  * it refuses a scene with a goal whose clocks to choose hold none that shows the time asked, or
  * more than one. On a wheel the peg's hop past its reach from its start, 20 days, 31 or 365, is too-far
  * as well, and a tap on no day of the wheel no-day. On a page or a strip the peg's hop off the
- * dates laid is off-page.
+ * dates laid is off-page, and the 1st laid under no day of the page no-day. Two clocks that part
+ * go no further back than their start, before-start, nor on than their table, too-far.
  */
 export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, Move> {
   return {
@@ -516,6 +540,7 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
       if (isObject(input) && (Object.hasOwn(input, "page") || Object.hasOwn(input, "strip"))) {
         return readPageScene(input);
       }
+      if (isObject(input) && Object.hasOwn(input, "drift")) return readDriftScene(input);
       const read = readScene(input);
       if (!read.ok) return read;
       const { dial, among } = read.scene;
@@ -546,6 +571,7 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
         (dial) => stateOf(dial, () => ({ hops: 0, hours: 0 }), null),
         wheelStart,
         pageStart,
+        driftStart,
       ),
 
     // The kind's moves draw nothing at random, so it reads nothing of the version or the seed.
@@ -555,6 +581,7 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
         (dial) => play(dial, state, move),
         (wheel) => wheelPlay(wheel, state, move),
         (page) => pagePlay(page, state, move),
+        (drift) => driftPlay(drift, state, move),
       ),
 
     // Each clock that turns a hop on and a hop back, as its buttons hop it, a whole hour before
@@ -576,10 +603,17 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
         ],
         wheelMoves,
         pageMoves,
+        driftMoves,
       ),
 
     graphState: (scene: Scene, state: State): State =>
-      onWheel(scene) || onPage(scene) ? state : graphState(scene, state),
+      byMode<State>(
+        scene,
+        (dial) => graphState(dial, state),
+        () => state,
+        (page) => pageGraphState(page, state as PageState),
+        (drift) => driftGraphState(drift, state),
+      ),
 
     hasGoal: (scene: Scene) => scene.goal !== null,
 
@@ -589,8 +623,10 @@ export function cycleKind(limit: number, workLimit: number): Kind<Scene, State, 
         (dial) => meets(dial, state),
         (wheel) => wheelMeets(wheel, state),
         (page) => pageMeets(page, state),
+        (drift) => driftMeets(drift, state),
       ),
 
-    asks: (scene: Scene): Ask<State> => byMode<Ask<State>>(scene, asks, wheelAsks, pageAsks),
+    asks: (scene: Scene): Ask<State> =>
+      byMode<Ask<State>>(scene, asks, wheelAsks, pageAsks, driftAsks),
   };
 }

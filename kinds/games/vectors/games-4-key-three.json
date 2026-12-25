@@ -1,0 +1,170 @@
+{
+  "description": "Ключ's step 2 of grade 4's lesson of games: the scene of the key with the step's own goal, the bad numbers up to 3, met by 3 alone. Each wrong mark the step has words for, 6 beside the 3, which is bad too and no fault, and the marks put right.",
+  "scene": {
+    "heap": 7,
+    "take": [1, 2],
+    "table": 7,
+    "moves": ["take", "mark"],
+    "goal": {
+      "bad": {
+        "to": 3
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 7,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 1
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 2
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [1, 2]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 2
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [2]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [4]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [5]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 7
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 7
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3],
+    "asks": "values",
+    "witness": {
+      "takes": {
+        "1": 1,
+        "2": 2
+      }
+    }
+  }
+}

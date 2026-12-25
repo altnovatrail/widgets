@@ -501,18 +501,18 @@
     },
     {
       "name": "paper_fold",
-      "description": "Fold the paper over in layers along a line of its grid, laying the part on one side over the other, as the learner would. Only where the scene allows paper, before its punch; refused where the line is off the paper or the part laid over is wider than the other. The learner can undo it.",
+      "description": "Fold the paper over in layers along a line of its grid, or along a slanting line the scene gives, laying the part on one side over the other, as the learner would. Only where the scene allows paper, before its punch; refused where the line is off the paper or the part laid over is wider than the other, and along a slanting line while a straight one drawn is not folded. The learner can undo it.",
       "inputSchema": {
         "description": "The line and the part laid over.",
         "type": "object",
         "properties": {
           "line": {
-            "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+            "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
             "type": "string",
-            "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+            "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
           },
           "lay": {
-            "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+            "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
             "enum": ["left", "right", "top", "bottom"]
           }
         },
@@ -523,7 +523,7 @@
     },
     {
       "name": "paper_punch",
-      "description": "Punch through every layer of the folded paper at a cell and open the sheet, as the learner would; on paper that opens fold by fold, which has the part unfold, the sheet stays folded, and paper_unfold opens it. Only where the scene allows paper, once, or as often as its paper takes a punch; refused off the paper or where only holes lie, and on paper that opens fold by fold while a line drawn is not folded, on a place punched and once a fold is opened. The learner can undo it.",
+      "description": "Punch through every layer of the folded paper at a cell and open the sheet, as the learner would; on paper that opens fold by fold, which has the part unfold, the sheet stays folded, and paper_unfold opens it. Only where the scene allows paper, once, or as often as its paper takes a punch; refused off the paper or where only holes lie, and on paper that opens fold by fold while a line drawn is not folded, on a cell a slanting fold runs through, on a place punched and once a fold is opened. The learner can undo it.",
       "inputSchema": {
         "description": "Where to punch.",
         "type": "object",
@@ -553,6 +553,30 @@
             "maximum": 50
           }
         },
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "paper_suppose",
+      "description": "Lay the open sheet with holes where a guess puts them, as a lesson's fork does with its option, right or wrong: a hole where the punched paper has none is ringed, and the holes the guess leaves out are not shown. Only on paper the scene only shows, once it is punched; refused on no cell of the sheet. Another guess takes its place. The learner can undo it.",
+      "inputSchema": {
+        "description": "The holes of the guess.",
+        "type": "object",
+        "properties": {
+          "holes": {
+            "description": "The cells with a hole, each named by its row's letter from the top and its column's number from the left, as \"B3\".",
+            "type": "array",
+            "items": {
+              "description": "A cell with a hole.",
+              "type": "string",
+              "pattern": "^[A-Z]([1-9]|1[0-9]|2[0-6])$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["holes"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -714,7 +738,7 @@
     },
     {
       "name": "show_cover",
-      "description": "Show on a sheet seen from above a piece of the scene laid faded on the hole of the board, in the way that covers the most, turned as the scene lets it: the piece named, tried as the learner would lay it in the mind, each square it leaves over and each it leaves bare ringed in red; or, with none named, each piece of the answer in the way that fills the hole. It changes no state and lays nothing, and stays until clear, your next reply or the next move. Refused where the scene lays no pieces, on an ID no piece has, where the board has no hole or none is laid, and with none named where the scene has no goal or its answer is no piece.",
+      "description": "Show on a sheet seen from above a piece of the scene laid faded on the hole of the board, in the way that covers the most, turned as the scene lets it: the piece named, tried as the learner would lay it in the mind, each square it leaves over and each it leaves bare ringed in red; or, with none named, each piece of the answer in the way that fills the hole, and, where the answer is the piece left over, each of the others as they cover the board. It changes no state and lays nothing, and stays until clear, your next reply or the next move. Refused where the scene lays no pieces, on an ID no piece has, where the board has no hole or none is laid, and with none named where the scene has no goal or its answer is no piece.",
       "inputSchema": {
         "description": "The piece to lay over the hole; nothing else.",
         "type": "object",

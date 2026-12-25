@@ -1,0 +1,83 @@
+{
+  "description": "The Fork of the fourth year's lesson of paths: two strokes begun at A, where two lines meet, each as far as it goes. Round the edge it is stuck at A with the line in the middle left, through the middle at E with one of the top; only B and E begin a stroke that draws the figure.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "C", "D", "E", "F", "A"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "B", "C", "D", "E", "F", "A"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "C", "D", "E", "F", "A"]
+          }
+        },
+        "state": {
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "F", "E", "B", "C", "D", "E"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "F", "E", "B", "C", "D", "E"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["point:B", "point:E"],
+    "asks": "parts",
+    "witness": {
+      "lines": {
+        "A": 2,
+        "B": 3,
+        "C": 2,
+        "D": 2,
+        "E": 3,
+        "F": 2
+      },
+      "odd": ["B", "E"]
+    }
+  }
+}

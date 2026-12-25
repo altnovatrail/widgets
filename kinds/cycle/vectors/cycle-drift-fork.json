@@ -1,0 +1,51 @@
+{
+  "description": "A wrong clock's time supposed by a fork's options: one that loses 5 minutes in every hour, right at 8:00, shows 11:40 at noon. The time of one loss alone, 11:55, and the loss added, 12:20, are laid on the wrong clock by a supposition, and so is 11:40, which the hours give; none meets the goal, and the next hop goes on from the hour with no supposition.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "8:00", "loses": 5, "within": 6 },
+    "operations": { "hop": {}, "suppose": {} },
+    "goal": { "wrong-at": { "time": "12:00" } }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0, "supposed": null }, "goal": false },
+  "sequences": [
+    [
+      {
+        "move": { "suppose": { "by": 4, "time": "11:55" } },
+        "state": { "hops": 4, "supposed": "11:55" },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": { "suppose": { "by": 4, "time": "12:20" } },
+        "state": { "hops": 4, "supposed": "12:20" },
+        "goal": false
+      },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": 3, "supposed": null }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "state": { "hops": 4, "supposed": null }, "goal": true }
+    ],
+    [
+      {
+        "move": { "suppose": { "by": 4, "time": "11:40" } },
+        "state": { "hops": 4, "supposed": "11:40" },
+        "goal": false
+      }
+    ],
+    [{ "move": { "hop": { "by": 4 } }, "state": { "hops": 4, "supposed": null }, "goal": true }]
+  ],
+  "proof": {
+    "key": [11, 40],
+    "asks": "values",
+    "witness": {
+      "start": [8, 0],
+      "each": -5,
+      "hours": 4,
+      "table": [
+        { "hours": 1, "right": [9, 0], "wrong": [8, 55] },
+        { "hours": 2, "right": [10, 0], "wrong": [9, 50] },
+        { "hours": 3, "right": [11, 0], "wrong": [10, 45] },
+        { "hours": 4, "right": [12, 0], "wrong": [11, 40] }
+      ]
+    }
+  }
+}

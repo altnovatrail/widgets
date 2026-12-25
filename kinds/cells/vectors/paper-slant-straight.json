@@ -1,0 +1,293 @@
+{
+  "description": "A straight fold and then a slanting one: a sheet of 3 rows by 6 columns folded left onto right along v3 into a square, the square along its own d1, and a star punched on C4. Each layer turns the star its own way: across the slanting line its point goes to the side, on A6 and A1. The slanting line is no line of the open sheet, and the straight one is folded first. Three pictures: A every star upright, B the key, C one half alone.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["v3", "d1"],
+        "unfold": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 3,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "star"
+            },
+            "A6": {
+              "sign": "star"
+            },
+            "C3": {
+              "sign": "star"
+            },
+            "C4": {
+              "sign": "star"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 3,
+          "cols": 6,
+          "punches": {
+            "A1": {
+              "sign": "star",
+              "turned": 1
+            },
+            "A6": {
+              "sign": "star",
+              "turned": 3
+            },
+            "C3": {
+              "sign": "star"
+            },
+            "C4": {
+              "sign": "star"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 3,
+          "cols": 6,
+          "punches": {
+            "A6": {
+              "sign": "star",
+              "turned": 3
+            },
+            "C4": {
+              "sign": "star"
+            }
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "v3",
+            "lay": "left"
+          },
+          {
+            "line": "d1",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C4",
+            "sign": "star"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "v3",
+              "lay": "left"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C4"
+            }
+          }
+        },
+        "refused": "fold-first"
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C4"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {
+              "folds": 2
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 2
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "v3",
+                "lay": "left"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["C4"],
+            "opened": 2
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A1", "A6"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A1", "C3"]
+        }
+      ]
+    }
+  }
+}

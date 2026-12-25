@@ -1,0 +1,108 @@
+{
+  "description": "Three lists whose members the kind refuses: a clue of two things of one list, of several things of two, and a goal of what goes with a thing whose own list the row of options holds.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "table": true,
+    "clues": [
+      {
+        "id": "red-blue",
+        "thing": "red",
+        "with": "blue"
+      },
+      {
+        "id": "ida-some",
+        "who": "ida",
+        "one-of": ["second", "blue"]
+      },
+      {
+        "id": "owl-red",
+        "thing": "owl",
+        "not-with": "green"
+      }
+    ],
+    "box": ["first", "second"],
+    "goal": {
+      "match": {
+        "with": "third"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/clues/0/with",
+        "message": "the ID of a thing of another list"
+      },
+      {
+        "path": "/clues/1/one-of/1",
+        "message": "a thing of the list the clue's others are of"
+      },
+      {
+        "path": "/clues/2/not-with",
+        "message": "the ID of a thing of another list"
+      },
+      {
+        "path": "/box",
+        "message": "the row of options, holding things of another list than the thing the goal asks of"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "description": "Squares of the unit beside an area that tells the side drawn 5 squares as 6.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 5], [0, 5]],
+      "sides": [
+        {
+          "length": 4
+        },
+        {
+          "length": "?"
+        },
+        {},
+        {}
+      ],
+      "grid": true
+    },
+    "goal": {
+      "side-length": {
+        "area": 24
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/grid",
+        "message": "a figure whose every length is as many squares as it is drawn"
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "description": "The third: a cloth 100 cm by 60 with a border 10 cm wide all round it, 9600 less 6000, 3600.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 7], [0, 7]],
+      "sides": [{}, {}, {}, {}],
+      "unit": "cm",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 6],
+          "across": 100,
+          "down": 60
+        }
+      ],
+      "path": 10
+    },
+    "goal": {
+      "area": {
+        "of": "between"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3600,
+    "asks": "value",
+    "witness": {
+      "sides": [120, 80, 120, 80],
+      "steps": [
+        {
+          "side": 1,
+          "length": 120,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 80,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 120,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 80,
+          "by": "path",
+          "from": []
+        }
+      ],
+      "rectangles": [[120, 80]],
+      "inside": [[100, 60]]
+    }
+  }
+}

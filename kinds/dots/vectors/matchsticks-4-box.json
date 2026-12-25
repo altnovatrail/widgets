@@ -1,0 +1,50 @@
+{
+  "description": "The Box of the fourth year's lesson of matchsticks: the Riddle's 1 + 1 = 0 again with its four sums, and no move of the learner's, whose marks alone ring the plus and then 7 - 1 = 6.",
+  "scene": {
+    "text": "1+1=0",
+    "box": [
+      {
+        "id": "eight",
+        "sum": "7+1=8"
+      },
+      {
+        "id": "nine",
+        "sum": "7-1=9"
+      },
+      {
+        "id": "seven",
+        "sum": "7-1=6"
+      },
+      {
+        "id": "one",
+        "sum": "1-1=0"
+      }
+    ],
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-seven"],
+    "asks": "parts",
+    "witness": {
+      "moves": [
+        {
+          "from": "s2:upright",
+          "to": "s1:top"
+        },
+        {
+          "from": "s5:upper-right",
+          "to": "s5:middle"
+        }
+      ],
+      "text": "7-1=6"
+    }
+  }
+}

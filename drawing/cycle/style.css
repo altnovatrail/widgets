@@ -3,7 +3,8 @@
    the two buttons of a clock that turns; the hands, the short one thick and the long one thin, the
    start's faded, the hub over them; each hop's number out from the rim, in violet; the wheel of
    days with its sheets, the peg and the strip; a month's page or a strip of dates, its headings,
-   its cells, a colour, a mark's picture of the line's things and an ink blot; the ring round the
+   its cells, a colour, a mark's picture of the line's things and an ink blot; two clocks that part
+   over their table of hours; the ring round the
    clock or the day chosen; the solver's showings in green; the marks over them — a lesson's parts
    and its next tap, the tutor's highlights and the keys' cursor —; the line under the panel that
    says why a tap was refused; and the skeleton the document shows before its first frame. The
@@ -135,7 +136,8 @@ body {
 .start {
   opacity: 0.3;
 }
-/* A clock supposed turned with its hour kept shows no time: its rim, and the tag that says so. */
+/* A clock supposed turned with its hour kept, or at a time its hours do not give: its rim, and the
+   tag that says so. */
 .off-rim {
   fill: none;
   stroke: var(--off);
@@ -229,6 +231,31 @@ body {
   fill: var(--muted);
   font-weight: 700;
 }
+/* A page whose 1st a learner lays: its headings on the buttons' plates, in the ink. */
+.head-face {
+  fill: var(--ink);
+}
+/* A month supposed of another length: a date it leaves out, fading in a dashed edge, and one it adds,
+   on the plate of what doesn't fit. */
+.date-off {
+  fill: none;
+  stroke: var(--off);
+  stroke-width: 2px;
+}
+.date-off.missing {
+  stroke-dasharray: 4 3;
+}
+.date-off.extra {
+  fill: var(--off-tag);
+  stroke: none;
+}
+.date-number.missing {
+  fill: var(--muted);
+  opacity: 0.6;
+}
+.date-number.extra {
+  fill: var(--on-off);
+}
 .head-asked {
   fill: var(--violet);
   font-weight: 700;
@@ -289,6 +316,25 @@ body {
 .blot-ink {
   fill: var(--blot);
 }
+/* The table of two clocks that part: a plate with a hairline over each line of times, its heading
+   muted, its times in the ink. */
+.table {
+  fill: var(--surface);
+  stroke: var(--hair);
+  stroke-width: 1px;
+}
+.table-rule {
+  fill: var(--hair);
+  opacity: 0.45;
+}
+.table-head {
+  fill: var(--muted);
+  font-weight: 600;
+}
+.table-text {
+  fill: var(--ink);
+  font-weight: 600;
+}
 /* The ring round the clock or the day chosen. */
 .chosen {
   fill: none;
@@ -330,6 +376,10 @@ body {
 .way-hop {
   fill: var(--green);
   font-weight: 700;
+}
+/* What lies under a line of the table the way writes, over the state's own. */
+.way-line {
+  fill: var(--surface);
 }
 .answer-hand {
   fill: var(--green);

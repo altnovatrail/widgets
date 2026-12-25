@@ -1,0 +1,34 @@
+{
+  "description": "The width of a rectangle of 100 squares in rows of 15.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 15
+        },
+        {
+          "length": "?"
+        },
+        {},
+        {}
+      ]
+    },
+    "goal": {
+      "side-length": {
+        "area": 100
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length/area",
+        "message": "an area its sides fit: 15 by a whole number"
+      }
+    ]
+  }
+}

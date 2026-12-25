@@ -1,0 +1,22 @@
+{
+  "description": "Refused: one, two or five from 17 have two first moves sure to win, 2 and 5, so that no one of them is the answer.",
+  "scene": {
+    "heap": 17,
+    "take": [1, 2, 5],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/first",
+        "message": "a game with one first move alone that is sure to win"
+      }
+    ]
+  }
+}

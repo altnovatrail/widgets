@@ -8,9 +8,10 @@
 import { describe, expect, test } from "vitest";
 import { turned } from "../../kinds/cycle/dial.ts";
 import { cycle } from "../../kinds/cycle/index.ts";
+import { onDial } from "../../kinds/cycle/kind.ts";
 import { HOP_MS } from "../line/layout.ts";
 import { bounds, type Drawn } from "../line/shapes.ts";
-import { handFigures, handsAt, type Layout, layout, onDial } from "./layout.ts";
+import { handFigures, handsAt, type Layout, layout } from "./layout.ts";
 import { crossed, heldOf, motionOf, movingAt, shownParts, stateLaid, timeNow } from "./showing.ts";
 import { expectOutlines, named, PANEL, vectors, WIDTHS, within } from "./vectors.fixture.ts";
 

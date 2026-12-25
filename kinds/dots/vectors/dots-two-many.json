@@ -1,0 +1,25 @@
+{
+  "description": "A sum two sticks moved make true more ways than one, with no box to say which.",
+  "scene": {
+    "text": "0+0=2",
+    "operations": {
+      "move": {
+        "across": true
+      }
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-two",
+        "message": "a sum two sticks moved make true one way: they make 0-0=0 and 8-6=2"
+      }
+    ]
+  }
+}

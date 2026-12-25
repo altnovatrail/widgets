@@ -1,15 +1,20 @@
 // What a supposition of sums lays on the figure, the move of a fork's option: the number supposed,
 // faded; what the rules then force, step by step, each place a line or a brick gives its one number
 // while a card of the box is left for it, faded too; and the ring of the first line or brick whose
-// sum breaks, or else of the first place no card can fill. The core of constraints forces it from
+// sum breaks, or else of the first place no card can fill. Of a grid whose lines are equal it is the
+// two lines that then differ, and what each comes to is written out; of a number with tests, each
+// test's yes or no. The core of constraints forces it from
 // the figure's numbers given, the state's fills and the number supposed; a learner makes no
 // supposition by a tap: the lesson's fork plays it by its option.
-import { constraintsLimit, force } from "../../cores/constraints.js";
-import type { Spot } from "./figure.js";
-import { figureProblem, POOL } from "./goals.js";
+import { constraintsLimit, force, solve } from "../../cores/constraints.js";
+import { type Against, forcedEqual, heldAgainst, numbersGiven } from "./equal.js";
+import { type Spot, toFill } from "./figure.js";
+import { figureProblem, POOL, workedOut } from "./goals.js";
 import { filledOf, type State, supposedOf, togetherWith } from "./kind.js";
-import { supposedNumber } from "./number.js";
+import type { Line } from "./magic.js";
+import { canShare, type DigitNumber, supposedNumber, type TestNumber, testPart } from "./number.js";
 import { figureOf, type Scene } from "./scene.js";
+import { maxNumber } from "./wall.js";
 
 /** A number a rule gives a place: the place's part, the number and the rule's clue. */
 export interface Forced {
@@ -32,6 +37,12 @@ export interface Supposition {
    * null where nothing breaks.
    */
   readonly ring: string | null;
+  /** What breaks with the part ringed, ringed too: the other of two equal lines, a second test. */
+  readonly also?: readonly string[];
+  /** The two equal lines the number is read against, written out; absent where neither tells. */
+  readonly against?: Against;
+  /** Whether the number laid can be shared by each of its tests; absent where a place is open. */
+  readonly tests?: readonly { readonly by: TestNumber; readonly holds: boolean }[];
 }
 
 /**
@@ -50,6 +61,9 @@ export function supposition(
   for (const index of togetherWith(scene, supposed.index)) fixed.delete(index);
   fixed.set(supposed.index, supposed.number);
   if (scene.number !== null) return supposedDigit(scene, supposed, fixed);
+  if (scene.magic?.equal === true && !scene.once) {
+    return supposedEqual(scene, scene.magic.lines, supposed, fixed);
+  }
   return inEveryCell(scene, supposed, forcedFrom(scene, supposed, fixed, workLimit));
 }
 
@@ -71,13 +85,76 @@ function forcedFrom(
     number: step.value,
     by: made.clues[step.by] as string,
   }));
+  const other = forcing.end === "broken" ? made.against.get(forcing.constraint) : undefined;
+  // Equal lines of which no two tell the number wrong may still leave it no filling by the cards.
+  const lost = (): boolean => {
+    if (scene.magic?.equal !== true) return false;
+    const solved = solve(made.problem, workLimit);
+    return !("undecided" in solved) && solved.outcome === "none";
+  };
   const ring =
     forcing.end === "broken"
       ? (made.clues[forcing.constraint] as string)
       : forcing.end === "stuck"
         ? place(forcing.variable)
-        : null;
-  return { at, number: supposed.number, forced, ring };
+        : lost()
+          ? at
+          : null;
+  const against =
+    scene.magic?.equal === true
+      ? heldAgainst(
+          { ...scene, lines: scene.magic.lines },
+          new Map([
+            ...numbersGiven(scene.places),
+            ...fixed,
+            ...forcing.steps.map((s) => [made.places[s.variable] as number, s.value] as const),
+          ]),
+          other === undefined
+            ? null
+            : (scene.rules.find((r) => r.clue === ring && r.against === other) ?? null),
+          supposed.index,
+        )
+      : null;
+  return {
+    at,
+    number: supposed.number,
+    forced,
+    ring,
+    ...(other === undefined ? {} : { also: [other] }),
+    ...(against === null ? {} : { against }),
+  };
+}
+
+/**
+ * What a number supposed in a grid of equal lines gives the rest, two lines at a time, whatever the
+ * box holds, for the box is what the task offers for its "?", not what fills the grid; the two lines
+ * that then differ, ringed, and what each comes to; or the number itself, ringed, where only all the
+ * lines together leave it no filling.
+ */
+function supposedEqual(
+  scene: Scene,
+  lines: readonly Line[],
+  { index, number }: { readonly index: number; readonly number: number },
+  fixed: ReadonlyMap<number, number>,
+): Supposition {
+  const { places, rules } = scene;
+  const id = (place: number): string => (places[place] as Spot).id;
+  const laid = new Map([...numbersGiven(places), ...fixed]);
+  const { steps, differ } = forcedEqual(rules, laid, maxNumber);
+  for (const step of steps) laid.set(step.place, step.number);
+  const against = heldAgainst({ places, rules, lines }, laid, differ, index);
+  // Where no two lines differ yet, all of them together may still leave the number no filling.
+  const held = places.map((spot, place) => ({ ...spot, holds: laid.get(place) ?? spot.holds }));
+  const lost =
+    differ === null && workedOut({ ...figureOf(scene), places: held }).end === "contradiction";
+  return {
+    at: id(index),
+    number,
+    forced: steps.map(({ place, number, rule }) => ({ at: id(place), number, by: rule.clue })),
+    ring: differ?.clue ?? (lost ? id(index) : null),
+    ...(differ === null ? {} : { also: [differ.against as string] }),
+    ...(against === null ? {} : { against }),
+  };
 }
 
 /**
@@ -106,7 +183,8 @@ function inEveryCell(
 /**
  * What a digit supposed in a number lays: the rest of the largest or the smallest number that the
  * goal asks, round it and the digits put there, and the ring of the place that breaks a condition,
- * a 0 first or ones of the other parity.
+ * a 0 first or ones of the other parity, and of the tests it fails. Of a number with no such goal
+ * the digit lies alone.
  */
 function supposedDigit(
   scene: Scene,
@@ -114,15 +192,28 @@ function supposedDigit(
   fixed: ReadonlyMap<number, number>,
 ): Supposition {
   const goal = scene.goal;
+  const figure = scene.number as DigitNumber;
   const id = (place: number): string => (scene.places[place] as Spot).id;
   const { digits, breaks } = supposedNumber(
-    scene.places.length,
+    figure,
     scene.box ?? [],
     goal?.asks === "largest" || goal?.asks === "smallest" ? goal : null,
-    fixed,
+    new Map([...numbersGiven(scene.places), ...fixed]),
   );
   const forced = [...digits]
-    .filter(([place]) => !fixed.has(place))
+    .filter(([place]) => !fixed.has(place) && toFill(scene.places[place] as Spot))
     .map(([place, digit]) => ({ at: id(place), number: digit, by: POOL }));
-  return { at: id(index), number, forced, ring: breaks === null ? null : id(breaks) };
+  const laid = scene.places.flatMap((_, place) => digits.get(place) ?? []);
+  const whole = figure.by.length > 0 && laid.length === scene.places.length;
+  const tests = figure.by.map((by) => ({ by, holds: canShare(laid, by) }));
+  const fails = whole ? tests.filter(({ holds }) => !holds).map(({ by }) => testPart(by)) : [];
+  const [ring, ...also] = [...(breaks === null ? [] : [id(breaks)]), ...fails];
+  return {
+    at: id(index),
+    number,
+    forced,
+    ring: ring ?? null,
+    ...(also.length > 0 ? { also } : {}),
+    ...(whole ? { tests } : {}),
+  };
 }

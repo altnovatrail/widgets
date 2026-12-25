@@ -1,0 +1,58 @@
+{
+  "description": "A task of Сам of the lesson ratio-sharing, grade 4: Teo's cranes are 2 parts and Ines's 3, 450 in all, so 5 parts are 450, a part is 90 and Ines folds 270. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "teo",
+          "label": "Teo",
+          "units": 2
+        },
+        {
+          "id": "ines",
+          "label": "Ines",
+          "units": 3
+        }
+      ],
+      "braces": [
+        {
+          "all": true,
+          "number": 450
+        },
+        {
+          "over": "ines",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "270"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 270,
+    "asks": "value",
+    "witness": {
+      "unit": 90,
+      "bars": {
+        "teo": 180,
+        "ines": 270
+      }
+    }
+  }
+}

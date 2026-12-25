@@ -1,0 +1,37 @@
+{
+  "description": "A scene refused: four throws of 3 points and 1 taken away make 12, 8, 4 or 0, never 9.",
+  "scene": {
+    "points": {
+      "heads": 4,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 3
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "total": 9
+    },
+    "goal": {
+      "count": {
+        "of": "miss"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points/total",
+        "message": "a number that heads of both kinds make, one of each at least"
+      }
+    ]
+  }
+}

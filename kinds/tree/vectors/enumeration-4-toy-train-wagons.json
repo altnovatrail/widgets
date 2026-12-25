@@ -1,0 +1,86 @@
+{
+  "description": "Grade 4's lesson of ways, On your own, its second task, the twin of enumeration-toy-train-wagons: four-digit numbers of the wagons 0, 4, 6 and 7, the 0 never first, 18 of 24; the rows of the 4's branch alone are kept, for the pen.",
+  "scene": {
+    "things": {
+      "zero": {
+        "card": 0
+      },
+      "four": {
+        "card": 4
+      },
+      "six": {
+        "card": 6
+      },
+      "seven": {
+        "card": 7
+      }
+    },
+    "from": ["zero", "four", "six", "seven"],
+    "pick": 4,
+    "ways": "lists",
+    "rules": [
+      {
+        "who": "zero",
+        "is": "not-at",
+        "place": "left-end"
+      }
+    ],
+    "grows": [
+      "four",
+      "four.zero",
+      "four.zero.six",
+      "four.zero.seven",
+      "four.six",
+      "four.six.zero",
+      "four.six.seven",
+      "four.seven",
+      "four.seven.zero",
+      "four.seven.six"
+    ],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "four.zero.six.seven",
+        "four.zero.seven.six",
+        "four.six.zero.seven",
+        "four.six.seven.zero",
+        "four.seven.zero.six",
+        "four.seven.six.zero",
+        "six.zero.four.seven",
+        "six.zero.seven.four",
+        "six.four.zero.seven",
+        "six.four.seven.zero",
+        "six.seven.zero.four",
+        "six.seven.four.zero",
+        "seven.zero.four.six",
+        "seven.zero.six.four",
+        "seven.four.zero.six",
+        "seven.four.six.zero",
+        "seven.six.zero.four",
+        "seven.six.four.zero"
+      ],
+      "taken": {
+        "zero.four.six.seven": 0,
+        "zero.four.seven.six": 0,
+        "zero.six.four.seven": 0,
+        "zero.six.seven.four": 0,
+        "zero.seven.four.six": 0,
+        "zero.seven.six.four": 0
+      }
+    }
+  }
+}

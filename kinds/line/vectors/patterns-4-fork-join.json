@@ -1,0 +1,101 @@
+{
+  "description": "Five cards joined with no options under them: two pairs from the ends and the middle left alone meet the goal of the sum, and a pair that takes the middle in does not.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n5": {
+          "card": 5
+        },
+        "n8": {
+          "card": 8
+        },
+        "n11": {
+          "card": 11
+        },
+        "n14": {
+          "card": 14
+        },
+        "n17": {
+          "card": 17
+        }
+      },
+      "holds": ["n5", "n8", "n11", "n14", "n17"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 5], [2, 4]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 3]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 5], [2, 3]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 55,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [5, 8, 11, 14, 17]
+    }
+  }
+}

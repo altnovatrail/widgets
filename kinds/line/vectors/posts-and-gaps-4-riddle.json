@@ -1,0 +1,116 @@
+{
+  "description": "The riddle of grade 4's lesson of posts and gaps: six snowmen in a row on one side of a path, two lanterns in every gap, and the other side the same, which the line's rows say and the panel does not. The goal asks the lanterns of both sides, and the key is 20: five gaps of two, twice. The guess is a tap on a card: 10 is one side, 22 joins the two into one row of twelve, 24 gives two to every snowman.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "posts": [1, 2, 3, 4, 5, 6],
+      "each": {
+        "gap": 2
+      },
+      "things": {
+        "n10": {
+          "card": 10
+        },
+        "n20": {
+          "card": 20
+        },
+        "n22": {
+          "card": 22
+        },
+        "n24": {
+          "card": 24
+        }
+      },
+      "box": ["n10", "n20", "n22", "n24"],
+      "shown": [],
+      "post": {
+        "picture": "snowman"
+      },
+      "rails": false,
+      "numbers": "none",
+      "rows": 2
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "counters": {
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6],
+      "chosen": null
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n22"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6],
+          "chosen": "n22"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n20"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6],
+          "chosen": "n20"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "n10"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6],
+          "chosen": "n10"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n24"
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6],
+          "chosen": "n24"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "n12"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6],
+        "chosen": null
+      }
+    ]
+  }
+}

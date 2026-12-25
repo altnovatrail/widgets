@@ -1,0 +1,102 @@
+{
+  "description": "The last stage's second step: the riddle's row with its three pairs joined by the step's view and the riddle's options, 96 among them, three pairs of 32. The step's mark judges the card tapped.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n10": {
+          "card": 10
+        },
+        "n14": {
+          "card": 14
+        },
+        "n18": {
+          "card": 18
+        },
+        "n22": {
+          "card": 22
+        },
+        "n26": {
+          "card": 26
+        },
+        "c64": {
+          "card": 64
+        },
+        "c96": {
+          "card": 96
+        },
+        "c192": {
+          "card": 192
+        }
+      },
+      "holds": ["n6", "n10", "n14", "n18", "n22", "n26"],
+      "box": ["c64", "c96", "c192"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 6], [2, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 6], [2, 5], [3, 4]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 96,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [6, 10, 14, 18, 22, 26]
+    }
+  }
+}

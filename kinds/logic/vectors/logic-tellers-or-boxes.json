@@ -1,0 +1,123 @@
+{
+  "description": "Three boxes, exactly one sign true, the first of two parts joined by \"or\": the bell is in box 2 or in box 3; not here; in box 1. The bell is in box 2.",
+  "scene": {
+    "truth": {
+      "look": "boxes",
+      "tellers": [
+        {
+          "id": "a",
+          "label": "1",
+          "text": "The bell is in box 2 or in box 3.",
+          "says": {
+            "or": [
+              {
+                "prize": "in",
+                "at": "b"
+              },
+              {
+                "prize": "in",
+                "at": "c"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b",
+          "label": "2",
+          "text": "The bell is not here.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "c",
+          "label": "3",
+          "text": "The bell is in box 1.",
+          "says": {
+            "prize": "in",
+            "at": "a"
+          }
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "one-true",
+        "text": "One box hides the bell. Exactly one sign is true."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["a", "b", "c", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c"
+        },
+        "state": {
+          "chosen": "c"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "b"
+        },
+        "state": {
+          "chosen": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-a",
+          "truths": {
+            "a": false,
+            "b": true,
+            "c": true
+          },
+          "breaks": "rule"
+        },
+        {
+          "case": "in-b",
+          "truths": {
+            "a": true,
+            "b": false,
+            "c": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-c",
+          "truths": {
+            "a": true,
+            "b": true,
+            "c": false
+          },
+          "breaks": "rule"
+        }
+      ]
+    }
+  }
+}

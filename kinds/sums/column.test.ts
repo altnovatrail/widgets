@@ -180,15 +180,15 @@ describe("the column", () => {
         column: {
           sign: "x",
           operands: [
-            [1, 2, 3, 4],
+            [1, 2, 3, 4, 5],
             [0, 5],
           ],
           result: ["ab"],
         },
       }),
     ).toEqual([
-      { path: "/column/sign", message: "one of +, -" },
-      { path: "/column/operands/0", message: "an array of 1 to 3 items" },
+      { path: "/column/sign", message: "one of +, -, ×" },
+      { path: "/column/operands/0", message: "an array of 1 to 4 items" },
       {
         path: "/column/operands/1/0",
         message: "a digit from 1: a number of two digits or more starts with none of 0",
@@ -820,6 +820,20 @@ describe("the column", () => {
     const all = solve(figureProblem(figureOf(widest)).problem, constraintsLimit, true);
     expect("work" in all && all.work).toBeLessThan(constraintsLimit / 20);
     expect(solvingSteps(widest)).toHaveLength(1);
+    // Three operands of four places, six cells hidden.
+    const four = read({
+      column: {
+        sign: "+",
+        operands: [
+          [null, null, 4, 5],
+          [null, null, 6, 7],
+          [null, null, 8, 1],
+        ],
+        result: [9, 9, 9, 3],
+      },
+    });
+    const of4 = solve(figureProblem(figureOf(four)).problem, constraintsLimit, true);
+    expect("work" in of4 && of4.work).toBeLessThan(constraintsLimit / 20);
     // Three operands of three places, the six hidden cells and two letters' worth of the widest.
     const three = read({
       column: {
@@ -876,7 +890,7 @@ describe("the schema of a column", () => {
     ["letters", { ...letters, goal: { letter: "B" } }, true, true],
     ["a row's number", { ...letters, goal: { number: "result" } }, true, true],
     ["one column to fill", { ...carry, goal: { fill: "column-1" } }, true, true],
-    ["a column past the hundreds", { ...carry, goal: { fill: "column-4" } }, false, false],
+    ["a column past the thousands", { ...carry, goal: { fill: "column-5" } }, false, false],
     [
       "a star",
       {
@@ -908,12 +922,27 @@ describe("the schema of a column", () => {
     ],
     ["a sign that is none", { column: { ...column, sign: "x" } }, false, false],
     [
-      "an operand of four cells",
-      { column: { ...column, operands: [[1, 2, 3, 4], [2]] } },
+      "a column of four cells in a row",
+      {
+        column: {
+          sign: "-",
+          operands: [
+            [8, 0, null, 0],
+            [2, 5, 6],
+          ],
+          result: [null, 7, 4, 4],
+        },
+      },
+      true,
+      true,
+    ],
+    [
+      "an operand of five cells",
+      { column: { ...column, operands: [[1, 2, 3, 4, 5], [2]] } },
       false,
       false,
     ],
-    ["a result of four cells", { column: { ...column, result: [1, 2, 3, 4] } }, false, false],
+    ["a result of five cells", { column: { ...column, result: [1, 2, 3, 4, 5] } }, false, false],
     ["a cell of two letters", { column: { ...column, result: ["AB"] } }, false, false],
     ["a small letter", { column: { ...column, result: ["a", 3] } }, false, false],
     ["a digit past 9", { column: { ...column, result: [6, 13] } }, false, false],
@@ -952,7 +981,7 @@ describe("the schema of a column", () => {
     expect(moveValid(fill("cell-5-1", 1))).toBe(false);
     expect(moveValid(fill("carry-1", 1))).toBe(false);
     expect(moveValid(fill("cell-4-3", 1))).toBe(true);
-    expect(keyValid(999)).toBe(true);
+    expect(keyValid(9999)).toBe(true);
     expect(keyValid([1, 7, 3])).toBe(true);
   });
 });
@@ -1012,5 +1041,187 @@ describe("the wrong states of grade 3's lesson of missing digits", () => {
       .map((moves) => laid(whole, moves))
       .filter((state) => sums.meets(whole, state));
     expect(met).toEqual([laid(whole, [...filled, fill("carry-3", 1), fill("cell-3-2", 5)])]);
+  });
+});
+
+describe("a product by one digit", () => {
+  type Cell = number | string | null;
+  const product = (number: Cell[], factor: Cell, result: Cell[], goal?: object) => ({
+    column: { sign: "×", operands: [number, [factor]], result },
+    box: digits,
+    ...(goal === undefined ? {} : { goal }),
+  });
+  /** The key of grade 4's lesson of missing digits: 3? × 6 = 2*2. */
+  const key = product([3, "?"], 6, [2, "*", 2], { value: "cell-1-1" });
+
+  test("tells the digit hidden, with the digits the ones alone leave", () => {
+    expect(sums.asks?.(read(key))).toMatchObject({
+      value: 7,
+      witness: { ends: { "cell-1-1": [2, 7] } },
+    });
+    const whole = sums.asks?.(read({ ...key, goal: { fill: true } }));
+    expect(whole).toMatchObject({ key: "values", values: [2, 4, 7, 2] });
+    // A sum has no such ends.
+    expect(JSON.stringify(sums.asks?.(read(asked)))).not.toContain("ends");
+  });
+
+  test("agrees with every product tried in turn", () => {
+    const cases: [Cell[], Cell, Cell[]][] = [
+      [[3, "?"], 6, [2, "*", 2]],
+      [[2, "?"], 8, [2, "*", 4]],
+      [[7, "?"], 4, [3, "*", 4]],
+      [[2, 3, 6], "?", [2, 1, 2, 4]],
+      [[4, 7], "?", [3, "*", 9]],
+      [["?"], 7, ["*", 1]],
+      [["*", "?"], 4, [1, "*", 6]],
+      [[1, "?", "*"], 5, ["*", "*", 0]],
+      [["?", 2, 5], 8, [5, 0, 0, 0]],
+      [["?", 5], 3, ["*", 5]],
+      [[9, 9, "?"], 9, [8, 9, 9, 1]],
+      [[1, "?"], 5, ["*", 0]],
+    ];
+    for (const [number, factor, result] of cases) {
+      const fits = new Set<number>();
+      const matches = (cells: Cell[], n: number, asked: number[]) => {
+        const row = [...String(n)].map(Number);
+        if (row.length !== cells.length) return false;
+        asked.push(...row.filter((_, i) => cells[i] === "?"));
+        return cells.every((cell, i) => typeof cell !== "number" || cell === row[i]);
+      };
+      for (let a = 1; a < 1000; a++) {
+        for (const b of digits) {
+          const found: number[] = [];
+          if (
+            matches(number, a, found) &&
+            matches([factor], b, found) &&
+            matches(result, a * b, found)
+          ) {
+            fits.add(found[0] as number);
+          }
+        }
+      }
+      const at = factor === "?" ? "cell-2-1" : `cell-1-${number.length - number.indexOf("?")}`;
+      const r = sums.read(product(number, factor, result, { value: at }));
+      expect(r.ok, `${number} × ${factor} = ${result}`).toBe(fits.size === 1);
+      if (r.ok) expect(sums.asks?.(r.scene)).toMatchObject({ value: [...fits][0] });
+    }
+  });
+
+  test("lays what a digit supposed gives, the tens carried up to 8, and rings the column that breaks", () => {
+    const tried = (input: unknown, number: number) => {
+      const scene = read(input);
+      return supposition(
+        scene,
+        play(scene, sums.start(scene), { suppose: { at: "cell-1-1", number } }),
+      );
+    };
+    const laid = (input: unknown, number: number) =>
+      tried(input, number)?.forced.map((f) => [f.at, f.number]);
+    expect(laid(key, 7)).toEqual([
+      ["carry-2", 4],
+      ["cell-3-2", 2],
+      ["carry-3", 2],
+    ]);
+    expect(tried(key, 7)?.ring).toBe(null);
+    expect(tried(key, 2)?.ring).toBe("column-3");
+    // 71 × 4 = 284 breaks in front, a 0 carried over the tens; 76 × 4 = 304 holds.
+    const fork = product([7, "?"], 4, [3, "*", 4], { value: "cell-1-1" });
+    expect(laid(fork, 1)).toEqual([
+      ["carry-2", 0],
+      ["cell-3-2", 8],
+      ["carry-3", 2],
+    ]);
+    expect(tried(fork, 1)?.ring).toBe("column-3");
+    expect(laid(fork, 6)).toEqual([
+      ["carry-2", 2],
+      ["cell-3-2", 0],
+      ["carry-3", 3],
+    ]);
+    expect(tried(fork, 6)?.ring).toBe(null);
+    const nines = product([9, 9, "?"], 9, [8, 9, 9, 1], { value: "cell-1-1" });
+    expect(laid(nines, 9)).toEqual([
+      ["carry-2", 8],
+      ["carry-3", 8],
+      ["carry-4", 8],
+    ]);
+  });
+
+  test("meets the ones and the whole of the lesson's key by their one filling alone", () => {
+    const ones = read({ ...key, choose: false, goal: { fill: "column-1" } });
+    const whole = read({ ...key, choose: false, goal: { fill: true } });
+    expect(sums.asks?.(ones)).toMatchObject({ key: "values", values: [4, 7] });
+    const meets = (scene: typeof ones, ...moves: Move[]) =>
+      sums.meets(scene, play(scene, sums.start(scene), ...moves));
+    // Every digit under the line and over the tens, the state each step's words answer.
+    for (const digit of digits) {
+      for (const tens of digits.slice(0, 9)) {
+        const moves = [fill("cell-1-1", digit), fill("carry-2", tens)];
+        expect(meets(ones, ...moves), `${digit} and ${tens}`).toBe(digit === 7 && tens === 4);
+      }
+      // The star and the hundreds are the last step's: the ones hold whatever stands there.
+      const early = [fill("cell-1-1", 7), fill("carry-2", 4), fill("cell-3-2", digit)];
+      const hundreds = [...early, fill("carry-3", 2)];
+      expect([meets(ones, ...early), meets(ones, ...hundreds)]).toEqual([true, true]);
+      expect(meets(whole, ...early), String(digit)).toBe(false);
+      expect(meets(whole, ...hundreds), String(digit)).toBe(digit === 2);
+    }
+    expect(meets(whole, fill("cell-1-1", 7), fill("carry-2", 4), fill("carry-3", 2))).toBe(false);
+  });
+
+  test("shows its steps, the front first where it gives what is carried there, a carry of nothing left out", () => {
+    const steps = solvingSteps(read(key));
+    expect(steps?.map((step) => [step.at, step.number])).toEqual([
+      ["carry-3", 2],
+      ["cell-1-1", 7],
+      ["carry-2", 4],
+      ["cell-3-2", 2],
+    ]);
+    const plain = product([1, 2], 4, [null, null], { fill: true });
+    expect(answer(read(plain))?.numbers).toEqual({ "cell-3-2": 4, "cell-3-1": 8 });
+  });
+
+  test("holds stars, letters and the count of its fillings as a sum does", () => {
+    const letters = product([1, "A"], "A", [7, "A"], { letter: "A" });
+    expect(sums.asks?.(read(letters))).toMatchObject({ value: 5 });
+    const fillings = product([1, "*"], 5, ["*", 0], { fillings: true });
+    // 10, 12, 14, 16 and 18 by 5.
+    expect(sums.asks?.(read(fillings))).toMatchObject({ value: 5 });
+  });
+
+  test("keeps its widest within the kind's limits, or says that it is undecided", () => {
+    const widest = read(product([null, null, null], null, [1, 7, null, 1]));
+    const all = solve(figureProblem(figureOf(widest)).problem, constraintsLimit, true);
+    expect("undecided" in all || all.work <= constraintsLimit).toBe(true);
+    const graph = stateGraph(sums, { ...key, choose: false }, "0");
+    if (!graph.ok) throw new Error(graph.undecided);
+    expect(graph.graph.nodes.length).toBeLessThan(limit / 20);
+    expect(graph.graph.work).toBeLessThan(workLimit / 20);
+  });
+
+  test("refuses what no such column holds", () => {
+    const at = (input: unknown) => errorsOf(input).map((error) => error.path);
+    expect(at(product([1, 2, 3, 4], 2, [2, 4, 6, 8]))).toEqual(["/column/operands/0"]);
+    const wide = {
+      sign: "×",
+      operands: [
+        [1, 2],
+        [1, 2],
+      ],
+      result: [1, 4, 4],
+    };
+    expect(at({ column: wide })).toEqual(["/column/operands/1"]);
+    const three = { sign: "×", operands: [[2], [2], [2]], result: [8] };
+    expect(at({ column: three })).toEqual(["/column/operands"]);
+    expect(errorsOf(product([1, 2], 5, [6, 1]))).toEqual([
+      { path: "/column/result", message: "the product of the operands, 60" },
+    ]);
+    // The ones given whole hold or not, whatever the "?" is, with a goal and without.
+    const ones = product(["?", 4], 3, [7, 3]);
+    expect(errorsOf(ones)).toEqual([
+      { path: "/column/result/1", message: "the ones of the product, 2" },
+    ]);
+    expect(sums.read(product(["?", 4], 3, [7, 2], { value: "cell-1-2" })).ok).toBe(true);
+    // 7 times nothing ends in 1 and stays one digit.
+    expect(at(product(["?"], 7, [1], { value: "cell-1-1" }))).toEqual(["/goal/value"]);
   });
 });

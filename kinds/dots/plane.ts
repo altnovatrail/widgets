@@ -1,23 +1,38 @@
 // A plane figure of a scene of dots: a polygon of whole corners, each side a part with what the
 // picture writes on it — its length, a "?" or nothing — and the ticks that mark equal sides. The
-// picture is no measure: a length is what the scene writes, and the corners only lay the figure out,
-// so two sides drawn alike may be of other lengths. What the lengths given tell of the others is
-// worked out here, as a child does it, by three rules taken in turn until none tells more: a side
-// of ticks takes its twin's length; on a figure whose every side runs across or down, the one side
-// of a way across, or up and down, whose length is not told is what the sides going the other way
-// add up to less the rest; and, where the scene gives the perimeter, the one side left, or each of
-// the equal sides left alike, is its share of the perimeter less the others. The perimeter is the sides' sum, or on such a figure twice the sides
-// that go right, or left, and twice those that go down, or up, as a staircase's steps pushed out to
-// its long and tall sides show it. A figure made of several joined at their sides says so by its inner
-// sides, each between two corners within it: a part to mark, in no walk and no perimeter, and with
-// no length of its own. A run of sides along one straight line may have one length told of it whole,
-// which its equal sides share. Where the scene says every side is equal the picture ticks none, as ticks on
-// the sides of the edge alone would tell them from those inside. The module finds no answer beside
-// what a goal asks.
+// picture is no measure: a length is what the scene writes, and the corners only lay the figure
+// out, so two sides drawn alike may be of other lengths. What the lengths given tell of the others
+// is worked out here, as a child does it, by three rules taken in turn until none tells more: a
+// side of ticks takes its twin's length; on a figure whose every side runs across or down, the one
+// side of a way across, or up and down, whose length is not told is what the sides going the other
+// way add up to less the rest; and, where the scene gives the perimeter, the one side left, or each
+// of the equal sides left alike, is its share of the perimeter less the others. The perimeter is
+// the sides' sum, or on such a figure twice the sides that go right, or left, and twice those that
+// go down, or up, as a staircase's steps pushed out to its long and tall sides show it. A figure
+// made of several joined at their sides says so by its inner sides, each between two corners within
+// it: a part to mark, in no walk and no perimeter, and with no length of its own. A run of sides
+// along one straight line may have one length told of it whole, which its equal sides share. Where
+// the scene says every side is equal the picture ticks none, as ticks on the sides of the edge
+// alone would tell them from those inside. Of a figure drawn to scale one length tells every other,
+// as scaled.ts works it out, and a part of it may be named by its sides; a figure may hold
+// rectangles inside it, and a path round one, whose lengths areas.ts reads. The module finds no
+// answer beside what a goal asks.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { cramped, type Inside, misfit, pathed, readInside, readPath, ungridded } from "./areas.js";
 import { meet, sidesOf } from "./bands.js";
-import { inside, maxCoordinate, type Place, turn, twiceArea } from "./pieces.js";
+import { inside, type Place, turn, twiceArea } from "./pieces.js";
+import { edgePart, innerPart, readPlace, samePlace } from "./place.js";
+import {
+  drawnLength,
+  namedSides,
+  type PlanePart,
+  type Rounds,
+  readPart,
+  scaledTold,
+} from "./scaled.js";
+
+export { edgePart, innerPart, readPlace } from "./place.js";
 
 /** The fewest and the most corners of a plane figure. */
 export const minPlaneCorners = 3;
@@ -29,9 +44,9 @@ export const maxInner = 8;
 /** The most runs of sides with one length: one along each side of a figure's box. */
 export const maxRuns = 4;
 
-/** The least and the greatest length the scene writes on a side: the numbers of a second year. */
+/** The least and the greatest length the scene writes on a side. */
 export const minLength = 1;
-export const maxLength = 100;
+export const maxLength = 10_000;
 
 /** The most ticks that mark a side: three sets of equal sides are told apart. */
 export const maxTicks = 3;
@@ -98,14 +113,24 @@ export interface Plane {
   readonly square: boolean;
   /** The side whose length is "?", by its number; null where none is. */
   readonly asked: number | null;
+  /** Whether the figure is drawn to scale, so that one length told tells every other. */
+  readonly scaled: boolean;
+  /**
+   * The part of a figure drawn to scale that a goal or a move is about; null where none is named.
+   */
+  readonly part: PlanePart | null;
+  /** Whether the picture writes within the part the way round it, which the goal gives. */
+  readonly told: boolean;
+  /** The rectangles inside the figure; none on any other. */
+  readonly inside: readonly Inside[];
+  /** The width of the path round the rectangle inside; null where there is none. */
+  readonly path: number | null;
+  /** Whether the squares of the unit are drawn on it, to count its area by. */
+  readonly grid: boolean;
 }
 
-/** The part of the figure, and of a side of it by its number. */
+/** The part of the figure. */
 export const PLANE_PART = "plane";
-export const edgePart = (side: number): string => `side-${side}`;
-
-/** The part of an inner side by its number. */
-export const innerPart = (side: number): string => `inner-${side}`;
 
 /** The part of a run of sides by its number. */
 export const runPart = (run: number): string => `run-${run}`;
@@ -128,26 +153,6 @@ export function wayOf(side: Pick<PlaneSide, "from" | "to">): Way | null {
 /** Whether a side runs to the right or down the screen, the first of its way's two directions. */
 const forward = (side: Pick<PlaneSide, "from" | "to">): boolean =>
   side.to.x > side.from.x || side.to.y > side.from.y;
-
-/** Whether two corners stand at one place. */
-const samePlace = (a: Place, b: Place): boolean => a.x === b.x && a.y === b.y;
-
-/** The greatest place a corner may stand at. */
-const farthest = { x: maxCoordinate, y: maxCoordinate } as const;
-
-/** A corner's place, [x, y], each no more than the greatest given. */
-export function readPlace(
-  value: unknown,
-  at: string,
-  errors: SceneError[],
-  most: { readonly x: number; readonly y: number } = farthest,
-): Place | undefined {
-  const pair = array(value, at, errors, 2, 2);
-  if (pair === undefined) return undefined;
-  const x = integer(pair[0], pointer(at, 0), errors, 0, most.x);
-  const y = integer(pair[1], pointer(at, 1), errors, 0, most.y);
-  return x === undefined || y === undefined ? undefined : { x, y };
-}
 
 /** The corners of a figure in their order round it, each at a place of its own. */
 export function readCorners(
@@ -412,8 +417,9 @@ function readRuns(
  * A plane figure read from a scene; undefined with its errors added where the schema refuses it
  * or cannot say what is wrong: two corners at one place, a corner a straight side passes, sides
  * that touch or cross, an inner side that is none, other than one side for each corner, a second
- * "?", ticks no other side has or beside "equal", two lengths for one set of equal sides, and
- * lengths that do not fit the figure.
+ * "?", ticks no other side has or beside "equal", two lengths for one set of equal sides, what
+ * readAdded refuses, squares to draw on a figure not
+ * laid by them, and lengths that do not fit the figure.
  */
 export function readPlane(value: unknown, errors: SceneError[]): Plane | undefined {
   const before = errors.length;
@@ -422,7 +428,7 @@ export function readPlane(value: unknown, errors: SceneError[]): Plane | undefin
     "/plane",
     errors,
     ["corners", "sides"],
-    ["unit", "inner", "equal", "runs"],
+    ["unit", "inner", "equal", "runs", "scaled", "part", "told", "inside", "path", "grid"],
   );
   if (members === undefined) return undefined;
   const corners = readCorners(members.corners, "/plane/corners", errors);
@@ -453,13 +459,79 @@ export function readPlane(value: unknown, errors: SceneError[]): Plane | undefin
   if (sides === undefined || runs === undefined) return undefined;
   const square = sides.every((side) => wayOf(side) !== null);
   const asked = sides.find((side) => side.length === "?")?.number ?? null;
-  const plane: Plane = { corners, sides, inner, runs, equal, unit, square, asked };
+  const added = readAdded(members, { corners, sides, inner, square, equal }, errors);
+  if (added === undefined) return undefined;
+  const grid = Object.hasOwn(members, "grid");
+  if (grid && members.grid !== true) {
+    errors.push({ path: "/plane/grid", message: "true, or left out" });
+    return undefined;
+  }
+  const plane: Plane = { corners, sides, inner, runs, equal, unit, square, asked, ...added, grid };
   const read = told(plane, null);
   if (typeof read === "string") {
     errors.push({ path: "/plane/sides", message: read });
     return undefined;
   }
+  const off = unlaid(plane, read.lengths);
+  if (off !== undefined) {
+    errors.push(off);
+    return undefined;
+  }
   return plane;
+}
+
+/**
+ * Why a figure cannot be laid with the lengths told of it, by its corners alone or by what the goal
+ * gives besides: the squares of the unit that they are not, or a rectangle inside with no room for
+ * its own. Undefined where it can.
+ */
+export function unlaid(plane: Plane, lengths: Told["lengths"]): SceneError | undefined {
+  const message = plane.grid ? ungridded(plane, lengths) : undefined;
+  return message === undefined ? cramped(plane, lengths) : { path: "/plane/grid", message };
+}
+
+/**
+ * What a figure of sides across and down may say besides: that it is drawn to scale, and then a
+ * part of it by its sides; or rectangles inside it, and a path round one. Undefined with its error
+ * added where the figure takes none of it: a side that slants, equal sides drawn apart in a figure
+ * drawn to scale, a part of a figure that is not, a perimeter told of no part, rectangles in one
+ * that is or beside sides inside.
+ */
+function readAdded(
+  members: Readonly<Record<string, unknown>>,
+  plane: Pick<Plane, "corners" | "sides" | "inner" | "square" | "equal">,
+  errors: SceneError[],
+): Pick<Plane, "scaled" | "part" | "told" | "inside" | "path"> | undefined {
+  const has = (name: string) => Object.hasOwn(members, name);
+  const refuse = (name: string, message: string) => {
+    errors.push({ path: pointer("/plane", name), message });
+    return undefined;
+  };
+  const scaled = has("scaled");
+  if (scaled && members.scaled !== true) return refuse("scaled", "true, or left out");
+  for (const name of ["scaled", "inside"].filter(has)) {
+    if (!plane.square) return refuse(name, "a figure whose every side runs across or down");
+  }
+  const apart = plane.sides.some((a) =>
+    plane.sides.some(
+      (b) =>
+        (plane.equal || (a.ticks > 0 && a.ticks === b.ticks)) && drawnLength(a) !== drawnLength(b),
+    ),
+  );
+  if (scaled && apart) return refuse("scaled", "equal sides drawn as long as one another");
+  if (has("part") && !scaled) return refuse("part", 'a figure drawn to scale, "scaled"');
+  if (has("told") && members.told !== true) return refuse("told", "true, or left out");
+  if (has("told") && !has("part")) return refuse("told", 'a figure with a "part" by its sides');
+  if (has("inside") && (scaled || plane.inner.length > 0)) {
+    return refuse("inside", "a figure not drawn to scale, with no side inside it");
+  }
+  if (has("path") && !has("inside"))
+    return refuse("path", "a rectangle inside, which it goes round");
+  const part = has("part") ? readPart(members.part, namedSides(plane), errors) : null;
+  const inside = has("inside") ? readInside(members.inside, plane.corners, errors) : [];
+  if (part === undefined || inside === undefined) return undefined;
+  const path = has("path") ? readPath(members.path, plane.corners, inside, errors) : null;
+  return path === undefined ? undefined : { scaled, part, told: has("told"), inside, path };
 }
 
 /**
@@ -469,7 +541,7 @@ export function readPlane(value: unknown, errors: SceneError[]): Plane | undefin
 export interface Step {
   readonly side: number;
   readonly length: number;
-  readonly by: "ticks" | "equal" | "run" | Way | "perimeter";
+  readonly by: "ticks" | "equal" | "run" | Way | "perimeter" | "scale" | "path" | "area";
   readonly from: readonly number[];
   readonly among?: number;
 }
@@ -509,9 +581,15 @@ const areEqual = (plane: Plane, a: PlaneSide, b: PlaneSide): boolean =>
  * Every length the lengths given tell, with the perimeter where the scene gives it; or why they do
  * not fit the figure: a length worked out of 0 or less, equal sides that share no whole number
  * each, a way whose sides told add up otherwise one way than the other, or sides that add up to
- * another perimeter than the one given.
+ * another perimeter than the one given. Of a figure drawn to scale one length, or the way round it
+ * or round its part, tells every other; and a path tells the outer lengths by those inside.
  */
-export function told(plane: Plane, total: number | null): Told | string {
+export function told(
+  plane: Plane,
+  total: number | null,
+  part: Rounds["part"] = null,
+): Told | string {
+  if (plane.scaled) return scaledTold(plane, { whole: total, part });
   const { sides } = plane;
   const lengths: (number | null)[] = sides.map((side) =>
     isGiven(side) ? (side.length as number) : null,
@@ -530,6 +608,13 @@ export function told(plane: Plane, total: number | null): Told | string {
   const known = (side: PlaneSide) => lengths[side.number - 1] ?? null;
   for (let changed = true; changed; ) {
     changed = false;
+    for (const side of sides) {
+      const outer = pathed(plane, wayOf(side));
+      if (known(side) === null && outer !== null) {
+        set(side, outer, "path", []);
+        changed = true;
+      }
+    }
     for (const side of sides) {
       const twin = sides.find((one) => areEqual(plane, one, side) && known(one) !== null);
       if (known(side) === null && twin !== undefined) {
@@ -641,7 +726,7 @@ export function told(plane: Plane, total: number | null): Told | string {
   if (total !== null && round !== null && round !== total) {
     return `a perimeter the sides fit: they add up to ${round}`;
   }
-  return { lengths, steps };
+  return misfit(plane, lengths) ?? { lengths, steps };
 }
 
 /**

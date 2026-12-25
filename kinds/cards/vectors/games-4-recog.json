@@ -1,0 +1,122 @@
+{
+  "description": "Узнай of grade 4's lesson of games: three cards of tasks with two people or with moves. Only over the nuts, the third, does somebody play against the learner; the two bells, rung every 6 and every 9 minutes, are a task of remainders, and the cards turned over are of what never changes.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "remainders",
+            "label": "A number in two lists"
+          },
+          {
+            "id": "alternation",
+            "label": "What never changes"
+          },
+          {
+            "id": "games",
+            "label": "A game for two"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "bell",
+            "text": "Ann rings a bell every 6 minutes, and Bo every 9. When do they ring together?",
+            "signs": {
+              "class": "remainders"
+            }
+          },
+          {
+            "id": "cards",
+            "text": "7 cards lie face down. One move turns over two. Can all lie face up?",
+            "signs": {
+              "class": "alternation"
+            }
+          },
+          {
+            "id": "nuts",
+            "text": "Two friends take 1, 2 or 3 nuts in turn. Whoever takes the last one wins. How to begin?",
+            "signs": {
+              "class": "games"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "games"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "bell"
+        },
+        "state": {
+          "chosen": ["bell"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cards"
+        },
+        "state": {
+          "chosen": ["cards"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nuts"
+        },
+        "state": {
+          "chosen": ["nuts"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["nuts"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "games"
+      },
+      "rows": [
+        {
+          "card": "bell",
+          "fits": [false]
+        },
+        {
+          "card": "cards",
+          "fits": [false]
+        },
+        {
+          "card": "nuts",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

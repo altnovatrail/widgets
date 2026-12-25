@@ -1,0 +1,243 @@
+{
+  "description": "A blue square of 5 by 5 folded along both slanting lines, the top left half over, then the bottom left one, and a cross punched on B5 through four layers; the paper lies so from the start and is only shown. Five pictures, E the key; A both folds as straight, B one fold alone, C the sheet turned by quarters, D one of the two folds as straight. A cross looks the same on every layer.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d2", "d1"],
+        "unfold": true,
+        "shown": true,
+        "laid": {
+          "folds": [
+            {
+              "line": "d2",
+              "lay": "top"
+            },
+            {
+              "line": "d1",
+              "lay": "bottom"
+            }
+          ],
+          "punches": ["B5"]
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 5,
+          "cols": 5,
+          "punches": {
+            "B5": {
+              "sign": "cross"
+            },
+            "B1": {
+              "sign": "cross"
+            },
+            "D5": {
+              "sign": "cross"
+            },
+            "D1": {
+              "sign": "cross"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 5,
+          "cols": 5,
+          "punches": {
+            "B5": {
+              "sign": "cross"
+            },
+            "E2": {
+              "sign": "cross"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 5,
+          "cols": 5,
+          "punches": {
+            "B5": {
+              "sign": "cross"
+            },
+            "A2": {
+              "sign": "cross"
+            },
+            "D1": {
+              "sign": "cross"
+            },
+            "E4": {
+              "sign": "cross"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 5,
+          "cols": 5,
+          "punches": {
+            "B5": {
+              "sign": "cross"
+            },
+            "E2": {
+              "sign": "cross"
+            },
+            "D5": {
+              "sign": "cross"
+            },
+            "A2": {
+              "sign": "cross"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 5,
+          "cols": 5,
+          "punches": {
+            "B5": {
+              "sign": "cross"
+            },
+            "E2": {
+              "sign": "cross"
+            },
+            "A4": {
+              "sign": "cross"
+            },
+            "D1": {
+              "sign": "cross"
+            }
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "d2",
+            "lay": "top"
+          },
+          {
+            "line": "d1",
+            "lay": "bottom"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "B5",
+            "sign": "cross"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [
+          {
+            "line": "d2",
+            "lay": "top"
+          },
+          {
+            "line": "d1",
+            "lay": "bottom"
+          }
+        ],
+        "punches": ["B5"],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "bottom"
+              }
+            ],
+            "punches": ["B5"],
+            "opened": 1
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-e"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A4", "B1", "D5", "E2"]
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A4", "D1"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A2", "A4", "E2", "E4"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A2", "A4", "D1", "D5"]
+        },
+        {
+          "option": "e",
+          "fits": true,
+          "differs": []
+        }
+      ]
+    }
+  }
+}

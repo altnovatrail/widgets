@@ -1,14 +1,15 @@
 // The JSON Schema 2020-12 of the kind logic: its root a scene, and under $defs a move, a state and
 // the form of a scene's key, with the parts they share. It follows the conventions of the module
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
-// kind refuses for a reason a schema cannot say — groups of different sizes, an ID in both groups,
-// a pair given or a clue of a name or a thing the groups lack, a thing given twice, a clue's ID
-// twice, a clue of a table's form on a row or of a row's on a table, a place past the row, a box of
-// members of two groups or of a member the groups lack, a clue of two things of one list, the slots of the box's own group to fill,
-// a goal of a member the groups lack or of the other's form, clues no match fits, a teller a
-// sentence, a set or the box names that the scene lacks, a sentence about a prize none hides,
-// sentences no world fits, and a box that lacks the answer — may still match it. Cards of creatures take the definitions of a sign and of a
-// condition of the kind cards, under names of this schema's own.
+// kind refuses for a reason a schema cannot say — groups of different sizes, an option of the list
+// the goal asks about on three, an ID in both groups, a pair given or a clue of a name or a thing
+// the groups lack, a thing given twice, a clue's ID twice, a clue of a table's form on a row or of
+// a row's on a table, a place past the row, a box of members of two groups or of a member the
+// groups lack, a clue of two things of one list, the slots of the box's own group to fill, a goal
+// of a member the groups lack or of the other's form, clues no match fits, a teller a sentence, a
+// set or the box names that the scene lacks, a sentence about a prize none hides, sentences no
+// world fits, and a box that lacks the answer — may still match it. Cards of creatures take the
+// definitions of a sign and of a condition of the kind cards, under names of this schema's own.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { maxSigns } from "../cards/scene.js";
@@ -21,6 +22,7 @@ import {
   maxBox,
   maxClues,
   maxMembers,
+  maxThird,
   minClues,
   minMembers,
   NONE,
@@ -29,6 +31,9 @@ import {
   wordIds,
 } from "./scene.js";
 import {
+  HALF_TRUE,
+  joints,
+  maxHalf,
   maxRule,
   maxSentence,
   maxTellers,
@@ -42,7 +47,7 @@ import {
 } from "./truth.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.12";
+export const version = "1.13";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -116,11 +121,11 @@ const clue = (
   required: ["id", subject[0], form],
 });
 
-/** A clue of two things, one of each list, which names nobody. */
+/** A clue of two things, each of a list of its own, which names nobody. */
 const joined = (form: string, description: string): Schema =>
-  clue(form, description, ref("The thing of the other list, by its ID.", "member-id"), [
+  clue(form, description, ref("The thing of another list, by its ID.", "member-id"), [
     "thing",
-    "A thing of either list, by its ID.",
+    "A thing of any list, by its ID.",
   ]);
 
 const places = (description: string): Schema => ({
@@ -211,7 +216,73 @@ const tellersAlone: Schema = {
     goal: { description: "No goal of a match.", not: present("A goal of a match.", ["match"]) },
   },
   required: ["truth"],
-  not: present("A member of a match.", ["who", "what", "second", "given", "clues"]),
+  not: present("A member of a match.", ["who", "what", "second", "third", "given", "clues"]),
+};
+
+/** What a branch asks of a part that the scene's own schema closes. */
+const part = (description: string, asked: Schema): Schema => ({ description, allOf: [asked] });
+
+/**
+ * Where each teller says two sentences, one of them true, those of a prize alone, and no liar or
+ * knight to ask of; under any other rule one sentence of each teller.
+ */
+const halfTrue: Schema = {
+  description:
+    "Under the rule that each teller says one true thing and one false, two sentences of a teller or none, a prize hidden and no goal of liars or knights; under any other, or with no tellers, one sentence of each.",
+  oneOf: [
+    {
+      description: "One true and one false of each teller.",
+      properties: {
+        truth: part("Tellers of two sentences.", {
+          properties: {
+            rule: part("The rule.", {
+              properties: { is: { description: "Half true.", const: HALF_TRUE } },
+              required: ["is"],
+            }),
+            tellers: {
+              description: "Tellers of two sentences or none, one at least of two.",
+              type: "array",
+              items: {
+                description: "A teller.",
+                not: present("One sentence.", ["text", "says"]),
+              },
+              contains: present("A teller who speaks.", ["sentences"]),
+            },
+            prize: { description: "What is hidden." },
+          },
+          required: ["rule", "prize"],
+        }),
+        goal: {
+          description: "Where the prize is.",
+          not: present("Liars or knights.", ["which", "how-many"]),
+        },
+      },
+      required: ["truth"],
+    },
+    {
+      description: "One sentence of each teller, or no tellers.",
+      properties: {
+        truth: part("Tellers of one sentence.", {
+          properties: {
+            rule: part("Another rule.", {
+              properties: { is: { description: "Not half true.", not: { const: HALF_TRUE } } },
+            }),
+            tellers: {
+              description: "Tellers of one sentence.",
+              items: part("A teller.", {
+                properties: {
+                  text: { description: "The sentence." },
+                  says: { description: "What it says." },
+                },
+                required: ["text", "says"],
+                not: present("Two sentences.", ["sentences"]),
+              }),
+            },
+          },
+        }),
+      },
+    },
+  ],
 };
 
 /**
@@ -276,13 +347,13 @@ const rowOrTable: Schema = {
   ],
 };
 
-/** A second list beside a list of things and their table, and what a scene of one list has not. */
+/** A second list beside a list of things and their table, a third beside a second, and what a scene of one list has not. */
 const secondList: Schema = {
   description:
     "Beside a second list, a list of things, their table drawn, no pair given and no slot to fill; without one, no clue of two things and no goal of what goes with a thing.",
   oneOf: [
     {
-      description: "Two lists.",
+      description: "Two lists, or three.",
       properties: {
         second: { description: "The second list." },
         what: { description: "Things.", type: "array" },
@@ -314,7 +385,7 @@ const secondList: Schema = {
           },
         },
       },
-      not: present("A second list.", ["second"]),
+      not: present("A second or a third list.", ["second", "third"]),
     },
   ],
 };
@@ -368,7 +439,7 @@ export function logicSchema(): Schema {
     $id: schemaId(version),
     title: "A scene of the widget kind logic",
     description:
-      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
+      'Two groups of the same size matched one to one by the clues of a statement: the names, who, and the things they have, the cards of creatures they drew or the places of a row they live on, what; the pairs the scene gives; the clues; whether the panel draws the table of names and things; the row of options, with the words of its options "It cannot be told" and "Nobody" or "Nothing"; whether a learner fills the line of pairs, or a fork supposes pairs, with no goal; and at most one goal, on a table whose a thing is or what a name has, on a row who is at a place or a name\'s place, its answer the core of constraints\'. Beside the things a scene may have a second list, second, each name one thing of each list, with a table of its own beside the first: a clue may then join two things and name nobody, and the goal ask what goes with a thing. Beside a second list a scene of two or three names may have a third, third. Or, in place of the names, the things and the clues, tellers: boxes, doors or chests with a sign on each, or people who each say one sentence, or two of which one is true, with the rule of which sentences are true and a goal of where the prize is, which are liars or knights, or how many. Under $defs, a move and a state of the kind, and the form of a scene\'s key.',
     type: "object",
     properties: {
       who: {
@@ -458,6 +529,13 @@ export function logicSchema(): Schema {
         minItems: minMembers,
         maxItems: maxMembers,
       },
+      third: {
+        description: `A third list of things, as many as the names, which are then at most ${maxThird}, beside a second: a table of its own beside the two. The places of a queue are such a list as any, cards of their numbers.`,
+        type: "array",
+        items: { description: "A thing.", $ref: "#/$defs/thing", unevaluatedProperties: false },
+        minItems: minMembers,
+        maxItems: maxThird,
+      },
       given: {
         description:
           "The pairs the scene gives, each by the name's ID with the thing's or the place's, each once: laid, and no move changes them. None where left out.",
@@ -467,7 +545,7 @@ export function logicSchema(): Schema {
         maxProperties: maxMembers,
       },
       clues: {
-        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on two lists, also two things, one of each, that go together or never do; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.`,
+        description: `The clues of the statement, ${minClues} to ${maxClues}, in its order, each by an ID of its own: on a table, the name has the thing, has it not, or has one of several; on several lists, also two things, each of a list of its own, that go together or never do; on cards, also a card whose signs meet a condition; on a row, the name lives at one of the places or at none, next to another name or not.`,
         type: "array",
         items: {
           description: "A clue.",
@@ -486,7 +564,7 @@ export function logicSchema(): Schema {
               "one-of",
               'On a table: the name has one of the things, "green or yellow", from two of them to all but one.',
               {
-                description: "The things, by their IDs, on two lists all of one.",
+                description: "The things, by their IDs, on several lists all of one.",
                 type: "array",
                 items: ref("A thing, by its ID.", "member-id"),
                 minItems: 2,
@@ -496,11 +574,11 @@ export function logicSchema(): Schema {
             ),
             joined(
               "with",
-              'On two lists: one name has both things, "the turtle lives in the green house".',
+              'On several lists: one name has both things, "the turtle lives in the green house".',
             ),
             joined(
               "not-with",
-              'On two lists: no name has both things, "the star is not on the green notebook".',
+              'On several lists: no name has both things, "the star is not on the green notebook".',
             ),
             clue(
               "at",
@@ -540,7 +618,7 @@ export function logicSchema(): Schema {
       },
       truth: {
         description:
-          "The tellers, in place of who, what and clues: two to four in a row, each with one sentence, true or false; what is hidden in one of them; and the rule of which sentences are true.",
+          "The tellers, in place of who, what and clues: two to four in a row, each with one sentence, true or false, or two of which one is true; what is hidden in one of them; and the rule of which sentences are true.",
         type: "object",
         properties: {
           look: {
@@ -572,7 +650,7 @@ export function logicSchema(): Schema {
             properties: {
               is: {
                 description:
-                  '"all-false", every sentence is false, on a scene that hides a prize; "one-true" or "one-false", exactly one is; "knights-liars", each teller\'s is one or the other, and the sentences alone decide. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.',
+                  '"all-false", every sentence is false, on a scene that hides a prize; "one-true" or "one-false", exactly one is; "knights-liars", each teller\'s is one or the other, and the sentences alone decide; "half-true", each teller who speaks says two sentences, one true and one false, on a scene that hides a prize, and none is a liar or a knight. A liar is a teller whose sentence is false, a knight one whose sentence is true, whatever the tellers are.',
                 enum: [...truthRules],
               },
               text: sentence(
@@ -620,7 +698,7 @@ export function logicSchema(): Schema {
           },
           marks: {
             description:
-              'A square for each teller, its part "mark:<id>", where a lesson\'s step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.',
+              'A square for each sentence, its part "mark:<id>", or "mark:<id>:1" and "mark:<id>:2" of a teller\'s two, where a lesson\'s step puts a tick or a cross with the teller and the sentence left clear; it changes no rule. Not beside the table, whose cells take the marks. None where left out.',
             const: true,
           },
         },
@@ -629,7 +707,7 @@ export function logicSchema(): Schema {
       },
       table: {
         description:
-          "Whether the panel draws the table of names and things, or of the tellers' cases — a row for each teller with the prize, or, with none, for each teller as the one whose sentence is true or false by the rule, or the two cases of the teller tried —, its cells empty for the pen; it changes no rule. False where left out.",
+          "Whether the panel draws the table of names and things, or of the tellers' cases — a row for each teller with the prize, or, with none, for each teller as the one whose sentence is true or false by the rule, or the two cases of the teller tried —, a column to each sentence, its cells empty for the pen; it changes no rule. False where left out.",
         type: "boolean",
       },
       words: {
@@ -651,7 +729,7 @@ export function logicSchema(): Schema {
         unevaluatedProperties: false,
       },
       box: {
-        description: `The row of options, in the order it shows its items, each once, each its part "box-<id>": members of one group, who, what or second, by their IDs — beside a row, names or cards of numbers —, or tellers and sets of them or cards of numbers, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
+        description: `The row of options, in the order it shows its items, each once, each its part "box-<id>": members of one group, who, what, second or third, by their IDs — beside a row, names or cards of numbers —, or tellers and sets of them or cards of numbers, and the words the scene's words name. A tap on an item with no slot chosen chooses it; fill puts a member in a slot.`,
         type: "array",
         items: ref("An item.", "item"),
         minItems: 1,
@@ -678,7 +756,7 @@ export function logicSchema(): Schema {
           },
           suppose: {
             description:
-              "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. On tellers it supposes a case of the table: the panel lays a tick or a cross for each sentence and rings the rule or the sentence that breaks. No parameters; on names and things, no goal beside it.",
+              "The move of a fork's option, which supposes pairs and changes nothing else: the panel lays them faded with the pairs the core of constraints derives from them, and rings the places or cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with no thing or place. On tellers it supposes a case of the table: the panel lays a tick or a cross for each sentence and rings the rule, the sentence or the two of a teller that breaks. No parameters; on names and things, no goal beside it.",
             type: "object",
             unevaluatedProperties: false,
           },
@@ -692,13 +770,13 @@ export function logicSchema(): Schema {
         properties: {
           match: {
             description:
-              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, "whose", the name that has a thing, or "what", the thing a name has, on two lists of the one the row of options is of; on two lists also "with", the thing of the other list that goes with a thing, told even where its name is not; on a row, "at", the name at a place, or "place-of", the place of a name. The key is the answer\'s part of the row of options, which the box holds, or for "place-of" the place\'s number, whose card the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.',
+              'A question of the match the clues decide, its answer read off the scene with no search by the core of constraints: on a table, "whose", the name that has a thing, or "what", the thing a name has, on several lists of the one the row of options is of; on several also "with", the thing that goes with a thing, of the other list or, on three, of the one the row of options is of, told even where its name is not; on a row, "at", the name at a place, or "place-of", the place of a name. The key is the answer\'s part of the row of options, which the box holds, or for "place-of" the place\'s number, whose card the box holds; "untold" where two matches that fit the clues answer apart, the box then holding "untold". A state meets it where the item chosen is the answer, or where every name has its thing or place and every clue holds, the answer told.',
             type: "object",
             properties: {
               whose: ref("The thing whose name the goal asks, by its ID.", "member-id"),
               what: ref("The name whose thing the goal asks, by its ID.", "member-id"),
               with: ref(
-                "The thing for which the goal asks what of the other list goes with it, by its ID.",
+                "The thing for which the goal asks what of another list goes with it, by its ID.",
                 "member-id",
               ),
               at: ref("The place whose name the goal asks, by its number.", "place"),
@@ -730,11 +808,12 @@ export function logicSchema(): Schema {
       },
     },
     required: ["box"],
-    allOf: [...wordIds.flatMap(wordInBox), rowOrTable, secondList, noGoalBesideSuppose],
+    allOf: [...wordIds.flatMap(wordInBox), rowOrTable, secondList, halfTrue, noGoalBesideSuppose],
+    dependentRequired: { third: ["second"] },
     unevaluatedProperties: false,
     $defs: {
       "member-id": {
-        description: `The ID of a member of who, what or second: kebab-case, at most ${maxIdLength} characters, once in all groups, never "untold" or "${NONE}", which the words keep; its part in the row of options is "box-<id>".`,
+        description: `The ID of a member of who, what, second or third: kebab-case, at most ${maxIdLength} characters, once in all groups, never "untold" or "${NONE}", which the words keep; its part in the row of options is "box-<id>".`,
         type: "string",
         pattern: idPattern.source,
         maxLength: maxIdLength,
@@ -742,11 +821,11 @@ export function logicSchema(): Schema {
       },
       teller: {
         description:
-          "A teller: its ID, its label, its sentence in the lesson's language, and what the sentence says in the kind's terms, which alone decide.",
+          "A teller: its ID, its label, its sentence in the lesson's language, and what the sentence says in the kind's terms, which alone decide; or, where each teller says one true thing and one false, its two sentences, or none where it says nothing.",
         type: "object",
         properties: {
           id: ref(
-            'The teller\'s ID; its part is "teller:<id>", its sentence\'s "says:<id>".',
+            'The teller\'s ID; its part is "teller:<id>", its sentence\'s or its two sentences\' together "says:<id>", and each of the two "says:<id>:1" and "says:<id>:2".',
             "member-id",
           ),
           label: nameText('What the teller is labelled by, as "A" or "Kai", not only spaces.'),
@@ -757,45 +836,94 @@ export function logicSchema(): Schema {
           },
           text: sentence(`The sentence, 1 to ${maxSentence} characters, not only spaces.`),
           says: {
-            description: "What the sentence says.",
+            description: "What the sentence says: a plain thing, or two joined.",
             oneOf: [
-              saying("Where the prize is from the teller itself.", {
-                prize: {
-                  description:
-                    "In this one, not in this one, in one anywhere to its left or to its right, or in one next to it.",
-                  enum: [...prizeHere],
-                },
-              }),
-              saying("Whether the prize is in the teller named.", {
-                prize: { description: "In it, or not in it.", enum: [...prizeAt] },
-                at: ref("The teller named, by its ID.", "member-id"),
-              }),
-              saying("What a teller is, itself among them.", {
-                is: { description: "A liar or a knight.", enum: ["liar", "knight"] },
-                of: ref("The teller, by its ID.", "member-id"),
-              }),
-              saying("What the tellers next to it are.", {
-                neighbours: {
-                  description:
-                    "All of them liars, all knights, at least one a liar, at least one a knight, or some of each.",
-                  enum: [...neighbourTerms],
-                },
-              }),
-              ...sorts.map((sort) =>
-                saying(`How many of all the tellers, itself among them, are ${sort}.`, {
-                  [sort]: {
-                    description: "Exactly so many.",
-                    type: "integer",
-                    minimum: 0,
-                    maximum: maxTellers,
+              ref("A plain thing.", "plain"),
+              ...joints.map((joint) =>
+                saying(
+                  joint === "and"
+                    ? 'Two plain things joined by "and", true where both are.'
+                    : 'Two plain things joined by "or", true where one at least is, or both.',
+                  {
+                    [joint]: {
+                      description: "The two.",
+                      type: "array",
+                      items: {
+                        description: "A plain thing.",
+                        $ref: "#/$defs/plain",
+                        unevaluatedProperties: false,
+                      },
+                      minItems: 2,
+                      maxItems: 2,
+                    },
                   },
-                }),
+                ),
               ),
             ],
             unevaluatedProperties: false,
           },
+          sentences: {
+            description:
+              'The two sentences, one true and one false, in place of text and says, under the rule "half-true" alone; none where the teller says nothing.',
+            type: "array",
+            items: {
+              description: "A sentence.",
+              type: "object",
+              properties: {
+                text: sentence(`Its words, 1 to ${maxHalf} characters, not only spaces.`, maxHalf),
+                says: {
+                  description: "What it says, a plain thing of the prize.",
+                  $ref: "#/$defs/plain",
+                  properties: { prize: { description: "Of the prize." } },
+                  required: ["prize"],
+                  unevaluatedProperties: false,
+                },
+              },
+              required: ["text", "says"],
+              unevaluatedProperties: false,
+            },
+            minItems: 2,
+            maxItems: 2,
+          },
         },
-        required: ["id", "label", "text", "says"],
+        required: ["id", "label"],
+      },
+      plain: {
+        description: "What a plain sentence says, or a part of one of two.",
+        oneOf: [
+          saying("Where the prize is from the teller itself.", {
+            prize: {
+              description:
+                "In this one, not in this one, in one anywhere to its left or to its right, or in one next to it.",
+              enum: [...prizeHere],
+            },
+          }),
+          saying("Whether the prize is in the teller named.", {
+            prize: { description: "In it, or not in it.", enum: [...prizeAt] },
+            at: ref("The teller named, by its ID.", "member-id"),
+          }),
+          saying("What a teller is, itself among them.", {
+            is: { description: "A liar or a knight.", enum: ["liar", "knight"] },
+            of: ref("The teller, by its ID.", "member-id"),
+          }),
+          saying("What the tellers next to it are.", {
+            neighbours: {
+              description:
+                "All of them liars, all knights, at least one a liar, at least one a knight, or some of each.",
+              enum: [...neighbourTerms],
+            },
+          }),
+          ...sorts.map((sort) =>
+            saying(`How many of all the tellers, itself among them, are ${sort}.`, {
+              [sort]: {
+                description: "Exactly so many.",
+                type: "integer",
+                minimum: 0,
+                maximum: maxTellers,
+              },
+            }),
+          ),
+        ],
       },
       "case-id": {
         description:
@@ -812,7 +940,7 @@ export function logicSchema(): Schema {
       },
       member: {
         description:
-          "A member of who, what or second by its ID, or a place of a row by its number.",
+          "A member of who, what, second or third by its ID, or a place of a row by its number.",
         anyOf: [ref("A member.", "member-id"), ref("A place.", "place")],
       },
       name: {
@@ -904,7 +1032,7 @@ export function logicSchema(): Schema {
                 description: "The pairs, or the case.",
                 oneOf: [
                   supposedPairs(
-                    "One or more pairs, each by the name's ID with the thing's, on two lists of either, or the place's, no member of a pair the scene gives and no thing or place twice.",
+                    "One or more pairs, each by the name's ID with the thing's, on several lists of any, or the place's, no member of a pair the scene gives and no thing or place twice.",
                   ),
                   supposedCase,
                 ],

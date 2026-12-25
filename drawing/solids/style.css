@@ -10,7 +10,9 @@
    them — the thing chosen, a lesson's parts and its next tap, the tutor's highlights and the keys'
    cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
    the root; a block's cubes of a cut not taken yet in a tint of their own and its glass box; a net's
-   squares, the one on the table and those folded, and the cube beside them, its open faces dashed.
+   squares, the one on the table and those folded, and the cube beside them, its open faces dashed;
+   the paint of a block, blue or in a thing's colour, whole and sawn apart, and the cubes a supposition counts tinted;
+   the squares of a track with their numbers or prints; the buttons that saw and roll.
    A figure drawn small in the box has thinner edges. No font is fetched: the system's own
    faces serve. */
 @import "../things.css";
@@ -39,6 +41,15 @@
   --cut-top: #fff0cf;
   --cut-front: #f6dba0;
   --cut-right: #dcb76c;
+  --paint-top: #8db8f2;
+  --paint-front: #5c93e0;
+  --paint-right: #3a6fbd;
+  --tint-top: #ffd98a;
+  --tint-front: #f7bd4e;
+  --tint-right: #d99a2b;
+  --tint-edge: #9a5b00;
+  --track-square: #eef1f6;
+  --print: #5b6577;
   --glass: rgba(70, 130, 200, 0.07);
   --glass-edge: #4f7fb0;
   --paper: #ffffff;
@@ -85,6 +96,15 @@
   --cut-top: #f0dcae;
   --cut-front: #cfb476;
   --cut-right: #9c8246;
+  --paint-top: #7fb0f0;
+  --paint-front: #4f86d6;
+  --paint-right: #3160a8;
+  --tint-top: #ffd98a;
+  --tint-front: #f0b340;
+  --tint-right: #c98a1c;
+  --tint-edge: #ffb52e;
+  --track-square: #2b3530;
+  --print: #a2ada7;
   --glass: rgba(140, 190, 240, 0.08);
   --glass-edge: #8fb4da;
   --paper: #d9dee6;
@@ -170,6 +190,62 @@ body {
 }
 .to-cut.cube-right {
   fill: var(--cut-right);
+}
+/* The faces of a block with paint, whole and sawn apart; and the cubes a supposition counts, those
+   sawn apart with their paint in sight still. */
+.painted.cube-top {
+  fill: var(--paint-top);
+}
+.painted.cube-front {
+  fill: var(--paint-front);
+}
+.painted.cube-right {
+  fill: var(--paint-right);
+}
+.sawn-face.painted {
+  fill: var(--paint-front);
+}
+/* Paint of another colour is a thing's, its shade laid over the front and the right. */
+.painted.paint-red {
+  fill: var(--thing-red);
+}
+.painted.paint-orange {
+  fill: var(--thing-orange);
+}
+.painted.paint-yellow {
+  fill: var(--thing-yellow);
+}
+.painted.paint-purple {
+  fill: var(--thing-purple);
+}
+.painted.paint-pink {
+  fill: var(--thing-pink);
+}
+.tinted.cube-top {
+  fill: var(--tint-top);
+}
+.tinted.cube-front {
+  fill: var(--tint-front);
+}
+.tinted.cube-right {
+  fill: var(--tint-right);
+}
+.sawn-face {
+  stroke: var(--cube-edge);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.sawn-face:not(.painted) {
+  fill: var(--paper);
+}
+.sawn-face.tinted:not(.painted) {
+  fill: var(--tint-top);
+}
+.tint-edge {
+  fill: none;
+  stroke: var(--tint-edge);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 .hollow {
   fill: var(--shade);
@@ -273,6 +349,28 @@ body {
 .die-dot.faded {
   opacity: 0.35;
 }
+/* A track's squares on the table with their numbers, or the print of the die that stood there; and
+   the scene's own die, faint under one supposed. */
+.track-square {
+  fill: var(--track-square);
+  stroke: var(--die-edge);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+:root[data-theme="dark"] .track-square {
+  stroke: var(--muted);
+}
+.track-number {
+  fill: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.print-dot {
+  fill: var(--print);
+}
+.die-face.faded {
+  opacity: 0.35;
+}
 .flat-ask {
   fill: var(--dot);
   font-weight: 700;
@@ -321,6 +419,20 @@ body {
   fill: none;
   stroke: var(--ring);
   stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.button {
+  fill: var(--surface);
+  stroke: var(--card-edge);
+  stroke-width: 1.5px;
+}
+.button-face {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.button.off,
+.button-face.off {
+  opacity: 0.4;
 }
 .hair {
   fill: var(--hair);
@@ -427,10 +539,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 /* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
-   lesson's part, its next tap, the tutor's highlight and the keys' cursor. */
+   lesson's part, its next tap, the tutor's highlight and the keys' cursor; under a mark along the
+   faces of a cube or a die or along a track's square its ground. */
 .mark {
   fill: none;
   stroke-width: 2.5;
+}
+.mark-ground {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
 .mark.chosen {
   stroke: var(--blue);
@@ -452,6 +571,9 @@ body {
 .mark.cursor {
   stroke: var(--ink);
   stroke-width: 2;
+}
+.mark.between {
+  stroke-dashoffset: 5px;
 }
 /* Why a tap on the plan or a wall wrote nothing, under the panel: its room kept while nothing is
    said, 30 high at a phone's 298 and 34 at an iPad's 630, growing with the width between. */

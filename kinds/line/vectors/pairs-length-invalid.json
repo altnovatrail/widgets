@@ -1,0 +1,47 @@
+{
+  "description": "A row joined in pairs whose sum is asked past its last place.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n20": {
+          "card": 20
+        }
+      },
+      "holds": ["n4", "n7", "n10"],
+      "box": ["n10", "n20"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 9
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/pairs",
+        "message": "pairs only where the goal asks nothing past the row"
+      }
+    ]
+  }
+}

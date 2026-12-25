@@ -1,0 +1,40 @@
+{
+  "description": "The ends asked of a figure two lines or four of which meet at every point: a stroke begins at any.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [0, 4],
+      "E": [4, 4],
+      "F": [8, 4],
+      "G": [0, 8],
+      "H": [4, 8],
+      "I": [8, 8]
+    },
+    "lines": [
+      ["A", "B", "C"],
+      ["D", "E", "F"],
+      ["G", "H", "I"],
+      ["A", "D", "G"],
+      ["B", "E", "H"],
+      ["C", "F", "I"],
+      ["B", "D"],
+      ["F", "H"]
+    ],
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/ends",
+        "message": "a figure with two points of an odd number of lines, where its one stroke begins and ends: it has none, and begins at any"
+      }
+    ]
+  }
+}

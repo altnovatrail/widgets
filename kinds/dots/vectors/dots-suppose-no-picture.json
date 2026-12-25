@@ -1,5 +1,5 @@
 {
-  "description": "An option reads a plane figure, a figure on squared paper or a text: on sticks of a lattice the operation suppose is refused.",
+  "description": "An option reads a plane figure, a figure on squared paper, a text or a figure to draw in one stroke: on sticks of a lattice the operation suppose is refused.",
   "scene": {
     "lattice": { "across": 2, "down": 2 },
     "sticks": ["0.0-1.0"],
@@ -12,7 +12,7 @@
     "errors": [
       {
         "path": "/operations/suppose",
-        "message": "a plane figure, a figure on squared paper or a text, which it reads"
+        "message": "a plane figure, a figure on squared paper, a text or a figure to draw, which it reads"
       }
     ]
   }

@@ -1,0 +1,100 @@
+{
+  "description": "The twin of the task calendar-library-ten-evenings-month: ten evenings on Thursdays and Saturdays are five of each, so the month has 31 days and begins on a Thursday.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "length": 31
+    },
+    "operations": {
+      "begin": {}
+    },
+    "goal": {
+      "first": {
+        "five": ["thu", "sat"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "first": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "begin": "fri"
+        },
+        "state": {
+          "first": "fri"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "begin": "wed"
+        },
+        "state": {
+          "first": "wed"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "begin": "thu"
+        },
+        "state": {
+          "first": "thu"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["thu"],
+    "asks": "parts",
+    "witness": {
+      "first": "thu",
+      "over": [29, 30, 31],
+      "five": ["thu", "fri", "sat"]
+    }
+  }
+}

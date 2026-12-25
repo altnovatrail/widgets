@@ -273,6 +273,7 @@ export function moveParts(scene: Scene, move: Move): readonly string[] {
   }
   // Paper that opens fold by fold is played on parts of its own: a line, a cell and the button.
   if (name === "paper" && unfolds(scene)) {
+    if (inner.suppose !== undefined) return [];
     if (inner.unfold !== undefined) return onlyShown(scene) ? [] : [UNFOLD_PART];
     const { line, cell } = { ...members(inner.fold), ...members(inner.punch) };
     return [line, cell].filter((part) => typeof part === "string");

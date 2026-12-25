@@ -1,0 +1,114 @@
+{
+  "description": "The opponent begins from a bad number: its take is a move of its own, the learner's before it and its again after it refused, and the learner wins.",
+  "scene": {
+    "heap": 6,
+    "take": [1, 2],
+    "starts": "other",
+    "table": 6,
+    "moves": ["take", "mark"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 6,
+      "turn": "other",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "refused": "other-turn"
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 6,
+          "turn": "other",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "refused": "your-turn"
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 2,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "other",
+          "bad": [3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "answer": 1
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": 0,
+        "turn": "other",
+        "bad": []
+      }
+    ]
+  }
+}

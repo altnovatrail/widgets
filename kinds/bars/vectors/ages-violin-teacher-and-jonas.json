@@ -1,0 +1,66 @@
+{
+  "description": "A task of Сам of the lesson ages, grade 4: the year when Ilse was 4 times as old as Jonas, and Jonas now, 30. The gap of 36 is 3 parts, so Jonas was 12, and it was 18 years ago, which the brace over what he has more now asks. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "then",
+          "label": "Jonas then",
+          "units": 1
+        },
+        {
+          "id": "ilse",
+          "label": "Ilse then",
+          "units": 4
+        },
+        {
+          "id": "now",
+          "label": "Jonas now",
+          "more": 30
+        }
+      ],
+      "braces": [
+        {
+          "more": "ilse",
+          "than": "then",
+          "number": 36
+        },
+        {
+          "more": "now",
+          "than": "then",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "18"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "unit": 12,
+      "bars": {
+        "then": 12,
+        "ilse": 48,
+        "now": 30
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "A path drawn wider at the left than at the right.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "inside": [
+        {
+          "from": [2, 1],
+          "to": [8, 5]
+        }
+      ],
+      "path": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/path",
+        "message": "a path round the one rectangle inside a rectangle, drawn as wide at each of its sides"
+      }
+    ]
+  }
+}

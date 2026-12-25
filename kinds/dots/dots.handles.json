@@ -245,10 +245,34 @@
             "description": "A length of the row of options: its part is \"box-<number>\".",
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 10000
           }
         },
         "required": ["side", "length"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "measure",
+      "description": "Say how many of the shortest side a side of a figure drawn to scale is, as the learner does by a tap on the side and then on the number among the options: in place of the number said there, and the very number said there, said again, let go. Where the figure has a tinted part, the sides are the part's. Refused on a side the figure does not have, on a side the part does not have, on a number the box does not hold, and on a scene that does not play measure. The learner can undo it.",
+      "inputSchema": {
+        "description": "The side and how many of the shortest side it is.",
+        "type": "object",
+        "properties": {
+          "side": {
+            "description": "The side, by its part: \"side-<n>\" on the edge, \"inner-<n>\" inside the figure.",
+            "type": "string",
+            "pattern": "^(side-([1-9]|1[0-2])|inner-[1-8])$"
+          },
+          "shorts": {
+            "description": "A number of the row of options: its part is \"box-<number>\".",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": ["side", "shorts"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -296,8 +320,26 @@
       "class": "solve"
     },
     {
+      "name": "draw",
+      "description": "Lead the pencil to a point of a figure drawn in one stroke, as the learner does by a tap on the point: the first sets it down there, and each after it draws the line from the point the pencil stands at. A line is drawn once and stays. Refused on a point the figure does not have, on the point the pencil stands at, where no line leads there from it, on a line drawn already, and on a scene that does not play draw. The learner can undo it.",
+      "inputSchema": {
+        "description": "The point to lead the pencil to.",
+        "type": "object",
+        "properties": {
+          "point": {
+            "description": "The point by its name, as \"B\": its part is \"point:B\".",
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{0,2}$"
+          }
+        },
+        "required": ["point"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "suppose",
-      "description": "Lay over the picture how an answer reads it, as an option of a fork does and no tap: the sides of a plane figure it counts, along each of which a band lies; how it takes the halves of a figure on squared paper, every square it counts numbered; or the sticks of a text it moves, one after another from the text as given, each where it would lie with a ghost where it lay. One of the three, by the scene's picture. It stands in place of any laid before, and the very same again lets it go. It moves nothing and is no answer. Refused where the scene's picture is another, on a side the figure does not have, on a stick that cannot be moved so, as move is, and on a scene that does not play suppose. The learner can undo it.",
+      "description": "Lay over the picture how an answer reads it, as an option of a fork does and no tap: the sides of a plane figure it counts; the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper, every square it counts numbered; the sticks of a text it moves or adds, one after another from the text as given, with a ghost where each lay; or the stroke it draws on a figure of points and lines, each line numbered. One of the five, by the scene's picture. It stands in place of any laid before, and the very same again lets it go. It moves nothing and is no answer. Refused where the scene's picture is another, on a side the figure does not have, on an outer rectangle no path makes, on a stick or a stroke that cannot go so, as move and draw are, and on a scene that does not play suppose. The learner can undo it.",
       "inputSchema": {
         "description": "The reading: one member.",
         "type": "object",
@@ -314,6 +356,18 @@
             "maxItems": 20,
             "uniqueItems": true
           },
+          "outer": {
+            "description": "The outer rectangle reckoned with: its length across and then down, each the inside's, or that and the path's width once or twice.",
+            "type": "array",
+            "items": {
+              "description": "A length.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
           "halves": {
             "description": "Each half counted as a whole square, none of them counted, or two by two as one square.",
             "enum": ["as-wholes", "left-out", "in-twos"]
@@ -322,7 +376,7 @@
             "description": "The sticks moved, in order.",
             "type": "array",
             "items": {
-              "description": "A stick moved: its place and its new place.",
+              "description": "A stick moved, its place and its new place, or, with no place it comes from, a stick added.",
               "type": "object",
               "properties": {
                 "from": {
@@ -336,11 +390,22 @@
                   "pattern": "^s([1-8]):(top|upper-left|upper-right|middle|lower-left|lower-right|bottom|across|upright|upper|lower)$"
                 }
               },
-              "required": ["from", "to"],
+              "required": ["to"],
               "unevaluatedProperties": false
             },
             "minItems": 1,
             "maxItems": 3
+          },
+          "stroke": {
+            "description": "The points the stroke passes, in order, each led to by a line not drawn yet; it may stop with lines left.",
+            "type": "array",
+            "items": {
+              "description": "A point by its name.",
+              "type": "string",
+              "pattern": "^[A-Z][0-9]{0,2}$"
+            },
+            "minItems": 2,
+            "maxItems": 15
           }
         },
         "unevaluatedProperties": false
@@ -361,7 +426,7 @@
                 "description": "A number of the box.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 100
+                "maximum": 10000
               },
               {
                 "description": "A sum's ID: kebab-case, at most 12 characters.",
@@ -425,7 +490,7 @@
     },
     {
       "name": "show_move",
-      "description": "Show the move that makes the answer on a text of digits: each stick in its new place in green, and its old place a ghost. Where the goal asks which thing one stick moved makes, the move that makes it from the text as given; where it asks a text to reach, as few moves as make it from the sticks as they lie now, a stick laid among them where the scene plays lay. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal or no text, where its goal is a count, where no move is left — the sticks read as the text already, or no move makes it —, and where the scene's ways to the text are past what the solver works out or the sticks lie off them.",
+      "description": "Show the move that makes the answer, in green. On a text of digits, each stick in its new place, its old place a ghost: where the goal asks which thing one stick moved makes, the move that makes it from the text as given; where it asks two sticks moved, each stick that lies otherwise than in the sum they make; where it asks a text to reach, as few moves as make it from the sticks as they lie now. On a figure to draw in one stroke, the next line from where the pencil stands, or the point to set it down at. It moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, no text and no such figure, where its goal is a count, of strokes too, where no move is left or none leads on from here, and where the scene's ways to the text are past what the solver works out or the sticks lie off them.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -435,7 +500,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts in a line under the panel, or on a lattice each band that is the shape asked ringed along it; of sticks, the row asked continued on the empty places that hold it, or each whole square shaded; of digits, the move, as show_move lays it; of a plane figure, each length its picture does not give, or the one it asks, written on its side, or, where the lengths of a staircase's steps are not told, the steps pushed out; of a figure on squared paper, its squares numbered, two halves by one number; and the count, or the thing one stick moved makes, framed in the row of options, where the box holds it. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
+      "description": "Show the answer of the scene's goal, in green: a copy of every figure it counts in a line under the panel, or each band that is the shape asked ringed; of sticks, the row asked continued, or each whole square shaded; of digits, the move, as show_move lays it; of a plane figure, each length its picture does not give, or the one asked, the steps of a staircase pushed out, or how many short sides each side is; of a figure on squared paper, its squares numbered, two halves by one number; of a figure to draw, the rest of the stroke, its lines numbered, or its two ends ringed, or, where one stroke does not draw it, every point of an odd number of lines ringed; and the count, or the thing one or two sticks moved make, framed in the row of options that holds it. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused where the scene has no goal, where nothing is left to lay, and as show_move is on a text to reach.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

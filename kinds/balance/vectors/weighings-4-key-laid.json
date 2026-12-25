@@ -1,0 +1,323 @@
+{
+  "description": "The first step's goal of Ключ of grade 4's lesson weighings: three rings on each pan, whichever they are, weighed or not. Tapped by their letters, A, C and E lie against B, D and F; four on each pan do not meet it until the last two are taken off, which lie beside the balance again. Other letters meet it too; four against two do not.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
+      "odd": "lighter",
+      "log": 2
+    },
+    "goal": {
+      "laid": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "state": {
+          "left": [1],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "right"
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 3,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 3],
+          "right": [2],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 4,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 3],
+          "right": [2, 4],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 5,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 3, 5],
+          "right": [2, 4],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 6,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 3, 5],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 7,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 3, 5, 7],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 8,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 3, 5, 7],
+          "right": [2, 4, 6, 8],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 8,
+          "on": "beside"
+        },
+        "state": {
+          "left": [1, 3, 5, 7],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 7,
+          "on": "beside"
+        },
+        "state": {
+          "left": [1, 3, 5],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "put": 9,
+          "on": "left"
+        },
+        "state": {
+          "left": [9],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 9],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 4,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 4, 9],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 2, 4, 9],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 3,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 2, 4, 9],
+          "right": [3],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 7,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 2, 4, 9],
+          "right": [3, 7],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 4,
+          "on": "beside"
+        },
+        "state": {
+          "left": [1, 2, 9],
+          "right": [3, 7],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 4,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 2, 9],
+          "right": [3, 4, 7],
+          "weighed": false,
+          "log": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [1, 2, 9],
+          "right": [3, 4, 7],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 9],
+              "right": [3, 4, 7],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "put": 1,
+          "on": "left"
+        },
+        {
+          "put": 2,
+          "on": "right"
+        },
+        {
+          "put": 3,
+          "on": "left"
+        },
+        {
+          "put": 4,
+          "on": "right"
+        },
+        {
+          "put": 5,
+          "on": "left"
+        },
+        {
+          "put": 6,
+          "on": "right"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [1, 3, 5],
+        "right": [2, 4, 6],
+        "weighed": false,
+        "log": []
+      }
+    ]
+  }
+}

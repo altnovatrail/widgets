@@ -1,7 +1,7 @@
 // The handles of cards beside the shell's, all of the class solve: a tap that chooses a card or an
 // option, as the learner makes it; a tap on an option that lays the count it names; a tile laid in
-// a gap, turned there or tried, a number of the box of two circles written in a part, as the
-// learner's taps make them; the parts of two circles supposed, as a lesson's fork does; and the
+// a gap, turned there or tried, a number of the box of the circles written in a part, as the
+// learner's taps make them; the parts of the circles supposed, as a lesson's fork does; and the
 // answer the solver reads off the scene, shown on the panel. The kind has no handle of the class
 // show of its own: the shell's highlight shows a part.
 import file from "../../kinds/cards/cards.handles.json" with { type: "json" };
@@ -128,7 +128,7 @@ const place: CardsHandle = {
 };
 
 /**
- * Writes a number of the box of two circles in a part or a circle's total, as the learner's taps
+ * Writes a number of the box of the circles in a part or a circle's total, as the learner's taps
  * do; refused as `bad-arguments` on a number the step hides, the box whole or the number alone.
  * The rules refuse a part or a number amiss.
  */

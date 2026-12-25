@@ -1,0 +1,205 @@
+{
+  "description": "Step 1 of Шкатулка of grade 4's lesson shape-sums, its own goal: the new row holds two squares and no other shape, met by two taps, row 2 and then row 1. The new row empty, row 1 in it, row 2 whole and one square of the share do not meet it.",
+  "scene": {
+    "things": {
+      "star": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "square": {
+        "shape": "square",
+        "color": "green"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "square"
+          }
+        ],
+        "right": [
+          {
+            "number": 20
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "star"
+          },
+          {
+            "thing": "square",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 36
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [8, 10, 12, 16],
+    "join": "less",
+    "goal": {
+      "joined": [
+        {
+          "thing": "square",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "joined": {
+        "rows": [],
+        "off": [],
+        "shared": 1
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [1],
+            "shared": 1
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [1],
+            "shared": 2
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [1],
+            "shared": 1
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "refused": "not-held"
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "path": [
+        {
+          "join": 2
+        },
+        {
+          "join": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "chosen": null,
+        "joined": {
+          "rows": [2],
+          "off": [1],
+          "shared": 1
+        }
+      }
+    ]
+  }
+}

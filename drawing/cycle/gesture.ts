@@ -5,10 +5,12 @@
 // on a clock that turns by both, each with the minutes of its hop. On a
 // wheel a day, where the scene plays choose, plays it alike; «−1», «+1» and «+7» hop the peg a day
 // back, a day on and a week on, and so they do under a month's page or a strip of dates, where
-// only the buttons take a tap. An hour, a gap, a hand, a sheet, a date, a heading and the peg take
-// no tap: they are the pen's, or the state's. The arrows move a cursor along the targets top down,
-// and Enter or Space taps there. What the panel says after a tap is the part it acted on as it
-// stands — the clock, the day or the peg —, or, where the rules refuse the move, why.
+// only the buttons take a tap; and on two clocks that part «◀ 1 h» and «1 h ▶» hop both. On a page
+// whose 1st a learner lays each heading, with the cell under it, plays begin. An hour, a gap, a
+// hand, a sheet, a date, a heading and the peg take no tap: they are the pen's, or the state's. The
+// arrows move a cursor along the targets top down, and Enter or Space taps there. What the panel
+// says after a tap is the part it acted on as it stands — the clock, the day, the heading or the
+// peg —, or, where the rules refuse the move, why.
 
 import {
   type Button,
@@ -19,13 +21,25 @@ import {
   hourButtonPart,
   hourMinutes,
 } from "../../kinds/cycle/dial.js";
-import { type DialMove, type Move, onPage, onWheel, type Scene } from "../../kinds/cycle/kind.js";
+import type { DriftMove } from "../../kinds/cycle/driftPlay.js";
+import {
+  type DialMove,
+  type Move,
+  onDrift,
+  onPage,
+  onWheel,
+  type Scene,
+} from "../../kinds/cycle/kind.js";
+import { headPart } from "../../kinds/cycle/page.js";
+import type { PageMove } from "../../kinds/cycle/pagePlay.js";
 import { dayPart, pegPart, buttonParts as wheelButton } from "../../kinds/cycle/wheel.js";
 import type { WheelMove } from "../../kinds/cycle/wheelPlay.js";
 import type { WheelScene } from "../../kinds/cycle/wheelScene.js";
 import type { Box } from "../frame.js";
 import { cursorSaid, type StagePart } from "../panel.js";
+import type { DriftLayout } from "./drift.js";
 import type { Layout } from "./layout.js";
+import type { PageLayout } from "./page.js";
 import { type Language, type Reach, refusal } from "./text.js";
 import type { WheelButton, WheelLayout } from "./wheel.js";
 
@@ -33,9 +47,9 @@ import type { WheelButton, WheelLayout } from "./wheel.js";
 export interface Target {
   readonly id: string;
   readonly box: Box;
-  /** The part the panel says after the tap: the clock, the day or the peg. */
+  /** The part the panel says after the tap: the clock, the day, the heading or the peg. */
   readonly acts: string;
-  readonly move: DialMove | WheelMove;
+  readonly move: DialMove | WheelMove | PageMove | DriftMove;
 }
 
 /**
@@ -93,16 +107,36 @@ export const pageTargets = (l: Pick<WheelLayout, "buttons">): readonly Target[] 
     }),
   );
 
+/** What a tap may land on over a page whose 1st a learner lays: its headings, from the left. */
+export const beginTargets = (l: Pick<PageLayout, "heads">): readonly Target[] =>
+  l.heads.flatMap(({ day, tile }): Target[] => {
+    const id = headPart(day.id);
+    return tile === null ? [] : [{ id, box: tile, acts: id, move: { begin: day.id } }];
+  });
+
+/** What a tap may land on beside two clocks that part: the buttons, each hopping both an hour. */
+export function driftTargets(l: Pick<DriftLayout, "buttons">): readonly Target[] {
+  const { buttons } = l;
+  if (buttons === null) return [];
+  return (["back", "on"] as const).map((button) => ({
+    id: button,
+    box: buttons[button],
+    acts: "wrong",
+    move: { hop: { by: HOPS[button] } },
+  }));
+}
+
 /**
  * The parts a move acts on, by their IDs: a lesson's next tap marks them — the clock or the day
  * chosen; on a dial the button that hops the clock the way it turns; on a wheel the button its
  * first tap lands on, «+7» for a week on or more where the scene has it, else the button of a day
- * the way the peg hops. A clock supposed to keep its hour is a fork's option's, no tap's, and marks
- * none.
+ * the way the peg hops; over a page the heading the 1st is laid under. What a fork's option
+ * supposes is no tap's, and marks none.
  */
 export function movedParts(stage: { readonly move: Move }, week = false): readonly string[] {
   const { move } = stage;
   if ("choose" in move) return [clockPart(move.choose)];
+  if ("begin" in move) return [headPart(move.begin)];
   if ("suppose" in move) return [];
   const { hop } = move;
   if ("clock" in hop) {
@@ -114,12 +148,13 @@ export function movedParts(stage: { readonly move: Move }, week = false): readon
 }
 
 /**
- * How far a scene lets a clock turn, in hours, or the peg hop, in days or in months; none on a
- * page's dates. A clock that turns by both hops goes as far by each as that one goes: the hours, or
- * an hour of fives.
+ * How far a scene lets a clock turn, or two clocks that part go, in hours, or the peg hop, in days
+ * or in months; none on a page's dates. A clock that turns by both hops goes as far by each as that
+ * one goes: the hours, or an hour of fives.
  */
 export function reachIn(scene: Scene, move: Move): Reach | undefined {
   if (onPage(scene)) return undefined;
+  if (onDrift(scene)) return { hours: scene.drift.within };
   if (onWheel(scene)) {
     return scene.wheel.unit === "month" ? { months: scene.reach } : { days: scene.reach };
   }

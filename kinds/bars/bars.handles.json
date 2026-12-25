@@ -333,7 +333,7 @@
             "description": "How many pieces of the size; 1 for a whole cut into parts.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["bar", "count"],
@@ -385,7 +385,7 @@
             "description": "The number, one the scene lays.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["number"],
@@ -408,10 +408,33 @@
             "description": "The number supposed.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["of", "number"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "swap",
+      "description": "On a scene of points, make heads of the first kind heads of the second, as the learner does by a tap on a card, one at a tap, or several at once as a fork's option does: a card leaves the end of the first row and joins the end of the second, and the points of all the cards change by what the first brings and the second takes away. A count below 0 gives the last ones back, as a tap on a card of the second row does with one. Say what a kind takes away in words, never as a number below zero. Refused as no-heads past the cards of the first kind, as none-swapped past those swapped, as below-zero where the points would fall below zero, and on a scene that does not play swap. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many heads.",
+        "type": "object",
+        "properties": {
+          "count": {
+            "description": "How many heads are swapped, or given back below 0; never 0.",
+            "type": "integer",
+            "minimum": -24,
+            "maximum": 24,
+            "not": {
+              "description": "No head.",
+              "const": 0
+            }
+          }
+        },
+        "required": ["count"],
         "unevaluatedProperties": false
       },
       "class": "solve"
@@ -437,7 +460,7 @@
     },
     {
       "name": "show_steps",
-      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, on a scene of strips, and on a scene of rows or a goal that compares rows.",
+      "description": "Show the count in steps the scene's goal reads, in green, whatever the state: at the top right of each thing it counts, a badge with the running count of the parts so far — every thing in the order they stand, each group's from its first where the goal asks the group with the most parts, and each head over a fence at the plain kind's parts, given to every head first, whatever it has grown —; and where the goal asks how many things to add or heads to grow, the count in steps of what they take, 2, 4, 6, …, written under the bar's cells from where the things given end, but under a cell where the state writes its own. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, on a scene of strips or of points, and on a scene of rows or a goal that compares rows.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -447,7 +470,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; the option that answers ringed; and on a scene of strips the number written at the \"?\" beside the option's ring. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
+      "description": "Show the answer of the scene's goal, in green: of how many things to add, the things the group still lacks laid faded in it, past those it holds now — the group keeps room for them, moving what lies beside and under it only where its room holds fewer —; of heads and legs, the heads grown at the answer ringed, from the left; of how to make two rows hold as many, the things the fewest moves still put into a row laid faded at its end, and those they still take from the end of the other ringed; the group a goal names ringed; the option that answers ringed; and on a scene of strips the number written at the \"?\" beside the option's ring; and on a scene of points how many heads are of the kind asked, written after its name, beside the option's ring. It chooses and moves nothing, and stays until clear, your next reply or the next change of the state. Refused with no goal, and where it would lay nothing.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -457,7 +480,7 @@
     },
     {
       "name": "show_pairs",
-      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, for a row of a kind in packs of ten, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
+      "description": "Pair the things of two rows one to one, in green, as the learner does with a finger: the first thing of one with the first of the other and on, in the order they stand, a line between each thing and its pair, and the things of the longer row left over ringed. The rows named, or else the two the scene's goal compares, or the scene's two rows. On three or four rows name the two; a second call of the same reply lays its pairs beside the first's. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, of strips or of points, for a row of a kind in packs of ten, for a row the scene does not lay, and with no rows named on one row, or on three or four rows the goal does not name.",
       "inputSchema": {
         "description": "The two rows to pair; none for those the goal compares.",
         "type": "object",
@@ -482,7 +505,7 @@
     },
     {
       "name": "show_count",
-      "description": "Number a row's things from 1, in the order they stand — a pack of ten by the tens, 10, 20, then its ones on from them —, so that the learner counts them with you: what the row shows already. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, and for a row the scene does not lay.",
+      "description": "Number a row's things from 1, in the order they stand — a pack of ten by the tens, 10, 20, then its ones on from them —, so that the learner counts them with you: what the row shows already. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of parts, of strips or of points, and for a row the scene does not lay.",
       "inputSchema": {
         "description": "The row to number.",
         "type": "object",

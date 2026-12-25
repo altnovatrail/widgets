@@ -1,0 +1,25 @@
+{
+  "description": "Refused: the bad numbers asked where the scene plays no mark.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "table": 8,
+    "moves": ["take"],
+    "goal": {
+      "bad": {
+        "to": 8
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/bad",
+        "message": "bad only where the scene plays mark"
+      }
+    ]
+  }
+}

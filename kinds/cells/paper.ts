@@ -11,13 +11,25 @@
 // it asks are the only ones: a line drawn on a part laid over moves with it, and is folded along
 // where it lies now. A statement's order of the folds is not kept, since the state keeps no count
 // of them — but on paper the scene says opens fold by fold, which keeps its folds and is played by
-// the rules of unfold.ts.
+// the rules of unfold.ts. Such paper alone may be folded aslant too, along a line from corner to
+// corner of the square it covers once every straight line drawn is folded, so the lines are given.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
-import { drawnNow, extentOf, folded, type PaperLine, sides, under } from "./folds.js";
-import { gridLines, linePattern } from "./line.js";
-import type { Operation, Schema } from "./operation.js";
+import {
+  drawnNow,
+  extentOf,
+  type Fold,
+  foldAlong,
+  foldLinePattern,
+  foldsAlong,
+  type Lines,
+  sides,
+  under,
+} from "./folds.js";
+import { gridLines } from "./line.js";
+import type { Beside, Operation, Schema } from "./operation.js";
 import { cellAt, cellName, readCell, type Sheet, type State } from "./sheet.js";
+import { isSlant, slants } from "./slant.js";
 import {
   isOpen,
   type KeptMove,
@@ -29,11 +41,7 @@ import {
   playKept,
 } from "./unfold.js";
 
-export interface PaperOptions {
-  /** The sheet's lines, by the order of the moves, read once with the scene. */
-  readonly lines: readonly PaperLine[];
-  /** The lines drawn on the open sheet, which alone the paper folds along, where the scene gives them. */
-  readonly drawn?: readonly PaperLine[];
+export interface PaperOptions extends Lines {
   /**
    * The most punches the paper takes, where the scene says it opens fold by fold; none where the
    * punch opens it whole.
@@ -44,6 +52,8 @@ export interface PaperOptions {
    * learner and the search none.
    */
   readonly shown?: true;
+  /** The paper such a scene starts with, folded and punched, as its state keeps it. */
+  readonly laid?: Json;
 }
 
 function refuse(reason: string): Played<State> {
@@ -86,8 +96,8 @@ function foldable(sheet: Sheet, state: State): readonly number[] | undefined {
 }
 
 /**
- * The names of the lines the paper may be folded along at the state, as the scene draws them and
- * the folds have laid them; undefined where the scene draws none, and every line of the sheet is
+ * The names of the straight lines the paper may be folded along at the state, as the scene draws
+ * them and the folds have laid them; undefined where the scene draws none, and every line of the sheet is
  * one, or where the state's paper is no folded paper.
  */
 export function foldLines(
@@ -115,13 +125,13 @@ function foldedJson(sheet: Sheet, places: readonly number[]): Json {
 const foldMembers = {
   line: {
     description:
-      'The line, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1.',
+      'The line, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, "d1" from its top left corner, "d2" from its top right.',
     type: "string",
-    pattern: linePattern.source,
+    pattern: foldLinePattern.source,
   },
   lay: {
     description:
-      "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+      "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
     enum: [...sides.vertical, ...sides.horizontal],
   },
 } satisfies Record<string, Schema>;
@@ -144,6 +154,59 @@ const alone = (members: readonly string[], description: string): Schema => ({
   maxProperties: members.length,
 });
 
+/** A move's fold: a member that is no string is no line and no side, so the rules refuse it. */
+const foldRead = ({ line, lay }: Readonly<Record<string, unknown>>): Fold => ({
+  line: typeof line === "string" ? line : "",
+  lay: typeof lay === "string" ? lay : "",
+});
+
+/**
+ * The paper a scene lays folded and punched from the start, by the folds and the punches of the
+ * learner's own moves, or undefined with the error of the first the paper refuses.
+ */
+function laidFrom(
+  sheet: Sheet,
+  options: PaperOptions,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): Json | undefined {
+  const before = errors.length;
+  const o = object(value, path, errors, ["folds", "punches"]);
+  let state: State = { marks: {}, paper: keptStart };
+  for (const member of ["folds", "punches"] as const) {
+    const at = pointer(path, member);
+    const items = o === undefined ? undefined : array(o[member], at, errors, 1);
+    for (const [i, item] of (items ?? []).entries()) {
+      if (errors.length > before) return undefined;
+      const move = {
+        [member === "folds" ? "fold" : "punch"]: member === "folds" ? item : { cell: item },
+      };
+      const played = paper.play(sheet, options, state, move as Json);
+      if (played.ok) state = played.state;
+      else {
+        errors.push({
+          path: pointer(at, i),
+          message: `a move the paper takes, where it refuses ${played.reason}`,
+        });
+      }
+    }
+  }
+  return errors.length > before ? undefined : state.paper;
+}
+
+/** The parameters that give a slanting line, as the kind's schema tells them. */
+const slantGiven: Schema = {
+  properties: {
+    lines: {
+      description: "Lines with a slanting one among them.",
+      type: "array",
+      contains: { description: "A slanting line.", enum: [...slants] },
+    },
+  },
+  required: ["lines"],
+};
+
 export const paper: Operation<PaperOptions> = {
   name: "paper",
   schema: {
@@ -162,6 +225,29 @@ export const paper: Operation<PaperOptions> = {
             "Only true, on paper that opens fold by fold: the paper is only shown, as a lesson's step lays it or a fork's option opens it, with no button under it and no tap on it, and the search plays none of its moves; a goal then stands beside a task's options alone.",
           const: true,
         },
+        laid: {
+          description:
+            "On paper only shown, how it lies at the start, folded and punched, for a scene no step lays and a task's picture shows so: a goal of paper as a statement leaves it then has these folds and punches.",
+          type: "object",
+          properties: {
+            folds: {
+              description: "The folds made, in their order.",
+              type: "array",
+              items: closed("A fold made.", foldMembers),
+              minItems: 1,
+            },
+            punches: {
+              description: "The places punched through every layer.",
+              type: "array",
+              items: { description: "A place punched.", $ref: "#/$defs/cell" },
+              minItems: 1,
+              maxItems: maxPunches,
+              uniqueItems: true,
+            },
+          },
+          required: ["folds", "punches"],
+          unevaluatedProperties: false,
+        },
         punches: {
           description:
             "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
@@ -171,26 +257,45 @@ export const paper: Operation<PaperOptions> = {
         },
         lines: {
           description:
-            "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+            "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the grid, and no slanting one, where the scene gives none. Their order is no order of the folds, but a slanting line is folded along once no straight one is left.",
           type: "array",
           items: {
             description:
-              'A line of the sheet, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1.',
+              'A line of the sheet, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1, counted from 1; or, on paper that opens fold by fold on a sheet seen flat with no hole, a slanting line of the square the paper covers then, "d1" from its top left corner to its bottom right, "d2" from its top right to its bottom left.',
             type: "string",
-            pattern: linePattern.source,
+            pattern: foldLinePattern.source,
           },
           minItems: 1,
           uniqueItems: true,
         },
       },
-      dependentRequired: { punches: ["unfold"], shown: ["unfold"] },
+      dependentRequired: { punches: ["unfold"], shown: ["unfold"], laid: ["shown"] },
+      if: slantGiven,
+      // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+      then: {
+        properties: { unfold: { description: "Paper that opens fold by fold." } },
+        required: ["unfold"],
+      },
       unevaluatedProperties: false,
     },
+    flatOptions: slantGiven,
     move: {
-      description: "A fold of the paper, the punch, or folds opened.",
+      description: "A fold of the paper, the punch, folds opened, or an open sheet supposed.",
       type: "object",
       properties: {
-        fold: closed("A fold along a line of the grid within the paper.", foldMembers),
+        fold: closed("A fold along a line within the paper.", foldMembers),
+        suppose: closed(
+          "The open sheet laid with holes where an option of a lesson's fork supposes them, on paper only shown, once it is punched: a guess, right or wrong, in place of the one before.",
+          {
+            holes: {
+              description: "The cells the holes are supposed on.",
+              type: "array",
+              items: { description: "A cell with a hole.", $ref: "#/$defs/cell" },
+              minItems: 1,
+              uniqueItems: true,
+            },
+          },
+        ),
         unfold: {
           description:
             "The last fold not opened yet opened, on paper that opens fold by fold, once it is punched.",
@@ -261,13 +366,27 @@ export const paper: Operation<PaperOptions> = {
             type: "integer",
             minimum: 0,
           },
+          supposed: {
+            description:
+              "On paper only shown, the holes an option of a fork supposes on the open sheet, in reading order; every fold is then opened.",
+            type: "array",
+            items: { description: "A cell with a hole supposed.", $ref: "#/$defs/cell" },
+            minItems: 1,
+            uniqueItems: true,
+          },
         },
         oneOf: [
           ["folded", "The paper folded."],
           ["punched", "The paper punched and opened."],
         ]
           .map(([member, description]): Schema => alone([member as string], description as string))
-          .concat(alone(["folds", "punches", "opened"], "Paper that opens fold by fold.")),
+          .concat(
+            alone(["folds", "punches", "opened"], "Paper that opens fold by fold."),
+            alone(
+              ["folds", "punches", "opened", "supposed"],
+              "Such paper open, its holes supposed.",
+            ),
+          ),
         unevaluatedProperties: false,
       },
     },
@@ -279,7 +398,7 @@ export const paper: Operation<PaperOptions> = {
 
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["lines", "unfold", "punches", "shown"]);
+    const o = object(value, path, errors, [], ["lines", "unfold", "punches", "shown", "laid"]);
     const lines = gridLines(sheet).map(({ name }) => ({
       name,
       vertical: name.startsWith("v"),
@@ -305,41 +424,91 @@ export const paper: Operation<PaperOptions> = {
           o.shown === true ? "paper only shown that opens fold by fold" : "true, or left out",
       });
     }
+    const lies = o !== undefined && Object.hasOwn(o, "laid");
+    if (lies && !shown) {
+      errors.push({
+        path: pointer(path, "laid"),
+        message:
+          "paper laid folded that is not only shown: the learner folds it from the open sheet",
+      });
+    }
+    /** The paper's options, with how it lies at the start where the scene says so. */
+    const withLaid = (options: PaperOptions): PaperOptions | undefined => {
+      if (errors.length > before) return undefined;
+      if (!lies) return options;
+      const laid = laidFrom(sheet, options, o.laid, pointer(path, "laid"), errors);
+      return laid === undefined ? undefined : { ...options, laid };
+    };
     const unfold = {
       ...(opens && punches !== undefined ? { unfold: punches } : {}),
       ...(shown ? { shown } : {}),
     };
     if (o?.lines === undefined) {
-      return errors.length > before ? undefined : { lines, ...unfold };
+      return withLaid({ lines, ...unfold });
     }
     const linesPath = pointer(path, "lines");
     const given: string[] = [];
     array(o.lines, linesPath, errors, 1)?.forEach((item, i) => {
       const at = pointer(linesPath, i);
-      const name = string(item, at, errors, linePattern, "a line, v<k> or h<k>");
+      const name = string(item, at, errors, foldLinePattern, "a line, v<k> or h<k>, d1 or d2");
       if (name === undefined) {
         return;
       }
       if (given.includes(name)) {
         errors.push({ path: at, message: "a line named twice" });
+      } else if (isSlant(name)) {
+        if (!opens) {
+          errors.push({
+            path: at,
+            message: "a slanting line on paper that opens at its first punch, not fold by fold",
+          });
+        }
+        if (sheet.holes.size > 0 || sheet.quarterHoles !== undefined) {
+          errors.push({ path: at, message: "a slanting line on a sheet with a hole" });
+        }
       } else if (!lines.some((line) => line.name === name)) {
         errors.push({ path: at, message: "no line of the sheet" });
       }
       given.push(name);
     });
-    return errors.length > before
-      ? undefined
-      : { lines, drawn: lines.filter((line) => given.includes(line.name)), ...unfold };
+    const aslant = slants.filter((name) => given.includes(name));
+    if (
+      aslant.length > 0 &&
+      aslant.length === given.length &&
+      (sheet.rows !== sheet.cols || sheet.rows < 2)
+    ) {
+      errors.push({
+        path: linesPath,
+        message: "slanting lines alone on a sheet that is no square: a straight fold makes it one",
+      });
+    }
+    return withLaid({
+      lines,
+      drawn: lines.filter((line) => given.includes(line.name)),
+      ...(aslant.length === 0 ? {} : { slants: aslant }),
+      ...unfold,
+    });
+  },
+
+  // The table lays no fold aslant.
+  checkBeside(options: PaperOptions, { flat }: Beside, path: string, errors: SceneError[]) {
+    if (options.slants !== undefined && flat !== true) {
+      errors.push({
+        path: pointer(path, "lines"),
+        message: "a slanting line on a sheet on the table: only a scene seen flat lays it",
+      });
+    }
   },
 
   // Paper only shown brings no goal closer: the kind gives the search none of its moves.
   shows: (options) => options.shown === true,
 
-  start: (_sheet, options): Json => (options.unfold === undefined ? { folded: {} } : keptStart),
+  start: (_sheet, options): Json =>
+    options.laid ?? (options.unfold === undefined ? { folded: {} } : keptStart),
 
   play(sheet: Sheet, options: PaperOptions, state: State, move: Json): Played<State> {
     const errors: SceneError[] = [];
-    const o = object(move, "", errors, [], ["fold", "punch", "unfold"]);
+    const o = object(move, "", errors, [], ["fold", "punch", "unfold", "suppose"]);
     const named = o === undefined ? [] : Object.keys(o);
     const fold =
       o?.fold === undefined ? undefined : object(o.fold, "/fold", errors, ["line", "lay"]);
@@ -348,17 +517,28 @@ export const paper: Operation<PaperOptions> = {
       o?.unfold === undefined ? undefined : object(o.unfold, "/unfold", errors, [], ["folds"]);
     const opens =
       opened?.folds === undefined ? 1 : integer(opened.folds, "/unfold/folds", errors, 1, maxFolds);
+    const supposed =
+      o?.suppose === undefined ? undefined : object(o.suppose, "/suppose", errors, ["holes"]);
+    const holes = supposed === undefined ? [] : array(supposed.holes, "/suppose/holes", errors, 1);
     const { unfold } = options;
-    if (errors.length > 0 || named.length !== 1 || (unfold === undefined && o?.unfold)) {
+    if (
+      errors.length > 0 ||
+      named.length !== 1 ||
+      (unfold === undefined && o?.unfold) ||
+      // Holes are supposed by an option of a fork, on paper the learner does not play.
+      (options.shown !== true && o?.suppose)
+    ) {
       return refuse("not-a-move");
     }
     if (unfold !== undefined) {
       const kept: KeptMove =
         fold !== undefined
-          ? { fold: { line: String(fold.line), lay: String(fold.lay) } }
+          ? { fold: foldRead(fold) }
           : punch !== undefined
             ? { punch: readCell(sheet, punch.cell, "/punch/cell", errors) }
-            : { unfold: opens ?? 1 };
+            : supposed !== undefined
+              ? { suppose: holes ?? [] }
+              : { unfold: opens ?? 1 };
       return playKept(sheet, { ...options, punches: unfold }, state, kept);
     }
     const places = placesOf(sheet, state);
@@ -370,12 +550,7 @@ export const paper: Operation<PaperOptions> = {
     }
 
     if (fold !== undefined) {
-      const name = string(fold.line, "/fold/line", errors, linePattern, "");
-      const line = options.lines.find((l) => l.name === name);
-      const lay = typeof fold.lay === "string" ? fold.lay : "";
-      const drawn =
-        options.drawn === undefined ? undefined : drawnNow(sheet, places, options.drawn);
-      const after = line === undefined ? "no-line" : folded(sheet, places, line, lay, drawn);
+      const after = foldAlong(sheet, options, places, foldRead(fold));
       return typeof after === "string"
         ? refuse(after)
         : { ok: true, state: { ...state, paper: foldedJson(sheet, after) } };
@@ -426,15 +601,9 @@ export const paper: Operation<PaperOptions> = {
     if (places === undefined || places === "opened") {
       return [];
     }
-    const moves: Json[] = [];
-    const drawn = options.drawn === undefined ? undefined : drawnNow(sheet, places, options.drawn);
-    for (const line of options.lines) {
-      for (const lay of line.vertical ? sides.vertical : sides.horizontal) {
-        if (typeof folded(sheet, places, line, lay, drawn) !== "string") {
-          moves.push({ fold: { line: line.name, lay } });
-        }
-      }
-    }
+    const moves: Json[] = foldsAlong(sheet, options, places).map(({ line, lay }) => ({
+      fold: { line, lay },
+    }));
     const paperAt = new Set(places);
     for (let place = 0; place < sheet.rows * sheet.cols; place++) {
       if (paperAt.has(place)) {

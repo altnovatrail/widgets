@@ -1,0 +1,27 @@
+{
+  "description": "A rectangle inside a figure drawn to scale, whose lengths are told another way.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "scaled": true,
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5]
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/inside",
+        "message": "a figure not drawn to scale, with no side inside it"
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "description": "Crossings told that the rules refuse and that are no mistake a fork lays: more than the seats, and riders who are not there; and two ways beside a goal.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "friend",
+          "picture": ["girl", "boy"],
+          "count": 3
+        }
+      ]
+    },
+    "ways": [
+      {
+        "id": "a",
+        "label": "All at once",
+        "moves": [
+          {
+            "cross": {
+              "friend": 3
+            }
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "label": "Two, then two",
+        "moves": [
+          {
+            "cross": {
+              "friend": 2
+            }
+          },
+          {
+            "cross": {
+              "friend": 2
+            }
+          },
+          {
+            "cross": {
+              "friend": 4
+            }
+          }
+        ]
+      }
+    ],
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "no goal beside two ways"
+      },
+      {
+        "path": "/ways/0/moves/0",
+        "message": "no more riders than the boat has seats for"
+      },
+      {
+        "path": "/ways/1/moves/2",
+        "message": "riders who stand where the boat is"
+      },
+      {
+        "path": "/goal/across",
+        "message": "across only where the scene plays cross"
+      }
+    ]
+  }
+}

@@ -2,14 +2,17 @@
 // listed here, with the next minor version: nothing else of the kind changes for it.
 import { choose, fill } from "./box.js";
 import { change } from "./change.js";
+import { common } from "./common.js";
 import { crossOut } from "./cross.js";
 import { cut } from "./cut.js";
 import { between, counted, ends } from "./ends.js";
 import { counters, every } from "./goals.js";
 import { jump } from "./jump.js";
 import { laid } from "./laid.js";
+import { next } from "./next.js";
 import type { Registry } from "./operation.js";
 import { order } from "./order.js";
+import { pair } from "./pair.js";
 import { pattern } from "./pattern.js";
 import { post } from "./posts.js";
 import { round } from "./round.js";
@@ -19,8 +22,8 @@ import { gears, turn } from "./turn.js";
 import { worth } from "./worth.js";
 
 export const registry: Registry = {
-  version: "1.29",
-  operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut],
+  version: "1.32",
+  operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut, pair, next],
   goals: [
     counters,
     every,
@@ -33,6 +36,7 @@ export const registry: Registry = {
     sorted,
     gears,
     worth,
+    common,
     ...round,
   ],
 };

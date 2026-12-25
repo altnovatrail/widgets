@@ -1,0 +1,35 @@
+{
+  "description": "The key of the lesson on what is left past four weeks: a month of 30 days with five Mondays and four Sundays begins on a Monday. The 1st is laid under a day by a tap and moved by another; under Sunday the month has five Mondays and five Sundays, and meets nothing.",
+  "scene": {
+    "page": {
+      "days": [
+        { "id": "mon", "label": "Monday", "short": "Mon" },
+        { "id": "tue", "label": "Tuesday", "short": "Tue" },
+        { "id": "wed", "label": "Wednesday", "short": "Wed" },
+        { "id": "thu", "label": "Thursday", "short": "Thu" },
+        { "id": "fri", "label": "Friday", "short": "Fri" },
+        { "id": "sat", "label": "Saturday", "short": "Sat" },
+        { "id": "sun", "label": "Sunday", "short": "Sun" }
+      ],
+      "length": 30
+    },
+    "operations": { "begin": {} },
+    "goal": { "first": { "five": ["mon"], "four": ["sun"] } }
+  },
+  "seed": "0",
+  "start": { "state": { "first": null }, "goal": false },
+  "sequences": [
+    [{ "move": { "begin": "mon" }, "state": { "first": "mon" }, "goal": true }],
+    [
+      { "move": { "begin": "sun" }, "state": { "first": "sun" }, "goal": false },
+      { "move": { "begin": "sun" }, "state": { "first": "sun" }, "goal": false },
+      { "move": { "begin": "mon" }, "state": { "first": "mon" }, "goal": true },
+      { "move": { "begin": "sat" }, "state": { "first": "sat" }, "goal": false }
+    ]
+  ],
+  "proof": {
+    "key": ["mon"],
+    "asks": "parts",
+    "witness": { "first": "mon", "over": [29, 30], "five": ["mon", "tue"] }
+  }
+}

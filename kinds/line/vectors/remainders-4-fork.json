@@ -1,0 +1,144 @@
+{
+  "description": "The fork of grade 4's lesson of remainders: Ada comes to a rink every 6 days and Rosa every 9; how to find the day they next meet? A wrong option holds its number against both lists: 15, the two added, stands in neither, and 54, 6 times 9, in both far on.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Ada: every 6 days",
+          "first": 6,
+          "step": 6
+        },
+        {
+          "label": "Rosa: every 9 days",
+          "first": 9,
+          "step": 9
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 15
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 15
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 54
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 54
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 18
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 18
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 18
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 18
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 3
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": -1
+          }
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 10001
+          }
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 2
+          }
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 7,
+            "at": 1
+          }
+        },
+        "refused": "no-number"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

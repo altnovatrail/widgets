@@ -1,0 +1,146 @@
+{
+  "description": "The key of the lesson: five cups upside down, exactly two turned over at a move. Two stand, four, two again, none; one or three turned at once is no move, and nor are two that stand where one does. Five never come.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 5,
+      "turn": 2
+    },
+    "moves": ["turn"],
+    "log": 5,
+    "goal": {
+      "up": 5
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 1
+          }
+        },
+        "state": {
+          "up": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 2,
+            "down": 0
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 1
+          }
+        },
+        "refused": "not-so-many"
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 3
+          }
+        },
+        "refused": "not-so-many"
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 1
+          }
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 1
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 2,
+            "down": 0
+          }
+        },
+        "state": {
+          "up": 0
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 1, 1]
+    },
+    "ends": []
+  }
+}

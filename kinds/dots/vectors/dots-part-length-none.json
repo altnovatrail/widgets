@@ -1,0 +1,33 @@
+{
+  "description": "A side's length by a part's perimeter on a figure that names no part.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 4], [0, 4]],
+      "sides": [
+        {
+          "length": "?"
+        },
+        {},
+        {},
+        {}
+      ],
+      "scaled": true
+    },
+    "goal": {
+      "side-length": {
+        "part": 32
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length/part",
+        "message": "a figure drawn to scale with a \"part\" by its sides"
+      }
+    ]
+  }
+}

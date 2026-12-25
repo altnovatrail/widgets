@@ -1,0 +1,179 @@
+{
+  "description": "The key of grade 4's lesson of motion, all four steps on one scene: a train of 90 metres, 30 metres a second, over a bridge of 180, and three places to pick where its front is as the last carriage leaves the bridge — the train's own length on, the bridge's end, and past it by the whole train. The front is over the bridge at the sixth second and the last carriage off it at the ninth, after 270 metres; no second runs past that.",
+  "scene": {
+    "train": {
+      "length": 90,
+      "speed": 30,
+      "bridge": 180,
+      "places": [90, 180, 270]
+    },
+    "moves": ["second"],
+    "log": 2,
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 9
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "off"
+      }
+    ],
+    [
+      {
+        "move": {
+          "second": 6
+        },
+        "state": {
+          "second": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 4
+        },
+        "refused": "off"
+      },
+      {
+        "move": {
+          "second": 3
+        },
+        "state": {
+          "second": 9
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 9
+      }
+    ]
+  }
+}

@@ -107,6 +107,9 @@ body {
 .grid {
   fill: var(--grid);
 }
+.grid.pair {
+  fill: var(--frame);
+}
 .frame {
   fill: none;
   stroke: var(--frame);

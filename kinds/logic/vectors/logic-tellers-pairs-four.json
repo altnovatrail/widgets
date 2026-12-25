@@ -1,0 +1,223 @@
+{
+  "description": "Four children of two sentences each and the table of their cases, eight columns: a task of grade 4's topic true-and-false. Ada has the bell.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ada",
+          "label": "Ada",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I do not have the bell.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Bo does not have the bell.",
+              "says": {
+                "prize": "not-in",
+                "at": "bo"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bo",
+          "label": "Bo",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "Ada has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "ada"
+              }
+            },
+            {
+              "text": "Cy has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "cy"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cy",
+          "label": "Cy",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I do not have the bell.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Di has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "di"
+              }
+            }
+          ]
+        },
+        {
+          "id": "di",
+          "label": "Di",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "Ada has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "ada"
+              }
+            },
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            }
+          ]
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "One of the four has the bell. Each says one true thing and one false thing."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["ada", "bo", "cy", "di", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-bo"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-bo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "bo"
+        },
+        "state": {
+          "chosen": "bo",
+          "supposed": {
+            "case": "in-bo"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ada"
+        },
+        "state": {
+          "chosen": "ada",
+          "supposed": {
+            "case": "in-bo"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ada"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-ada",
+          "truths": {
+            "ada:1": false,
+            "ada:2": true,
+            "bo:1": true,
+            "bo:2": false,
+            "cy:1": true,
+            "cy:2": false,
+            "di:1": true,
+            "di:2": false
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-bo",
+          "truths": {
+            "ada:1": true,
+            "ada:2": false,
+            "bo:1": false,
+            "bo:2": false,
+            "cy:1": true,
+            "cy:2": false,
+            "di:1": false,
+            "di:2": false
+          },
+          "breaks": "says:bo"
+        },
+        {
+          "case": "in-cy",
+          "truths": {
+            "ada:1": true,
+            "ada:2": true,
+            "bo:1": false,
+            "bo:2": true,
+            "cy:1": false,
+            "cy:2": false,
+            "di:1": false,
+            "di:2": false
+          },
+          "breaks": "says:ada"
+        },
+        {
+          "case": "in-di",
+          "truths": {
+            "ada:1": true,
+            "ada:2": true,
+            "bo:1": false,
+            "bo:2": false,
+            "cy:1": true,
+            "cy:2": true,
+            "di:1": false,
+            "di:2": true
+          },
+          "breaks": "says:ada"
+        }
+      ]
+    }
+  }
+}

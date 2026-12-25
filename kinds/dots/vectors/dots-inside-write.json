@@ -1,0 +1,34 @@
+{
+  "description": "Lengths written on a figure with a rectangle inside, whose tap would be a side's too.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "unit": "м",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5],
+          "across": 7,
+          "down": 4
+        }
+      ],
+      "path": 1
+    },
+    "box": [9, 6],
+    "operations": {
+      "write": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write",
+        "message": "a figure with no part named and no rectangle inside"
+      }
+    ]
+  }
+}

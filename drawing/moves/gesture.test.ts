@@ -1,10 +1,17 @@
 import { describe, expect, test } from "vitest";
-import type { RoadScene, Scene } from "../../kinds/moves/scene.ts";
+import type {
+  BoatScene,
+  JugScene,
+  RoadScene,
+  Scene,
+  ThingsScene,
+  TrainScene,
+} from "../../kinds/moves/scene.ts";
 import { act, barWords, movedParts, movedSaid, refused, states, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { partsOf } from "./shown.ts";
 import { moverName, paceSaid } from "./text.ts";
-import { named, PLAIN, sceneOf, seenOf, vectors } from "./vectors.fixture.ts";
+import { plain as named, PLAIN, plainOf as sceneOf, seenOf, vectors } from "./vectors.fixture.ts";
 
 const pour = (from: string, to: string) => ({ pour: { from, to } });
 const key = named("moves-pouring-key");
@@ -127,6 +134,18 @@ describe("what the panel says", () => {
     });
   });
 
+  test("of a line the log has pushed out of sight is that it had it, by its number", () => {
+    const short = { ...key, log: 2 };
+    const back = [
+      { fill: "big" },
+      { fill: "small" },
+      { empty: "big" },
+      { empty: "small" },
+    ] as const;
+    expect(saidAfter(short, ...back).words).toBe("The log had this line before: #0.");
+    expect(saidAfter(key, ...back).words).toBe("The log has this line already: #0.");
+  });
+
   test("of a move off those told is that the list has another", () => {
     expect(saidAfter(told, { fill: "four" })).toMatchObject({ seen: true });
     expect(saidAfter(told, { fill: "ten" }).words).toBe("line 1, tap → 10 L jug: 10 L, 0 L");
@@ -153,7 +172,14 @@ describe("what the panel says", () => {
   }, () => {
     for (const { file, scene } of vectors) {
       const some = barWords(scene, "ru").length > 0;
-      expect(some, file).toBe(scene.mode === "road" ? scene.minute : scene.moves.length > 0);
+      const plays = {
+        jugs: () => (scene as JugScene).moves.length > 0,
+        road: () => (scene as RoadScene).minute,
+        boat: () => (scene as BoatScene).cross,
+        things: () => (scene as ThingsScene).turn,
+        train: () => (scene as TrainScene).second,
+      };
+      expect(some, file).toBe(plays[scene.mode]());
       expect(undoes(scene), file).toBe(some);
     }
     expect(barWords(dry, "en")).not.toContain("Which jug to fill? Tap it.");
@@ -166,7 +192,7 @@ describe("what the panel says", () => {
     expect(refused(rain, "full", "ru")).toBe("Здесь уже полно.");
     expect(refused(rain, "empty", "ru")).toBe("Здесь пусто.");
     expect(refused(key, "full", "ru")).toBe("Этот кувшин полный.");
-    const says = (scene: Scene, part: string) => {
+    const says = (scene: JugScene | RoadScene, part: string) => {
       const does = act(scene, part, undefined, "ru");
       return "says" in does ? does.says : "";
     };

@@ -1,0 +1,81 @@
+{
+  "description": "Two strips of 9 and 4 equal parts, the first 9900 whole: a part is 1100, and the second strip 4400. The number tapped is written in every part of both, four figures in a ninth of a phone's strip.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "a",
+          "label": "Поезд",
+          "units": 9
+        },
+        {
+          "id": "b",
+          "label": "Машина",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "over": "a",
+          "number": 9900
+        },
+        {
+          "over": "b",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [900, 1100, 1200, 4400]
+      },
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 900
+        },
+        "state": {
+          "written": 900,
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 1100
+        },
+        "state": {
+          "written": 1100,
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4400,
+    "asks": "value",
+    "witness": {
+      "unit": 1100,
+      "bars": {
+        "a": 9900,
+        "b": 4400
+      }
+    }
+  }
+}

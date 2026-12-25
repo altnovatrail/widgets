@@ -4,7 +4,7 @@
 // a column's cell by its row and its place value, a number's place by its place value, a carry place by the column it stands over, a borrow on a difference,
 // each with what the scene gives it, its number, the "?", empty, a star or a letter; a column by its
 // place value; a line by its name and its
-// circles; a sum's tag by its line and its sum; a card by its number —, what a part shows of a
+// circles; a sum's tag by its line and its sum; a test of a number by what it asks; a card by its number —, what a part shows of a
 // state — a card chosen, spent in a pool, a number supposed — and of a solver's showing — a
 // place's step and number, a number shown, a part ringed, the answer framed, the totals darts can
 // score —, the panel's name
@@ -15,6 +15,7 @@
 
 import { isLetter, type Sign, STAR } from "../../kinds/sums/column.js";
 import type { Holds } from "../../kinds/sums/figure.js";
+import type { Scene } from "../../kinds/sums/scene.js";
 import { type Language, text } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -52,6 +53,10 @@ const words = {
       column: "Column",
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `sum ${n}`,
+    sumWithout: (n: number, box: number) => `sum ${n} without box ${box}`,
+    digitSum: "The sum of the digits",
+    shared: (by: number) => `Can be shared by ${by}`,
+    holds: (yes: boolean) => (yes ? "yes" : "no"),
     card: (n: number) => `Card ${n}`,
     digit: (n: number) => `Digit ${n}`,
     digits: "The box of digits",
@@ -69,8 +74,10 @@ const words = {
       triangle: "A magic triangle.",
       cross: "A magic cross.",
       grid: "A grid of numbers, each line with its sum.",
+      equal: "A grid of numbers. The lines are equal: each has the same sum.",
       column: "A calculation in columns.",
       number: "A number made of digit cards.",
+      given: "A number with digits to find.",
       target: "Number targets.",
     } as Readonly<Record<string, string>>,
     columnKeys:
@@ -134,6 +141,10 @@ const words = {
       column: "Столбец",
     } as Readonly<Record<string, string>>,
     sum: (n: number) => `сумма ${n}`,
+    sumWithout: (n: number, box: number) => `сумма ${n} без клетки ${box}`,
+    digitSum: "Сумма цифр",
+    shared: (by: number) => `Делится на ${by}`,
+    holds: (yes: boolean) => (yes ? "да" : "нет"),
     card: (n: number) => `Карточка ${n}`,
     digit: (n: number) => `Цифра ${n}`,
     digits: "Ящик цифр",
@@ -151,8 +162,10 @@ const words = {
       triangle: "Магический треугольник.",
       cross: "Магический крест.",
       grid: "Таблица чисел с суммой каждой линии.",
+      equal: "Таблица чисел. Суммы линий равны.",
       column: "Пример в столбик.",
       number: "Число из карточек цифр.",
+      given: "Число, в котором нужно найти цифры.",
       target: "Числовые мишени.",
     } as Readonly<Record<string, string>>,
     columnKeys:
@@ -186,7 +199,7 @@ const words = {
 
 export const said = (lang: Language) => words[lang];
 
-/** The row of options, as line names it, or the box of digits beside a column. */
+/** The row of options, as line names it, or the box of digits beside a column or a number with digits given. */
 export const boxLabel = (lang: Language, digits = false): string =>
   digits ? words[lang].digits : text(lang).box;
 
@@ -234,12 +247,12 @@ export const cellLabel = (
 };
 
 /**
- * A carry place, by the column it stands over: on a sum what it carries, "Carry over the tens:
+ * A carry place, by the column it stands over: on a sum or a product what it carries, "Carry over the tens:
  * empty"; on a difference what it lends, "Borrow from the tens: 1".
  */
 export const carryLabel = (column: number, sign: Sign, holds: Holds, lang: Language): string => {
   const place = placeName(column, lang);
-  const said = sign === "+" ? words[lang].carry(place) : words[lang].borrow(place);
+  const said = sign === "-" ? words[lang].borrow(place) : words[lang].carry(place);
   return `${said}: ${heldLabel(holds, lang)}`;
 };
 
@@ -280,6 +293,33 @@ export function lineLabel(
 /** A sum's tag, by its line and its sum, "The right side: sum 11". */
 export const tagLabel = (line: string, sum: number, lang: Language): string =>
   `${lineName(line, lang)}: ${words[lang].sum(sum)}`;
+
+/** One of two equal lines as a supposition leaves it: "sum 30", or "sum 30 without box 1". */
+export const withoutLabel = (sum: number, box: number | null, lang: Language): string =>
+  box === null ? words[lang].sum(sum) : words[lang].sumWithout(sum, box);
+
+/** The sum of a number's digits as laid, "5 + 3 + ?", and what it comes to once every place holds one. */
+export function digitSumText(digits: readonly (number | null)[]): string {
+  const terms = digits.map((digit) => digit ?? "?").join(" + ");
+  if (digits.includes(null)) return terms;
+  return `${terms} = ${digits.reduce<number>((all, digit) => all + (digit ?? 0), 0)}`;
+}
+
+/** A test of a number, "Can be shared by 3", with its answer where one is known: "Can be shared by 3: yes". */
+export function testLabel(by: number, holds: boolean | undefined, lang: Language): string {
+  const w = words[lang];
+  return holds === undefined ? w.shared(by) : `${w.shared(by)}: ${w.holds(holds)}`;
+}
+
+/** The panel's name, by its figure: a grid that tells no sum and a number with digits given have their own. */
+export const panelLabel = (
+  form: string,
+  { magic, number }: Pick<Scene, "magic" | "number">,
+  lang: Language,
+): string => {
+  const own = magic?.equal === true ? "equal" : number?.given === true ? "given" : form;
+  return words[lang].panel[own] ?? "";
+};
 
 /** A board, by its label or, where it has none, its place among the scene's: "Board Aiko". */
 export const boardLabel = (label: string | null, index: number, lang: Language): string =>

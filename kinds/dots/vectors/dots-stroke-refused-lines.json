@@ -1,0 +1,30 @@
+{
+  "description": "A figure to draw with a line past a point it does not name and one drawn twice: its lines may cross anywhere, and no more.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [2, 0],
+      "D": [2, 4]
+    },
+    "lines": [["A", "B"], ["A", "D"], ["D", "A"], ["C", "D"]],
+    "operations": {
+      "draw": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/lines/0",
+        "message": "the point \"C\", which lies between \"A\" and \"B\", in its list"
+      },
+      {
+        "path": "/lines/2",
+        "message": "a stretch drawn once: \"D\" to \"A\""
+      }
+    ]
+  }
+}

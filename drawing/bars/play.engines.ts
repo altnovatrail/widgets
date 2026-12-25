@@ -2,14 +2,21 @@
 // the parts the widget reports — things added, heads grown, rounds dealt, boxes packed or years
 // passed a tap each, a thing moved between rows by a tap on it and one on the row it goes to, ten
 // of a kind in packs by a tap on a pack, two things paired by a tap on each, a thing taken back by
-// a tap on the last added —, and the plays of the vectors, split into shares, as every kind's are
+// a tap on the last added, a head swapped by a tap on a card —, and the plays of the vectors, split into shares, as every kind's are
 // in `drawing/play.engines.ts`: each vector played at once with reduced motion, and the sample
 // again with its motion.
 
 import { countsOf, standing } from "../../kinds/bars/counts.ts";
-import { things as bars } from "../../kinds/bars/index.ts";
+import { things as bars, bars as whole } from "../../kinds/bars/index.ts";
 import type { Move } from "../../kinds/bars/kind.ts";
 import type { AnyMove } from "../../kinds/bars/modes.ts";
+import {
+  type PointsMove,
+  type PointsScene,
+  type PointsState,
+  swappedOf,
+} from "../../kinds/bars/points.ts";
+import { headPart } from "../../kinds/bars/pointsParts.ts";
 import { headsGroup, packOf } from "../../kinds/bars/scene.ts";
 import type { StripsMove, StripsState } from "../../kinds/bars/stripsKind.ts";
 import { cutButton, cutPiece, numberPart } from "../../kinds/bars/stripsParts.ts";
@@ -44,6 +51,7 @@ export const named = namedIn(vectors);
  */
 export const taps = (move: AnyMove, scene?: unknown): number => {
   if (ofStrips(move)) return "cut" in move ? move.cut.count : tapsTaking(move);
+  if ("swap" in move) return Math.abs(move.swap.count);
   if ("add" in move) return move.add.count;
   if ("take" in move) return move.take.count;
   if ("grow" in move) return Math.abs(move.grow.count);
@@ -182,6 +190,26 @@ async function touchStrips(
   }
 }
 
+/** Heads swapped or given back: a tap on the last card of the row each leaves. */
+async function touchPoints(
+  page: Tab,
+  vector: Vector,
+  move: Extract<PointsMove, { swap: unknown }>,
+): Promise<void> {
+  const read = whole.read(vector.scene);
+  if (!read.ok) throw new Error("a scene the kind does not take");
+  const scene = read.scene as PointsScene;
+  for (let i = 0; i < taps(move); i++) {
+    const before = await partsVersion(page);
+    const swapped = swappedOf(scene, (await stateNow(page, vector)) as PointsState);
+    const [first, second] = scene.kinds;
+    const id =
+      move.swap.count > 0 ? headPart(first.id, scene.free - swapped) : headPart(second.id, swapped);
+    await click(page, (await partsOf(page)).get(id));
+    if (i + 1 < taps(move)) await partsPast(page, before);
+  }
+}
+
 /**
  * A move as the learner makes it: a tap on its button or its option, once for each thing. A thing
  * added past its group's room moves what lies under it, the group's own button among them, so
@@ -190,6 +218,7 @@ async function touchStrips(
  */
 export async function touch(page: Tab, vector: Vector, move: AnyMove): Promise<void> {
   if (ofStrips(move)) return touchStrips(page, vector, move);
+  if ("swap" in move) return touchPoints(page, vector, move);
   if ("move" in move) return moveBy(page, vector, move);
   if ("pair" in move) return pairBy(page, move);
   if ("take" in move) return takeBy(page, vector, move.take);

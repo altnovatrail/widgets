@@ -40,6 +40,10 @@ describe("signs as a child sees them", () => {
     );
     expect(signShown({ sign: "diamond", turned: 1 })).not.toBe(signShown({ sign: "diamond" }));
     expect(signShown({ sign: "sun", mirrored: true })).not.toBe(signShown({ sign: "sun" }));
+    for (const sign of ["square", "cross"] as const) {
+      expect(signShown({ sign, turned: 1, mirrored: true })).toBe(signShown({ sign }));
+    }
+    expect(signShown({ sign: "square" })).not.toBe(signShown({ sign: "cross" }));
   });
 
   test("a letter is the same in a mirror, H after a half turn too, a Cyrillic O as a Latin one", () => {

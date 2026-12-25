@@ -1,0 +1,110 @@
+{
+  "description": "Those outside all three circles: 60 children, 25 with a cat, 20 with a dog and 15 with a fish, 8, 6 and 5 with two of them at least and 3 with all three, so 44 have a pet and 16 have none.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a cat",
+          "total": 25
+        },
+        {
+          "label": "a dog",
+          "total": 20
+        },
+        {
+          "label": "a fish",
+          "total": 15
+        }
+      ],
+      "outside": {
+        "label": "60 children",
+        "total": 60
+      },
+      "regions": {
+        "in-1-2-3": 3,
+        "out": "?"
+      },
+      "totals": [
+        {
+          "label": "a cat and a dog",
+          "regions": ["in-1-2", "in-1-2-3"],
+          "total": 8
+        },
+        {
+          "label": "a cat and a fish",
+          "regions": ["in-1-3", "in-1-2-3"],
+          "total": 6
+        },
+        {
+          "label": "a dog and a fish",
+          "regions": ["in-2-3", "in-1-2-3"],
+          "total": 5
+        }
+      ],
+      "fill": {
+        "at": ["out"],
+        "numbers": [16, 19, 44]
+      }
+    },
+    "goal": {
+      "regions": ["out"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "out",
+            "number": 44
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "out": 44
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "out",
+            "number": 16
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "out": 16
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 14,
+        "in-1-2": 5,
+        "in-2": 10,
+        "in-1-3": 3,
+        "in-1-2-3": 3,
+        "in-2-3": 2,
+        "in-3": 7,
+        "out": 16
+      }
+    }
+  }
+}

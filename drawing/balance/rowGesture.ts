@@ -7,8 +7,9 @@
 // are the pen's to mark. A take and a supposition are no tap either: a lesson's fork plays them by
 // its option, the tutor by its handle. Where the scene joins its rows no number is written in a
 // shape, so a tap on a row, wherever on it, adds it into the new row or takes it out, the move join,
-// and a tap on the button takes half of the new row or gives it back, the move halve: one tap one
-// step, as a solution goes. Nothing here names the DOM.
+// and a tap on the button takes half of the new row or gives it back, the move halve; where a row
+// comes off a row, a tap on a row takes it off, and the button shares what is left, the move share:
+// one tap one step, as a solution goes. Nothing here names the DOM.
 import { asksValues } from "../../kinds/balance/box.js";
 import type { Move, Scene } from "../../kinds/balance/kind.js";
 import type { Box } from "../frame.js";
@@ -16,14 +17,13 @@ import type { LaidRows } from "./rows.js";
 
 /**
  * What a tap lands on: a copy of a shape on a row, by the shape's ID, or a number of the box; where
- * the scene joins its rows, a row by its number from 1, the button that halves the new one, or a
- * number.
+ * the scene joins its rows, a row by its number from 1, the new one's button, or a number.
  */
 export type RowTarget = { readonly id: string; readonly box: Box } & (
   | { readonly shape: string }
   | { readonly number: number }
   | { readonly join: number }
-  | { readonly halve: true }
+  | { readonly button: "halve" | "share" }
 );
 
 /**
@@ -35,10 +35,11 @@ export function rowTargets(scene: Scene, laid: LaidRows): readonly RowTarget[] {
   if (scene.box.length === 0) return [];
   const numbers = laid.numbers.map((n) => ({ id: n.id, box: n.box, number: n.n }));
   if (laid.sum !== null) {
-    const { halve } = laid.sum;
+    const { button } = laid.sum;
+    const takes = scene.joinLess ? "share" : "halve";
     return [
       ...laid.rows.filter((r) => !r.asked).map((r) => ({ id: r.id, box: r.box, join: r.n })),
-      ...(halve === null ? [] : [{ id: halve.id, box: halve.box, halve: true as const }]),
+      ...(button === null ? [] : [{ id: button.id, box: button.box, button: takes } as const]),
       ...numbers,
     ];
   }
@@ -63,7 +64,10 @@ export interface RowTap {
 /** What a tap on a target of the rows does, with a shape chosen or none. */
 export function rowTapOn(scene: Scene, target: RowTarget, shape: string | null): RowTap {
   if ("join" in target) return { move: { join: target.join }, place: null, shape: null };
-  if ("halve" in target) return { move: { halve: true }, place: null, shape: null };
+  if ("button" in target) {
+    const move = target.button === "share" ? { share: true as const } : { halve: true as const };
+    return { move, place: null, shape: null };
+  }
   if ("shape" in target) {
     return target.shape === shape
       ? { place: null, shape: null }

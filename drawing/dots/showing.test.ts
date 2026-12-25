@@ -120,8 +120,11 @@ describe("the key's drawing with its copies and a choice", () => {
       walked: [],
       written: [],
       pushed: [],
+      measured: [],
       joined: [],
+      drawn: { lines: [], pencil: null },
       supposed: null,
+      outer: null,
     });
   });
 });
@@ -207,7 +210,12 @@ describe("every scene vector of lines and of squared paper, at every state it re
           const laid = stateLaid(l, held);
           const at = `${file} at ${width}, ${JSON.stringify(state)}`;
           const panel = { x: 0, y: 0, width, height: laid.height };
-          expect(laid.shaded, at).toHaveLength(held.picked.length);
+          // The band of an option's stroke lies there too, a line of it each.
+          const band =
+            held.supposed !== null && "stroke" in held.supposed
+              ? held.supposed.stroke.length - 1
+              : 0;
+          expect(laid.shaded, at).toHaveLength(held.picked.length + band);
           for (const lang of ["en", "ru"] as const) {
             const parts = shownParts(l, held, laid, lang);
             expect(new Set(parts.map((part) => part.id)).size, at).toBe(parts.length);

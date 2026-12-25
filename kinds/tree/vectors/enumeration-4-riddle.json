@@ -1,0 +1,109 @@
+{
+  "description": "Grade 4's lesson of ways, the riddle: four friends, every two hug once, 6 hugs; the four laid, and a guess of the number alone to tap.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "giraffe": {
+        "picture": "giraffe"
+      }
+    },
+    "from": ["cat", "owl", "penguin", "giraffe"],
+    "pick": 2,
+    "ways": "sets",
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["choose"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.owl",
+        "cat.penguin",
+        "cat.giraffe",
+        "owl.penguin",
+        "owl.giraffe",
+        "penguin.giraffe"
+      ],
+      "joined": {
+        "owl.cat": "cat.owl",
+        "penguin.cat": "cat.penguin",
+        "penguin.owl": "owl.penguin",
+        "giraffe.cat": "cat.giraffe",
+        "giraffe.owl": "owl.giraffe",
+        "giraffe.penguin": "penguin.giraffe"
+      }
+    }
+  }
+}

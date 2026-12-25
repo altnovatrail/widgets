@@ -31,7 +31,7 @@
     "errors": [
       {
         "path": "/goal/pattern",
-        "message": "the step puts no card from 0 to 1000 on place 4"
+        "message": "the step puts no card from 0 to 10000 on place 4"
       }
     ]
   }

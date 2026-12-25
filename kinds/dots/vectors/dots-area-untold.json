@@ -1,0 +1,35 @@
+{
+  "description": "An area asked of an L one of whose lengths is not told.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [6, 3], [11, 3], [11, 8], [0, 8]],
+      "sides": [
+        {},
+        {},
+        {},
+        {},
+        {
+          "length": 11
+        },
+        {
+          "length": 8
+        }
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "a figure whose lengths given tell every side of it"
+      }
+    ]
+  }
+}

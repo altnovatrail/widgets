@@ -1,0 +1,21 @@
+{
+  "description": "The short sides said on a scene with no plane figure.",
+  "scene": {
+    "text": "5",
+    "box": [1, 3],
+    "operations": {
+      "measure": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/measure",
+        "message": "a plane figure drawn to scale, whose sides it says by the short ones"
+      }
+    ]
+  }
+}

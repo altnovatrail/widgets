@@ -1,0 +1,126 @@
+{
+  "description": "Grade 4's lesson of ways, the fork: each of four friends sends a postcard to each of the others, 12; a postcard goes one way, so a way is a list and no half is taken. The right option grows the cat's branch, a wrong one the owl's, and no other grows.",
+  "scene": {
+    "things": {
+      "cat": {
+        "picture": "cat"
+      },
+      "owl": {
+        "picture": "owl"
+      },
+      "penguin": {
+        "picture": "penguin"
+      },
+      "giraffe": {
+        "picture": "giraffe"
+      }
+    },
+    "from": ["cat", "owl", "penguin", "giraffe"],
+    "pick": 2,
+    "ways": "lists",
+    "grows": ["cat", "owl"],
+    "options": [
+      {
+        "id": "6",
+        "label": "6"
+      },
+      {
+        "id": "7",
+        "label": "7"
+      },
+      {
+        "id": "12",
+        "label": "12"
+      },
+      {
+        "id": "16",
+        "label": "16"
+      }
+    ],
+    "moves": ["grow"],
+    "goal": {
+      "ways": {
+        "ask": "count"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "grown": ["root"]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "owl"
+        },
+        "state": {
+          "grown": ["owl", "root"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "penguin"
+        },
+        "refused": "closed"
+      }
+    ],
+    [
+      {
+        "move": {
+          "grow": "cat"
+        },
+        "state": {
+          "grown": ["cat", "root"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "grow": "owl"
+        },
+        "state": {
+          "grown": ["cat", "owl", "root"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "ways": [
+        "cat.owl",
+        "cat.penguin",
+        "cat.giraffe",
+        "owl.cat",
+        "owl.penguin",
+        "owl.giraffe",
+        "penguin.cat",
+        "penguin.owl",
+        "penguin.giraffe",
+        "giraffe.cat",
+        "giraffe.owl",
+        "giraffe.penguin"
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": "The moves of two clocks that part, with no goal: to the last line of their table and no further, back to the start and no further, a supposition counted from the start wherever the clocks stand; and what the kind refuses — a hop of none, of a part of an hour, of a clock, past any count, a time that is none, a supposition with a member more or of no hours, a tap that chooses, a move of two operations and one of another name.",
+  "scene": {
+    "drift": { "face": "numbers", "start": "10:00", "gains": 20, "within": 3 },
+    "operations": { "hop": {}, "suppose": {} }
+  },
+  "seed": "0",
+  "start": { "state": { "hops": 0, "supposed": null }, "goal": false },
+  "sequences": [
+    [
+      { "move": { "hop": { "by": 3 } }, "state": { "hops": 3, "supposed": null }, "goal": false },
+      { "move": { "hop": { "by": 1 } }, "refused": "too-far" },
+      {
+        "move": { "suppose": { "by": 1, "time": "11:05" } },
+        "state": { "hops": 1, "supposed": "11:05" },
+        "goal": false
+      },
+      { "move": { "suppose": { "by": 4, "time": "2:00" } }, "refused": "too-far" },
+      { "move": { "suppose": { "by": -1, "time": "9:00" } }, "refused": "before-start" },
+      { "move": { "hop": { "by": -1 } }, "state": { "hops": 0, "supposed": null }, "goal": false },
+      { "move": { "hop": { "by": -1 } }, "refused": "before-start" }
+    ],
+    [
+      { "move": { "hop": { "by": 0 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 0.5 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "clock": "wrong", "by": 1 } }, "refused": "not-a-move" },
+      { "move": { "hop": { "by": 366 } }, "refused": "not-a-move" },
+      { "move": { "hop": 1 }, "refused": "not-a-move" },
+      { "move": { "suppose": { "by": 1, "time": "13:00" } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "by": 0, "time": "10:00" } }, "refused": "not-a-move" },
+      { "move": { "suppose": { "by": 1 } }, "refused": "not-a-move" },
+      {
+        "move": { "suppose": { "by": 1, "time": "11:20", "hour": "kept" } },
+        "refused": "not-a-move"
+      },
+      { "move": { "suppose": "11:20" }, "refused": "not-a-move" },
+      { "move": { "choose": "wrong" }, "refused": "op-not-in-scene" },
+      {
+        "move": { "hop": { "by": 1 }, "suppose": { "by": 1, "time": "11:20" } },
+        "refused": "not-a-move"
+      },
+      { "move": { "turn": 1 }, "refused": "not-a-move" }
+    ]
+  ],
+  "proof": { "undecided": "no-goal" }
+}

@@ -1,0 +1,101 @@
+{
+  "description": "The twin of the task calendar-rabbit-fed-at-weekends: a month with five Sundays and four Saturdays begins on a Sunday. The page has 31 days; the answer is the same at 29 and 30.",
+  "scene": {
+    "page": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "length": 31
+    },
+    "operations": {
+      "begin": {}
+    },
+    "goal": {
+      "first": {
+        "five": ["sun"],
+        "four": ["sat"]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "first": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "begin": "sat"
+        },
+        "state": {
+          "first": "sat"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "begin": "fri"
+        },
+        "state": {
+          "first": "fri"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "begin": "sun"
+        },
+        "state": {
+          "first": "sun"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["sun"],
+    "asks": "parts",
+    "witness": {
+      "first": "sun",
+      "over": [29, 30, 31],
+      "five": ["mon", "tue", "sun"]
+    }
+  }
+}

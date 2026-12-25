@@ -1,0 +1,57 @@
+{
+  "description": "The first step of the last stage of grade 4's lesson of posts and gaps: the riddle's snowmen and the lanterns of this side alone, 10, among 5, the gaps, and 12, two to every snowman.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "posts": [1, 2, 3, 4, 5, 6],
+      "each": {
+        "gap": 2
+      },
+      "things": {
+        "s5": {
+          "card": 5
+        },
+        "s10": {
+          "card": 10
+        },
+        "s12": {
+          "card": 12
+        }
+      },
+      "box": ["s5", "s10", "s12"],
+      "shown": [],
+      "post": {
+        "picture": "snowman"
+      },
+      "rails": false,
+      "numbers": "none"
+    },
+    "operations": {},
+    "goal": {
+      "counters": {
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6]
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 10,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6]
+      }
+    ]
+  }
+}

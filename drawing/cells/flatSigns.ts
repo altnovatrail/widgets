@@ -1,10 +1,11 @@
 // What a card or a sheet carries at its nodes and sides, and the holes a punch cuts, drawn with no
 // DOM on the flat panel of cells: a dot, a colour of a node, a disc of that colour; a band of a
-// side's colour along it; and a sign — a sun, a star, a heart, a diamond, or a corner snipped off — in the square of 100 by
-// 100 a thing is drawn in, mirrored, then turned by quarters the way clock hands go, as its mark
-// says, so that a sign mirrored or turned in a picture reads apart from one upright; a letter of
-// the scene's language is a sign written so. A hole of a shape is the shape cut through the paper
-// to the stage, round where its punch names no sign.
+// side's colour along it; and a sign — a sun, a star, a heart, a diamond, or, cut by a punch alone,
+// a square, a cross or a corner snipped off — in the square of 100 by 100 a thing is drawn in,
+// mirrored, then turned by quarters the way clock hands go, as its mark says, so that a sign
+// mirrored or turned in a picture reads apart from one upright; a letter of the scene's language is
+// a sign written so. A hole of a shape is the shape cut through the paper to the stage, round where
+// its punch names no sign.
 import type { Sign, SignMark } from "../../kinds/cells/sheet.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, path, words } from "../line/shapes.js";
@@ -86,10 +87,18 @@ const CORNER: readonly Drawn[] = [
   path("snip-edge", "M62 0 L0 62"),
 ];
 
+// A cross as a plus, its arms as wide as the gaps beside them, so that at a small picture's size it
+// reads apart from a round hole, a square and a star.
+const CROSS = path(
+  "shape",
+  "M36 10 L64 10 L64 36 L90 36 L90 64 L64 64 L64 90 L36 90 L36 64 L10 64 L10 36 L36 36 Z",
+);
+
 /** A sign's figures upright, in the square of 100 by 100, each under its class of the look. */
 export function signFigures(sign: Sign): readonly Drawn[] {
   if (sign === "sun") return sun();
   if (sign === "corner") return CORNER;
+  if (sign === "cross") return [CROSS];
   return [{ ...bareShape(sign, "red").figure, look: "shape" }];
 }
 

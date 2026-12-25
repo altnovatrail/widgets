@@ -38,14 +38,14 @@ jobs:
   # at all. The tests in the browsers run in Chromium inside ci-test, in WebKit by the input engines
   # as "TypeScript / engines", and by the input checks in jobs of their own, side by side, each
   # just ci-<name> in the same stage and as the check "TypeScript / <name>", for what those two
-  # cannot hold within the limit of time a job has there: ci-lessons, the walks of the lessons in
-  # Chromium; ci-webkit-lessons and ci-firefox-lessons, those of grade 1's in WebKit and in Firefox;
+  # cannot hold within the limit of time a job has there: ci-lessons, ci-webkit-lessons and
+  # ci-firefox-lessons with their -2 and -3, the walks of the lessons, a third of the files each;
   # ci-cells-vectors, ci-vectors and ci-vectors-even, every scene vector played in Chromium, which
   # ci-test leaves out, cells' and the others' by the shares' numbers, odd and even;
   # ci-webkit-vectors, the sample of them in WebKit, which ci-engines leaves out; ci-firefox, the
   # tests of ci-engines in Firefox; and ci-firefox-vectors, the sample in Firefox. A test of
-  # scripts/checks.test.ts holds the list to the justfile's recipes: a recipe of the browsers that
-  # no job runs would pass unseen.
+  # scripts/checks.test.ts holds the list to the justfile's recipes, since a recipe of the browsers
+  # that no job runs would pass unseen, and proves that in each engine they take every file once.
   typescript:
     name: TypeScript
     permissions:
@@ -55,5 +55,6 @@ jobs:
     with:
       engines: true
       checks: >-
-        ["lessons", "vectors", "vectors-even", "cells-vectors", "webkit-lessons", "webkit-vectors",
-        "firefox", "firefox-lessons", "firefox-vectors"]
+        ["lessons", "lessons-2", "lessons-3", "vectors", "vectors-even", "cells-vectors",
+        "webkit-lessons", "webkit-lessons-2", "webkit-lessons-3", "webkit-vectors", "firefox",
+        "firefox-lessons", "firefox-lessons-2", "firefox-lessons-3", "firefox-vectors"]

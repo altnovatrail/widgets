@@ -1,0 +1,176 @@
+{
+  "description": "The task ordering-football-shoes-drinks of olympiad-tasks-4 with its options in order: Arjun, Lucia and Yan have a sport, a drink and a colour of shoes each, three lists with no place among them; the green shoes go with milk, football with blue shoes, Yan drinks milk, Arjun's shoes are not blue. Who plays football: Lucia.",
+  "scene": {
+    "who": [
+      {
+        "id": "arjun",
+        "name": "Arjun"
+      },
+      {
+        "id": "lucia",
+        "name": "Lucia"
+      },
+      {
+        "id": "yan",
+        "name": "Yan"
+      }
+    ],
+    "what": [
+      {
+        "id": "football",
+        "picture": "football"
+      },
+      {
+        "id": "hockey",
+        "picture": "hockey-stick"
+      },
+      {
+        "id": "tennis",
+        "picture": "tennis-ball"
+      }
+    ],
+    "second": [
+      {
+        "id": "juice",
+        "picture": "juice-box"
+      },
+      {
+        "id": "milk",
+        "picture": "milk"
+      },
+      {
+        "id": "water",
+        "picture": "water"
+      }
+    ],
+    "third": [
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "red",
+        "bead": "red"
+      }
+    ],
+    "clues": [
+      {
+        "id": "green-milk",
+        "thing": "green",
+        "with": "milk"
+      },
+      {
+        "id": "football-blue",
+        "thing": "football",
+        "with": "blue"
+      },
+      {
+        "id": "yan-milk",
+        "who": "yan",
+        "has": "milk"
+      },
+      {
+        "id": "arjun-not-blue",
+        "who": "arjun",
+        "not": "blue"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["yan", "none", "arjun", "untold", "lucia"],
+    "goal": {
+      "match": {
+        "whose": "football"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "lucia"
+        },
+        "state": {
+          "chosen": "lucia"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-lucia"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "yan",
+          "lost": ["juice", "water"],
+          "left": ["milk"],
+          "by": ["yan-milk"]
+        },
+        {
+          "name": "arjun",
+          "lost": ["milk"],
+          "left": ["juice", "water"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "lucia",
+          "lost": ["milk"],
+          "left": ["juice", "water"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "arjun",
+          "lost": ["blue", "green"],
+          "left": ["red"],
+          "by": ["green-milk", "arjun-not-blue"]
+        },
+        {
+          "name": "arjun",
+          "lost": ["football"],
+          "left": ["hockey", "tennis"],
+          "by": ["football-blue"]
+        },
+        {
+          "name": "lucia",
+          "lost": ["green", "red"],
+          "left": ["blue"],
+          "by": ["green-milk", "one-each"]
+        },
+        {
+          "name": "lucia",
+          "lost": ["hockey", "tennis"],
+          "left": ["football"],
+          "by": ["football-blue"]
+        },
+        {
+          "name": "yan",
+          "lost": ["football"],
+          "left": ["hockey", "tennis"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "yan",
+          "lost": ["blue", "red"],
+          "left": ["green"],
+          "by": ["green-milk"]
+        }
+      ]
+    }
+  }
+}
