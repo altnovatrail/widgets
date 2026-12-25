@@ -738,7 +738,7 @@
     },
     {
       "name": "show_cover",
-      "description": "Show on a sheet seen from above a piece of the scene laid faded on the hole of the board, in the way that covers the most, turned as the scene lets it: the piece named, tried as the learner would lay it in the mind, each square it leaves over and each it leaves bare ringed in red; or, with none named, each piece of the answer in the way that fills the hole. It changes no state and lays nothing, and stays until clear, your next reply or the next move. Refused where the scene lays no pieces, on an ID no piece has, where the board has no hole or none is laid, and with none named where the scene has no goal or its answer is no piece.",
+      "description": "Show on a sheet seen from above a piece of the scene laid faded on the hole of the board, in the way that covers the most, turned as the scene lets it: the piece named, tried as the learner would lay it in the mind, each square it leaves over and each it leaves bare ringed in red; or, with none named, each piece of the answer in the way that fills the hole, and, where the answer is the piece left over, each of the others as they cover the board. It changes no state and lays nothing, and stays until clear, your next reply or the next move. Refused where the scene lays no pieces, on an ID no piece has, where the board has no hole or none is laid, and with none named where the scene has no goal or its answer is no piece.",
       "inputSchema": {
         "description": "The piece to lay over the hole; nothing else.",
         "type": "object",

@@ -1,0 +1,167 @@
+{
+  "description": "A task of grade 4's lesson of cutting solved alone, the twin of the task coat-pockets: a piece of felt of ten squares, 4 by 3 with A3 and B3 cut out, and five cuts into two pockets. The goal asks two parts of one shape, turned and turned over: B's and E's pockets have unlike squares, A's and C's five each and not one shape; D's, one turned over, are the key. The scene is seen flat with a sketch, the learner's own cuts, which change no key, and its options take no tap: the answer is told beside the panel. The sequence cuts the felt as D, then a side beside a square cut out is refused, as a tap on D is, no-tap.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 3,
+      "holes": ["A3", "B3"]
+    },
+    "view": "flat",
+    "operations": {
+      "cut": {
+        "sketch": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "cut": {
+            "sides": ["v1:A", "v1:B", "v1:C", "v2:D", "h3:2"]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "cut": {
+            "sides": ["v2:C", "h3:1", "h3:2"]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "v2:C", "h2:1", "h3:2"]
+          }
+        }
+      },
+      {
+        "id": "d",
+        "operations": {
+          "cut": {
+            "sides": ["v1:C", "h2:2", "h3:1"]
+          }
+        }
+      },
+      {
+        "id": "e",
+        "operations": {
+          "cut": {
+            "sides": ["h2:1", "h2:2"]
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "parts_alike": {
+        "parts": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "cut": [],
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "side": "v1:C"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:C"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h2:2"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:C", "h2:2"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "h3:1"
+          }
+        },
+        "state": {
+          "marks": {},
+          "cut": ["v1:C", "h2:2", "h3:1"],
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "side": "v2:A"
+          }
+        },
+        "refused": "beside-hole"
+      },
+      {
+        "move": {
+          "option": "d"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-d"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "parts": [["A1", "B1", "C1", "D1", "D2"], ["A2", "B2", "C2", "C3", "D3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "parts": [["A1", "A2", "B1", "B2", "C1", "C2"], ["C3", "D1", "D2", "D3"]],
+          "unlike": "cells"
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "parts": [["A1", "A2", "B1", "B2", "C2"], ["C1", "C3", "D1", "D2", "D3"]],
+          "unlike": "shape"
+        },
+        {
+          "option": "d",
+          "fits": true,
+          "parts": [["A1", "A2", "B1", "B2", "C1"], ["C2", "C3", "D1", "D2", "D3"]]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "parts": [["A1", "A2", "B1", "B2"], ["C1", "C2", "C3", "D1", "D2", "D3"]],
+          "unlike": "cells"
+        }
+      ]
+    }
+  }
+}

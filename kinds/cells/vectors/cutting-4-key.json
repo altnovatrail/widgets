@@ -1,0 +1,184 @@
+{
+  "description": "The key of the lesson of cutting of grade 4, by spec's brief draft/lesson-4-cutting/: a square floor of 4 by 4 seen flat with a star on A4 and on B1, and a set of four pieces, A of seven squares, B and C of nine, D of eight, each laid once, turned and turned over, two at a time, in one line under the floor. The key is A and C, by turning C over. The first sequence lays A over both stars and C beside it, and a third piece is refused; the second lays C first, A over it is refused, and A in its place meets the goal; the third tries B beside A as it is drawn, over the one square of A it cannot leave free, and is refused.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "star": {
+          "picture": "star"
+        }
+      },
+      "holds": {
+        "A4": "star",
+        "B1": "star"
+      }
+    },
+    "view": "flat",
+    "pieces_line": true,
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "B1", "C1", "C2", "D1", "D2", "D3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A3", "A4", "B1", "B2", "B3", "C1", "C2", "C3", "C4"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "B1", "B2", "B3", "C1", "C2", "C3", "C4"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2"]
+          }
+        ],
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "C1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B1", "B2", "C1"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "A4", "B1", "B2", "C1"],
+            ["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2"]
+            }
+          }
+        },
+        "refused": "all-laid"
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "C1", "C2", "D1", "D2", "D3"]
+            }
+          }
+        },
+        "refused": "overlap"
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "C1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "A4", "B1", "B2", "C1"],
+            ["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "C1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B1", "B2", "C1"]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "B4", "C1", "C2", "C3", "D1", "D2", "D3", "D4"]
+            }
+          }
+        },
+        "refused": "overlap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-a", "figure-c"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "a",
+          "cells": ["A1", "B1", "C1", "C2", "D1", "D2", "D3"]
+        },
+        {
+          "figure": "c",
+          "cells": ["A2", "A3", "A4", "B2", "B3", "B4", "C3", "C4", "D4"]
+        }
+      ]
+    }
+  }
+}

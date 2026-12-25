@@ -24,14 +24,17 @@ export const COVER = { piece: "flat-cover", ring: "flat-left shown" } as const;
 
 /**
  * The parts the scene's goal names as its key, read off the scene: the option that leads to it, or
- * the figures of a set that fill the hole, with what shows them; none where the key is no parts.
+ * the figures of a set that fill the hole, with what shows them, of an option its own; none where
+ * the key is no parts.
  */
 function asked(
   scene: Scene,
 ): { readonly parts: readonly string[]; readonly witness: unknown } | undefined {
   const answered = scene.options?.answer;
   if (answered !== undefined) {
-    return { parts: [optionPart(answered.id)], witness: answered.witness };
+    const each = Array.isArray(answered.witness.options) ? answered.witness.options : [];
+    const own = each.find((told) => isObject(told) && told.option === answered.id);
+    return { parts: [optionPart(answered.id)], witness: own };
   }
   const goal = scene.goal;
   const ask = goal?.goal.asks?.(scene.sheet, goal.options);
@@ -39,8 +42,8 @@ function asked(
 }
 
 /**
- * The cells each figure of a set's answer lies on, by the figure's ID, as the goal's witness tells
- * them; none where it tells none.
+ * The cells each figure of a set's answer lies on, or each option's beside the one left over, by
+ * its ID, as the goal's witness tells them; none where it tells none.
  */
 function laidCells(scene: Scene, witness: unknown): ReadonlyMap<string, readonly number[]> {
   const laid = isObject(witness) && Array.isArray(witness.laid) ? witness.laid : [];
@@ -79,7 +82,7 @@ function covered(scene: Scene, piece: Piece, on: readonly number[] | undefined):
  * a piece named is none of its pieces, `not-a-piece`; the answer is asked of a scene with no goal,
  * `no-goal`, or whose key names no piece, `no-position`; a cover where the panel lays no board or
  * the board has no hole, `no-hole`. The answer rings the pieces of the key; a cover lays the piece
- * named, or each piece of the key, over the hole.
+ * named, or each piece of the key, over the hole, or, where the key is the piece left over, each other.
  */
 export function pieceShown(
   scene: Scene,
@@ -104,14 +107,20 @@ export function pieceShown(
   const on = laidCells(scene, key?.witness);
   // Pieces that fill the hole together lie where the witness lays each, or not at all.
   if (answer.length > 1 && answer.some((piece) => !on.has(piece.id ?? ""))) return "no-position";
-  return { cover: answer.map((piece) => covered(scene, piece, on.get(piece.id ?? ""))) };
+  // Of a piece left over the witness lays the others, which show why nothing asks for it.
+  const lying = pieces.pieces.filter((piece) => on.has(piece.id ?? ""));
+  return {
+    cover: (lying.length === 0 ? answer : lying).map((piece) =>
+      covered(scene, piece, on.get(piece.id ?? "")),
+    ),
+  };
 }
 
 /** The pieces laid faded over the hole, on the board whose first cell's corner is given. */
 export function coverFigures(cover: readonly Covered[], l: FlatLayout): readonly Drawn[] {
   const corner = l.cells[0];
   if (corner === undefined || l.pieces === null) return [];
-  const side = l.pieces.side;
+  const side = l.pieces.board;
   return cover.flatMap((lay) => overFigures(COVER, lay, { x: corner.x, y: corner.y }, side));
 }
 

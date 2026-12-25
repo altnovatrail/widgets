@@ -239,7 +239,7 @@ export function laysBoard(scene: Scene, pieces: { readonly lays: boolean } | und
     (sheet.holds?.size ?? 0) === 0;
   return (
     !blank ||
-    scene.goal?.goal.name === "shape_fills" ||
+    ["shape_fills", "shape_left"].includes(scene.goal?.goal.name ?? "") ||
     scene.operations.some(({ op }) => op.name !== LAY_ON)
   );
 }

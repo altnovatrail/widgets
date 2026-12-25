@@ -1,0 +1,208 @@
+{
+  "description": "The fork of the lesson of cutting of grade 4: the castle's roof, a sheet of 3 by 5 seen flat, yellow but on the gap A1, A2, B1 to B4 and C2 to C4, nine squares, and two pieces, A of eight squares and B of nine, the gap as in a mirror, one at a time, with lay_on beside the polyomino, over the gap alone. A lies in the gap, C4 bare; B covers it, turned over; a lay over A is refused. A lay over meets no goal; the second sequence lays B, which meets it, the key.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 5,
+      "marks": {
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "A5": {
+          "color": "yellow"
+        },
+        "B5": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        },
+        "C5": {
+          "color": "yellow"
+        }
+      }
+    },
+    "view": "flat",
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "A2", "B1", "B2", "B3", "B4", "C2", "C3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3"]
+          }
+        ],
+        "pieces": 1
+      },
+      "lay_on": {
+        "on": "hole"
+      }
+    },
+    "goal": {
+      "polyomino_fill": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {
+        "A3": {
+          "color": "yellow"
+        },
+        "A4": {
+          "color": "yellow"
+        },
+        "A5": {
+          "color": "yellow"
+        },
+        "B5": {
+          "color": "yellow"
+        },
+        "C1": {
+          "color": "yellow"
+        },
+        "C5": {
+          "color": "yellow"
+        }
+      },
+      "polyomino": [],
+      "laid_on": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay_on": {
+            "piece": "a"
+          }
+        },
+        "state": {
+          "marks": {
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "A5": {
+              "color": "yellow"
+            },
+            "B5": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C5": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [],
+          "laid_on": {
+            "piece": "a"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b"
+          }
+        },
+        "state": {
+          "marks": {
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "A5": {
+              "color": "yellow"
+            },
+            "B5": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C5": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [],
+          "laid_on": {
+            "piece": "b"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay_on": {
+            "piece": "b",
+            "on": "a"
+          }
+        },
+        "refused": "hole-only"
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "B1", "B2", "B3", "B4", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {
+            "A3": {
+              "color": "yellow"
+            },
+            "A4": {
+              "color": "yellow"
+            },
+            "A5": {
+              "color": "yellow"
+            },
+            "B5": {
+              "color": "yellow"
+            },
+            "C1": {
+              "color": "yellow"
+            },
+            "C5": {
+              "color": "yellow"
+            }
+          },
+          "polyomino": [["A1", "A2", "B1", "B2", "B3", "B4", "C2", "C3", "C4"]],
+          "laid_on": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["figure-b"],
+    "asks": "parts",
+    "witness": {
+      "laid": [
+        {
+          "figure": "b",
+          "cells": ["A1", "A2", "B1", "B2", "B3", "B4", "C2", "C3", "C4"]
+        }
+      ]
+    }
+  }
+}

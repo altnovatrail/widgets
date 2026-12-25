@@ -5,7 +5,7 @@
 // for a reason a schema cannot say — a cell off the sheet, a mark on a hole — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
-import { views } from "./kind.js";
+import { PIECES_LINE, views } from "./kind.js";
 import type { Registry, Schema } from "./operation.js";
 import { having, OPTION, optionsSchema } from "./options.js";
 import { cellSignsSchema } from "./overlay.js";
@@ -191,6 +191,11 @@ export function cellsSchema(registry: Registry): Schema {
           "How the sheet is seen: flat, from straight above and still, its cells square, as a lesson's panel lays it under the learner's marks; a scene seen flat allows only the operations the flat panel lays. Where left out, the sheet lies on the table.",
         enum: [...views],
       },
+      [PIECES_LINE]: {
+        description:
+          "true: the pieces of a scene seen flat, the figures of its polyomino or of its options, lie in one line under the sheet, so that a phone holds the board and every piece in sight together; where they pass one line even at the least cell a finger takes, they are drawn smaller than the board's cells. No rule and no goal reads it. Where left out, the pieces are drawn at the board's cells, in as many lines as they take.",
+        const: true,
+      },
       operations: {
         description:
           "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
@@ -210,7 +215,7 @@ export function cellsSchema(registry: Registry): Schema {
       },
     },
     required: ["sheet", "operations"],
-    dependentRequired: { options_tap: ["options"] },
+    dependentRequired: { options_tap: ["options"], [PIECES_LINE]: ["view"] },
     // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
     // it. An option's are named under allOf: the option is closed where the scene lists it.
     if: {

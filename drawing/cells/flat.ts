@@ -259,7 +259,12 @@ const fillsSmall = (scene: Scene): boolean =>
  * side is a target of its cell's length. No cell of a pile's table is drawn or tapped, so its side is the largest whole one that keeps the
  * table low enough; and a sheet in one line with its clear cards takes the line's.
  */
-export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)): number {
+export const cellSide = (scene: Scene, width: number, pieces = piecesOf(scene)): number =>
+  sidesOf(scene, width, pieces).cell;
+
+/** The side of a cell of a scene's sheet on a panel of a width, and of a square of its pieces. */
+function sidesOf(scene: Scene, width: number, pieces: Pieces | undefined): SetSides {
+  const same = (cell: number): SetSides => ({ cell, square: cell });
   const on = device(width);
   const s = FLAT_SIZES[on];
   const card = cardOf(scene) !== undefined;
@@ -270,12 +275,12 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
     pieces === undefined ? width : piecesRoom(width, on) / Math.max(1, ...pieces.pieces.map(span));
   const fits = Math.min(sheet, slots);
   if (pileOf(scene) !== undefined) {
-    return Math.max(1, Math.min(s.cell, Math.floor(fits), pileCell(scene.sheet.rows, on)));
+    return same(Math.max(1, Math.min(s.cell, Math.floor(fits), pileCell(scene.sheet.rows, on))));
   }
   const cleared = overlayOf(scene);
   const inLine =
     cleared === undefined ? undefined : lineCell(cleared, scene.sheet, width - 2 * s.edge, on);
-  if (inLine !== undefined) return inLine;
+  if (inLine !== undefined) return same(inLine);
   const most = card
     ? CARD_SIZES[on].cell
     : toFill(scene)
@@ -287,8 +292,8 @@ export function cellSide(scene: Scene, width: number, pieces = piecesOf(scene)):
         : PIECE_SIZES[on].cell;
   const step = cuts(scene) ? 2 : STEP;
   const side = Math.min(most, Math.floor(fits / step) * step);
-  if (side < STEP) return Math.max(1, Math.floor(fits));
-  return pieces === undefined ? side : setSide(scene, pieces, side, width, on);
+  if (side < STEP) return same(Math.max(1, Math.floor(fits)));
+  return pieces === undefined ? same(side) : setSide(scene, pieces, side, width, on);
 }
 
 /** The most a cell's side is on a sheet with no card, no pieces and nothing to fill. */
@@ -302,31 +307,56 @@ function plainCell(scene: Scene, on: Device): number {
 /** How much smaller a cell's side is taken, in CSS px, for a set that then lies in a line less. */
 const LINE_LESS = 4;
 
+/** The least side of a piece's square where the pieces are drawn smaller than the board's cells. */
+const LEAST_SQUARE = 14;
+
+/** The side of a cell of a board, and of a square of the pieces under it. */
+interface SetSides {
+  readonly cell: number;
+  readonly square: number;
+}
+
 /**
  * A cell's side for a board and its set: the side given, or, where the two would stand taller than
  * the device's `tall`, the largest smaller one that keeps them within it, else the one they stand
  * lowest at; then a side a little smaller yet, `LINE_LESS` at most, where the set lies in a line
  * less at it: a line of slots costs far more of the panel than those pixels. Even, so that a piece
- * in its slot's middle falls on whole pixels.
+ * in its slot's middle falls on whole pixels. The pieces are drawn at the cell's side too, but on a
+ * scene that lays them in one line, where that line may ask a smaller one.
  */
-function setSide(scene: Scene, pieces: Pieces, side: number, width: number, on: Device): number {
+function setSide(scene: Scene, pieces: Pieces, side: number, width: number, on: Device): SetSides {
   const { tall } = PIECE_SIZES[on];
   const least = leastSide(scene, pieces);
   const s = FLAT_SIZES[on];
   const rows = boardLaid(scene, pieces) ? scene.sheet.rows : 0;
-  const laid = (at: number): PiecesLaid =>
-    piecesLayout(pieces, width, s.top + (rows === 0 ? 0 : rows * at + s.gap), at, on);
-  const height = (at: number): number => laid(at).bottom + s.bottom;
+  const laid = (at: number, square = at): PiecesLaid =>
+    piecesLayout(pieces, width, s.top + (rows === 0 ? 0 : rows * at + s.gap), square, on, at);
+  const height = (at: number, square = at): number => laid(at, square).bottom + s.bottom;
   let lowest = { side, height: height(side) };
   for (let at = side - 2; at >= least && lowest.height > tall; at -= 2) {
     const stands = height(at);
     if (stands < lowest.height) lowest = { side: at, height: stands };
   }
   const lines = slotLines(laid(lowest.side));
-  for (let at = lowest.side - 2; at >= Math.max(least, lowest.side - LINE_LESS); at -= 2) {
-    if (slotLines(laid(at)) < lines) return at;
+  if (scene.piecesLine === true && lines > 1) {
+    const inOne = (from: number, to: number): number | undefined => {
+      for (let at = from; at >= to; at -= 2) if (slotLines(laid(at)) === 1) return at;
+      return undefined;
+    };
+    // One line at one side is best: a piece as large as the place it is held against.
+    const both = inOne(lowest.side - 2, least);
+    if (both !== undefined) return { cell: both, square: both };
+    const square = inOne(least - 2, LEAST_SQUARE);
+    if (square !== undefined) {
+      let cell = side;
+      while (cell - 2 >= least && height(cell, square) > PIECE_SIZES[on].line) cell -= 2;
+      return { cell, square };
+    }
   }
-  return lowest.side;
+  for (let at = lowest.side - 2; at >= Math.max(least, lowest.side - LINE_LESS); at -= 2) {
+    if (slotLines(laid(at)) < lines) return { cell: at, square: at };
+  }
+  return { cell: lowest.side, square: lowest.side };
 }
 
 /** The lines a set's slots lie in: those of one line stand on one level. */
@@ -449,7 +479,7 @@ export function flatLayout(
   // Pieces with no board lie at the panel's top, where the sheet would.
   const board = boardLaid(scene, set);
   const [rows, cols] = board ? [scene.sheet.rows, scene.sheet.cols] : [0, 0];
-  const side = cellSide(scene, width, set);
+  const { cell: side, square } = sidesOf(scene, width, set);
   const thing = thingSide(side);
   const card = cardOf(scene);
   const cleared = overlayOf(scene);
@@ -566,7 +596,7 @@ export function flatLayout(
   const laid =
     set === undefined
       ? null
-      : piecesLayout(set, width, board ? rowed - s.bottom + s.gap : s.top, side, on);
+      : piecesLayout(set, width, board ? rowed - s.bottom + s.gap : s.top, square, on, side);
   // What the step shows, each where it lies with nothing hidden; the panel ends under the lowest
   // section that shows something.
   const optionRows = (told?.laid.rows ?? []).filter((row) => shows(optionPart(row.id)));

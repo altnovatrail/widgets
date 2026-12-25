@@ -199,12 +199,11 @@ export interface Goal<Options = unknown> {
    * like the others, and what shows it: each option's parameters as the goal reads them with the
    * option's operations, in the scene's order, and one answer for each. A goal that gives it, in
    * place of fits, stands beside options alone, and the kind refuses it on a scene with none. Only
-   * a scene whose every option reads is asked.
+   * a scene whose every option reads is asked. The options' IDs come beside, in the same order, for
+   * a witness that names them; a goal that cannot tell an option says why, which the kind refuses
+   * at it.
    */
-  fitsAmong?(
-    sheet: Sheet,
-    each: readonly Options[],
-  ): readonly { readonly fits: boolean; readonly witness: Witness }[];
+  fitsAmong?(sheet: Sheet, each: readonly Options[], ids: readonly string[]): readonly Told[];
   /**
    * The ID of the option the goal names, as read with that option's operations or its picture: a
    * goal that gives it stands beside options, in place of fits, the option it names the key, and a
@@ -229,6 +228,10 @@ export interface ShownOption {
 
 /** What shows a key read off the scene, in the kind's own form. */
 export type Witness = { readonly [member: string]: Json };
+
+/** Whether an option leads to a goal, and what shows it; or why the goal cannot tell it. */
+export type Told =
+  { readonly fits: boolean; readonly witness: Witness } | { readonly refused: string };
 
 /** The operations and goals of the kind, and the version of its schema they make. */
 export interface Registry {

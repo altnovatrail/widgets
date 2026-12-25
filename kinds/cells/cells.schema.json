@@ -26,6 +26,10 @@
         "flat"
       ]
     },
+    "pieces_line": {
+      "description": "true: the pieces of a scene seen flat, the figures of its polyomino or of its options, lie in one line under the sheet, so that a phone holds the board and every piece in sight together; where they pass one line even at the least cell a finger takes, they are drawn smaller than the board's cells. No rule and no goal reads it. Where left out, the pieces are drawn at the board's cells, in as many lines as they take.",
+      "const": true
+    },
     "operations": {
       "description": "The operations a learner may play on the scene, each by its name with its parameters; none, for a sheet only to look at.",
       "$ref": "#/$defs/operations",
@@ -682,6 +686,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "shape_left": {
+          "description": "Beside a task's options, each of which gives the operation polyomino one shape, its figure: the option that leads to the goal is the one left over, whose others, each once, turned and turned over as each one's polyomino allows, cover the cells to fill — each that is no hole and carries no colour, nor has a quarter coloured or cut out — and no other. The scene gives options, and its sheet a cell to fill.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "thing_at": {
           "description": "The thing that lies where the statement says, one of five ways: in a cell; one step after another from a thing; between two things; the n-th thing from an end; or where the row of a thing meets the column of another. The key is the thing's part, thing-<id>; a state meets the goal where the cell chosen holds the thing.",
           "type": "object",
@@ -1153,6 +1162,9 @@
   "dependentRequired": {
     "options_tap": [
       "options"
+    ],
+    "pieces_line": [
+      "view"
     ]
   },
   "if": {

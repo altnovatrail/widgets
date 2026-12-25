@@ -1,0 +1,262 @@
+{
+  "description": "The key's scene of the lesson of cutting of grade 4 with the own goal of its third step, polyomino_empty: a step that lays one piece of the two stands half the way, where polyomino_fill is not met, and this goal is met by every state, its key the fewest squares left bare, 0. The first sequence is the state the step expects, A over both stars, and C beside it, which the step answers in words. The second passes the other states it has words for, each lifted again: A as it is drawn and A turned over, one star hidden by each; C over both stars; B over both, two ways.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4,
+      "things": {
+        "star": {
+          "picture": "star"
+        }
+      },
+      "holds": {
+        "A4": "star",
+        "B1": "star"
+      }
+    },
+    "view": "flat",
+    "pieces_line": true,
+    "operations": {
+      "polyomino": {
+        "set": [
+          {
+            "id": "a",
+            "cells": ["A1", "B1", "C1", "C2", "D1", "D2", "D3"]
+          },
+          {
+            "id": "b",
+            "cells": ["A3", "A4", "B1", "B2", "B3", "C1", "C2", "C3", "C4"]
+          },
+          {
+            "id": "c",
+            "cells": ["A1", "A2", "B1", "B2", "B3", "C1", "C2", "C3", "C4"]
+          },
+          {
+            "id": "d",
+            "cells": ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2"]
+          }
+        ],
+        "pieces": 2
+      }
+    },
+    "goal": {
+      "polyomino_empty": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "polyomino": []
+    },
+    "goal": true
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "C1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B1", "B2", "C1"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [
+            ["A1", "A2", "A3", "A4", "B1", "B2", "C1"],
+            ["B3", "B4", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "B1", "C1", "C2", "D1", "D2", "D3"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "B1", "C1", "C2", "D1", "D2", "D3"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B3", "B4", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B3", "B4", "C4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C1", "C2"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C1", "C2"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C3", "C4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lay": {
+              "cells": ["A3", "A4", "B1", "B2", "B3", "C1", "C2", "C3", "C4"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": [["A3", "A4", "B1", "B2", "B3", "C1", "C2", "C3", "C4"]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "polyomino": {
+            "lift": {
+              "cell": "A3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "polyomino": []
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 0,
+    "asks": "min",
+    "witness": {
+      "path": [
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C1", "C2"]
+            }
+          }
+        },
+        {
+          "polyomino": {
+            "lay": {
+              "cells": ["B4", "C3", "C4", "D1", "D2", "D3", "D4"]
+            }
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "polyomino": [
+          ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C1", "C2"],
+          ["B4", "C3", "C4", "D1", "D2", "D3", "D4"]
+        ]
+      }
+    ]
+  }
+}

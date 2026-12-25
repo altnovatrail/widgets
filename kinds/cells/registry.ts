@@ -42,6 +42,7 @@ import { rectangle, rectangleAreaPerimeter } from "./rectangle.js";
 import { polyominoFill } from "./set.js";
 import { colorMore } from "./share.js";
 import { sieve, sieveLeast } from "./sieve.js";
+import { shapeLeft } from "./spare.js";
 import { step, stepOn, stepReach, stepReachThing } from "./step.js";
 import { strip, stripDone, stripEnd, stripFaces, stripTo } from "./strip.js";
 import { mirrorSymmetric, quarterTurnSymmetric } from "./symmetric.js";
@@ -118,6 +119,7 @@ export const registry: Registry = {
     polyominoFill,
     shapeFills,
     oddShape,
+    shapeLeft,
     thingAt,
     thingCount,
     stripEnd,

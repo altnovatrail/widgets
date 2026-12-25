@@ -1,0 +1,62 @@
+{
+  "description": "A piece left over the kind refuses: beside a scene with no cell to fill, of an option that gives two shapes, and of one that gives none.",
+  "scene": {
+    "sheet": {
+      "rows": 1,
+      "cols": 2,
+      "marks": {
+        "A1": {
+          "color": "blue"
+        },
+        "A2": {
+          "color": "blue"
+        }
+      }
+    },
+    "operations": {},
+    "options": [
+      {
+        "id": "a",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"], ["A1", "B1", "B2"]]
+          }
+        }
+      },
+      {
+        "id": "b",
+        "operations": {
+          "polyomino": {
+            "shapes": [["A1", "A2"]]
+          }
+        }
+      },
+      {
+        "id": "c",
+        "operations": {}
+      }
+    ],
+    "goal": {
+      "shape_left": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/shape_left",
+        "message": "every cell is a hole or carries a colour, so there is no cell to fill"
+      },
+      {
+        "path": "/goal/shape_left",
+        "message": "with the option a, the operation polyomino gives one shape, the figure an option shows"
+      },
+      {
+        "path": "/goal/shape_left",
+        "message": "with the option c, the scene allows no operation polyomino, so no figure is given"
+      }
+    ]
+  }
+}
