@@ -8,6 +8,7 @@ import { balance } from "../../kinds/balance/index.ts";
 import type { Scene } from "../../kinds/balance/kind.ts";
 import { hit, type Target, tap, tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
+import type { TrialTarget } from "./trialGesture.ts";
 import type { WeighTarget } from "./weighGesture.ts";
 
 const read = (input: unknown): Scene => {
@@ -38,10 +39,11 @@ const chain = read({
   order: { places: 3 },
   goal: { order: "heaviest-first" },
 });
-type Tapped = Exclude<Target, WeighTarget>;
+type Tapped = Exclude<Target, WeighTarget | TrialTarget>;
 const target = (scene: Scene, id: string): Tapped => {
   const found = targets(scene, layout(scene, 306, "en")).find((t) => t.id === id);
   if (found === undefined || "held" in found || "share" in found) throw new Error(id);
+  if ("alike" in found || "weigh" in found) throw new Error(id);
   return found;
 };
 const centre = (t: Target) => ({ x: t.box.x + t.box.width / 2, y: t.box.y + t.box.height / 2 });
@@ -272,7 +274,7 @@ describe("every target on every scene vector", () => {
     });
 
   test.each([306, 640])(
-    "is at least 36 by 36, a shape or a number of rows 28 by 28, one of a row that shrinks and a thing on a pan 24 by 24, as a finger needs, and apart, at %i CSS px",
+    "is at least 36 by 36, a shape or a number of rows 28 by 28, one of a row that shrinks and a thing to weigh 24 by 24, as a finger needs, and apart, at %i CSS px",
     { timeout: 60_000 },
     (width) => {
       let rows = 0;
@@ -282,7 +284,12 @@ describe("every target on every scene vector", () => {
         if (l.rows !== null && scene.box.length > 0) rows += 1;
         if (scene.moves.length > 0 && l.rows === null) weighed += 1;
         for (const t of targets(scene, l)) {
-          const least = "held" in t || (l.rows?.scale ?? 1) < 1 ? 24 : l.rows === null ? 36 : 28;
+          const least =
+            "held" in t || "alike" in t || (l.rows?.scale ?? 1) < 1
+              ? 24
+              : l.rows === null
+                ? 36
+                : 28;
           expect(t.box.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(t.box.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(hit(scene, l, centre(t))?.id, file).toBe(t.id);

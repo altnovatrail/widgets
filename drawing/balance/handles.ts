@@ -5,12 +5,20 @@
 // shape's number supposed, some of a thing supposed off one pan or put on it —; a row added into the
 // new row or taken off it, and half of it taken or the shape left in it shared; the moves on the
 // balances, a thing or several of it off both pans, put by what weighs
-// it or the pans shared, as the learner makes them by taps; and
+// it or the pans shared, as the learner makes them by taps; a thing put on a pan or beside the balance
+// and the pans weighed, where the learner weighs; and
 // the solver's showings read off the scene: what the balances tell, the shapes' numbers and the
 // answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 import file from "../../kinds/balance/balance.handles.json" with { type: "json" };
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
-import { ASKED, buttonPart, isRows, placePart, weighsAsked } from "../../kinds/balance/parts.js";
+import {
+  ASKED,
+  buttonPart,
+  isRows,
+  placePart,
+  WEIGH,
+  weighsAsked,
+} from "../../kinds/balance/parts.js";
 import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, specIn } from "../handles.js";
@@ -51,6 +59,7 @@ function namesHidden(hand: Hand<Scene, State, Move, Showings>, move: Move): bool
   if ("halve" in move || ("share" in move && move.share === true)) {
     return scene.join && hides(buttonPart(scene));
   }
+  if ("weigh" in move) return scene.alike !== null && hides(WEIGH);
   if ("choose" in move) return option(move.choose) || number(move.choose);
   if ("order" in move) return option(move.order.thing);
   if ("swap" in move && typeof move.swap !== "string") return number(move.swap.number);
@@ -178,6 +187,17 @@ export const balanceHandles: readonly BalanceHandle[] = [
   moveHandle(spec("join"), (args) => ({ join: args.row as number })),
   tapHandle("halve", () => ({ halve: true })),
   tapHandle("suppose", supposed),
+  moveHandle(spec("put"), (args) => ({
+    put: args.thing as number,
+    on: args.on as "left" | "right" | "beside",
+  })),
+  tapHandle(
+    "weigh",
+    (args): Move =>
+      args.left === undefined
+        ? { weigh: true }
+        : { weigh: { left: args.left as number[], right: args.right as number[] } },
+  ),
   showing("show_steps", stepsShown),
   showing("show_values", valuesShown),
   showing("show_answer", answerShown),

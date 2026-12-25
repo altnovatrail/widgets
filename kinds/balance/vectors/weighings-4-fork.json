@@ -1,0 +1,224 @@
+{
+  "description": "Развилка of grade 4's lesson weighings, \"How many of eight rings are laid on each pan first?\": each option its first weighing, with the answer that leaves the most. Four against four leave four, the higher pan's; three against three leave three, the higher pan's, not the two beside; one against one, level, leaves six.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "H"],
+      "odd": "lighter",
+      "log": 3
+    },
+    "goal": {
+      "possible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3, 4],
+            "right": [5, 6, 7, 8]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3, 4],
+          "right": [5, 6, 7, 8],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3, 4],
+              "right": [5, 6, 7, 8],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [5, 6],
+            "right": [7, 8]
+          }
+        },
+        "state": {
+          "left": [5, 6],
+          "right": [7, 8],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3, 4],
+              "right": [5, 6, 7, 8],
+              "tilt": "left"
+            },
+            {
+              "left": [5, 6],
+              "right": [7, 8],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [5],
+            "right": [6]
+          }
+        },
+        "state": {
+          "left": [5],
+          "right": [6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3, 4],
+              "right": [5, 6, 7, 8],
+              "tilt": "left"
+            },
+            {
+              "left": [5, 6],
+              "right": [7, 8],
+              "tilt": "left"
+            },
+            {
+              "left": [5],
+              "right": [6],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [4],
+            "right": [5]
+          }
+        },
+        "state": {
+          "left": [4],
+          "right": [5],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            },
+            {
+              "left": [4],
+              "right": [5],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [2]
+          }
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6]
+            }
+          },
+          "answer": "left"
+        },
+        {
+          "move": {
+            "weigh": {
+              "left": [4],
+              "right": [5]
+            }
+          },
+          "answer": "level"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [4],
+        "right": [5],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6],
+            "tilt": "left"
+          },
+          {
+            "left": [4],
+            "right": [5],
+            "tilt": "level"
+          }
+        ]
+      }
+    ]
+  }
+}

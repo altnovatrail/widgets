@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R296.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R297.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -2050,7 +2050,7 @@
 - the sum as an equation on the core of exact arithmetic — no move to show or hint, a second solver beside the balances;
 - the row with one shape unknown first, or a share before a thing off both pans, as the order — on alike rows the two solutions start apart, so either order follows one of them and leaves the other;
 - an order of moves set by the scene — a member for a walkthrough alone, which the key and the hint never read;
-- an adversary that chooses how a weighing comes out, now — no grade-1 task asks it, and it waits on the core of games, which `boxes` needs first.
+- an adversary that chooses how a weighing comes out, on these balances — the tasks give them weighed and the learner reads them; the weighing the learner makes is a scene of things alike.
 
 — *Consequence:* `kinds/balance/scene.ts`; `kinds/balance/level.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/kind.test.ts`; `kinds/balance/rows.test.ts`; `kinds/balance/vectors/*.json`; `docs/architecture.md`.
 
@@ -6793,3 +6793,34 @@
 - a bar of words for the card chosen — the panel grew and shrank at every tap.
 
 — *Consequence:* `kinds/line/pairs.ts`; `kinds/line/pair.ts`; `kinds/line/lists.ts`; `kinds/line/next.ts`; `kinds/line/common.ts`; `kinds/line/line.ts`; `kinds/line/pattern.ts`; `kinds/line/suppose.ts`; `kinds/line/parts.ts`; `kinds/line/kind.ts`; `kinds/line/registry.ts`; `kinds/line/schema.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; `kinds/line/vectors/patterns-4-*.json`, `remainders-4-*.json` and the refusals beside them; `drawing/line/pairs.ts`; `drawing/line/lists.ts`; `drawing/line/shared.ts`; `drawing/line/layout.ts`; `drawing/line/picture.ts`; `drawing/line/gesture.ts`; `drawing/line/showing.ts`; `drawing/line/rule.ts`; `drawing/line/handles.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/text.ts`; `drawing/line/style.css`; `template/line-patterns-4.engines.test.ts`; `template/line-remainders-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The learner's own weighing of `balance`
+
+**R296. A scene of `balance` may lay, in place of things and balances, 3 to 12 things alike by their letters, one of them lighter or heavier, `alike`: the learner puts them on the pans by taps and weighs them by the button «Взвесить», and the balance answers against the learner, by the core of games. The state holds the pans, whether they are weighed as they lie, and the log. The goals are `possible`, at most so many things that can still be the one, whose key is the fewest weighings that are sure; `laid`, so many on each pan; and `weighed`, the first weighing's size, whose key is how many it leaves at worst.**
+
+- **The answer** is the one after which the most weighings are still needed, then the one that leaves the most things, then level. The game's states are two counts, how many things are possible and how many weighings are made.
+- **The things stay on the pans** after a weighing, tilted as it came out, and the next thing put empties them.
+- **A tap needs no pan chosen**: a thing goes on the pan with fewer, and off the pan it lies on.
+- **The log says what was weighed and how it came out**, and never which things are cleared.
+- **Laid is not weighed**: the balance hangs level until the button is pressed.
+
+— *Why:* spec's map of the lessons of grade 4 teaches that a weighing has three answers and that "sure" means the worst of them: a balance that answered by a thing chosen beforehand would let a child find the ring in one weighing of one against one and believe it a method. Against the learner that weighing leaves seven of nine. Which letters lie where changes nothing the game asks, so counts keep it to a few dozen states, where sets of letters of twelve things would be hundreds of thousands. The value alone does not choose the answer: of eight rings four against four and three against three both need one weighing more, and the map's fork compares what they leave, 4 and 3; a tie of the values goes to the answer that leaves more. A step before the button and the step after it ask different things of one set of rings, so each has a goal, and the lesson expects no letters. The things' places beside the balance stay, dashed, so the eye finds a letter where it stood. One thing on a pan tips a real balance, and a beam that swung at each tap would look as an answer.
+
+— *Rejected:*
+- a kind of its own — the balance, its pans, its things and its words are `balance`'s;
+- a member beside `things` and `balances`, on the scenes there are — every one of their rules, from the sound moves to the untold answer, is about balances given;
+- the one apart drawn by the seed — a lucky weighing meets the goal, and a step's expected answer would differ from child to child;
+- the sets of possible letters as the game's states — the same values at a thousand times the size;
+- each thing's letter in the search core's graph — the same, and a hint gains only a path a child has no reason to follow to the letter;
+- letters by the kind, A to L — the statement of a Russian task says А, Б, В;
+- a thing dragged to a pan — a finger on the sheet drags the page;
+- a pan chosen first, then things — two taps where which pan a thing goes on is no question of the task;
+- the pans emptied as soon as they are weighed — the answer is gone before it is read;
+- whether the pans are weighed told by their matching the log's last line — a learner who lays A and B again on the way to A, C against B, D would see the old answer, and lose both at the next tap;
+- a weighing of unlike pans taken — it tells nothing whatever it answers, and the words under the panel say so sooner;
+- a weighing of things cleared refused — that it tells nothing is the learner's to see;
+- the cleared things crossed out or faded by the panel — working them out is the lesson's third step;
+- the solver's showing of the possible things — no lesson asks it, and it does that same step for the child;
+- a key of `weighed` read off the log — it would name the answer of one weighing, not the worst.
+
+— *Consequence:* `kinds/balance/alike.ts`; `kinds/balance/trial.ts`; `kinds/balance/alikeSchema.ts`; `kinds/balance/scene.ts`; `kinds/balance/kind.ts`; `kinds/balance/parts.ts`; `kinds/balance/schema.ts`; `kinds/balance/balance.schema.json`; `kinds/balance/balance.handles.json`; `kinds/balance/trial.test.ts`; `kinds/balance/vectors/weighings-*.json`; `drawing/balance/hang.ts`; `drawing/balance/trialLayout.ts`; `drawing/balance/trialGesture.ts`; `drawing/balance/trialShowing.ts`; `drawing/balance/layout.ts`; `drawing/balance/gesture.ts`; `drawing/balance/showing.ts`; `drawing/balance/picture.ts`; `drawing/balance/handles.ts`; `drawing/balance/text.ts`; `drawing/balance/balanceDrawing.ts`; `drawing/balance/style.css`; `drawing/balance/sample.ts`; `drawing/balance/play.engines.ts`; their tests, `drawing/balance/trialPanel.test.ts` among them; `template/balance-weighings-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

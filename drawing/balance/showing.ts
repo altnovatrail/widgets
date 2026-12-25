@@ -8,7 +8,15 @@
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isWeighed } from "../../kinds/balance/level.js";
-import { ASKED, HALVE, rowItemsOf, SHARE, sharePart } from "../../kinds/balance/parts.js";
+import {
+  ASKED,
+  HALVE,
+  rowItemsOf,
+  SHARE,
+  sharePart,
+  trialPart,
+  WEIGH,
+} from "../../kinds/balance/parts.js";
 import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -18,6 +26,7 @@ import { type Layout, type PanelPart, panelParts } from "./layout.js";
 import type { Shown } from "./picture.js";
 import { rowLooks, rowsHeldOf } from "./rowShowing.js";
 import { type Language, said, thingWord } from "./text.js";
+import { trialLooks } from "./trialShowing.js";
 import type { Held as Picked } from "./weighGesture.js";
 
 /** What a state shows on the panel: what is chosen, the row, the thing supposed and the breaks. */
@@ -75,6 +84,10 @@ export function shownParts(
     const looks = rowLooks(scene, l.rows, rowsHeldOf(scene, state), lang);
     return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
   }
+  if (l.trial !== null) {
+    const looks = trialLooks(l.trial, lang);
+    return panelParts(scene, l, lang).map((p) => ({ ...p, look: looks.get(p.id) ?? "" }));
+  }
   const held = heldOf(scene, state);
   const w = said(lang);
   const looks = new Map<string, string>();
@@ -104,7 +117,8 @@ export function shownParts(
  * tap's, and mark none either. On the balances, a move off marks both pans of its balance, a swap
  * the balance the thing lies on, or the "?", and the balance that weighs it, and a share its
  * balance's pill: which copy a tap takes is the state's, and a step marks where to tap. On the new row,
- * the row added, taken off or taken out, and its button.
+ * the row added, taken off or taken out, and its button. Where the learner weighs, the thing put or the
+ * button; the pans a fork's option lays and weighs at once are no tap's.
  */
 export const tapped =
   (scene: Scene) =>
@@ -114,6 +128,8 @@ export const tapped =
     if (typeof move.join === "number") return [`row-${move.join}`];
     if (move.halve === true) return [HALVE];
     if (move.share === true) return [SHARE];
+    if (move.weigh === true) return [WEIGH];
+    if (typeof move.put === "number") return [trialPart(move.put)];
     if (typeof move.off === "string") return [`b${move.balance}-left`, `b${move.balance}-right`];
     if (typeof move.swap === "string") {
       return [move.balance === "?" ? ASKED : `b${move.balance}`, `b${move.by}`];
@@ -199,8 +215,8 @@ const OUT: Readonly<Record<string, number>> = {
 const OUT_ON_ROWS: Readonly<Record<string, number>> = { supposed: -1, break: 1 };
 
 /**
- * How far out a mark lies on a whole row, and on the button, where the scene joins its rows, which lie
- * so close that a mark farther out would cross the items of the next.
+ * How far out a mark lies on a whole row, and on the button, where the scene joins its rows, and on every
+ * part where the learner weighs things alike, which lie so close that a mark farther out would cross the items of the next.
  */
 const OUT_WHERE_JOINED: Readonly<Record<string, number>> = {
   cursor: 0,
@@ -212,7 +228,7 @@ const OUT_WHERE_JOINED: Readonly<Record<string, number>> = {
 /**
  * The rectangle a mark is drawn on, round its part's box, with its corners' radius: an option's
  * and a number's of the box a pill's, round at its ends, and the button's of the new row, every other
- * part's a rounded box. `joins` says the panel lays the new row.
+ * part's a rounded box. `joins` says the panel lays the new row, or things alike to weigh.
  */
 export function markBox(
   id: string,
@@ -223,7 +239,8 @@ export function markBox(
   const close = joins && !id.startsWith("number-") ? OUT_WHERE_JOINED[kind] : undefined;
   const onRow = id.startsWith("row-") ? OUT_ON_ROWS[kind] : undefined;
   const out = close ?? onRow ?? OUT[kind] ?? 6;
-  const pill = id.startsWith("option-") || id.startsWith("number-") || id === HALVE || id === SHARE;
+  const pill =
+    id.startsWith("option-") || id.startsWith("number-") || [HALVE, SHARE, WEIGH].includes(id);
   const r = (pill ? box.height / 2 : 6) + out;
   return {
     x: box.x - out,

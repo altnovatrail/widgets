@@ -6,11 +6,13 @@
 // balls, things asked whose number the balances leave open, an answer the options lack, a chain the
 // steps leave open, words of an option the scene lacks, places past its things, rows that tell no
 // shape one at a time, a count the balances leave open, an answer the box lacks, a pan that only
-// takes away — may still match it.
+// takes away, more things asked on a pan than half of those alike — may still match it.
 import { untoldKeySchema } from "../../cores/constraints.js";
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, lookForms, maxIdLength, maxWords, pictures } from "../line/things.js";
+import { alikeGoals } from "./alike.js";
+import { alikeGoalSchemas, alikeMoves, alikeSchema, alikeState } from "./alikeSchema.js";
 import {
   extremes,
   maxBalances,
@@ -37,7 +39,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.20";
+export const version = "1.21";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -133,6 +135,12 @@ const thingCount = (description: string): Schema => ({
   minimum: 1,
   maximum: maxCount,
 });
+
+// The members of a scene that stand beside its things and balances, with them.
+const besideBalances = [
+  ...["things", "balances", "options", "moves", "fixed", "box"],
+  ...["words", "order", "suppose", "join"],
+];
 
 // Two members a scene never gives together.
 const apart = (a: string, b: string, description: string): Schema => ({
@@ -372,14 +380,54 @@ export function balanceSchema(): Schema {
       },
       goal: {
         description:
-          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds.",
+          "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds; or, of a weighing of the learner's own, things laid on the pans, how many can still be the one, or the one found.",
         $ref: "#/$defs/goal",
         unevaluatedProperties: false,
       },
+      alike: alikeSchema,
     },
-    required: ["things", "balances"],
     dependentRequired: { words: ["options"], order: ["options"] },
     allOf: [
+      {
+        description:
+          "Things and balances with what stands beside them, or things alike with what their weighing is asked.",
+        anyOf: [
+          {
+            description: "Things and balances.",
+            properties: {
+              things: { description: "The things." },
+              balances: { description: "The balances." },
+            },
+            required: ["things", "balances"],
+            not: {
+              description: "What a weighing of the learner's own takes.",
+              anyOf: [
+                has("alike", "Things alike."),
+                goalOf("A goal of such a weighing.", ...alikeGoals.map((goal) => `${goal}-goal`)),
+              ],
+            },
+          },
+          {
+            ...has("alike", "Things alike alone."),
+            allOf: [
+              {
+                description: "No member of balances the scene lays.",
+                not: {
+                  description: "One of them.",
+                  anyOf: besideBalances.map((member) => has(member, `The member ${member}.`)),
+                },
+              },
+              {
+                description: "A goal of their weighing, or none.",
+                anyOf: [
+                  lacks("goal", "No goal."),
+                  goalOf("A goal of theirs.", ...alikeGoals.map((goal) => `${goal}-goal`)),
+                ],
+              },
+            ],
+          },
+        ],
+      },
       {
         description: "A goal of the chain needs the row.",
         anyOf: [
@@ -740,13 +788,15 @@ export function balanceSchema(): Schema {
           },
           {
             ...goalOf(
-              "A goal of a count, a number, the shapes' numbers or the new row.",
+              "A goal of a count, a number, the shapes' numbers, the new row or things alike.",
               "count-goal",
               "weight-goal",
               "values-goal",
               "joined-goal",
+              ...alikeGoals.map((goal) => `${goal}-goal`),
             ),
-            description: "A goal of a count, a number, the shapes' numbers or the new row.",
+            description:
+              "A goal of a count, a number, the shapes' numbers, the new row or things alike.",
           },
           {
             description: "Options.",
@@ -887,8 +937,9 @@ export function balanceSchema(): Schema {
         },
         required: ["joined"],
       },
+      ...alikeGoalSchemas,
       goal: {
-        description: "A goal, one of seven.",
+        description: "A goal, one of ten.",
         oneOf: [
           { description: "The heaviest or the lightest thing.", $ref: "#/$defs/which-goal" },
           { description: "The chain, heaviest first.", $ref: "#/$defs/order-goal" },
@@ -897,6 +948,9 @@ export function balanceSchema(): Schema {
           { description: "A number.", $ref: "#/$defs/weight-goal" },
           { description: "The shapes' numbers.", $ref: "#/$defs/values-goal" },
           { description: "The new row.", $ref: "#/$defs/joined-goal" },
+          { description: "Things alike laid on the pans.", $ref: "#/$defs/laid-goal" },
+          { description: "How many can still be the one.", $ref: "#/$defs/weighed-goal" },
+          { description: "The one found.", $ref: "#/$defs/possible-goal" },
         ],
       },
       held: {
@@ -930,8 +984,9 @@ export function balanceSchema(): Schema {
       },
       move: {
         description:
-          "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; or a move of the box.",
+          "A tap on an option, by its ID, or on a number of the box: the one chosen tapped again is let go; a move on the balances; a move of the box; or a move of the learner's own weighing.",
         oneOf: [
+          ...alikeMoves,
           {
             description: "A tap on an option, or on a number of the box.",
             type: "object",
@@ -1111,8 +1166,10 @@ export function balanceSchema(): Schema {
         ],
       },
       state: {
-        description: "The option chosen, or the balances as the learner's moves leave them.",
+        description:
+          "The option chosen, the balances as the learner's moves leave them, or the learner's own weighings.",
         oneOf: [
+          alikeState,
           {
             description:
               "The option or the number of the box chosen, and where the scene lays them, the row of the chain, the numbers written, what is taken off and the supposition.",
@@ -1331,7 +1388,7 @@ export function balanceSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; or unreachable, where no moves reach it.",
+          "The key of a scene, the form of the kind solver's proof: the part of the option of the thing the balances make the heaviest or the lightest, or of the ball apart; untold, where two sets of weights that fit every balance, or two balls, answer apart; the fewest moves to the row of the chain, to the shapes' numbers written or to the new row asked; the number of the box the rows tell; how many of a thing weigh as much as the things asked, or the number they stand for, the one measure of a goal of a count or a number; of things alike the learner weighs, the fewest moves that lay so many on each pan, how many can still be the one after a weighing, or the fewest weighings that are sure whatever the balance answers; or unreachable, where no moves reach it.",
         oneOf: [
           // The search core's whole number — the fewest moves, or a number read off the rows — and
           // its unreachable.

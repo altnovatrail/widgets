@@ -1,0 +1,123 @@
+{
+  "description": "Загадка of grade 4's lesson weighings, \"How many weighings are sure to find the light ring?\": three rings, one lighter, and a log with room for one weighing. One ring against one leaves one whatever the balance answers; here it is level, and the third is the light one.",
+  "scene": {
+    "alike": {
+      "look": {
+        "picture": "ring"
+      },
+      "letters": ["A", "B", "C"],
+      "odd": "lighter",
+      "log": 1
+    },
+    "goal": {
+      "possible": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": [],
+      "right": [],
+      "weighed": false,
+      "log": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "put": 1,
+          "on": "left"
+        },
+        "state": {
+          "left": [1],
+          "right": [],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 2,
+          "on": "right"
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": true
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 3,
+          "on": "left"
+        },
+        "state": {
+          "left": [3],
+          "right": [],
+          "weighed": false,
+          "log": [
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "weigh": {
+              "left": [1],
+              "right": [2]
+            }
+          },
+          "answer": "level"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": [1],
+        "right": [2],
+        "weighed": true,
+        "log": [
+          {
+            "left": [1],
+            "right": [2],
+            "tilt": "level"
+          }
+        ]
+      }
+    ]
+  }
+}

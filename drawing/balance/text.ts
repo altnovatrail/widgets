@@ -1,7 +1,7 @@
 // The panel's words in the text language: the parts' labels for a screen reader and the log
 // of calls — a balance by its number, a pan by its side and whether it is lower, higher or level, a
 // thing by its word, a place of the row and the gap between two, a row of shapes, its sides, its
-// "=" and its "?", the new row with its button —, the words of the options that
+// "=" and its "?", the new row with its button, a weighing the learner makes —, the words of the options that
 // are no thing where the scene gives none, what a part shows of the state, and what the panel says
 // to a screen reader of its keys, of a place chosen and of a tap the rules refused. A language it
 // lacks falls back to English.
@@ -101,8 +101,22 @@ const words = {
       "row-shared": "The new row is shared: tap “Share” to give the share back first.",
       "two-shapes": "The new row holds different shapes: take a row off it first.",
       "one-left": "One shape is left in the new row: there is nothing to share.",
+      "pan-full": "The pans are full: weigh what lies there, or take a thing off.",
+      "pans-empty": "The pans are empty: tap a thing to put it there.",
+      "unlike-pans": "The pans hold different numbers of things: put as many on each.",
+      "weighed-already": "This is weighed already: tap a thing to start the next weighing.",
+      "log-full": "No weighings are left: undo one to weigh in another way.",
     },
     minus: "minus",
+    trial: "A balance and things to weigh.",
+    trialKeys:
+      "Arrows move among the things and the button “Weigh”; Enter or Space puts a thing on the pan with fewer, and takes one off a pan.",
+    weigh: "Weigh",
+    weighing: "Weighing",
+    tilts: { level: "Level", left: "The left pan is lower", right: "The right pan is lower" },
+    beside: "Beside the balance",
+    onPan: { left: "on the left pan", right: "on the right pan" },
+    against: "against",
   },
   ru: {
     balance: "Весы",
@@ -183,8 +197,22 @@ const words = {
       "row-shared": "Новый ряд поделён: сначала нажми «Поделить», чтобы вернуть его.",
       "two-shapes": "В новом ряду разные фигуры: сначала вычти из него ряд.",
       "one-left": "В новом ряду одна фигура: делить нечего.",
+      "pan-full": "Чаши полны: взвесь или сними что-нибудь с чаши.",
+      "pans-empty": "Чаши пусты: нажми на вещь, чтобы положить её туда.",
+      "unlike-pans": "На чашах не поровну: положи на каждую одинаковое число вещей.",
+      "weighed-already": "Это уже взвешено: нажми на вещь, чтобы начать новое взвешивание.",
+      "log-full": "Взвешиваний не осталось: отмени одно, чтобы взвесить по-другому.",
     },
     minus: "минус",
+    trial: "Весы и вещи для взвешивания.",
+    trialKeys:
+      "Стрелки ведут по вещам и кнопке «Взвесить»; Enter или пробел кладёт вещь на чашу, где их меньше, и снимает вещь с чаши.",
+    weigh: "Взвесить",
+    weighing: "Взвешивание",
+    tilts: { level: "Поровну", left: "Левая чаша ниже", right: "Правая чаша ниже" },
+    beside: "Рядом с весами",
+    onPan: { left: "на левой чаше", right: "на правой чаше" },
+    against: "против",
   },
 } as const;
 
@@ -201,6 +229,22 @@ export const balanceLabel = (n: number, lang: Language): string => `${words[lang
 export function panLabel(n: number, side: Side, tilt: Tilt, lang: Language): string {
   const w = words[lang];
   return `${balanceLabel(n, lang)}, ${w.pan[side]}, ${w.hang[hangOf(side, tilt)]}`;
+}
+
+/** A pan of the balance the learner weighs on. */
+export const trialPanLabel = (side: Side, lang: Language): string =>
+  `${words[lang].balance}, ${words[lang].pan[side]}`;
+
+/** Why the rules refuse a tap where the learner weighs: the words the line under the panel may hold. */
+export function trialWords(lang: Language): readonly string[] {
+  const { why } = words[lang];
+  return [
+    why["pan-full"],
+    why["pans-empty"],
+    why["unlike-pans"],
+    why["weighed-already"],
+    why["log-full"],
+  ];
 }
 
 /** A place of the row of the chain, counted from 1. */

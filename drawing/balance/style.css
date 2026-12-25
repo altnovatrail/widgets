@@ -203,6 +203,14 @@ body {
 [data-host-moves] :is(.halve, .halve-words) {
   visibility: hidden;
 }
+/* The log of the weighings the learner makes: the letters on each pan and the answer in words. */
+.log-letters {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.log-words {
+  fill: var(--muted);
+}
 /* The word beside a row that a shape's number supposed breaks, in the red of its "=", from the
    point it begins at. */
 .row-note {

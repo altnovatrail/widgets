@@ -9,6 +9,7 @@ import { breaksOf } from "../../kinds/balance/chain.js";
 import { balance } from "../../kinds/balance/index.js";
 import { isRows } from "../../kinds/balance/parts.js";
 import type { Goal } from "../../kinds/balance/scene.js";
+import { isTrial } from "../../kinds/balance/trial.js";
 import { layout } from "./layout.js";
 import type { LaidRows } from "./rows.js";
 
@@ -35,6 +36,8 @@ export const SAMPLE: readonly string[] = [
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
   "shape-sums-suppose-number.json",
+  "weighings-4-key-laid.json",
+  "weighings-4-key.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */
@@ -69,6 +72,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   const read = balance.read(vector.scene);
   if (!read.ok) return found;
   const scene = read.scene;
+  if (isTrial(scene)) return trialThings(vector, found);
   const l = layout(scene, PLAYED_AT, "en");
   if (l.rows !== null) return rowThings(vector, l.rows, scene.goal, found);
   found.add(l.beside ? "balances side by side" : "balances one under another");
@@ -124,6 +128,28 @@ export function things(vector: Sampled): ReadonlySet<string> {
       if ("share" in move) found.add("share");
       chosen = step.state.chosen;
       row = isObject(step.state.order) ? step.state.order : {};
+    }
+  }
+  return found;
+}
+
+/**
+ * What a vector of the learner's own weighing plays, its panel drawn alike whatever the goal asks: a
+ * thing put on a pan or taken off it, and the pans weighed, level or tipped, by the button or laid and
+ * weighed at once.
+ */
+function trialThings(vector: Sampled, found: Set<string>): ReadonlySet<string> {
+  found.add("things alike to weigh");
+  for (const sequence of vector.sequences) {
+    for (const step of sequence) {
+      if (!isObject(step.state) || !isObject(step.move)) continue;
+      const { move, state } = step;
+      if ("put" in move) found.add(move.on === "beside" ? "a thing taken off" : "a thing put");
+      const last = Array.isArray(state.log) ? (state.log.at(-1) as unknown) : undefined;
+      if ("weigh" in move && isObject(last)) {
+        found.add(last.tilt === "level" ? "weighed, level" : "weighed, tipped");
+        if (isObject(move.weigh)) found.add("laid and weighed at once");
+      }
     }
   }
   return found;

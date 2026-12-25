@@ -106,6 +106,7 @@ describe("the button that shares the new row", () => {
     expect(found.map(({ id }) => id).slice(0, 4)).toEqual(["row-1", "row-2", "share", "number-12"]);
     const moves = found.slice(1, 3).map((target) => {
       if ("held" in target || "share" in target) throw new Error("a target of balances");
+      if ("alike" in target || "weigh" in target) throw new Error("a target of a weighing");
       return tapOn(key, target, null).move;
     });
     expect(moves).toEqual([{ join: 2 }, { share: true }]);

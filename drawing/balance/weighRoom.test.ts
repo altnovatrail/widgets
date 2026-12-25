@@ -271,7 +271,7 @@ describe("the numbers beside balances", () => {
     const l = layout(riddle, 306, "en");
     const all = targets(riddle, l);
     expect(all.map((t) => t.id)).toEqual(["number-3", "number-4", "number-7", "number-11"]);
-    const seven = all[2] as Exclude<(typeof all)[number], { held: unknown } | { share: unknown }>;
+    const seven = all[2] as Parameters<typeof tapOn>[1];
     expect(tapOn(riddle, seven, null)).toMatchObject({ move: { choose: 7 } });
     const state = play(riddle, [{ choose: 7 }]);
     const held = heldOf(riddle, state);
