@@ -1,0 +1,114 @@
+{
+  "description": "The second step of the fork of the lesson fractions, grade 4: the same bar of 8 equal units with the 120 over the first 3, now with a \"?\" under all of it: 320. 960 is eight parts of 120, 160 is 120 and one part more, 40 is one part.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "cards",
+          "label": "All the postcards",
+          "units": 8
+        }
+      ],
+      "braces": [
+        {
+          "over": "cards",
+          "from": 1,
+          "to": 3,
+          "number": 120
+        },
+        {
+          "over": "cards",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "40",
+          "label": "40"
+        },
+        {
+          "id": "160",
+          "label": "160"
+        },
+        {
+          "id": "320",
+          "label": "320"
+        },
+        {
+          "id": "960",
+          "label": "960"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "960"
+        },
+        "state": {
+          "chosen": "960"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "160"
+        },
+        "state": {
+          "chosen": "160"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "state": {
+          "chosen": "40"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "320"
+        },
+        "state": {
+          "chosen": "320"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 40
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 320,
+    "asks": "value",
+    "witness": {
+      "unit": 40,
+      "bars": {
+        "cards": 320
+      }
+    }
+  }
+}

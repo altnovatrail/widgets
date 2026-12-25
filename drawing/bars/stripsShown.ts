@@ -140,20 +140,11 @@ function braceFigures(brace: LaidBrace, answer: number | null): Drawn[] {
   const said = answer === null ? text : String(answer);
   const x = brace.side === "beside" ? besideAt(brace.curve, said, number.size) : number.x;
   const half = Math.max(number.size * 0.8, (said.length * number.size * 0.66) / 2 + 5);
+  // No taller: the strip's name stands right over the number, and its letters hang into the room.
+  const tall = number.size * 0.6;
   return [
     path(broken ? "strip-brace broken" : "strip-brace", curl(brace)),
-    ...(broken
-      ? [
-          rect(
-            "strip-broken",
-            x - half,
-            number.y - number.size * 0.68,
-            2 * half,
-            number.size * 1.36,
-            number.size * 0.68,
-          ),
-        ]
-      : []),
+    ...(broken ? [rect("strip-broken", x - half, number.y - tall, 2 * half, 2 * tall, tall)] : []),
     words(`brace-number ${look}`, x, number.y, number.size, said),
   ];
 }

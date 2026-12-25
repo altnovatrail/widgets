@@ -607,3 +607,17 @@ describe("the words of strips", () => {
     expect(said.find((part) => part.id === "stickers-1-1")?.look).toBe("crossed out");
   });
 });
+
+describe("a brace a number breaks", () => {
+  test("is ringed clear of the strip's name over it", () => {
+    const scene = namedStrips("fractions-4-fork");
+    for (const width of WIDTHS) {
+      const l = laid(scene, reached(scene, { suppose: { unit: 120 } }), width);
+      const ring = stripsFigures(l, scene, undefined).find((one) => one.look === "strip-broken");
+      const { y, size } = l.strips[0]?.name ?? { y: 0, size: 0 };
+      // Half the ring's stroke runs past its box.
+      const top = (ring !== undefined && "y" in ring ? Number(ring.y) : 0) - 1.25;
+      expect(top - (y + size / 2), String(width)).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
