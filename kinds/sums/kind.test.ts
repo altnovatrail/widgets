@@ -4,13 +4,13 @@ import { constraintsLimit, derive, solve } from "../../cores/constraints.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
-import { figureProblem, largestOf, POOL, TRY } from "./goals.ts";
+import { figureProblem, largestOf, POOL, TRY, workedOut } from "./goals.ts";
 import { limit, sums, workLimit } from "./index.ts";
 import { chosenOf, filledOf, heldAt, type Move, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { figureOf } from "./scene.ts";
 import { schemaId, sumsSchema, version } from "./schema.ts";
-import { answer } from "./showings.ts";
+import { answer, solvingSteps } from "./showings.ts";
 import handles from "./sums.handles.json" with { type: "json" };
 import { supposition } from "./suppose.ts";
 import { type Brick, bricksOf, stacks } from "./wall.ts";
@@ -738,6 +738,100 @@ describe("the magic figures", () => {
     expect(goal({ fill: true }, { magic: { ...fork.magic, sum: 30 } })).toEqual([
       { path: "/goal/fill", message: "a figure the cards of the box fill, each once" },
     ]);
+  });
+});
+
+describe("a pool with a card for every place", () => {
+  // A cross of nine circles with none given, which a search of its fillings passes the limit on.
+  const cross = {
+    magic: {
+      shape: "cross",
+      arm: 2,
+      slots: [null, null, null, null, "?", null, null, null, null],
+      sum: 260,
+    },
+    box: [10, 20, 30, 40, 50, 60, 70, 80, 90],
+    once: true,
+  };
+  const value = { value: "slot-5" };
+
+  test("tells the circle two lines share by the lines and all the cards", () => {
+    expect(proofJson(prove(sums, { ...cross, goal: value }, "0"))).toMatchObject({
+      key: 70,
+      witness: {
+        steps: [
+          {
+            place: "slot-5",
+            lost: [10, 20, 30, 40, 50, 60, 80, 90],
+            left: [70],
+            by: ["line-row", "line-column", POOL],
+          },
+        ],
+      },
+    });
+    const scene = read(cross);
+    expect(solvingSteps(scene)).toEqual([{ at: "slot-5", number: 70, by: null, ring: [] }]);
+    expect(answer(scene)).toEqual({ numbers: { "slot-5": 70 }, asked: "slot-5" });
+  });
+
+  test("refuses sums no cards make, and leaves the rest undecided", () => {
+    const none = [
+      { path: "/goal/value", message: "a figure the cards of the box fill, each once" },
+    ];
+    // 200 for the middle, no card; then 70, beside which the four least cards pass the row.
+    expect(errorsOf({ ...cross, magic: { ...cross.magic, sum: 325 }, goal: value })).toEqual(none);
+    const { sum: _, ...bare } = cross.magic;
+    const uneven = { ...bare, sums: { row: 160, column: 360 } };
+    expect(errorsOf({ ...cross, magic: uneven, goal: value })).toEqual(none);
+    expect(errorsOf({ ...cross, goal: { fill: true } })).toEqual([
+      {
+        path: "/goal/fill",
+        message: "a figure the core of constraints decides within its limit of work",
+      },
+    ]);
+  });
+
+  test("agrees with the core where a small limit leaves the core undecided", () => {
+    let told = 0;
+    let seed = 7;
+    const random = (below: number): number => {
+      seed = (seed * 48271) % 2147483647;
+      return seed % below;
+    };
+    for (let n = 0; n < 40; n += 1) {
+      const deck = Array.from({ length: 12 }, (_, i) => i + 1);
+      const cards = [0, 1, 2, 3, 4, 5].map(() => deck.splice(random(deck.length), 1)[0]);
+      const [a, b, c, d, e, f] = cards as [number, number, number, number, number, number];
+      const scene = read(
+        n % 2 === 0
+          ? {
+              magic: {
+                shape: "cross",
+                slots: [null, null, null, null, null],
+                sums: { row: b + c + d, column: a + c + e },
+              },
+              box: [a, b, c, d, e].sort((x, y) => x - y),
+              once: true,
+            }
+          : {
+              magic: {
+                shape: "triangle",
+                slots: [a, null, null, null, null, null],
+                sums: { right: a + b + c, bottom: c + d + e, left: e + f + a },
+              },
+              box: [b, c, d, e, f].sort((x, y) => x - y),
+              once: true,
+            },
+      );
+      const figure = figureOf(scene);
+      const full = workedOut(figure);
+      const small = workedOut(figure, null, 400);
+      expect(full.end).not.toBe("undecided");
+      expect(small.end).not.toBe("contradiction");
+      if (small.end === "undecided") told += small.numbers.size;
+      for (const [place, number] of small.numbers) expect(full.numbers.get(place)).toBe(number);
+    }
+    expect(told).toBeGreaterThan(10);
   });
 });
 

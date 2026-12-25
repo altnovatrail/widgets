@@ -7,7 +7,10 @@
 // the core's `tell`, and the whole filling the derivation's end, so each answer comes with the
 // steps that a hint and a walkthrough show. The core would pass its limit of work on a
 // figure of thousands, and on a grid whose lines make a sum nobody tells, whose rules are taken as
-// equations. Of such a grid the goal `sum` asks that sum too.
+// equations. Of such a grid the goal `sum` asks that sum too. A pool with a card for every
+// place makes one rule more, all the places against all the cards: where the core is left
+// undecided, as on a cross of nine circles with none given, it and the lines tell the circle they
+// share.
 import {
   type Constraint,
   constraintsLimit,
@@ -364,6 +367,56 @@ function workedLarge(figure: Figure, tried: ReadonlyMap<number, number> | null):
   };
 }
 
+/**
+ * What all the places to fill make together where a pool has as many cards as they: the cards'
+ * total; null where a card may stay over, and on a column, whose carry of no ten takes no card.
+ */
+function wholePool(figure: Figure, places: number): Equation | null {
+  const { box, once, form } = figure;
+  if (!once || box === null || form === "column" || box.length !== places) return null;
+  return {
+    terms: box.map((_, variable) => ({ variable, factor: 1 })),
+    total: box.reduce((all, card) => all + card, 0),
+    by: [POOL],
+  };
+}
+
+/**
+ * The places told by the rules and the whole pool as equations, for a figure the core leaves
+ * undecided: the two lines of a cross count its middle twice, and what they make past the cards'
+ * total is the middle. The equations know no card but by its total, so that some filling of the
+ * cards holds the numbers told is the core's to say; a place they do not tell stays undecided.
+ */
+function workedWhole(figure: Figure, workLimit: number): Worked | null {
+  const variable = variablesOf(figure.places);
+  const open = [...variable.keys()];
+  const whole = wholePool(figure, open.length);
+  if (whole === null) return null;
+  const cards = cardsOf(figure.box as readonly number[]);
+  const { places, rules } = figure;
+  const basis = figure.equal === null ? rules : basisOf(rules);
+  const settled = settle(
+    [...rulesOf(figure, variable), whole],
+    open.map((): Range => [cards[0] as number, cards.at(-1) as number]),
+    [...rulesOf({ places, rules: basis }, variable), whole],
+  );
+  const none: Worked = { end: "contradiction", numbers: new Map(), apart: new Set(), steps: [] };
+  if (settled.end === "none") return none;
+  if (settled.end === "undecided" || settled.told.length === 0) return null;
+  const numbers = new Map(settled.told.map(({ variable: v, value }) => [open[v] as number, value]));
+  const filled = solve(figureProblem(figure, { fixed: numbers }).problem, workLimit);
+  if ("undecided" in filled) return null;
+  if (filled.outcome === "none") return none;
+  const steps = settled.told.map(({ variable: v, value, by }) => ({
+    place: (places[open[v] as number] as Spot).id,
+    lost: cards.filter((card) => card !== value),
+    left: [value],
+    by: [...new Set(by)],
+  }));
+  const end = numbers.size === open.length ? "solved" : "undecided";
+  return { end, numbers, apart: new Set(), steps };
+}
+
 /** A figure worked out, from the places tried by the rule alone where some are. */
 export function workedOut(
   figure: Figure,
@@ -375,7 +428,10 @@ export function workedOut(
   const derived = derive(made.problem, workLimit);
   const numbers = new Map<number, number>();
   const apart = new Set<number>();
-  if ("undecided" in derived) return { end: "undecided", numbers, apart, steps: [] };
+  if ("undecided" in derived) {
+    const whole = tried === null ? workedWhole(figure, workLimit) : null;
+    return whole ?? { end: "undecided", numbers, apart, steps: [] };
+  }
   made.places.forEach((place, v) => {
     const left = derived.domains[v] as readonly number[];
     if (left.length === 1) numbers.set(place, left[0] as number);
@@ -457,9 +513,10 @@ export const words = (figure: Figure) =>
 export function valueFault(figure: Figure, outcome: "undecided" | "untold" | "none"): string {
   const w = words(figure);
   if (outcome === "undecided") {
-    // Past the core's one limit of work: a figure a task gives, its numbers narrowing its rules,
-    // stays far within it, but one of nine places with little given and no pool may not, and a
-    // reading names what it could not decide rather than a fault the figure does not have.
+    // Past the core's one limit of work, and told by no rules put together: a figure a task gives,
+    // its numbers narrowing its rules, stays far within it, but one of nine places with little
+    // given may not, and a reading names what it could not decide rather than a fault the figure
+    // does not have.
     return `a ${w.figure} the core of constraints decides within its limit of work`;
   }
   return outcome === "untold"
@@ -502,7 +559,12 @@ function toldOf(
   }
   const made = figureProblem(figure);
   const told = tell(made.problem, { variable: made.places.indexOf(asked) }, constraintsLimit);
-  if ("undecided" in told) return "undecided";
+  if ("undecided" in told) {
+    const whole = workedWhole(figure, constraintsLimit);
+    if (whole?.end === "contradiction") return "none";
+    const value = whole?.numbers.get(asked);
+    return value === undefined ? "undecided" : { value, steps: whole?.steps ?? [] };
+  }
   if (told.outcome !== "told") return told.outcome;
   return {
     value: told.value,
@@ -716,13 +778,8 @@ function readSum(value: unknown, figure: Figure, errors: SceneError[]): Goal | u
       by: [id],
     };
   });
-  if (cards !== null && cards.length === open.length) {
-    equations.push({
-      terms: open.map((_, v) => ({ variable: v, factor: 1 })),
-      total: cards.reduce((all, card) => all + card, 0),
-      by: [POOL],
-    });
-  }
+  const whole = wholePool(figure, open.length);
+  if (whole !== null) equations.push(whole);
   const most = cards === null ? maxNumber : Math.max(...cards);
   const settled = settle(equations, [...open.map((): Range => [0, most]), [0, maxNumber]]);
   const told = settled.end === "filled" ? settled.told.find((t) => t.variable === sum) : undefined;
