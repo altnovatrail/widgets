@@ -1,0 +1,108 @@
+{
+  "description": "A task of Сам: ten plates, three red side up, exactly four turned over at a move; the number of red ones stays odd, so of 8, 9, 6 and 10 only nine comes. The task offers 11 too, more than there are plates, which no scene names.",
+  "scene": {
+    "things": {
+      "look": "disc",
+      "count": 10,
+      "up": [3, 6, 8],
+      "turn": 4
+    },
+    "moves": ["turn"],
+    "log": 4,
+    "goal": {
+      "comes": {
+        "among": [8, 9, 6, 10]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 3
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 3
+          }
+        },
+        "state": {
+          "up": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        "state": {
+          "up": 9
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        "state": {
+          "up": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 3
+          }
+        },
+        "state": {
+          "up": 9
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        "refused": "not-there"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "path": [
+        {
+          "turn": {
+            "up": 0,
+            "down": 4
+          }
+        },
+        {
+          "turn": {
+            "up": 1,
+            "down": 3
+          }
+        }
+      ]
+    }
+  }
+}

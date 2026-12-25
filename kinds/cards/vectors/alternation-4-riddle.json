@@ -1,0 +1,122 @@
+{
+  "description": "Загадка of grade 4's lesson on what never changes: three friends say whether three cups, two turned over at a move, can all stand, and a tap chooses the one who is right, Leo: never. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "opinion",
+        "values": [
+          {
+            "id": "few",
+            "label": "A few moves"
+          },
+          {
+            "id": "many",
+            "label": "Very many moves"
+          },
+          {
+            "id": "never",
+            "label": "Never"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "eva",
+            "text": "Eva: “Yes. It takes just a few moves.”",
+            "signs": {
+              "says": "few"
+            }
+          },
+          {
+            "id": "max",
+            "text": "Max: “Yes. But it takes very many moves.”",
+            "signs": {
+              "says": "many"
+            }
+          },
+          {
+            "id": "leo",
+            "text": "Leo: “No. It can never be done.”",
+            "signs": {
+              "says": "never"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "never"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "eva"
+        },
+        "state": {
+          "chosen": ["eva"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "max"
+        },
+        "state": {
+          "chosen": ["max"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "leo"
+        },
+        "state": {
+          "chosen": ["leo"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["leo"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "never"
+      },
+      "rows": [
+        {
+          "card": "eva",
+          "fits": [false]
+        },
+        {
+          "card": "max",
+          "fits": [false]
+        },
+        {
+          "card": "leo",
+          "fits": [true]
+        }
+      ]
+    }
+  }
+}

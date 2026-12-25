@@ -213,7 +213,7 @@ describe("what the panel says", () => {
       words: "line 2, turned over 1, 2: 0",
       seen: false,
     });
-    expect(saidAfter(cupFork, { lay: "four" }).words).toBe("Four moves, 4");
+    expect(saidAfter(cupFork, { lay: "four" }).words).toBe("To the end, 4");
   });
 
   test("of the riders is a number where some look alike, and what tells them apart", () => {

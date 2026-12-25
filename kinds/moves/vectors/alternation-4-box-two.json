@@ -1,0 +1,100 @@
+{
+  "description": "Шкатулка of grade 4's lesson on what never changes, a goal of its own: of three cups, two turned over at a move, as many to stand as can, two, in one move; from there a move keeps two or takes both away.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 3,
+      "turn": 2
+    },
+    "moves": ["turn"],
+    "log": 4,
+    "goal": {
+      "up": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 1
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 2,
+            "down": 0
+          }
+        },
+        "state": {
+          "up": 0
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 3
+          }
+        },
+        "refused": "not-so-many"
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 1
+          }
+        },
+        "refused": "not-so-many"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "up": 2
+      }
+    ]
+  }
+}

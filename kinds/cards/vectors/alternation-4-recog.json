@@ -1,0 +1,122 @@
+{
+  "description": "Recognize of the lesson alternation, grade 4: three cards of tasks, each its statement's text and its topic; th1, the flags, is of today's class, the same number turned at each move and a question whether it can be done. The stones have moves too, and the last a cup, so that neither word is a sign.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "games",
+            "label": "A game for two"
+          },
+          {
+            "id": "alternation",
+            "label": "What never changes"
+          },
+          {
+            "id": "true-and-false",
+            "label": "One true, one false"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Two friends in turn take 1 or 2 stones from a heap of 10. Whoever takes the last stone wins. How should the first one begin?",
+            "signs": {
+              "class": "games"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "6 flags are down. In one move, exactly 4 of them go up or down. Can all 6 be up?",
+            "signs": {
+              "class": "alternation"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "One of three friends has hidden a cup. Only one of them tells the truth. Who has hidden it?",
+            "signs": {
+              "class": "true-and-false"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "alternation"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "alternation"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

@@ -9,7 +9,7 @@
     "ways": [
       {
         "id": "tries",
-        "label": "Tried twice",
+        "label": "Two tries",
         "moves": [
           {
             "turn": {
@@ -27,7 +27,7 @@
       },
       {
         "id": "four",
-        "label": "Four moves",
+        "label": "To the end",
         "moves": [
           {
             "turn": {
