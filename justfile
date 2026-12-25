@@ -2,20 +2,19 @@
 # container of a stage of .devcontainer/Dockerfile, as the runner's user, with HOME=/tmp and with CI
 # from the step's environment: the five .github's typescript.yml runs — ci-test and ci-engines in
 # toolchain, and ci-lint, ci-vuln and ci-licenses in toolchain-core, which start no browser — and
-# the nine .github/workflows/ci.yml names in its input checks, ci-lessons, ci-vectors, ci-vectors-even,
-# ci-cells-vectors, ci-webkit-lessons, ci-webkit-vectors, ci-firefox, ci-firefox-lessons and
-# ci-firefox-vectors, in toolchain. The tests in the browsers — the test host's, the lessons' and
-# the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the one
-# engine it sets as ENGINES, which template/harness.ts reads, so that no job plays more than the
+# the fifteen .github/workflows/ci.yml names in its input checks, in toolchain: ci-firefox, the
+# shares of the scene vectors — ci-vectors, ci-vectors-even, ci-cells-vectors, ci-webkit-vectors and
+# ci-firefox-vectors — and the lessons in three parts an engine, ci-lessons, ci-webkit-lessons and
+# ci-firefox-lessons with their -2 and -3. The tests in the browsers — the test host's, the lessons'
+# and the drawings' — drive the engines by Playwright, from toolchain's browsers, each recipe in the
+# one engine it sets as ENGINES, which template/harness.ts reads, so that no job plays more than the
 # shared checks' limit of time lets it: in each engine the plays of the scene vectors, the shares,
-# and the walks of grade 1's lessons, in Chromium of every grade's, apart from the other tests —
-# Chromium's ci-test, ci-lessons and its shares, cells' alone in ci-cells-vectors and the rest by
-# their numbers in ci-vectors and ci-vectors-even; WebKit's ci-engines, ci-webkit-lessons and
-# ci-webkit-vectors; Firefox's ci-firefox, ci-firefox-lessons and ci-firefox-vectors. Only
-# ci-licenses reads spec/: it runs spec's recipes licenses-check-repo and release-verify-npm, and
-# the licenses job alone gets the submodule. The code and its tests read nothing of spec/ — the
-# generator's vectors they read from format/, which random-vectors copies from spec's release —, and
-# the documents are checked by spec's own recipe, just -f spec/justfile docs-check-repo.
+# and the walks of the lessons stand apart from the other tests, which are Chromium's ci-test,
+# WebKit's ci-engines and Firefox's ci-firefox. Only ci-licenses reads spec/: it runs spec's recipes
+# licenses-check-repo and release-verify-npm, and the licenses job alone gets the submodule. The
+# code and its tests read nothing of spec/ — the generator's vectors they read from format/, which
+# random-vectors copies from spec's release —, and the documents are checked by spec's own recipe,
+# just -f spec/justfile docs-check-repo.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -23,9 +22,9 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # fetched on the fly.
 bin := "node_modules/.bin"
 
-# Run the fourteen checks CI runs, before a pull request: ci-lint first, which fails the most often
-# and at once, then the eleven with the browsers, their outputs interleaved, then the two that read
-# the lock file. It refuses to start while the environment names ENGINES: each check with the
+# Run the twenty checks CI runs, before a pull request: ci-lint first, which fails the most often
+# and at once, then the seventeen with the browsers, their outputs interleaved, then the two that
+# read the lock file. It refuses to start while the environment names ENGINES: each check with the
 # browsers runs in its own engine whatever that names, and would refuse another only after ci-lint.
 ci: _every-engine ci-lint _browsers ci-vuln ci-licenses
 
@@ -45,13 +44,14 @@ _engine name:
 [private]
 _browsers: _chromium _beyond
 
-# Each row one check after the other, where CI runs the eleven side by side, a runner each: the
-# tests' waits are bounded, and twice the browsers at once would pass them on a loaded machine.
+# Each row one check after the other, where CI runs the seventeen side by side, a runner each: the
+# tests' waits are bounded, and twice the browsers at once would pass them on a loaded machine. The
+# three parts of an engine's lessons alone run at once, as each takes a third of the machine.
 [private]
-_chromium: ci-test ci-lessons ci-vectors ci-vectors-even ci-cells-vectors
+_chromium: ci-test lessons ci-vectors ci-vectors-even ci-cells-vectors
 
 [private]
-_beyond: ci-engines ci-webkit-lessons ci-webkit-vectors ci-firefox ci-firefox-lessons ci-firefox-vectors
+_beyond: ci-engines webkit-lessons ci-webkit-vectors ci-firefox firefox-lessons ci-firefox-vectors
 
 # Fail on code Biome would format or flag — the layer's sources by the rules of the layer too, in
 # biome.json and biome/layer.grit, and the shell's and the drawings' by their own — and on a type
@@ -81,14 +81,26 @@ ci-test: (_engine "chromium") build
 shares := "drawing/*/vectors-*.engines.test.ts"
 shares_named := "/vectors-"
 
-# The walks of grade 1's lessons, a file each, whose names end in no digit, as a later grade's do in
-# its number: near half of an engine's time but for the shares, which each engine's check of the
-# other tests leaves to a check of its own. The other grades' stay with the other tests until a
-# check nears three quarters of the shared checks' limit of time; ci-test, which has Node's tests
-# and the coverage too, leaves every grade's to ci-lessons. The recipes give Vitest the glob
-# unquoted, so the shell lays out the files.
-lessons := "template/*[!0-9].engines.test.ts"
+# The walks of the lessons, a file or more each, whatever the grade: two thirds of an engine's time
+# but for the shares, and more with each grade, so each engine's check of the other tests leaves
+# them to three checks of their own, a third of the files each by Vitest's --shard=<part>/3. It
+# deals the files by a digest of their paths, in counts one apart at most, so a new lesson enters a
+# part by itself; no walk is long beside a part, and the parts take near the same time.
+# scripts/checks.test.ts proves on the files as they stand that the parts of an engine leave out
+# none and hold none twice. The recipes give Vitest the glob unquoted, so the shell lays out the
+# files.
 lessons_all := "template/*.engines.test.ts"
+
+# spec's conformance tests, no lesson though the glob takes their file, and the longest file of the
+# walks: beyond Chromium they stand with the engine's other tests, which have room for them, and in
+# Chromium, whose ci-test has Node's tests and the coverage too, among the parts. The second glob is
+# the lessons without them, for Vitest alone, as the shell does not read it.
+cases := "template/cases.engines.test.ts"
+lessons_beyond := "template/!(cases).engines.test.ts"
+
+# By hand the parts of an engine run side by side, a third of the processors' files each; on CI's
+# runner, a part alone there, as many as Vitest runs by itself.
+part_workers := if env("CI", "") == "" { "--maxWorkers=33%" } else { "" }
 
 # The shares of cells, the kind with the most vectors: near a fifth of Chromium's plays, in four
 # files.
@@ -117,24 +129,48 @@ ci-vectors-even: (_engine "chromium") _install
 ci-cells-vectors: (_engine "chromium") _install
     ENGINES=chromium {{ bin }}/vitest run {{ quote(shares_cells_named) }}
 
-# Every grade's lessons in Chromium, without coverage, the check "TypeScript / lessons": what they
-# run of the modules the coverage counts, the drawings' tests and Node's run too, in ci-test.
+# The first part of the lessons in Chromium, without coverage, the check "TypeScript / lessons": what
+# they run of the modules the coverage counts, the drawings' tests and Node's run too, in ci-test.
 ci-lessons: (_engine "chromium") _install
-    ENGINES=chromium {{ bin }}/vitest run {{ lessons_all }}
+    ENGINES=chromium {{ bin }}/vitest run {{ part_workers }} --shard=1/3 {{ lessons_all }}
+
+# The second part, the check "TypeScript / lessons-2".
+ci-lessons-2: (_engine "chromium") _install
+    ENGINES=chromium {{ bin }}/vitest run {{ part_workers }} --shard=2/3 {{ lessons_all }}
+
+# The third part, the check "TypeScript / lessons-3".
+ci-lessons-3: (_engine "chromium") _install
+    ENGINES=chromium {{ bin }}/vitest run {{ part_workers }} --shard=3/3 {{ lessons_all }}
+
+# Every lesson in Chromium, the three parts side by side.
+[parallel]
+lessons: ci-lessons ci-lessons-2 ci-lessons-3
 
 # Run the tests in the browsers — each file whose name ends in engines.test.ts, the test host's and
 # each drawing's — in WebKit, without coverage, but for the shares of the scene vectors, which
-# ci-webkit-vectors plays, and grade 1's lessons, which ci-webkit-lessons walks: the wrapper runs it
-# as the check "TypeScript / engines", beside ci-test. They build each kind's bundle from the
-# sources themselves and play it on the drawing's sample of scene vectors, where Chromium plays
-# every one; Vitest's workers run the files at once, a drawing's vectors split among files of their
-# own.
+# ci-webkit-vectors plays, and the lessons, which ci-webkit-lessons and its -2 and -3 walk: the
+# wrapper runs it as the check "TypeScript / engines", beside ci-test. They build each kind's bundle
+# from the sources themselves and play it on the drawing's sample of scene vectors, where Chromium
+# plays every one; Vitest's workers run the files at once, a drawing's vectors split among files of
+# their own.
 ci-engines: (_engine "webkit") _install
-    ENGINES=webkit {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
+    ENGINES=webkit {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons_beyond) }}
 
-# Grade 1's lessons in WebKit: the check "TypeScript / webkit-lessons" of .github/workflows/ci.yml.
+# The first part of the lessons in WebKit, the check "TypeScript / webkit-lessons".
 ci-webkit-lessons: (_engine "webkit") _install
-    ENGINES=webkit {{ bin }}/vitest run {{ lessons }}
+    ENGINES=webkit {{ bin }}/vitest run {{ part_workers }} --shard=1/3 {{ lessons_all }} --exclude {{ quote(cases) }}
+
+# The second part, the check "TypeScript / webkit-lessons-2".
+ci-webkit-lessons-2: (_engine "webkit") _install
+    ENGINES=webkit {{ bin }}/vitest run {{ part_workers }} --shard=2/3 {{ lessons_all }} --exclude {{ quote(cases) }}
+
+# The third part, the check "TypeScript / webkit-lessons-3".
+ci-webkit-lessons-3: (_engine "webkit") _install
+    ENGINES=webkit {{ bin }}/vitest run {{ part_workers }} --shard=3/3 {{ lessons_all }} --exclude {{ quote(cases) }}
+
+# Every lesson in WebKit, the three parts side by side.
+[parallel]
+webkit-lessons: ci-webkit-lessons ci-webkit-lessons-2 ci-webkit-lessons-3
 
 # The shares in WebKit, each drawing's sample of scene vectors played: a job of its own in
 # .github/workflows/ci.yml, the check "TypeScript / webkit-vectors", since with the other tests
@@ -146,11 +182,23 @@ ci-webkit-vectors: (_engine "webkit") _install
 # "TypeScript / firefox", since two engines in one job pass the limit of time the shared checks
 # give a job.
 ci-firefox: (_engine "firefox") _install
-    ENGINES=firefox {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons) }}
+    ENGINES=firefox {{ bin }}/vitest run engines.test --exclude {{ quote(shares) }} --exclude {{ quote(lessons_beyond) }}
 
-# Grade 1's lessons in Firefox: the check "TypeScript / firefox-lessons" of the same job.
+# The first part of the lessons in Firefox, the check "TypeScript / firefox-lessons".
 ci-firefox-lessons: (_engine "firefox") _install
-    ENGINES=firefox {{ bin }}/vitest run {{ lessons }}
+    ENGINES=firefox {{ bin }}/vitest run {{ part_workers }} --shard=1/3 {{ lessons_all }} --exclude {{ quote(cases) }}
+
+# The second part, the check "TypeScript / firefox-lessons-2".
+ci-firefox-lessons-2: (_engine "firefox") _install
+    ENGINES=firefox {{ bin }}/vitest run {{ part_workers }} --shard=2/3 {{ lessons_all }} --exclude {{ quote(cases) }}
+
+# The third part, the check "TypeScript / firefox-lessons-3".
+ci-firefox-lessons-3: (_engine "firefox") _install
+    ENGINES=firefox {{ bin }}/vitest run {{ part_workers }} --shard=3/3 {{ lessons_all }} --exclude {{ quote(cases) }}
+
+# Every lesson in Firefox, the three parts side by side.
+[parallel]
+firefox-lessons: ci-firefox-lessons ci-firefox-lessons-2 ci-firefox-lessons-3
 
 # The shares in Firefox, as ci-webkit-vectors plays them in WebKit: the check
 # "TypeScript / firefox-vectors" of the same job.

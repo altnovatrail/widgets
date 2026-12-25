@@ -637,6 +637,30 @@ As the script prints it — the frames in flight below upright, past upright, at
 - Each half of Chromium's shares ran 15 minutes, three quarters of the shared limit. With `cells` apart a half has about 1,980 s of files, 11 minutes, and `cells`' four files, near four minutes each on three workers, about 8; the odd half took 671 s there.
 - The image's build is as slow as `snapshot.ubuntu.com`, whose packages its last step installs: in that run from two and a half minutes to more than the 30 of a job, on runners started at the same second. A job cancelled so is rerun, not mended.
 
+### 5.7. The lessons in three parts an engine
+
+**The measurement.** On `main` after epic E59, the run of the workflow CI 51670907264, 2026-12-24, with the lessons of three grades: each job from its `startedAt` to its `completedAt`, Vitest's `Duration` and each file's time from the jobs' logs. The parts are worked out from those times: the files dealt by the pinned Vitest's `--shard`, each part's files three at once, the largest file first, as Vitest starts files whose times it does not know. Laid so, the five checks as they ran come out within 2% of their `Duration`: 751 s for 758, 770 for 780, 832 for 846, 449 for 452, 484 for 488. Thirty-six lessons more are grade 3's 33 files and three of grade 2's under new names, each at its model's time.
+
+| Check, as it ran | The job | Vitest's `Duration` | Its files' time together |
+|---|---|---|---|
+| "TypeScript / lessons", three grades, Chromium | 13 min 52 s | 758 s | 2,232 s, 90 files |
+| "TypeScript / engines", grades 2 and 3 in it, WebKit | 14 min 16 s | 780 s | 2,299 s, 85 files |
+| "TypeScript / firefox", grades 2 and 3 in it, Firefox | 15 min 10 s | 846 s | 2,494 s, 85 files |
+| "TypeScript / webkit-lessons", grade 1 | 8 min 51 s | 452 s | 1,004 s, 33 files |
+| "TypeScript / firefox-lessons", grade 1 | 9 min 5 s | 488 s | 1,044 s, 33 files |
+
+| Dealt anew, Vitest's time worked out | The lessons as they are, by parts | With thirty-six more, by parts |
+|---|---|---|
+| Chromium's lessons, spec's conformance tests among them | 236, 241, 331 s | 322, 338, 395 s |
+| WebKit's lessons | 267, 274, 252 s | 365, 384, 374 s |
+| Firefox's lessons | 272, 280, 255 s | 372, 390, 383 s |
+| "TypeScript / engines" without the lessons, with spec's conformance tests | 407 s | the same |
+| "TypeScript / firefox" without the lessons, with spec's conformance tests | 475 s | the same |
+
+- A job adds 57 to 79 s to Vitest's time, so with thirty-six lessons more the longest part of the lessons is a job of about 8 minutes of its 20, and "TypeScript / firefox" one of about 9: each under half.
+- A lesson's file takes 8 to 49 s in Chromium, and spec's conformance tests, one file, 190 s there, 201 in WebKit and 234 in Firefox.
+- The size of a lesson's file tells nothing of its time: over the 90 files the correlation is 0.10 in Chromium, 0.11 in WebKit and 0.08 in Firefox.
+
 ## 6. State graphs of the kind `line`
 
 ### 6.1. The open line and the ring at the limits of `cells`
