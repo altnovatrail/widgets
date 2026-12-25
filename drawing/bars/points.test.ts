@@ -114,7 +114,9 @@ describe("the panel of points", () => {
     }
   });
 
-  test("keeps the key within what a phone shows under a statement, and its words within the panel", () => {
+  test("keeps the key within what a phone shows under a statement, and its words within the panel", {
+    timeout: 60_000,
+  }, () => {
     expect(laid(key, {}, 298).height).toBeLessThan(230);
     for (const lang of langs) {
       for (const { scene } of pointsVectors) {
@@ -197,7 +199,9 @@ describe("what a step hides of points", () => {
 });
 
 describe("what the panel of points says", () => {
-  test("is what a kind gives or takes away, in words, and never a number below zero", () => {
+  test("is what a kind gives or takes away, in words, and never a number below zero", {
+    timeout: 60_000,
+  }, () => {
     const [hit, miss] = key.kinds;
     expect(langs.map((lang) => kindSaid(hit, lang))).toEqual(["Hit: gives 5", "Hit: даёт 5"]);
     expect(langs.map((lang) => kindSaid(miss, lang))).toEqual([

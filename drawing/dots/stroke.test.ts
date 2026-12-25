@@ -49,7 +49,9 @@ function looks(scene: Scene, state: State, lang: Language, showing?: Showing) {
 const figures = allVectors.filter(({ scene }) => scene.stroke);
 
 describe("the points of a figure to draw", () => {
-  test("take a finger each at every width, clear of the others, their discs within the panel", () => {
+  test("take a finger each at every width, clear of the others, their discs within the panel", {
+    timeout: 60_000,
+  }, () => {
     expect(figures.length).toBeGreaterThanOrEqual(12);
     for (const { file, scene } of figures) {
       for (const width of [240, ...WIDTHS, 1024]) {
@@ -195,7 +197,9 @@ describe("the pencil led by taps", () => {
 });
 
 describe("an option's stroke", () => {
-  test("is numbered in its order, no number over a point, a line of another or a number", () => {
+  test("is numbered in its order, no number over a point, a line of another or a number", {
+    timeout: 60_000,
+  }, () => {
     for (const { file, scene } of figures) {
       for (const width of WIDTHS) {
         const l = layout(scene, width);

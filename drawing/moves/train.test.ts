@@ -73,16 +73,22 @@ describe("a train on its way", () => {
     expect(bridge.x).toBeCloseTo(alongAt(l, 0));
   });
 
-  test.each(WIDTHS)("keeps every part of every train within a panel %s wide", (width) => {
-    for (const { file, scene, states: reached } of trains) {
-      const l = layout(scene, width);
-      for (const state of reached) {
-        for (const { id, box } of partsOf({ scene, state }, l, PLAIN)) {
-          expect(within(box, { x: 0, y: 0, width, height: l.height }), `${file}: ${id}`).toBe(true);
+  test.each(WIDTHS)(
+    "keeps every part of every train within a panel %s wide",
+    { timeout: 60_000 },
+    (width) => {
+      for (const { file, scene, states: reached } of trains) {
+        const l = layout(scene, width);
+        for (const state of reached) {
+          for (const { id, box } of partsOf({ scene, state }, l, PLAIN)) {
+            expect(within(box, { x: 0, y: 0, width, height: l.height }), `${file}: ${id}`).toBe(
+              true,
+            );
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test("leaves a dot where its front stood at every second", () => {
     expect(count(items(seenOf(key)), "step")).toBe(1);

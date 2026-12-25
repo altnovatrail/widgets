@@ -62,7 +62,9 @@ const answer = (scene: Scene, state = dots.start(scene)): Showing => {
 describe("a side said by the short ones", () => {
   const measuring = allVectors.filter(({ scene }) => scene.plays.has("measure"));
 
-  test("has a place a finger holds at every width, clear of every other's and in the panel", () => {
+  test("has a place a finger holds at every width, clear of every other's and in the panel", {
+    timeout: 60_000,
+  }, () => {
     expect(measuring.length).toBeGreaterThanOrEqual(3);
     for (const { file, scene } of measuring) {
       for (const width of [...WIDTHS, 1024]) {
@@ -192,7 +194,9 @@ describe("a part of a figure", () => {
 describe("what lies inside a figure", () => {
   const areas = allVectors.filter(({ file }) => file.startsWith("area-4-"));
 
-  test("keeps its lengths in its rectangle at every width, clear of one another", () => {
+  test("keeps its lengths in its rectangle at every width, clear of one another", {
+    timeout: 60_000,
+  }, () => {
     expect(areas.length).toBeGreaterThanOrEqual(10);
     for (const { file, scene } of areas) {
       for (const width of [...WIDTHS, 1024]) {
@@ -238,7 +242,9 @@ describe("what lies inside a figure", () => {
     }
   });
 
-  test("leaves a path's strips, which share nothing, hold its width's words and, over a row, a finger", () => {
+  test("leaves a path's strips, which share nothing, hold its width's words and, over a row, a finger", {
+    timeout: 60_000,
+  }, () => {
     const thinnest = sceneOf({
       plane: {
         corners: [

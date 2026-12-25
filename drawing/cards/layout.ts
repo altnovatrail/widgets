@@ -381,11 +381,12 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     for (let i = 0; i < group.cards.length; i += inLine) {
       lines.push(group.cards.slice(i, i + inLine));
     }
+    const picks = group.cards.some((card) => choosable.has(card.id));
     const laid = lines.map((line) => {
       const w = tasks ? taskWidth(inLine) : slot;
       const boxes = line.map((card) => {
         if (card.text !== null) {
-          const t = taskBox(card.text, w, on, stacked);
+          const t = taskBox(card.text, w, on, stacked, picks);
           return { card, width: w, height: t.height, picture: null, lines: t.lines };
         }
         // A thing among creatures is drawn by its picture, with no words of its signs.
@@ -404,7 +405,6 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
       const lineWidth = boxes.reduce((s, b) => s + b.width, 0) + gap * (boxes.length - 1);
       return { boxes, height, width: lineWidth };
     });
-    const picks = group.cards.some((card) => choosable.has(card.id));
     const cardsWidth = Math.max(...laid.map((l) => l.width));
     const headWidth = Math.max(0, ...heading.map((t) => reckon(t) * room.heading));
     const blockWidth = Math.max(cardsWidth, Math.min(headWidth, room0));
