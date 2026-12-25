@@ -1,0 +1,109 @@
+{
+  "description": "Step 2 of the fork of the lesson ratio-sharing, grade 4: 16 stands in every part, and Emil's 5 parts are 80 stamps. 48 is as many as Nora has, 16 is one part, 128 is both children together.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "nora",
+          "label": "Nora",
+          "units": 3
+        },
+        {
+          "id": "emil",
+          "label": "Emil",
+          "units": 5
+        }
+      ],
+      "unit": 16,
+      "braces": [
+        {
+          "over": "nora",
+          "number": 48
+        },
+        {
+          "over": "emil",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "16",
+          "label": "16"
+        },
+        {
+          "id": "48",
+          "label": "48"
+        },
+        {
+          "id": "80",
+          "label": "80"
+        },
+        {
+          "id": "128",
+          "label": "128"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "chosen": "48"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "chosen": "16"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "128"
+        },
+        "state": {
+          "chosen": "128"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "80"
+        },
+        "state": {
+          "chosen": "80"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 80,
+    "asks": "value",
+    "witness": {
+      "unit": 16,
+      "bars": {
+        "nora": 48,
+        "emil": 80
+      }
+    }
+  }
+}

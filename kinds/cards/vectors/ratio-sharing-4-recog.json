@@ -1,0 +1,122 @@
+{
+  "description": "Recognize of the lesson ratio-sharing, grade 4: three cards of tasks, each its statement's text and its topic; th1, the flags, is of today's class, 4 parts to 3 and nobody with just one. In the pens May has one part, which measures the others; the book is one whole cut into parts.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "compare-groups",
+            "label": "One measure for three"
+          },
+          {
+            "id": "ratio-sharing",
+            "label": "Sharing in parts"
+          },
+          {
+            "id": "fractions",
+            "label": "Several equal parts"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "Ivo has 3 times as many pens as May. Zoe has 2 more than Ivo. Together they have 65. How many has May?",
+            "signs": {
+              "class": "compare-groups"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "For every 4 red flags there are 3 green ones. There are 20 red flags. How many green flags are there?",
+            "signs": {
+              "class": "ratio-sharing"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "Two fifths of a book are 30 pages. How many pages are in the book?",
+            "signs": {
+              "class": "fractions"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "class",
+        "is": "ratio-sharing"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "th0"
+        },
+        "state": {
+          "chosen": ["th0"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th2"
+        },
+        "state": {
+          "chosen": ["th2"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "th1"
+        },
+        "state": {
+          "chosen": ["th1"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["th1"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "class",
+        "is": "ratio-sharing"
+      },
+      "rows": [
+        {
+          "card": "th0",
+          "fits": [false]
+        },
+        {
+          "card": "th1",
+          "fits": [true]
+        },
+        {
+          "card": "th2",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

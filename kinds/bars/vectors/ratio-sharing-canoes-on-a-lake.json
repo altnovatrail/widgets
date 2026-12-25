@@ -1,0 +1,59 @@
+{
+  "description": "A task of Сам of the lesson ratio-sharing, grade 4: 5 parts of rowing boats to 2 of canoes, and the 2 parts are 16 canoes, so a part is 8 and the 3 parts more are 24 boats. The brace over what one strip has more asks. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "rowing",
+          "label": "Rowing",
+          "units": 5
+        },
+        {
+          "id": "canoes",
+          "label": "Canoes",
+          "units": 2
+        }
+      ],
+      "braces": [
+        {
+          "over": "canoes",
+          "number": 16
+        },
+        {
+          "more": "rowing",
+          "than": "canoes",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "24"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "unit": 8,
+      "bars": {
+        "rowing": 40,
+        "canoes": 16
+      }
+    }
+  }
+}

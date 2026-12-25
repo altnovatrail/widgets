@@ -1,0 +1,95 @@
+{
+  "description": "Step 1 of the fork of the lesson ratio-sharing, grade 4: Nora has 3 equal parts of the stamps, Emil 5, and the 48 are Nora's alone. The scene has no ? and no goal, so that a number supposed tells no answer. 48 in a part makes 144 of Nora's parts, and 6, 48 shared by all 8 parts, only 18: each breaks the brace of the 48; 16, 48 shared by her 3 parts, fits.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "nora",
+          "label": "Nora",
+          "units": 3
+        },
+        {
+          "id": "emil",
+          "label": "Emil",
+          "units": 5
+        }
+      ],
+      "braces": [
+        {
+          "over": "nora",
+          "number": 48
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 48
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 48
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 6
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 16
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 16
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "80"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": 16
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

@@ -1195,6 +1195,11 @@ describe("the tasks of the topic", () => {
     "compare-groups-a-week-of-skipping": "1080",
     "compare-groups-paths-through-the-wood": "360",
     "compare-groups-sunflower-seeds-in-packets": "320",
+    // Grade 4, on strips of which none is one part.
+    "ratio-sharing-paper-cranes-of-two": "270",
+    "ratio-sharing-canoes-on-a-lake": "24",
+    "ratio-sharing-drink-in-a-barrel": "300",
+    "ratio-sharing-letters-and-parcels-in-a-van": "660",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -1213,9 +1218,9 @@ describe("the tasks of the topic", () => {
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => file.startsWith("legs-and-ears-") || file.startsWith("compare-groups-"))
+      .filter((file) => /^(legs-and-ears|compare-groups|ratio-sharing)-/.test(file))
       // The lessons of grades 2 to 4 name their own vectors by the topic and the grade.
-      .filter((file) => !/^(legs-and-ears|compare-groups)-[234]-/.test(file))
+      .filter((file) => !/^(legs-and-ears|compare-groups|ratio-sharing)-[234]-/.test(file))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

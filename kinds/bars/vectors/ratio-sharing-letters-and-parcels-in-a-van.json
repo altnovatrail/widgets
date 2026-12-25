@@ -1,0 +1,59 @@
+{
+  "description": "A task of Сам of the lesson ratio-sharing, grade 4: 2 parts of parcels to 9 of letters; the 7 parts more are 420, so a part is 60 and the 11 parts together are 660. The brace by both strips asks. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "parcels",
+          "label": "Parcels",
+          "units": 2
+        },
+        {
+          "id": "letters",
+          "label": "Letters",
+          "units": 9
+        }
+      ],
+      "braces": [
+        {
+          "more": "letters",
+          "than": "parcels",
+          "number": 420
+        },
+        {
+          "all": true,
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "660"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 660,
+    "asks": "value",
+    "witness": {
+      "unit": 60,
+      "bars": {
+        "parcels": 120,
+        "letters": 540
+      }
+    }
+  }
+}

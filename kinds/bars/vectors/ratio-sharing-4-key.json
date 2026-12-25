@@ -1,0 +1,138 @@
+{
+  "description": "Steps 1 to 3 of the key of the lesson ratio-sharing, grade 4: 2 parts of blue tiles to 5 of yellow ones, each strip in its own colour, 42 more yellow than blue, so the 3 extra parts are 42 and a part is 14. The number tapped is written in every part of both strips: 42 is the 3 parts together, 21 makes 63 of them, 6 only 18.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "blue",
+          "label": "Blue",
+          "units": 2,
+          "color": "blue"
+        },
+        {
+          "id": "yellow",
+          "label": "Yellow",
+          "units": 5,
+          "color": "yellow"
+        }
+      ],
+      "braces": [
+        {
+          "more": "yellow",
+          "than": "blue",
+          "number": 42
+        },
+        {
+          "all": true,
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [6, 14, 21, 42]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 42
+        },
+        "state": {
+          "written": 42
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 21
+        },
+        "state": {
+          "written": 21
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 6
+        },
+        "state": {
+          "written": 6
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "written": 14
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "written": 14
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 7
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "choose": "98"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 14
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 98,
+    "asks": "value",
+    "witness": {
+      "unit": 14,
+      "bars": {
+        "blue": 28,
+        "yellow": 70
+      }
+    }
+  }
+}

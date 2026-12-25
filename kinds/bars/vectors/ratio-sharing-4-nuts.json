@@ -1,0 +1,109 @@
+{
+  "description": "Steps 2 and 3 of the last stage of the lesson ratio-sharing, grade 4: 10 stands in every part, and Tik's 3 parts are 30 nuts. 10 is one part, 35 is half of the nuts, 40 is Tuk's 4 parts. Step 3 hides the options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tik",
+          "label": "Tik",
+          "units": 3
+        },
+        {
+          "id": "tuk",
+          "label": "Tuk",
+          "units": 4
+        }
+      ],
+      "unit": 10,
+      "braces": [
+        {
+          "all": true,
+          "number": 70
+        },
+        {
+          "over": "tik",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "30",
+          "label": "30"
+        },
+        {
+          "id": "35",
+          "label": "35"
+        },
+        {
+          "id": "40",
+          "label": "40"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "35"
+        },
+        "state": {
+          "chosen": "35"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "40"
+        },
+        "state": {
+          "chosen": "40"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "30"
+        },
+        "state": {
+          "chosen": "30"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "unit": 10,
+      "bars": {
+        "tik": 30,
+        "tuk": 40
+      }
+    }
+  }
+}

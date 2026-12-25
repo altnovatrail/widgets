@@ -1,0 +1,68 @@
+{
+  "description": "A task of Сам of the lesson ratio-sharing, grade 4: water is 5 parts, apple juice 7 and cherry juice 3, each strip in a colour; what apple has more than cherry, 4 parts, is 240 cups, so a part is 60 and the water is 300. The scene plays no move, its answer the task's own options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "water",
+          "label": "Water",
+          "units": 5,
+          "color": "blue"
+        },
+        {
+          "id": "apple",
+          "label": "Apple",
+          "units": 7,
+          "color": "green"
+        },
+        {
+          "id": "cherry",
+          "label": "Cherry",
+          "units": 3,
+          "color": "red"
+        }
+      ],
+      "braces": [
+        {
+          "over": "water",
+          "number": "?"
+        },
+        {
+          "more": "apple",
+          "than": "cherry",
+          "number": 240
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "300"
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 300,
+    "asks": "value",
+    "witness": {
+      "unit": 60,
+      "bars": {
+        "water": 300,
+        "apple": 420,
+        "cherry": 180
+      }
+    }
+  }
+}
