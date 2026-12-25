@@ -8,7 +8,7 @@
 import { breaksOf, rowOf, supposedOf } from "../../kinds/balance/chain.js";
 import type { Move, Scene, State } from "../../kinds/balance/kind.js";
 import { isWeighed } from "../../kinds/balance/level.js";
-import { ASKED, HALVE, rowItemsOf, sharePart } from "../../kinds/balance/parts.js";
+import { ASKED, HALVE, rowItemsOf, SHARE, sharePart } from "../../kinds/balance/parts.js";
 import { asksCount, numberPart, optionPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
 import type { Lesson } from "../../shell/widget.js";
@@ -104,7 +104,7 @@ export function shownParts(
  * tap's, and mark none either. On the balances, a move off marks both pans of its balance, a swap
  * the balance the thing lies on, or the "?", and the balance that weighs it, and a share its
  * balance's pill: which copy a tap takes is the state's, and a step marks where to tap. On the new row,
- * the row added or taken out, and the button that halves it.
+ * the row added, taken off or taken out, and its button.
  */
 export const tapped =
   (scene: Scene) =>
@@ -113,6 +113,7 @@ export const tapped =
     if (typeof move.choose === "number") return [numberPart(move.choose)];
     if (typeof move.join === "number") return [`row-${move.join}`];
     if (move.halve === true) return [HALVE];
+    if (move.share === true) return [SHARE];
     if (typeof move.off === "string") return [`b${move.balance}-left`, `b${move.balance}-right`];
     if (typeof move.swap === "string") {
       return [move.balance === "?" ? ASKED : `b${move.balance}`, `b${move.by}`];
@@ -222,7 +223,7 @@ export function markBox(
   const close = joins && !id.startsWith("number-") ? OUT_WHERE_JOINED[kind] : undefined;
   const onRow = id.startsWith("row-") ? OUT_ON_ROWS[kind] : undefined;
   const out = close ?? onRow ?? OUT[kind] ?? 6;
-  const pill = id.startsWith("option-") || id.startsWith("number-") || id === HALVE;
+  const pill = id.startsWith("option-") || id.startsWith("number-") || id === HALVE || id === SHARE;
   const r = (pill ? box.height / 2 : 6) + out;
   return {
     x: box.x - out,

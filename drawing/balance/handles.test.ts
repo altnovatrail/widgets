@@ -56,6 +56,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (Object.keys(m).length !== 1) return { name: "", args: {} };
   if (typeof m.join === "number") return { name: "join", args: { row: m.join } };
   if (m.halve === true) return { name: "halve", args: {} };
+  if (m.share === true) return { name: "share", args: {} };
   if (typeof m.choose === "string") return { name: "choose", args: { option: m.choose } };
   if (typeof m.choose === "number") return { name: "choose", args: { number: m.choose } };
   for (const name of ["order", "swap", "take", "suppose"]) {
@@ -399,6 +400,36 @@ describe("the handles of balance through the shell", () => {
       },
     });
     expect(await step.call("halve", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "bad-arguments",
+    });
+  });
+
+  test("take a row off a row and share what is left, with no arguments, refused by why and while the button is hidden", async () => {
+    const widget = await opened({ scene: scene("shape-sums-4-key") });
+    const call = (name: string, args: Json, version: number) => widget.call(name, args, version);
+    expect(await call("share", {}, 0)).toMatchObject({ reason: "nothing-joined" });
+    expect(await call("join", { row: 2 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await call("share", {}, 1)).toMatchObject({ reason: "two-shapes" });
+    expect(await call("halve", {}, 1)).toMatchObject({ reason: "op-not-in-scene" });
+    expect(await call("join", { row: 1 }, 1)).toMatchObject({ outcome: "done" });
+    for (const args of [{ into: 4 }, { balance: 1 }] as Json[]) {
+      expect(await call("share", args, 2)).toMatchObject({ reason: "bad-arguments" });
+    }
+    expect(await call("share", { into: 4, balance: 1 }, 2)).toMatchObject({ outcome: "refused" });
+    expect(await call("share", {}, 2)).toMatchObject({
+      outcome: "done",
+      state: { chosen: null, joined: { rows: [2], off: [1], shared: 4 } },
+    });
+    expect(await call("join", { row: 1 }, 3)).toMatchObject({ reason: "row-shared" });
+    const step = await opened({
+      mode: "child",
+      segment: {
+        scenes: { s: scene("shape-sums-4-key") },
+        steps: [{ scene: "s", moves: [{ join: 2 }, { join: 1 }], hidden: ["share"] }],
+      },
+    });
+    expect(await step.call("share", {}, 0)).toMatchObject({
       outcome: "refused",
       reason: "bad-arguments",
     });

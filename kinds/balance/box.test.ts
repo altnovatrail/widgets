@@ -157,8 +157,8 @@ describe("the shapes' numbers", () => {
     const apart = {
       things: { circle: shape("circle", "red"), square: shape("square", "blue") },
       balances: [
-        row([t("circle"), t("square")], [n(10)]),
-        row([t("circle", 2), t("square")], [n(14)]),
+        row([t("circle", 2), t("square", 5)], [n(38)]),
+        row([t("circle", 3), t("square")], [n(18)]),
       ],
       box: [4, 6],
     };

@@ -443,8 +443,11 @@ describe("every scene vector of rows", () => {
       expect(files.length).toBeGreaterThan(20);
       for (const { file, scene } of files) {
         const rows = rowsOf(scene, width);
-        // The new row, as wide as every row together, may shrink the rest a little.
-        if (rows.sum === null) expect(rows.scale, file).toBe(1);
+        // The new row, as wide as every row together, may shrink the rest a little, and a row of six
+        // items or more shrinks them as far as a finger's 24.
+        if (rows.rows.some((row) => row.items.length > 5))
+          expect(rows.sizes.item * rows.scale, file).toBeGreaterThanOrEqual(24);
+        else if (rows.sum === null) expect(rows.scale, file).toBe(1);
         else expect(rows.scale, file).toBeGreaterThan(0.92);
         const s = rows.sizes;
         for (const [i, row] of rows.rows.entries()) {
@@ -505,7 +508,7 @@ describe("the place of a new row", () => {
       for (const l of rest) {
         expect(l.height).toBe(first.height);
         expect(l.sum?.box).toEqual(first.sum.box);
-        expect(l.sum?.halve?.box).toEqual(first.sum.halve?.box);
+        expect(l.sum?.button?.box).toEqual(first.sum.button?.box);
         expect(l.rows).toEqual(first.rows);
         expect(l.numbers).toEqual(first.numbers);
         for (const it of l.sum?.row?.items ?? []) {
@@ -538,7 +541,7 @@ describe("the place of a new row", () => {
   test("keeps the panel of three rows 250 high on a phone, every target 24 and apart", () => {
     const l = layJoined(390, STATES[2]);
     expect(l.height).toBeLessThanOrEqual(250);
-    const targets = [...l.rows.slice(0, 3), ...(l.sum?.halve ? [l.sum.halve] : []), ...l.numbers];
+    const targets = [...l.rows.slice(0, 3), ...(l.sum?.button ? [l.sum.button] : []), ...l.numbers];
     expect(targets).toHaveLength(3 + 1 + 5);
     for (const [i, a] of targets.entries()) {
       expect(Math.min(a.box.width, a.box.height), a.id).toBeGreaterThanOrEqual(24);
@@ -547,7 +550,7 @@ describe("the place of a new row", () => {
   });
 
   test("says what a tap on the button finds, and lays it at the ? or under it, or not at all", () => {
-    expect(STATES.map((state) => layJoined(SHEET, state).sum?.halve?.look)).toEqual([
+    expect(STATES.map((state) => layJoined(SHEET, state).sum?.button?.look)).toEqual([
       "cannot",
       "cannot",
       "can",
@@ -555,16 +558,16 @@ describe("the place of a new row", () => {
       "cannot",
     ]);
     const beside = layJoined(390, STATES[0]);
-    expect(overlap(beside.sum?.halve?.box as Box, beside.rows[3]?.box as Box)).toBe(false);
+    expect(overlap(beside.sum?.button?.box as Box, beside.rows[3]?.box as Box)).toBe(false);
     const hidden = layJoined(390, STATES[0], ["halve"]);
-    expect(hidden.sum?.halve).toBeNull();
+    expect(hidden.sum?.button).toBeNull();
     expect(hidden.height).toBe(beside.height);
     // With no "?" the button lies on a line of its own.
     const { goal: _goal, ...free } = vector("shape-sums-3-key").scene as Record<string, unknown>;
     const alone = layJoined(390, STATES[0], [], read(free));
     const box = alone.sum?.box as Box;
-    expect(alone.sum?.halve?.box.y).toBeGreaterThanOrEqual(box.y + box.height);
-    expect(alone.numbers[0]?.box.y).toBeGreaterThan(alone.sum?.halve?.box.y ?? 0);
+    expect(alone.sum?.button?.box.y).toBeGreaterThanOrEqual(box.y + box.height);
+    expect(alone.numbers[0]?.box.y).toBeGreaterThan(alone.sum?.button?.box.y ?? 0);
   });
 
   test("leaves the panel's right free of the button on a phone outside a lesson, a line lower where it must", () => {
@@ -572,7 +575,7 @@ describe("the place of a new row", () => {
       const own = read(vector(`shape-sums-3-box-${name}`).scene);
       for (const width of [298, SHEET]) {
         const l = layRows(own, width, "phone", [], undefined, { closed: true });
-        const button = l.sum?.halve?.box as Box;
+        const button = l.sum?.button?.box as Box;
         expect(right(button), name).toBeLessThanOrEqual(width - 72);
         const others = [
           ...l.rows.map((r) => r.box),

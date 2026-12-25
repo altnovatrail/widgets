@@ -86,8 +86,8 @@ const own = <T>(map: { readonly [id: string]: T }, id: string): T | undefined =>
 /**
  * Each shape's number in the order the rows tell them: the first row, in the scene's order, with
  * one shape unknown once the numbers found are put in, then the first again, until no row tells
- * one more; where none tells one, the rows joined, shared into equal parts and one taken off, tell it, and the rows
- * then go on. A shape on both sides as many times counts for nothing in its row. The weights that fit
+ * one more; where none tells one, the rows joined, or one taken off another, shared into equal parts, tell it, and
+ * the rows then go on. A shape on both sides as many times counts for nothing in its row. The weights that fit
  * the rows are whole and from 1, which the kind checks first, so a row that tells a shape tells one
  * such number; another is a fault of the kind.
  */
@@ -163,7 +163,7 @@ export function askedValueOf(scene: Scene, found: readonly Found[]): number | un
  */
 export const boxStart = (scene: Scene): Boxed | Joining =>
   scene.join
-    ? joinStart
+    ? joinStart(scene)
     : { chosen: null, values: {}, taken: {}, ...(scene.suppose ? { supposed: null } : {}) };
 
 /**
@@ -358,7 +358,7 @@ export function boxPlay(scene: Scene, state: unknown, move: unknown): Played<Box
   const m: Readonly<Record<string, unknown>> =
     isObject(move) && Object.keys(move).length === 1 ? move : {};
   if (scene.join) return playJoining(scene, state, m);
-  if (Object.hasOwn(m, "join") || Object.hasOwn(m, "halve")) {
+  if (Object.hasOwn(m, "join") || Object.hasOwn(m, "halve") || m.share === true) {
     return { ok: false, reason: "op-not-in-scene" };
   }
   const [chosen, values, taken, supposed] = [

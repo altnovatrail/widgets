@@ -19,7 +19,7 @@ import { type WeighTarget, weighs, weighTargets } from "./weighGesture.js";
 
 /**
  * What a tap lands on: an option, a thing's ID or a word, or a place of the row, from 1; on rows,
- * a copy of a shape, a row, the button that halves the new one, or a number of the box.
+ * a copy of a shape, a row, the new one's button, or a number of the box.
  */
 export type Target =
   | ({ readonly id: string; readonly box: Box } & (

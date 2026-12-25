@@ -94,7 +94,7 @@ export class BalanceDrawing
   }
 
   protected override buttons(scene: Scene): readonly string[] {
-    return parts(scene).flatMap(({ id, of }) => (of === "share" || of === "halve" ? [id] : []));
+    return parts(scene).flatMap(({ id, of }) => (of === "share" || of === "button" ? [id] : []));
   }
 
   // A move on the balances the rules refuse is said under the panel, and its undo and reset lie
@@ -182,7 +182,7 @@ export class BalanceDrawing
     ];
     const [label, keys] =
       l.rows !== null
-        ? [w.rows, scene.join ? w.joinKeys : w.rowKeys]
+        ? [w.rows, scene.joinLess ? w.lessKeys : scene.join ? w.joinKeys : w.rowKeys]
         : weighing(scene)
           ? [w.panel, w.weighKeys]
           : [w.panel, scene.box.length > 0 ? w.numberKeys : w.keys];

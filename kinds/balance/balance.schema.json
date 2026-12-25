@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.19/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.20/balance.schema.json",
   "title": "A scene of the widget kind balance",
   "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -133,8 +133,17 @@
       ]
     },
     "join": {
-      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. No number is written in a shape there and nothing supposed. All the rows together hold at most 4 shapes, 12 of each and 10000. False where left out.",
-      "type": "boolean"
+      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. All the rows together hold at most 4 shapes, 12 of each and 10000. \"less\", a row less a row: the first row tapped is the new row, and tapped again leaves it empty; any other row it holds whole comes off it, with no half before, and off already goes back; and the button, there \"Share\", the part \"share\", leaves one of the one shape left, with its share of the number, and once more gives the share back. No number is written in a shape beside a new row and nothing supposed. False where left out.",
+      "oneOf": [
+        {
+          "description": "Whether rows are added in it, and halved.",
+          "type": "boolean"
+        },
+        {
+          "description": "A row comes off a row in it.",
+          "const": "less"
+        }
+      ]
     },
     "goal": {
       "description": "What the balances are asked: which thing is the heaviest or the lightest, the row of the chain, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds.",
@@ -989,7 +998,10 @@
             "properties": {
               "join": {
                 "description": "The place of a new row.",
-                "const": true
+                "enum": [
+                  true,
+                  "less"
+                ]
               }
             },
             "required": [
@@ -1187,7 +1199,10 @@
           "properties": {
             "join": {
               "description": "The place of a new row.",
-              "const": true
+              "enum": [
+                true,
+                "less"
+              ]
             }
           },
           "required": [
@@ -2184,7 +2199,7 @@
       ]
     },
     "weight-goal": {
-      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.",
+      "description": "Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of \"a star + 5\", the things on a pan of their own against a \"?\". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the \"?\" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum, or else one row less another, shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.",
       "type": "object",
       "properties": {
         "weight": {
@@ -2418,7 +2433,7 @@
           ]
         },
         {
-          "description": "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back.",
+          "description": "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back. Where a row comes off a row, the row the new one begins as, or a row taken off it or given back.",
           "type": "object",
           "properties": {
             "join": {
@@ -2443,6 +2458,19 @@
           },
           "required": [
             "halve"
+          ]
+        },
+        {
+          "description": "Where a row comes off a row, what is left of the new row, one shape, shared among its copies, so that one is left with its number; shared already, the share given back.",
+          "type": "object",
+          "properties": {
+            "share": {
+              "description": "Its share.",
+              "const": true
+            }
+          },
+          "required": [
+            "share"
           ]
         },
         {
@@ -2784,44 +2812,90 @@
               ]
             },
             "joined": {
-              "description": "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
-              "type": "object",
-              "properties": {
-                "rows": {
-                  "description": "The rows in it, counted from 1, in order.",
-                  "type": "array",
-                  "items": {
-                    "description": "A row.",
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 6
+              "description": "The new row.",
+              "oneOf": [
+                {
+                  "description": "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "description": "The rows in it, counted from 1, in order.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    },
+                    "halves": {
+                      "description": "How many times it was halved.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "off": {
+                      "description": "The rows off the half, counted from 1, in order.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    }
                   },
-                  "maxItems": 6,
-                  "uniqueItems": true
+                  "required": [
+                    "rows",
+                    "halves",
+                    "off"
+                  ]
                 },
-                "halves": {
-                  "description": "How many times it was halved.",
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 3
-                },
-                "off": {
-                  "description": "The rows off the half, counted from 1, in order.",
-                  "type": "array",
-                  "items": {
-                    "description": "A row.",
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 6
+                {
+                  "description": "Where a row comes off a row: the row the new one begins as, the rows off it, and into how many equal parts the one shape left is shared, by the number of its copies, 1 for the whole.",
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "description": "The row it begins as, counted from 1, or none.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 1,
+                      "uniqueItems": true
+                    },
+                    "off": {
+                      "description": "The rows off it, counted from 1, in order.",
+                      "type": "array",
+                      "items": {
+                        "description": "A row.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6
+                      },
+                      "maxItems": 6,
+                      "uniqueItems": true
+                    },
+                    "shared": {
+                      "description": "Into how many equal parts it is shared.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    }
                   },
-                  "maxItems": 6,
-                  "uniqueItems": true
+                  "required": [
+                    "rows",
+                    "off",
+                    "shared"
+                  ]
                 }
-              },
-              "required": [
-                "rows",
-                "halves",
-                "off"
               ],
               "unevaluatedProperties": false
             }

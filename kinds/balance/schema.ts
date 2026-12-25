@@ -37,7 +37,7 @@ import {
 } from "./scene.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.19";
+export const version = "1.20";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -86,11 +86,11 @@ const goalOf = (description: string, ...forms: readonly string[]): Schema => ({
 });
 
 // The rows a state of the new row names, each once.
-const rowsList = (description: string): Schema => ({
+const rowsList = (description: string, most = maxBalances): Schema => ({
   description,
   type: "array",
   items: number("A row."),
-  maxItems: maxBalances,
+  maxItems: most,
   uniqueItems: true,
 });
 
@@ -189,7 +189,7 @@ const pastNumber = (): Schema =>
 // A scene that lays the place of a new row, as a condition on the root.
 const joins: Schema = {
   description: "The place of a new row.",
-  properties: { join: { description: "The place of a new row.", const: true } },
+  properties: { join: { description: "The place of a new row.", enum: [true, "less"] } },
   required: ["join"],
 };
 
@@ -364,8 +364,11 @@ export function balanceSchema(): Schema {
         ],
       },
       join: {
-        description: `Whether the scene lays the place of a new row between its rows and the "?" row, the part "sum", with the button "Half", the part "halve": beside a box of ${minJoined} rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. No number is written in a shape there and nothing supposed. All the rows together hold at most ${maxItems} shapes, ${maxRowCount} of each and ${maxRowNumber}. False where left out.`,
-        type: "boolean",
+        description: `Whether the scene lays the place of a new row between its rows and the "?" row, the part "sum", with the button "Half", the part "halve": beside a box of ${minJoined} rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. All the rows together hold at most ${maxItems} shapes, ${maxRowCount} of each and ${maxRowNumber}. "less", a row less a row: the first row tapped is the new row, and tapped again leaves it empty; any other row it holds whole comes off it, with no half before, and off already goes back; and the button, there "Share", the part "share", leaves one of the one shape left, with its share of the number, and once more gives the share back. No number is written in a shape beside a new row and nothing supposed. False where left out.`,
+        oneOf: [
+          { description: "Whether rows are added in it, and halved.", type: "boolean" },
+          { description: "A row comes off a row in it.", const: "less" },
+        ],
       },
       goal: {
         description:
@@ -854,7 +857,7 @@ export function balanceSchema(): Schema {
       },
       "weight-goal": {
         description:
-          'Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of "a star + 5", the things on a pan of their own against a "?". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the "?" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.',
+          'Which number some things stand for together, with the numbers beside them, as a row of shapes and numbers asks it of a shape or of "a star + 5", the things on a pan of their own against a "?". With moves, a state meets it where a level balance holds that pan on one side and only a number on the other, or the pan of the "?" holds only a number; the key is that number, the same on every such state. With a box, the number is read off the rows, each shape told by the first row with one shape unknown, or where none has one by rows joined, their sum, or else one row less another, shared into equal parts and a row taken off a part or a part off a row, and a state meets it where that number of the box is chosen.',
         type: "object",
         properties: {
           weight: {
@@ -977,7 +980,7 @@ export function balanceSchema(): Schema {
           },
           {
             description:
-              "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back.",
+              "A row beside the box added to the new row, or taken out where it is in; once the new row is halved, taken off the half, or given back. Where a row comes off a row, the row the new one begins as, or a row taken off it or given back.",
             type: "object",
             properties: { join: number("The row, counted from 1.") },
             required: ["join"],
@@ -988,6 +991,13 @@ export function balanceSchema(): Schema {
             type: "object",
             properties: { halve: { description: "Its half.", const: true } },
             required: ["halve"],
+          },
+          {
+            description:
+              "Where a row comes off a row, what is left of the new row, one shape, shared among its copies, so that one is left with its number; shared already, the share given back.",
+            type: "object",
+            properties: { share: { description: "Its share.", const: true } },
+            required: ["share"],
           },
           {
             description:
@@ -1185,20 +1195,41 @@ export function balanceSchema(): Schema {
                 anyOf: [boxNumber("The number."), { description: "None.", type: "null" }],
               },
               joined: {
-                description:
-                  "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
-                type: "object",
-                properties: {
-                  rows: rowsList("The rows in it, counted from 1, in order."),
-                  halves: {
-                    description: "How many times it was halved.",
-                    type: "integer",
-                    minimum: 0,
-                    maximum: maxHalves,
+                description: "The new row.",
+                oneOf: [
+                  {
+                    description:
+                      "The rows in the new row, how many times it was halved, and the rows taken off the half, none while it was not halved.",
+                    type: "object",
+                    properties: {
+                      rows: rowsList("The rows in it, counted from 1, in order."),
+                      halves: {
+                        description: "How many times it was halved.",
+                        type: "integer",
+                        minimum: 0,
+                        maximum: maxHalves,
+                      },
+                      off: rowsList("The rows off the half, counted from 1, in order."),
+                    },
+                    required: ["rows", "halves", "off"],
                   },
-                  off: rowsList("The rows off the half, counted from 1, in order."),
-                },
-                required: ["rows", "halves", "off"],
+                  {
+                    description:
+                      "Where a row comes off a row: the row the new one begins as, the rows off it, and into how many equal parts the one shape left is shared, by the number of its copies, 1 for the whole.",
+                    type: "object",
+                    properties: {
+                      rows: rowsList("The row it begins as, counted from 1, or none.", 1),
+                      off: rowsList("The rows off it, counted from 1, in order."),
+                      shared: {
+                        description: "Into how many equal parts it is shared.",
+                        type: "integer",
+                        minimum: 1,
+                        maximum: maxRowCount,
+                      },
+                    },
+                    required: ["rows", "off", "shared"],
+                  },
+                ],
                 unevaluatedProperties: false,
               },
             },

@@ -16,7 +16,8 @@
 // balances a learner moves, who may then suppose things taken off one pan or put on it, as a fork
 // plays it; and a scene may fix its balances as they are laid, so that a swap changes the "?" alone.
 // Beside a box, a scene may lay the place of a new row, join: the learner adds rows into it, takes
-// half of it and takes a row off it, and a goal may ask which shapes it holds.
+// half of it and takes a row off it, and a goal may ask which shapes it holds; or, "less", takes a
+// row off another in it, with no half, and shares the one shape left among its copies.
 // The reading never reaches the core of constraints: that some
 // weights fit the balances, and the answer, are the kind's to find.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
@@ -237,6 +238,8 @@ export interface Scene {
   readonly supposeNumber: boolean;
   /** Whether the scene lays the place of a new row, into which its rows are joined. */
   readonly join: boolean;
+  /** Whether the new row is one row less others, "join": "less", with no half taken. */
+  readonly joinLess: boolean;
 }
 
 /** Whether the goal asks how many of one thing weigh as much as some things. */
@@ -715,7 +718,8 @@ function readBox(value: unknown, errors: SceneError[]): number[] {
  * Whether the scene lays the place of a new row, {"join": true}: beside a box of rows alone, with no
  * supposition and no numbers written, each row shapes added on its left and numbers added on its
  * right, so that any rows joined read "shapes = number"; two rows at least, and what all of them
- * hold together within a row's bounds, since the place is laid as wide as that.
+ * hold together within a row's bounds, since the place is laid as wide as that. Where a row comes off a
+ * row, {"join": "less"}, the new row holds one row at most, so the bounds are the rows' own.
  */
 function readJoin(
   o: Readonly<Record<string, unknown>>,
@@ -724,14 +728,16 @@ function readJoin(
   rows: boolean,
 ): boolean {
   const goal = (member: string) => isObject(o.goal) && Object.hasOwn(o.goal, member);
-  if (o.join !== undefined && typeof o.join !== "boolean") {
-    errors.push({ path: "/join", message: "true or false" });
+  const less = o.join === "less";
+  if (o.join !== undefined && typeof o.join !== "boolean" && !less) {
+    errors.push({ path: "/join", message: 'true, false or "less"' });
     return false;
   }
-  if (goal("joined") && o.join !== true) {
+  const lays = o.join === true || less;
+  if (goal("joined") && !lays) {
     errors.push({ path: "", message: 'the member "join": the new row the goal asks' });
   }
-  if (o.join !== true) return false;
+  if (!lays) return false;
   if (!rows) {
     errors.push({ path: "/join", message: 'the member "box" beside rows: they are joined there' });
     return true;
@@ -759,6 +765,7 @@ function readJoin(
       });
     }
   });
+  if (less) return true;
   const counts = new Map<string, number>();
   for (const item of balances.flatMap((b) => b.left)) {
     counts.set(item.thing, (counts.get(item.thing) ?? 0) + item.count);
@@ -830,7 +837,8 @@ function laysNumbers(value: unknown): boolean {
  * number asks, and nothing else. Beside a goal of a count a box may stand with moves too, and its
  * balances hold things alone. A goal of a count or a number needs moves or a box, of the shapes'
  * numbers a box, and any other goal options; a row beside a box is level. Rows beside a box may be
- * joined into a new one, which a goal may ask, and then no number is written and nothing supposed.
+ * joined into a new one, or one taken off another there, which a goal may ask, and then no number is
+ * written and nothing supposed.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -899,6 +907,17 @@ export function readScene(input: unknown): Read<Scene> {
   if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
-    scene: { things, balances, options, moves, fixed, box, goal, ...beside, join },
+    scene: {
+      things,
+      balances,
+      options,
+      moves,
+      fixed,
+      box,
+      goal,
+      ...beside,
+      join,
+      joinLess: join && o.join === "less",
+    },
   };
 }

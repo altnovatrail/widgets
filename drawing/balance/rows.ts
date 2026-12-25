@@ -11,14 +11,14 @@
 // the box's last lines hidden whole, the whole box with its hairline once every number is, take
 // none, so the panel grows at its bottom alone. Where the scene joins its rows, the place of the new
 // row lies between its rows and the "?" row, as wide and as high from the first state as every row
-// added takes, so that what the state has in it moves no other part, and the button that halves it
-// after the "?" row, or under it where the row leaves no room. Nothing here names the DOM.
+// added takes, so that what the state has in it moves no other part, and its button, which halves it
+// or shares it, after the "?" row, or under it where the row leaves no room. Nothing here names the DOM.
 
-import { canHalve, type Joined, joinedOf } from "../../kinds/balance/join.js";
+import { canShare, isShared, type Joined, joinedOf } from "../../kinds/balance/join.js";
 import {
+  buttonLaid,
+  buttonPart,
   fullSum,
-  HALVE,
-  halveLaid,
   hiddenNumbers,
   type RowItem,
   SUM,
@@ -131,7 +131,7 @@ export interface JoinSizes {
   readonly out: number;
   readonly over: number;
   /**
-   * The button that halves the new row, its gap after the "?" row, how much of the panel's right it
+   * The new row's button, its gap after the "?" row, how much of the panel's right it
    * leaves free on a task outside a lesson, and its type.
    */
   readonly half: {
@@ -263,17 +263,17 @@ export interface LaidSum {
   readonly box: Box;
   readonly row: LaidShapeRow | null;
   readonly sizes: JoinSizes;
-  /** The rows in it, its halves and the rows off the half, as the state holds them. */
+  /** The rows in it, the rows off it, and its halves or its share, as the state holds them. */
   readonly joined: Joined;
-  /** The button that halves it, or null where the step hides it, and what a tap on it finds. */
-  readonly halve: { readonly id: string; readonly box: Box; readonly look: HalveLook } | null;
+  /** The button that halves or shares it, or null where the step hides it, and what a tap on it finds. */
+  readonly button: { readonly id: string; readonly box: Box; readonly look: ButtonLook } | null;
 }
 
-/** The button "Half": a half taken that a tap gives back or halves, one that may be taken, or no tap now. */
-export type HalveLook = "done" | "can" | "cannot";
+/** The button: a half or a share taken, that a tap changes, one that may be taken, or no tap now. */
+export type ButtonLook = "done" | "can" | "cannot";
 
-/** The classes a button's look adds to its figures': none where half may be taken. */
-export const looksOf = (look: HalveLook): string => (look === "can" ? "" : ` ${look}`);
+/** The classes a button's look adds to its figures': none where a tap may take a half or a share. */
+export const looksOf = (look: ButtonLook): string => (look === "can" ? "" : ` ${look}`);
 
 /** The rows laid, the numbers among the options, and what stays as drawn whatever the state. */
 export interface LaidRows {
@@ -417,7 +417,7 @@ export function layNumbers(
  * Where the scene supposes a shape's number the rows leave room at their right for the word of a
  * row it breaks, moved left of the middle by no more than that takes. Where it joins its rows, the
  * state fills the place of the new row, and nothing else of the layout reads it. Outside a
- * lesson, `closed`, the button that halves it leaves the panel's right free on a phone, where a host
+ * lesson, `closed`, its button leaves the panel's right free on a phone, where a host
  * lays the answer's own; `hosted`, where the host takes every touch of the task, the button is not
  * laid, nor its room.
  */
@@ -508,6 +508,8 @@ export function layRows(
   };
   const joined = scene.join ? joinedOf(scene, state) : null;
   const inSum = joined?.rows.filter((n) => !joined.off.includes(n)) ?? [];
+  // Where a row comes off a row, a ring tells the one taken off from the one it is taken off.
+  const offSum = scene.joinLess && joined !== null ? joined.off : [];
   let top = s.top;
   const rows: LaidShapeRow[] = [];
   const layGiven = (r: Written) => {
@@ -515,6 +517,7 @@ export function layRows(
     const [x, y] = [x0 + (full === null ? s.label : join.badge) / 2, top + item / 2];
     const held = inSum.includes(r.n);
     if (held) figures.push(circle("row-badge", x, y, join.badge / 2));
+    if (offSum.includes(r.n)) figures.push(circle("row-badge off", x, y, join.badge / 2 - 1));
     figures.push(words(`row-label${held ? " held" : ""}`, x, y, s.labelSize, String(r.n)));
     top += row.box.height + s.between;
     rows.push(row);
@@ -522,7 +525,7 @@ export function layRows(
   written.filter((r) => !r.asked).forEach(layGiven);
   let sum: LaidSum | null = null;
   if (full !== null && joined !== null) {
-    // The place is laid for every row added, in as many lines as those take.
+    // The place is laid for the most it may hold, in as many lines as that takes.
     const { height } = layRow(full, top, []).box;
     const box = {
       x: start - join.out,
@@ -535,7 +538,7 @@ export function layRows(
       rect(`sum-place${held === null ? " empty" : ""}`, box.x, box.y, box.width, box.height, 10),
     );
     const row = held === null ? null : layRow(held, top, figures);
-    sum = { id: SUM, box, row, sizes: join, joined, halve: null };
+    sum = { id: SUM, box, row, sizes: join, joined, button: null };
     top += height + s.between;
   }
   written.filter((r) => r.asked).forEach(layGiven);
@@ -550,10 +553,10 @@ export function layRows(
     const x = beside ? Math.min(last, end + join.half.gap) : last;
     const y = beside ? asked.box.y + (asked.box.height - h) / 2 : top;
     if (!beside) top += h + s.between;
-    if (halveLaid(scene, hidden)) {
-      const done = sum.joined.halves > 0 ? "done" : "can";
-      const look = canHalve(scene, sum.joined) ? done : "cannot";
-      sum = { ...sum, halve: { id: HALVE, box: { x, y, width: w, height: h }, look } };
+    if (buttonLaid(scene, hidden)) {
+      const done = isShared(sum.joined) ? "done" : "can";
+      const look = canShare(scene, sum.joined) ? done : "cannot";
+      sum = { ...sum, button: { id: buttonPart(scene), box: { x, y, width: w, height: h }, look } };
       figures.push(rect(`pill halve${looksOf(look)}`, x, y, w, h, h / 2));
     }
   }
@@ -642,9 +645,9 @@ export function rowParts(scene: Scene, laid: LaidRows, lang: Language): Part[] {
     ...(sum === null ? [] : [{ id: sum.id, label: w.newRow, box: sum.box }]),
     ...(sum === null || sum.row === null ? [] : within(sum.row)),
     ...laid.rows.filter((row) => row.asked).flatMap(rowOf),
-    ...(sum === null || sum.halve === null
+    ...(sum === null || sum.button === null
       ? []
-      : [{ id: sum.halve.id, label: w.half, box: sum.halve.box }]),
+      : [{ id: sum.button.id, label: scene.joinLess ? w.share : w.half, box: sum.button.box }]),
     ...laid.numbers.map((n) => ({ id: n.id, label: String(n.n), box: n.box })),
   ];
 }

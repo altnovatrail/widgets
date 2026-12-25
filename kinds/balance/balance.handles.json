@@ -280,9 +280,9 @@
     },
     {
       "name": "share",
-      "description": "On a scene of moves on the balances, share every count on both pans of a balance by a whole number, as \"share the 8 strawberries between the 2 pineapples\", which the learner does by a tap on a thing of that balance and then on its share button, by that thing's count. Refused where a count would leave a part, on a balance the scene lacks, and on a scene with no move share. The learner can undo it.",
+      "description": "On a scene of moves on the balances, share every count on both pans of a balance by a whole number, as \"share the 8 strawberries between the 2 pineapples\", which the learner does by a tap on a thing of that balance and then on its share button, by that thing's count. On rows where a row comes off a row in the new one, with no arguments, share what is left of the new row, one shape, among its copies, as the learner would by a tap on its button, part \"share\": four circles together 48 become one circle, 12; once more gives the share back. Refused where a count would leave a part, on a balance the scene lacks, and on a scene with no move share; on the new row, while it is empty, holds two different shapes or one shape alone, while the lesson's step hides the button, and on any other scene of rows. The learner can undo it.",
       "inputSchema": {
-        "description": "The whole number and the balance.",
+        "description": "The whole number and the balance, or nothing for the new row.",
         "type": "object",
         "properties": {
           "into": {
@@ -298,14 +298,30 @@
             "maximum": 6
           }
         },
-        "required": ["into", "balance"],
+        "oneOf": [
+          {
+            "properties": {
+              "into": {
+                "description": "The whole number."
+              },
+              "balance": {
+                "description": "The balance shared."
+              }
+            },
+            "required": ["into", "balance"]
+          },
+          {
+            "description": "The new row.",
+            "not": { "minProperties": 1 }
+          }
+        ],
         "unevaluatedProperties": false
       },
       "class": "solve"
     },
     {
       "name": "join",
-      "description": "On rows with the place of a new row under them, add a row into the new row, as the learner would by a tap on the row: its shapes and its number go beside those there; the same row again comes out. Once half of the new row is taken, take the row off that half instead, its shapes and its number, or, taken off already, put it back. The rows of the task stay as they are. Refused on a row the scene lacks, a row the half does not hold whole or is all of, and on a scene with no place for a new row. The learner can undo it.",
+      "description": "On rows with the place of a new row under them, add a row into the new row, as the learner would by a tap on the row: its shapes and its number go beside those there; the same row again comes out. Once half of the new row is taken, take the row off that half instead, its shapes and its number, or, taken off already, put it back. Where a row comes off a row — the button under the rows is \"Share\", not \"Half\" —, the first row put there is the one the new row begins as, and the same again empties the new row; any other row is taken off it, with no half before, or, taken off already, put back. The rows of the task stay as they are. Refused on a row the scene lacks, a row the half or the new row does not hold whole or is all of, any row while the new row is shared, and on a scene with no place for a new row. The learner can undo it.",
       "inputSchema": {
         "description": "The row.",
         "type": "object",
@@ -324,7 +340,7 @@
     },
     {
       "name": "halve",
-      "description": "Take half of the new row under the task's rows, its shapes and its number, as the learner would by a tap on its button, part \"halve\": two of each shape together 50 become one of each together 25. Once more takes half again where every count and the number are still even, and else gives back every half taken. Refused while the new row is empty, while a count or the number is odd, while a row is off the half, while the lesson's step hides the button, and on a scene with no place for a new row. The learner can undo it.",
+      "description": "Take half of the new row under the task's rows, its shapes and its number, as the learner would by a tap on its button, part \"halve\": two of each shape together 50 become one of each together 25. Once more takes half again where every count and the number are still even, and else gives back every half taken. Refused while the new row is empty, while a count or the number is odd, while a row is off the half, while the lesson's step hides the button, and on a scene with no place for a new row or where a row comes off a row in it. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

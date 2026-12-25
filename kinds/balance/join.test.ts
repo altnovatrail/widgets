@@ -9,7 +9,7 @@ import type { Json } from "../../cores/kind.ts";
 import { prove, stateGraph } from "../../cores/search.ts";
 import { boxMoves, foundOf } from "./box.ts";
 import { balance, limit } from "./index.ts";
-import { canHalve, heldIn, heldInAll, joinedOf } from "./join.ts";
+import { canShare, heldIn, heldInAll, joinedOf } from "./join.ts";
 import type { Move, Scene, State } from "./kind.ts";
 import { maxRowNumber } from "./scene.ts";
 import { balanceSchema, schemaId, version } from "./schema.ts";
@@ -84,7 +84,9 @@ describe("where the scene lays the new row", () => {
   test("not by another value, without a box, or beside things alone", () => {
     const { box: _box, goal: _goal, ...bare } = key;
     const message = 'the member "box" beside rows: they are joined there';
-    expect(errorsOf({ ...key, join: 1 })).toEqual([{ path: "/join", message: "true or false" }]);
+    expect(errorsOf({ ...key, join: 1 })).toEqual([
+      { path: "/join", message: 'true, false or "less"' },
+    ]);
     expect(errorsOf({ ...bare, moves: ["off"] })).toContainEqual({ path: "/join", message });
   });
 
@@ -171,7 +173,7 @@ describe("the moves on the new row", () => {
       return number;
     });
     expect(numbers).toHaveLength(3);
-    expect(canHalve(four, joinedOf(four, state))).toBe(true);
+    expect(canShare(four, joinedOf(four, state))).toBe(true);
   });
 
   test("are refused by why", () => {
@@ -281,15 +283,19 @@ describe("the shape rows joined tell", () => {
       box: [5, 7],
     });
     expect(foundOf(alone)[0]).toEqual({ joined: [1, 2], shared: 1, thing: "triangle", number: 7 });
-    // Rows of one of each and of three and one: half of the sum is two triangles and a circle.
+    // One and three, five and one: half of the sum is three and two, and the third row two of each.
     const from = read({
       ...twos,
-      balances: [row([t("triangle"), t("circle")], 12), row([t("triangle", 3), t("circle")], 26)],
+      balances: [
+        row([t("triangle"), t("circle", 3)], 22),
+        row([t("triangle", 5), t("circle")], 40),
+        row([t("triangle", 2), t("circle", 2)], 24),
+      ],
     });
     expect(foundOf(from)[0]).toEqual({
       joined: [1, 2],
       shared: 2,
-      off: 1,
+      off: 3,
       thing: "triangle",
       number: 7,
     });

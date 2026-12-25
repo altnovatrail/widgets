@@ -154,8 +154,8 @@ body {
   paint-order: stroke;
 }
 /* The place of the new row under the rows, on a tint, dashed with its words while it is empty; the
-   number of each row that is in it on a disc; and the button that halves it, filled once a half is
-   taken and muted while none can be. */
+   number of each row that is in it on a disc, of one taken off it in a ring; and its button, filled
+   once a half or a share is taken and muted while none can be. */
 .sum-place {
   fill: var(--violet-band);
 }
@@ -169,6 +169,11 @@ body {
 }
 .row-badge {
   fill: var(--violet);
+}
+.row-badge.off {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 1.5px;
 }
 .row-label.held {
   fill: var(--surface);

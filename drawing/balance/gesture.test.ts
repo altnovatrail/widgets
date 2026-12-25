@@ -272,7 +272,7 @@ describe("every target on every scene vector", () => {
     });
 
   test.each([306, 640])(
-    "is at least 36 by 36, a shape or a number of rows 28 by 28, a thing on a pan 24 by 24, as a finger needs, and apart, at %i CSS px",
+    "is at least 36 by 36, a shape or a number of rows 28 by 28, one of a row that shrinks and a thing on a pan 24 by 24, as a finger needs, and apart, at %i CSS px",
     { timeout: 60_000 },
     (width) => {
       let rows = 0;
@@ -282,7 +282,7 @@ describe("every target on every scene vector", () => {
         if (l.rows !== null && scene.box.length > 0) rows += 1;
         if (scene.moves.length > 0 && l.rows === null) weighed += 1;
         for (const t of targets(scene, l)) {
-          const least = "held" in t ? 24 : l.rows === null ? 36 : 28;
+          const least = "held" in t || (l.rows?.scale ?? 1) < 1 ? 24 : l.rows === null ? 36 : 28;
           expect(t.box.width, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(t.box.height, `${file}: ${t.id}`).toBeGreaterThanOrEqual(least);
           expect(hit(scene, l, centre(t))?.id, file).toBe(t.id);

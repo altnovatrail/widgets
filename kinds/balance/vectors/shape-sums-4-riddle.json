@@ -1,0 +1,124 @@
+{
+  "description": "Загадка of grade 4's lesson shape-sums, \"Which number is the circle?\", as its map writes it: a triangle + a circle = 20, the triangle + three circles = 36, with no place of a new row and nothing taken off. No row tells a shape alone, so the witness takes row 1 off row 2: two circles together 16, one 8. The numbers 12 and 16 wrong, 8 right.",
+  "scene": {
+    "things": {
+      "triangle": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 20
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "triangle"
+          },
+          {
+            "thing": "circle",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 36
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [8, 12, 16, 18],
+    "goal": {
+      "weight": [
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 16
+        },
+        "state": {
+          "chosen": 16,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 8
+        },
+        "state": {
+          "chosen": 8,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [2],
+          "less": 1,
+          "shared": 2,
+          "thing": "circle",
+          "number": 8
+        },
+        {
+          "row": 1,
+          "thing": "triangle",
+          "number": 12
+        }
+      ]
+    }
+  }
+}

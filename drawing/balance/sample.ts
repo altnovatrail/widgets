@@ -30,6 +30,7 @@ export const SAMPLE: readonly string[] = [
   "balance-potato-onions.json",
   "cases.json",
   "shape-sums-3-key-one-of-each.json",
+  "shape-sums-4-key.json",
   "shape-sums-lesson-fork.json",
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
@@ -128,14 +129,22 @@ export function things(vector: Sampled): ReadonlySet<string> {
   return found;
 }
 
-/** How many rows a state's new row holds, how many times it was halved, and how many are off it. */
-type Tally = { readonly rows: number; readonly halves: number; readonly off: number };
-const NO_ROWS: Tally = { rows: 0, halves: 0, off: 0 };
+/**
+ * How many rows a state's new row holds, how many times it was halved, how many are off it, and into
+ * how many parts it is shared, 0 where rows are added.
+ */
+type Tally = {
+  readonly rows: number;
+  readonly halves: number;
+  readonly off: number;
+  readonly shared: number;
+};
+const NO_ROWS: Tally = { rows: 0, halves: 0, off: 0, shared: 0 };
 function tally(state: Readonly<Record<string, unknown>>): Tally {
   if (!isObject(state.joined)) return NO_ROWS;
-  const { rows, halves, off } = state.joined;
+  const { rows, halves = 0, off, shared = 0 } = state.joined;
   const count = (list: unknown) => (Array.isArray(list) ? list.length : 0);
-  return { rows: count(rows), halves: Number(halves), off: count(off) };
+  return { rows: count(rows), halves: Number(halves), off: count(off), shared: Number(shared) };
 }
 
 /**
@@ -144,7 +153,7 @@ function tally(state: Readonly<Record<string, unknown>>): Tally {
  * a state — a number chosen, another in its place and one let go, a number written in a shape,
  * another written in its place and one taken back, a shape taken off both sides of a row, a
  * shape or a number supposed off one side, and on the new row a row added or taken out, a half taken
- * or given back, and a row off the half or put back.
+ * or given back, and a row off the half or put back, or a row off the new row and a share.
  */
 function rowThings(
   vector: Sampled,
@@ -184,12 +193,18 @@ function rowThings(
           found.add(values[shape] === undefined ? "write a number" : "write in place of another");
       }
       const now = tally(step.state);
-      if ("join" in move && now.halves > 0) {
+      if ("join" in move && now.shared > 0) {
+        const taken = now.off > joined.off ? "a row off the new row" : "a row back on the new row";
+        if (now.rows !== joined.rows) {
+          found.add(now.rows > 0 ? "a row the new row begins as" : "the new row left empty");
+        } else found.add(taken);
+      } else if ("join" in move && now.halves > 0) {
         found.add(now.off > joined.off ? "a row off the half" : "a row back on the half");
       } else if ("join" in move) {
         found.add(now.rows > joined.rows ? "a row added" : "a row taken out");
       }
       if ("halve" in move) found.add(now.halves > 0 ? "half taken" : "half given back");
+      if ("share" in move) found.add(now.shared > 1 ? "shared" : "a share given back");
       joined = now;
       if (isObject(move.take)) found.add("take off both sides");
       if (isObject(move.suppose)) {

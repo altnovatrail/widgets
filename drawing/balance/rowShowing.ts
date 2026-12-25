@@ -18,6 +18,7 @@ import {
   type Values,
   valuesOf,
 } from "../../kinds/balance/box.js";
+import { isShared } from "../../kinds/balance/join.js";
 import type { Scene, State } from "../../kinds/balance/kind.js";
 import { numberPart } from "../../kinds/balance/scene.js";
 import type { Look, Picture } from "../../kinds/line/things.js";
@@ -243,38 +244,50 @@ export function sumWords(laid: LaidRows, lang: Language): readonly Drawn[] {
   if (sum === null) return [];
   const w = said(lang);
   const middle = (b: Box) => [b.x + b.width / 2, b.y + b.height / 2] as const;
-  const { halve, sizes } = sum;
+  const { button, sizes } = sum;
+  const less = "shared" in sum.joined;
+  const empty = less ? w.emptyLess : w.emptyRow;
+  const label = less ? w.share : w.half;
   return [
-    ...(sum.row === null ? [words("sum-words", ...middle(sum.box), sizes.words, w.emptyRow)] : []),
-    ...(halve === null
+    ...(sum.row === null ? [words("sum-words", ...middle(sum.box), sizes.words, empty)] : []),
+    ...(button === null
       ? []
       : [
-          words(`halve-words${looksOf(halve.look)}`, ...middle(halve.box), sizes.half.size, w.half),
+          words(
+            `halve-words${looksOf(button.look)}`,
+            ...middle(button.box),
+            sizes.half.size,
+            label,
+          ),
         ]),
   ];
 }
 
 /**
- * What the new row and its button show, by their parts: a row that it is in it, or off its half; the
- * place what it holds, or that it is empty; the button that a half is taken, or that none can be.
+ * What the new row and its button show, by their parts: a row that it is in it, or off its half or
+ * off it; the place what it holds, or that it is empty; the button that a half or a share is taken,
+ * or that none can be.
  */
 function sumLooks(laid: LaidRows, lang: Language): readonly (readonly [string, string])[] {
   const { sum } = laid;
   if (sum === null) return [];
   const w = said(lang);
-  const { rows, off, halves } = sum.joined;
-  const halveSaid = [
-    ...(halves > 0 ? [w.halved(halves)] : []),
-    ...(sum.halve?.look === "cannot" ? [w.notNow] : []),
+  const { joined } = sum;
+  const { rows, off } = joined;
+  const taken = "shared" in joined ? w.sharedBy(joined.shared) : w.halved(joined.halves);
+  const offSaid = "shared" in joined ? w.offRow : w.offHalf;
+  const buttonSaid = [
+    ...(isShared(joined) ? [taken] : []),
+    ...(sum.button?.look === "cannot" ? [w.notNow] : []),
   ];
   const number = sum.row?.items.reduce((n, { token }) => ("number" in token ? token.number : n), 0);
   return [
-    ...rows.map((n) => [`row-${n}`, off.includes(n) ? w.offHalf : w.joined] as const),
-    ...off.map((n) => [`row-${n}`, w.offHalf] as const),
+    ...rows.map((n) => [`row-${n}`, off.includes(n) ? offSaid : w.joined] as const),
+    ...off.map((n) => [`row-${n}`, offSaid] as const),
     [sum.id, sum.row === null ? w.empty : w.holdsRow(sum.row.items.length - 1, number ?? 0)],
-    ...(sum.halve === null || sum.halve.look === "can"
+    ...(sum.button === null || sum.button.look === "can"
       ? []
-      : [[sum.halve.id, halveSaid.join(", ")] as const]),
+      : [[sum.button.id, buttonSaid.join(", ")] as const]),
   ];
 }
 
