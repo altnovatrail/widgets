@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.12/expr.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.13/expr.schema.json",
   "title": "A scene of the widget kind expr",
   "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork's option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1423,7 +1423,7 @@
       "maximum": 10000
     },
     "op": {
-      "description": "An operation: \"+1\" to \"+10000\" adds, \"-1\" to \"-10000\" takes away, the sign always written; \"×2\" to \"×10\" multiplies and \"÷2\" to \"÷10\" divides; \"double\" doubles and \"halve\" halves, the panel writing each in the interface's words.",
+      "description": "An operation: \"+1\" to \"+10000\" adds, \"-1\" to \"-10000\" takes away, the sign always written; \"×2\" to \"×12\" multiplies and \"÷2\" to \"÷12\" divides; \"double\" doubles and \"halve\" halves, the panel writing each in the interface's words.",
       "anyOf": [
         {
           "description": "A box that adds or takes away.",
@@ -1433,7 +1433,7 @@
         {
           "description": "A box that multiplies or divides.",
           "type": "string",
-          "pattern": "^[×÷]([2-9]|10)$"
+          "pattern": "^[×÷]([2-9]|1[0-2])$"
         },
         {
           "description": "A box that doubles or halves.",

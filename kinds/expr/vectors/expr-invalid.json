@@ -28,7 +28,7 @@
       },
       {
         "path": "/box/0",
-        "message": "a number from 0 to 10000, or an operation, \"+1\" to \"+10000\" or \"-1\" to \"-10000\", \"×2\" to \"×10\" or \"÷2\" to \"÷10\", or \"double\" or \"halve\""
+        "message": "a number from 0 to 10000, or an operation, \"+1\" to \"+10000\" or \"-1\" to \"-10000\", \"×2\" to \"×12\" or \"÷2\" to \"÷12\", or \"double\" or \"halve\""
       },
       {
         "path": "/suppose",

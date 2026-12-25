@@ -6407,21 +6407,22 @@
 
 ## Boxes that multiply and divide, numbers to 10 000 and a fork's numbers named of `expr`
 
-**R279. A box of `expr`'s chain multiplies or divides by 2 to 10 too, `"×3"` and `"÷3"`, each the other's opposite, and every number is to 10 000, a box that adds or takes away among them, schema 1.12. A division that leaves something over is refused. `"double"` and `"halve"` stay words, and a scene that writes one writes no `"×2"` or `"÷2"`. A box asked is what its one card does that takes the number before to the number after, else the step; in a machine turned round the card that undoes it tells it too, and cards that tell it two ways are refused. A fork names the numbers it supposes, 1 to 8, each run whole through the boxes at the build; `true` stays for a chain of numbers to 100. Digits that would touch a tile's or a box's sides are written smaller, and a row of options with a card of three digits has cells of 56 CSS px on a phone and 64 on an iPad, of 68 and 76 with a card of a sign and four digits; a phone's chain of three with a number of four digits writes it nearer the sides.**
+**R279. A box of `expr`'s chain multiplies or divides by 2 to 12 too, `"×3"` and `"÷3"`, each the other's opposite, and every number is to 10 000, a box that adds or takes away among them, schema 1.13. A division that leaves something over is refused. `"double"` and `"halve"` stay words, and a scene that writes one writes no `"×2"` or `"÷2"`. A box asked is what its one card does that takes the number before to the number after, else the step; in a machine turned round the card that undoes it tells it too, and cards that tell it two ways are refused. A fork names the numbers it supposes, 1 to 8, each run whole through the boxes at the build; `true` stays for a chain of numbers to 100. Digits that would touch a tile's or a box's sides are written smaller, and a row of options with a card of three digits has cells of 56 CSS px on a phone and 64 on an iPad, of 68 and 76 with a card of a sign and four digits; a phone's chain of three with a number of four digits writes it nearer the sides.**
 
-— *Why:* spec's map and brief of the third year's lesson of rules build it on a machine back through × and ÷, its cards `box-times-3` and `box-divide-3`, its fork three numbers of up to 400. The lessons and tasks of grade 2 read the words and keep their scenes and keys. A supposed number is a state beside every way of filling the places, so the whole range passes the limit of states, where three numbers named are four states. A chain keeps a box's width whatever its number, so the digits give way, not the tiles.
+— *Why:* spec's map and brief of the third year's lesson of rules build it on a machine back through × and ÷, its cards `box-times-3` and `box-divide-3`, its fork three numbers of up to 400. The lessons and tasks of grade 2 read the words and keep their scenes and keys. A supposed number is a state beside every way of filling the places, so the whole range passes the limit of states, where three numbers named are four states. The factors go to 12 for a hidden box of grade 4's working backwards, ×6, one of whose traps is ×12. A chain keeps a box's width whatever its number, so the digits give way, not the tiles.
 
 — *Rejected:*
 - "double" and "halve" turned into ×2 and ÷2 — a child of grade 2 reads the words, and the released scenes would change;
 - both ways in one scene, judged alike — two cards that do the same, and the turned machine shown by the tutor would write over a right card of the other way;
-- a factor of any size — the topic's tasks keep to the times table;
+- a factor of any size — the topics' tasks keep to the times table;
+- factors to 10 alone — the trap ×12 would stand among the task's options and not in its scene;
 - a rest as a number of its own — a tile holds one number, and dividing with a rest is another topic;
 - boxes to 500 — an asked box between any two numbers would then need a limit of its own;
 - a fork's named number that stops at a box, ringed as by `true` — the brief's option says what came out, and nothing would;
 - the range of `true` raised to 1000 with the limit — a graph of a thousand states on a scene that shows three;
 - the whole chain's type shrunk for its longest number — the signs and two digits stay readable at their size.
 
-— *Consequence:* `kinds/expr/chain.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/expr.handles.json`; `kinds/expr/vectors/expr-*.json`; `drawing/expr/text.ts`; `drawing/expr/layout.ts`; `drawing/expr/showing.ts`; `drawing/expr/answer.ts`; `drawing/expr/sample.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/expr/chain.ts`; `kinds/expr/scene.ts`; `kinds/expr/kind.ts`; `kinds/expr/schema.ts`; `kinds/expr/expr.schema.json`; `kinds/expr/expr.handles.json`; `kinds/expr/vectors/expr-*.json`; `kinds/expr/vectors/working-backwards-4-*.json`; `drawing/expr/text.ts`; `drawing/expr/layout.ts`; `drawing/expr/showing.ts`; `drawing/expr/answer.ts`; `drawing/expr/sample.ts`; their tests; `docs/architecture.md`; `run/DEBT.md`.
 
 ## Two and three lists of `logic`, each with its table
 

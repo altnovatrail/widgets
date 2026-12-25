@@ -1,0 +1,125 @@
+{
+  "description": "Сам of grade 4's lesson of working backwards, the twin of `working-backwards-coats-cloakroom-some-back`, its story laid as a chain: half the coats are taken and 6 come back, 31 hang there, 50 at first. 74 adds the 6 again, 56 doubles before the 6 go, 25 is the half that stayed, 62 forgets the 6.",
+  "scene": {
+    "chain": {
+      "ops": ["÷2", "+6"],
+      "tiles": ["?", null, 31]
+    },
+    "box": [50, 74, 56, 25, 62],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 74
+        },
+        "state": {
+          "filled": {},
+          "chosen": 74
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 56
+        },
+        "state": {
+          "filled": {},
+          "chosen": 56
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 25
+        },
+        "state": {
+          "filled": {},
+          "chosen": 25
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 62
+        },
+        "state": {
+          "filled": {},
+          "chosen": 62
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "filled": {},
+          "chosen": 50
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 50
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 74
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 74
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 50
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 50
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 50,
+    "asks": "value",
+    "witness": {
+      "tiles": [50, 25, 31],
+      "ops": ["÷2", 6]
+    }
+  }
+}

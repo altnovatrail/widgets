@@ -17,12 +17,12 @@ export const opPattern = /^[+-]([1-9]\d{0,3}|10000)$/;
 export const TIMES = "×";
 export const DIVIDE = "÷";
 
-/** The least and the most a box multiplies or divides by: the times table's, but 1, which does nothing. */
+/** The least and the most a box multiplies or divides by: the times table to 12, but 1, which does nothing. */
 export const minFactor = 2;
-export const maxFactor = 10;
+export const maxFactor = 12;
 
 /** An operation's text that multiplies or divides, "×3" or "÷4". */
-export const factorPattern = /^[×÷]([2-9]|10)$/;
+export const factorPattern = /^[×÷]([2-9]|1[0-2])$/;
 
 /** A box that multiplies or divides, by its text: its sign and the number. */
 export type Factor = `${typeof TIMES | typeof DIVIDE}${number}`;

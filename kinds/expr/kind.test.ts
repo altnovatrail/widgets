@@ -88,8 +88,8 @@ const without = (scene: object, member: string) =>
 
 describe("the chain", () => {
   test("reads an operation's text into its signed number and writes it back", () => {
-    const texts = ["+5", "-3", "+10", "-1", "+10000", "-49", "×2", "×10", "÷4", "double", "halve"];
-    const ops = [5, -3, 10, -1, 10000, -49, "×2", "×10", "÷4", "double", "halve"];
+    const texts = ["+5", "-3", "+10", "-1", "+10000", "-49", "×2", "×12", "÷4", "double", "halve"];
+    const ops = [5, -3, 10, -1, 10000, -49, "×2", "×12", "÷4", "double", "halve"];
     expect(texts.map(opOf)).toEqual(ops);
     expect((ops as Op[]).map(opText)).toEqual(texts);
     const none = [
@@ -102,7 +102,7 @@ describe("the chain", () => {
       null,
       "Double",
       "×1",
-      "×11",
+      "×13",
       "÷0",
       "x3",
       ":3",
@@ -121,7 +121,11 @@ describe("the chain", () => {
       "box-double",
       "box-halve",
     ]);
-    expect(["×3", "÷10"].map(cardPart)).toEqual(["box-times-3", "box-divide-10"]);
+    expect(["×3", "÷10", "×12"].map(cardPart)).toEqual([
+      "box-times-3",
+      "box-divide-10",
+      "box-times-12",
+    ]);
   });
 
   test("multiplies and divides whole numbers to 10 000, and undoes each box by its opposite", () => {
@@ -132,6 +136,7 @@ describe("the chain", () => {
       54, 50, 1000, 0,
     ]);
     expect([apply("×10", 1000), apply(5000, 5000)]).toEqual([10_000, 10_000]);
+    expect([apply("×12", 15), apply("÷12", 180), apply("×11", 910)]).toEqual([180, 15, undefined]);
     for (const [op, n] of [
       ["double", 5001],
       ["halve", 25],
@@ -292,12 +297,12 @@ describe("the reading", () => {
       {
         path: "/chain/ops/0",
         message:
-          'an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve", or "?"',
+          'an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×12" or "÷2" to "÷12", or "double" or "halve", or "?"',
       },
       {
         path: "/chain/ops/1",
         message:
-          'an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve", or "?"',
+          'an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×12" or "÷2" to "÷12", or "double" or "halve", or "?"',
       },
       { path: "/chain/tiles/0", message: 'a number from 0 to 10000, "?" or null' },
       { path: "/chain/tiles/1", message: 'a number from 0 to 10000, "?" or null' },
@@ -307,14 +312,14 @@ describe("the reading", () => {
       {
         path: "/box/0",
         message:
-          'a number from 0 to 10000, or an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve"',
+          'a number from 0 to 10000, or an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×12" or "÷2" to "÷12", or "double" or "halve"',
       },
     ]);
     expect(errorsOf({ ...key, box: [10, "triple"] })).toEqual([
       {
         path: "/box/1",
         message:
-          'a number from 0 to 10000, or an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve"',
+          'a number from 0 to 10000, or an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×12" or "÷2" to "÷12", or "double" or "halve"',
       },
     ]);
     expect(errorsOf({ ...key, box: [] })).toEqual([
@@ -335,7 +340,7 @@ describe("the reading", () => {
       {
         path: "/turned/1",
         message:
-          'an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×10" or "÷2" to "÷10", or "double" or "halve"',
+          'an operation, "+1" to "+10000" or "-1" to "-10000", "×2" to "×12" or "÷2" to "÷12", or "double" or "halve"',
       },
     ]);
     expect(errorsOf({ ...turnedKey, turned: "-5" })).toEqual([
@@ -1051,7 +1056,7 @@ describe("the schema", () => {
       true,
       false,
     ],
-    ["a box times 11", { chain: { ops: ["×11"], tiles: [1, 11] } }, false, false],
+    ["a box times 13", { chain: { ops: ["×13"], tiles: [1, 13] } }, false, false],
     ["a rest", { chain: { ops: ["÷3"], tiles: [40, "?"] } }, true, false],
     [
       "a double by its word and by its sign",
@@ -1123,7 +1128,7 @@ describe("the schema", () => {
       { choose: 0 },
       { suppose: { number: 1000 } },
       { choose: "×3" },
-      { fill: { at: "turn-op-1", card: "÷10" } },
+      { fill: { at: "turn-op-1", card: "÷12" } },
       { fill: { at: "turn-op-2", card: "halve" } },
       { choose: "double" },
       { fill: { at: "tile-1", card: 100 } },

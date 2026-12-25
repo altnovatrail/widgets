@@ -1,0 +1,65 @@
+{
+  "description": "Развилка of grade 4's lesson of working backwards: half the carrots and then 4 more, 10 left, its three numbers named by the scene. 24, twice 10 and 4 more, runs to 12 and to 8, and 12 to 6 and to 2, the tile out ringed; 28 runs to 14 and 10 and fits. The scene has no goal: the box to undo first is read off the marks.",
+  "scene": {
+    "chain": {
+      "ops": ["÷2", "-4"],
+      "tiles": ["?", null, 10]
+    },
+    "suppose": [24, 12, 28]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 24
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 24
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 28
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": 28
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

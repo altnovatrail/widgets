@@ -181,7 +181,7 @@ describe("the handles of expr through the shell", () => {
     await refused("expr-lesson-3-fork", "suppose", "not-a-number", { number: 100 });
     await refused("expr-lesson-key", "fill", "bad-arguments", { at: "box-10", card: 10 });
     await refused("expr-lesson-key", "choose", "bad-arguments", { card: "+10001" });
-    await refused("expr-lesson-3-key", "choose", "bad-arguments", { card: "×11" });
+    await refused("expr-lesson-3-key", "choose", "bad-arguments", { card: "×13" });
     await refused("expr-lesson-3-key", "fill", "not-in-box", { at: "turn-op-1", card: "÷4" });
     await refused("expr-lesson-key", "choose", "bad-arguments", { card: "triple" });
     await refused("expr-double-key", "fill", "wrong-card", { at: "turn-op-1", card: 14 });

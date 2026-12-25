@@ -1,0 +1,125 @@
+{
+  "description": "Сам of grade 4's lesson of working backwards, the twin of `working-backwards-sand-lorry-quarry-first-site`, its story laid as a chain: 500 kilograms more, then half and 300 more unloaded, 900 left, 1900 at first. 2400 is the load after the quarry.",
+  "scene": {
+    "chain": {
+      "ops": ["+500", "÷2", "-300"],
+      "tiles": ["?", null, null, 900]
+    },
+    "box": [1600, 1900, 2400, 2900, 1300],
+    "goal": {
+      "tile": "tile-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 2400
+        },
+        "state": {
+          "filled": {},
+          "chosen": 2400
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1600
+        },
+        "state": {
+          "filled": {},
+          "chosen": 1600
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2900
+        },
+        "state": {
+          "filled": {},
+          "chosen": 2900
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1300
+        },
+        "state": {
+          "filled": {},
+          "chosen": 1300
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1900
+        },
+        "state": {
+          "filled": {},
+          "chosen": 1900
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 1900
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 2400
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 2400
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "tile-1",
+            "card": 1900
+          }
+        },
+        "state": {
+          "filled": {
+            "tile-1": 1900
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1900,
+    "asks": "value",
+    "witness": {
+      "tiles": [1900, 2400, 1200, 900],
+      "ops": [500, "÷2", -300]
+    }
+  }
+}

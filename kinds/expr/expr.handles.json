@@ -106,7 +106,7 @@
               {
                 "description": "A card of a box that multiplies or divides, by its text, \"×3\" or \"÷3\": its part is \"box-times-3\" or \"box-divide-3\".",
                 "type": "string",
-                "pattern": "^[×÷]([2-9]|10)$"
+                "pattern": "^[×÷]([2-9]|1[0-2])$"
               },
               {
                 "description": "A card of a box that doubles or halves, by its word, \"double\" or \"halve\": its part is \"box-double\" or \"box-halve\".",
@@ -144,7 +144,7 @@
               {
                 "description": "A card of a box that multiplies or divides, by its text, \"×3\" or \"÷3\": its part is \"box-times-3\" or \"box-divide-3\".",
                 "type": "string",
-                "pattern": "^[×÷]([2-9]|10)$"
+                "pattern": "^[×÷]([2-9]|1[0-2])$"
               },
               {
                 "description": "A card of a box that doubles or halves, by its word, \"double\" or \"halve\": its part is \"box-double\" or \"box-halve\".",
