@@ -13,7 +13,7 @@ import {
   worldsOf,
 } from "../../kinds/logic/cases.js";
 import { RULE_PART, saysPart } from "../../kinds/logic/parts.js";
-import { casesOf, type Truth } from "../../kinds/logic/truth.js";
+import { casesOf, sentencesOf, type Truth } from "../../kinds/logic/truth.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn } from "../line/shapes.js";
@@ -25,7 +25,7 @@ import { prizeStamp } from "./tellers.js";
 /** What the solver shows of the tellers: the cases tried, and what it says of each teller. */
 export interface TruthShown {
   readonly cases: readonly Tried[];
-  /** Each teller's sentence, true, false or null where it is not told. */
+  /** Each sentence, true, false or null where it is not told. */
   readonly truths: readonly (boolean | null)[];
   /** The teller the prize is in, by its ID, or null. */
   readonly prize: string | null;
@@ -41,7 +41,7 @@ export function truthShown(truth: Truth): TruthShown {
   const agreed = first !== undefined && worlds.every((world) => world[0] === first[0]);
   return {
     cases: casesTried(truth),
-    truths: truth.tellers.map((_, i) => {
+    truths: sentencesOf(truth).map((_, i) => {
       const is = truths[0]?.[i] as boolean;
       return truths.every((t) => t[i] === is) ? is : null;
     }),
@@ -66,9 +66,11 @@ export const supposedShown = (tried: Tried): TruthShown => ({
   prize: tried.case.is === "in" ? tried.case.teller : null,
 });
 
-/** The part a break rings: the rule, or the sentence of a teller. */
-export const breakPart = (breaks: Break): string =>
-  "rule" in breaks ? RULE_PART : saysPart(breaks.teller);
+/** The part a break rings: the rule, or the sentence of a teller, or its two together. */
+export function breakPart(breaks: Break): string {
+  if ("rule" in breaks) return RULE_PART;
+  return saysPart("pair" in breaks ? breaks.pair : breaks.teller);
+}
 
 /** What cases lay on the panel by a look, "supposed" or "shown", with the part a case breaks ringed. */
 export function truthLaid(
@@ -82,9 +84,9 @@ export function truthLaid(
   const sign = (is: boolean, box: Box): Drawn =>
     is ? tick(`tick ${look}`, box) : cross(`cross ${look}`, box);
   for (const { case: tried, truths, breaks } of shown.cases) {
-    truth.tellers.forEach(({ id }, i) => {
+    sentencesOf(truth).forEach(({ key }, i) => {
       const is = truths[i];
-      const cell = l.table?.cells.find((c) => c.name === tried.id && c.thing === id);
+      const cell = l.table?.cells.find((c) => c.name === tried.id && c.thing === key);
       if (typeof is === "boolean" && cell !== undefined) figures.push(sign(is, cell.box));
     });
     const head = l.table?.names.find((m) => m.id === tried.id);
@@ -92,14 +94,14 @@ export function truthLaid(
       figures.push(strike("cross shown", head.box));
     }
   }
-  for (const [i, teller] of (l.tellers?.tellers ?? []).entries()) {
-    const { badge, prize } = teller;
+  for (const [i, { box }] of (l.tellers?.signs ?? []).entries()) {
     const is = shown.truths[i];
-    if (typeof is === "boolean") {
-      const r = badge.width / 2;
-      figures.push(circle("badge", badge.x + r, badge.y + r, r), sign(is, badge));
-    }
-    if (shown.prize === teller.id) {
+    if (typeof is !== "boolean") continue;
+    const r = box.width / 2;
+    figures.push(circle("badge", box.x + r, box.y + r, r), sign(is, box));
+  }
+  for (const { id, prize } of l.tellers?.tellers ?? []) {
+    if (shown.prize === id) {
       const laid = prizeStamp(truth, prize);
       if (laid !== undefined) stamps.push(laid);
     }

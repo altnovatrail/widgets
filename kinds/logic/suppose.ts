@@ -3,17 +3,19 @@
 // "supposed", which changes nothing else. The panel lays what it gives: the pairs supposed, the
 // pairs the core of constraints derives from them with the pairs the scene gives, and the first
 // clue, in the statement's order, that the supposition breaks by itself or that leaves a name with
-// no thing or place, with the places or the cells it rings. On two lists a pair is of either, and
-// what it breaks may lie in the other table. A learner makes no supposition by a
+// no thing or place, with the places or the cells it rings. On several lists a pair is of any, and
+// what it breaks may lie in another table. A learner makes no supposition by a
 // tap: the lesson's fork plays it by its option.
 import { constraintsLimit, derive, type Step } from "../../cores/constraints.js";
 import { isObject } from "../../cores/json.js";
 import { type Clue, clueHeld, ONE_EACH } from "../line/clues.js";
-import { listAt, listOfClue, matchBy, type Variable, valuesOf, variablesOf } from "./match.js";
+import { listOfClue, matchBy, type Variable, valuesOf, variablesOf } from "./match.js";
 import {
   isJoined,
   type Joined,
   joinedHeld,
+  type Lists,
+  listAt,
   type Scene,
   type SceneClue,
   thingsOf,
@@ -27,7 +29,7 @@ export type Pairs = { readonly [name: string]: string };
  * their IDs, no member of a pair the scene gives and no thing twice; or why it names none.
  */
 export function pairsSupposed(
-  scene: Pick<Scene, "who" | "what" | "second" | "given">,
+  scene: Lists & Pick<Scene, "who" | "given">,
   value: unknown,
 ): Pairs | "no-pairs" | "no-member" | "given" | "twice" {
   if (!isObject(value) || Object.keys(value).length !== 1 || !isObject(value.pairs)) {
@@ -73,7 +75,7 @@ export interface Supposition {
   readonly laid: readonly Pair[];
   /**
    * The pairs the core of constraints derives from the supposition and the pairs the scene gives,
-   * in the order of who, on two lists the first's before the second's: each name neither given nor
+   * in the order of who, on several lists the first's before the next's: each name neither given nor
    * supposed that has one thing or place left. Where the supposition breaks a clue, none but the one
    * thing or place a clue gives the name left with nothing, though another name hold it: what the
    * ring lies on.
@@ -99,9 +101,9 @@ function namesIn(clue: Clue): readonly string[] {
 }
 
 /** The scene as far as a supposition reads it. */
-type Supposing = Pick<Scene, "who" | "what" | "second" | "given" | "clues">;
+type Supposing = Lists & Pick<Scene, "who" | "given" | "clues">;
 
-/** A name with a thing or a place by its index among the things of both lists. */
+/** A name with a thing or a place by its index among the things of every list. */
 type Fixed = readonly [name: string, thing: number];
 
 /**
@@ -124,7 +126,13 @@ function brokenBy(scene: Supposing, clue: SceneClue, fixed: readonly Fixed[]): r
   return clueHeld(clue, (name) => has.get(name) as number)[0] ? [] : held;
 }
 
-/** Whether a clue of two things refuses a thing to a name that may still have these of the other list. */
+/** The other of a clue's two lists than one of them. */
+function otherOf(scene: Lists, clue: Joined, list: number): number {
+  const first = listAt(scene, clue.first);
+  return first === list ? listAt(scene, clue.second) : first;
+}
+
+/** Whether a clue of two things refuses a thing to a name that may still have these of its other list. */
 const parted = (clue: Joined, value: number, others: readonly number[]): boolean =>
   !others.some((other) =>
     value < other ? joinedHeld(clue, value, other) : joinedHeld(clue, other, value),
@@ -203,7 +211,10 @@ export function supposition(
         variables.findIndex((v) => v.name === name && v.list === list)
       ] as readonly number[];
     const refuses = (clue: SceneClue, value: number): boolean => {
-      if (isJoined(clue)) return parted(clue, value, kept(stranded.name, 1 - stranded.list));
+      if (isJoined(clue)) {
+        const other = otherOf(scene, clue, stranded.list);
+        return parted(clue, value, kept(stranded.name, other));
+      }
       // The clue refuses a member where no member the other name keeps meets it with that one.
       const other = namesIn(clue).find((name) => name !== stranded.name);
       if (other === undefined) return !clueHeld(clue, () => value)[0];
@@ -248,7 +259,7 @@ export function supposition(
             ),
     };
   }
-  // The names' own order, the first list's before the second's, whichever were free.
+  // The names' own order, the first list's before the next's, whichever were free.
   const left = every.flatMap((v) => {
     const at = free.indexOf(v);
     const domain = at === -1 ? [] : (derived.domains[at] as readonly number[]);

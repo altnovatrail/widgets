@@ -1,0 +1,72 @@
+{
+  "description": "A third list the kind cannot read: with no second beside it.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "ida-cat",
+        "who": "ida",
+        "has": "cat"
+      }
+    ],
+    "table": true,
+    "box": ["ida"],
+    "goal": {
+      "match": {
+        "whose": "cat"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/third",
+        "message": "a third list beside a second"
+      }
+    ]
+  }
+}

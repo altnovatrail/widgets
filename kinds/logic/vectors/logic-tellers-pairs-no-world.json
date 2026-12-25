@@ -1,0 +1,54 @@
+{
+  "description": "Two sentences of a teller that no case makes one true and one false: Ann says the same thing twice, in other words.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "sentences": [
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "The bell is with me.",
+              "says": {
+                "prize": "here"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ben",
+          "label": "Ben"
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "Each says one true thing and one false thing."
+      }
+    },
+    "box": ["ann", "ben"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/truth/tellers",
+        "message": "sentences that some case and the rule fit"
+      }
+    ]
+  }
+}

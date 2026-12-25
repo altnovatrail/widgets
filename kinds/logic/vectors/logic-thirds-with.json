@@ -1,0 +1,123 @@
+{
+  "description": "What goes with a thing on three lists is of the list the row of options holds: the place of the owl, told where its owner is not. The owl goes with the red cap and the red cap is third: two clues by a thing of the list between, on which the last step stands.",
+  "scene": {
+    "who": [
+      {
+        "id": "ida",
+        "name": "Ida"
+      },
+      {
+        "id": "jo",
+        "name": "Jo"
+      },
+      {
+        "id": "kai",
+        "name": "Kai"
+      }
+    ],
+    "what": [
+      {
+        "id": "cat",
+        "picture": "cat"
+      },
+      {
+        "id": "dog",
+        "picture": "dog"
+      },
+      {
+        "id": "owl",
+        "picture": "owl"
+      }
+    ],
+    "second": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "table": true,
+    "clues": [
+      {
+        "id": "owl-red",
+        "thing": "owl",
+        "with": "red"
+      },
+      {
+        "id": "third-red",
+        "thing": "third",
+        "with": "red"
+      }
+    ],
+    "box": ["first", "second", "third"],
+    "goal": {
+      "match": {
+        "with": "owl"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "first"
+        },
+        "state": {
+          "chosen": "first"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "third"
+        },
+        "state": {
+          "chosen": "third"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-third"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "thing": "owl",
+          "lost": ["first", "second"],
+          "left": ["third"],
+          "by": ["owl-red", "third-red"]
+        }
+      ]
+    }
+  }
+}

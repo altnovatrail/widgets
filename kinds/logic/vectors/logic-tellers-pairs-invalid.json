@@ -1,0 +1,87 @@
+{
+  "description": "Tellers of two sentences the kind cannot read: a teller with one sentence beside them, and a sentence of who is a liar, where no teller is one.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Ben has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "ben"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "text": "I do not have the bell.",
+          "says": {
+            "prize": "not-here"
+          }
+        },
+        {
+          "id": "cem",
+          "label": "Cem",
+          "sentences": [
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Ann is a liar.",
+              "says": {
+                "is": "liar",
+                "of": "ann"
+              }
+            }
+          ]
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "Each says one true thing and one false thing."
+      }
+    },
+    "box": ["ann", "ben", "cem"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/truth/tellers/1/text",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/truth/tellers/1/says",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/truth/tellers/2/sentences/1/says",
+        "message": "a plain term of the prize, where each teller says one true thing and one false"
+      }
+    ]
+  }
+}

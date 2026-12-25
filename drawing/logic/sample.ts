@@ -8,6 +8,7 @@ import { isObject } from "../../cores/json.js";
 import { caseSupposed, tryCase } from "../../kinds/logic/cases.js";
 import { logic } from "../../kinds/logic/index.js";
 import type { Scene } from "../../kinds/logic/kind.js";
+import { listsOf } from "../../kinds/logic/scene.js";
 import { pairsSupposed, supposition } from "../../kinds/logic/suppose.js";
 
 /** A scene vector as far as the sample reads it. */
@@ -28,7 +29,8 @@ export const SAMPLE: readonly string[] = [
   "logic-tellers-one-false.json",
   "logic-tellers-try.json",
   "logic-tellers-two.json",
-  "true-and-false-3-key.json",
+  "ordering-4-key.json",
+  "true-and-false-4-key.json",
   "who-has-what-3-key.json",
   "who-has-what-castles-ravi.json",
   "who-has-what-creature-sela.json",
@@ -40,8 +42,8 @@ export const PLAYED_AT = 640;
 /**
  * How a supposition played to a state ends, which the panel lays each its own way: the pairs break
  * a clue, whose places or cells it rings; they leave a name with nothing, which the bar says; or
- * every clue holds, and what follows is laid faded. A case of the tellers breaks the rule or a
- * sentence, each ringed, or fits.
+ * every clue holds, and what follows is laid faded. A case of the tellers breaks the rule, a
+ * sentence or a teller's two, each ringed, or fits.
  */
 function supposed(scene: Scene, move: unknown): string | undefined {
   if (scene.truth !== null) {
@@ -49,7 +51,8 @@ function supposed(scene: Scene, move: unknown): string | undefined {
     if (typeof tried === "string") return undefined;
     const { breaks } = tryCase(scene.truth, tried);
     if (breaks === null) return "a case that fits";
-    return `a case that breaks ${"rule" in breaks ? "the rule" : "a sentence"}`;
+    if ("rule" in breaks) return "a case that breaks the rule";
+    return `a case that breaks ${"pair" in breaks ? "a teller's two sentences" : "a sentence"}`;
   }
   const pairs = pairsSupposed(scene, move);
   if (typeof pairs === "string") return undefined;
@@ -88,8 +91,8 @@ function slotsUnder(scene: Scene): string {
  * words; the form of the goal; each tap it plays to a state — a member put in a slot by the
  * slot's group, one in place of another, a choice, a choice in place of another and one let go —;
  * and each supposition it plays to a state, which the engines make by its handle, by how it ends.
- * Of tellers, their figures, the prize one of them hides, the table of the cases and the squares
- * for the learner's marks.
+ * Of tellers, their figures, the prize one of them hides, the table of the cases, the squares
+ * for the learner's marks, two sentences of one and none.
  * A vector the kind does not take or with no start draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
@@ -106,8 +109,11 @@ export function things(vector: Sampled): ReadonlySet<string> {
     if (scene.truth.prize !== null) found.add("a prize hidden");
     if (scene.table) found.add("a table of cases");
     if (scene.truth.marks) found.add("squares for marks");
+    const counts = scene.truth.tellers.map((t) => t.sentences.length);
+    if (counts.includes(2)) found.add("two sentences of a teller");
+    if (counts.includes(0)) found.add("a teller who says nothing");
   } else if (scene.table) {
-    const tables = scene.second.length === 0 ? "a table" : "two tables";
+    const tables = ["a table", "two tables", "three tables"][listsOf(scene).length - 1];
     found.add(`${tables} of ${wide} ${what}`);
   }
   if (scene.who.some((name) => name.picture !== undefined)) found.add("a name with a picture");

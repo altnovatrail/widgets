@@ -3,8 +3,8 @@
 // constraints derives from them, faded, each in its slot and as a tick in its cell of the table,
 // in place of what a fill put there —; the bar's line where the supposition leaves a name with
 // nothing; every part with its label and what it shows of the state; and the marks the state lays
-// — the places or the cells of the first clue a supposition breaks, or the rule or the sentence a case
-// of the tellers breaks, ringed, and the item of the row of
+// — the places or the cells of the first clue a supposition breaks, or the rule, the sentence or the pair
+// of sentences a case of the tellers breaks, ringed, and the item of the row of
 // options chosen —, with the marks on parts beside them — the slot chosen, a lesson's parts and its
 // next tap, the tutor's highlights and the keys' cursor —, each on its part's frame, within it or
 // just round it, by what it says, so that it cuts through nothing beside the part. The layout reads
@@ -17,6 +17,7 @@ import { chosenOf, type Move, pairsIn, type Scene, type State } from "../../kind
 import { headPart, saysPart, tellerPart } from "../../kinds/logic/parts.js";
 import { boxPart, listsOf } from "../../kinds/logic/scene.js";
 import { type Pair, type Supposition, supposedOf, supposition } from "../../kinds/logic/suppose.js";
+import { sentencesOf } from "../../kinds/logic/truth.js";
 import type { Lesson } from "../../shell/widget.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
@@ -166,7 +167,7 @@ export function stateLaid(
 }
 
 /**
- * Where the bar's line stands on two lists: in the middle of the table in which the name has
+ * Where the bar's line stands on several lists: in the middle of the table in which the name has
  * nothing, as near as the panel's sides let the words stand, with the room it has there.
  */
 function underTable(
@@ -263,12 +264,13 @@ export function shownParts(
     const { case: tried, truths } = held.tried;
     if (tried.is === "in") looks.set(tellerPart(tried.teller), `${w.prize}, ${w.supposed}`);
     looks.set(headPart(tried.id), w.supposed);
-    scene.truth?.tellers.forEach(({ id }, i) => {
+    const sentences = scene.truth === null ? [] : sentencesOf(scene.truth);
+    sentences.forEach(({ key }, i) => {
       const is = truths[i];
       if (typeof is !== "boolean") return;
       const look = `${is ? w.true : w.false}, ${w.supposed}`;
-      looks.set(saysPart(id), look);
-      looks.set(cellId(tried.id, id), look);
+      looks.set(saysPart(key), look);
+      looks.set(cellId(tried.id, key), look);
     });
   }
   for (const part of ringed(scene, held, l)) {

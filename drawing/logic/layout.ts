@@ -2,8 +2,8 @@
 // to bottom: the row of places where the scene has one, each place its picture, its number small
 // under it and a slot under that for a name; the table where the scene asks one, the names down
 // its left side in words, the things along its top as pictures, its cells empty for the pen, on
-// two lists the second's table beside the first's under one column of names, so that a name's row
-// is one line through both; the line of pairs where the scene plays fill, a slot under what it stands for — a column of the
+// several lists each list's table beside the one before under one column of names, so that a name's
+// row is one line through all; the line of pairs where the scene plays fill, a slot under what it stands for — a column of the
 // table, else its member's own tag —; the room of the bar's line where a supposition may leave a
 // name with nothing; or, in place of the row, the table and the pairs, the tellers of a scene and
 // the table of their cases, laid by tellers.ts; and, past a hairline, the row of options, laid as line's box is: an item a lesson's step
@@ -32,7 +32,7 @@ import {
   type Thing,
   thingsOf,
 } from "../../kinds/logic/scene.js";
-import { casesOf, type Truth } from "../../kinds/logic/truth.js";
+import { casesOf, HALF_TRUE, type Truth } from "../../kinds/logic/truth.js";
 import { CARD_MARGIN, cardBox, type Device, device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
@@ -52,6 +52,7 @@ import {
 } from "../line/box.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
 import { LEAST_NAME, NAME, nameSize, UNTOLD, untoldCell, wordsWidth } from "../line/words.js";
+import { layHalves } from "./halves.js";
 import {
   cardPictured,
   namePictured,
@@ -98,6 +99,8 @@ export interface Sizes {
   readonly lists: Readonly<
     Record<"three" | "four", { readonly names: number; readonly column: number }>
   > & { readonly gap: number };
+  /** The same of the three tables of a scene of three lists, of three columns each at most. */
+  readonly thirds: { readonly names: number; readonly column: number; readonly gap: number };
   /** A row of the table, the picture at a column's head, a name's type and the type of smaller words. */
   readonly line: number;
   readonly head: number;
@@ -121,7 +124,8 @@ export interface Sizes {
  * three with the names' column 64 and columns of 72, of four 58 and 58, rows of 40 and heads'
  * pictures of 32; a place of a row 64 wide, a slot of 56 by 32, a name in 12 px; on an iPad the
  * names' column 100, columns of 120 by 52 and places of 96. Two tables fill the same width side by
- * side, their columns 39 of three and 29 of four on a phone, past the 24 a tap asks.
+ * side, their columns 39 of three and 29 of four on a phone, and three theirs of 26, past the 24 a
+ * tap asks.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -130,6 +134,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     gap: 8,
     table: { three: { names: 64, column: 72 }, four: { names: 58, column: 58 } },
     lists: { three: { names: 48, column: 39 }, four: { names: 50, column: 29 }, gap: 8 },
+    thirds: { names: 44, column: 26, gap: 6 },
     line: 40,
     head: 32,
     type: 12,
@@ -148,6 +153,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     gap: 12,
     table: { three: { names: 100, column: 120 }, four: { names: 100, column: 120 } },
     lists: { three: { names: 100, column: 80 }, four: { names: 100, column: 60 }, gap: 18 },
+    thirds: { names: 100, column: 51, gap: 18 },
     line: 52,
     head: 40,
     type: 15,
@@ -164,7 +170,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
 
 /** How far a slot keeps from each side of its column, a picture from its slot and words from theirs. */
 export const SLOT_EDGE = 4;
-/** How far a picture at the head of a column of two lists keeps from each side of it. */
+/** How far a picture at the head of a column of several lists keeps from each side of it. */
 const LISTS_EDGE = 2;
 export const SLOT_INSET = 2;
 export const WORDS_EDGE = 3;
@@ -205,7 +211,7 @@ export interface LaidMember {
   readonly box: Box;
 }
 
-/** The table of a scene; on two lists both tables, the first's columns and then the second's. */
+/** The table of a scene; on several lists every table, the columns of one list and then of the next. */
 export interface LaidTable {
   readonly box: Box;
   /** The cells that hold the names, down the left side, and the things, along the top. */
@@ -505,6 +511,9 @@ function layHead(head: Head, cell: Box, sheet: Sheet): void {
   }
 }
 
+/** The room between two tables of a scene of so many lists. */
+const gapOf = (s: Sizes, lists: number): number => (lists === 3 ? s.thirds : s.lists).gap;
+
 /**
  * The widths of the first column and of each other, for so many lists of a count of columns, shrunk
  * to the room alike.
@@ -515,8 +524,9 @@ function columnsOf(
   room: number,
   lists = 1,
 ): { names: number; column: number } {
-  const sizes = (lists === 1 ? s.table : s.lists)[count >= 4 ? "four" : "three"];
-  const gaps = (lists - 1) * s.lists.gap;
+  const by = lists === 1 ? s.table : s.lists;
+  const sizes = lists === 3 ? s.thirds : by[count >= 4 ? "four" : "three"];
+  const gaps = (lists - 1) * gapOf(s, lists);
   const k = Math.min(1, (room - gaps) / (sizes.names + lists * count * sizes.column));
   return { names: Math.floor(sizes.names * k), column: Math.floor(sizes.column * k) };
 }
@@ -525,7 +535,7 @@ function columnsOf(
 const nameSide = (s: Sizes): number => s.line - 16;
 
 /**
- * A name at the head of its row: its picture, where it has one, before its words. Beside two tables
+ * A name at the head of its row: its picture, where it has one, before its words. Beside several tables
  * the words stand alone: a phone's column leaves a picture and a name no room to read either.
  */
 function layName(scene: Scene, s: Sizes, index: number, cell: Box, sheet: Sheet): void {
@@ -551,9 +561,9 @@ function layName(scene: Scene, s: Sizes, index: number, cell: Box, sheet: Sheet)
 /**
  * The table from a height down, centred: a row for each name under the row of heads, a column for
  * each thing after the column of names, its outline its only frame, hairlines between its rows and
- * columns, a tick in the cell of each pair the scene gives. On two lists the second's columns stand
- * past a gap in an outline of their own, their rows the first's: a name is written once, and its row
- * is one part through both tables, as a clue of two things is carried along it.
+ * columns, a tick in the cell of each pair the scene gives. On several lists the columns of each past
+ * the first stand past a gap in an outline of their own, their rows the first's: a name is written
+ * once, and its row is one part through every table, as a clue of two things is carried along it.
  */
 function layTable(scene: Scene, on: Device, width: number, top: number, sheet: Sheet): LaidTable {
   const s = SIZES[on];
@@ -563,15 +573,16 @@ function layTable(scene: Scene, on: Device, width: number, top: number, sheet: S
   const { names, column } = columnsOf(s, count, width - 2 * s.side, lists);
   const heads = things.map((thing) => headOf(scene, s, thing, column));
   const head = Math.max(s.line, ...heads.map((h) => Math.ceil(h.height)));
-  const wide = names + column * things.length + (lists - 1) * s.lists.gap;
+  const gap = gapOf(s, lists);
+  const wide = names + column * things.length + (lists - 1) * gap;
   const high = head + s.line * scene.who.length;
   const x0 = (width - wide) / 2;
-  const columnX = (j: number) => x0 + names + column * j + (j < count ? 0 : s.lists.gap);
+  const columnX = (j: number) => x0 + names + column * j + Math.floor(j / count) * gap;
   const rowY = (i: number) => top + head + s.line * i;
   for (let list = 0; list < lists; list++) {
-    const [x, before] = list === 0 ? [x0, names] : [columnX(count), 0];
+    const [x, before] = list === 0 ? [x0, names] : [columnX(list * count), 0];
     const across = before + column * count;
-    // The first column of the second table opens at its frame, and needs no line of the grid.
+    // The first column of a table past the first opens at its frame, and needs no line of the grid.
     const columns = things.flatMap((_, j) =>
       Math.floor(j / count) === list && columnX(j) > x ? [columnX(j)] : [],
     );
@@ -804,7 +815,8 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     section(row.bottom);
   }
   if (scene.truth !== null) {
-    tellers = layTellers(scene.truth, scene.table, on, width, top, sheet);
+    const lay = scene.truth.rule.is === HALF_TRUE ? layHalves : layTellers;
+    tellers = lay(scene.truth, scene.table, on, width, top, sheet);
     table = tellers.table;
     section(tellers.bottom);
   } else if (scene.table) {
@@ -871,27 +883,39 @@ function tableParts(scene: Scene, table: LaidTable, lang: Language): PanelPart[]
   ];
 }
 
-/** The parts of the tellers: the rule, each teller with its sentence and its square, and the table of the cases. */
+/** The parts of the tellers: the rule, each teller with its sentences and their squares, and the table of the cases. */
 function tellersParts(truth: Truth, l: Layout, lang: Language): PanelPart[] {
   if (l.tellers === null) return [];
   const { rule, tellers, says, marks } = l.tellers;
-  const labels = new Map(truth.tellers.map((t) => [t.id, t.label]));
   const cases = new Map(casesOf(truth).map((c) => [c.id, caseWords(truth, c, lang)]));
-  const label = (id: string) => labels.get(id) as string;
+  const boxIn = (members: readonly LaidMember[], id: string) =>
+    members.find((m) => m.id === id)?.box as Box;
   const tried = (id: string) => cases.get(id) as string;
   const by = (id: string) => speaker(truth, id, lang);
   const { names = [], rows = [], columns = [], cells = [] } = l.table ?? {};
   return [
     { id: RULE_PART, label: truth.rule.text, box: rule },
-    ...truth.tellers.flatMap(({ id, text }, i) => [
-      { id: tellerPart(id), label: label(id), box: (tellers[i] as LaidMember).box },
-      { id: saysPart(id), label: `${by(id)}: ${text}`, box: (says[i] as LaidMember).box },
-      ...marks.slice(i, i + 1).map(({ box }) => ({
-        id: markPart(id),
-        label: markLabel(truth, id, lang),
-        box,
-      })),
-    ]),
+    ...truth.tellers.flatMap(({ id, label, sentences }) => {
+      const said = (key: string, texts: readonly { readonly text: string }[]) => ({
+        id: saysPart(key),
+        label: `${by(key)}: ${texts.map((s) => s.text).join(" ")}`,
+        box: boxIn(says, key),
+      });
+      return [
+        { id: tellerPart(id), label, box: boxIn(tellers, id) },
+        ...(sentences.length > 1 ? [said(id, sentences)] : []),
+        ...sentences.flatMap((sentence) => [
+          said(sentence.key, [sentence]),
+          ...marks
+            .filter((m) => m.id === sentence.key)
+            .map(({ id: key, box }) => ({
+              id: markPart(key),
+              label: markLabel(truth, key, lang),
+              box,
+            })),
+        ]),
+      ];
+    }),
     ...names.map((m) => ({ id: headPart(m.id), label: tried(m.id), box: m.box })),
     ...rows.map((m) => ({ id: rowId(m.id), label: rowLabel(tried(m.id), lang), box: m.box })),
     ...columns.map((m) => ({

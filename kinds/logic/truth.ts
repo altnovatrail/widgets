@@ -1,8 +1,9 @@
 // The other half of a scene of logic: tellers — boxes, doors or chests with a sign on each, or people
-// who each say one sentence — and the rule of which sentences are true. The words of a sentence are
-// the scene's; what it says stands beside them in the kind's closed terms, which alone decide: the
-// prize here or there, a teller a liar or a knight, a count. It is read here with no solver, as
-// scene.ts is; cases.ts lays the cases, and finds the answer.
+// who each say one sentence, or two of which one is true — and the rule of which sentences are true.
+// The words of a sentence are the scene's; what it says stands beside them in the kind's closed terms,
+// which alone decide: the prize here or there, a teller a liar or a knight, a count, two of these
+// joined by "and" or "or". It is read here with no solver, as scene.ts is; cases.ts lays the cases,
+// and finds the answer.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import { type Picture, pictures } from "../line/things.js";
@@ -13,14 +14,25 @@ export const maxTellers = 4;
 
 /** The most characters of a teller's sentence, and of the rule's words, which may be two sentences. */
 export const maxSentence = 80;
+/** The most characters of each of a teller's two sentences, which stand side by side. */
+export const maxHalf = 40;
 export const maxRule = 120;
 
 /** What the tellers are drawn as: a figure of the kind each, or people, who may have a picture. */
 export const tellerLooks = ["boxes", "doors", "chests", "people"] as const;
 export type TellerLook = (typeof tellerLooks)[number];
 
+/** The rule that each teller says two sentences, one true and one false. */
+export const HALF_TRUE = "half-true";
+
 /** The rules of which sentences are true. A liar is a teller whose sentence is false, a knight one whose is true. */
-export const truthRules = ["all-false", "one-true", "one-false", "knights-liars"] as const;
+export const truthRules = [
+  "all-false",
+  "one-true",
+  "one-false",
+  "knights-liars",
+  HALF_TRUE,
+] as const;
 export type TruthRule = (typeof truthRules)[number];
 
 /** Where the prize is from the teller itself: left and right anywhere to that side, next beside it. */
@@ -35,8 +47,8 @@ export const prizeAt = ["in", "not-in"] as const;
  */
 export const neighbourTerms = ["liars", "knights", "a-liar", "a-knight", "mixed"] as const;
 
-/** What a sentence says, in the closed terms: a teller by its ID, a count of the tellers of either sort. */
-export type Says =
+/** What a plain sentence says, in the closed terms: a teller by its ID, a count of the tellers of either sort. */
+export type Plain =
   | { readonly prize: (typeof prizeHere)[number] }
   | { readonly prize: (typeof prizeAt)[number]; readonly at: string }
   | { readonly is: "liar" | "knight"; readonly of: string }
@@ -44,15 +56,36 @@ export type Says =
   | { readonly liars: number }
   | { readonly knights: number };
 
+/** What a sentence of two parts says: true where both are, or where one at least is. */
+export const joints = ["and", "or"] as const;
+
+/** What a sentence says: a plain thing, or two joined. */
+export type Says =
+  Plain | { readonly and: readonly [Plain, Plain] } | { readonly or: readonly [Plain, Plain] };
+
+/** The plain things a sentence says: itself, or its two parts. */
+export function plainOf(says: Says): readonly Plain[] {
+  if ("and" in says) return says.and;
+  return "or" in says ? says.or : [says];
+}
+
+/** A sentence of a teller. */
+export interface Sentence {
+  /** The teller's ID, or, of its two sentences, the ID and the number, "ann:1" and "ann:2". */
+  readonly key: string;
+  /** Its words, in the lesson's language. */
+  readonly text: string;
+  readonly says: Says;
+}
+
 export interface Teller {
   readonly id: string;
   /** What the teller is labelled by, as "A" or "Kai", in the lesson's language. */
   readonly label: string;
   /** A person's picture; none is the kind's own person. */
   readonly picture?: Picture;
-  /** The sentence, in the lesson's language. */
-  readonly text: string;
-  readonly says: Says;
+  /** The one sentence; or two, or none, where each who speaks says one true thing and one false. */
+  readonly sentences: readonly Sentence[];
 }
 
 /** Several tellers as one option, "Kai and Lia". */
@@ -73,9 +106,15 @@ export interface Truth {
   /** With no prize among knights and liars, the teller whose two cases the table tries, or null. */
   readonly tried: string | null;
   readonly sets: readonly TellerSet[];
-  /** Whether each teller has a square for the learner's tick or cross; with a table its cells take them. */
+  /** Whether each sentence has a square for the learner's tick or cross; with a table its cells take them. */
   readonly marks: boolean;
 }
+
+/** Every sentence of the tellers in the row's order, each with its teller's place in the row. */
+export const sentencesOf = (
+  truth: Pick<Truth, "tellers">,
+): readonly (Sentence & { readonly own: number })[] =>
+  truth.tellers.flatMap(({ sentences }, own) => sentences.map((s) => ({ ...s, own })));
 
 /** What a goal of tellers asks: which holds the prize, which are of a sort, or how many are. */
 export const sorts = ["liars", "knights"] as const;
@@ -126,13 +165,31 @@ function readText(
 const sayings =
   'what the sentence says in one of the kind\'s terms: "prize", "is" a liar or a knight, "neighbours", a count of "liars" or of "knights"';
 
-/** What a sentence says, the tellers it names not yet looked up, or undefined with its errors added. */
+/** What a sentence says, of one part or of two joined, or undefined with its errors added. */
 function readSays(
   value: unknown,
   count: number,
   path: string,
   errors: SceneError[],
 ): Says | undefined {
+  const joint = joints.find((j) => isObject(value) && Object.hasOwn(value, j));
+  if (joint === undefined) return readPlain(value, count, path, errors);
+  const before = errors.length;
+  const at = pointer(path, joint);
+  const o = object(value, path, errors, [joint]);
+  const parts = array(o?.[joint], at, o === undefined ? [] : errors, 2, 2)?.map((part, i) =>
+    readPlain(part, count, pointer(at, i), errors),
+  );
+  return errors.length > before ? undefined : ({ [joint]: parts } as unknown as Says);
+}
+
+/** What a plain sentence says, the tellers it names not yet looked up, or undefined with its errors added. */
+function readPlain(
+  value: unknown,
+  count: number,
+  path: string,
+  errors: SceneError[],
+): Plain | undefined {
   const before = errors.length;
   const forms = ["prize", "is", "neighbours", ...sorts] as const;
   const form = forms.filter((f) => isObject(value) && Object.hasOwn(value, f));
@@ -148,47 +205,87 @@ function readSays(
     }
     return o?.[member] as string;
   };
-  let says: Says;
+  let says: Plain;
   if (f === "prize") {
     const where = (value as { prize: unknown }).prize;
     const other = (prizeAt as readonly unknown[]).includes(where);
     const o = object(value, path, errors, other ? ["prize", "at"] : ["prize"]);
     string(where, pointer(path, f), errors, [...prizeHere, ...prizeAt], "a term of the prize");
-    says = (other ? { prize: where, at: named(o, "at") } : { prize: where }) as Says;
+    says = (other ? { prize: where, at: named(o, "at") } : { prize: where }) as Plain;
   } else if (f === "is") {
     const o = object(value, path, errors, ["is", "of"]);
     const is = (value as { is: unknown }).is;
     string(is, pointer(path, f), errors, ["liar", "knight"], "liar or knight");
-    says = { is, of: named(o, "of") } as Says;
+    says = { is, of: named(o, "of") } as Plain;
   } else if (f === "neighbours") {
     object(value, path, errors, [f]);
     const { neighbours } = value as { neighbours: unknown };
     string(neighbours, pointer(path, f), errors, neighbourTerms, "a term of the neighbours");
-    says = { neighbours } as Says;
+    says = { neighbours } as Plain;
   } else {
     object(value, path, errors, [f]);
     const n = (value as { readonly [sort in Sort]?: unknown })[f];
     integer(n, pointer(path, f), errors, 0, count);
-    says = { [f]: n } as unknown as Says;
+    says = { [f]: n } as unknown as Plain;
   }
   return errors.length > before ? undefined : says;
 }
 
+/** The two sentences of a teller, one true and one false, or none where it says nothing. */
+function readHalves(
+  value: unknown,
+  id: string | undefined,
+  path: string,
+  errors: SceneError[],
+): Sentence[] {
+  if (value === undefined) return [];
+  return (array(value, path, errors, 2, 2) ?? []).flatMap((item, i): Sentence[] => {
+    const at = pointer(path, i);
+    const o = object(item, at, errors, ["text", "says"]);
+    if (o === undefined) return [];
+    const text = readText(o.text, pointer(at, "text"), errors, maxHalf);
+    // No teller is a liar or a knight whose word is half true, so its sentences are of the prize.
+    if (!isObject(o.says) || !Object.hasOwn(o.says, "prize")) {
+      errors.push({
+        path: pointer(at, "says"),
+        message: "a plain term of the prize, where each teller says one true thing and one false",
+      });
+      return [];
+    }
+    const says = readPlain(o.says, 0, pointer(at, "says"), errors);
+    if (text === undefined || says === undefined) return [];
+    return [{ key: `${id}:${i + 1}`, text, says }];
+  });
+}
+
+/** How the tellers of a scene are read: by their look, their count, and whether each says two things. */
+interface Telling {
+  readonly look: string | undefined;
+  readonly count: number;
+  readonly half: boolean;
+}
+
 function readTeller(
   value: unknown,
-  look: string | undefined,
-  count: number,
+  { look, count, half }: Telling,
   path: string,
   errors: SceneError[],
   read: Readers,
 ): Teller | undefined {
   const before = errors.length;
-  const o = object(value, path, errors, ["id", "label", "text", "says"], ["picture"]);
+  const o = half
+    ? object(value, path, errors, ["id", "label"], ["picture", "sentences"])
+    : object(value, path, errors, ["id", "label", "text", "says"], ["picture"]);
   if (o === undefined) return undefined;
   const id = read.id(o.id, pointer(path, "id"), errors);
   const label = read.name(o.label, pointer(path, "label"), errors);
-  const text = readText(o.text, pointer(path, "text"), errors, maxSentence);
-  const says = readSays(o.says, count, pointer(path, "says"), errors);
+  let sentences: readonly Sentence[];
+  if (half) sentences = readHalves(o.sentences, id, pointer(path, "sentences"), errors);
+  else {
+    const text = readText(o.text, pointer(path, "text"), errors, maxSentence);
+    const says = readSays(o.says, count, pointer(path, "says"), errors);
+    sentences = [{ key: id, text, says } as Sentence];
+  }
   const at = pointer(path, "picture");
   if (o.picture !== undefined) {
     string(o.picture, at, errors, pictures, "a picture of the set");
@@ -197,14 +294,13 @@ function readTeller(
     }
   }
   if (errors.length > before) return undefined;
-  const teller = { id, label, text, says } as Teller;
+  const teller = { id, label, sentences } as Teller;
   return o.picture === undefined ? teller : { ...teller, picture: o.picture as Picture };
 }
 
 /** Each teller a sentence names is there, and a prize is spoken of only where there is one. */
 function checkSays(truth: Pick<Truth, "tellers" | "prize">, path: string, errors: SceneError[]) {
-  truth.tellers.forEach(({ says }, i) => {
-    const at = pointer(pointer(pointer(path, "tellers"), i), "says");
+  const check = (says: Plain, at: string) => {
     const named = "at" in says ? says.at : "of" in says ? says.of : undefined;
     if (named !== undefined && !truth.tellers.some((t) => t.id === named)) {
       errors.push({ path: pointer(at, "at" in says ? "at" : "of"), message: "the ID of a teller" });
@@ -212,6 +308,17 @@ function checkSays(truth: Pick<Truth, "tellers" | "prize">, path: string, errors
     if ("prize" in says && truth.prize === null) {
       errors.push({ path: at, message: "a sentence about the prize on a scene that hides one" });
     }
+  };
+  truth.tellers.forEach(({ sentences }, i) => {
+    const teller = pointer(pointer(path, "tellers"), i);
+    sentences.forEach(({ says }, j) => {
+      const of = sentences.length === 1 ? teller : pointer(pointer(teller, "sentences"), j);
+      const at = pointer(of, "says");
+      const joint = joints.find((form) => form in says);
+      plainOf(says).forEach((part, k) => {
+        check(part, joint === undefined ? at : pointer(pointer(at, joint), k));
+      });
+    });
   });
 }
 
@@ -279,9 +386,10 @@ export function readTruth(
   );
   const listed = array(o.tellers, pointer(path, "tellers"), errors, minTellers, maxTellers) ?? [];
   const tellers: Teller[] = [];
+  const half = isObject(o.rule) && o.rule.is === HALF_TRUE;
   listed.forEach((item, i) => {
     const at = pointer(pointer(path, "tellers"), i);
-    const teller = readTeller(item, look, listed.length, at, errors, read);
+    const teller = readTeller(item, { look, count: listed.length, half }, at, errors, read);
     if (teller === undefined) return;
     if (tellers.some((t) => t.id === teller.id)) {
       errors.push({ path: pointer(at, "id"), message: "an ID given once" });
@@ -308,11 +416,14 @@ export function readTruth(
   ) as TruthRule | undefined;
   const text =
     rule === undefined ? undefined : readText(rule.text, pointer(ruleAt, "text"), errors, maxRule);
-  if (is === "all-false" && o.prize === undefined) {
+  if ((is === "all-false" || half) && o.prize === undefined) {
     errors.push({
       path: pointer(path, "prize"),
-      message: "a prize to look for where every sentence is false",
+      message: `a prize to look for where ${half ? "one of each teller's two sentences" : "every sentence"} is false`,
     });
+  }
+  if (half && errors.length === before && tellers.every((t) => t.sentences.length === 0)) {
+    errors.push({ path: pointer(path, "tellers"), message: "a teller who says two sentences" });
   }
   if (o.marks !== undefined && o.marks !== true) {
     errors.push({ path: pointer(path, "marks"), message: "true, or left out" });
@@ -367,6 +478,13 @@ export function readTruthQuestion(
     return null;
   }
   const at = pointer(path, form);
+  if (form !== "where" && truth.rule.is === HALF_TRUE) {
+    errors.push({
+      path: at,
+      message: "no liars or knights to ask of where each teller says one true thing and one false",
+    });
+    return null;
+  }
   if (form === "which" || form === "how-many") {
     const sort = string(o[form], at, errors, sorts, "liars or knights");
     return sort === undefined ? null : ({ [form]: sort } as unknown as TruthQuestion);

@@ -1,0 +1,195 @@
+{
+  "description": "The fork of grade 4's lesson true-and-false: Mia, Tom and Zoe each say one true thing and one false. Both of Mia's sentences taken for true, Zoe has the key, and Mia's pair, both true, is ringed; Tom has it by the first of his own, and his two are both true; Mia has it, and every pair holds.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "mia",
+          "label": "Mia",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I do not have the key.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Tom does not have the key.",
+              "says": {
+                "prize": "not-in",
+                "at": "tom"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tom",
+          "label": "Tom",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "I have the key.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Zoe does not have the key.",
+              "says": {
+                "prize": "not-in",
+                "at": "zoe"
+              }
+            }
+          ]
+        },
+        {
+          "id": "zoe",
+          "label": "Zoe",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I have the key.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Mia has the key.",
+              "says": {
+                "prize": "in",
+                "at": "mia"
+              }
+            }
+          ]
+        }
+      ],
+      "prize": {
+        "picture": "key"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "One of the three has the key. Each says one true thing and one false thing."
+      }
+    },
+    "table": true,
+    "box": ["mia", "tom", "zoe"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-zoe"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-zoe"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-tom"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-tom"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-mia"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-mia"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "mia"
+        },
+        "state": {
+          "chosen": "mia",
+          "supposed": {
+            "case": "in-mia"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-mia"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-mia",
+          "truths": {
+            "mia:1": false,
+            "mia:2": true,
+            "tom:1": false,
+            "tom:2": true,
+            "zoe:1": false,
+            "zoe:2": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-tom",
+          "truths": {
+            "mia:1": true,
+            "mia:2": false,
+            "tom:1": true,
+            "tom:2": true,
+            "zoe:1": false,
+            "zoe:2": false
+          },
+          "breaks": "says:tom"
+        },
+        {
+          "case": "in-zoe",
+          "truths": {
+            "mia:1": true,
+            "mia:2": true,
+            "tom:1": false,
+            "tom:2": false,
+            "zoe:1": true,
+            "zoe:2": false
+          },
+          "breaks": "says:mia"
+        }
+      ]
+    }
+  }
+}

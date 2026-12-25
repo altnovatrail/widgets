@@ -400,7 +400,8 @@ describe("on every scene vector, at the phone's width and the page's", () => {
           ...[...(l.table?.cells ?? []), ...l.slots].map((room) => room.box),
           ...(scene.second.length === 0 ? [] : (l.table?.things ?? []).map((t) => t.box)),
           ...(l.tellers === null ? [] : (l.table?.names ?? []).map((name) => name.box)),
-          ...(l.tellers?.tellers ?? []).flatMap((t) => [t.badge, t.prize]),
+          ...(l.tellers?.signs ?? []).map((sign) => sign.box),
+          ...(l.tellers?.tellers ?? []).map((t) => t.prize),
         ];
         const parts = new Set(panelParts(scene, l, "en").map((p) => p.id));
         for (const showing of shown) {

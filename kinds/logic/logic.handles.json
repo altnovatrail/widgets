@@ -123,7 +123,7 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does by its option. On names and things, that names have these things or stand on these places: one or more pairs; the panel lays them faded, then the pairs the clues force from them, faded too; it rings the places or the cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with nothing, and says which name is left with none; on two lists that may be in the other table. On tellers, a case of their table: the prize in one of them, or a sentence true or false; the panel lays a tick or a cross for each sentence, counts them, and rings the rule or the first sentence that breaks. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a name, a thing, a place or a case the scene lacks, on a member of a pair the scene gives, and on one thing or place for two names. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does by its option. On names and things, that names have these things or stand on these places: one or more pairs; the panel lays them faded, then the pairs the clues force from them, faded too; it rings the places or the cells of the first clue, in the statement's order, that the supposition breaks or that leaves a name with nothing, and says which name is left with none; on several lists that may be in another table. On tellers, a case of their table: the prize in one of them, or a sentence true or false; the panel lays a tick or a cross for each sentence, counts them, and rings the rule, or the first sentence that breaks or two of a teller that come out alike. It changes nothing else, and the next supposition takes its place. Only where the scene lets the learner suppose; refused on a name, a thing, a place or a case the scene lacks, on a member of a pair the scene gives, and on one thing or place for two names. The learner can undo it.",
       "inputSchema": {
         "description": "What is supposed: the pairs, or the case, one of the two.",
         "type": "object",
@@ -138,7 +138,7 @@
               "maxLength": 12
             },
             "additionalProperties": {
-              "description": "Its thing, of either list, by the ID the scene gives it, or its place of the row, by its number, \"1\" to \"4\".",
+              "description": "Its thing, of any list, by the ID the scene gives it, or its place of the row, by its number, \"1\" to \"4\".",
               "type": "string",
               "pattern": "^([a-z][a-z0-9]*(-[a-z0-9]+)*|[1-4])$",
               "maxLength": 12

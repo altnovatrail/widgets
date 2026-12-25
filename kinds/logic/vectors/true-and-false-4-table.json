@@ -1,0 +1,202 @@
+{
+  "description": "The Key of grade 4's lesson true-and-false with the table of its cases, for its last stage: a row for each of the four who may have the bell, a column for each of the six sentences.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "ann",
+          "label": "Ann",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Ben has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "ben"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ben",
+          "label": "Ben",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "I do not have the bell.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Cem has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "cem"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cem",
+          "label": "Cem",
+          "picture": "boy",
+          "sentences": [
+            {
+              "text": "Ann does not have the bell.",
+              "says": {
+                "prize": "not-in",
+                "at": "ann"
+              }
+            },
+            {
+              "text": "Ben does not have the bell.",
+              "says": {
+                "prize": "not-in",
+                "at": "ben"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dot",
+          "label": "Dot",
+          "picture": "girl"
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "One of the four has the bell. Each says one true thing and one false thing."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["ann", "ben", "cem", "dot", "untold"],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-ben"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-ben"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-ann"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ann"
+        },
+        "state": {
+          "chosen": "ann",
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-ann"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-ann",
+          "truths": {
+            "ann:1": true,
+            "ann:2": false,
+            "ben:1": true,
+            "ben:2": false,
+            "cem:1": false,
+            "cem:2": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-ben",
+          "truths": {
+            "ann:1": false,
+            "ann:2": true,
+            "ben:1": false,
+            "ben:2": false,
+            "cem:1": true,
+            "cem:2": false
+          },
+          "breaks": "says:ben"
+        },
+        {
+          "case": "in-cem",
+          "truths": {
+            "ann:1": false,
+            "ann:2": false,
+            "ben:1": true,
+            "ben:2": true,
+            "cem:1": true,
+            "cem:2": true
+          },
+          "breaks": "says:ann"
+        },
+        {
+          "case": "in-dot",
+          "truths": {
+            "ann:1": false,
+            "ann:2": false,
+            "ben:1": true,
+            "ben:2": false,
+            "cem:1": true,
+            "cem:2": true
+          },
+          "breaks": "says:ann"
+        }
+      ]
+    }
+  }
+}

@@ -5,10 +5,10 @@
 // table, a row for each case, each teller the head of its own column. Room is kept for what a state
 // lays: the tick or the cross of a sentence, and the prize in the teller a case puts it in. Where the
 // scene asks them, a square for each teller takes the learner's own tick or cross, beside the figure
-// or at the end of the sentence's line. Nothing here names the DOM.
+// or at the end of the sentence's line. Tellers of two sentences each are laid by halves.ts. Nothing
+// here names the DOM.
 import type { Picture } from "../../kinds/line/things.js";
-import type { Teller, Truth } from "../../kinds/logic/truth.js";
-import { casesOf } from "../../kinds/logic/truth.js";
+import { casesOf, sentencesOf, type Teller, type Truth } from "../../kinds/logic/truth.js";
 import type { Device } from "../cards/picture.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
@@ -19,7 +19,7 @@ import type { LaidMember, LaidTable, Written } from "./layout.js";
 import { cross, tellerPictured, tick } from "./picture.js";
 
 /** The sizes of the tellers on one device, in CSS px. */
-interface TellerSizes {
+export interface TellerSizes {
   readonly side: number;
   readonly gap: number;
   /** The rule's and the sentences' type and lines, and the room round them in their frames. */
@@ -99,8 +99,6 @@ const LABEL_GAP = 2;
 
 /** A teller as it is laid, with the room of what a state lays by it. */
 export interface LaidTeller extends LaidMember {
-  /** The sign that the sentence is true or false. */
-  readonly badge: Box;
   /** The prize a case puts here. */
   readonly prize: Box;
 }
@@ -108,15 +106,18 @@ export interface LaidTeller extends LaidMember {
 export interface LaidTellers {
   readonly rule: Box;
   readonly tellers: readonly LaidTeller[];
+  /** Each sentence by its key, and the two of a teller together by the teller. */
   readonly says: readonly LaidMember[];
-  /** Each teller's square for the learner's mark, or none where the scene asks none. */
+  /** The room of the sign that each sentence is true or false, by its key. */
+  readonly signs: readonly LaidMember[];
+  /** Each sentence's square for the learner's mark, by its key, or none where the scene asks none. */
   readonly marks: readonly LaidMember[];
   /** The table of the cases, its names the cases and its things none: the tellers head the columns. */
   readonly table: LaidTable | null;
   readonly bottom: number;
 }
 
-interface Sheet {
+export interface Sheet {
   readonly figures: Drawn[];
   readonly stamps: Stamp[];
   readonly written: Written[];
@@ -153,7 +154,7 @@ export function evenLines(text: string, width: number, size: number): string[] {
 }
 
 /** Lines of words one under another round the middle of a box, centred or from its left. */
-function writeLines(
+export function writeLines(
   look: string,
   lines: readonly string[],
   box: Box,
@@ -186,7 +187,13 @@ export function prizeStamp(truth: Truth, box: Box): Stamp | undefined {
 }
 
 /** The rule from a height down: its band, the prize at its left where one is hidden, its words. */
-function layRule(truth: Truth, s: TellerSizes, width: number, top: number, sheet: Sheet): Box {
+export function layRule(
+  truth: Truth,
+  s: TellerSizes,
+  width: number,
+  top: number,
+  sheet: Sheet,
+): Box {
   const pictured = truth.prize === null ? 0 : s.prize + s.pad;
   const room = Math.max(0, width - 2 * s.side - 2 * s.pad - pictured);
   const lines = evenLines(truth.rule.text, room, s.rule);
@@ -221,7 +228,7 @@ function layBoards(
   top: number,
   sheet: Sheet,
 ): { says: LaidMember[]; bottom: number } {
-  const lines = truth.tellers.map(({ text }, i) => {
+  const lines = sentencesOf(truth).map(({ text }, i) => {
     const { width } = columns[i] as Box;
     return evenLines(text, Math.max(0, width - 2 * BOARD_EDGE - 2 * s.pad), s.says);
   });
@@ -238,7 +245,7 @@ function layBoards(
 }
 
 /** The box of a sign or a square of a side, in the middle of another. */
-const centred = (side: number, { x, y, width, height }: Box): Box => ({
+export const centred = (side: number, { x, y, width, height }: Box): Box => ({
   x: x + (width - side) / 2,
   y: y + (height - side) / 2,
   width: side,
@@ -260,7 +267,8 @@ function layList(
   const ends: Box[] = [];
   const [end, edge] = truth.marks ? [s.mark, MARK_EDGE] : [s.badge, s.pad];
   const least = truth.marks ? s.mark + 2 * MARK_EDGE : LEAST_LINE;
-  const says = truth.tellers.map(({ id, label, text }) => {
+  const says = sentencesOf(truth).map(({ key: id, text, own }) => {
+    const { label } = truth.tellers[own] as Teller;
     const x = s.side + s.tag;
     const room = Math.max(0, width - s.side - x - end - 2 * edge);
     const lines = wordLines(text, room, s.says);
@@ -285,7 +293,13 @@ function layList(
 }
 
 /** The head of a case's row: the prize and the teller it is in, or the teller and its sentence's sign. */
-function layCase(truth: Truth, s: TellerSizes, index: number, cell: Box, sheet: Sheet): void {
+export function layCase(
+  truth: Truth,
+  s: Pick<TellerSizes, "prize" | "label" | "line">,
+  index: number,
+  cell: Box,
+  sheet: Sheet,
+): void {
   const tried = casesOf(truth)[index] as { teller: string; is: "in" | "true" | "false" };
   const { label } = truth.tellers.find((t) => t.id === tried.teller) as Teller;
   const side = Math.min(s.prize, cell.width / 2);
@@ -345,6 +359,7 @@ export function layTellers(
     );
   }
   const marks: LaidMember[] = [];
+  const signs: LaidMember[] = [];
   const laid = tellers.map((teller, i): LaidTeller => {
     const { x } = columns[i] as { x: number };
     // A square beside the figure moves it over where the column is too narrow for both in its middle.
@@ -374,10 +389,10 @@ export function layTellers(
       sheet.figures.push(rect("mark-square", end.x, end.y, side, side, MARK_CORNER));
       marks.push({ id: teller.id, box: end });
     }
+    signs.push({ id: teller.id, box: centred(s.badge, end) });
     return {
       id: teller.id,
       box,
-      badge: centred(s.badge, end),
       prize: { x: prizeX, y: y + figure - s.prize, width: s.prize, height: s.prize },
     };
   });
@@ -409,5 +424,5 @@ export function layTellers(
   table?.names.forEach((cell, i) => {
     layCase(truth, s, i, cell.box, sheet);
   });
-  return { rule, tellers: laid, says, marks, table, bottom: bottom + high };
+  return { rule, tellers: laid, says, signs, marks, table, bottom: bottom + high };
 }

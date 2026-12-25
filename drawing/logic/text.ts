@@ -9,8 +9,14 @@
 // falls back to English.
 
 import type { Break, Tried } from "../../kinds/logic/cases.js";
-import { type Scene, type Thing, thingsOf, type WordId } from "../../kinds/logic/scene.js";
-import type { Case, Truth } from "../../kinds/logic/truth.js";
+import {
+  type Lists,
+  type Scene,
+  type Thing,
+  thingsOf,
+  type WordId,
+} from "../../kinds/logic/scene.js";
+import { type Case, HALF_TRUE, sentencesOf, type Truth } from "../../kinds/logic/truth.js";
 import type { Told } from "../line/showing.js";
 import { type Language, type StepWords, stepLine, thingName } from "../line/text.js";
 
@@ -27,6 +33,9 @@ const words = {
     fits: "All fits.",
     ruleBroken: "The rule is broken.",
     notFit: "Does not fit",
+    pairsFit: "One true, one false: all fits.",
+    alike: (name: string, is: boolean) => `${name}: both are ${is ? "true" : "false"}.`,
+    alikeSigns: (name: string, is: boolean) => `${name}: both signs are ${is ? "true" : "false"}.`,
     sign: "sign",
     mark: "Mark",
     step: "Step",
@@ -63,6 +72,10 @@ const words = {
     fits: "Всё сходится.",
     ruleBroken: "Правило нарушено.",
     notFit: "Не сходится",
+    pairsFit: "Одно верно, другое нет: всё сходится.",
+    alike: (name: string, is: boolean) => `${name}: ${is ? "оба верны" : "оба неверны"}.`,
+    alikeSigns: (name: string, is: boolean) =>
+      `${name}: ${is ? "обе надписи верны" : "обе надписи неверны"}.`,
     sign: "надпись",
     mark: "Отметка",
     step: "Шаг",
@@ -123,7 +136,7 @@ export function creatureWords(scene: Pick<Scene, "signs">, thing: Thing): string
 
 /** What a member of either group is, in words, by its ID: a name as the scene gives it, or a thing. */
 export function memberWords(
-  scene: Pick<Scene, "who" | "what" | "second" | "row">,
+  scene: Lists & Pick<Scene, "who" | "row">,
   id: string,
   lang: Language,
 ): string {
@@ -138,7 +151,7 @@ export function memberWords(
  * them; a card of a number its figure, which beside a row is no place; else its member.
  */
 export function itemWords(
-  scene: Pick<Scene, "who" | "what" | "second" | "row" | "words" | "boxGroup" | "truth">,
+  scene: Lists & Pick<Scene, "who" | "row" | "words" | "boxGroup" | "truth">,
   id: string,
   lang: Language,
 ): string {
@@ -154,17 +167,22 @@ function tellerWords(truth: Truth | null, id: string): string | undefined {
 }
 
 /** What the words of a case read of the tellers. */
-type Tellers = Pick<Truth, "look" | "tellers">;
+type Tellers = Pick<Truth, "look" | "tellers" | "rule">;
 
-/** Whose the sentence is: a person's by the name, another's by its sign, "sign 3", since a label may be a number. */
-export function speaker(truth: Tellers, id: string, lang: Language): string {
-  const label = truth.tellers.find((t) => t.id === id)?.label ?? id;
-  return truth.look === "people" ? label : `${words[lang].sign} ${label}`;
+/**
+ * Whose a sentence is, by its key or the teller's ID: a person's by the name, another's by its sign,
+ * "sign 3", since a label may be a number; one of a teller's two with its place, "Ann, 2".
+ */
+export function speaker(truth: Tellers, key: string, lang: Language): string {
+  const [id, place] = key.split(":");
+  const label = truth.tellers.find((t) => t.id === id)?.label ?? key;
+  const by = truth.look === "people" ? label : `${words[lang].sign} ${label}`;
+  return place === undefined ? by : `${by}, ${place}`;
 }
 
-/** A teller's square for the learner's mark: "Mark: Otto", "Mark: sign 3". */
-export const markLabel = (truth: Tellers, id: string, lang: Language): string =>
-  `${words[lang].mark}: ${speaker(truth, id, lang)}`;
+/** A sentence's square for the learner's mark, by its key: "Mark: Otto", "Mark: sign 3", "Mark: Ann, 2". */
+export const markLabel = (truth: Tellers, key: string, lang: Language): string =>
+  `${words[lang].mark}: ${speaker(truth, key, lang)}`;
 
 /** A case of the tellers in words: "The prize: B", "Kai: true", "sign 3: false". */
 export function caseWords(truth: Tellers, tried: Case, lang: Language): string {
@@ -174,24 +192,38 @@ export function caseWords(truth: Tellers, tried: Case, lang: Language): string {
   return `${w.prizeIn}: ${label}`;
 }
 
-/** What breaks in words: the rule, or the teller whose sentence cannot be as the case makes it. */
-function breakSaid(truth: Tellers, breaks: Break, lang: Language): string {
+/**
+ * What of a teller breaks in words: a sentence that cannot be as the case makes it, or its two, both
+ * true or both false.
+ */
+function breakSaid(
+  truth: Tellers,
+  breaks: Exclude<Break, { readonly rule: true }>,
+  truths: Tried["truths"],
+  lang: Language,
+): string {
   const w = words[lang];
-  if ("rule" in breaks) return w.ruleBroken;
-  return `${w.notFit}: ${speaker(truth, breaks.teller, lang)}.`;
+  if ("teller" in breaks) return `${w.notFit}: ${speaker(truth, breaks.teller, lang)}.`;
+  const at = truth.tellers.findIndex((t) => t.id === breaks.pair);
+  const is = truths[sentencesOf(truth).findIndex((sentence) => sentence.own === at)];
+  const say = truth.look === "people" ? w.alike : w.alikeSigns;
+  return say(truth.tellers[at]?.label ?? breaks.pair, is === true);
 }
 
 /**
  * What the panel says of a case tried: how many sentences are true and how many false, by numbers,
  * so that no language bends them, and that the rule breaks or that all fits. A sentence that cannot
  * be is named by its teller, with no count, which would say nothing; and a case that leaves a
- * sentence open has none, since a count short of it would speak against the rule.
+ * sentence open has none, since a count short of it would speak against the rule. Where each teller
+ * says one true thing and one false, the first whose two come out alike is named, with which they
+ * are; a count of all would say nothing of the rule.
  */
 export function triedSaid(truth: Tellers, tried: Tried, lang: Language): string {
   const { truths, breaks } = tried;
-  if (breaks !== null && "teller" in breaks) return breakSaid(truth, breaks, lang);
   const w = words[lang];
-  const end = breaks === null ? w.fits : breakSaid(truth, breaks, lang);
+  if (breaks !== null && !("rule" in breaks)) return breakSaid(truth, breaks, truths, lang);
+  if (truth.rule.is === HALF_TRUE) return w.pairsFit;
+  const end = breaks === null ? w.fits : w.ruleBroken;
   if (truths.includes(null)) return end;
   const count = (is: boolean) => truths.filter((t) => t === is).length;
   const counts = `${w.true}: ${count(true)}, ${w.false}: ${count(false)}.`;
@@ -248,9 +280,9 @@ const tableSteps: Readonly<Record<Language, StepWords>> = {
 };
 
 /**
- * The words of a step on two lists, the table's but for a pair given, of which a scene of two lists
- * has none: in its place stand the two tables, by which a thing goes with none it can share no name
- * with.
+ * The words of a step on several lists, the table's but for a pair given, of which a scene of them
+ * has none: in its place stand the two tables of the thing and of what goes with it, by which it goes
+ * with none it can share no name with.
  */
 const listSteps: Readonly<Record<Language, StepWords>> = {
   en: { ...tableSteps.en, given: "the two tables" },
@@ -264,7 +296,7 @@ const listSteps: Readonly<Record<Language, StepWords>> = {
  * speak of names on places; on a table, the kind's own.
  */
 export function stepSaid(
-  scene: Pick<Scene, "who" | "what" | "row" | "second">,
+  scene: Lists & Pick<Scene, "who" | "row">,
   step: StepSaid,
   lang: Language,
 ): string {

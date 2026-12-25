@@ -3,10 +3,10 @@
 // the statement, the table the panel draws, the row of options with the words of its options "It cannot be
 // told" and "Nobody" or "Nothing", the line of pairs a learner fills, a fork's suppositions and the
 // goal. The things may be cards of creatures, their signs read by the code of the kind cards. Beside
-// the things a scene may have a second list of them, each name one thing of each list: the panel
-// then draws a table for each, and a clue may join two things of the two lists and name nobody. In
-// place of the groups and the clues a scene may have tellers, boxes with signs or people who each say
-// one sentence, which truth.ts reads: such a scene has no name, no thing and no clue. It is
+// the things a scene may have a second list of them, and a third, each name one thing of each list:
+// the panel then draws a table for each, and a clue may join two things of two lists and name nobody.
+// In place of the groups and the clues a scene may have tellers, boxes with signs or people who each
+// say a sentence or two, which truth.ts reads: such a scene has no name, no thing and no clue. It is
 // read here with no registry and no solver, so that a module of show handles, which reads the
 // scene, reaches no core of constraints: the answer of the goal is the kind's, by
 // match.ts, and what a supposition gives, by suppose.ts. The clues are read into line's clues of
@@ -43,6 +43,12 @@ export type WordId = (typeof wordIds)[number];
 /** The fewest and the most members of a group. */
 export const minMembers = 2;
 export const maxMembers = 4;
+
+/**
+ * The most names beside three lists: three tables of three columns fill a phone's panel side by side
+ * at a tap's size, and of four they would not.
+ */
+export const maxThird = 3;
 
 /** The fewest and the most clues. */
 export const minClues = 1;
@@ -89,16 +95,19 @@ export interface Row {
   readonly count: number;
 }
 
-/** The groups: the names, the things, and the things of the second list where the scene has one. */
-export type Group = "who" | "what" | "second";
+/** The lists of things, in the order a clue counts them and the panel lays their tables. */
+const lists = ["what", "second", "third"] as const;
 
-/** The group whose members have the slots a scene fills: no scene of two lists has slots. */
-export type Filled = Exclude<Group, "second">;
+/** The groups: the names, the things, and the things of the second and the third list where the scene has them. */
+export type Group = "who" | (typeof lists)[number];
+
+/** The group whose members have the slots a scene fills: no scene of several lists has slots. */
+export type Filled = Exclude<Group, "second" | "third">;
 
 /**
- * A clue of two things, one of each list, which names nobody: `with`, one name has both — the turtle
- * lives in the green house —, `not-with`, no name has both. Each thing is by its index among the
- * things of both lists, whichever of the two the scene names first.
+ * A clue of two things, each of a list of its own, which names nobody: `with`, one name has both —
+ * the turtle lives in the green house —, `not-with`, no name has both. Each thing is by its index
+ * among the things of every list, the lesser first, whichever of the two the scene names first.
  */
 export interface Joined {
   readonly id: string;
@@ -113,16 +122,21 @@ export type SceneClue = Clue | Joined;
 export const isJoined = (clue: SceneClue): clue is Joined =>
   clue.form === "with" || clue.form === "not-with";
 
-/** Whether a clue of two things holds of one name, by the things it has of each list. */
-export function joinedHeld(clue: Joined, first: number, second: number): boolean {
+/** Whether a clue of two things holds of one name, by the things it has of the clue's two lists. */
+export function joinedHeld(
+  clue: Pick<Joined, "form" | "first" | "second">,
+  first: number,
+  second: number,
+): boolean {
   const [one, other] = [first === clue.first, second === clue.second];
   return clue.form === "with" ? one === other : !(one && other);
 }
 
 /**
  * What the goal asks: on a table, whose a thing is, by the thing's ID, or what a name has, by its
- * ID, of the list whose things the row of options holds; on two lists also what of the other list
- * goes with a thing, by the thing's ID; on a row, who is at a place, by its number, or a name's place, by the name's ID.
+ * ID, of the list whose things the row of options holds; on several lists also what of another
+ * list, of two the other and of three the one the row of options holds, goes with a thing, by the
+ * thing's ID; on a row, who is at a place, by its number, or a name's place, by the name's ID.
  */
 export type Question =
   | { readonly whose: string }
@@ -137,6 +151,8 @@ export interface Scene {
   readonly what: readonly Thing[];
   /** The things of the second list, of which each name has one too; none where the scene has one list. */
   readonly second: readonly Thing[];
+  /** The things of the third list, beside a second alone; none where the scene has fewer. */
+  readonly third: readonly Thing[];
   /** The row whose places are what, or null where what is things or cards. */
   readonly row: Row | null;
   /** The signs the cards of creatures give values to, where what is cards, or null. */
@@ -147,7 +163,7 @@ export interface Scene {
    * The clues, in the statement's order, as line's clues of names on places: the names by their
    * IDs, the places a clue names by their members' index in what. "Has" and "not" a thing are line's
    * "at" and "not" its index, and a clue of signs line's "at" the cards that meet its condition. On
-   * two lists an index runs on from the first list into the second.
+   * several lists an index runs on from one list into the next.
    */
   readonly clues: readonly SceneClue[];
   /** Whether the panel draws the table of ticks and crosses; it changes no rule. */
@@ -173,13 +189,26 @@ export interface Scene {
   readonly truth: Truth | null;
 }
 
-/** The lists of things, each name with one thing of each: one, or two where the scene has a second. */
-export const listsOf = (scene: Pick<Scene, "what" | "second">): readonly (readonly Thing[])[] =>
-  scene.second.length === 0 ? [scene.what] : [scene.what, scene.second];
+/** The scene as far as its lists of things. */
+export type Lists = Pick<Scene, (typeof lists)[number]>;
+
+/** The lists of things, each name with one thing of each: one, two or three. */
+export const listsOf = (scene: Lists): readonly (readonly Thing[])[] =>
+  lists.map((list) => scene[list]).filter((things) => things.length > 0);
 
 /** The things of every list, in the order a clue counts them and the panel lays their columns. */
-export const thingsOf = (scene: Pick<Scene, "what" | "second">): readonly Thing[] =>
-  scene.second.length === 0 ? scene.what : [...scene.what, ...scene.second];
+export const thingsOf = (scene: Lists): readonly Thing[] => listsOf(scene).flat();
+
+/** The list a thing is of, by its index among the things of every list. */
+export function listAt(scene: Lists, index: number): number {
+  const { length: first } = scene.what;
+  if (index < first) return 0;
+  return index < first + scene.second.length ? 1 : 2;
+}
+
+/** The list the row of options holds things of, by its index; the first where it holds none. */
+export const listOfBox = (scene: Pick<Scene, "boxGroup">): number =>
+  Math.max(0, (lists as readonly string[]).indexOf(scene.boxGroup));
 
 /** A part of the row of options: "box-<id>". */
 export const boxPart = (id: string): string => `box-${id}`;
@@ -248,10 +277,11 @@ function readGroup<M extends { readonly id: string }>(
   path: string,
   errors: SceneError[],
   read: (value: unknown, path: string, errors: SceneError[]) => M | undefined,
+  most = maxMembers,
 ): M[] | undefined {
   const before = errors.length;
   const members: M[] = [];
-  array(value, path, errors, minMembers, maxMembers)?.forEach((item, i) => {
+  array(value, path, errors, minMembers, most)?.forEach((item, i) => {
     const member = read(item, pointer(path, i), errors);
     if (member !== undefined) members.push(member);
   });
@@ -357,7 +387,7 @@ export const tableForms = ["has", "not", "one-of"] as const;
  */
 export const rowForms = ["at", "not-at", "next-to", "not-next-to"] as const;
 
-/** The forms of a clue of two things, one of each list: they go together, or never do. */
+/** The forms of a clue of two things, each of a list of its own: they go together, or never do. */
 export const joinedForms = ["with", "not-with"] as const;
 
 /**
@@ -366,13 +396,16 @@ export const joinedForms = ["with", "not-with"] as const;
  */
 export const cardForms = [...tableForms, "signs"] as const;
 
-interface Groups {
+interface Groups extends Lists {
   readonly who: readonly Name[];
-  readonly what: readonly Thing[];
-  readonly second: readonly Thing[];
   readonly row: Row | null;
   readonly signs: readonly Sign[] | null;
 }
+
+/** How many lists a scene of several has, in words, and what a list is beside one of them. */
+const counted = (scene: Lists): string => (scene.third.length > 0 ? "three" : "two");
+const otherList = (scene: Lists): string =>
+  scene.third.length > 0 ? "another list" : "the other list";
 
 /** The forms of a clue the groups take, and the words of the refusal of another. */
 function formsOf(scene: Groups): readonly [readonly string[], string] {
@@ -391,17 +424,21 @@ function formsOf(scene: Groups): readonly [readonly string[], string] {
   if (scene.second.length > 0) {
     return [
       [...tableForms, ...joinedForms],
-      'a clue of one form on two lists: "has" or "not" a thing, "one-of" several, or a thing "with" or "not-with" one of the other list',
+      `a clue of one form on ${counted(scene)} lists: "has" or "not" a thing, "one-of" several, or a thing "with" or "not-with" one of ${otherList(scene)}`,
     ];
   }
   return [tableForms, 'a clue of one form on a table: "has" or "not" a thing, or "one-of" several'];
 }
 
 /** The refusal of what is no thing of the scene's lists. */
-const thingNamed = (scene: Pick<Groups, "second">): string =>
-  scene.second.length > 0 ? "the ID of a thing of what or second" : "the ID of a thing of what";
+function thingNamed(scene: Lists): string {
+  if (scene.third.length > 0) return "the ID of a thing of what, second or third";
+  return scene.second.length > 0
+    ? "the ID of a thing of what or second"
+    : "the ID of a thing of what";
+}
 
-/** A clue of two things, one of each list, or undefined with its errors added. */
+/** A clue of two things, each of a list of its own, or undefined with its errors added. */
 function readJoined(
   item: unknown,
   form: Joined["form"],
@@ -416,12 +453,13 @@ function readJoined(
   const id = readClueId(o.id, pointer(at, "id"), errors, ids);
   const things = thingsOf(scene);
   const [one, other] = [o.thing, o[form]].map((t) => things.findIndex((m) => m.id === t));
-  const second = (index: number) => index >= scene.what.length;
-  if (one === -1) {
-    errors.push({ path: pointer(at, "thing"), message: "the ID of a thing of what or second" });
-  }
-  if (other === -1 || (one !== -1 && second(one as number) === second(other as number))) {
-    errors.push({ path: pointer(at, form), message: "the ID of a thing of the other list" });
+  if (one === -1) errors.push({ path: pointer(at, "thing"), message: thingNamed(scene) });
+  const list = (index: number | undefined) => listAt(scene, index as number);
+  if (other === -1 || (one !== -1 && list(one) === list(other))) {
+    errors.push({
+      path: pointer(at, form),
+      message: `the ID of a thing of ${otherList(scene)}`,
+    });
   }
   if (errors.length > before) return undefined;
   const [first, last] = [one as number, other as number].sort((a, b) => a - b);
@@ -509,7 +547,7 @@ function readClue(
       });
     } else if (places.includes(i)) {
       errors.push({ path: pointer(p, j), message: `a ${several ? "thing" : "place"} named twice` });
-    } else if (places.length > 0 && i < count !== (places[0] as number) < count) {
+    } else if (places.length > 0 && listAt(scene, i) !== listAt(scene, places[0] as number)) {
       errors.push({ path: pointer(p, j), message: "a thing of the list the clue's others are of" });
     } else {
       places.push(i);
@@ -555,22 +593,20 @@ function readWords(value: unknown, path: string, errors: SceneError[]): Map<Word
 
 /** What a box may hold beside the words: members of one group, or cards of numbers of a pattern. */
 interface Boxed {
-  readonly who: readonly { readonly id: string }[];
-  readonly what: readonly { readonly id: string }[];
-  readonly second: readonly { readonly id: string }[];
+  readonly groups: { readonly [group in Group]?: readonly { readonly id: string }[] };
   readonly card: RegExp | null;
   /** The words of the refusals: an item of none of these, and members of two of them. */
   readonly refusals: readonly [item: string, mixed: string];
 }
 
 /** What the box of a scene of names and things, or of names and a row's places, may hold. */
-function boxedOf(scene: Pick<Groups, "who" | "what" | "second" | "row">): Boxed {
+function boxedOf(scene: Groups): Boxed {
   if (scene.row === null) {
-    const groups = scene.second.length > 0 ? "who, what or second" : "who or what";
+    const { who, what, second, third } = scene;
+    let groups = second.length > 0 ? "who, what or second" : "who or what";
+    if (third.length > 0) groups = "who, what, second or third";
     return {
-      who: scene.who,
-      what: scene.what,
-      second: scene.second,
+      groups: { who, what, second, third },
       card: null,
       refusals: [
         `the ID of a member of ${groups}, or of words the scene's words name`,
@@ -580,9 +616,7 @@ function boxedOf(scene: Pick<Groups, "who" | "what" | "second" | "row">): Boxed 
   }
   // Beside a row, a number is a card, the option of a place's number, never a place itself.
   return {
-    who: scene.who,
-    what: [],
-    second: [],
+    groups: { who: scene.who },
     card: cardPattern,
     refusals: [
       "the ID of a name of who, a card of a number from 1 to 9, or words the scene's words name",
@@ -603,18 +637,16 @@ function readBox(
   const before = errors.length;
   const box: string[] = [];
   const groups = new Set<Group | "card">();
+  const members = Object.entries(boxed.groups) as [Group, readonly { readonly id: string }[]][];
   array(value, path, errors, 1, maxBox)?.forEach((item, i) => {
     const at = pointer(path, i);
+    const of = members.find(([, all]) => all.some((m) => m.id === item))?.[0];
     if (typeof item === "string" && named.includes(item)) {
       // A word of the box, which the scene's words name, whether or not they read.
-    } else if (boxed.who.some((m) => m.id === item)) {
-      groups.add("who");
+    } else if (of !== undefined) {
+      groups.add(of);
     } else if (typeof item === "string" && boxed.card?.test(item)) {
       groups.add("card");
-    } else if (boxed.what.some((m) => m.id === item)) {
-      groups.add("what");
-    } else if (boxed.second.some((m) => m.id === item)) {
-      groups.add("second");
     } else {
       errors.push({ path: at, message: boxed.refusals[0] });
       return;
@@ -679,22 +711,19 @@ function readFill(
   return into as Filled;
 }
 
-/** The refusal of a goal of another form than a row, two lists or a table ask. */
-function asksOf(row: boolean, two: boolean): string {
-  if (row) return 'what the goal asks of a row: who is "at" a place, or the "place-of" a name';
-  return two
-    ? 'what the goal asks of two lists: "whose" a thing is, "what" a name has, or what goes "with" a thing'
+/** The refusal of a goal of another form than a row, several lists or a table ask. */
+function asksOf(scene: Lists & Pick<Groups, "row">): string {
+  if (scene.row !== null) {
+    return 'what the goal asks of a row: who is "at" a place, or the "place-of" a name';
+  }
+  return scene.second.length > 0
+    ? `what the goal asks of ${counted(scene)} lists: "whose" a thing is, "what" a name has, or what goes "with" a thing`
     : 'what the goal asks of a table: "whose" a thing is, or "what" a name has';
 }
 
 function readQuestion(
   value: unknown,
-  scene: {
-    readonly who: readonly Name[];
-    readonly what: readonly Thing[];
-    readonly second: readonly Thing[];
-    readonly row: Row | null;
-  },
+  scene: Groups,
   path: string,
   errors: SceneError[],
 ): Question | null {
@@ -704,13 +733,13 @@ function readQuestion(
   const at = pointer(path, "match");
   const m = object(o.match, at, errors, [], ["whose", "what", "with", "at", "place-of"]);
   if (m === undefined) return null;
-  const two = scene.second.length > 0;
+  const several = scene.second.length > 0;
   const [thing, name] = scene.row === null ? ["whose", "what"] : ["at", "place-of"];
   const [asked, more] = Object.keys(m);
-  // What goes with a thing is a question of two lists alone.
-  const ofThing = asked === thing || (two && asked === "with");
+  // What goes with a thing is a question of several lists alone.
+  const ofThing = asked === thing || (several && asked === "with");
   if (more !== undefined || (!ofThing && asked !== name)) {
-    errors.push({ path: at, message: asksOf(scene.row !== null, two) });
+    errors.push({ path: at, message: asksOf(scene) });
     return null;
   }
   const member = m[asked as string];
@@ -764,9 +793,7 @@ function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
   const suppose = readSuppose(operations, "/operations", errors);
   if (truth === undefined) return undefined;
   const boxed: Boxed = {
-    who: [...truth.tellers, ...truth.sets],
-    what: [],
-    second: [],
+    groups: { who: [...truth.tellers, ...truth.sets] },
     card: countPattern,
     refusals: [
       "the ID of a teller or a set of them, a card of a number from 0 to 9, or words the scene's words name",
@@ -780,6 +807,7 @@ function readTellers(input: unknown, errors: SceneError[]): Scene | undefined {
     who: [],
     what: [],
     second: [],
+    third: [],
     row: null,
     signs: null,
     given: new Map(),
@@ -827,6 +855,38 @@ function readSecond(
   return errors.length > before ? undefined : second;
 }
 
+/** The things of the third list, beside a second alone, or undefined with their errors added. */
+function readThird(
+  o: { readonly [member: string]: unknown },
+  errors: SceneError[],
+): Thing[] | undefined {
+  if (o.second === undefined) {
+    errors.push({ path: "/third", message: "a third list beside a second" });
+  }
+  return readGroup(o.third, "/third", errors, readThing, maxThird);
+}
+
+/**
+ * On three lists what goes with a thing is of the list the row of options holds, which is then
+ * another than the thing's: of two lists it is the other, whatever the options are.
+ */
+function checkWith(
+  scene: Groups,
+  question: Question | null,
+  box: { readonly group: Scene["boxGroup"] } | undefined,
+  errors: SceneError[],
+): void {
+  if (question === null || !("with" in question)) return;
+  if (scene.third.length === 0 || box === undefined) return;
+  const asked = thingsOf(scene).findIndex((t) => t.id === question.with);
+  if (box.group === "who" || listOfBox({ boxGroup: box.group }) === listAt(scene, asked)) {
+    errors.push({
+      path: "/box",
+      message: "the row of options, holding things of another list than the thing the goal asks of",
+    });
+  }
+}
+
 /** A scene of logic as the schema has it, with no answer, or every error the reading names. */
 export function readScene(
   input: unknown,
@@ -841,7 +901,7 @@ export function readScene(
     "",
     errors,
     ["who", "what", "clues", "box"],
-    ["second", "given", "table", "words", "operations", "goal"],
+    ["second", "third", "given", "table", "words", "operations", "goal"],
   );
   if (o === undefined) return { ok: false, errors };
   const who = readGroup(o.who, "/who", errors, readName);
@@ -864,11 +924,18 @@ export function readScene(
     });
   }
   const second = o.second === undefined ? [] : readSecond(o, errors);
+  const third = o.third === undefined ? [] : readThird(o, errors);
   // The members that need no group are read whatever the groups are, so that their errors are
   // named too.
   const table = readTable(o.table, errors);
   const words = readWords(o.words, "/words", errors);
-  if (who === undefined || what === undefined || second === undefined) {
+  if (
+    who === undefined ||
+    what === undefined ||
+    second === undefined ||
+    third === undefined ||
+    (o.third !== undefined && o.second === undefined)
+  ) {
     return { ok: false, errors };
   }
   if (who.length !== what.length) {
@@ -877,14 +944,17 @@ export function readScene(
       message: `as many ${row !== null ? "places" : signs !== null ? "cards" : "things"} as names, ${who.length}`,
     });
   }
-  if (second.length > 0 && who.length !== second.length) {
-    errors.push({ path: "/second", message: `as many things as names, ${who.length}` });
+  for (const [group, members] of Object.entries({ second, third })) {
+    if (members.length > 0 && who.length !== members.length) {
+      errors.push({ path: `/${group}`, message: `as many things as names, ${who.length}` });
+    }
   }
   const ids = new Set<string>();
   for (const [group, members] of [
     ["who", who],
     ["what", what],
     ["second", second],
+    ["third", third],
   ] as const) {
     members.forEach((member, i) => {
       if (ids.has(member.id)) {
@@ -895,13 +965,14 @@ export function readScene(
       ids.add(member.id);
     });
   }
-  const groups = { who, what, second, row, signs };
+  const groups = { who, what, second, third, row, signs };
   const given = readGiven(o.given, groups, "/given", errors);
   const clues = readClues(o.clues, groups, "/clues", errors);
   const box = readBox(o.box, boxedOf(groups), words, namedIn(o.words), "/box", errors);
   const fill = readFill(o.operations, box?.group, "/operations", errors);
   const suppose = readSuppose(o.operations, "/operations", errors);
   const question = readQuestion(o.goal, groups, "/goal", errors);
+  checkWith(groups, question, box, errors);
   // A supposition is no move the search lists, so a scene that plays it has no goal: the answer a
   // fork leads to stands on a scene of its own.
   if (suppose && question !== null) {
@@ -917,6 +988,7 @@ export function readScene(
       who,
       what,
       second,
+      third,
       row,
       signs,
       given,

@@ -78,11 +78,11 @@ describe("the chests of the key", () => {
 
   test("have on a phone their sentences one under another, each after its teller's label", () => {
     const l = layout(scene, PANEL);
-    const { rule, tellers, says } = tellersOf(l);
+    const { rule, signs, says } = tellersOf(l);
     says.forEach(({ box }, i) => {
       expect(box.width).toBe(PANEL - 2 * TELLER_SIZES.phone.side);
       expect(box.y).toBeGreaterThanOrEqual(bottom(i === 0 ? rule : (says[i - 1]?.box as Box)));
-      const badge = tellers[i]?.badge as Box;
+      const badge = signs[i]?.box as Box;
       expect(within(badge, box)).toBe(true);
       const words = l.written.filter(
         (w) => w.look === "says" && within({ ...w.at, width: 0, height: 0 }, box),
@@ -221,9 +221,9 @@ describe("the squares for the learner's marks", () => {
   test("hold a case's sign in their middle, and are drawn once each", () => {
     for (const width of [PANEL, IPAD]) {
       const l = layout(scene, width);
-      const { tellers, marks } = tellersOf(l);
+      const { signs, marks } = tellersOf(l);
       expect(l.figures.filter((f) => f.look === "mark-square")).toHaveLength(4);
-      tellers.forEach(({ badge }, i) => {
+      signs.forEach(({ box: badge }, i) => {
         const box = marks[i]?.box as Box;
         expect(within(badge, box)).toBe(true);
         expect(middle(badge)).toBe(middle(box));
@@ -274,7 +274,7 @@ describe("on every scene vector of tellers", () => {
     for (const { file, scene } of scenes) {
       for (const width of [PANEL, 390, IPAD]) {
         const l = layout(scene, width);
-        const { rule, tellers, says } = tellersOf(l);
+        const { rule, tellers, signs, says } = tellersOf(l);
         const at = `${file} at ${width}`;
         const boxes = [rule, ...says.map((s) => s.box)];
         const lines = l.written
@@ -294,9 +294,13 @@ describe("on every scene vector of tellers", () => {
         });
         // A sentence's sign and the prize stand apart and within the panel.
         const panel = { x: 0, y: 0, width: l.width, height: l.height };
-        for (const { id, badge, prize } of tellers) {
-          expect(within(badge, panel) && within(prize, panel), `${at}: ${id}`).toBe(true);
-          expect(overlap(badge, prize), `${at}: ${id}`).toBe(false);
+        for (const { id, box: badge } of signs) {
+          expect(within(badge, panel), `${at}: ${id}`).toBe(true);
+          for (const { prize } of tellers)
+            expect(overlap(badge, prize), `${at}: ${id}`).toBe(false);
+        }
+        for (const { id, prize } of tellers) {
+          expect(within(prize, panel), `${at}: ${id}`).toBe(true);
         }
       }
     }
