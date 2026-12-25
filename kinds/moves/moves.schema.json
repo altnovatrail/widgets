@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.1/moves.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.2/moves.schema.json",
   "title": "A scene of the widget kind moves",
   "description": "A puzzle of moves with a log, a line for each move. A scene of one of two modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", the button \"minute\" and a number of the row \"number-6\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\"; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -94,7 +94,7 @@
           "description": "The road's length in its unit, drawn whole: no mover passes its ends.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 10000
         },
         "unit": {
           "description": "What the road is told in: m, metres and minutes, where left out; km, kilometres and hours — a pace is then so many kilometres each hour, and every minute of the scene, of a move and of a state is an hour.",
@@ -153,13 +153,13 @@
                 "description": "Where it stands at first, in the road's unit from its left end, on the road.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 1000
+                "maximum": 10000
               },
               "speed": {
                 "description": "How many metres it goes each minute, or kilometres each hour.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 200
+                "maximum": 1000
               },
               "goes": {
                 "description": "Which way it goes.",
@@ -201,7 +201,7 @@
         "description": "A number of the row.",
         "type": "integer",
         "minimum": 0,
-        "maximum": 1000
+        "maximum": 10000
       },
       "minItems": 2,
       "maxItems": 6,
@@ -771,7 +771,7 @@
               "description": "The number.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 1000
+              "maximum": 10000
             }
           },
           "required": [
@@ -823,7 +823,7 @@
             "null"
           ],
           "minimum": 0,
-          "maximum": 1000
+          "maximum": 10000
         }
       }
     },

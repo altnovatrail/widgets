@@ -19,7 +19,7 @@ import { gears, turn } from "./turn.js";
 import { worth } from "./worth.js";
 
 export const registry: Registry = {
-  version: "1.29",
+  version: "1.30",
   operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut],
   goals: [
     counters,

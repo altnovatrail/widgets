@@ -20,6 +20,8 @@ import {
   ROW_SIZES,
   rowParts,
   rowsLaid,
+  spanOf,
+  typeWithin,
 } from "./rows.ts";
 
 /** The sheet of the brief's phone of 390 CSS px, beside the tool bar. */
@@ -165,6 +167,48 @@ describe("the rows on a phone's sheet", () => {
     expect(hair?.el === "rect" && hair.y).toBeGreaterThan(bottom);
     expect(hair?.el === "rect" && hair.y).toBeLessThan(first.y);
     expect(rows.height).toBe(first.y + first.height + 8);
+  });
+
+  test("write four digits as large as three, in items as much wider, a shape larger to hold them", () => {
+    expect([7, 700, 1000, 10_000].map(spanOf)).toEqual([1, 1, 4 / 3, 5 / 3]);
+    const { scene } = vector("shape-sums-thousands");
+    for (const width of [SHEET, 634]) {
+      const rows = rowsOf(read(scene), width);
+      expect(rows.scale).toBe(1);
+      const [row] = rows.rows;
+      const [cube, , number] = row?.items ?? [];
+      const side = cube?.box.width as number;
+      expect(side).toBe(width === SHEET ? 36 : ROW_SIZES.ipad.item);
+      expect(number?.token).toEqual({ number: 3000 });
+      expect(number?.box.width).toBeCloseTo((side * 4) / 3, 9);
+      expect(number?.box.height).toBe(side);
+      // A number of the box written in the shape is one a child reads.
+      expect((typeWithin(2750, 72, 60) * side) / 100).toBeGreaterThan(10);
+      expect(right(row?.box as Box)).toBeLessThanOrEqual(width);
+    }
+    // The box's greatest number, which may answer the "?", tells its room.
+    const asked = { ...(scene as object), goal: { weight: [{ thing: "ball" }] } };
+    const last = rowsOf(read(asked), SHEET).rows.at(-1)?.items.at(-1);
+    expect(last?.token).toEqual({ asked: true });
+    expect(last?.box.width).toBeCloseTo((36 * 4) / 3, 9);
+  });
+
+  test("shrink a row of shapes that may hold four digits no further than they are read", () => {
+    const row = (left: number, number: number) => ({
+      left: [{ thing: "s", count: left }],
+      right: [{ number }],
+      tilt: "level",
+    });
+    const things = { s: { shape: "square", color: "green" } };
+    const rows = rowsOf(
+      read({ things, balances: [row(8, 8000), row(1, 1000)], box: [1000, 2000] }),
+      SHEET,
+    );
+    const [first] = rows.rows;
+    expect(first?.items[0]?.box.width).toBeCloseTo(32, 9);
+    // The row goes on to a second line, and stays within the sheet.
+    expect(new Set(first?.items.map((it) => it.box.y)).size).toBe(2);
+    for (const it of first?.items ?? []) expect(right(it.box)).toBeLessThanOrEqual(SHEET);
   });
 
   test("wrap a box wider than the sheet into lines", () => {

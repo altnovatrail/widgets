@@ -66,7 +66,8 @@ export interface Sizes {
  * by 36, circles of 40 — a triangle 220 wide and 190 high, a cross of cells of 44, a grid of 50 —, the row of options in
  * cells of 46 by 40; on an iPad bricks of 96 by 52, circles of 60, a grid's cells of 80, cells of 56 by 48. A column's
  * cells are 40 by 44 on a phone, 56 by 60 on an iPad, its carry places 34 by 26 and 44 by 32, each
- * past the least side a tap acts on.
+ * past the least side a tap acts on; a phone's column of four digits is narrower, its cells 36 wide,
+ * so that the digits still stand beside it.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -86,6 +87,12 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       carry: { width: 34, height: 26, type: 14 },
       sign: 28,
       rule: 6,
+      wide: {
+        cell: { width: 36, height: 44 },
+        gap: 4,
+        carry: { width: 32, height: 26, type: 14 },
+        sign: 18,
+      },
     },
   },
   ipad: {

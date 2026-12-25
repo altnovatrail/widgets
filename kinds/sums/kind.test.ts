@@ -4,12 +4,13 @@ import { constraintsLimit, derive, solve } from "../../cores/constraints.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { conventions } from "../../scripts/schema-conventions.ts";
 import shell from "../../shell/handles.json" with { type: "json" };
-import { figureProblem, POOL, TRY } from "./goals.ts";
+import { figureProblem, largestOf, POOL, TRY } from "./goals.ts";
 import { limit, sums, workLimit } from "./index.ts";
 import { chosenOf, filledOf, heldAt, type Move, type Scene, type State } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { figureOf } from "./scene.ts";
 import { schemaId, sumsSchema, version } from "./schema.ts";
+import { answer } from "./showings.ts";
 import handles from "./sums.handles.json" with { type: "json" };
 import { supposition } from "./suppose.ts";
 import { type Brick, bricksOf, stacks } from "./wall.ts";
@@ -151,9 +152,9 @@ describe("the scene", () => {
       }),
     ).toEqual([{ path: "/wall/0", message: "an array of exactly 1 items" }]);
     expect(errorsOf({ wall: [["x"], [2.5, -1]] })).toEqual([
-      { path: "/wall/0/0", message: 'a whole number from 0 to 1000, null or "?"' },
-      { path: "/wall/1/0", message: "a whole number from 0 to 1000" },
-      { path: "/wall/1/1", message: "a whole number from 0 to 1000" },
+      { path: "/wall/0/0", message: 'a whole number from 0 to 10000, null or "?"' },
+      { path: "/wall/1/0", message: "a whole number from 0 to 10000" },
+      { path: "/wall/1/1", message: "a whole number from 0 to 10000" },
     ]);
     expect(errorsOf({ wall: [["?"], ["?", 3]] })).toEqual([
       { path: "/wall/0/0", message: 'one "?" at most' },
@@ -161,9 +162,9 @@ describe("the scene", () => {
     expect(errorsOf({ wall: [[6], [2, 3]] })).toEqual([
       { path: "/wall/0/0", message: "the sum of the two bricks under it, 5" },
     ]);
-    expect(errorsOf({ wall, box: [1001, 1.5] })).toEqual([
-      { path: "/box/0", message: "a whole number from 0 to 1000" },
-      { path: "/box/1", message: "a whole number from 0 to 1000" },
+    expect(errorsOf({ wall, box: [10001, 1.5] })).toEqual([
+      { path: "/box/0", message: "a whole number from 0 to 10000" },
+      { path: "/box/1", message: "a whole number from 0 to 10000" },
     ]);
     expect(errorsOf({ wall, box: Array.from({ length: 11 }, () => 1) })).toHaveLength(1);
   });
@@ -205,12 +206,12 @@ describe("the scene", () => {
       ]);
     }
     expect(
-      goal({ fill: { "brick-1-1": 2, "brick-4-1": 1, "brick-2-1": 8, "brick-2-2": 1001 } }),
+      goal({ fill: { "brick-1-1": 2, "brick-4-1": 1, "brick-2-1": 8, "brick-2-2": 10001 } }),
     ).toEqual([
       { path: "/goal/fill/brick-1-1", message: 'an empty brick or the "?" of the wall' },
       { path: "/goal/fill/brick-4-1", message: 'an empty brick or the "?" of the wall' },
       { path: "/goal/fill/brick-2-1", message: "a number of the box" },
-      { path: "/goal/fill/brick-2-2", message: "a whole number from 0 to 1000" },
+      { path: "/goal/fill/brick-2-2", message: "a whole number from 0 to 10000" },
     ]);
     // A try in a middle brick tells the bricks under it by its own rule: 9 in the middle right
     // tells the "?" 2, and the middle left is then 4; the top 15 is left as given.
@@ -559,7 +560,7 @@ describe("the magic figures", () => {
         sum: 3,
       }),
     ).toEqual([
-      { path: "/magic/slots/0/1", message: 'a whole number from 0 to 1000, null or "?"' },
+      { path: "/magic/slots/0/1", message: 'a whole number from 0 to 10000, null or "?"' },
     ]);
     expect(
       grid({
@@ -652,17 +653,17 @@ describe("the magic figures", () => {
     expect(magic({})).toEqual([
       { path: "/magic", message: 'one of "sum", every line\'s, and "sums", each line\'s' },
     ]);
-    expect(magic({ sum: 1001 })).toEqual([
-      { path: "/magic/sum", message: "a whole number from 0 to 1000" },
+    expect(magic({ sum: 10001 })).toEqual([
+      { path: "/magic/sum", message: "a whole number from 0 to 10000" },
     ]);
     expect(magic({ sums: { right: 12, left: 12.5 } })).toEqual([
       { path: "/magic/sums", message: 'the member "bottom" is missing' },
     ]);
     expect(magic({ sums: { right: 12, bottom: -1, left: 12 } })).toEqual([
-      { path: "/magic/sums/bottom", message: "a whole number from 0 to 1000" },
+      { path: "/magic/sums/bottom", message: "a whole number from 0 to 10000" },
     ]);
     expect(magic({ sum: 12, slots: ["?", "?", 1, 2, 3, "x"] })).toEqual([
-      { path: "/magic/slots/5", message: 'a whole number from 0 to 1000, null or "?"' },
+      { path: "/magic/slots/5", message: 'a whole number from 0 to 10000, null or "?"' },
     ]);
     expect(magic({ sum: 12, slots: ["?", "?", 1, 2, 3, 4] })).toEqual([
       { path: "/magic/slots/1", message: 'one "?" at most' },
@@ -951,6 +952,119 @@ describe("the limits", () => {
     expect(graph.ok && graph.graph.work).toBeLessThan(workLimit / 20);
     expect(11 * 11 + 10).toBeLessThan(limit);
   });
+
+  test("work a figure out to the least of a hundred, a thousand and ten thousand it needs", () => {
+    const most = (top: number) => largestOf(figureOf(read({ wall: [[top], [null, null]] })));
+    expect([99, 100, 101, 1000, 1001, 10_000].map(most)).toEqual([
+      100, 100, 1000, 1000, 10_000, 10_000,
+    ]);
+  });
+
+  test("tell a wall of thousands a rule at a time, its lost numbers by their count", () => {
+    const thousands = {
+      wall: [[2024], [1010, null], ["?", null, 512]],
+      box: [502, 508, 1014, 1512],
+      goal: { value: "brick-1-1" },
+    };
+    const proof = proofJson(prove(sums, thousands, "0")) as unknown as {
+      key: number;
+      witness: { steps: { place: string; lost: number; left: number[]; by: string[] }[] };
+    };
+    expect(proof.key).toBe(508);
+    expect(proof.witness.steps[0]).toEqual({
+      place: "brick-2-2",
+      lost: 10_000,
+      left: [1014],
+      by: ["brick-3-1"],
+    });
+    expect(proof.witness.steps.at(-1)).toMatchObject({ place: "brick-1-1", left: [508] });
+    // A try stands first, its step the try's.
+    const tried = {
+      wall: [[9000], [null, null], ["?", 2000, 3500]],
+      box: [1500, 1600, 3500, 3600, 5500],
+      goal: { fill: { "brick-1-1": 1600 } },
+    };
+    const filled = proofJson(prove(sums, tried, "0")) as unknown as {
+      witness: { steps: unknown[] };
+    };
+    expect(filled.witness.steps).toHaveLength(3);
+    expect(filled.witness.steps[0]).toMatchObject({ place: "brick-1-1", by: [TRY] });
+  });
+
+  test("reach past a thousand where the rules do and no number told does", () => {
+    const over = { wall: [[null], [900, null], [400, "?", 300]], box: [500, 600] };
+    expect(largestOf(figureOf(read(over)))).toBe(10_000);
+    expect(read({ ...over, goal: { value: "brick-1-2" } }).goal).toMatchObject({ answer: 500 });
+    // Numbers that fit no range keep the least, whose words the refusal says.
+    const never = { wall: [[9], [null, null], [5, "?", 5]], box: [1] };
+    expect(errorsOf({ ...never, goal: { value: "brick-1-2" } })).toEqual([
+      { path: "/goal/value", message: "a wall some numbers from 0 to 100 fill" },
+    ]);
+  });
+
+  test("tell figures of thousands by rules put together, whatever stays open elsewhere", () => {
+    const middle = { wall: [[2000], [null, null], [500, "?", 700]], box: [400, 500, 900, 1100] };
+    expect(read({ ...middle, goal: { value: "brick-1-2" } }).goal).toMatchObject({ answer: 400 });
+    expect(read({ ...middle, goal: { fill: true } }).goal).toMatchObject({
+      filling: new Map([
+        [1, 400],
+        [3, 900],
+        [4, 1100],
+      ]),
+    });
+    const rows = [
+      ["?", 700, 600],
+      [null, 500, null],
+      [null, null, null],
+    ];
+    const grid = { magic: { shape: "grid", sum: 1500, slots: rows }, box: [200, 400] };
+    expect(read({ ...grid, goal: { value: "slot-1" } }).goal).toMatchObject({ answer: 200 });
+    expect(read({ ...grid, goal: { fill: "line-row-1" } }).goal).toMatchObject({
+      filling: new Map([[0, 200]]),
+    });
+    // The showings lay what every filling holds, and leave the rest.
+    expect(answer(read(grid))?.numbers).toEqual({ "slot-1": 200, "slot-8": 300 });
+  });
+
+  test("refuse a figure of thousands two fillings of which differ, or none fits", () => {
+    const wall = (top: number, right: number | null, goal: unknown) =>
+      errorsOf({ wall: [[top], [null, null], [500, "?", right]], box: [400, 500], goal });
+    const value = { value: "brick-1-2" };
+    expect(wall(2000, null, value)).toEqual([
+      {
+        path: "/goal/value",
+        message: 'a wall that tells the number on "?": two fillings differ there',
+      },
+    ]);
+    expect(wall(2000, null, { fill: true })).toEqual([
+      { path: "/goal/fill", message: "a wall with one filling: two fillings differ" },
+    ]);
+    for (const goal of [value, { fill: true }]) {
+      expect(wall(2001, 700, goal)).toMatchObject([
+        { message: "a wall some numbers from 0 to 10000 fill" },
+      ]);
+    }
+    const line = {
+      magic: {
+        shape: "grid",
+        sum: 1500,
+        slots: [
+          [null, null, 600],
+          [null, 500, null],
+        ],
+      },
+      box: [200, 400],
+    };
+    expect(errorsOf({ ...line, goal: { fill: "line-row-1" } })).toMatchObject([
+      { path: "/goal/fill" },
+    ]);
+    // A try whose rules break a number, one tried or one they give, has no filling.
+    const tried = { wall: [[null], [6000, null], [2000, null, 1000]], box: [3000, 5000] };
+    for (const at of ["brick-3-1", "brick-2-2"]) {
+      const fill = { "brick-1-2": 3000, [at]: 5000 };
+      expect(errorsOf({ ...tried, goal: { fill } })).toMatchObject([{ path: "/goal/fill" }]);
+    }
+  });
 });
 
 describe("the schema", () => {
@@ -1005,7 +1119,7 @@ describe("the schema", () => {
       false,
     ],
     ["a row too short", { wall: [[5], [2]] }, false, false],
-    ["a number past 1000", { wall: [[1001], [null, null]] }, false, false],
+    ["a number past 10000", { wall: [[10001], [null, null]] }, false, false],
     ["a brick of no form", { wall: [["x"], [null, null]] }, false, false],
     ["an empty box", { wall, box: [] }, false, false],
     ["a box of eleven", { wall, box: Array.from({ length: 11 }, () => 1) }, false, false],
@@ -1217,7 +1331,7 @@ describe("the schema", () => {
       true,
     ],
     ["a line of no figure to fill", { ...fork, goal: { fill: "line-top" } }, false, false],
-    ["a sum past 1000", { magic: { ...fork.magic, sum: 1001 } }, false, false],
+    ["a sum past 10000", { magic: { ...fork.magic, sum: 10001 } }, false, false],
     ["a pool with no box", { magic: fork.magic, once: true }, false, false],
     ["a pool of no boolean", { ...fork, once: 1 }, false, false],
     ["a member no figure has", { magic: { ...fork.magic, shown: 1 } }, false, false],
@@ -1242,11 +1356,11 @@ describe("the schema", () => {
     expect(stateValid({})).toBe(true);
     expect(stateValid({ filled: { "brick-5-1": 1 } })).toBe(false);
     expect(stateValid({ filled: { "brick-4-4": 1, "slot-9": 2 } })).toBe(true);
-    expect(stateValid({ filled: { "brick-1-1": 1001 } })).toBe(false);
+    expect(stateValid({ filled: { "brick-1-1": 10001 } })).toBe(false);
     for (const move of sums.moves(scene, state)) expect(moveValid(move)).toBe(true);
     expect(moveValid({ fill: { at: "brick-1-2", number: 3 }, choose: 3 })).toBe(false);
     expect(moveValid({ fill: { at: "brick-1-2" } })).toBe(false);
-    expect(moveValid({ choose: 1001 })).toBe(false);
+    expect(moveValid({ choose: 10001 })).toBe(false);
     const figure = read(fork);
     const supposed = play(figure, sums.start(figure), suppose("slot-2", 4));
     expect(stateValid(supposed)).toBe(true);
@@ -1255,12 +1369,14 @@ describe("the schema", () => {
     for (const move of sums.moves(figure, sums.start(figure))) expect(moveValid(move)).toBe(true);
     expect(moveValid({ suppose: { at: "slot-2", number: 4, more: 1 } })).toBe(false);
     expect(keyValid([3, 4, 6])).toBe(true);
-    expect(keyValid([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])).toBe(true);
-    expect(keyValid([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])).toBe(false);
+    // A sum of three operands of four digits, a result of four and its three carries.
+    const cells = Array.from({ length: 20 }, (_, i) => i);
+    expect(keyValid(cells.slice(1))).toBe(true);
+    expect(keyValid(cells)).toBe(false);
     expect(keyValid(3)).toBe(true);
     expect(keyValid([5, 7, 12])).toBe(true);
     expect(keyValid([])).toBe(false);
-    expect(keyValid(10_000)).toBe(false);
+    expect(keyValid(10_001)).toBe(false);
     expect(keyValid("unreachable")).toBe(false);
   });
 });

@@ -80,10 +80,16 @@ export const maxRowCount = 12;
 export const maxNumber = 99;
 
 /**
- * The most a side's numbers come to on a row beside a box, and the greatest number of the box: a
- * grade counts to a thousand, and the rows are read exactly, so a larger number adds no state.
+ * The most a side's numbers come to on a row beside a box, and the greatest number of the box: the
+ * rows are read exactly, so a larger number adds no state.
  */
-export const maxRowNumber = 1000;
+export const maxRowNumber = 10_000;
+
+/**
+ * The most a weight is looked for on rows that tell no greater number, where one fits: a shape the
+ * rows leave open costs the search its every weight.
+ */
+export const commonRowNumber = 1000;
 
 /** The most times the new row is halved: the most of a shape it holds, maxRowCount, has 8 in it at most. */
 export const maxHalves = 3;
@@ -242,16 +248,20 @@ export const asksCount = (goal: Goal | null): boolean => goal !== null && "count
  * stay balances, and so do those of a count with its numbers beside them.
  */
 export const isRows = (scene: Pick<Scene, "box" | "balances" | "goal">): boolean =>
-  (scene.box.length > 0 && !asksCount(scene.goal)) ||
+  boxAnswers(scene) ||
   scene.balances.some((b) => b.numbers.left.length > 0 || b.numbers.right.length > 0);
 
 /** The most of one thing on a pan of a scene: on rows of shapes and numbers maxRowCount, else maxCount. */
 export const countMostOf = (scene: Pick<Scene, "box" | "balances" | "goal">): number =>
   isRows(scene) ? maxRowCount : maxCount;
 
+/** Whether the scene is of rows beside a box whose numbers answer them, not a count of things. */
+export const boxAnswers = (scene: Pick<Scene, "box" | "goal">): boolean =>
+  scene.box.length > 0 && !asksCount(scene.goal);
+
 /** The most a scene's numbers come to on a side: on rows beside a box maxRowNumber, else maxNumber. */
 export const numberMostOf = (scene: Pick<Scene, "box" | "goal">): number =>
-  scene.box.length > 0 && !asksCount(scene.goal) ? maxRowNumber : maxNumber;
+  boxAnswers(scene) ? maxRowNumber : maxNumber;
 
 /** The part of an option on the widget, which a key of the kind names. */
 export const optionPart = (option: string): string => `option-${option}`;

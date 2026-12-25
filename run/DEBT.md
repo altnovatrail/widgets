@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д125.
+Numbers are not reused: next — Д126.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -63,3 +63,4 @@ Numbers are not reused: next — Д125.
 | Д122 | `cycle` lays a page of one month (`kinds/cycle/pageScene.ts`), so a count from a date of a month to one of the next is made on the wheel or in words | T1055 of spec's E59 | a task that asks a date of the next month shows no page a finger can cross; no task of the lesson of grade 3 needs one | when a brief asks two months on one panel: a second page under the first, its first day found by the kind, the dates' parts told apart by month |
 | Д123 | `dots` has no goal for the way round one of the equal figures a plane figure is made of, told by the way round them all: `side-length` proves a side of it (`kinds/dots/plane.ts`) | T986 | a task that asks for one square's perimeter from the row's (`lengths-letter-u-one-tile` of `olympiad-tasks-3`) has no twin on the widget in the lesson of lengths of grade 3, which takes the sandpit instead; the lesson's Fork asks for it by a mark on a number, which needs no goal | when a task on the widget asks for it: `perimeter` of the sides a scene names, the inner ones among them, with the perimeter given |
 | Д124 | "TypeScript / vectors-even" took 842 s of the 1200 its limit gives on `main`, the run 51670907264 of 2026-12-24, "TypeScript / test" 757 and "TypeScript / vectors" 752: past half, and they grow with every scene vector | T1102 of spec's E62 | a slow runner or the next lessons' vectors bring one to three quarters of the limit | the next task that adds a kind or a grade's vectors, or a pull request on which one takes 900 s: the shares cut again by their numbers, a recipe and a name in the input `checks` |
+| Д125 | A wall or a magic figure of `sums` whose numbers pass 200 and stay to 1000 and in which two open places must be found together is still refused as past the core's limit of work, while one past 1000 is told by its rules as equations (`kinds/sums/large.ts`) | T1101 of spec's E62 | a wall of hundreds as 900 over 200, "?" and 300 reads only with a card past 1000 in its box | when a lesson or a task needs one: the figures of hundreds solved by `large.ts` too, where the core is left undecided, the released ones keeping their steps |

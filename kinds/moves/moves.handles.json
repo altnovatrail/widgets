@@ -188,7 +188,7 @@
             "description": "A number of the row: its part is \"number-<number>\".",
             "type": "integer",
             "minimum": 0,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["number"],

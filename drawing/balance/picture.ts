@@ -5,7 +5,7 @@
 import type { Look, Picture } from "../../kinds/line/things.js";
 import { type Drawn, words } from "../line/shapes.js";
 import { bareShape, thingFigures } from "../line/thing.js";
-import { typeWithin } from "./rows.js";
+import { spanOf, typeWithin } from "./rows.js";
 
 /** What a place of a pan or an option shows: a thing's look. */
 export type Shown = Look<Picture>;
@@ -52,13 +52,13 @@ function unmarked(look: Extract<Look<Picture>, { readonly shape: unknown }>): {
  * since green's plus and blue's cross read as signs beside the row's "+" and "−", but for a shape
  * `marked`, which keeps it while no number is written in it; a number written in a shape in the
  * mark's place; any other thing in its look, the number over its middle; a number is its figures,
- * smaller from three digits up,
+ * smaller at three digits, and past the square's sides from four up, where its item is as much wider,
  * and the "?" its sign, with no card, as the task writes the row.
  */
 export function rowFigures(shown: RowShown): Drawn[] {
   if ("asked" in shown) return [words("row-asked", 50, 50, FIGURE, "?")];
   if ("number" in shown) {
-    const size = typeWithin(shown.number, FIGURE_ROOM, FIGURE);
+    const size = typeWithin(shown.number, FIGURE_ROOM * spanOf(shown.number), FIGURE);
     return [words("row-figure", 50, 50, size, String(shown.number))];
   }
   const { look, written, marked } = shown;

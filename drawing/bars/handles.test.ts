@@ -227,17 +227,17 @@ describe("the arguments of the handles of bars", () => {
       }
     }
     expect(handles.fits("suppose", { of: "unit", number: 9 })).toBe(true);
-    expect(handles.fits("suppose", { of: "asked", number: 1000 })).toBe(true);
+    expect(handles.fits("suppose", { of: "asked", number: 10_000 })).toBe(true);
     past.push(
       ["cut", { bar: "beads", count: 0 }],
-      ["cut", { bar: "beads", count: 1001 }],
+      ["cut", { bar: "beads", count: 10_001 }],
       ["cut", { count: 1 }],
       ["take_parts", { bar: "beads", count: 0 }],
       ["take_parts", { bar: "brace", count: 1 }],
       ["write", { number: 0 }],
-      ["write", { number: 1001 }],
+      ["write", { number: 10_001 }],
       ["suppose", { of: "all", number: 9 }],
-      ["suppose", { of: "unit", number: 1001 }],
+      ["suppose", { of: "unit", number: 10_001 }],
       ["suppose", { number: 9 }],
     );
     for (const [handle, args] of past) {

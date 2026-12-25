@@ -245,7 +245,7 @@
             "description": "A length of the row of options: its part is \"box-<number>\".",
             "type": "integer",
             "minimum": 1,
-            "maximum": 100
+            "maximum": 10000
           }
         },
         "required": ["side", "length"],
@@ -361,7 +361,7 @@
                 "description": "A number of the box.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 100
+                "maximum": 10000
               },
               {
                 "description": "A sum's ID: kebab-case, at most 12 characters.",

@@ -56,19 +56,18 @@ describe("an item of a row's figures", () => {
     expect(drum.at(-1)).toMatchObject({ look: "written", x: 50, y: 50, text: "7" });
   });
 
-  test("are smaller from three digits up, on a row and in a shape, so that they lie within it", () => {
+  test("are smaller from three digits up, in a shape at four again, where on a row the item is wider", () => {
     const sizeOf = (shown: Parameters<typeof rowFigures>[0]) => {
       const last = rowFigures(shown).at(-1);
       return last !== undefined && "size" in last ? last.size : 0;
     };
     const look = { shape: "square", color: "green" } as const;
-    for (const [two, three, four] of [
-      [17, 410, 1000].map((number) => sizeOf({ number })),
-      [17, 410, 1000].map((written) => sizeOf({ look, written })),
-    ] as [number, number, number][]) {
-      expect(three).toBeLessThan(two);
-      expect(four).toBeLessThan(three);
-    }
+    const row = (number: number) => sizeOf({ number });
+    expect(row(410)).toBeLessThan(row(17));
+    for (const n of [1000, 10_000]) expect(row(n)).toBeCloseTo(row(410), 9);
+    const inShape = (written: number) => sizeOf({ look, written });
+    expect(inShape(410)).toBeLessThan(inShape(17));
+    expect(inShape(1000)).toBeLessThan(inShape(410));
   });
 
   test('are a number\'s figures and the "?" with no card', () => {

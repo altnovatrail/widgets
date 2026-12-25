@@ -29,9 +29,9 @@ export const maxInner = 8;
 /** The most runs of sides with one length: one along each side of a figure's box. */
 export const maxRuns = 4;
 
-/** The least and the greatest length the scene writes on a side: the numbers of a second year. */
+/** The least and the greatest length the scene writes on a side. */
 export const minLength = 1;
-export const maxLength = 100;
+export const maxLength = 10_000;
 
 /** The most ticks that mark a side: three sets of equal sides are told apart. */
 export const maxTicks = 3;

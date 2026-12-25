@@ -25,9 +25,9 @@ export const maxPart = 6;
 
 /**
  * The farthest place a goal asks about past the drawn row, the longest row it counts on to, and the
- * most of a thing whose place it asks: the module's numbers go to 1000.
+ * most of a thing whose place it asks: as far as the numbers a lesson tells go.
  */
-export const maxFar = 1000;
+export const maxFar = 10_000;
 
 /** What shows the numbers of a row that keeps a step: cards in figures, cards in dots, or figures of squares. */
 export type NumberForm = "card" | "dots" | "figure";

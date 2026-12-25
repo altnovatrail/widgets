@@ -333,7 +333,7 @@
             "description": "How many pieces of the size; 1 for a whole cut into parts.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["bar", "count"],
@@ -385,7 +385,7 @@
             "description": "The number, one the scene lays.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["number"],
@@ -408,7 +408,7 @@
             "description": "The number supposed.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "required": ["of", "number"],

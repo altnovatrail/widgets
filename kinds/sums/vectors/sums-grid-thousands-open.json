@@ -1,0 +1,77 @@
+{
+  "description": "A grid whose every line makes 1500, told where the row of the \"?\" tells it, 200, while the boxes under it stay open: many fillings hold, and all give the \"?\" one number.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "sum": 1500,
+      "slots": [["?", 700, 600], [null, 500, null], [null, null, null]]
+    },
+    "box": [200, 400],
+    "goal": {
+      "value": "slot-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 400
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 400
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 200
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 200
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 200,
+    "asks": "value",
+    "witness": {
+      "at": "slot-1",
+      "steps": [
+        {
+          "place": "slot-1",
+          "lost": 10000,
+          "left": [200],
+          "by": ["line-row-1"]
+        },
+        {
+          "place": "slot-8",
+          "lost": 10000,
+          "left": [300],
+          "by": ["line-column-2"]
+        }
+      ]
+    }
+  }
+}

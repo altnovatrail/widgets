@@ -1,5 +1,5 @@
 {
-  "description": "A scene the kind refuses: cards that fall by 3, 20, 17, 14, 11, whose step puts no card from 0 to 100 on place 9.",
+  "description": "A scene the kind refuses: cards that fall by 3, 20, 17, 14, 11, whose step puts no card from 0 to 10 000 on place 9.",
   "scene": {
     "line": {
       "places": 4,
@@ -35,7 +35,7 @@
     "errors": [
       {
         "path": "/goal/pattern/at",
-        "message": "a place the step puts a card from 0 to 1000 on, not -4"
+        "message": "a place the step puts a card from 0 to 10000 on, not -4"
       }
     ]
   }

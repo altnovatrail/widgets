@@ -23,6 +23,7 @@ import {
   type ChainSizes,
   type Layout,
   LONG_CARD,
+  LONGEST_CARD,
   layout,
   panelParts,
   SIZES,
@@ -48,6 +49,12 @@ const vectors = readdirSync(folder)
     return r.ok ? [{ file, scene: r.scene }] : [];
   });
 const named = (file: string) => vectors.find((v) => v.file === `${file}.json`)?.scene as Scene;
+
+const read = (input: unknown): Scene => {
+  const r = expr.read(input);
+  if (!r.ok) throw new Error(JSON.stringify(r.errors));
+  return r.scene;
+};
 
 const boxOf = (scene: Scene, l: Layout, id: string): Box => {
   const part = panelParts(scene, l, "en").find((p) => p.id === id);
@@ -530,7 +537,7 @@ describe("boxes that double and halve", () => {
   });
 });
 
-describe("numbers to 1000 and boxes that multiply and divide", () => {
+describe("numbers to 10 000 and boxes that multiply and divide", () => {
   const texts = (l: Layout, look: string) =>
     l.figures.flatMap((f) => (f.el === "text" && f.look === look ? [f] : []));
 
@@ -571,7 +578,7 @@ describe("numbers to 1000 and boxes that multiply and divide", () => {
       for (const [i, n] of scene.told.tiles.entries()) {
         const box = l.tiles[i]?.box as Box;
         const wide = String(n).length * 0.6 * writtenSize(c, n, box.width);
-        expect(wide, `${n} at ${width}`).toBeLessThan(box.width - 4);
+        expect(wide, `${n} at ${width}`).toBeLessThan(box.width - 3.5);
       }
     }
   });
@@ -589,6 +596,47 @@ describe("numbers to 1000 and boxes that multiply and divide", () => {
       for (const c of five.cards) expect(c.box.width).toBe(cell);
       // A row of two digits keeps the cells it had.
       expect(layout(named("expr-lesson-3-own-boats"), width).cards[0]?.box.width).toBe(46);
+    }
+  });
+
+  test("write four digits in a phone's chain of three nearer the sides, and larger by it", () => {
+    const scene = named("expr-ten-thousand") as ChainScene;
+    const l = layout(scene, PANEL);
+    expect(l.chain).toEqual(CHAIN_SIZES.phone.long);
+    expect(span(l)).toBeLessThanOrEqual(PANEL - 2 * SIZES.phone.side);
+    const [three, long] = [CHAIN_SIZES.phone.three, CHAIN_SIZES.phone.long];
+    const four = writtenSize(long, 3250, long.tile);
+    expect(four).toBeGreaterThan(12);
+    expect(four).toBeGreaterThan(writtenSize(three, 3250, three.tile) + 1.5);
+    expect(writtenSize(long, "-2750", long.op)).toBeGreaterThan(10);
+    for (const [i, n] of scene.told.tiles.entries()) {
+      const box = l.tiles[i]?.box as Box;
+      expect(String(n).length * 0.6 * writtenSize(long, n, box.width)).toBeLessThan(
+        box.width - 3.5,
+      );
+    }
+    // So does a fork whose supposition alone runs to four digits.
+    const fork = { ops: ["×10", "+100", "÷5"], tiles: ["?", null, null, 100] };
+    const sizes = (suppose: number[]) => layout(read({ chain: fork, suppose }), PANEL).chain;
+    expect(sizes([40, 50])).toEqual(three);
+    expect(sizes([40, 140])).toEqual(long);
+    // An iPad has the room as it is, and a phone in a chain of two.
+    expect(layout(scene, PAGE_WIDTH).chain).toEqual(CHAIN_SIZES.ipad.three);
+    const two = { ops: ["×6", "-1500"], tiles: ["?", null, 7500] };
+    expect(layout(read({ chain: two }), PANEL).chain).toEqual(CHAIN_SIZES.phone.two);
+  });
+
+  test("lay the cells of a row wider still for a sign and four digits, not for four alone", () => {
+    const chain = { ops: ["×4", "-1200"], tiles: ["?", null, 6000] };
+    for (const [width, on] of [
+      [PANEL, "phone"],
+      [PAGE_WIDTH, "ipad"],
+    ] as const) {
+      const cells = (box: readonly unknown[]) =>
+        new Set(layout(read({ chain, box }), width).cards.map((c) => c.box.width));
+      expect(cells([1800, 7200])).toEqual(new Set([LONG_CARD[on]]));
+      expect(cells([1800, 10_000])).toEqual(new Set([LONGEST_CARD[on]]));
+      expect(cells([1800, "+1200"])).toEqual(new Set([LONGEST_CARD[on]]));
     }
   });
 

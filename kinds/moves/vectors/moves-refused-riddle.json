@@ -20,7 +20,7 @@
         }
       ]
     },
-    "box": [4, 4, 1001],
+    "box": [4, 4, 10001],
     "moves": ["minute"],
     "log": 3,
     "goal": {
@@ -50,7 +50,7 @@
       },
       {
         "path": "/box/2",
-        "message": "a whole number from 0 to 1000"
+        "message": "a whole number from 0 to 10000"
       }
     ]
   }

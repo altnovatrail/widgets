@@ -1826,7 +1826,7 @@ describe("the schema", () => {
     for (const k of [
       1,
       14,
-      1000,
+      10000,
       ["yard"],
       ["joss"],
       ["saucers-7"],
@@ -1837,7 +1837,7 @@ describe("the schema", () => {
     }
     for (const k of [
       0,
-      1001,
+      10001,
       2.5,
       ["yard", "pen"],
       ["big-yard"],

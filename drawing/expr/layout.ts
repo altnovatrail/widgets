@@ -21,6 +21,7 @@ import {
   opOf,
   opPart,
   opText,
+  runOf,
   tilePart,
   turnedPart,
 } from "../../kinds/expr/chain.js";
@@ -52,25 +53,32 @@ export interface ChainSizes {
   readonly font: number;
   /** A box's word's size, as a share of the numbers': 13 on a phone and 17 on an iPad, unshrunk. */
   readonly word: number;
+  /** The room a number keeps on either side of its tile or box, as a share of the tile. */
+  readonly pad: number;
 }
 
 /**
  * The brief's sizes: on a phone, whose panel is 298 wide, a chain of two boxes at tiles of 40 by
  * 40, boxes of 52 by 40 and arrows of 16, 288 in all, and of three at tiles of 32, boxes of 38 and
  * arrows of 8, 290; on an iPad tiles of 56, boxes of 72 and arrows of 28. A chain of one box takes
- * the sizes of two.
+ * the sizes of two. Of three boxes with a number of four digits, `long`, a phone writes the
+ * numbers nearer the sides of their tiles, 288 in all: at the sizes of three such a number is 10 px,
+ * and an arrow any shorter would not show its way.
  */
-export const CHAIN_SIZES: Readonly<Record<Device, Readonly<Record<"two" | "three", ChainSizes>>>> =
-  {
-    phone: {
-      two: { tile: 40, op: 52, arrow: 16, font: 18, word: 13 / 18 },
-      three: { tile: 32, op: 38, arrow: 8, font: 15, word: 13 / 15 },
-    },
-    ipad: {
-      two: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24 },
-      three: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24 },
-    },
-  };
+export const CHAIN_SIZES: Readonly<
+  Record<Device, Readonly<Record<"two" | "three" | "long", ChainSizes>>>
+> = {
+  phone: {
+    two: { tile: 40, op: 52, arrow: 16, font: 18, word: 13 / 18, pad: 0.12 },
+    three: { tile: 32, op: 38, arrow: 8, font: 15, word: 13 / 15, pad: 0.12 },
+    long: { tile: 33, op: 36, arrow: 8, font: 15, word: 13 / 15, pad: 0.06 },
+  },
+  ipad: {
+    two: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24, pad: 0.12 },
+    three: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24, pad: 0.12 },
+    long: { tile: 56, op: 72, arrow: 28, font: 24, word: 17 / 24, pad: 0.12 },
+  },
+};
 
 /** The panel's room above, beside and below, between the chain and its turned row, and strokes. */
 export interface Sizes {
@@ -100,13 +108,14 @@ export const WORD: Readonly<Record<Device, { readonly card: number }>> = {
 
 /**
  * The width of a card's cell in a row of options that writes a number of three digits, so that a
- * ring round one card keeps off the digits of the next.
+ * ring round one card keeps off the digits of the next; and in one that writes a sign and a number
+ * of four, or five digits, `LONGEST_CARD`.
  */
 export const LONG_CARD: Readonly<Record<Device, number>> = { phone: 56, ipad: 64 };
+export const LONGEST_CARD: Readonly<Record<Device, number>> = { phone: 68, ipad: 76 };
 
-/** The width of a digit or a sign as a share of its type, and the room it keeps on either side of a tile or a box as a share of the tile. */
+/** The width of a digit or a sign as a share of its type. */
 const DIGIT = 0.6;
-const PLACE_PAD = 0.12;
 
 /** The room a card's word keeps from its cell's sides. */
 const CARD_PAD = 8;
@@ -141,7 +150,7 @@ export function wideBoxes(scene: ChainScene): readonly boolean[] {
  */
 export function writtenSize(c: ChainSizes, card: Card, width: number): number {
   if (isWordCard(card)) return c.font * c.word;
-  return Math.min(c.font, (width - 2 * PLACE_PAD * c.tile) / (String(card).length * DIGIT));
+  return Math.min(c.font, (width - 2 * c.pad * c.tile) / (String(card).length * DIGIT));
 }
 
 /** A tile or a box of the chain, or a turned box, where it lies. */
@@ -267,6 +276,15 @@ function emptyLayout(on: Device, width: number, lang: Language): Layout {
 }
 
 /**
+ * Whether a chain has a number of four digits: on a tile, once told or where a number the fork
+ * supposes runs through it, on a box or on a card.
+ */
+function isLong({ told, tiles, box, suppose }: ChainScene): boolean {
+  const runs = (suppose ?? []).flatMap((n) => runOf(told.ops, tiles, n).tiles);
+  return [...told.tiles, ...told.ops, ...box, ...runs].some((item) => /\d{4}/.test(String(item)));
+}
+
+/**
  * The chain's sizes for its count of boxes on a device, shrunk to the room: every chain the brief
  * lays fits a phone's panel whole, so a tile shrinks below a target's 24 only on a panel narrower
  * than a phone's, where a chain cut at the panel's edge would hide a tile. A box that may hold a
@@ -275,7 +293,7 @@ function emptyLayout(on: Device, width: number, lang: Language): Layout {
  */
 function chainSizes(scene: ChainScene, on: Device, room: number) {
   const count = scene.ops.length;
-  const c = CHAIN_SIZES[on][count === 3 ? "three" : "two"];
+  const c = CHAIN_SIZES[on][count < 3 ? "two" : isLong(scene) ? "long" : "three"];
   const wide = Math.max(c.op, wordWidth(c.font * c.word) + c.tile / 2);
   const natural = wideBoxes(scene).map((is) => (is ? wide : c.op));
   const whole =
@@ -287,6 +305,7 @@ function chainSizes(scene: ChainScene, on: Device, room: number) {
     arrow: c.arrow * k,
     font: c.font * k,
     word: c.word,
+    pad: c.pad,
   };
   return { sizes, widths: natural.map((width) => width * k), total: whole * k };
 }
@@ -294,14 +313,17 @@ function chainSizes(scene: ChainScene, on: Device, room: number) {
 /**
  * The cells of the row of options that keep a width of their own, by their index among the cards as
  * laid: a card of a box's word as wide as the longest word of either language and its pad; every
- * other, where some card has three digits, `LONG_CARD`.
+ * other, where some card has three digits, `LONG_CARD`, or, where one has five characters,
+ * `LONGEST_CARD`.
  */
 function wideCells(all: readonly Card[], on: Device): Wide[] {
   const long = all.some((card) => /\d{3}/.test(String(card)));
+  const longest = all.some((card) => /\d{4}/.test(String(card)) && String(card).length > 4);
+  const own = longest ? LONGEST_CARD[on] : LONG_CARD[on];
   const word = Math.ceil(wordWidth(WORD[on].card) + 2 * CARD_PAD);
   return all.flatMap((card, index) => {
     if (isWordCard(card)) return [{ index, width: word }];
-    return long ? [{ index, width: LONG_CARD[on] }] : [];
+    return long ? [{ index, width: own }] : [];
   });
 }
 

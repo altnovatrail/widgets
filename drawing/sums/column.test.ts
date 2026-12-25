@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { sums } from "../../kinds/sums/index.ts";
 import type { Box } from "../frame.ts";
 import type { Drawn } from "../line/shapes.ts";
-import { COLUMN_BAND, columnLaid } from "./columnLayout.ts";
+import { COLUMN_BAND, columnLaid, columnSizes } from "./columnLayout.ts";
 import { type Tap, tapSaid, targets } from "./gesture.ts";
 import { BESIDE, layout, SIZES, TARGET } from "./layout.ts";
 import { markShape } from "./marks.ts";
@@ -77,6 +77,27 @@ describe("the column's layout", () => {
     const hundredsNarrow = layout(hundreds, 270);
     for (const card of hundredsNarrow.cards) {
       expect(card.cell.y).toBeGreaterThan(bottom(hundredsNarrow.figure));
+    }
+  });
+
+  test("on a phone a column of four digits is narrower, the box still beside it, each place a finger's size", () => {
+    const sizes = SIZES.phone.column;
+    expect(columnSizes(sizes, 3)).toBe(sizes);
+    expect(columnSizes(sizes, 4)).toMatchObject({ ...sizes.wide, rule: sizes.rule });
+    const tablet = SIZES.ipad.column;
+    expect(columnSizes(tablet, 4)).toBe(tablet);
+    const scene = named("sums-column-thousands");
+    const l = layout(scene, PANEL);
+    const panel = { x: 0, y: 0, width: PANEL, height: l.height };
+    const cell = boxOf(l, "cell-2-4");
+    expect([cell.width, cell.height]).toEqual([36, 44]);
+    for (const place of targetsOf(l, scene)) {
+      expect(Math.min(place.box.width, place.box.height)).toBeGreaterThanOrEqual(TARGET);
+      expect(within(place.box, panel), place.id).toBe(true);
+    }
+    for (const card of l.cards) {
+      expect(card.cell.x).toBeGreaterThan(right(l.figure));
+      expect(right(card.cell)).toBeLessThanOrEqual(l.width);
     }
   });
 

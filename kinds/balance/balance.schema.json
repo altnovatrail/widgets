@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.18/balance.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/balance/1.19/balance.schema.json",
   "title": "A scene of the widget kind balance",
   "description": "Things, each by an ID of its own; balances, each with things on its two pans and which pan is lower or that it is level; the options a tap chooses the answer among, with their words, the row of the chain a tap fills and a supposition, the moves a learner makes on the balances, or the row of options of numbers beside rows of shapes, each a level balance, with a supposition or the place of a new row they are joined into, or beside balances asked a count, with moves or none; and at most one goal: which thing is the heaviest or the lightest, the row of the chain heaviest first, which ball of like balls is heavier or lighter than the rest, how many of one thing weigh as much as some things, which number some things stand for, the shapes' numbers written, or the shapes the new row holds, where the pans of a scene of moves or of the box, and the things a number asks, may hold numbers, each a weight of its own. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -75,7 +75,7 @@
         "description": "A number.",
         "type": "integer",
         "minimum": 1,
-        "maximum": 1000
+        "maximum": 10000
       },
       "minItems": 2,
       "maxItems": 6,
@@ -133,7 +133,7 @@
       ]
     },
     "join": {
-      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. No number is written in a shape there and nothing supposed. All the rows together hold at most 4 shapes, 12 of each and 1000. False where left out.",
+      "description": "Whether the scene lays the place of a new row between its rows and the \"?\" row, the part \"sum\", with the button \"Half\", the part \"halve\": beside a box of 2 rows or more, each shapes added on its left and numbers added on its right. A tap on a row adds it to the new row, and a second takes it out; the button takes half of the new row where its every count and number is even, and where they are not gives every half taken back; and a tap on a row takes it off the half, a second gives it back. No number is written in a shape there and nothing supposed. All the rows together hold at most 4 shapes, 12 of each and 10000. False where left out.",
       "type": "boolean"
     },
     "goal": {
@@ -2007,14 +2007,14 @@
       ]
     },
     "number": {
-      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99 where the balances move and 1000 on a row beside a box. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
+      "description": "A number on a pan, a weight of its own, as many on a pan as the scene lays: a pan's numbers weigh as their sum, those it adds at most 99 where the balances move and 10000 on a row beside a box. Only a scene of moves or of a box lays them; on a row beside a box, taken away where minus.",
       "type": "object",
       "properties": {
         "number": {
           "description": "The number.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 10000
         },
         "minus": {
           "description": "The number is taken away, as the 3 of square − 3.",
@@ -2348,7 +2348,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 }
               ]
             }
@@ -2373,7 +2373,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 }
               },
               "required": [
@@ -2666,7 +2666,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 },
                 {
                   "description": "None.",
@@ -2685,7 +2685,7 @@
                 "description": "The number written in it.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 1000
+                "maximum": 10000
               },
               "maxProperties": 8
             },
@@ -2775,7 +2775,7 @@
                   "description": "The number.",
                   "type": "integer",
                   "minimum": 1,
-                  "maximum": 1000
+                  "maximum": 10000
                 },
                 {
                   "description": "None.",
@@ -2920,7 +2920,7 @@
               "description": "A number.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 1000
+              "maximum": 10000
             }
           ]
         },
@@ -3024,7 +3024,7 @@
           "description": "The number supposed.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 1000
+          "maximum": 10000
         }
       },
       "required": [

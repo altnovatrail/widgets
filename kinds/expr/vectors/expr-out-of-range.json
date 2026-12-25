@@ -1,11 +1,11 @@
 {
-  "description": "A scene the kind refuses: \"-6, and 998 came out\" asks a number in of 1004, past 1000, as every number in or out of a box is from 0 to 1000.",
+  "description": "A scene the kind refuses: \"-6, and 9998 came out\" asks a number in of 10004, past 10 000, as every number in or out of a box is from 0 to 10 000.",
   "scene": {
     "chain": {
       "ops": ["-6"],
-      "tiles": ["?", 998]
+      "tiles": ["?", 9998]
     },
-    "box": [1000],
+    "box": [10000],
     "goal": {
       "tile": "tile-1"
     }
@@ -17,7 +17,7 @@
     "errors": [
       {
         "path": "/chain/tiles",
-        "message": "boxes that keep every number whole and from 0 to 1000"
+        "message": "boxes that keep every number whole and from 0 to 10000"
       }
     ]
   }

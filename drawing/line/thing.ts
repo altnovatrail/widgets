@@ -213,11 +213,15 @@ export function dotsOf(count: number): readonly (readonly [number, number])[] {
   ];
 }
 
-/** A card: a face with its number in figures, sized to its digits, or its dots. */
+/**
+ * A card: a face with its number in figures, sized to its digits, or its dots. A number of four
+ * digits and more takes a face as wide as the square, or a phone would write it too small to read.
+ */
 function card(number: number, dots: boolean): Drawn[] {
-  const face = rect("card", 10, 4, 80, 92, 12);
+  const digits = String(number).length;
+  const face = digits > 3 ? rect("card", 1, 4, 98, 92, 12) : rect("card", 10, 4, 80, 92, 12);
   if (!dots) {
-    const size = [60, 50, 36, 32][String(number).length - 1] ?? 32;
+    const size = [60, 50, 36, 35, 28][digits - 1] ?? 28;
     return [face, words("figure", 50, 52, size, String(number))];
   }
   const r = number <= 6 ? 9 : 7;

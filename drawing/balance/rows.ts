@@ -192,6 +192,19 @@ export const JOIN_SIZES: Readonly<Record<Device, RowSizes & { readonly join: Joi
 /** The width of a digit in bold, in its type's size: a little more than the widest system face's. */
 const DIGIT = 0.62;
 
+/**
+ * How many items' squares wide a number of a row stands: past three digits a third of one more for
+ * each, so that a phone reads it as it reads three.
+ */
+export const spanOf = (n: number): number => Math.max(3, String(n).length) / 3;
+
+/**
+ * The side of a shape on a phone, and the least it shrinks to on any device, where a number of four
+ * digits may be written in it, so that its digits are read.
+ */
+const WIDE_ITEM = 36;
+const LEAST_WIDE = 32;
+
 /** The most a number's type may be, at most `size`, for its digits to lie within a width. */
 export const typeWithin = (n: number, width: number, size: number): number =>
   Math.min(size, width / (DIGIT * String(n).length));
@@ -286,11 +299,28 @@ export interface LaidRows {
 export const rowsLaid = (laid: Pick<LaidRows, "rows" | "sum">): readonly LaidShapeRow[] =>
   laid.sum === null || laid.sum.row === null ? laid.rows : [...laid.rows, laid.sum.row];
 
-/** A row's width: its items and a sign's room between each two. */
-const rowWidth = (r: Written, s: { readonly item: number; readonly sign: number }): number => {
-  const count = r.left.length + r.right.length;
-  return count * s.item + (count - 1) * s.sign;
+/** A row's width: its items, each as wide as its token, and a sign's room between each two. */
+const rowWidth = (
+  r: Written,
+  s: { readonly item: number; readonly sign: number },
+  span: (token: Token) => number,
+): number => {
+  const items = [...r.left, ...r.right];
+  const wide = items.reduce((sum, { token }) => sum + span(token), 0);
+  return wide * s.item + (items.length - 1) * s.sign;
 };
+
+/**
+ * The sizes of a scene's rows, a shape larger where a number of four digits of the box may be written
+ * in it, and the least an item may shrink to.
+ */
+function sizesOf(scene: Scene, on: Device): { readonly s: RowSizes; readonly least: number } {
+  if (scene.join) return { s: JOIN_SIZES[on], least: TARGET };
+  const s = ROW_SIZES[on];
+  if (Math.max(0, ...scene.box) < 1000) return { s, least: TARGET };
+  const item = Math.max(s.item, WIDE_ITEM);
+  return { s: { ...s, item, height: s.height + item - s.item }, least: LEAST_WIDE };
+}
 
 /** A "+", a "−" or an "=" in the room of a sign, as bars, about its middle. */
 function sign(
@@ -399,7 +429,11 @@ export function layRows(
   state?: unknown,
   { hosted = false, closed = false }: { readonly hosted?: boolean; readonly closed?: boolean } = {},
 ): LaidRows {
-  const s = scene.join ? JOIN_SIZES[on] : ROW_SIZES[on];
+  const { s, least } = sizesOf(scene, on);
+  // The "?" keeps room for any number of the box, one of which answers it.
+  const askedSpan = spanOf(Math.max(1, ...scene.box));
+  const span = (token: Token): number =>
+    "asked" in token ? askedSpan : "number" in token ? spanOf(token.number) : 1;
   const written = writtenRows(scene);
   const full = fullSum(scene);
   const join = JOIN_SIZES[on].join;
@@ -409,9 +443,9 @@ export function layRows(
   const beyond = tail + (full === null ? 0 : join.out);
   const room = inner - s.label - beyond;
   const widest = Math.max(
-    ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s)),
+    ...(full === null ? written : [...written, full]).map((r) => rowWidth(r, s, span)),
   );
-  const scale = Math.max(Math.min(1, TARGET / s.item), Math.min(1, room / widest));
+  const scale = Math.max(Math.min(1, least / s.item), Math.min(1, room / widest));
   const item = s.item * scale;
   const signRoom = s.sign * scale;
   const block = s.label + Math.min(widest * scale, room);
@@ -429,14 +463,15 @@ export function layRows(
       list.forEach((it, j) => {
         const taken = "minus" in it.token && it.token.minus === true;
         const kind = j > 0 ? (taken ? "minus" : "plus") : first;
-        if (kind !== null && x + item > limit) {
+        const wide = item * span(it.token);
+        if (kind !== null && x + wide > limit) {
           line += item + s.between;
           x = start + signRoom;
         }
         if (kind === "eq") eq = { ...eq, box: { ...eq.box, x: x - signRoom, y: line } };
         if (kind !== null) out.push(...sign(kind, x - signRoom / 2, line + item / 2, s, scale));
-        items.push({ ...it, box: { x, y: line, width: item, height: item } });
-        x += item + signRoom;
+        items.push({ ...it, box: { x, y: line, width: wide, height: item } });
+        x += wide + signRoom;
       });
     lay(r.left, null);
     lay(r.right, "eq");

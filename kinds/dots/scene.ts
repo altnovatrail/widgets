@@ -39,11 +39,10 @@ import { allHalves, maxFigures, readSquares, type Squares, unjoined } from "./sq
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 
 /**
- * The least and the greatest number of the row of options: the numbers of a second year, which the
- * answers and the traps of the tasks reach and do not pass.
+ * The least and the greatest number of the row of options, as far as the numbers a lesson tells go.
  */
 export const minNumber = 0;
-export const maxNumber = 100;
+export const maxNumber = 10_000;
 
 /** The fewest and the most things of the row of options. */
 export const minBox = 2;

@@ -94,7 +94,7 @@
             "description": "A number of the row of options: its part is \"number-<number>\".",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           }
         },
         "oneOf": [
@@ -161,7 +161,7 @@
             "description": "A number of the row of options.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           },
           "thing": {
             "description": "A thing on a pan, by its ID.",
@@ -358,7 +358,7 @@
                 "description": "A number on the side.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 1000
+                "maximum": 10000
               }
             ]
           },
@@ -383,7 +383,7 @@
             "description": "A number of the row of options.",
             "type": "integer",
             "minimum": 1,
-            "maximum": 1000
+            "maximum": 10000
           },
           "put": {
             "description": "The thing put on a pan, by its ID.",

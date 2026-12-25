@@ -1,0 +1,146 @@
+{
+  "description": "Rows of weights past 1000 with two shapes in each, and a number to write for each shape: two cubes are 3000, so a cube is 1500, and a cube and a ball are 4250, so a ball is 2750. The row's own 4250 written for the ball undoes the goal, which asks every number written to be right.",
+  "scene": {
+    "things": {
+      "cube": {
+        "shape": "square",
+        "color": "green"
+      },
+      "ball": {
+        "shape": "circle",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "cube",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 3000
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "cube"
+          },
+          {
+            "thing": "ball"
+          }
+        ],
+        "right": [
+          {
+            "number": 4250
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [1000, 1500, 2750, 4250],
+    "suppose": "number",
+    "goal": {
+      "values": [
+        {
+          "thing": "ball"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {},
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "shape": "cube",
+            "number": 1500
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "cube": 1500
+          },
+          "taken": {},
+          "supposed": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "ball",
+            "number": 4250
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "cube": 1500,
+            "ball": 4250
+          },
+          "taken": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "shape": "ball",
+            "number": 2750
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {
+            "cube": 1500,
+            "ball": 2750
+          },
+          "taken": {},
+          "supposed": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "swap": {
+            "shape": "cube",
+            "number": 1500
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "chosen": null,
+        "values": {
+          "cube": 1500
+        },
+        "taken": {},
+        "supposed": null
+      }
+    ]
+  }
+}

@@ -18,9 +18,16 @@ export const maxStrips = 4;
 export const maxPieces = 12;
 /** The most parts of a strip beside a brace by all the strips, which takes of their width. */
 export const maxPiecesBeside = 9;
+/**
+ * The same of parts whose number has four figures, from `fourFigures`: a thinner part would write
+ * it too small for a phone to read.
+ */
+export const maxWidePieces = 9;
+export const maxWidePiecesBeside = 7;
+export const fourFigures = 1000;
 
 /** The greatest number a scene of strips tells, asks, writes or supposes. */
-export const maxNumber = 1000;
+export const maxNumber = 10_000;
 
 /** The most cuts of a whole, one after another, and the fewest and most parts one makes. */
 export const maxCuts = 3;

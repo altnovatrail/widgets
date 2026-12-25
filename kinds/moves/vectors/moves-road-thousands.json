@@ -1,0 +1,117 @@
+{
+  "description": "A road of 9600 metres: a bus at 1000 metres a minute and a bicycle at 200 come towards each other, the gap loses 1200 metres a minute, and they meet at minute 8.",
+  "scene": {
+    "road": {
+      "length": 9600,
+      "movers": [
+        {
+          "id": "bus",
+          "picture": "bus",
+          "at": 0,
+          "speed": 1000,
+          "goes": "right"
+        },
+        {
+          "id": "bicycle",
+          "picture": "bicycle",
+          "at": 9600,
+          "speed": 200,
+          "goes": "left"
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 3,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 3
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 4
+        },
+        "state": {
+          "minute": 8
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "refused": "met"
+      }
+    ],
+    [
+      {
+        "move": {
+          "minute": 9
+        },
+        "refused": "met"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 8
+      }
+    ]
+  }
+}

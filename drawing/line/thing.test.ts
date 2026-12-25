@@ -92,6 +92,21 @@ describe("a thing's figures", () => {
     expect(one?.[1] as number).toBeGreaterThan(two?.[1] as number);
     expect(two?.[1] as number).toBeGreaterThan(three?.[1] as number);
     expect(three?.[1] as number).toBeGreaterThan(four?.[1] as number);
+    expect(four?.[1] as number).toBeGreaterThan(size(10_000)[1] as number);
+  });
+
+  test("write a card's four digits and five on a wider face, whole within it", () => {
+    const face = (card: number) => {
+      const figures = thingFigures({ card, dots: false });
+      const [on, text] = [figures[0], figures.find((d) => d.el === "text")];
+      if (on === undefined || text?.el !== "text") throw new Error("no card");
+      return { box: bounds(on), wide: text.text.length * 0.62 * text.size };
+    };
+    const across = (card: number) => face(card).box.x1 - face(card).box.x0;
+    expect(across(1000)).toBeGreaterThan(across(100));
+    expect(across(7)).toBe(across(100));
+    for (const n of [1000, 9999, 10_000])
+      expect(face(n).wide, String(n)).toBeLessThan(across(n) - 8);
   });
 
   test("lay a card's dots as many as its number, apart from each other", () => {

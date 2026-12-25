@@ -17,7 +17,7 @@
     "errors": [
       {
         "path": "/chain/tiles",
-        "message": "boxes that keep every number whole and from 0 to 1000"
+        "message": "boxes that keep every number whole and from 0 to 10000"
       }
     ]
   }

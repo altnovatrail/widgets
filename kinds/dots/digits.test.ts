@@ -932,7 +932,7 @@ describe("the schema of digits", () => {
       expect(keyValid(key), JSON.stringify(key)).toBe(true);
     }
     for (const key of [
-      ["box-101"],
+      ["box-10001"],
       ["box-01"],
       ["s2"],
       ["box-9", "box-6"],

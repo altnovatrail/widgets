@@ -15,14 +15,15 @@ export const minRows = 2;
 export const maxRows = 4;
 
 /** The largest number a brick, a circle, a card and a line's sum hold. */
-export const maxNumber = 1000;
+export const maxNumber = 10_000;
 
 /**
  * The largest number a place to fill may take where neither the figure nor its box gives one past
- * it: a figure of small numbers is worked out among small numbers, its steps no longer for the
- * larger ones the kind takes.
+ * it, the least of them that holds every number given: a figure of small numbers is worked out
+ * among small numbers, its steps no longer for the larger ones the kind takes.
  */
 export const commonNumber = 100;
+export const largeNumber = 1000;
 
 /** A brick of the wall: its part, its row from the bottom and place from the left, from 1. */
 export interface Place {

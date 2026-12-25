@@ -180,7 +180,7 @@ describe("the column", () => {
         column: {
           sign: "x",
           operands: [
-            [1, 2, 3, 4],
+            [1, 2, 3, 4, 5],
             [0, 5],
           ],
           result: ["ab"],
@@ -188,7 +188,7 @@ describe("the column", () => {
       }),
     ).toEqual([
       { path: "/column/sign", message: "one of +, -" },
-      { path: "/column/operands/0", message: "an array of 1 to 3 items" },
+      { path: "/column/operands/0", message: "an array of 1 to 4 items" },
       {
         path: "/column/operands/1/0",
         message: "a digit from 1: a number of two digits or more starts with none of 0",
@@ -820,6 +820,20 @@ describe("the column", () => {
     const all = solve(figureProblem(figureOf(widest)).problem, constraintsLimit, true);
     expect("work" in all && all.work).toBeLessThan(constraintsLimit / 20);
     expect(solvingSteps(widest)).toHaveLength(1);
+    // Three operands of four places, six cells hidden.
+    const four = read({
+      column: {
+        sign: "+",
+        operands: [
+          [null, null, 4, 5],
+          [null, null, 6, 7],
+          [null, null, 8, 1],
+        ],
+        result: [9, 9, 9, 3],
+      },
+    });
+    const of4 = solve(figureProblem(figureOf(four)).problem, constraintsLimit, true);
+    expect("work" in of4 && of4.work).toBeLessThan(constraintsLimit / 20);
     // Three operands of three places, the six hidden cells and two letters' worth of the widest.
     const three = read({
       column: {
@@ -876,7 +890,7 @@ describe("the schema of a column", () => {
     ["letters", { ...letters, goal: { letter: "B" } }, true, true],
     ["a row's number", { ...letters, goal: { number: "result" } }, true, true],
     ["one column to fill", { ...carry, goal: { fill: "column-1" } }, true, true],
-    ["a column past the hundreds", { ...carry, goal: { fill: "column-4" } }, false, false],
+    ["a column past the thousands", { ...carry, goal: { fill: "column-5" } }, false, false],
     [
       "a star",
       {
@@ -908,12 +922,27 @@ describe("the schema of a column", () => {
     ],
     ["a sign that is none", { column: { ...column, sign: "x" } }, false, false],
     [
-      "an operand of four cells",
-      { column: { ...column, operands: [[1, 2, 3, 4], [2]] } },
+      "a column of four cells in a row",
+      {
+        column: {
+          sign: "-",
+          operands: [
+            [8, 0, null, 0],
+            [2, 5, 6],
+          ],
+          result: [null, 7, 4, 4],
+        },
+      },
+      true,
+      true,
+    ],
+    [
+      "an operand of five cells",
+      { column: { ...column, operands: [[1, 2, 3, 4, 5], [2]] } },
       false,
       false,
     ],
-    ["a result of four cells", { column: { ...column, result: [1, 2, 3, 4] } }, false, false],
+    ["a result of five cells", { column: { ...column, result: [1, 2, 3, 4, 5] } }, false, false],
     ["a cell of two letters", { column: { ...column, result: ["AB"] } }, false, false],
     ["a small letter", { column: { ...column, result: ["a", 3] } }, false, false],
     ["a digit past 9", { column: { ...column, result: [6, 13] } }, false, false],
@@ -952,7 +981,7 @@ describe("the schema of a column", () => {
     expect(moveValid(fill("cell-5-1", 1))).toBe(false);
     expect(moveValid(fill("carry-1", 1))).toBe(false);
     expect(moveValid(fill("cell-4-3", 1))).toBe(true);
-    expect(keyValid(999)).toBe(true);
+    expect(keyValid(9999)).toBe(true);
     expect(keyValid([1, 7, 3])).toBe(true);
   });
 });

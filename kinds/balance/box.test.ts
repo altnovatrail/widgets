@@ -14,9 +14,9 @@ import {
 } from "./box.ts";
 import { balance, limit, workLimit } from "./index.ts";
 import type { Scene, State } from "./kind.ts";
-import { numberPart, readScene } from "./scene.ts";
+import { commonRowNumber, maxRowNumber, numberPart, readScene } from "./scene.ts";
 import { balanceSchema, schemaId, version } from "./schema.ts";
-import { problemOf } from "./weights.ts";
+import { problemOf, topOf } from "./weights.ts";
 
 const shape = (s: string, color: string) => ({ shape: s, color });
 const t = (thing: string, count?: number) => (count === undefined ? { thing } : { thing, count });
@@ -405,7 +405,7 @@ describe("the schema", () => {
     ["a box of one", { ...key, box: [4] }, false, false],
     ["a box of seven", { ...key, box: [1, 2, 3, 4, 5, 6, 7] }, false, false],
     ["a number twice in the box", { ...key, box: [4, 4, 7] }, false, false],
-    ["a number past 1000", { ...key, box: [4, 7, 1001] }, false, false],
+    ["a number past 10000", { ...key, box: [4, 7, 10001] }, false, false],
     ["the values with no box", noBox, false, false],
     ["the values with moves", { ...noBox, moves: ["off"] }, false, false],
     ["a box beside moves", { ...fork, moves: ["off"] }, false, false],
@@ -525,7 +525,7 @@ describe("the schema", () => {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);
     }
     for (const state of [
-      { chosen: 1001, values: {}, taken: {} },
+      { chosen: 10001, values: {}, taken: {} },
       { chosen: null, values: { star: 0 }, taken: {} },
       { chosen: null, values: {}, taken: { "7": { square: 1 } } },
       { chosen: null, values: {}, taken: { "1": {} } },
@@ -591,7 +591,7 @@ describe("a term taken away", () => {
         balances: [row([t("circle", 2)], [n(16)]), row([t("square", 2)], [n(8)])],
         goal: { weight: [t("square"), minus("circle")] },
       }),
-    ).toEqual([{ path: "/goal", message: "things asked that come to 1 to 1000" }]);
+    ).toEqual([{ path: "/goal", message: "things asked that come to 1 to 10000" }]);
   });
 
   test("comes off both sides only where both take it away, or both add it", () => {
@@ -910,8 +910,56 @@ describe("the shapes of rows beside a box, in any order", () => {
       const none = given(...rows);
       expect(none.domains).toEqual([[], []]);
       expect(errorsOf(none.scene)).toEqual([
-        { path: "/balances", message: "balances that some weights from 1 to 1000 fit" },
+        { path: "/balances", message: "balances that some weights from 1 to 10000 fit" },
       ]);
     }
+  });
+
+  test("weigh up to a thousand where the rows tell no more, and past it only where none fit", () => {
+    const given = (...balances: unknown[]) => {
+      const r = readScene(ordered(["circle", "square"], { balances, box: [8, 17] }));
+      if (!r.ok) throw new Error(JSON.stringify(r.errors));
+      return r.scene;
+    };
+    const tops = (...balances: unknown[]) => topOf(given(...balances));
+    expect(tops(row([t("circle")], [n(600), n(400)]))).toBe(commonRowNumber);
+    expect(tops(row([t("circle")], [n(600), n(401)]))).toBe(maxRowNumber);
+    // Two rows of hundreds whose sum a third shape is.
+    const sum = ordered(["circle", "square", "triangle"], {
+      balances: [
+        row([t("circle")], [n(900)]),
+        row([t("square")], [n(800)]),
+        row([t("triangle")], [t("circle"), t("square")]),
+      ],
+      box: [900, 1700],
+      goal: { weight: [t("triangle")] },
+    });
+    expect(read(sum).value).toBe(1700);
+  });
+
+  test("are told by rows of thousands that share their shapes, whatever two rows leave open", () => {
+    const pairs = (goal: object, box: number[]) =>
+      ordered(["circle", "square", "triangle"], {
+        balances: [
+          row([t("circle"), t("square")], [n(5000)]),
+          row([t("square"), t("triangle")], [n(6000)]),
+          row([t("circle"), t("triangle")], [n(7000)]),
+        ],
+        box,
+        goal,
+      });
+    expect(read(pairs({ weight: [t("circle")] }, [2000, 3000])).value).toBe(3000);
+    // Three rows that no whole numbers fit, and two that tell a sum by themselves and no shape.
+    const { balances } = pairs({}, []) as unknown as { balances: unknown[] };
+    const odd = [...balances.slice(0, 2), row([t("circle"), t("triangle")], [n(7001)])];
+    expect(errorsOf({ ...pairs({ weight: [t("circle")] }, [2000, 3000]), balances: odd })).toEqual([
+      { path: "/balances", message: "balances that some weights from 1 to 10000 fit" },
+    ]);
+    expect(
+      errorsOf({
+        ...pairs({ weight: [t("circle")] }, [2000, 3000]),
+        balances: balances.slice(0, 2),
+      }),
+    ).toEqual([{ path: "/goal", message: "things asked that the balances give one number" }]);
   });
 });

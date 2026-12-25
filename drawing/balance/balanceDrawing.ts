@@ -233,10 +233,10 @@ export class BalanceDrawing
     return this.#group(shownFigures(shown), box, className);
   }
 
-  // Figures of a square of 100 scaled to a box.
+  // Figures of a square of 100 scaled to a box's height: a number's may be wider.
   #group(figures: readonly Drawn[], box: Box, className: string): SVGElement {
     const g = this.el("g", className, {
-      transform: placedAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.width),
+      transform: placedAt({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box.height),
     });
     g.append(...figures.map((drawn) => this.figure(drawn)));
     return g;

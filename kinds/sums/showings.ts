@@ -2,13 +2,13 @@
 // offers and the tutor may call in a walkthrough: the order a child fills a figure in, each place
 // with its number and the line, the pair of bricks, the column or the cell of its letter that gives
 // it, show_steps; every place's number, the asked one framed, show_answer; and every total the
-// darts thrown can score, small ones first, each with one line of darts, show_totals. Each is read off the scene on the core of
-// constraints, never by a search or an arithmetic of the kind's own, and none reads the state: a
+// darts thrown can score, small ones first, each with one line of darts, show_totals. Each is read off the scene as its
+// goals are, on the core of constraints or, of thousands, by its rules, and none reads the state: a
 // learner's fills change no answer. Each call of the core is held to the core's one limit of work.
-import { constraintsLimit, derive, force } from "../../cores/constraints.js";
+import { constraintsLimit, force } from "../../cores/constraints.js";
 import { columnOf } from "./column.js";
 import type { Rule, Spot } from "./figure.js";
-import { figureProblem } from "./goals.js";
+import { figureProblem, workedOut } from "./goals.js";
 import { figureOf, type Scene } from "./scene.js";
 import { madeBy, maxScore } from "./targets.js";
 
@@ -48,16 +48,9 @@ export interface DartTotal {
  * goal whose numbers given disagree; null past the core's limit of work.
  */
 function settled(scene: Scene, workLimit: number): ReadonlyMap<number, number> | null {
-  const made = figureProblem(figureOf(scene));
-  const derived = derive(made.problem, workLimit);
-  if ("undecided" in derived) return null;
-  const numbers = new Map<number, number>();
-  if (derived.end === "contradiction") return numbers;
-  made.places.forEach((place, v) => {
-    const left = derived.domains[v] as readonly number[];
-    if (left.length === 1) numbers.set(place, left[0] as number);
-  });
-  return numbers;
+  const { end, numbers } = workedOut(figureOf(scene), null, workLimit);
+  if (end === "contradiction") return new Map();
+  return end === "undecided" && numbers.size === 0 ? null : numbers;
 }
 
 /** The digits of the number a goal asks of digit cards, from the first place; none with no goal. */

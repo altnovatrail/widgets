@@ -73,7 +73,7 @@ import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
 import { maxSupposed } from "./suppose.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.9";
+export const version = "1.10";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -1646,7 +1646,7 @@ export function dotsSchema(): Schema {
             items: {
               description: 'A part of the box, "box-<number>" or "box-<id>".',
               type: "string",
-              pattern: `^box-(0|[1-9][0-9]?|100|${idPattern.source.slice(1, -1)})$`,
+              pattern: `^box-(0|[1-9][0-9]{0,3}|10000|${idPattern.source.slice(1, -1)})$`,
             },
             minItems: 1,
             maxItems: 1,

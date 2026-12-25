@@ -121,10 +121,10 @@ describe("the things of a line", () => {
       { path: "/line/things/b/shape", message: "no member of this name is allowed here" },
     ]);
     expect(
-      errors({ places: 2, things: { a: { card: 1, dots: "yes" }, b: { card: 1001 } } }),
+      errors({ places: 2, things: { a: { card: 1, dots: "yes" }, b: { card: 10001 } } }),
     ).toEqual([
       { path: "/line/things/a/dots", message: "true or false" },
-      { path: "/line/things/b/card", message: "a whole number from 0 to 1000" },
+      { path: "/line/things/b/card", message: "a whole number from 0 to 10000" },
     ]);
     expect(errors({ places: 2, things: beads, holds: "red", box: "red" })).toEqual([
       { path: "/line/holds", message: "an array of at least 0 items" },

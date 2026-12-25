@@ -11,7 +11,13 @@
 import { isWhole, leftAfter, type Supposed, type Tried, tried } from "../../kinds/bars/amounts.js";
 import { hiddenOptions } from "../../kinds/bars/parts.js";
 import type { Option } from "../../kinds/bars/scene.js";
-import { askedAt, type Brace, maxNumber, type Over, type Strip } from "../../kinds/bars/strips.js";
+import {
+  askedAt,
+  type Brace,
+  fourFigures,
+  type Over,
+  type Strip,
+} from "../../kinds/bars/strips.js";
 import {
   cutOff,
   pickedOf,
@@ -393,9 +399,18 @@ function saysNow(brace: Brace, supposed: Supposed | null): { text: string; tryin
   return { text: String(supposed.asked), trying: true };
 }
 
-/** The widest a brace's number gets, in figures: the answer at the "?", or any number supposed. */
-const widest = (scene: StripsScene, i: number): string =>
-  String(i === askedAt(scene) && scene.suppose ? maxNumber : scene.amounts.braces[i]);
+/**
+ * The widest a brace's number gets, in figures: its own, or at the "?" any number supposed, of four
+ * figures. The greatest, of five, is written smaller there, so that the strips lose no width to it.
+ */
+const widest = (scene: StripsScene, i: number): string => {
+  const own = scene.amounts.braces[i] as number;
+  return String(i === askedAt(scene) && scene.suppose ? Math.max(own, fourFigures) : own);
+};
+
+/** The type of what a brace says now, no wider than the room its number has. */
+const braceSize = (scene: StripsScene, i: number, text: string, size: number): number =>
+  Math.min(size, (size * widest(scene, i).length) / text.length);
 
 /** Where the middle of a number stands beside the brace by all the strips. */
 export const besideAt = (curve: Box, text: string, size: number): number =>
@@ -509,13 +524,14 @@ export function stripsLayout(
       const { deep, size, room: each } = s.brace;
       const near = down ? y + lane * each + 2 : top - lane * each - 2 - deep;
       const curve = { x: from, y: near, width: to - from, height: deep };
+      const says = saysNow(brace, supposed);
+      const face = braceSize(scene, i, says.text, size);
       const number = {
         x: middle,
         y: down ? near + deep + size / 2 + 3 : near - size / 2 - 3,
-        size,
+        size: face,
       };
-      const says = saysNow(brace, supposed);
-      const half = numberWidth(says.text, size) / 2 + 2;
+      const half = numberWidth(says.text, face) / 2 + 2;
       const left = Math.min(from, middle - half);
       braces.push({
         at: i,
@@ -563,12 +579,9 @@ export function stripsLayout(
     const top = first.box.y;
     const curve = { x, y: top, width: s.brace.deep, height: last.box.y + last.box.height - top };
     const says = saysNow(brace, supposed);
-    const wideAs = numberWidth(says.text, s.brace.size);
-    const number = {
-      x: besideAt(curve, says.text, s.brace.size),
-      y: top + curve.height / 2,
-      size: s.brace.size,
-    };
+    const size = braceSize(scene, beside, says.text, s.brace.size);
+    const wideAs = numberWidth(says.text, size);
+    const number = { x: besideAt(curve, says.text, size), y: top + curve.height / 2, size };
     const box = { ...curve, width: s.brace.deep + BESIDE_NUMBER + wideAs };
     const broken = now?.broken === beside;
     braces.push({

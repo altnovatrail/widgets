@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.29/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.30/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -186,23 +186,23 @@
               ]
             },
             "at": {
-              "description": "A place past the drawn row of an open line, by its number, at most 1000, that the goal asks the thing or the number on, as the rule continues the row: the 39th bead of a long string. The row then holds no \"?\". Where left out, the goal asks about the \"?\".",
+              "description": "A place past the drawn row of an open line, by its number, at most 10000, that the goal asks the thing or the number on, as the rule continues the row: the 39th bead of a long string. The row then holds no \"?\". Where left out, the goal asks about the \"?\".",
               "type": "integer",
               "minimum": 0,
-              "maximum": 1000
+              "maximum": 10000
             },
             "count": {
               "description": "The thing whose places the goal counts once the part that repeats continues the row to its last place, or to its length.",
               "$ref": "#/$defs/thing-id"
             },
             "length": {
-              "description": "How many places the row has, from its first place, where it goes on past the places drawn, at most 1000: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.",
+              "description": "How many places the row has, from its first place, where it goes on past the places drawn, at most 10000: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.",
               "type": "integer",
               "minimum": 3,
-              "maximum": 1000
+              "maximum": 10000
             },
             "nth": {
-              "description": "One thing by its ID, with which of it, 1 to 1000, counted from the row's first place: the key is the number of the place the part continued puts it on, as \"at which place is the 9th cloud?\". An open line's, of a thing of the part.",
+              "description": "One thing by its ID, with which of it, 1 to 10000, counted from the row's first place: the key is the number of the place the part continued puts it on, as \"at which place is the 9th cloud?\". An open line's, of a thing of the part.",
               "type": "object",
               "propertyNames": {
                 "$ref": "#/$defs/thing-id"
@@ -211,16 +211,16 @@
                 "description": "Which of the thing, counted from the row's first place.",
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 1000
+                "maximum": 10000
               },
               "minProperties": 1,
               "maxProperties": 1
             },
             "stage": {
-              "description": "The number whose place the goal asks, as \"which stage has 28 squares?\": the key is the number of the place the step puts it on, past the numbers the row gives, at most place 1000. An open line's, of cards or figures that keep a step.",
+              "description": "The number whose place the goal asks, as \"which stage has 28 squares?\": the key is the number of the place the step puts it on, past the numbers the row gives, at most place 10000. An open line's, of cards or figures that keep a step.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 1000
+              "maximum": 10000
             },
             "places": {
               "description": "One thing by its ID, with how many of it the ring holds, as the statement tells: the key is the ring's count of places, which the kind refuses where the part continued round it puts another count of the thing there.",
@@ -605,7 +605,7 @@
               "description": "The count of jumps.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 1000
+              "maximum": 10000
             },
             "way": {
               "description": "The way it jumps: clockwise where left out, or anticlockwise.",
@@ -3673,7 +3673,7 @@
               "description": "The number.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 1000
+              "maximum": 10000
             },
             "dots": {
               "description": "Not in dots; the same where left out.",

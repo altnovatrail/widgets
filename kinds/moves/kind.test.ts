@@ -258,7 +258,7 @@ describe("the scene", () => {
     expect(paths({ box: [4] })).toEqual(["/box"]);
     expect(paths({ box: [1, 2, 3, 4, 5, 6, 7] })).toEqual(["/box"]);
     expect(paths({ box: [4, 4] })).toEqual(["/box/1"]);
-    expect(paths({ box: [4, 1001, "6"] })).toEqual(["/box/1", "/box/2"]);
+    expect(paths({ box: [4, 10001, "6"] })).toEqual(["/box/1", "/box/2"]);
     expect(errorsOf({ ...key, box: [4, 6] }).map((e) => e.path)).toEqual(["/box"]);
   });
 
@@ -411,6 +411,25 @@ describe("the road", () => {
     expect([0, 4, 5, 10].map((minute) => gapAt(late, minute))).toEqual([0, 240, 200, 0]);
     expect(metAt(late, 0)).toBe(false);
     expect(run(late, 0, 10)).toBe(10);
+  });
+
+  test("is ten kilometres long at most, and a car goes a kilometre of it a minute", () => {
+    const far = {
+      ...key84,
+      road: {
+        length: 9600,
+        movers: [mover("car", 0, 1000, "right"), mover("bike", 9600, 200, "left")],
+      },
+      goal: { meet: true },
+    };
+    expect(metAt(roadOf(far).road, 8)).toBe(true);
+    const refused = (length: number, speed: number) =>
+      errorsOf({
+        ...far,
+        road: { length, movers: [mover("car", 0, speed, "right"), far.road.movers[1]] },
+      }).map((e) => e.path);
+    expect(refused(10_000, 1001)).toContain("/road/movers/0/speed");
+    expect(refused(10_001, 1000)).toContain("/road/length");
   });
 
   test("ends at the road's end and at an hour", () => {
@@ -661,7 +680,7 @@ describe("the schema", () => {
       { minute: 61 },
       { fill: "big", empty: "big" },
       { pour: { from: "a" } },
-      { choose: 1001 },
+      { choose: 10001 },
       { choose: 6, minute: 1 },
     ]) {
       expect(moveValid(move), JSON.stringify(move)).toBe(false);

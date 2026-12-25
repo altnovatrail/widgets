@@ -353,7 +353,7 @@ const modes = ["chain", "rules", "walk"] as const;
 
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: of a chain, given
- * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 1000 or
+ * numbers that do not tell every tile or disagree, a number in or out of a box past 0 to 10,000 or
  * a division that leaves something over, an asked box that would do nothing, a box of options that
  * holds two cards that do what the box asked does, a scene that writes a double or a half both by
  * its word and as "×2" or "÷2", a turned box given that is not the opposite of its box, more places

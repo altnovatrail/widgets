@@ -115,7 +115,7 @@ describe("the arguments of the handles of dots", () => {
     expect(props("show_squares").square).toMatchObject({
       type: "integer",
       minimum: 1,
-      maximum: number.maximum,
+      maximum: 100,
     });
   });
 
@@ -188,11 +188,11 @@ describe("the arguments of the handles of dots", () => {
       ["write", { side: 0, length: 9 }],
       ["write", { side: 13, length: 9 }],
       ["write", { side: 1, length: 0 }],
-      ["write", { side: 1, length: 101 }],
+      ["write", { side: 1, length: 10_001 }],
       ["write", { side: 1 }],
       ["push", { steps: "up" }],
       ["push", {}],
-      ["choose", { thing: 101 }],
+      ["choose", { thing: 10_001 }],
       ["choose", { thing: -1 }],
       ["choose", { thing: "Sum" }],
       ["choose", { thing: "a-sum-far-too-long" }],

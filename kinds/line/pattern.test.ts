@@ -152,7 +152,7 @@ describe("the rule of a row", () => {
     // Squares are one at least: a row that falls to none is refused.
     expect(
       errors(row(["c", "b", "a", null], { ask: "row" }, { things: figures })).map((e) => e.message),
-    ).toEqual(["the step puts no figure of 1 to 1000 squares on place 4"]);
+    ).toEqual(["the step puts no figure of 1 to 10000 squares on place 4"]);
   });
 
   test("is a part of five or six things, and none of seven", () => {
@@ -510,6 +510,7 @@ describe("the place of a number", () => {
     const value = (input: unknown) => line.asks?.(read(input));
     expect(value(seats(100))).toMatchObject({ key: "value", value: 23 });
     expect(value(seats(100, {}, 0))).toMatchObject({ value: 22 });
+    expect(value(seats(9996))).toMatchObject({ value: 2497 });
     // On a place of the row left to fill, and by a step that grows.
     const stairs = (stage: number) =>
       row(
@@ -530,7 +531,7 @@ describe("the place of a number", () => {
     const message = (input: unknown) => errors(input).map((e) => [e.path, e.message]);
     const at = "/goal/pattern/stage";
     expect(message(seats(45))).toEqual([
-      [at, "a number the step puts on a place, at most place 1000"],
+      [at, "a number the step puts on a place, at most place 10000"],
     ]);
     expect(message(seats(16))).toEqual([[at, "a number the row does not give"]]);
     expect(message(row(riddle, { stage: 3 }))).toEqual([
@@ -544,7 +545,7 @@ describe("the place of a number", () => {
       { things: cards(40, 31, 23, 16) },
     );
     expect(message(falling)).toEqual([
-      [at, "a number the step puts on a place, at most place 1000"],
+      [at, "a number the step puts on a place, at most place 10000"],
     ]);
   });
 });
@@ -631,7 +632,7 @@ describe("the schema of the goal", () => {
     [{ places: { blue: 0 } }, false, false],
     [{ ask: "row", places: { blue: 3 } }, false, false],
     [{ stage: 28 }, true, false],
-    [{ stage: 1001 }, false, false],
+    [{ stage: 10001 }, false, false],
     [{ stage: 28, count: "blue" }, false, false],
   ])("takes %j as the kind reads it", (goal, schema, kind) => {
     const scene = row(riddle, goal as Json, { box });

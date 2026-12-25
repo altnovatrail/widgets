@@ -40,13 +40,13 @@ export const maxLog = 12;
 export const usualLog = 6;
 
 /** The longest road, in its metres or kilometres, and the most of them a mover goes each minute or hour. */
-export const maxLength = 1000;
-export const maxSpeed = 200;
+export const maxLength = 10_000;
+export const maxSpeed = 1000;
 
 /** The numbers of a riddle's row: the fewest, the most, and the greatest of them. */
 export const minBox = 2;
 export const maxBox = 6;
-export const maxNumber = 1000;
+export const maxNumber = 10_000;
 
 /** The pictures of the line's set a mover may be: those that go along a road. */
 export const movers = [

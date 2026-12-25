@@ -105,7 +105,7 @@ export const maxCard = 100;
  * The greatest number a card of a line shows in figures: a rule of a row and a run of gaps come to
  * more than the hundred that the other kinds' cards go to.
  */
-export const maxLineCard = 1000;
+export const maxLineCard = 10_000;
 
 /** The greatest number a card shows in dots, which a child counts at a glance. */
 export const maxDots = 12;

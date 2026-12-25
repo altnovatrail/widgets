@@ -7,7 +7,7 @@ import { exprKind } from "./kind.js";
  * values of line's. A chain has a state for every way of filling its places from the row of options, with
  * each card chosen or none, times every number supposed on a fork, or none: a task's three tiles to fill
  * beside a box of five numbers take 1,296 states, a key's four places beside seven cards 3,200,
- * at nine tenths of the limit of work where its numbers reach 1000, and four places beside eight
+ * just under the limit of work where its numbers reach 10 000, and four places beside eight
  * cards pass the limit, so their scene enters no module.
  */
 export const limit = 5_000;

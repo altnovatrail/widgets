@@ -1,5 +1,5 @@
 {
-  "description": "Rows joined past what a row holds: 600 and 500 come to 1100 together.",
+  "description": "Rows joined past what a row holds: 6000 and 5000 come to 11 000 together.",
   "scene": {
     "things": {
       "triangle": {
@@ -24,7 +24,7 @@
         ],
         "right": [
           {
-            "number": 600
+            "number": 6000
           }
         ],
         "tilt": "level"
@@ -40,7 +40,7 @@
         ],
         "right": [
           {
-            "number": 500
+            "number": 5000
           }
         ],
         "tilt": "level"
@@ -56,7 +56,7 @@
     "errors": [
       {
         "path": "/balances",
-        "message": "rows that hold together at most 4 shapes, 12 of each and 1000"
+        "message": "rows that hold together at most 4 shapes, 12 of each and 10000"
       }
     ]
   }

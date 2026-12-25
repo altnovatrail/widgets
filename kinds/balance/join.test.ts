@@ -108,7 +108,7 @@ describe("where the scene lays the new row", () => {
     const message = `rows that hold together at most 4 shapes, 12 of each and ${maxRowNumber}`;
     const past = [
       [row([t("circle", 7)], 7), row([t("circle", 6)], 6)],
-      [row([t("circle")], 600), row([t("circle"), t("square")], 401)],
+      [row([t("circle")], 6000), row([t("circle"), t("square")], 4001)],
       [row([t("circle"), t("a"), t("b")], 3), row([t("square"), t("triangle")], 2)],
     ];
     const more = { ...things, a: shape("star", "red"), b: shape("moon", "blue") };

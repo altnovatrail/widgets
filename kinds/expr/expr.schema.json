@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.11/expr.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/expr/1.12/expr.schema.json",
   "title": "A scene of the widget kind expr",
   "description": "A number machine, rule cards or a walk along arrows, by one member. A number machine: the chain from the left, tiles and boxes in turn, each box adding or taking away a number, multiplying or dividing by one, doubling or halving; the machine turned round, a box under each box; the row of options of number cards and operation cards; the numbers a fork's option lays in the tile in; and at most one goal: the number of a tile left to fill, asked or empty, what the box asked does, the turned machine filled, or every empty tile filled. A tile is the part \"tile-<n>\", a box \"op-<n>\", a turned box \"turn-op-<n>\", counted from the left. Rule cards and a walk: the things they draw; the cards and the row they start from, or the states and the start; the row of options of things, and strips beside rule cards; and at most one goal: which strip is the row after the steps, its length or a count of a thing, or where the walk stops. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "chain": {
-      "description": "The chain: its boxes, and its tiles, one more than the boxes, a tile before each box and one after the last. The numbers given and the known boxes tell every tile, every number in or out of a box from 0 to 1000 and no division leaving something over; one tile or box at most is asked, by \"?\".",
+      "description": "The chain: its boxes, and its tiles, one more than the boxes, a tile before each box and one after the last. The numbers given and the known boxes tell every tile, every number in or out of a box from 0 to 10000 and no division leaving something over; one tile or box at most is asked, by \"?\".",
       "type": "object",
       "properties": {
         "ops": {
@@ -102,7 +102,7 @@
       "uniqueItems": true
     },
     "suppose": {
-      "description": "The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from 0 to 1000; or true, on a chain of numbers to 100, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known.",
+      "description": "The numbers a fork's option may lay in the tile in and run through the boxes, the move suppose, which no tap makes, each one the boxes keep whole and from 0 to 10000; or true, on a chain of numbers to 100, any from 0 to the ten at or above the greatest number it tells, 20 at least. The tile in is asked or empty, and every box known.",
       "anyOf": [
         {
           "description": "Whether the fork supposes the numbers of its range.",
@@ -1417,18 +1417,18 @@
       "maxItems": 20
     },
     "number": {
-      "description": "A number a tile holds, from 0 to 1000.",
+      "description": "A number a tile holds, from 0 to 10000.",
       "type": "integer",
       "minimum": 0,
-      "maximum": 1000
+      "maximum": 10000
     },
     "op": {
-      "description": "An operation: \"+1\" to \"+1000\" adds, \"-1\" to \"-1000\" takes away, the sign always written; \"×2\" to \"×10\" multiplies and \"÷2\" to \"÷10\" divides; \"double\" doubles and \"halve\" halves, the panel writing each in the interface's words.",
+      "description": "An operation: \"+1\" to \"+10000\" adds, \"-1\" to \"-10000\" takes away, the sign always written; \"×2\" to \"×10\" multiplies and \"÷2\" to \"÷10\" divides; \"double\" doubles and \"halve\" halves, the panel writing each in the interface's words.",
       "anyOf": [
         {
           "description": "A box that adds or takes away.",
           "type": "string",
-          "pattern": "^[+-]([1-9]\\d{0,2}|1000)$"
+          "pattern": "^[+-]([1-9]\\d{0,3}|10000)$"
         },
         {
           "description": "A box that multiplies or divides.",
@@ -1690,7 +1690,7 @@
         {
           "description": "A whole number: a tile's number, an operation's signed number, a row's length, a count, or the fewest moves.",
           "type": "integer",
-          "minimum": -1000,
+          "minimum": -10000,
           "maximum": 9007199254740991
         },
         {

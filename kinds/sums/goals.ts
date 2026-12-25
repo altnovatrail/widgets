@@ -1,15 +1,15 @@
-// The goals of a figure, each answered on the core of constraints, never by a search or an
-// arithmetic of the kind's own: a variable for each place to fill, its values the numbers a place
+// The goals of a figure, each answered on the core of constraints, but on a figure of thousands by
+// `large.ts`: a variable for each place to fill, its values the numbers a place
 // holds or, where the box is a pool of cards each to use once, the box's numbers; a constraint for
 // each rule, the numbers given taken to its total, named by its clue — for a brick above the
 // bottom row a constraint `linear`, itself less the two under it equal to 0, for a line a `sum`;
 // and for a pool a constraint `pool` of every place, named by the box. The "?" is the question of
 // the core's `tell`, and the whole filling the derivation's end, so each answer comes with the
-// steps that a hint and a walkthrough show.
+// steps that a hint and a walkthrough show. The core would pass its limit of work on a
+// figure of thousands, whose rules are taken as equations.
 import {
   type Constraint,
   constraintsLimit,
-  type Derived,
   derive,
   type Problem,
   type Step,
@@ -19,7 +19,8 @@ import {
 import { integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { type Rule, type Spot, toFill } from "./figure.js";
-import { commonNumber, maxNumber } from "./wall.js";
+import { type Equation, narrowed, type Range, settle } from "./large.js";
+import { commonNumber, largeNumber, maxNumber } from "./wall.js";
 
 /** The forms of a figure, as its errors name it. */
 export type Form = "wall" | "magic" | "grid" | "column";
@@ -51,16 +52,61 @@ export interface Figure {
 }
 
 /**
- * The largest number a place to fill may take: the common one, or the kind's largest where a
- * number given, a line's sum or a card of the box passes the common one.
+ * The rules with a place to fill, over the places' variables, the numbers given or known taken to
+ * the totals: a rule whose brick above is given is left out beside a try, as figureProblem says.
  */
-export function largestOf(figure: Pick<Figure, "places" | "rules" | "box">): number {
-  const past = (n: unknown): boolean => typeof n === "number" && n > commonNumber;
-  return figure.places.some((spot) => past(spot.holds)) ||
-    figure.rules.some((rule) => past(rule.total)) ||
-    (figure.box ?? []).some(past)
-    ? maxNumber
-    : commonNumber;
+function rulesOf(
+  figure: Pick<Figure, "places" | "rules">,
+  variable: ReadonlyMap<number, number>,
+  tried = false,
+): Equation[] {
+  return figure.rules.flatMap((rule) => {
+    if (tried && rule.head !== null && !toFill(figure.places[rule.head] as Spot)) return [];
+    const terms: Term[] = [];
+    let total = rule.total;
+    for (const { at, factor } of rule.terms) {
+      const v = variable.get(at);
+      if (v === undefined) total -= factor * ((figure.places[at] as Spot).holds as number);
+      else terms.push({ variable: v, factor });
+    }
+    return terms.length === 0 ? [] : [{ terms, total, by: [rule.clue] }];
+  });
+}
+
+/** The places to fill, by their index, each with its variable. */
+const variablesOf = (places: readonly Spot[]): ReadonlyMap<number, number> =>
+  new Map(
+    places
+      .flatMap((spot, index) => (toFill(spot) ? [index] : []))
+      .map((place, index) => [place, index]),
+  );
+
+/**
+ * The largest number a place to fill may take: the least of the common one, the large one and the
+ * kind's largest that no number given, no line's sum and no card of the box passes, and among whose
+ * numbers the rules leave each place some — the brick over 900 and 800 is past a thousand though no
+ * number told is. A pool's places take its cards alone, a column's digits.
+ */
+export function largestOf(
+  figure: Pick<Figure, "places" | "rules" | "box"> & Partial<Pick<Figure, "once" | "form">>,
+): number {
+  const given = [
+    ...figure.places.map((spot) => spot.holds),
+    ...figure.rules.map((rule) => rule.total),
+    ...(figure.box ?? []),
+  ];
+  const holds = (most: number) => given.every((n) => typeof n !== "number" || n <= most);
+  const enough = [commonNumber, largeNumber, maxNumber].filter(holds);
+  const least = enough[0] ?? maxNumber;
+  if (figure.once === true || figure.form === "column") return least;
+  const variable = variablesOf(figure.places);
+  const rules = rulesOf(figure, variable);
+  const fits = (most: number) =>
+    narrowed(
+      rules,
+      [...variable].map(() => [0, most]),
+    ) !== null;
+  return enough.find(fits) ?? least;
 }
 
 /** A figure as a problem of the core: the places to fill, its variables, and each clue's name. */
@@ -95,8 +141,8 @@ export function figureProblem(
   } = {},
 ): FigureProblem {
   const { tried, fixed } = options;
-  const places = figure.places.flatMap((spot, index) => (toFill(spot) ? [index] : []));
-  const variable = new Map(places.map((place, index) => [place, index]));
+  const variable = variablesOf(figure.places);
+  const places = [...variable.keys()];
   const common = numbers.slice(0, largestOf(figure) + 1);
   const cards =
     figure.box !== null && (figure.once || options.cards === true)
@@ -114,24 +160,13 @@ export function figureProblem(
     constraints.push({ kind: "in", variable: variable.get(place) as number, values: [number] });
     clues.push(TRY);
   }
-  for (const rule of figure.rules) {
-    if (tried !== undefined && rule.head !== null && !toFill(figure.places[rule.head] as Spot)) {
-      continue;
-    }
-    const terms: Term[] = [];
-    let total = rule.total;
-    for (const { at, factor } of rule.terms) {
-      const v = variable.get(at);
-      if (v === undefined) total -= factor * ((figure.places[at] as Spot).holds as number);
-      else terms.push({ variable: v, factor });
-    }
-    if (terms.length === 0) continue;
+  for (const { terms, total, by } of rulesOf(figure, variable, tried !== undefined)) {
     constraints.push(
       terms.every((term) => term.factor === 1)
         ? { kind: "sum", variables: terms.map((term) => term.variable), total }
         : { kind: "linear", terms, relation: "equal", total },
     );
-    clues.push(rule.clue);
+    clues.push(...by);
   }
   if (figure.distinct !== null) {
     const variables = figure.distinct.places.map((place) => variable.get(place) as number);
@@ -159,6 +194,97 @@ export function stepJson(places: readonly Spot[], figure: FigureProblem, step: S
   if ("by" in step) json.by = [...new Set(step.by.map((index) => figure.clues[index] as string))];
   else json.tried = step.tried.map((inner) => stepJson(places, figure, inner));
   return json;
+}
+
+/** What a figure's rules make of its places to fill. */
+export interface Worked {
+  readonly end: "undecided" | "contradiction" | "open" | "solved";
+  /** The number of each place every filling gives one, by the place's index. */
+  readonly numbers: ReadonlyMap<number, number>;
+  /** The places two fillings differ at, by their index. */
+  readonly apart: ReadonlySet<number>;
+  /** The steps that tell the numbers, as the witness writes them. */
+  readonly steps: readonly Json[];
+}
+
+/**
+ * Whether a figure is worked out by its rules as equations: a place of it may take thousands, more
+ * than the core weighs against another place's within its limit. A pool's take its few cards.
+ */
+const isLarge = (figure: Figure): boolean =>
+  !figure.once && figure.form !== "column" && largestOf(figure) > largeNumber;
+
+/**
+ * A figure of thousands worked out. A step writes how many numbers its place lost, not which: a
+ * list of thousands would be most of a module's package and say no more.
+ */
+function workedLarge(figure: Figure, tried: ReadonlyMap<number, number> | null): Worked {
+  const most = largestOf(figure);
+  const places = figure.places.map((spot, index) => {
+    const holds = tried?.get(index);
+    return holds === undefined ? spot : { ...spot, holds };
+  });
+  const variable = variablesOf(places);
+  const open = [...variable.keys()];
+  // Which rules a try leaves out is read off the figure as given: a brick tried is none given.
+  const rules = figure.rules.filter(
+    ({ head }) => tried === null || head === null || toFill(figure.places[head] as Spot),
+  );
+  const step = (place: number, value: number, by: readonly string[]): Json => ({
+    place: (places[place] as Spot).id,
+    lost: most,
+    left: [value],
+    by: [...new Set(by)],
+  });
+  const laid = [...(tried ?? [])];
+  const steps = laid.map(([place, value]) => step(place, value, [TRY]));
+  const none = { numbers: new Map(), apart: new Set<number>(), steps };
+  const broken = rules.some(
+    ({ terms, total }) =>
+      terms.every(({ at }) => !variable.has(at)) &&
+      terms.reduce(
+        (sum, { at, factor }) => sum + factor * ((places[at] as Spot).holds as number),
+        0,
+      ) !== total,
+  );
+  if (broken) return { ...none, end: "contradiction" };
+  const ranges = open.map((): Range => [0, most]);
+  const settled = settle(rulesOf({ places, rules }, variable), ranges);
+  if (settled.end !== "filled") {
+    return { ...none, end: settled.end === "none" ? "contradiction" : "undecided" };
+  }
+  const told = settled.told.map(({ variable: v, value, by }) => ({
+    place: open[v] as number,
+    value,
+    by,
+  }));
+  return {
+    end: told.length === open.length ? "solved" : settled.apart.size > 0 ? "open" : "undecided",
+    numbers: new Map([...laid, ...told.map(({ place, value }) => [place, value] as const)]),
+    apart: new Set([...settled.apart].map((v) => open[v] as number)),
+    steps: [...steps, ...told.map(({ place, value, by }) => step(place, value, by))],
+  };
+}
+
+/** A figure worked out, from the places tried by the rule alone where some are. */
+export function workedOut(
+  figure: Figure,
+  tried: ReadonlyMap<number, number> | null = null,
+  workLimit = constraintsLimit,
+): Worked {
+  if (isLarge(figure)) return workedLarge(figure, tried);
+  const made = figureProblem(figure, tried === null ? {} : { tried });
+  const derived = derive(made.problem, workLimit);
+  const numbers = new Map<number, number>();
+  const apart = new Set<number>();
+  if ("undecided" in derived) return { end: "undecided", numbers, apart, steps: [] };
+  made.places.forEach((place, v) => {
+    const left = derived.domains[v] as readonly number[];
+    if (left.length === 1) numbers.set(place, left[0] as number);
+    else apart.add(place);
+  });
+  const steps = derived.steps.map((step) => stepJson(figure.places, made, step));
+  return { end: derived.end, numbers, apart, steps };
 }
 
 /**
@@ -258,6 +384,28 @@ function fillFault(
   return `a try the rule fills the ${w.figure} from, with ${within}`;
 }
 
+/** The number every filling gives a place and the steps that tell it, or why there is none. */
+function toldOf(
+  figure: Figure,
+  asked: number,
+): { readonly value: number; readonly steps: readonly Json[] } | "undecided" | "untold" | "none" {
+  if (isLarge(figure)) {
+    const { end, numbers, apart, steps } = workedLarge(figure, null);
+    if (end === "contradiction") return "none";
+    const value = numbers.get(asked);
+    if (value !== undefined) return { value, steps };
+    return apart.has(asked) ? "untold" : "undecided";
+  }
+  const made = figureProblem(figure);
+  const told = tell(made.problem, { variable: made.places.indexOf(asked) }, constraintsLimit);
+  if ("undecided" in told) return "undecided";
+  if (told.outcome !== "told") return told.outcome;
+  return {
+    value: told.value,
+    steps: told.steps.map((step) => stepJson(figure.places, made, step)),
+  };
+}
+
 /** The number on the "?" and its derivation, or undefined with its error added. */
 function readValue(
   value: unknown,
@@ -277,21 +425,16 @@ function readValue(
     });
     return undefined;
   }
-  const made = figureProblem(figure);
-  const told = tell(made.problem, { variable: made.places.indexOf(asked) }, constraintsLimit);
-  if ("undecided" in told || told.outcome !== "told") {
-    errors.push({
-      path,
-      message: valueFault(figure, "undecided" in told ? "undecided" : told.outcome),
-    });
+  const told = toldOf(figure, asked);
+  if (typeof told === "string") {
+    errors.push({ path, message: valueFault(figure, told) });
     return undefined;
   }
   if (!valueOk(told.value, box)) {
     errors.push({ path: "/box", message: `a box that holds the answer, ${told.value}` });
     return undefined;
   }
-  const steps = told.steps.map((step) => stepJson(figure.places, made, step));
-  return { asks: "value", at: asked, answer: told.value, witness: { at: id, steps } };
+  return { asks: "value", at: asked, answer: told.value, witness: { at: id, steps: told.steps } };
 }
 
 /** The places tried, each a place to fill and a number of the box; null where it is true. */
@@ -354,21 +497,21 @@ function readPartFill(
     errors.push({ path, message: words(figure).part });
     return undefined;
   }
-  const made = figureProblem(figure);
-  const derived = derive(made.problem, constraintsLimit);
-  if ("undecided" in derived || derived.end === "contradiction") {
-    const outcome = "undecided" in derived ? "undecided" : "none";
+  const worked = workedOut(figure);
+  // A place neither told nor shown to differ is one the figure's size leaves undecided.
+  const loose = open.filter((at) => !worked.numbers.has(at));
+  if (worked.end === "contradiction" || loose.some((at) => !worked.apart.has(at))) {
+    const outcome = worked.end === "contradiction" ? "none" : "undecided";
     errors.push({ path, message: valueFault(figure, outcome) });
     return undefined;
   }
-  const loose = open.filter((at) => derived.domains[made.places.indexOf(at)]?.length !== 1);
   if (loose.length > 0) {
     const ids = loose.map((at) => (figure.places[at] as Spot).id).join(", ");
     const part = figure.form === "column" ? "column" : "line";
     errors.push({ path, message: `a ${part} with one filling: two fillings differ at ${ids}` });
     return undefined;
   }
-  return fillingGoal(figure, made, derived, open, box, errors);
+  return fillingGoal(figure, worked, open, box, errors);
 }
 
 /** Every place to fill filled, and the derivation, or undefined with its error added. */
@@ -390,35 +533,28 @@ function readFill(
   }
   const tried = readTried(value, figure, box, errors);
   if (tried === undefined) return undefined;
-  const made = figureProblem(figure, tried === null ? {} : { tried });
-  const derived = derive(made.problem, constraintsLimit);
-  if ("undecided" in derived || derived.end !== "solved") {
-    const why = "undecided" in derived ? "undecided" : (derived.end as "open" | "contradiction");
-    errors.push({ path, message: fillFault(figure, tried !== null, why) });
+  const worked = workedOut(figure, tried);
+  if (worked.end !== "solved") {
+    errors.push({ path, message: fillFault(figure, tried !== null, worked.end) });
     return undefined;
   }
-  return fillingGoal(figure, made, derived, made.places, box, errors);
+  const places = [...variablesOf(figure.places).keys()];
+  return fillingGoal(figure, worked, places, box, errors);
 }
 
 /**
- * The goal fill of the places given, each with the one number its derivation leaves it, and the
- * derivation as its witness; or undefined with its error added where the box lacks a number or the
+ * The goal fill of the places given, each with the one number the figure's rules leave it, and the
+ * steps to them as its witness; or undefined with its error added where the box lacks a number or the
  * places hold nothing to write.
  */
 function fillingGoal(
   figure: Figure,
-  made: FigureProblem,
-  derived: Extract<Derived, { end: string }>,
+  worked: Worked,
   asked: readonly number[],
   box: readonly number[],
   errors: SceneError[],
 ): Goal | undefined {
-  const filling = new Map(
-    asked.map((place) => [
-      place,
-      (derived.domains[made.places.indexOf(place)] as readonly number[])[0] as number,
-    ]),
-  );
+  const filling = new Map(asked.map((place) => [place, worked.numbers.get(place) as number]));
   // A carry place a column fills with no ten carried needs no card: it is left empty.
   const written = [...filling].filter(([place, n]) => n !== 0 || !isCarry(figure, place));
   // Carries of no ten alone are nothing to write: the state the scene starts from would meet it.
@@ -439,7 +575,7 @@ function fillingGoal(
   }
   const witness = {
     places: asked.map((place) => (figure.places[place] as Spot).id),
-    steps: derived.steps.map((step) => stepJson(figure.places, made, step)),
+    steps: worked.steps,
   };
   return { asks: "fill", filling, witness };
 }

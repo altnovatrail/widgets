@@ -2,7 +2,7 @@
 // the form of a scene's key, with the parts they share. It follows the conventions of the module
 // format's schemas, so that a validator in Go reads it as one in JavaScript does; a scene that the
 // kind refuses for a reason a schema cannot say — tiles not one more than the boxes, given numbers
-// that do not tell every tile or disagree, a number in or out of a box past 0 to 1000, a division
+// that do not tell every tile or disagree, a number in or out of a box past 0 to 10,000, a division
 // that leaves something over, a box asked that would do nothing, a row of options holding two cards
 // that do what the box asked does, a turned box given that is not the opposite of its box or a
 // turned row not as long as the chain, more places to fill than a chain fills, two "?", a fork whose
@@ -30,7 +30,7 @@ import { maxBox, maxPut, maxStart, maxTo, thingsSchema } from "./things.js";
 import { maxHops, maxStates, minStates } from "./walk.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.11";
+export const version = "1.12";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {

@@ -25,8 +25,8 @@ export const letterPattern = /^[A-Z]$/;
 /** The fewest and the most operands of a sum, the most cells of an operand and of the result. */
 export const minOperands = 2;
 export const maxOperands = 3;
-export const maxOperandCells = 3;
-export const maxResultCells = 3;
+export const maxOperandCells = 4;
+export const maxResultCells = 4;
 
 /** The most cells hidden — empty, the "?" or a star — and letters together, as the topic holds them. */
 export const maxUnknowns = 6;
@@ -146,8 +146,8 @@ function columnRule(
 }
 
 /**
- * The column: its sign, + or -; its operands, 2 or 3 on a sum and 2 on a difference, each of 1 to 3
- * cells; and its result, of 1 to 3, each row from the left; at most one "?", at most six cells
+ * The column: its sign, + or -; its operands, 2 or 3 on a sum and 2 on a difference, each of 1 to 4
+ * cells; and its result, of 1 to 4, each row from the left; at most one "?", at most six cells
  * hidden and letters together. Its places are the carry places from the left, then the cells, the
  * rows from the top, each from the left; a column whose every cell is given holds, as its sign says.
  */
