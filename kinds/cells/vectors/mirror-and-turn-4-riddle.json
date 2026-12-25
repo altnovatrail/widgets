@@ -1,9 +1,9 @@
 {
-  "description": "The riddle of the lesson of mirrors and turns of grade 4: a napkin of 6 by 6 folded corner onto corner along d1, the top right half over the bottom left one, and a hole punched on E2, the paper only shown. Three pictures: A the hole copied along its row, as over an upright line, B row and column changed, on B5, the key, C copied up its column.",
+  "description": "The riddle of the lesson of mirrors and turns of grade 4: a sheet of 4 by 4 folded corner onto corner along d1, the top right half over the bottom left one, and a hole punched on C1, the paper only shown. Three pictures: A the hole copied along its row, as over an upright line, B row and column changed, on A3, the key, C copied up its column, as over a level one.",
   "scene": {
     "sheet": {
-      "rows": 6,
-      "cols": 6
+      "rows": 4,
+      "cols": 4
     },
     "view": "flat",
     "operations": {
@@ -17,33 +17,33 @@
       {
         "id": "a",
         "sheet": {
-          "rows": 6,
-          "cols": 6,
+          "rows": 4,
+          "cols": 4,
           "punches": {
-            "E2": {},
-            "E5": {}
+            "C1": {},
+            "C4": {}
           }
         }
       },
       {
         "id": "b",
         "sheet": {
-          "rows": 6,
-          "cols": 6,
+          "rows": 4,
+          "cols": 4,
           "punches": {
-            "B5": {},
-            "E2": {}
+            "A3": {},
+            "C1": {}
           }
         }
       },
       {
         "id": "c",
         "sheet": {
-          "rows": 6,
-          "cols": 6,
+          "rows": 4,
+          "cols": 4,
           "punches": {
-            "B2": {},
-            "E2": {}
+            "B1": {},
+            "C1": {}
           }
         }
       }
@@ -58,7 +58,7 @@
         ],
         "punches": [
           {
-            "cell": "E2"
+            "cell": "C1"
           }
         ]
       }
@@ -108,7 +108,7 @@
         "move": {
           "paper": {
             "punch": {
-              "cell": "E2"
+              "cell": "C1"
             }
           }
         },
@@ -121,7 +121,7 @@
                 "lay": "top"
               }
             ],
-            "punches": ["E2"],
+            "punches": ["C1"],
             "opened": 0
           },
           "option": null
@@ -141,7 +141,7 @@
                 "lay": "top"
               }
             ],
-            "punches": ["E2"],
+            "punches": ["C1"],
             "opened": 0
           },
           "option": "a"
@@ -161,7 +161,7 @@
                 "lay": "top"
               }
             ],
-            "punches": ["E2"],
+            "punches": ["C1"],
             "opened": 0
           },
           "option": "b"
@@ -199,7 +199,7 @@
         "move": {
           "paper": {
             "punch": {
-              "cell": "E2"
+              "cell": "C1"
             }
           }
         },
@@ -212,7 +212,7 @@
                 "lay": "top"
               }
             ],
-            "punches": ["E2"],
+            "punches": ["C1"],
             "opened": 0
           },
           "option": null
@@ -234,7 +234,7 @@
                 "lay": "top"
               }
             ],
-            "punches": ["E2"],
+            "punches": ["C1"],
             "opened": 1
           },
           "option": null
@@ -251,7 +251,7 @@
         {
           "option": "a",
           "fits": false,
-          "differs": ["B5", "E5"]
+          "differs": ["A3", "C4"]
         },
         {
           "option": "b",
@@ -261,7 +261,7 @@
         {
           "option": "c",
           "fits": false,
-          "differs": ["B2", "B5"]
+          "differs": ["A3", "B1"]
         }
       ]
     }

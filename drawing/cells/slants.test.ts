@@ -221,34 +221,74 @@ describe("the part of a slanting line", () => {
   });
 });
 
+describe("paper laid folded and punched from the start", () => {
+  const holes = (name: string) => {
+    const scene = named(name);
+    const at = flatLayout(scene, PANEL);
+    const state = kind.start(scene);
+    return { scene, state, at, shown: flatShown(scene, state, at) };
+  };
+
+  test("shows the triangle with its fold closed and each hole in its shape, and takes no tap", () => {
+    const { scene, state, at, shown } = holes("mirror-and-turn-cells-caterpillar-lid");
+    expect(lies(scene, state)).toEqual(["d2 closed"]);
+    expect(shown.figures.filter(({ look }) => look === "flat-paper-half")).toHaveLength(5);
+    expect(shown.holes.map(({ figures }) => figures.map(({ el }) => el))).toEqual([
+      ["rect"],
+      ["circle"],
+    ]);
+    // The pictures alone answer a tap, in words.
+    expect(targets(scene, at, state).filter(({ id }) => !id.startsWith("option-"))).toEqual([]);
+    const named = flatParts(scene, state, at, "en");
+    expect(named.map(({ id }) => id)).not.toContain("unfold");
+    const look = (id: string) => named.find((p) => p.id === id)?.look;
+    expect([look("A2"), look("D1")]).toEqual([
+      "folded over, punched, square",
+      "folded over, punched",
+    ]);
+  });
+
+  test.each([
+    ["mirror-and-turn-cells-long-bookmark", ["d1 closed"], 1],
+    ["mirror-and-turn-cells-lantern-side", ["d1 closed", "d2 closed"], 2],
+    ["mirror-and-turn-cells-blue-snowflake", ["d1 closed", "d2 closed"], 1],
+  ])("lays %s so too", (name, folds, count) => {
+    const { scene, state, shown } = holes(name);
+    expect(lies(scene, state)).toEqual(folds);
+    expect(shown.holes).toHaveLength(count);
+  });
+});
+
 describe("the holes an option of a fork supposes", () => {
   const fork = named("mirror-and-turn-4-fork");
   const at = flatLayout(fork, PANEL);
-  const forked = (...moves: Move[]) => stateAfter(fork, fold("d1"), punch("D1"), ...moves);
+  const forked = (...moves: Move[]) => stateAfter(fork, fold("d2"), punch("E6"), ...moves);
   const rings = (state: State) =>
     flatShown(fork, state, at).figures.filter(({ look }) => look === "flat-stop");
 
   test("lie on the open sheet, those where none comes ringed", () => {
-    const wrong = forked(suppose("D1", "D6"));
+    const wrong = forked(suppose("E1", "E6"));
     expect(flatShown(fork, wrong, at).holes).toHaveLength(2);
-    const box = at.cells[23] ?? { x: 0, y: 0, width: 0, height: 0 };
+    const box = at.cells[24] ?? { x: 0, y: 0, width: 0, height: 0 };
     expect(rings(wrong)).toMatchObject([{ x: box.x + 2, y: box.y + 2, width: box.width - 4 }]);
     const look = (id: string, lang: "en" | "ru") =>
       flatParts(fork, wrong, at, lang).find((p) => p.id === id)?.look;
-    expect([look("D6", "en"), look("D1", "en"), look("A4", "en")]).toEqual([
+    expect([look("E1", "en"), look("E6", "en"), look("A2", "en")]).toEqual([
       "a hole where none comes",
       "punched",
       "",
     ]);
-    expect(look("D6", "ru")).toBe("дырка, которой здесь не будет");
-    expect(lies(fork, wrong)).toEqual(["d1 opened"]);
+    expect(look("E1", "ru")).toBe("дырка, которой здесь не будет");
+    expect(lies(fork, wrong)).toEqual(["d2 opened"]);
+    // The third option's hole is where a half turn of the sheet would lay it.
+    expect(rings(forked(suppose("B1", "E6")))).toHaveLength(1);
   });
 
   test("have no ring where the paper opens to the same, and name no part of the move", () => {
-    const right = forked(suppose("A4", "D1"));
+    const right = forked(suppose("A2", "E6"));
     expect(rings(right)).toEqual([]);
     expect(flatShown(fork, right, at).holes).toHaveLength(2);
     expect(rings(forked(unfold))).toEqual([]);
-    expect(moveParts(fork, suppose("A4"))).toEqual([]);
+    expect(moveParts(fork, suppose("A2"))).toEqual([]);
   });
 });

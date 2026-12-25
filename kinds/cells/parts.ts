@@ -127,8 +127,8 @@ export const cardPart = (n: number): string => `card-${n}`;
 /**
  * The parts of a pile, its leaves in the scene's order, the places of its row and "It cannot be
  * told", of the clear cards laid on the sheet, each card, and, of paper which opens fold by fold,
- * the slanting lines of paper folded along no straight one, and the button that opens a fold and the
- * arrow back, but where the paper is only shown.
+ * the slanting lines of paper folded along no straight one or laid folded from the start, and the
+ * button that opens a fold and the arrow back, but where the paper is only shown.
  */
 function layerParts(scene: Scene): Part[] {
   const pile = optionsOf(scene, PILE) as PileOptions | undefined;
@@ -141,7 +141,7 @@ function layerParts(scene: Scene): Part[] {
       : []),
     ...(pile?.untold === true ? [{ id: UNTOLD_PART, of: "untold" } as const] : []),
     ...(cards?.cards ?? []).map((_, i): Part => ({ id: cardPart(i + 2), of: "card" })),
-    ...(paper?.drawn?.length === 0 ? (paper.slants ?? []) : []).map(
+    ...(paper?.drawn?.length === 0 || paper?.laid !== undefined ? (paper.slants ?? []) : []).map(
       (id): Part => ({ id, of: "crease" }),
     ),
     ...(paper?.unfold === undefined || paper.shown === true

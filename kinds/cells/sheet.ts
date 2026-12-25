@@ -47,23 +47,27 @@ export interface Mark {
 export const signs = ["sun", "star", "heart", "diamond"] as const;
 
 /**
- * The shapes a punch cuts: a sign, or a corner of its cell snipped off, the top left one upright,
- * so that a corner of folded paper opens as the hole or the notch its layers make.
+ * The shapes a punch cuts: a sign, a square or a cross, which look the same however their layer
+ * lies, or a corner of its cell snipped off, the top left one upright, so that a corner of folded
+ * paper opens as the hole or the notch its layers make.
  */
-export const cutShapes = [...signs, "corner"] as const;
+export const cutShapes = [...signs, "square", "cross", "corner"] as const;
 export type Sign = (typeof cutShapes)[number];
 
 /**
- * How each sign looks the same: in a mirror, its left and right changed, and after a half turn. A
- * star with a point up and a heart with its tip down are the same in a mirror, a diamond after a
- * half turn too; the sun is drawn with a face, which neither leaves as it was.
+ * How each sign looks the same: in a mirror, its left and right changed, and after how many quarter
+ * turns. A star with a point up and a heart with its tip down are the same in a mirror, a diamond
+ * after a half turn too, a square and a cross after a quarter; the sun is drawn with a face, which
+ * neither leaves as it was.
  */
-const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly half: boolean }>> = {
-  sun: { mirror: false, half: false },
-  star: { mirror: true, half: false },
-  heart: { mirror: true, half: false },
-  diamond: { mirror: true, half: true },
-  corner: { mirror: false, half: false },
+const symmetric: Readonly<Record<Sign, { readonly mirror: boolean; readonly turns: number }>> = {
+  sun: { mirror: false, turns: 4 },
+  star: { mirror: true, turns: 4 },
+  heart: { mirror: true, turns: 4 },
+  diamond: { mirror: true, turns: 2 },
+  square: { mirror: true, turns: 1 },
+  cross: { mirror: true, turns: 1 },
+  corner: { mirror: false, turns: 4 },
 };
 
 /**
@@ -119,7 +123,7 @@ export function signLies(mark: SignMark): { readonly turned: number; readonly mi
   // A corner mirrored is the next one as clock hands go, so which corner is off is all it shows.
   if (mark.sign === "corner") return { turned: (turned + (mirrored ? 1 : 0)) % 4, mirrored: false };
   const same = symmetric[mark.sign];
-  return { turned: turned % (same.half ? 2 : 4), mirrored: mirrored && !same.mirror };
+  return { turned: turned % same.turns, mirrored: mirrored && !same.mirror };
 }
 
 /**

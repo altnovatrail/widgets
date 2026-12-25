@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R298.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R299.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6865,3 +6865,18 @@
 — *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-train-4.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.
 
 — *Consequence:* `kinds/dots/` — the scale, the measures, the areas, the two sticks, the stroke, the plane figure, the supposition, the scene, the kind, the schema, the handles and the vectors `lengths-4-*`, `area-4-*`, `matchsticks-4-*`, `paths-4-*` with their refusals; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`, whose row of the way round one of equal figures is closed.
+
+## Paper of `cells` that lies folded from the start
+
+**R298. A scene of `cells` whose paper is only shown may lay it folded and punched from the start, `"laid": {"folds": [...], "punches": [...]}`, and a punch cuts a square and a cross too, shapes that look the same however their layer lies. The goal's statement then has the very folds and punches laid.**
+
+— *Why:* a task solved alone of the lesson of mirrors and turns of grade 4 leaves to its picture which corner goes over and where the holes are, as the topic's own tasks do. A lesson's step lays its paper by its view, but a task has no view, so its paper opened whole and blank, and the statement had to be written anew in words and pass the topic's checks again. The tasks punch a square beside a round hole, or a cross; a star in their place turns from layer to layer, one thing more to look at than the task asks.
+
+— *Rejected:*
+- the paper laid by the goal's own folds, with a word alone in the scene — the operation reads no goal, and paper with no goal could not lie so;
+- moves of the start, played as the scene opens — a list any operation could stand in, for one that needs it;
+- paper laid so in the learner's hands — they would open what they never folded, and nothing would take it back to the open sheet;
+- a square and a cross among the signs of a mark — no card and no clear sheet of a task carries one;
+- a cross drawn aslant — at a picture's size it reads as a crossed-out cell.
+
+— *Consequence:* `kinds/cells/paper.ts`; `kinds/cells/punch.ts`; `kinds/cells/sheet.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/slant.test.ts`; `kinds/cells/layers.test.ts`; `kinds/cells/vectors/mirror-and-turn-4-*.json`, `mirror-and-turn-cells-*.json`, `paper-laid*.json`; `drawing/cells/flatSigns.ts`; `drawing/cells/text.ts`; `drawing/cells/slants.test.ts`; `drawing/cells/flatSigns.test.ts`; `template/cells-mirror-and-turn-4.engines.test.ts`; `docs/architecture.md`.

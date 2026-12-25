@@ -24,7 +24,7 @@ import type { Move, Scene } from "../../kinds/cells/kind.js";
 import type { PaperOptions } from "../../kinds/cells/paper.js";
 import { UNDO_PART, UNFOLD_PART } from "../../kinds/cells/parts.js";
 import { type PaperAs, shapeAt } from "../../kinds/cells/punch.js";
-import type { SignMark, State } from "../../kinds/cells/sheet.js";
+import { type SignMark, type State, signLies } from "../../kinds/cells/sheet.js";
 import { isOpen, type Kept, keptOf, keptSteps } from "../../kinds/cells/unfold.js";
 import type { Device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
@@ -36,7 +36,7 @@ import { foldMove, tabSide } from "./fold.js";
 import { type GridLine, gridLine } from "./geometry.js";
 import { type Extent, type Picture, type Place, paperExtent, picture } from "./picture.js";
 import { type Crease, creaseBand, creaseBox, creasePath, creasesOf, openedPath } from "./slants.js";
-import { flatWords, type Language, lineLabel, text } from "./text.js";
+import { flatWords, type Language, lineLabel, signLiesSaid, text } from "./text.js";
 
 /** Whether the scene allows paper. */
 export const papers = (scene: Scene): boolean =>
@@ -302,12 +302,24 @@ export function paperShown(
   return { figures: [...figures, ...lines, ...creases, ...wrong], stamps };
 }
 
-/** What a cell of the paper says of it: folded over, no paper, its layers where asked, punched. */
+/** The shape of a hole in words, as it lies; none of a round one. */
+function shapeSaid(mark: SignMark, lang: Language): readonly string[] {
+  const { turned, mirrored } = signLies(mark);
+  return mark.sign === undefined
+    ? []
+    : [flatWords(lang).signs[mark.sign], ...signLiesSaid(turned, mirrored, lang)];
+}
+
+/**
+ * What a cell of the paper says of it: folded over, no paper, its layers where asked, punched, and
+ * the shape of a hole that is not round, as it lies there.
+ */
 export function paperLook(
   shown: Picture | undefined,
   cell: number,
   lang: Language,
   counts = true,
+  shape: SignMark = {},
 ): string[] {
   const place = shown?.places[cell];
   if (place === undefined || place.hole) return [];
@@ -317,6 +329,7 @@ export function paperLook(
     ...(counts && place.layers > 1 ? [said.layers(place.layers)] : []),
     ...(place.half === undefined ? [] : [said.half]),
     ...(place.wrong === true ? [said.wrongHole] : place.punched ? [said.punched] : []),
+    ...(place.punched ? shapeSaid(shape, lang) : []),
   ];
 }
 

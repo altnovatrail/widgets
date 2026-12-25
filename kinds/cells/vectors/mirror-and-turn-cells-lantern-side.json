@@ -1,0 +1,257 @@
+{
+  "description": "A red sheet of 4 by 4 folded along both slanting lines, the top right half over, then the bottom one up, and punched twice near one edge, round on B1 and square on C1, four layers under each; the paper lies so from the start and is only shown. Five pictures, A the key, eight holes; B and D holes of one shape in the place of the other, C one fold alone, E both across an upright line.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1", "d2"],
+        "unfold": true,
+        "shown": true,
+        "punches": 2,
+        "laid": {
+          "folds": [
+            {
+              "line": "d1",
+              "lay": "top"
+            },
+            {
+              "line": "d2",
+              "lay": "bottom"
+            }
+          ],
+          "punches": ["B1", "C1"]
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "A2": {},
+            "D3": {},
+            "C4": {},
+            "C1": {
+              "sign": "square"
+            },
+            "A3": {
+              "sign": "square"
+            },
+            "D2": {
+              "sign": "square"
+            },
+            "B4": {
+              "sign": "square"
+            }
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "A3": {},
+            "C4": {},
+            "D2": {},
+            "C1": {
+              "sign": "square"
+            },
+            "A2": {
+              "sign": "square"
+            },
+            "B4": {
+              "sign": "square"
+            },
+            "D3": {
+              "sign": "square"
+            }
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "D3": {},
+            "C1": {
+              "sign": "square"
+            },
+            "D2": {
+              "sign": "square"
+            }
+          }
+        }
+      },
+      {
+        "id": "d",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "D3": {},
+            "A3": {},
+            "B4": {},
+            "C1": {
+              "sign": "square"
+            },
+            "D2": {
+              "sign": "square"
+            },
+            "A2": {
+              "sign": "square"
+            },
+            "C4": {
+              "sign": "square"
+            }
+          }
+        }
+      },
+      {
+        "id": "e",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "B4": {},
+            "C1": {
+              "sign": "square"
+            },
+            "C4": {
+              "sign": "square"
+            }
+          }
+        }
+      }
+    ],
+    "options_tap": false,
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "d1",
+            "lay": "top"
+          },
+          {
+            "line": "d2",
+            "lay": "bottom"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "B1"
+          },
+          {
+            "cell": "C1",
+            "sign": "square"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [
+          {
+            "line": "d1",
+            "lay": "top"
+          },
+          {
+            "line": "d2",
+            "lay": "bottom"
+          }
+        ],
+        "punches": ["B1", "C1"],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              },
+              {
+                "line": "d2",
+                "lay": "bottom"
+              }
+            ],
+            "punches": ["B1", "C1"],
+            "opened": 1
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "a"
+        },
+        "refused": "no-tap"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-a"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "b",
+          "fits": false,
+          "differs": ["A2", "A3", "D2", "D3"]
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A2", "A3", "B4", "C4"]
+        },
+        {
+          "option": "d",
+          "fits": false,
+          "differs": ["A2", "A3", "B4", "C4"]
+        },
+        {
+          "option": "e",
+          "fits": false,
+          "differs": ["A2", "A3", "B4", "C4", "D2", "D3"]
+        }
+      ]
+    }
+  }
+}

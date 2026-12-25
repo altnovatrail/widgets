@@ -52,6 +52,8 @@ export interface PaperOptions extends Lines {
    * learner and the search none.
    */
   readonly shown?: true;
+  /** The paper such a scene starts with, folded and punched, as its state keeps it. */
+  readonly laid?: Json;
 }
 
 function refuse(reason: string): Played<State> {
@@ -158,6 +160,41 @@ const foldRead = ({ line, lay }: Readonly<Record<string, unknown>>): Fold => ({
   lay: typeof lay === "string" ? lay : "",
 });
 
+/**
+ * The paper a scene lays folded and punched from the start, by the folds and the punches of the
+ * learner's own moves, or undefined with the error of the first the paper refuses.
+ */
+function laidFrom(
+  sheet: Sheet,
+  options: PaperOptions,
+  value: unknown,
+  path: string,
+  errors: SceneError[],
+): Json | undefined {
+  const before = errors.length;
+  const o = object(value, path, errors, ["folds", "punches"]);
+  let state: State = { marks: {}, paper: keptStart };
+  for (const member of ["folds", "punches"] as const) {
+    const at = pointer(path, member);
+    const items = o === undefined ? undefined : array(o[member], at, errors, 1);
+    for (const [i, item] of (items ?? []).entries()) {
+      if (errors.length > before) return undefined;
+      const move = {
+        [member === "folds" ? "fold" : "punch"]: member === "folds" ? item : { cell: item },
+      };
+      const played = paper.play(sheet, options, state, move as Json);
+      if (played.ok) state = played.state;
+      else {
+        errors.push({
+          path: pointer(at, i),
+          message: `a move the paper takes, where it refuses ${played.reason}`,
+        });
+      }
+    }
+  }
+  return errors.length > before ? undefined : state.paper;
+}
+
 /** The parameters that give a slanting line, as the kind's schema tells them. */
 const slantGiven: Schema = {
   properties: {
@@ -188,6 +225,29 @@ export const paper: Operation<PaperOptions> = {
             "Only true, on paper that opens fold by fold: the paper is only shown, as a lesson's step lays it or a fork's option opens it, with no button under it and no tap on it, and the search plays none of its moves; a goal then stands beside a task's options alone.",
           const: true,
         },
+        laid: {
+          description:
+            "On paper only shown, how it lies at the start, folded and punched, for a scene no step lays and a task's picture shows so: a goal of paper as a statement leaves it then has these folds and punches.",
+          type: "object",
+          properties: {
+            folds: {
+              description: "The folds made, in their order.",
+              type: "array",
+              items: closed("A fold made.", foldMembers),
+              minItems: 1,
+            },
+            punches: {
+              description: "The places punched through every layer.",
+              type: "array",
+              items: { description: "A place punched.", $ref: "#/$defs/cell" },
+              minItems: 1,
+              maxItems: maxPunches,
+              uniqueItems: true,
+            },
+          },
+          required: ["folds", "punches"],
+          unevaluatedProperties: false,
+        },
         punches: {
           description:
             "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
@@ -209,7 +269,7 @@ export const paper: Operation<PaperOptions> = {
           uniqueItems: true,
         },
       },
-      dependentRequired: { punches: ["unfold"], shown: ["unfold"] },
+      dependentRequired: { punches: ["unfold"], shown: ["unfold"], laid: ["shown"] },
       if: slantGiven,
       // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
       then: {
@@ -338,7 +398,7 @@ export const paper: Operation<PaperOptions> = {
 
   read(value: unknown, sheet: Sheet, path: string, errors: SceneError[]) {
     const before = errors.length;
-    const o = object(value, path, errors, [], ["lines", "unfold", "punches", "shown"]);
+    const o = object(value, path, errors, [], ["lines", "unfold", "punches", "shown", "laid"]);
     const lines = gridLines(sheet).map(({ name }) => ({
       name,
       vertical: name.startsWith("v"),
@@ -364,12 +424,27 @@ export const paper: Operation<PaperOptions> = {
           o.shown === true ? "paper only shown that opens fold by fold" : "true, or left out",
       });
     }
+    const lies = o !== undefined && Object.hasOwn(o, "laid");
+    if (lies && !shown) {
+      errors.push({
+        path: pointer(path, "laid"),
+        message:
+          "paper laid folded that is not only shown: the learner folds it from the open sheet",
+      });
+    }
+    /** The paper's options, with how it lies at the start where the scene says so. */
+    const withLaid = (options: PaperOptions): PaperOptions | undefined => {
+      if (errors.length > before) return undefined;
+      if (!lies) return options;
+      const laid = laidFrom(sheet, options, o.laid, pointer(path, "laid"), errors);
+      return laid === undefined ? undefined : { ...options, laid };
+    };
     const unfold = {
       ...(opens && punches !== undefined ? { unfold: punches } : {}),
       ...(shown ? { shown } : {}),
     };
     if (o?.lines === undefined) {
-      return errors.length > before ? undefined : { lines, ...unfold };
+      return withLaid({ lines, ...unfold });
     }
     const linesPath = pointer(path, "lines");
     const given: string[] = [];
@@ -407,14 +482,12 @@ export const paper: Operation<PaperOptions> = {
         message: "slanting lines alone on a sheet that is no square: a straight fold makes it one",
       });
     }
-    return errors.length > before
-      ? undefined
-      : {
-          lines,
-          drawn: lines.filter((line) => given.includes(line.name)),
-          ...(aslant.length === 0 ? {} : { slants: aslant }),
-          ...unfold,
-        };
+    return withLaid({
+      lines,
+      drawn: lines.filter((line) => given.includes(line.name)),
+      ...(aslant.length === 0 ? {} : { slants: aslant }),
+      ...unfold,
+    });
   },
 
   // The table lays no fold aslant.
@@ -430,7 +503,8 @@ export const paper: Operation<PaperOptions> = {
   // Paper only shown brings no goal closer: the kind gives the search none of its moves.
   shows: (options) => options.shown === true,
 
-  start: (_sheet, options): Json => (options.unfold === undefined ? { folded: {} } : keptStart),
+  start: (_sheet, options): Json =>
+    options.laid ?? (options.unfold === undefined ? { folded: {} } : keptStart),
 
   play(sheet: Sheet, options: PaperOptions, state: State, move: Json): Played<State> {
     const errors: SceneError[] = [];

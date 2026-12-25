@@ -1,7 +1,7 @@
 // The goal of a sheet folded and punched as a statement does it, then opened: which picture shows
 // its holes. The statement's folds are played by paper's own rules, and each punch goes through
-// every layer at its place; a punch cuts a shape — round, a star, a heart, a diamond —, and each
-// hole of the open sheet shows the shape as its layer lay, mirrored by every fold that laid it
+// every layer at its place; a punch cuts a shape — round, a star, a square —, and each hole of the
+// open sheet shows the shape as its layer lay, mirrored by every fold that laid it
 // over. Beside a task's options, each a picture of the open sheet, the one that shows those holes
 // is the key.
 import { array, integer, object, pointer } from "../../cores/json.js";
@@ -21,7 +21,7 @@ import {
   type State,
   signShown,
 } from "./sheet.js";
-import { keptOf, maxFolds, maxPunches } from "./unfold.js";
+import { type Kept, keptOf, keptStart, maxFolds, maxPunches } from "./unfold.js";
 
 export interface PaperAs {
   /** The holes of the open sheet, by the cell's index, each of its shape as the open sheet shows it. */
@@ -190,7 +190,7 @@ function keptPlays(
     });
     return undefined;
   }
-  let state: State = { marks: {}, paper: paper.start?.(sheet, options) as Json };
+  let state: State = { marks: {}, paper: keptStart };
   const moves = [
     ...folds.map(({ line, lay }) => ({ fold: { line, lay } })),
     ...punches.map(({ cell }) => ({ punch: { cell } })),
@@ -213,10 +213,28 @@ function keptPlays(
   return true;
 }
 
+/** Whether the scene lays its paper by the statement's own folds, in its order, and punches. */
+function sameLaid(
+  sheet: Sheet,
+  laid: Json,
+  folds: readonly Fold[],
+  cuts: ReadonlyMap<number, SignMark>,
+): boolean {
+  const kept = keptOf(sheet, { marks: {}, paper: laid });
+  return kept !== undefined && liesAs(kept, folds, cuts);
+}
+
+/** Whether paper is folded by the folds, in their order, and punched at the places. */
+const liesAs = (kept: Kept, folds: readonly Fold[], cuts: ReadonlyMap<number, SignMark>): boolean =>
+  kept.folds.length === folds.length &&
+  kept.folds.every(({ line, lay }, i) => line === folds[i]?.line && lay === folds[i]?.lay) &&
+  kept.punches.length === cuts.size &&
+  kept.punches.every((place) => cuts.has(place));
+
 const turnAndMirror: Record<string, Schema> = {
   sign: {
     description:
-      "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
+      "The shape the punch cuts, a sign, a square or a cross, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
     enum: [...cutShapes],
   },
   turned: {
@@ -370,6 +388,13 @@ export const paperAs: Goal<PaperAs> = {
     const punches = o.punches as readonly { readonly cell: string }[];
     const opens = scene?.unfold !== undefined;
     if (opens && !keptPlays(sheet, scene, folds, punches, path, errors)) return undefined;
+    if (scene?.laid !== undefined && !sameLaid(sheet, scene.laid, folds, punched.cuts)) {
+      errors.push({
+        path,
+        message: "the folds and the punches the scene's paper is laid with, which these are not",
+      });
+      return undefined;
+    }
     return {
       ...punched,
       punches: punches.length,
@@ -385,15 +410,7 @@ export const paperAs: Goal<PaperAs> = {
     if (goal.opened !== undefined) {
       const kept = keptOf(sheet, state);
       return (
-        kept !== undefined &&
-        kept.opened === goal.opened &&
-        kept.folds.length === goal.folds.length &&
-        kept.folds.every((fold, i) => {
-          const asked = goal.folds[i];
-          return fold.line === asked?.line && fold.lay === asked.lay;
-        }) &&
-        kept.punches.length === goal.cuts.size &&
-        kept.punches.every((place) => goal.cuts.has(place))
+        kept !== undefined && kept.opened === goal.opened && liesAs(kept, goal.folds, goal.cuts)
       );
     }
     const punched = punchedOf(sheet, state);

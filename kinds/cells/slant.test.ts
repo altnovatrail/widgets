@@ -246,6 +246,119 @@ describe("the open sheet an option supposes", () => {
   });
 });
 
+describe("the lesson of mirrors and turns of grade 4", () => {
+  const vector = (name: string) =>
+    JSON.parse(readFileSync(new URL(`./vectors/${name}.json`, import.meta.url), "utf8"));
+  const sceneOf = (name: string): Scene => read(vector(name).scene);
+  const packet = [fold("d1"), fold("d2"), punch("F3")];
+
+  test("asks the key's sheet with one fold opened and then with both, and no state beside", () => {
+    const [half, open] = ["mirror-and-turn-4-key-half", "mirror-and-turn-4-key-open"].map(sceneOf);
+    if (half === undefined || open === undefined) throw new Error("no scenes");
+    const key = sceneOf("mirror-and-turn-4-key");
+    const met = [packet, [...packet, unfold], [...packet, unfold, unfold]].map((moves) => {
+      const state = played(key, ...moves) as State;
+      return [half, open].map((step) => cells.meets(step, state));
+    });
+    expect(met).toEqual([
+      [false, false],
+      [true, false],
+      [false, true],
+    ]);
+  });
+
+  test("lays each option of the fork on the sheet, the true pair where the paper opens", () => {
+    const fork = sceneOf("mirror-and-turn-4-fork");
+    const single = [fold("d2"), punch("E6")];
+    expect(showing(fork, ...single, unfold)).toEqual(["A2", "E6"]);
+    for (const holes of [
+      ["E1", "E6"],
+      ["A2", "E6"],
+      ["B1", "E6"],
+    ]) {
+      expect(played(fork, ...single, suppose(...holes))).toMatchObject({
+        paper: { opened: 1, supposed: holes },
+      });
+    }
+  });
+
+  test("gives its riddle and its last stage one key, B", () => {
+    for (const name of ["mirror-and-turn-4-riddle", "mirror-and-turn-4-box"]) {
+      expect(proofJson(prove(cells, vector(name).scene, "0"))).toMatchObject({
+        key: ["option-b"],
+      });
+    }
+  });
+});
+
+describe("paper laid folded and punched from the start", () => {
+  const folds = [{ line: "d1", lay: "top" }];
+  const laid = (more: object = {}) => ({
+    ...one,
+    shown: true,
+    laid: { folds, punches: ["E2"], ...more },
+  });
+  const pictures = {
+    options: ["B5", "E5"].map((cell) => ({
+      id: cell === "B5" ? "a" : "b",
+      sheet: { rows: 6, cols: 6, punches: { E2: {}, [cell]: {} } },
+    })),
+  };
+
+  test("starts as its moves would leave it, and goes on from there", () => {
+    const s = read(scene(6, 6, laid()));
+    const moved = read(scene(6, 6, { ...one, shown: true }));
+    expect(cells.start(s)).toEqual(played(moved, fold("d1"), punch("E2")));
+    expect(showing(s, unfold)).toEqual(["B5", "E2"]);
+    expect(parts(s).map(({ id }) => id)).toContain("d1");
+    expect(played(s, punch("F2"))).toBe("no-more-punches");
+    expect(quiet(scene(6, 6, laid()))).toBe(true);
+    // Straight folds as well, on paper that draws no line.
+    const strip = { unfold: true, shown: true };
+    const half = { folds: [{ line: "v2", lay: "left" }], punches: ["A4"] };
+    expect(showing(read(scene(1, 4, { ...strip, laid: half })), unfold)).toEqual(["A1", "A4"]);
+  });
+
+  test("is proved by the pictures as paper a step folds is", () => {
+    const proof = (paper: object) =>
+      proofJson(prove(cells, scene(6, 6, paper, { ...pictures, ...stated(folds) }), "0"));
+    expect(proof(laid())).toMatchObject({ key: ["option-a"] });
+    expect(proof(laid())).toEqual(proof({ ...one, shown: true }));
+    // The search plays none of its moves: a state for each picture chosen, and one for none.
+    const g = stateGraph(cells, scene(6, 6, laid(), { ...pictures, ...stated(folds) }), "0");
+    expect(g.ok && g.graph.nodes.length).toBe(3);
+  });
+
+  test("is refused in the learner's hands, by the schema too", () => {
+    const { shown: _shown, ...hands } = laid();
+    expect(errors(scene(6, 6, hands)).map((e) => e.path)).toEqual(["/operations/paper/laid"]);
+    expect(quiet(scene(6, 6, hands))).toBe(false);
+  });
+
+  test.each([
+    ["no fold", { folds: [] }, "/folds"],
+    ["no punch", { punches: [] }, "/punches"],
+    ["a fold the paper refuses", { folds: [...folds, ...folds] }, "/folds/1"],
+    ["a punch on the fold", { punches: ["C3"] }, "/punches/0"],
+    ["a punch on no cell", { punches: ["G1"] }, "/punches/0"],
+    ["a punch more than the paper takes", { punches: ["E2", "F2"] }, "/punches/1"],
+    ["a member it has not", { opened: 1 }, "/opened"],
+  ])("is refused with %s", (_what, more, at) => {
+    expect(errors(scene(6, 6, laid(more))).map((e) => e.path)).toEqual([
+      `/operations/paper/laid${at}`,
+    ]);
+  });
+
+  test.each([
+    ["other folds", stated([{ line: "d1", lay: "bottom" }], "B5")],
+    ["another punch", stated(folds, "F2")],
+  ])("is refused beside a statement with %s, which its picture would not show", (_what, goal) => {
+    expect(errors(scene(6, 6, laid(), { ...pictures, ...goal })).map((e) => e.path)).toEqual([
+      "/goal/paper_as",
+    ]);
+  });
+});
+
 describe("a scene of slanting lines", () => {
   test("is read with one or both, and gives each a part", () => {
     const ids = (input: unknown) => parts(read(input)).map(({ id }) => id);

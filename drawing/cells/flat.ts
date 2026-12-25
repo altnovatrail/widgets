@@ -98,6 +98,7 @@ import {
 } from "./flatOverlay.js";
 import {
   creaseParts,
+  holeShapes,
   linesParts,
   paperAt,
   paperLook,
@@ -853,6 +854,7 @@ export function flatParts(
   const covered = coveredBy(scene, state, l.pieces);
   const shown = shownOver(sheet, l.pieces, told);
   const paper = paperAt(scene, state);
+  const shapes = paper === undefined ? undefined : holeShapes(scene, state);
   const sheetParts = (): StagePart[] =>
     l.cells.map((box, i): StagePart => {
       const n = counted.get(i);
@@ -872,7 +874,7 @@ export function flatParts(
           ...(faded === undefined ? [] : [w.shownUnder(faded)]),
           ...(tint < 0 ? [] : [w.inPart(tint)]),
           ...(squareTold.get(i) ?? []),
-          ...paperLook(paper, i, lang, !unfolds(scene)),
+          ...paperLook(paper, i, lang, !unfolds(scene), shapes?.get(i)),
         ].join(", "),
         box,
       };

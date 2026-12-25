@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.42/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.43/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1075,12 +1075,14 @@
                     "$ref": "#/$defs/cell"
                   },
                   "sign": {
-                    "description": "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
+                    "description": "The shape the punch cuts, a sign, a square or a cross, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
                     "enum": [
                       "sun",
                       "star",
                       "heart",
                       "diamond",
+                      "square",
+                      "cross",
                       "corner"
                     ]
                   },
@@ -1902,6 +1904,58 @@
               "description": "Only true, on paper that opens fold by fold: the paper is only shown, as a lesson's step lays it or a fork's option opens it, with no button under it and no tap on it, and the search plays none of its moves; a goal then stands beside a task's options alone.",
               "const": true
             },
+            "laid": {
+              "description": "On paper only shown, how it lies at the start, folded and punched, for a scene no step lays and a task's picture shows so: a goal of paper as a statement leaves it then has these folds and punches.",
+              "type": "object",
+              "properties": {
+                "folds": {
+                  "description": "The folds made, in their order.",
+                  "type": "array",
+                  "items": {
+                    "description": "A fold made.",
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
+                        "type": "string",
+                        "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
+                      },
+                      "lay": {
+                        "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
+                        "enum": [
+                          "left",
+                          "right",
+                          "top",
+                          "bottom"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "lay"
+                    ],
+                    "unevaluatedProperties": false
+                  },
+                  "minItems": 1
+                },
+                "punches": {
+                  "description": "The places punched through every layer.",
+                  "type": "array",
+                  "items": {
+                    "description": "A place punched.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "folds",
+                "punches"
+              ],
+              "unevaluatedProperties": false
+            },
             "punches": {
               "description": "The most punches the paper takes before it is opened, 1 where left out; only on paper that opens fold by fold.",
               "type": "integer",
@@ -1926,6 +1980,9 @@
             ],
             "shown": [
               "unfold"
+            ],
+            "laid": [
+              "shown"
             ]
           },
           "if": {
@@ -4264,12 +4321,14 @@
       "type": "object",
       "properties": {
         "sign": {
-          "description": "The shape the punch cuts, a sign, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
+          "description": "The shape the punch cuts, a sign, a square or a cross, or corner, the top left corner of the cell snipped off, turned another; round where left out.",
           "enum": [
             "sun",
             "star",
             "heart",
             "diamond",
+            "square",
+            "cross",
             "corner"
           ]
         },

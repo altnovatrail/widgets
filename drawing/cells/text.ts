@@ -490,6 +490,7 @@ const flat = {
     mark: (color: string, dot: boolean) => `${color} ${dot ? "dot" : "band"}`,
     signs: {
       ...{ sun: "sun", star: "star", heart: "heart", diamond: "diamond" },
+      ...{ square: "square", cross: "cross" },
       corner: "snipped corner",
     },
     letter: (letter: string) => `letter ${letter}`,
@@ -643,6 +644,7 @@ const flat = {
     mark: (color: string, dot: boolean) => `${color} ${dot ? "точка" : "полоса"}`,
     signs: {
       ...{ sun: "солнце", star: "звезда", heart: "сердце", diamond: "ромб" },
+      ...{ square: "квадрат", cross: "крест" },
       corner: "срезанный уголок",
     },
     letter: (letter: string) => `буква ${letter}`,

@@ -1,0 +1,76 @@
+{
+  "description": "Paper laid folded the other way than the statement of its goal folds it, so the picture and the key would tell of two sheets.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1"],
+        "unfold": true,
+        "shown": true,
+        "laid": {
+          "folds": [
+            {
+              "line": "d1",
+              "lay": "bottom"
+            }
+          ],
+          "punches": ["A3"]
+        }
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "A3": {},
+            "C1": {}
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 4,
+          "cols": 4,
+          "punches": {
+            "B1": {},
+            "C1": {}
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "d1",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C1"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as",
+        "message": "the folds and the punches the scene's paper is laid with, which these are not"
+      }
+    ]
+  }
+}
