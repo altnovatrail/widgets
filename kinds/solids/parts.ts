@@ -22,7 +22,8 @@
 // A lesson's step may hide the row of options, "box", with its things, or a thing by its own name,
 // so that the things come on one scene from a later step with every other part where it stood: a
 // hidden thing keeps its cell, and the box goes whole, its own part with it, where every thing is
-// hidden. No other part hides.
+// hidden. A button hides by its own part, "saw", "roll" or "roll-back", its room kept. No other part
+// hides.
 import { hiddenSection } from "../hidden.js";
 import { blockCube, cutPart, layerPart, standing } from "./block.js";
 import { cubePart, floorOf, wallPart } from "./count.js";
@@ -73,6 +74,10 @@ export const boxHidden = (scene: Pick<Scene, "box">, hidden: readonly string[]) 
     scene.box.map((thing) => boxPart(thing.id)),
     hidden,
   );
+
+/** Whether a button that makes a move is laid on a step, which hides it by its own part. */
+export const buttonLaid = (button: string, hidden: readonly string[]): boolean =>
+  !hidden.includes(button);
 
 /** The part of a square of the plan: "plan-" and its tower's part, "plan-back-2". */
 export const planPart = (square: string): string => `plan-${square}`;
@@ -192,9 +197,9 @@ function viewParts(scene: Scene, view: View): Part[] {
  * each followed by its cubes in sight, the wall's places, or the plan given and its squares, and
  * the arrow; each building beside's towers; each view and its squares; the plan and its squares;
  * the tower of dice; the track, its squares and its buttons; each die and its faces in sight, then
- * the flat faces; the row of options and its things. The row of options or a thing the step's
- * hidden parts name is left out, the box where every thing is hidden too; any other name hides
- * nothing.
+ * the flat faces; the row of options and its things. A button, the row of options or a thing the
+ * step's hidden parts name is left out, the box where every thing is hidden too; any other name
+ * hides nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const out: Part[] = [];
@@ -241,7 +246,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       if (!box.members.has(id)) out.push({ id, of: "thing" });
     }
   }
-  return out;
+  return out.filter((part) => part.of !== "button" || buttonLaid(part.id, hidden));
 }
 
 /**

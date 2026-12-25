@@ -21,7 +21,13 @@ import {
   raised,
   standing,
 } from "../../kinds/solids/block.js";
-import { type PaintSupposed, paintedOf, supposesCube } from "../../kinds/solids/paint.js";
+import {
+  type PaintColor,
+  type PaintSupposed,
+  paintedOf,
+  plainPaint,
+  supposesCube,
+} from "../../kinds/solids/paint.js";
 import {
   type Cube,
   depth,
@@ -41,6 +47,7 @@ import {
   type Projector,
   polygon,
   projector,
+  shadeOf,
 } from "./building.js";
 import type { Arrow, Sizes } from "./sizes.js";
 
@@ -92,6 +99,10 @@ export interface BlockOptions {
   readonly cube: number;
   readonly arrow: { readonly sizes: Arrow; readonly word: string | null } | null;
 }
+
+/** The look of a painted face: the kind's blue, or the colour the scene names. */
+export const paintLook = (color: PaintColor): string =>
+  color === plainPaint ? "painted" : `painted paint-${color}`;
 
 /** How large the block is drawn, in cubes' edges, with every layer lifted that lifts. */
 export function blockUnits(block: Block): { readonly width: number; readonly height: number } {
@@ -207,8 +218,13 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
     for (const face of FACES) {
       if (!own[i]?.faces.has(face)) continue;
       const outline = corners(drawn[i] as Cube, face, project);
-      const paint = tinted ? " tinted" : painted.includes(face) ? " painted" : "";
+      const coloured = !tinted && painted.includes(face);
+      const paint = tinted ? " tinted" : coloured ? ` ${paintLook(block.color)}` : "";
       figures.push(polygon(`cube-${face}${toCut}${paint}`, outline));
+      // A thing's colour is one for every side: a face turned from the light is shaded.
+      if (coloured && block.color !== plainPaint && face !== "top") {
+        figures.push(polygon(shadeOf(face), outline));
+      }
     }
   }
   if (block.glass) figures.push(...glass(block, project));

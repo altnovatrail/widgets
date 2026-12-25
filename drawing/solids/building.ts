@@ -220,6 +220,10 @@ const r = (value: number): number => Math.round(value * 10) / 10;
 export const polygon = (look: string, points: readonly Point[]): Drawn =>
   path(look, `M${points.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")} Z`);
 
+/** The look of the shade over a face that turns from the light: the right side darker than the front. */
+export const shadeOf = (face: "front" | "right"): string =>
+  face === "front" ? "shade" : "shade right";
+
 /** The box round points, with no room past them. */
 export const boxOf = (points: readonly Point[]): Box => boxAround(points, 0);
 

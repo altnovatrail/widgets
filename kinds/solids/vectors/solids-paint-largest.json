@@ -1,0 +1,73 @@
+{
+  "description": "The largest painted block, 6 by 4 by 4, 96 cubes, neither to saw nor to lift, and the greatest number on a card.",
+  "scene": {
+    "block": {
+      "size": [6, 4, 4],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "color": "red"
+    },
+    "box": [
+      {
+        "number": 16
+      },
+      {
+        "number": 40
+      },
+      {
+        "number": 96
+      }
+    ],
+    "goal": {
+      "painted": 0
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "96"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "96",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "whole": 96,
+      "painted": [16, 40, 32, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 32, 0],
+        "middles": [0, 40, 0, 0],
+        "inside": [16, 0, 0, 0]
+      }
+    }
+  }
+}

@@ -1,20 +1,24 @@
 {
-  "description": "A step of the same Key: the block sawn apart, whatever is chosen.",
+  "description": "The fourth step of the same Key: the block sawn apart, whatever is chosen. The supposition of the step before goes with the saw.",
   "scene": {
     "block": {
       "size": [4, 3, 3],
       "paint": ["top", "bottom", "front", "back", "left", "right"],
       "saw": true
     },
+    "suppose": true,
     "box": [
-      {
-        "number": 2
-      },
       {
         "number": 8
       },
       {
+        "number": 12
+      },
+      {
         "number": 16
+      },
+      {
+        "number": 24
       }
     ],
     "goal": {
@@ -27,6 +31,7 @@
       "painted": {},
       "chosen": null,
       "eye": null,
+      "supposed": null,
       "sawn": false
     },
     "goal": false
@@ -35,12 +40,32 @@
     [
       {
         "move": {
-          "choose": "2"
+          "saw": true
         },
         "state": {
           "painted": {},
-          "chosen": "2",
+          "chosen": null,
           "eye": null,
+          "supposed": null,
+          "sawn": true
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "painted": [2]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [2]
+          },
           "sawn": false
         },
         "goal": false
@@ -51,8 +76,9 @@
         },
         "state": {
           "painted": {},
-          "chosen": "2",
+          "chosen": null,
           "eye": null,
+          "supposed": null,
           "sawn": true
         },
         "goal": true
@@ -65,6 +91,7 @@
           "painted": {},
           "chosen": "16",
           "eye": null,
+          "supposed": null,
           "sawn": true
         },
         "goal": true
@@ -77,6 +104,7 @@
           "painted": {},
           "chosen": "16",
           "eye": null,
+          "supposed": null,
           "sawn": false
         },
         "goal": false
@@ -97,6 +125,7 @@
         "painted": {},
         "chosen": null,
         "eye": null,
+        "supposed": null,
         "sawn": true
       }
     ]

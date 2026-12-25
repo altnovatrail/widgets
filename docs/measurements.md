@@ -1247,8 +1247,8 @@ The showings:
 
 | Scene | States | Work | Node, ms |
 |---|---|---|---|
-| `views-4-riddle`, sawn or whole, four cards | 10 | 5,735 | 4.3 |
-| `views-4-key`, four cards | 10 | 5,775 | 11.0 |
+| `views-4-box`, sawn or whole, four cards | 10 | 5,735 | 4.3 |
+| `views-4-key`, four cards and a supposition | 10 | 6,565 | 7.1 |
 | `views-4-fork`, four cards and a supposition | 10 | 6,545 | 1.0 |
 | `solids-paint-lift`, two layers, two cards | 12 | 5,564 | 2.1 |
 | `nets-4-riddle`, two squares, four cards | 10 | 5,660 | 1.8 |

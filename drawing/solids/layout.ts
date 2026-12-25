@@ -17,7 +17,7 @@
 import type { Block } from "../../kinds/solids/block.js";
 import type { Die, Face } from "../../kinds/solids/dice.js";
 import type { Net } from "../../kinds/solids/net.js";
-import { lookLevels } from "../../kinds/solids/parts.js";
+import { buttonLaid, lookLevels } from "../../kinds/solids/parts.js";
 import type { Scene, View } from "../../kinds/solids/scene.js";
 import { sides } from "../../kinds/solids/scene.js";
 import type { Tower } from "../../kinds/solids/tower.js";
@@ -151,7 +151,7 @@ export interface Layout {
   /** The die on its track, or the tower of dice. */
   readonly track: TrackFrame | null;
   readonly tower: TowerFrame | null;
-  /** The buttons that make a move; none on a child's task whose touches the host takes. */
+  /** The buttons that make a move, but those a step hides; none on a child's task whose touches the host takes. */
   readonly buttons: readonly PlacedButton[];
   /** The top of the dice's lines, where the scene lays dice that stand still. */
   readonly dice: number | null;
@@ -605,7 +605,7 @@ function figuresOf(scene: Scene, way: Way, width: number, lang: Language, out: L
 /**
  * The panel laid for the scene at a width, its words in the text language, with the row of options
  * or its things that a lesson's step hides, by their parts, left out: where the box goes whole the
- * panel ends above it. `hosted`, on a child's task whose touches the host takes, the buttons that
+ * panel ends above it. A button the step hides is not laid either, its room kept. `hosted`, on a child's task whose touches the host takes, the buttons that
  * make a move are not laid, nor their room.
  */
 export function layout(
@@ -669,7 +669,7 @@ export function layout(
     net: out.net,
     track: out.track,
     tower: out.tower,
-    buttons,
+    buttons: buttons.filter(({ id }) => buttonLaid(id, hidden)),
     dice,
     box,
   };

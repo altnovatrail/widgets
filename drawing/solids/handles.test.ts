@@ -377,6 +377,26 @@ describe("the handles of solids through the shell", () => {
     });
   });
 
+  test("on a step that hides a button, refuse the move it makes, and no other", async () => {
+    const step = (key: string, hidden: string[], moves: Json[] = []) => ({
+      mode: "child",
+      segment: { scenes: { key: scene(key) }, steps: [{ scene: "key", moves, hidden }] },
+    });
+    const refusal = { outcome: "refused", reason: "bad-arguments" };
+    const sawn = await opened(step("views-4-key", ["saw"]));
+    expect(await sawn.call("saw", {}, 0)).toMatchObject(refusal);
+    expect(await sawn.call("suppose", { painted: [2] }, 0)).toMatchObject({ outcome: "done" });
+    const back = await opened(step("nets-4-key", ["roll-back"], [{ roll: 2 }]));
+    expect(await back.call("roll", { square: 1 }, 0)).toMatchObject(refusal);
+    expect(await back.call("roll", { square: 3 }, 0)).toMatchObject({
+      outcome: "done",
+      state: { square: 3 },
+    });
+    // On a scene with no such button the rules say why.
+    const other = await opened(step("views-3-key", ["saw"]));
+    expect(await other.call("saw", {}, 0)).toMatchObject({ reason: "op-not-in-scene" });
+  });
+
   test("on a step of the plan that hides a card, refuse writing its number", async () => {
     const plan = await opened({
       mode: "child",

@@ -23,7 +23,7 @@ import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect } from "../line/shapes.js";
 import { colourMark, paint, thingFigures } from "../line/thing.js";
-import { corners, polygon, projector } from "./building.js";
+import { corners, polygon, projector, shadeOf } from "./building.js";
 import type { Sizes } from "./sizes.js";
 
 /** A thing's figures, scaled to their box, told from a figure drawn where it lies. */
@@ -108,9 +108,6 @@ export interface LaidNet {
   readonly squares: readonly LaidSquare[];
   readonly figures: readonly Figure[];
 }
-
-/** The look of the shade over a face that turns from the light: the right side darker than the front. */
-const shadeOf = (face: "front" | "right") => (face === "front" ? "shade" : "shade right");
 
 /** The size a net takes on the sheet. */
 export const netSize = (net: Shape, s: Sizes) => ({

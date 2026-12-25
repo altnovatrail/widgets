@@ -7,6 +7,7 @@ import type { State } from "../../kinds/solids/kind.ts";
 import { blockFaces, paintedOf } from "../../kinds/solids/paint.ts";
 import type { Drawn } from "../line/shapes.ts";
 import { answerShown } from "./answer.ts";
+import { layBlock } from "./block.ts";
 import { tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { laySawn } from "./sawn.ts";
@@ -16,8 +17,8 @@ import { named, read, SHEET, within } from "./vectors.fixture.ts";
 
 const at = { x: 10, y: 20 };
 const key = named("views-4-key");
-const block = (size: readonly number[]) => {
-  const { block: own } = read({ block: { size, paint: blockFaces, saw: true } });
+const block = (size: readonly number[], more: object = {}) => {
+  const { block: own } = read({ block: { size, paint: blockFaces, saw: true, ...more } });
   if (own === null) throw new Error("no block");
   return own;
 };
@@ -64,6 +65,20 @@ describe("a block sawn apart", () => {
         expect((first?.box.width ?? 0) / own.long).toBeGreaterThanOrEqual(24);
       }
     }
+  });
+
+  test("wears the colour the scene names, whole and sawn, and blue by no name of its own", () => {
+    const named = (figures: readonly Drawn[]) => looks(figures, "paint-yellow");
+    const whole = (own: ReturnType<typeof block>) =>
+      layBlock(own, { taken: [], lifted: [] }, { cube: 26, arrow: null }, at).figures;
+    const yellow = block([3, 3, 3], { color: "yellow" });
+    const drawn = whole(yellow);
+    // Nine squares of each face in sight, a shade over the front's and the right's.
+    expect([named(drawn), looks(drawn, "painted"), looks(drawn, "shade")]).toEqual([27, 27, 18]);
+    const sawn = laySawn(yellow, null, SIZES.phone, 290, at, "en").figures;
+    expect([named(sawn), looks(sawn, "painted")]).toEqual([54, 54]);
+    const blue = whole(block([3, 3, 3]));
+    expect([named(blue), looks(blue, "painted"), looks(blue, "shade")]).toEqual([0, 27, 0]);
   });
 
   test("puts the layers from the top one, each over its name", () => {
@@ -136,6 +151,14 @@ describe("the button that saws", () => {
     expect(hosted.buttons).toEqual([]);
     expect(hosted.height).toBeLessThan(l.height);
     expect(tapped({ move: { saw: true } })).toEqual(["saw"]);
+  });
+
+  test("goes on a step that hides it, its room kept, and takes no tap there", () => {
+    const all = layout(key, SHEET, "ru", ["box"]);
+    const l = layout(key, SHEET, "ru", ["box", "saw"]);
+    expect(l.buttons).toEqual([]);
+    expect(l.height).toBe(all.height);
+    expect(targets(key, l, solids.start(key))).toEqual([]);
   });
 
   test("and the cubes that answer are outlined by the answer", () => {

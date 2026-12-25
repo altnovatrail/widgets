@@ -7,15 +7,25 @@
 // makes; and the solver's showings read off the scene: the answer, what makes a view, the cubes
 // hidden and every cube counted. The kind has no handle of the class show of its own: the shell's
 // highlight shows a part. A tap's handle that names a thing among the options a lesson's step
-// hides, or writes the number of a card it hides, is refused, as no tap reaches it.
+// hides, writes the number of a card it hides or moves by a button it hides is refused, as no tap
+// reaches it.
 
-import type { AnySupposed, Move, Scene, State } from "../../kinds/solids/kind.js";
+import {
+  type AnySupposed,
+  type Move,
+  type Scene,
+  type State,
+  squareOf,
+} from "../../kinds/solids/kind.js";
+import { sawPart } from "../../kinds/solids/paint.js";
 import { boxPart, type Side } from "../../kinds/solids/scene.js";
 import file from "../../kinds/solids/solids.handles.json" with { type: "json" };
+import { rollBackPart, rollPart } from "../../kinds/solids/track.js";
 import type { From } from "../../kinds/solids/views.js";
 import type { Arguments, Hand, Handle } from "../../shell/widget.js";
 import { moveHandle, sceneHandle, specIn } from "../handles.js";
 import { answerShown, makersShown, type Showing, type Showings } from "./answer.js";
+import { buttonsOf } from "./buttons.js";
 import { countShown, hiddenShown } from "./counting.js";
 
 /** A handle of solids, which acts with a panel that lays the solver's showings. */
@@ -64,6 +74,24 @@ const tapHandle = (
   },
 });
 
+/**
+ * A move of a button as its handle plays it, refused as `bad-arguments` where the lesson's step hides
+ * the button, by the parts the panel laid; on a scene with no such button the rules judge the call.
+ */
+const buttonHandle = (
+  name: string,
+  made: (args: Arguments, state: State) => { button: string; move: Move },
+): SolidsHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    const { button, move } = made(args, hand.state);
+    const there = buttonsOf(hand.scene).includes(button) && hand.parts.length > 0;
+    if (there && !hand.parts.includes(button)) return { ok: false, reason: "bad-arguments" };
+    const taken = hand.play(move);
+    return taken.ok ? { ok: true } : taken;
+  },
+});
+
 /** The handles of solids beside the shell's, in the order of their file. */
 export const solidsHandles: readonly SolidsHandle[] = [
   // Their schemas hold each argument to its type: a square's part, a thing's ID, a side, a
@@ -85,8 +113,14 @@ export const solidsHandles: readonly SolidsHandle[] = [
   moveHandle(spec("take"), (args) => ({ take: args.cut as string })),
   moveHandle(spec("lift"), (args) => ({ lift: args.layer as number })),
   moveHandle(spec("fold"), (args) => ({ fold: args.square as string })),
-  moveHandle(spec("saw"), () => ({ saw: true })),
-  moveHandle(spec("roll"), (args) => ({ roll: args.square as number })),
+  buttonHandle("saw", () => ({ button: sawPart, move: { saw: true } })),
+  buttonHandle("roll", (args, state) => {
+    const square = args.square as number;
+    return {
+      button: square < squareOf(state) ? rollBackPart : rollPart,
+      move: { roll: square },
+    };
+  }),
   showing("show_answer", answerShown),
   showing("show_makers", (scene, args) => makersShown(scene, args.from as From | undefined)),
   showing("show_hidden", (scene, _args, eye) => hiddenShown(scene, eye)),

@@ -1,0 +1,20 @@
+{
+  "description": "A colour of a block with no paint.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "color": "red"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block",
+        "message": "the member \"paint\" is missing: the colour is the paint's"
+      }
+    ]
+  }
+}

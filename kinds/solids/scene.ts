@@ -31,6 +31,7 @@ import {
   type LiftedGoal,
   liftedError,
   maxHigh,
+  maxWhole,
   readBlock,
   readLevels,
 } from "./block.js";
@@ -77,6 +78,7 @@ import {
 } from "./net.js";
 import {
   maxPainted,
+  nearTint,
   type PaintedCount,
   type PaintedGoal,
   paintedCount,
@@ -121,9 +123,14 @@ export const maxViews = 4;
 export const maxBox = 6;
 export const maxRoom = froms.length + 1;
 
-/** The most buildings beside the building, and the greatest number on a card: two buildings' cubes. */
+/**
+ * The most buildings beside the building; the greatest number two buildings' cubes give, which a
+ * square of the plan is written at most and a track's prints add up to; and the greatest on a card,
+ * the cubes of the largest block.
+ */
 export const maxBeside = 1;
-export const maxCard = 2 * maxCubes;
+export const maxBuilt = 2 * maxCubes;
+export const maxCard = maxWhole;
 
 /**
  * The most dots a goal of dice asks: 20, as the topics of dice keep a sum of faces, which a card of
@@ -1250,6 +1257,10 @@ export function readScene(input: unknown): Read<Scene> {
   const none = { dice: [], faces: [], track: null, suppose: o.suppose === true };
   const { dice, faces, track, suppose } = alone === null ? readDiceMembers(o, goal, errors) : none;
   errors.push(...(alone === null ? placeErrors(o, goal) : aloneErrors(o, alone, goal)));
+  if (block !== null && block.paint.length > 0 && suppose && nearTint.includes(block.color)) {
+    const message = `none beside ${block.color} paint, which its amber tint would read as`;
+    errors.push({ path: "/suppose", message });
+  }
   // A net the reading refused has its own errors, and none for the squares that name its faces.
   if (o.net === undefined || net !== null) errors.push(...netThingErrors(box, net));
   if (goal !== null && "side" in goal && !refused(goal.side) && !ofDice && alone === null) {
@@ -1309,7 +1320,7 @@ export function readScene(input: unknown): Read<Scene> {
     const found =
       track === null
         ? dottedOf(goal as DiceGoal, dice, faces, cardsOf(box), maxDotted)
-        : trackedOf(goal as TrackGoal, track, cardsOf(box), maxCard);
+        : trackedOf(goal as TrackGoal, track, cardsOf(box), maxBuilt);
     if ("path" in found) return { ok: false, errors: [found] };
     answer = found;
   } else if (

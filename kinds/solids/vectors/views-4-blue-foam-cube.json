@@ -1,0 +1,78 @@
+{
+  "description": "The third task: a cube of 4 by 4 by 4 painted all over, and how many of its 64 cubes have no paint, the 8 inside; the 56 on a card are the others.",
+  "scene": {
+    "block": {
+      "size": [4, 4, 4],
+      "paint": ["top", "bottom", "front", "back", "left", "right"]
+    },
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      },
+      {
+        "number": 24
+      },
+      {
+        "number": 27
+      },
+      {
+        "number": 56
+      }
+    ],
+    "goal": {
+      "painted": 0
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "56"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "56",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "8",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "whole": 64,
+      "painted": [8, 24, 24, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 24, 0],
+        "middles": [0, 24, 0, 0],
+        "inside": [8, 0, 0, 0]
+      }
+    }
+  }
+}

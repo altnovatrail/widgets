@@ -96,7 +96,7 @@
       ]
     },
     "block": {
-      "description": "A block of cubes by its three sizes, in place of a building, 36 cubes at most: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.",
+      "description": "A block of cubes by its three sizes, in place of a building, 36 cubes at most, or 96 painted with nothing to saw or lift: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.",
       "type": "object",
       "properties": {
         "size": {
@@ -375,6 +375,17 @@
           "maxItems": 6,
           "uniqueItems": true
         },
+        "color": {
+          "description": "The colour of the paint, blue where the scene names none; no orange or yellow beside suppose, whose tint is amber.",
+          "enum": [
+            "red",
+            "orange",
+            "yellow",
+            "blue",
+            "purple",
+            "pink"
+          ]
+        },
         "saw": {
           "description": "A learner saws the painted block apart by the move saw, every layer laid beside the others as seen from above with the paint of each cube, and puts it together by it again; its button's part is saw.",
           "const": true
@@ -392,6 +403,9 @@
           "holds"
         ],
         "saw": [
+          "paint"
+        ],
+        "color": [
           "paint"
         ]
       },
@@ -1096,7 +1110,7 @@
                 "description": "The number.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 40
+                "maximum": 96
               }
             },
             "required": [

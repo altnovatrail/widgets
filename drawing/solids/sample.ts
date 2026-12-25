@@ -8,7 +8,7 @@ import { isObject } from "../../cores/json.js";
 import { hiddenOf } from "../../kinds/solids/count.js";
 import { solids } from "../../kinds/solids/index.js";
 import { type State, supposition } from "../../kinds/solids/kind.js";
-import { isPaintSuppose } from "../../kinds/solids/paint.js";
+import { isPaintSuppose, plainPaint } from "../../kinds/solids/paint.js";
 import type { Goal } from "../../kinds/solids/scene.js";
 import { isDieSuppose } from "../../kinds/solids/track.js";
 
@@ -67,7 +67,7 @@ export const SAMPLE: readonly string[] = [
   "views-3-fork.json",
   "views-3-key-lift.json",
   "views-3-most-cubes.json",
-  "views-4-fork.json",
+  "views-4-block-on-the-grass.json",
   "views-4-key-sawn.json",
   "views-building-from-two-sides.json",
   "views-felipe-draws-nells-towers.json",
@@ -82,7 +82,7 @@ export const PLAYED_AT = 640;
  * beside, a caption, the arrow, a cube hidden, a wall, the ground, the plan, the plan given and the
  * room kept; each sort of view and each sort of thing of the row of options; a die in view or from
  * above and a flat face of "?" or of dots; a track, its prints and the row of dice under it; a
- * tower of dice; a block of cubes, its cuts, its glass box, its paint and that it is to saw; a net
+ * tower of dice; a block of cubes, its cuts, its glass box, its paint, blue or of a colour the scene names, and that it is to saw; a net
  * and the cube beside it; the goal; and each tap it plays to a state — a square painted or emptied,
  * a choice, a choice in place of another and one let go, a number written and another in its place,
  * a cube put on, a cut taken or put back, a layer lifted or laid back, a square folded or unfolded,
@@ -147,6 +147,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
     add("a cut to take", scene.block.cuts.length > 0);
     add("cubes in a glass box", scene.block.glass);
     add("paint on a block", scene.block.paint.length > 0);
+    add("paint of a colour named", scene.block.color !== plainPaint);
     add("a block to saw", scene.block.saw);
   }
   if (scene.track !== null) {

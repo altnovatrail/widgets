@@ -126,11 +126,21 @@ export class SolidsDrawing
       ...(showing === undefined ? [] : showingMarks(showing)),
       ...panelMarks(view.state, view.lesson, this.highlights, cursor),
     ];
-    // A mark on a cut or a layer runs along its faces in sight: a ring round its box would hold the
-    // cubes between them too.
+    // A mark on a cut, a layer or a cube of a block runs along its faces in sight: a ring round its
+    // box would hold the cubes beside it too. On a whole block, round a cube, small among
+    // edges like its own, and round a painted layer, the mark lies on a ground, or paint would drown
+    // it; sawn apart, where the ground would cover the painted sides, on none. Every ground lies
+    // under every mark, and a second mark of one part has its dashes in the first one's gaps.
+    const paint = view.scene.block?.paint !== undefined;
+    const grounded = (id: string) =>
+      view.state.sawn !== true && (id.startsWith("cube-") || (paint && id.startsWith("layer-")));
+    const between = (id: string, at: number) =>
+      marks.findIndex((mark) => mark.id === id) < at ? " between" : "";
     const along = new Map(
       now.parts.flatMap((p) =>
-        /^(cut|layer)-/.test(p.id) && p.outline !== undefined ? [[p.id, p.outline] as const] : [],
+        /^(cut|layer|cube)-/.test(p.id) && p.outline !== undefined
+          ? [[p.id, p.outline] as const]
+          : [],
       ),
     );
     const boxes = new Map(
@@ -148,8 +158,13 @@ export class SolidsDrawing
             ? this.roomed(f, width - height / 2)
             : this.figure(f);
         }),
-        ...marks.flatMap(({ id, kind }) =>
-          (along.get(id) ?? []).map((face) => this.figure(polygon(`mark ${kind}`, face))),
+        ...[...new Set(marks.map(({ id }) => id).filter(grounded))].flatMap((id) =>
+          (along.get(id) ?? []).map((face) => this.figure(polygon("mark-ground", face))),
+        ),
+        ...marks.flatMap(({ id, kind }, at) =>
+          (along.get(id) ?? []).map((face) =>
+            this.figure(polygon(`mark ${kind}${between(id, at)}`, face)),
+          ),
         ),
         ...this.marked(marks, boxes, (mark, box) => inPanel(markBox(mark.id, box, mark.kind), l)),
       ],

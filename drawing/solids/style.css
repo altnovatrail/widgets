@@ -11,7 +11,7 @@
    cursor —, in the light theme and the dark one, which init and settings choose by data-theme on
    the root; a block's cubes of a cut not taken yet in a tint of their own and its glass box; a net's
    squares, the one on the table and those folded, and the cube beside them, its open faces dashed;
-   the paint of a block in blue, whole and sawn apart, and the cubes a supposition counts tinted;
+   the paint of a block, blue or in a thing's colour, whole and sawn apart, and the cubes a supposition counts tinted;
    the squares of a track with their numbers or prints; the buttons that saw and roll.
    A figure drawn small in the box has thinner edges. No font is fetched: the system's own
    faces serve. */
@@ -202,6 +202,25 @@ body {
 .painted.cube-right {
   fill: var(--paint-right);
 }
+.sawn-face.painted {
+  fill: var(--paint-front);
+}
+/* Paint of another colour is a thing's, its shade laid over the front and the right. */
+.painted.paint-red {
+  fill: var(--thing-red);
+}
+.painted.paint-orange {
+  fill: var(--thing-orange);
+}
+.painted.paint-yellow {
+  fill: var(--thing-yellow);
+}
+.painted.paint-purple {
+  fill: var(--thing-purple);
+}
+.painted.paint-pink {
+  fill: var(--thing-pink);
+}
 .tinted.cube-top {
   fill: var(--tint-top);
 }
@@ -212,16 +231,15 @@ body {
   fill: var(--tint-right);
 }
 .sawn-face {
-  fill: var(--paper);
   stroke: var(--cube-edge);
   stroke-width: 1px;
   stroke-linejoin: round;
 }
-.sawn-face.tinted {
-  fill: var(--tint-top);
+.sawn-face:not(.painted) {
+  fill: var(--paper);
 }
-.sawn-face.painted {
-  fill: var(--paint-front);
+.sawn-face.tinted:not(.painted) {
+  fill: var(--tint-top);
 }
 .tint-edge {
   fill: none;
@@ -520,10 +538,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 /* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
-   lesson's part, its next tap, the tutor's highlight and the keys' cursor. */
+   lesson's part, its next tap, the tutor's highlight and the keys' cursor; under a mark along a
+   cube's faces its ground. */
 .mark {
   fill: none;
   stroke-width: 2.5;
+}
+.mark-ground {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
 .mark.chosen {
   stroke: var(--blue);
@@ -545,6 +570,9 @@ body {
 .mark.cursor {
   stroke: var(--ink);
   stroke-width: 2;
+}
+.mark.between {
+  stroke-dashoffset: 5px;
 }
 /* Why a tap on the plan or a wall wrote nothing, under the panel: its room kept while nothing is
    said, 30 high at a phone's 298 and 34 at an iPad's 630, growing with the width between. */

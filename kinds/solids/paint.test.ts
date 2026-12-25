@@ -40,7 +40,6 @@ describe("the painted faces of a cube", () => {
     for (let long = 2; long <= 6; long++)
       for (let wide = 2; wide <= 4; wide++)
         for (let high = 2; high <= 4; high++) {
-          if (long * wide * high > 36) continue;
           sizes++;
           const [a, b, c] = [long - 2, wide - 2, high - 2];
           const by = [a * b * c, 2 * (a * b + b * c + a * c), 4 * (a + b + c), 8];
@@ -52,7 +51,7 @@ describe("the painted faces of a cube", () => {
             expect(answer?.witness).toMatchObject({ whole: long * wide * high, painted: by });
           }
         }
-    expect(sizes).toBeGreaterThan(20);
+    expect(sizes).toBe(45);
   });
 
   test("of a block with no paint on its bottom go by their places", () => {
@@ -88,6 +87,32 @@ describe("the reading of the paint", () => {
     expect(errorsOf(block({ paint: [] }))).toHaveLength(1);
     expect(errorsOf(block({ size: [3, 1, 3] }))).toEqual([
       "/block/paint: a block 2 cubes at least along each side",
+    ]);
+  });
+
+  test("takes a block of any size drawn only whole, and one to saw or lift of 36 cubes at most", () => {
+    const large = (more: object) =>
+      errorsOf({ block: { size: [6, 3, 3], paint: blockFaces, ...more } });
+    expect(large({})).toEqual([]);
+    expect(large({ saw: true })).toEqual(["/block/size: 36 cubes at most"]);
+    expect(large({ lift: true })).toEqual(["/block/size: 36 cubes at most"]);
+    expect(errorsOf({ block: { size: [6, 3, 3] } })).toEqual(["/block/size: 36 cubes at most"]);
+  });
+
+  test("takes a colour of the paint, blue where none is named, and no tint beside one like it", () => {
+    expect(read(block({})).block?.color).toBe("blue");
+    expect(read(block({ color: "yellow" })).block?.color).toBe("yellow");
+    expect(errorsOf({ ...block({ color: "red" }), suppose: true })).toEqual([]);
+    for (const color of ["yellow", "orange"]) {
+      expect(errorsOf({ ...block({ color }), suppose: true })).toEqual([
+        `/suppose: none beside ${color} paint, which its amber tint would read as`,
+      ]);
+    }
+    for (const color of ["white", "green"]) {
+      expect(errorsOf(block({ color }))[0]).toMatch(/^\/block\/color: a colour of paint/);
+    }
+    expect(errorsOf({ block: { size: [3, 3, 3], color: "red" } })).toEqual([
+      '/block: the member "paint" is missing: the colour is the paint\'s',
     ]);
   });
 

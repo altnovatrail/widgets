@@ -4,6 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { solids } from "../../kinds/solids/index.ts";
 import { parts } from "../../kinds/solids/parts.ts";
+import { rollBackPart, rollPart } from "../../kinds/solids/track.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import { layout } from "./layout.ts";
 import { shown } from "./showing.ts";
@@ -38,4 +39,33 @@ describe("the parts of the kind", () => {
       }
     },
   );
+
+  test("are those the panel reports with a button of it hidden, nothing else moved", {
+    timeout: 60_000,
+  }, () => {
+    let seen = 0;
+    for (const { file, scene } of vectors) {
+      const buttons = parts(scene).flatMap((p) => (p.of === "button" ? [p.id] : []));
+      if (buttons.length === 0) continue;
+      seen++;
+      for (const hidden of [buttons, buttons.slice(0, 1)]) {
+        for (const width of [SHEET, PAGE_WIDTH]) {
+          const all = layout(scene, width, "ru");
+          const l = layout(scene, width, "ru", hidden);
+          const panel = shown(scene, solids.start(scene), l, "ru", null).parts;
+          const still = shown(scene, solids.start(scene), all, "ru", null).parts;
+          expect(
+            parts(scene, hidden).map((p) => p.id),
+            file,
+          ).toEqual(panel.map((p) => p.id));
+          expect(panel, file).toEqual(still.filter((p) => !hidden.includes(p.id)));
+          expect(l.height, file).toBe(all.height);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(5);
+    expect(parts(vectors[0]?.scene as never, [rollPart, rollBackPart, "saw"])).toEqual(
+      parts(vectors[0]?.scene as never),
+    );
+  });
 });

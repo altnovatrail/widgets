@@ -1,0 +1,79 @@
+{
+  "description": "The last task: a stack of 5 by 4 by 4, 80 crates, wet on its top and four sides, and how many have two wet faces, 10 round the top and 3 down each upright edge, 22. As if wet below too a learner counts 28.",
+  "scene": {
+    "block": {
+      "size": [5, 4, 4],
+      "label": "dry on the bottom",
+      "paint": ["top", "front", "back", "left", "right"]
+    },
+    "box": [
+      {
+        "number": 10
+      },
+      {
+        "number": 18
+      },
+      {
+        "number": 19
+      },
+      {
+        "number": 22
+      },
+      {
+        "number": 28
+      }
+    ],
+    "goal": {
+      "painted": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "28"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "28",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "22"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "22",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "whole": 80,
+      "painted": [18, 36, 22, 4],
+      "places": {
+        "corners": [0, 0, 4, 4],
+        "edges": [0, 10, 18, 0],
+        "middles": [6, 26, 0, 0],
+        "inside": [12, 0, 0, 0]
+      }
+    }
+  }
+}

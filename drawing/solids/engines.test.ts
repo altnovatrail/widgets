@@ -230,11 +230,11 @@ bundleInEngines("solids", (on) => {
       expect(await face.textContent()).toBe("Saw apart");
       expect((await parts()).has("cube-2-2-1")).toBe(false);
       await tapOn("saw");
-      expect(await stateAt(1)).toEqual({ ...start, sawn: true });
+      expect(await stateAt(1)).toEqual({ ...start, supposed: null, sawn: true });
       expect(await face.textContent()).toBe("Put together");
       expect((await parts()).has("cube-2-2-1")).toBe(true);
       await tapOn("saw");
-      expect(await stateAt(2)).toEqual({ ...start, sawn: false });
+      expect(await stateAt(2)).toEqual({ ...start, supposed: null, sawn: false });
     },
   );
 

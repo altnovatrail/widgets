@@ -1,0 +1,23 @@
+{
+  "description": "A supposition beside yellow paint, which would tint its cubes in nearly the same colour.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "color": "yellow",
+      "saw": true
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/suppose",
+        "message": "none beside yellow paint, which its amber tint would read as"
+      }
+    ]
+  }
+}

@@ -8,8 +8,8 @@
 // hides three cubes, a tower's top cube or room for a cube more, a wall the row cannot become, a
 // die that shows two faces alike or across, a flat face of a die seen from above alone or given
 // twice, the dots across asked of no flat face of "?", a block of more cubes than its limit, a
-// painted one with a side of one cube or a face out of sight with no paint and no caption, a track
-// that comes to a square twice or to one the die hides, a tower whose highest die is none, a cut
+// painted one with a side of one cube or a face out of sight with no paint and no caption, a
+// supposition beside paint of the tint's colour, a track that comes to a square twice or to one the die hides, a tower whose highest die is none, a cut
 // past it or out of sight, a layer to lift with no cube, a shape of squares that do not join, a net
 // that does not close, two views of no one building, a goal no thing of the box answers or two do —
 // may still match it.
@@ -23,18 +23,27 @@ import {
   maxCuts,
   maxHigh,
   maxLong,
+  maxWhole,
   maxWide,
   tunnels,
 } from "./block.js";
 import { maxWall } from "./count.js";
 import { maxDots, outOfSight } from "./dice.js";
 import { maxNetSide, squaresInNet } from "./net.js";
-import { blockFaces, leastPainted, maxPainted } from "./paint.js";
+import {
+  blockFaces,
+  leastPainted,
+  maxPainted,
+  nearTint,
+  paintColors,
+  plainPaint,
+} from "./paint.js";
 import {
   besideIdStart,
   dieIdRefused,
   maxBeside,
   maxBox,
+  maxBuilt,
   maxCard,
   maxColumn,
   maxCubes,
@@ -330,7 +339,7 @@ export function solidsSchema(): Schema {
         ],
       },
       block: {
-        description: `A block of cubes by its three sizes, in place of a building, ${maxBlock} cubes at most: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.`,
+        description: `A block of cubes by its three sizes, in place of a building, ${maxBlock} cubes at most, or ${maxWhole} painted with nothing to saw or lift: whole, or with cubes gone from the start, with cuts a learner takes out and layers a learner lifts; or the cubes that stand in it so far. Its parts are each layer, layer-<level>, each cube in sight, cube-<place>-<row>-<level>, and each cut, cut-<id>.`,
         type: "object",
         properties: {
           size: {
@@ -406,6 +415,10 @@ export function solidsSchema(): Schema {
             maxItems: blockFaces.length,
             uniqueItems: true,
           },
+          color: {
+            description: `The colour of the paint, ${plainPaint} where the scene names none; no ${nearTint.join(" or ")} beside suppose, whose tint is amber.`,
+            enum: [...paintColors],
+          },
           saw: {
             description:
               "A learner saws the painted block apart by the move saw, every layer laid beside the others as seen from above with the paint of each cube, and puts it together by it again; its button's part is saw.",
@@ -417,7 +430,7 @@ export function solidsSchema(): Schema {
           },
         },
         required: ["size"],
-        dependentRequired: { glass: ["holds"], saw: ["paint"] },
+        dependentRequired: { glass: ["holds"], saw: ["paint"], color: ["paint"] },
         not: {
           description:
             "The cubes that stand beside what is gone or a cut, a layer to lift in a glass box or off a block to saw, or paint on a block not whole.",
@@ -1416,7 +1429,7 @@ export function solidsSchema(): Schema {
                     description: "The card's number.",
                     type: "integer",
                     minimum: 0,
-                    maximum: maxCard,
+                    maximum: maxBuilt,
                   },
                 },
                 required: ["at", "number"],

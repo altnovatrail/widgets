@@ -4,9 +4,11 @@
 // each other and none has more than three painted faces. The faces a drawing in depth hides are
 // told by the block's caption where one of them has no paint. A goal asks how many cubes have
 // exactly so many painted faces, and its witness sorts them by their place in the block: a corner,
-// an edge, the middle of a face, or inside.
+// an edge, the middle of a face, or inside. The paint has the colour the scene names, blue where it
+// names none.
 import { array, isObject, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
+import { type Color, colors } from "../line/things.js";
 import { type Card, cardOf } from "./count.js";
 import type { Cube } from "./sight.js";
 
@@ -16,6 +18,16 @@ export type BlockFace = (typeof blockFaces)[number];
 
 /** The faces a drawing in depth hides. */
 const hiddenFaces: readonly BlockFace[] = ["bottom", "back", "left"];
+
+/** The colours of paint: a thing's but white, which bare wood has, and green, the solver's outline. */
+export type PaintColor = Exclude<Color, "white" | "green">;
+export const paintColors = colors.filter(
+  (color): color is PaintColor => color !== "white" && color !== "green",
+);
+export const plainPaint: PaintColor = "blue";
+
+/** The colours a supposition's amber tint would read as paint beside. */
+export const nearTint: readonly PaintColor[] = ["orange", "yellow"];
 
 /** The most painted faces a cube has, and the fewest cubes along a side of a painted block. */
 export const maxPainted = 3;
@@ -75,6 +87,13 @@ export function readPaint(
     });
   }
   return errors.length > before ? undefined : paint;
+}
+
+/** The colour of the paint, plain where the scene names none; or undefined with its error. */
+export function readPaintColor(value: unknown, errors: SceneError[]): PaintColor | undefined {
+  if (value === undefined) return plainPaint;
+  const what = `a colour of paint: ${paintColors.join(", ")}`;
+  return string(value, "/block/color", errors, paintColors, what) as PaintColor | undefined;
 }
 
 /**

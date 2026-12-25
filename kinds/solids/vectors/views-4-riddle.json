@@ -1,12 +1,14 @@
 {
-  "description": "The riddle of the lesson views of grade 4: a cube of 3 by 3 by 3 painted all over and sawn into cubes, and how many have no paint. Sawn apart it shows the one of the middle layer; a tap on the button puts it together again.",
+  "description": "The riddle of the lesson views of grade 4: a cube of 3 by 3 by 3 painted all over, and how many of its small cubes have no paint, the one in the middle. It has no button to saw it, so that a learner guesses. 8, the corners, 6, the middles of the faces, and 0 meet nothing.",
   "scene": {
     "block": {
       "size": [3, 3, 3],
-      "paint": ["top", "bottom", "front", "back", "left", "right"],
-      "saw": true
+      "paint": ["top", "bottom", "front", "back", "left", "right"]
     },
     "box": [
+      {
+        "number": 0
+      },
       {
         "number": 1
       },
@@ -15,9 +17,6 @@
       },
       {
         "number": 8
-      },
-      {
-        "number": 9
       }
     ],
     "goal": {
@@ -29,8 +28,7 @@
     "state": {
       "painted": {},
       "chosen": null,
-      "eye": null,
-      "sawn": false
+      "eye": null
     },
     "goal": false
   },
@@ -38,13 +36,12 @@
     [
       {
         "move": {
-          "choose": "9"
+          "choose": "8"
         },
         "state": {
           "painted": {},
-          "chosen": "9",
-          "eye": null,
-          "sawn": false
+          "chosen": "8",
+          "eye": null
         },
         "goal": false
       },
@@ -55,8 +52,7 @@
         "state": {
           "painted": {},
           "chosen": "1",
-          "eye": null,
-          "sawn": false
+          "eye": null
         },
         "goal": true
       }
@@ -64,39 +60,25 @@
     [
       {
         "move": {
-          "saw": true
+          "choose": "0"
         },
         "state": {
           "painted": {},
-          "chosen": null,
-          "eye": null,
-          "sawn": true
+          "chosen": "0",
+          "eye": null
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "1"
+          "choose": "6"
         },
         "state": {
           "painted": {},
-          "chosen": "1",
-          "eye": null,
-          "sawn": true
+          "chosen": "6",
+          "eye": null
         },
-        "goal": true
-      },
-      {
-        "move": {
-          "saw": true
-        },
-        "state": {
-          "painted": {},
-          "chosen": "1",
-          "eye": null,
-          "sawn": false
-        },
-        "goal": true
+        "goal": false
       }
     ]
   ],

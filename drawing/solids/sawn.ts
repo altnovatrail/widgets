@@ -16,7 +16,7 @@ import type { Cube } from "../../kinds/solids/sight.js";
 import { LEADING, reckon } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type Drawn, rect, words } from "../line/shapes.js";
-import type { LaidBlockCube, LaidLayer } from "./block.js";
+import { type LaidBlockCube, type LaidLayer, paintLook } from "./block.js";
 import { polygon } from "./building.js";
 import type { Sizes } from "./sizes.js";
 import { type Language, layerName } from "./text.js";
@@ -41,7 +41,12 @@ const around = ({ x, y, width, height }: Box): Point[] => [
 ];
 
 /** A cube seen from above in its box: its middle and its four sides, those with paint so. */
-function cubeFigures(box: Box, painted: readonly BlockFace[], tinted: boolean): Drawn[] {
+function cubeFigures(
+  box: Box,
+  painted: readonly BlockFace[],
+  paint: string,
+  tinted: boolean,
+): Drawn[] {
   const band = box.width * BAND;
   const inner = {
     x: box.x + band,
@@ -53,7 +58,7 @@ function cubeFigures(box: Box, painted: readonly BlockFace[], tinted: boolean): 
   const [e, f, g, h] = around(inner) as [Point, Point, Point, Point];
   const tint = tinted ? " tinted" : "";
   const look = (...faces: readonly BlockFace[]) =>
-    `sawn-face${faces.some((face) => painted.includes(face)) ? " painted" : ""}${tint}`;
+    `sawn-face${faces.some((face) => painted.includes(face)) ? ` ${paint}` : ""}${tint}`;
   return [
     polygon(look("back"), [a, b, f, e]),
     polygon(look("right"), [b, c, g, f]),
@@ -112,6 +117,7 @@ export function laySawn(
   const names = levels.map((level) => layerName(level, high, lang));
   const { columns, side, slot } = rowsOf(block, names, s, width);
   const plan = { width: long * side, height: wide * side };
+  const paint = paintLook(block.color);
   const figures: Drawn[] = [];
   const layers: LaidLayer[] = [];
   const cubes: (LaidBlockCube & { readonly painted: readonly BlockFace[] })[] = [];
@@ -141,7 +147,7 @@ export function laySawn(
       const painted = paintedOf(block, block.paint, cube);
       const box = boxOfCube(cube);
       const tinted = supposed !== null && supposesCube(block, block.paint, supposed, cube);
-      figures.push(...cubeFigures(box, painted, tinted));
+      figures.push(...cubeFigures(box, painted, paint, tinted));
       cubes.push({ id: blockCube(cube), cube, painted, box, faces: [around(box)] });
     }
     layers.unshift({
