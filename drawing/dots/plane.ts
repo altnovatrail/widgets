@@ -69,8 +69,11 @@ const LABEL_GAP = 18;
 const PLACE = { x: 6, y: 5 } as const;
 /** How far a run's words stand off its line, and how long the stroke at each end of the line is. */
 const RUN = { words: 6, end: 10 } as const;
-/** The least a strip of a path is drawn, so that its width stands in it. */
-const STRIP = 20;
+/**
+ * The least a strip of a path is drawn over a row of options, as a lesson's step may ask a tap on
+ * it: a finger's. Long lengths beside a wide figure may leave the panel's width less.
+ */
+const STRIP = 24;
 /** The room a tick takes across and along its side. */
 const TICK = 10;
 const TICK_GAP = 4;
@@ -223,7 +226,9 @@ function outerLengths(scene: Scene, plane: Plane, way: Way | null): number[] {
  * The room of each side's length: the words the picture gives; on a side it leaves to the learner,
  * the place of the widest length that may stand there — one the box holds, where the scene plays
  * write, and the one the goal's figure tells, which the tutor may show —; the "?" of a side asked
- * whose length may not; and none on a side where no length ever stands.
+ * whose length may not; and none on a side where no length ever stands. Beside a path a length the
+ * picture gives keeps the room of its place too: a lesson writes it there once it is found, and the
+ * figure stays where it was while it was asked.
  */
 function rooms(
   scene: Scene,
@@ -233,9 +238,10 @@ function rooms(
   const writes = scene.plays.has("write");
   const wide = (length: number | "?") => wordsWidth(lengthWords(length, plane.unit), size);
   return plane.sides.map((side, i) => {
-    if (typeof side.length === "number") return { width: wide(side.length), height: size };
-    const told = scene.lengths?.told[i] ?? null;
-    if (!saysLength(scene, side.number)) return null;
+    const given = typeof side.length === "number" ? side.length : null;
+    if (given !== null && plane.path === null) return { width: wide(given), height: size };
+    const told = given ?? scene.lengths?.told[i] ?? null;
+    if (given === null && !saysLength(scene, side.number)) return null;
     const lengths = [
       ...outerLengths(scene, plane, wayOf(side)),
       ...(writes ? scene.box.filter((length) => length >= minLength) : []),
@@ -248,6 +254,17 @@ function rooms(
 }
 
 type Size = { readonly width: number; readonly height: number };
+
+/**
+ * The height the figure takes on a phone over the row of options: more where a path would else be
+ * drawn thinner than a finger.
+ */
+function overOptions(plane: Plane, height: number): number {
+  const [bed] = plane.inside;
+  if (plane.path === null || bed === undefined) return OVER_OPTIONS;
+  const drawn = bed.from.x - Math.min(...plane.corners.map((corner) => corner.x));
+  return Math.min(FIGURE.phone.height, Math.max(OVER_OPTIONS, (STRIP * height) / drawn));
+}
 
 /** What stands on the figure along one way: a place of its own times the scale, and the room round it. */
 interface Span {
@@ -296,12 +313,13 @@ export const isSpare = (scene: Scene, side: { readonly length: Written }): boole
  * Whether a figure laid lower is still easy to read and to tap: the band of every side a finger's
  * length, or, on one drawn to scale whose sides no tap walks, writes or pushes, the places of their
  * numbers clear of one another; the lengths of a rectangle inside within it; and a path wide enough
- * for its width's words.
+ * for a finger.
  */
 const keepsEasy = (scene: Scene, laid: LaidPlane, target: number): boolean =>
   (untapped(scene) ? measuresApart(laid.within.measures) : isEasy(laid, target)) &&
   insideFits(laid.within) &&
-  (laid.within.path?.strips.every(({ box }) => Math.min(box.width, box.height) >= STRIP) ?? true);
+  (laid.within.path?.strips.every(({ box }) => Math.min(box.width, box.height) >= STRIP - 0.01) ??
+    true);
 
 /** Whether no band of a figure drawn to scale is tapped but beside its number's place. */
 const untapped = ({ plane, plays }: Scene): boolean =>
@@ -398,7 +416,7 @@ function planeWithin(
     1 / round.width,
     Math.min(
       FIGURE[device].width / round.width,
-      (low ? OVER_OPTIONS : FIGURE[device].height) / round.height,
+      (low ? overOptions(plane, round.height) : FIGURE[device].height) / round.height,
       scaleWithin(across, width - 2 * s.edge),
     ),
   );

@@ -1,10 +1,10 @@
 {
-  "description": "The Fork of the fourth year's lesson of area: a picture 6 by 3 in a frame 1 wide. The frame is at both ends, 8 by 5 less 18, 22, not 7 by 4 less 18, 10.",
+  "description": "The Fork of the fourth year's lesson of area: a sandpit 6 m by 3 with a path 1 m wide round it. The path is at both ends, 8 by 5 less 18, 22, not 7 by 4 less 18, 10.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [8, 0], [8, 5], [0, 5]],
       "sides": [{}, {}, {}, {}],
-      "unit": "дм",
+      "unit": "m",
       "inside": [
         {
           "from": [1, 1],
@@ -15,7 +15,7 @@
       ],
       "path": 1
     },
-    "box": [22, 10, 18, 40],
+    "box": [10, 18, 22, 40],
     "operations": {
       "suppose": {},
       "choose": {}

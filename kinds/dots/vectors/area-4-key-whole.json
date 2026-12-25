@@ -1,10 +1,19 @@
 {
-  "description": "The Key's third step: the garden is 9 by 6, 54, though no length of it is written.",
+  "description": "The Key's fourth step: both lengths found are written and the squares of a metre drawn, 6 rows of 9, 54.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
-      "sides": [{}, {}, {}, {}],
-      "unit": "м",
+      "sides": [
+        {
+          "length": 9
+        },
+        {
+          "length": 6
+        },
+        {},
+        {}
+      ],
+      "unit": "m",
       "inside": [
         {
           "from": [1, 1],
@@ -13,9 +22,10 @@
           "down": 4
         }
       ],
-      "path": 1
+      "path": 1,
+      "grid": true
     },
-    "box": [54, 40, 28, 30],
+    "box": [30, 54, 63],
     "operations": {
       "choose": {}
     },
@@ -34,6 +44,24 @@
     [
       {
         "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 63
+        },
+        "state": {
+          "chosen": 63
+        },
+        "goal": false
+      },
+      {
+        "move": {
           "choose": 54
         },
         "state": {
@@ -49,18 +77,6 @@
     "witness": {
       "sides": [9, 6, 9, 6],
       "steps": [
-        {
-          "side": 1,
-          "length": 9,
-          "by": "path",
-          "from": []
-        },
-        {
-          "side": 2,
-          "length": 6,
-          "by": "path",
-          "from": []
-        },
         {
           "side": 3,
           "length": 9,

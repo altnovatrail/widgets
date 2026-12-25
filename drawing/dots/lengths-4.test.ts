@@ -238,13 +238,31 @@ describe("what lies inside a figure", () => {
     }
   });
 
-  test("leaves a path's strips, which share nothing and hold its width's words", () => {
-    for (const { file, scene } of areas) {
+  test("leaves a path's strips, which share nothing, hold its width's words and, over a row, a finger", () => {
+    const thinnest = sceneOf({
+      plane: {
+        corners: [
+          [0, 0],
+          [9, 0],
+          [9, 7],
+          [0, 7],
+        ],
+        sides: [{}, {}, {}, {}],
+        inside: [{ from: [1, 1], to: [8, 6], across: 7, down: 5 }],
+        path: 1,
+      },
+      box: [28, 35],
+      operations: { choose: {} },
+      goal: { area: { of: "between" } },
+    });
+    for (const { file, scene } of [...areas, { file: "the thinnest", scene: thinnest }]) {
       for (const width of [...WIDTHS, 1024]) {
         const { within } = layout(scene, width).plane ?? {};
         const strips = within?.path?.strips.map(({ box }) => box) ?? [];
+        const least = scene.box.length > 0 ? 24 : 20;
         for (const [i, a] of strips.entries()) {
-          expect(Math.min(a.width, a.height), `${file} ${width}`).toBeGreaterThanOrEqual(20);
+          const thin = Math.min(a.width, a.height);
+          expect(thin + 0.01, `${file} ${width}`).toBeGreaterThanOrEqual(least);
           for (const b of strips.slice(i + 1)) expect(overlap(a, b), file).toBe(false);
         }
       }
@@ -252,7 +270,7 @@ describe("what lies inside a figure", () => {
   });
 
   test("says its lengths and the path's width in both languages", () => {
-    const scene = named("area-4-key");
+    const scene = named("dots-suppose-outer");
     const start = dots.start(scene);
     expect(looks(scene, start, "ru")).toMatchObject({
       "inside-1": "вбок 7 м, вниз 4 м",
@@ -293,7 +311,7 @@ describe("what lies inside a figure", () => {
   });
 
   test("lets the outer lengths the path tells stand, one each way", () => {
-    expect(answer(named("area-4-key")).lengths).toEqual([
+    expect(answer(named("dots-suppose-outer")).lengths).toEqual([
       { side: 1, length: 9 },
       { side: 2, length: 6 },
     ]);
@@ -302,7 +320,7 @@ describe("what lies inside a figure", () => {
 });
 
 describe("the outer rectangle an option reckons with", () => {
-  const scene = named("area-4-key");
+  const scene = named("dots-suppose-outer");
   const l = layout(scene, PANEL);
   const [edges, bed] = [l.plane?.box as Box, l.plane?.within.inside[0]?.box as Box];
   const outer = (across: number, down: number) => {
@@ -404,8 +422,8 @@ test("the squares of the unit are as many lines as part them, within the figure 
   };
   // An L 6 by 3 over 11 by 5: each line of the drawing across or down it once.
   expect(lines("area-4-floor-in-an-l")).toBe(10 + 7);
-  expect(lines("area-4-riddle")).toBe(6 + 4);
-  expect(lines("area-4-key")).toBe(0);
+  expect(lines("area-4-key-whole")).toBe(8 + 5);
+  expect(lines("area-4-riddle")).toBe(0);
 });
 
 describe("two sticks moved", () => {

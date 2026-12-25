@@ -1,5 +1,5 @@
 {
-  "description": "The Key's second step: the path lies at both ends, so the garden is 7 and 1 and 1, 9 m across, not 8.",
+  "description": "The Key's first two steps: the path lies at both ends of the bed, so the big rectangle is 7 and 1 and 1, 9 m long, not 8.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
@@ -11,7 +11,7 @@
         {},
         {}
       ],
-      "unit": "м",
+      "unit": "m",
       "inside": [
         {
           "from": [1, 1],
@@ -22,7 +22,7 @@
       ],
       "path": 1
     },
-    "box": [9, 8, 7, 11],
+    "box": [7, 8, 9, 11],
     "operations": {
       "choose": {}
     },
@@ -45,6 +45,24 @@
         },
         "state": {
           "chosen": 8
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 11
+        },
+        "state": {
+          "chosen": 11
         },
         "goal": false
       },

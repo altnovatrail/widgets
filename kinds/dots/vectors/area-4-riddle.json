@@ -1,5 +1,5 @@
 {
-  "description": "The Riddle of the fourth year's lesson of area: a room 7 m by 5 with a rug 4 by 3 on its floor. The floor the rug leaves is 35 less 12, 23.",
+  "description": "The Riddle of the fourth year's lesson of area, and its last stage: a floor 7 m by 5 with a rug 4 by 3 on it. 35 less 12 is bare, 23; the whole floor, the rug alone and the two together are the wrong ones. No squares are drawn, which would be counted.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [7, 0], [7, 5], [0, 5]],
@@ -21,10 +21,9 @@
           "across": 4,
           "down": 3
         }
-      ],
-      "grid": true
+      ]
     },
-    "box": [23, 35, 12, 47],
+    "box": [12, 23, 35, 47],
     "operations": {
       "choose": {}
     },
@@ -45,10 +44,28 @@
     [
       {
         "move": {
+          "choose": 35
+        },
+        "state": {
+          "chosen": 35
+        },
+        "goal": false
+      },
+      {
+        "move": {
           "choose": 12
         },
         "state": {
           "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 47
+        },
+        "state": {
+          "chosen": 47
         },
         "goal": false
       },
