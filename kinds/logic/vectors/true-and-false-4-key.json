@@ -1,12 +1,12 @@
 {
-  "description": "The Key of grade 4's lesson true-and-false: one of Ann, Ben, Cem and Dot has the bell, and Ann, Ben and Cem each say one true thing and one false. Supposed with Ben, his own two are both false; with Cem or with Dot, Ann's are; with Ann every pair holds. With no table, a square for each sentence, where the learner ticks and crosses. Ann the goal.",
+  "description": "The Key of grade 4's lesson true-and-false: one of Nora, Eli and Tim has the bell, each says one true thing and one false, and a row of the table tries each of them. With Eli his own two are both false, with Tim Nora's are, with Nora every pair holds. The scene plays no supposition, since the learner writes the signs. Eli, Tim and \"It cannot be told\" meet nothing; Nora the goal.",
   "scene": {
     "truth": {
       "look": "people",
       "tellers": [
         {
-          "id": "ann",
-          "label": "Ann",
+          "id": "nora",
+          "label": "Nora",
           "picture": "girl",
           "sentences": [
             {
@@ -16,17 +16,17 @@
               }
             },
             {
-              "text": "Ben has the bell.",
+              "text": "Eli has the bell.",
               "says": {
                 "prize": "in",
-                "at": "ben"
+                "at": "eli"
               }
             }
           ]
         },
         {
-          "id": "ben",
-          "label": "Ben",
+          "id": "eli",
+          "label": "Eli",
           "picture": "boy",
           "sentences": [
             {
@@ -36,39 +36,34 @@
               }
             },
             {
-              "text": "Cem has the bell.",
+              "text": "Tim has the bell.",
               "says": {
                 "prize": "in",
-                "at": "cem"
+                "at": "tim"
               }
             }
           ]
         },
         {
-          "id": "cem",
-          "label": "Cem",
+          "id": "tim",
+          "label": "Tim",
           "picture": "boy",
           "sentences": [
             {
-              "text": "Ann does not have the bell.",
+              "text": "Nora does not have the bell.",
               "says": {
                 "prize": "not-in",
-                "at": "ann"
+                "at": "nora"
               }
             },
             {
-              "text": "Ben does not have the bell.",
+              "text": "Eli does not have the bell.",
               "says": {
                 "prize": "not-in",
-                "at": "ben"
+                "at": "eli"
               }
             }
           ]
-        },
-        {
-          "id": "dot",
-          "label": "Dot",
-          "picture": "girl"
         }
       ],
       "prize": {
@@ -76,14 +71,14 @@
       },
       "rule": {
         "is": "half-true",
-        "text": "One of the four has the bell. Each says one true thing and one false thing."
-      },
-      "marks": true
+        "text": "Each says one true and one false thing."
+      }
     },
-    "box": ["ann", "ben", "cem", "dot"],
-    "operations": {
-      "suppose": {}
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
     },
+    "box": ["nora", "eli", "tim", "untold"],
     "goal": {
       "where": "prize"
     }
@@ -91,8 +86,7 @@
   "seed": "0",
   "start": {
     "state": {
-      "chosen": null,
-      "supposed": null
+      "chosen": null
     },
     "goal": false
   },
@@ -100,162 +94,82 @@
     [
       {
         "move": {
-          "suppose": {
-            "case": "in-ben"
-          }
+          "choose": "eli"
         },
         "state": {
-          "chosen": null,
-          "supposed": {
-            "case": "in-ben"
-          }
+          "chosen": "eli"
         },
         "goal": false
       },
       {
         "move": {
-          "suppose": {
-            "case": "in-cem"
-          }
+          "choose": "tim"
         },
         "state": {
-          "chosen": null,
-          "supposed": {
-            "case": "in-cem"
-          }
+          "chosen": "tim"
         },
         "goal": false
       },
       {
         "move": {
-          "suppose": {
-            "case": "in-dot"
-          }
+          "choose": "untold"
         },
         "state": {
-          "chosen": null,
-          "supposed": {
-            "case": "in-dot"
-          }
+          "chosen": "untold"
         },
         "goal": false
       },
       {
         "move": {
-          "suppose": {
-            "case": "in-ann"
-          }
+          "choose": "nora"
         },
         "state": {
-          "chosen": null,
-          "supposed": {
-            "case": "in-ann"
-          }
-        },
-        "goal": false
-      }
-    ],
-    [
-      {
-        "move": {
-          "suppose": {
-            "case": "in-dan"
-          }
-        },
-        "refused": "no-case"
-      },
-      {
-        "move": {
-          "suppose": {
-            "case": "in-ann"
-          }
-        },
-        "state": {
-          "chosen": null,
-          "supposed": {
-            "case": "in-ann"
-          }
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "dot"
-        },
-        "state": {
-          "chosen": "dot",
-          "supposed": {
-            "case": "in-ann"
-          }
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "ann"
-        },
-        "state": {
-          "chosen": "ann",
-          "supposed": {
-            "case": "in-ann"
-          }
+          "chosen": "nora"
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": ["box-ann"],
+    "key": ["box-nora"],
     "asks": "parts",
     "witness": {
       "cases": [
         {
-          "case": "in-ann",
+          "case": "in-nora",
           "truths": {
-            "ann:1": true,
-            "ann:2": false,
-            "ben:1": true,
-            "ben:2": false,
-            "cem:1": false,
-            "cem:2": true
+            "nora:1": true,
+            "nora:2": false,
+            "eli:1": true,
+            "eli:2": false,
+            "tim:1": false,
+            "tim:2": true
           },
           "breaks": null
         },
         {
-          "case": "in-ben",
+          "case": "in-eli",
           "truths": {
-            "ann:1": false,
-            "ann:2": true,
-            "ben:1": false,
-            "ben:2": false,
-            "cem:1": true,
-            "cem:2": false
+            "nora:1": false,
+            "nora:2": true,
+            "eli:1": false,
+            "eli:2": false,
+            "tim:1": true,
+            "tim:2": false
           },
-          "breaks": "says:ben"
+          "breaks": "says:eli"
         },
         {
-          "case": "in-cem",
+          "case": "in-tim",
           "truths": {
-            "ann:1": false,
-            "ann:2": false,
-            "ben:1": true,
-            "ben:2": true,
-            "cem:1": true,
-            "cem:2": true
+            "nora:1": false,
+            "nora:2": false,
+            "eli:1": true,
+            "eli:2": true,
+            "tim:1": true,
+            "tim:2": true
           },
-          "breaks": "says:ann"
-        },
-        {
-          "case": "in-dot",
-          "truths": {
-            "ann:1": false,
-            "ann:2": false,
-            "ben:1": true,
-            "ben:2": false,
-            "cem:1": true,
-            "cem:2": true
-          },
-          "breaks": "says:ann"
+          "breaks": "says:nora"
         }
       ]
     }

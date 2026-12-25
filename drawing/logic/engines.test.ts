@@ -296,7 +296,8 @@ bundleInEngines("logic", (on) => {
           ["who-has-what-3-fork.json", 18],
           ["logic-lists-four.json", 32],
           ["ordering-4-key.json", 27],
-          ["true-and-false-4-key.json", 6],
+          ["true-and-false-4-key.json", 18],
+          ["logic-tellers-pairs-marks.json", 6],
           ["logic-tellers-pairs-four.json", 32],
           ["logic-tellers-pairs-boxes.json", 0],
         ] as const) {

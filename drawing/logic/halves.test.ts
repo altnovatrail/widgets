@@ -7,14 +7,17 @@ import type { Scene, State } from "../../kinds/logic/kind.ts";
 import { sentencesOf, type Truth } from "../../kinds/logic/truth.ts";
 import { PAGE_WIDTH } from "../../template/host.ts";
 import type { Box } from "../frame.ts";
+import { wordsWidth } from "../line/words.ts";
 import { type Layout, layout, panelParts } from "./layout.ts";
 import { heldOf, shownParts, stateLaid, stateMarks } from "./showing.ts";
 import type { LaidTellers } from "./tellers.ts";
 import { answerShown, toldLaid } from "./told.ts";
 import { jsonOf, named, overlap, PANEL, sceneOf, within } from "./vectors.fixture.ts";
 
-const key = named("true-and-false-4-key");
-const tabled = named("true-and-false-4-table");
+const key = named("logic-tellers-pairs-marks");
+const tabled = named("true-and-false-4-key");
+const cases = named("true-and-false-4-cases");
+const fork = named("true-and-false-4-fork");
 const four = named("logic-tellers-pairs-four");
 const boxes = named("logic-tellers-pairs-boxes");
 const WIDTHS = [PANEL, 390, PAGE_WIDTH];
@@ -38,7 +41,7 @@ const supposing = (scene: Scene, id: string, lang: "en" | "ru" = "en", width = P
 
 describe("the rows of the tellers", () => {
   test("hold the two sentences side by side after the teller, one row under another", () => {
-    for (const scene of [key, tabled, four, boxes]) {
+    for (const scene of [key, tabled, cases, four, boxes]) {
       for (const width of WIDTHS) {
         const l = layout(scene, width);
         const { rule, tellers, says } = tellersOf(l);
@@ -73,9 +76,9 @@ describe("the rows of the tellers", () => {
       expect(tellersOf(l).marks.map((m) => m.id)).toEqual(
         sentencesOf(key.truth as Truth).map((s) => s.key),
       );
-      const columns = layout(tabled, width).table?.columns.map((c) => c.id) ?? [];
-      expect(columns).toHaveLength(6);
-      expect(columns.some((id) => id.startsWith("dot"))).toBe(false);
+      const table = layout(cases, width).table;
+      expect(table?.columns.map((c) => c.id)).toEqual(["nora:1", "nora:2"]);
+      expect(table?.rows).toHaveLength(3);
     }
   });
 
@@ -91,21 +94,26 @@ describe("the rows of the tellers", () => {
     }
   });
 
-  test("put the prize over its teller's figure, clear of the label and of the sentences", () => {
-    for (const width of WIDTHS) {
-      const l = layout(key, width);
-      for (const { id, prize, box } of tellersOf(l).tellers) {
-        expect(within(prize, box), id).toBe(true);
-        const label = l.written.find(
-          (w) => w.look === "name" && within({ ...w.at, width: 0, height: 0 }, box),
-        );
-        const at = {
-          x: (label?.at.x as number) - 8,
-          y: (label?.at.y as number) - 5,
-          width: 16,
-          height: 10,
-        };
-        expect(overlap(prize, at), `${id} at ${width}`).toBe(false);
+  test("put the prize over its teller's figure, clear of every letter of the label and of the sentences", () => {
+    for (const scene of [key, fork]) {
+      for (const width of WIDTHS) {
+        const l = layout(scene, width);
+        for (const { id, prize, box } of tellersOf(l).tellers) {
+          expect(within(prize, box), id).toBe(true);
+          const label = l.written.find(
+            (w) => w.look === "name" && within({ ...w.at, width: 0, height: 0 }, box),
+          );
+          if (label === undefined) throw new Error(`no label of ${id}`);
+          // The letters as they stand, a capital's height round the middle of the line.
+          const wide = wordsWidth(label.text, label.size);
+          const letters = {
+            x: label.at.x - wide / 2,
+            y: label.at.y - 0.4 * label.size,
+            width: wide,
+            height: 0.8 * label.size,
+          };
+          expect(overlap(prize, letters), `${id} at ${width}`).toBe(false);
+        }
       }
     }
   });
@@ -147,10 +155,9 @@ describe("a case supposed", () => {
     expect(written.map((w) => w.text)).toEqual(["Ben: both are false."]);
     expect(figures.filter((f) => f.look === "badge")).toHaveLength(6);
     expect(overlap(boxIn(tellersOf(l).says, "ben"), boxIn(tellersOf(l).says, "ann"))).toBe(false);
-    expect(supposing(key, "in-ben", "ru").written[0]?.text).toBe("Ben: оба неверны.");
-    const mia = named("true-and-false-4-fork");
-    expect(supposing(mia, "in-zoe").written[0]?.text).toBe("Mia: both are true.");
-    expect(supposing(mia, "in-zoe", "ru").written[0]?.text).toBe("Mia: оба верны.");
+    expect(supposing(key, "in-ben", "ru").written[0]?.text).toBe("Ben: обе фразы неверны.");
+    expect(supposing(fork, "in-tess").written[0]?.text).toBe("Lena: both are true.");
+    expect(supposing(fork, "in-tess", "ru").written[0]?.text).toBe("Lena: обе фразы верны.");
   });
 
   test("names a box by its number, and speaks of its two signs", () => {
@@ -164,25 +171,28 @@ describe("a case supposed", () => {
     expect(marks).toEqual([]);
     expect(written.map((w) => w.text)).toEqual(["One true, one false: all fits."]);
     expect(supposing(key, "in-ann", "ru").written[0]?.text).toBe(
-      "Одно верно, другое нет: всё сходится.",
+      "Одна верна, другая нет: всё сходится.",
     );
   });
 
   test("lays a tick or a cross in each cell of its row, by the sentence", () => {
-    const { figures, l } = supposing(tabled, "in-ben", "en", PAGE_WIDTH);
-    const row = boxIn(l.table?.rows ?? [], "in-ben");
+    const { figures, l } = supposing(four, "in-bo", "en", PAGE_WIDTH);
+    const row = boxIn(l.table?.rows ?? [], "in-bo");
     expect(row.height).toBeGreaterThan(0);
     const signs = figures.filter((f) => /^(tick|cross) supposed$/.test(f.look)).map((f) => f.look);
-    // The cells' six, then the same by the sentences.
-    const said = ["cross", "tick", "cross", "cross", "tick", "cross"].map((s) => `${s} supposed`);
+    // The cells' eight, then the same by the sentences.
+    const said = ["tick", "cross", "cross", "cross", "tick", "cross", "cross", "cross"].map(
+      (s) => `${s} supposed`,
+    );
     expect(signs).toEqual([...said, ...said]);
     const looks = new Map(
-      shownParts(tabled, { chosen: null, supposed: { case: "in-ben" } } as State, l, "en").map(
-        (p) => [p.id, p.look],
-      ),
+      shownParts(four, { chosen: null, supposed: { case: "in-bo" } } as State, l, "en").map((p) => [
+        p.id,
+        p.look,
+      ]),
     );
-    expect(looks.get("cell:in-ben:ann:2")).toBe("true, supposed");
-    expect(looks.get("says:cem:2")).toBe("false, supposed");
+    expect(looks.get("cell:in-bo:ada:2")).toBe("false, supposed");
+    expect(looks.get("says:di:2")).toBe("false, supposed");
   });
 });
 
@@ -194,7 +204,7 @@ describe("the parts", () => {
     expect(en.get("mark:ann:2")).toBe("Mark: Ann, 2");
     expect(en.get("teller:dot")).toBe("Dot");
     expect(en.has("says:dot")).toBe(false);
-    expect(labels(tabled, "en").get("col:cem:1")).toBe("Column: Cem, 1");
+    expect(labels(tabled, "en").get("col:tim:1")).toBe("Column: Tim, 1");
     const ru = labels(boxes, "ru");
     expect(ru.get("says:a:1")).toBe("надпись 1, 1: Кольцо здесь.");
   });
@@ -204,19 +214,24 @@ describe("the answer shown", () => {
   test("lays every case in the table and strikes out those that break", () => {
     const answer = answerShown(tabled);
     if (typeof answer === "string") throw new Error(answer);
-    expect(answer.box).toEqual(["ann"]);
+    expect(answer.box).toEqual(["nora"]);
     const l = layout(tabled, PAGE_WIDTH);
     const held = heldOf(tabled, { chosen: null } as State);
     const { figures } = toldLaid(tabled, held, l, answer, "en");
     const rows = (l.table?.names ?? []).map(({ box }) => box);
-    expect(rows).toHaveLength(4);
-    // Four cases of six cells and the six sentences, and a stroke through three heads.
+    expect(rows).toHaveLength(3);
+    // Three cases of six cells and the six sentences, and a stroke through two heads.
     const signs = figures.filter((f) => /^(tick|cross) shown$/.test(f.look));
-    expect(signs).toHaveLength(4 * 6 + 6 + 3);
+    expect(signs).toHaveLength(3 * 6 + 6 + 2);
   });
 
   test("leaves the sentences of an open question without a sign", () => {
-    const riddle = sceneOf(jsonOf("true-and-false-4-riddle"));
+    const riddle = sceneOf({
+      ...jsonOf("true-and-false-4-riddle"),
+      words: { untold: "It cannot be told" },
+      box: ["nora", "eli", "tim", "untold"],
+      goal: { where: "prize" },
+    });
     const answer = answerShown(riddle);
     if (typeof answer === "string") throw new Error(answer);
     const l = layout(riddle, PANEL);

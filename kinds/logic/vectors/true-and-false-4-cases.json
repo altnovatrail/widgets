@@ -1,0 +1,72 @@
+{
+  "description": "The Riddle of grade 4's lesson true-and-false with the table of its three cases, for Шкатулка: with Nora or with Eli one of Nora's two sentences is true, with Tim neither is. The lesson takes a row of the table for its answer, so the scene names no goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "nora",
+          "label": "Nora",
+          "picture": "girl",
+          "sentences": [
+            {
+              "text": "I have the bell.",
+              "says": {
+                "prize": "here"
+              }
+            },
+            {
+              "text": "Eli has the bell.",
+              "says": {
+                "prize": "in",
+                "at": "eli"
+              }
+            }
+          ]
+        },
+        {
+          "id": "eli",
+          "label": "Eli",
+          "picture": "boy"
+        },
+        {
+          "id": "tim",
+          "label": "Tim",
+          "picture": "boy"
+        }
+      ],
+      "prize": {
+        "picture": "bell"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "Nora: one is true, one is false."
+      }
+    },
+    "table": true,
+    "box": ["nora", "eli", "tim"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tim"
+        },
+        "state": {
+          "chosen": "tim"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

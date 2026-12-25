@@ -1,6 +1,7 @@
-// Tellers of two sentences each, one true and one false, as grade 4's lesson of true and false gives
-// them, and sentences of two parts: the scene and its refusals, the teller who says nothing, the
-// parts, the cases with the pair each breaks, and the solver's work on the most the kind takes.
+// Tellers of two sentences each, one true and one false, and sentences of two parts: the scene and its
+// refusals, the teller who says nothing, the parts, the cases with the pair each breaks, and the
+// solver's work on the most the kind takes; and grade 4's lesson of true and false on them, the marks
+// of each step held to the cases, its fork's cases supposed, and the four tasks of Сам.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { constraintsLimit, solve } from "../../cores/constraints.ts";
@@ -8,7 +9,7 @@ import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove } from "../../cores/search.ts";
 import { casesTried, problemOf, worldsOf } from "./cases.ts";
 import { logic } from "./index.ts";
-import type { Move, Scene } from "./kind.ts";
+import type { Move, Scene, State } from "./kind.ts";
 import { parts } from "./parts.ts";
 import { sentencesOf, type Truth } from "./truth.ts";
 
@@ -38,7 +39,8 @@ const cases = (truth: Truth) =>
     ]),
   );
 
-const key = given("true-and-false-4-key");
+/** Four of whom one says nothing, a square for each sentence and no table. */
+const key = given("logic-tellers-pairs-marks");
 const told = key.truth as Node;
 const tellers = told.tellers as Node[];
 /** The key with a member of its tellers' part changed, or with one of its tellers. */
@@ -75,9 +77,10 @@ describe("a scene of tellers of two sentences", () => {
       ]),
     );
     expect(new Set(ids).size).toBe(ids.length);
-    const table = parts(readOf(given("true-and-false-4-table")), ["box"]).map((p) => p.id);
-    expect(table.filter((id) => id.startsWith("col:"))).toEqual(places.map((id) => `col:${id}`));
-    expect(table.filter((id) => id.startsWith("cell:"))).toHaveLength(4 * 6);
+    // The silent have a row of the table, since the prize may be there, and no column.
+    const table = parts(readOf(given("true-and-false-4-cases")), ["box"]).map((p) => p.id);
+    expect(table.filter((id) => id.startsWith("col:"))).toEqual(["col:nora:1", "col:nora:2"]);
+    expect(table.filter((id) => id.startsWith("cell:"))).toHaveLength(3 * 2);
   });
 
   test.each<[string, Json, string]>([
@@ -135,57 +138,175 @@ describe("a scene of tellers of two sentences", () => {
   });
 });
 
-describe("the cases of the lesson", () => {
-  test("of the key break at the first teller whose two come out alike, Ann's alone fits", () => {
-    const truth = truthOf(key);
-    expect(cases(truth)).toEqual({
+describe("the cases of tellers of two sentences", () => {
+  test("break at the first teller whose two come out alike, one alone fits", () => {
+    expect(cases(truthOf(key))).toEqual({
       "in-ann": ["✓✗✓✗✗✓", null],
       "in-ben": ["✗✓✗✗✓✗", { pair: "ben" }],
       "in-cem": ["✗✗✓✓✓✓", { pair: "ann" }],
       "in-dot": ["✗✗✓✗✓✓", { pair: "ann" }],
     });
-    expect(cases(truthOf(given("true-and-false-4-table")))).toEqual(cases(truth));
   });
 
-  test("of the fork break at each child who is asked about but the one with the key", () => {
-    expect(cases(truthOf(given("true-and-false-4-fork")))).toEqual({
-      "in-mia": ["✗✓✗✓✗✓", null],
-      "in-tom": ["✓✗✓✓✗✗", { pair: "tom" }],
-      "in-zoe": ["✓✓✗✗✓✗", { pair: "mia" }],
-    });
-  });
-
-  test("of the riddle strike Cem out, who does not say a word, and leave the other two", () => {
-    const scene = given("true-and-false-4-riddle");
-    expect(cases(truthOf(scene))).toEqual({
-      "in-ann": ["✓✗", null],
-      "in-ben": ["✗✓", null],
-      "in-cem": ["✗✗", { pair: "ann" }],
-    });
+  test("of one who speaks leave the prize untold between two, asked where it is", () => {
+    const riddle = given("true-and-false-4-riddle");
+    const words = { untold: "It cannot be told" };
+    const box = [...(riddle.box as string[]), "untold"];
+    const asked = { ...riddle, words, box, goal: { where: "prize" } };
     // No child is a liar where every one says something true, so a world names none.
-    expect(proofJson(prove(logic, scene, "0"))).toMatchObject({
+    expect(proofJson(prove(logic, asked, "0"))).toMatchObject({
       key: "untold",
-      witness: { worlds: [{ prize: "ann" }, { prize: "ben" }] },
+      witness: { worlds: [{ prize: "nora" }, { prize: "eli" }] },
     });
   });
 
   test.each([
-    ["true-and-false-4-riddle", "untold"],
-    ["true-and-false-4-key", "ann"],
-    ["true-and-false-4-table", "ann"],
-    ["true-and-false-4-fork", "mia"],
+    ["logic-tellers-pairs-marks", "ann"],
+    ["true-and-false-4-key", "nora"],
+    ["true-and-false-4-fork", "lena"],
     ["logic-tellers-pairs-four", "ada"],
     ["logic-tellers-pairs-boxes", "a"],
     ["logic-tellers-and-or", "ola"],
     ["logic-tellers-or-boxes", "b"],
+    ["true-and-false-guitar-doors-one-with-or", "d4"],
+    ["true-and-false-parrots-and-the-spoon", "tup"],
+    ["true-and-false-raj-trusts-two-friends", "tia-eda"],
+    ["true-and-false-uma-speaks-about-herself", "uma-kai"],
   ])("%s is met by %s alone", (name, answer) => {
     const scene = readOf(given(name));
+    expect(proofJson(prove(logic, given(name), "0"))).toMatchObject({ key: [`box-${answer}`] });
     const met = scene.box.filter((item) => {
       const move: Move = { choose: item };
       const played = logic.play(scene, logic.start(scene), move, { version: 0, seed: "0" });
       return played.ok && logic.meets(scene, played.state);
     });
     expect(met).toEqual([answer]);
+  });
+});
+
+/** The cells a learner fills of a row before the first pair alike ends it, each with its sign. */
+const filled = (truth: Truth, id: string): string[] => {
+  const tried = casesTried(truth).find(({ case: row }) => row.id === id);
+  if (tried === undefined) throw new Error(`no ${id}`);
+  const { breaks, truths } = tried;
+  const all = sentencesOf(truth);
+  const last =
+    breaks !== null && "pair" in breaks
+      ? all.findIndex((s) => s.key === `${breaks.pair}:2`)
+      : all.length - 1;
+  return all.slice(0, last + 1).map((s, j) => `cell:${id}:${s.key} ${truths[j] ? "✓" : "✗"}`);
+};
+
+describe("grade 4's lesson", () => {
+  const read = (name: string): Scene => readOf(given(`true-and-false-4-${name}`));
+  const [riddle, lesson, fork, box] = ["riddle", "key", "fork", "cases"].map(read) as [
+    Scene,
+    Scene,
+    Scene,
+    Scene,
+  ];
+  const idsOf = (scene: Scene) => new Set(parts(scene, []).map((p) => p.id));
+
+  test("fills a row of the key as far as the first pair alike, and Nora's to its end", () => {
+    const truth = truthOf(given("true-and-false-4-key"));
+    expect(filled(truth, "in-eli")).toEqual([
+      "cell:in-eli:nora:1 ✗",
+      "cell:in-eli:nora:2 ✓",
+      "cell:in-eli:eli:1 ✗",
+      "cell:in-eli:eli:2 ✗",
+    ]);
+    expect(filled(truth, "in-tim")).toEqual(["cell:in-tim:nora:1 ✗", "cell:in-tim:nora:2 ✗"]);
+    expect(filled(truth, "in-nora").map((cell) => cell.at(-1))).toEqual([..."✓✗✓✗✗✓"]);
+    expect(Object.entries(cases(truth)).filter(([, [, breaks]]) => breaks !== null)).toEqual([
+      ["in-eli", ["✗✓✗✗✓✗", { pair: "eli" }]],
+      ["in-tim", ["✗✗✓✓✓✓", { pair: "nora" }]],
+    ]);
+  });
+
+  test("has every part that a step's marks and its hints name", () => {
+    const rows = ["in-nora", "in-eli", "in-tim"];
+    const cells = (scene: Scene) =>
+      rows.flatMap((id) => sentencesOf(scene.truth as Truth).map((s) => `cell:${id}:${s.key}`));
+    const heads = rows.map((id) => `head:${id}`);
+    const lines = rows.map((id) => `row:${id}`);
+    for (const [scene, named] of [
+      [riddle, ["says:nora", ...riddle.box.map((id) => `box-${id}`)]],
+      [lesson, ["rule", ...heads, ...lines, ...cells(lesson), "box-nora", "box-untold"]],
+      [fork, ["says:lena", "says:finn", "says:lena:2", "box-lena", "box-untold"]],
+      [box, ["rule", ...lines, ...cells(box)]],
+    ] as const) {
+      const ids = idsOf(scene);
+      expect(named.filter((id) => !ids.has(id))).toEqual([]);
+    }
+  });
+
+  test("lets nothing but a choice be played in the riddle and the key, and no choice meet the riddle", () => {
+    const suppose: Move = { suppose: { case: "in-eli" } };
+    for (const scene of [riddle, lesson, box]) {
+      const played = logic.play(scene, logic.start(scene), suppose, { version: 0, seed: "0" });
+      expect(played.ok).toBe(false);
+    }
+    for (const id of riddle.box) {
+      expect(logic.meets(riddle, { ...logic.start(riddle), chosen: id } as State)).toBe(false);
+    }
+  });
+
+  test("lays the fork's two wrong options as cases, the pair believed both true, and leaves the way open", () => {
+    expect(cases(fork.truth as Truth)).toEqual({
+      "in-lena": ["✗✓✗✓✗✓", null],
+      "in-finn": ["✓✗✓✓✗✗", { pair: "finn" }],
+      "in-tess": ["✓✓✗✗✓✗", { pair: "lena" }],
+    });
+    // The right way: one of Lena's two is false with Lena and with Finn, never with Tess.
+    const lena = Object.entries(cases(fork.truth as Truth)).map(([id, [signs]]) => [
+      id,
+      new Set((signs as string).slice(0, 2)).size === 2,
+    ]);
+    expect(lena).toEqual([
+      ["in-lena", true],
+      ["in-finn", true],
+      ["in-tess", false],
+    ]);
+    for (const id of ["in-tess", "in-finn"]) {
+      const move: Move = { suppose: { case: id } };
+      const played = logic.play(fork, logic.start(fork), move, { version: 0, seed: "0" });
+      expect(played).toMatchObject({ ok: true, state: { chosen: null, supposed: { case: id } } });
+      expect(played.ok && logic.meets(fork, played.state)).toBe(false);
+    }
+  });
+
+  test("asks the riddle again in its last stage, the table alone added, and rules Tim out", () => {
+    expect(box.truth).toEqual(riddle.truth);
+    expect([riddle.table, box.table]).toEqual([false, true]);
+    expect(cases(box.truth as Truth)).toEqual({
+      "in-nora": ["✓✗", null],
+      "in-eli": ["✗✓", null],
+      "in-tim": ["✗✗", { pair: "nora" }],
+    });
+  });
+
+  test("tries the case each task of Сам turns on", () => {
+    const of = (name: string) => cases(truthOf(given(`true-and-false-${name}`)));
+    expect(of("guitar-doors-one-with-or")).toEqual({
+      "in-d1": ["✗✗✗✗", { rule: true }],
+      "in-d2": ["✓✓✗✗", { rule: true }],
+      "in-d3": ["✓✗✗✓", { rule: true }],
+      "in-d4": ["✗✗✓✗", null],
+    });
+    expect(of("parrots-and-the-spoon")).toEqual({
+      "in-mip": ["✗✗✓✓✓✗✓✓", { pair: "mip" }],
+      "in-tup": ["✗✓✗✓✗✓✗✓", null],
+      "in-bop": ["✓✗✓✓✗✗✗✓", { pair: "tup" }],
+      "in-fip": ["✗✗✓✗✗✗✗✗", { pair: "mip" }],
+    });
+    expect(of("raj-trusts-two-friends")).toEqual({
+      "true-raj": ["✓✓✓✗", { teller: "cem" }],
+      "false-raj": ["✗✓✗✓", null],
+    });
+    expect(of("uma-speaks-about-herself")).toEqual({
+      "true-uma": ["✓✓✗✗", null],
+      "false-uma": ["✗✓✗✗", { teller: "uma" }],
+    });
   });
 });
 

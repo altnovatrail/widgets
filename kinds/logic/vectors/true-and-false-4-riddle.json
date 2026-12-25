@@ -1,12 +1,12 @@
 {
-  "description": "The Riddle of grade 4's lesson true-and-false: Ann alone speaks and says two things, one true and one false: she has the bell, Ben has it. Whichever is true, Cem does not have it; which of the two does cannot be told. Ben and Cem say nothing, and stand in their rows, since the bell may be there.",
+  "description": "The Riddle of grade 4's lesson true-and-false: Nora alone speaks, and one of her two sentences is true: she has the bell, Eli has it. The lesson asks who surely does not have it, Tim, of whom nobody says a word; the kind has no such goal, so the scene names none, and a choice only stays.",
   "scene": {
     "truth": {
       "look": "people",
       "tellers": [
         {
-          "id": "ann",
-          "label": "Ann",
+          "id": "nora",
+          "label": "Nora",
           "picture": "girl",
           "sentences": [
             {
@@ -16,22 +16,22 @@
               }
             },
             {
-              "text": "Ben has the bell.",
+              "text": "Eli has the bell.",
               "says": {
                 "prize": "in",
-                "at": "ben"
+                "at": "eli"
               }
             }
           ]
         },
         {
-          "id": "ben",
-          "label": "Ben",
+          "id": "eli",
+          "label": "Eli",
           "picture": "boy"
         },
         {
-          "id": "cem",
-          "label": "Cem",
+          "id": "tim",
+          "label": "Tim",
           "picture": "boy"
         }
       ],
@@ -40,16 +40,10 @@
       },
       "rule": {
         "is": "half-true",
-        "text": "One of the three has the bell. Ann says one true thing and one false thing."
+        "text": "Nora: one is true, one is false."
       }
     },
-    "words": {
-      "untold": "It cannot be told"
-    },
-    "box": ["ann", "ben", "cem", "untold"],
-    "goal": {
-      "where": "prize"
-    }
+    "box": ["nora", "eli", "tim"]
   },
   "seed": "0",
   "start": {
@@ -62,61 +56,25 @@
     [
       {
         "move": {
-          "choose": "cem"
+          "choose": "eli"
         },
         "state": {
-          "chosen": "cem"
+          "chosen": "eli"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "untold"
+          "choose": "tim"
         },
         "state": {
-          "chosen": "untold"
+          "chosen": "tim"
         },
-        "goal": true
+        "goal": false
       }
     ]
   ],
   "proof": {
-    "key": "untold",
-    "witness": {
-      "cases": [
-        {
-          "case": "in-ann",
-          "truths": {
-            "ann:1": true,
-            "ann:2": false
-          },
-          "breaks": null
-        },
-        {
-          "case": "in-ben",
-          "truths": {
-            "ann:1": false,
-            "ann:2": true
-          },
-          "breaks": null
-        },
-        {
-          "case": "in-cem",
-          "truths": {
-            "ann:1": false,
-            "ann:2": false
-          },
-          "breaks": "says:ann"
-        }
-      ],
-      "worlds": [
-        {
-          "prize": "ann"
-        },
-        {
-          "prize": "ben"
-        }
-      ]
-    }
+    "undecided": "no-goal"
   }
 }

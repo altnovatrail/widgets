@@ -1,5 +1,5 @@
 {
-  "description": "The Key of grade 4's lesson true-and-false with the table of its cases, for its last stage: a row for each of the four who may have the bell, a column for each of the six sentences.",
+  "description": "Tellers of two sentences each with no table and a square for each sentence, where the learner ticks and crosses: one of Ann, Ben, Cem and Dot has the bell, Ann, Ben and Cem each say one true thing and one false, and Dot says nothing. Supposed with Ben, his own two are both false; with Cem or with Dot, Ann's are; with Ann every pair holds. Ann the goal.",
   "scene": {
     "truth": {
       "look": "people",
@@ -77,13 +77,10 @@
       "rule": {
         "is": "half-true",
         "text": "One of the four has the bell. Each says one true thing and one false thing."
-      }
+      },
+      "marks": true
     },
-    "table": true,
-    "words": {
-      "untold": "It cannot be told"
-    },
-    "box": ["ann", "ben", "cem", "dot", "untold"],
+    "box": ["ann", "ben", "cem", "dot"],
     "operations": {
       "suppose": {}
     },
@@ -118,11 +115,75 @@
       {
         "move": {
           "suppose": {
+            "case": "in-cem"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-cem"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-dot"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-dot"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
             "case": "in-ann"
           }
         },
         "state": {
           "chosen": null,
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "case": "in-dan"
+          }
+        },
+        "refused": "no-case"
+      },
+      {
+        "move": {
+          "suppose": {
+            "case": "in-ann"
+          }
+        },
+        "state": {
+          "chosen": null,
+          "supposed": {
+            "case": "in-ann"
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "dot"
+        },
+        "state": {
+          "chosen": "dot",
           "supposed": {
             "case": "in-ann"
           }

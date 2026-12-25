@@ -72,8 +72,9 @@ const words = {
     fits: "Всё сходится.",
     ruleBroken: "Правило нарушено.",
     notFit: "Не сходится",
-    pairsFit: "Одно верно, другое нет: всё сходится.",
-    alike: (name: string, is: boolean) => `${name}: ${is ? "оба верны" : "оба неверны"}.`,
+    pairsFit: "Одна верна, другая нет: всё сходится.",
+    alike: (name: string, is: boolean) =>
+      `${name}: ${is ? "обе фразы верны" : "обе фразы неверны"}.`,
     alikeSigns: (name: string, is: boolean) =>
       `${name}: ${is ? "обе надписи верны" : "обе надписи неверны"}.`,
     sign: "надпись",

@@ -1,0 +1,150 @@
+{
+  "description": "The task true-and-false-raj-trusts-two-friends of olympiad-tasks-4 with its options in order: Raj, Tia, Cem and Eda each always tell the truth or always lie; Raj's sentence has two parts joined by \"and\", Tia's two by \"or\". The table tries Raj both ways: a knight, he breaks on Cem's words; a liar, all fits. Raj and Cem, who lie, meet nothing; Tia and Eda the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "raj",
+          "label": "Raj",
+          "picture": "boy",
+          "text": "Tia and Cem both tell the truth.",
+          "says": {
+            "and": [
+              {
+                "is": "knight",
+                "of": "tia"
+              },
+              {
+                "is": "knight",
+                "of": "cem"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tia",
+          "label": "Tia",
+          "picture": "girl",
+          "text": "Raj lies, or Eda lies, or both of them do.",
+          "says": {
+            "or": [
+              {
+                "is": "liar",
+                "of": "raj"
+              },
+              {
+                "is": "liar",
+                "of": "eda"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cem",
+          "label": "Cem",
+          "picture": "boy",
+          "text": "Tia lies.",
+          "says": {
+            "is": "liar",
+            "of": "tia"
+          }
+        },
+        {
+          "id": "eda",
+          "label": "Eda",
+          "picture": "girl",
+          "text": "Cem lies.",
+          "says": {
+            "is": "liar",
+            "of": "cem"
+          }
+        }
+      ],
+      "rule": {
+        "is": "knights-liars",
+        "text": "A knight always tells the truth. A liar always lies."
+      },
+      "sets": [
+        {
+          "id": "raj-cem",
+          "of": ["raj", "cem"],
+          "words": "Raj and Cem"
+        },
+        {
+          "id": "raj-tia-cem",
+          "of": ["raj", "tia", "cem"],
+          "words": "Raj, Tia and Cem"
+        },
+        {
+          "id": "tia-eda",
+          "of": ["tia", "eda"],
+          "words": "Tia and Eda"
+        }
+      ],
+      "try": "raj"
+    },
+    "table": true,
+    "box": ["cem", "eda", "raj-cem", "raj-tia-cem", "tia-eda"],
+    "goal": {
+      "which": "knights"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "raj-cem"
+        },
+        "state": {
+          "chosen": "raj-cem"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tia-eda"
+        },
+        "state": {
+          "chosen": "tia-eda"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-tia-eda"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "true-raj",
+          "truths": {
+            "raj": true,
+            "tia": true,
+            "cem": true,
+            "eda": false
+          },
+          "breaks": "says:cem"
+        },
+        {
+          "case": "false-raj",
+          "truths": {
+            "raj": false,
+            "tia": true,
+            "cem": false,
+            "eda": true
+          },
+          "breaks": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "description": "The task true-and-false-parrots-and-the-spoon of olympiad-tasks-4 with its options in order: four parrots, each of whom says one true thing and one false of a spoon, with the table of the four cases, eight columns wide. With Mip and with Fip the pair of Mip is false, with Bop that of Tup is true. Bop meets nothing; Tup the goal.",
+  "scene": {
+    "truth": {
+      "look": "people",
+      "tellers": [
+        {
+          "id": "mip",
+          "label": "Mip",
+          "picture": "parrot",
+          "sentences": [
+            {
+              "text": "Bop has the spoon.",
+              "says": {
+                "prize": "in",
+                "at": "bop"
+              }
+            },
+            {
+              "text": "Tup has the spoon.",
+              "says": {
+                "prize": "in",
+                "at": "tup"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tup",
+          "label": "Tup",
+          "picture": "parrot",
+          "sentences": [
+            {
+              "text": "I do not have the spoon.",
+              "says": {
+                "prize": "not-here"
+              }
+            },
+            {
+              "text": "Fip does not have the spoon.",
+              "says": {
+                "prize": "not-in",
+                "at": "fip"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bop",
+          "label": "Bop",
+          "picture": "parrot",
+          "sentences": [
+            {
+              "text": "Mip has the spoon.",
+              "says": {
+                "prize": "in",
+                "at": "mip"
+              }
+            },
+            {
+              "text": "Tup has the spoon.",
+              "says": {
+                "prize": "in",
+                "at": "tup"
+              }
+            }
+          ]
+        },
+        {
+          "id": "fip",
+          "label": "Fip",
+          "picture": "parrot",
+          "sentences": [
+            {
+              "text": "Mip has the spoon.",
+              "says": {
+                "prize": "in",
+                "at": "mip"
+              }
+            },
+            {
+              "text": "I do not have the spoon.",
+              "says": {
+                "prize": "not-here"
+              }
+            }
+          ]
+        }
+      ],
+      "prize": {
+        "picture": "spoon"
+      },
+      "rule": {
+        "is": "half-true",
+        "text": "Each says one true and one false thing."
+      }
+    },
+    "table": true,
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["mip", "tup", "bop", "fip", "untold"],
+    "goal": {
+      "where": "prize"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "bop"
+        },
+        "state": {
+          "chosen": "bop"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "tup"
+        },
+        "state": {
+          "chosen": "tup"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-tup"],
+    "asks": "parts",
+    "witness": {
+      "cases": [
+        {
+          "case": "in-mip",
+          "truths": {
+            "mip:1": false,
+            "mip:2": false,
+            "tup:1": true,
+            "tup:2": true,
+            "bop:1": true,
+            "bop:2": false,
+            "fip:1": true,
+            "fip:2": true
+          },
+          "breaks": "says:mip"
+        },
+        {
+          "case": "in-tup",
+          "truths": {
+            "mip:1": false,
+            "mip:2": true,
+            "tup:1": false,
+            "tup:2": true,
+            "bop:1": false,
+            "bop:2": true,
+            "fip:1": false,
+            "fip:2": true
+          },
+          "breaks": null
+        },
+        {
+          "case": "in-bop",
+          "truths": {
+            "mip:1": true,
+            "mip:2": false,
+            "tup:1": true,
+            "tup:2": true,
+            "bop:1": false,
+            "bop:2": false,
+            "fip:1": false,
+            "fip:2": true
+          },
+          "breaks": "says:tup"
+        },
+        {
+          "case": "in-fip",
+          "truths": {
+            "mip:1": false,
+            "mip:2": false,
+            "tup:1": true,
+            "tup:2": false,
+            "bop:1": false,
+            "bop:2": false,
+            "fip:1": false,
+            "fip:2": false
+          },
+          "breaks": "says:mip"
+        }
+      ]
+    }
+  }
+}

@@ -1,80 +1,82 @@
 {
-  "description": "The fork of grade 4's lesson true-and-false: Mia, Tom and Zoe each say one true thing and one false. Both of Mia's sentences taken for true, Zoe has the key, and Mia's pair, both true, is ringed; Tom has it by the first of his own, and his two are both true; Mia has it, and every pair holds.",
+  "description": "The fork of grade 4's lesson true-and-false, with no table: Lena, Finn and Tess each say one true thing and one false. Two of its options are cases supposed: with Lena believed twice Tess has the medal, and Lena's pair, both true, is ringed; with Finn believed he has it, and his own two are both true. Then the child: Finn, Tess and \"It cannot be told\" meet nothing; Lena the goal.",
   "scene": {
     "truth": {
       "look": "people",
       "tellers": [
         {
-          "id": "mia",
-          "label": "Mia",
+          "id": "lena",
+          "label": "Lena",
           "picture": "girl",
           "sentences": [
             {
-              "text": "I do not have the key.",
+              "text": "I do not have the medal.",
               "says": {
                 "prize": "not-here"
               }
             },
             {
-              "text": "Tom does not have the key.",
+              "text": "Finn does not have the medal.",
               "says": {
                 "prize": "not-in",
-                "at": "tom"
+                "at": "finn"
               }
             }
           ]
         },
         {
-          "id": "tom",
-          "label": "Tom",
+          "id": "finn",
+          "label": "Finn",
           "picture": "boy",
           "sentences": [
             {
-              "text": "I have the key.",
+              "text": "I have the medal.",
               "says": {
                 "prize": "here"
               }
             },
             {
-              "text": "Zoe does not have the key.",
+              "text": "Tess does not have the medal.",
               "says": {
                 "prize": "not-in",
-                "at": "zoe"
+                "at": "tess"
               }
             }
           ]
         },
         {
-          "id": "zoe",
-          "label": "Zoe",
+          "id": "tess",
+          "label": "Tess",
           "picture": "girl",
           "sentences": [
             {
-              "text": "I have the key.",
+              "text": "I have the medal.",
               "says": {
                 "prize": "here"
               }
             },
             {
-              "text": "Mia has the key.",
+              "text": "Lena has the medal.",
               "says": {
                 "prize": "in",
-                "at": "mia"
+                "at": "lena"
               }
             }
           ]
         }
       ],
       "prize": {
-        "picture": "key"
+        "picture": "medal"
       },
       "rule": {
         "is": "half-true",
-        "text": "One of the three has the key. Each says one true thing and one false thing."
+        "text": "Each says one true and one false thing."
       }
     },
-    "table": true,
-    "box": ["mia", "tom", "zoe"],
+    "words": {
+      "untold": "It cannot be told"
+    },
+    "box": ["lena", "finn", "tess", "untold"],
     "operations": {
       "suppose": {}
     },
@@ -95,13 +97,13 @@
       {
         "move": {
           "suppose": {
-            "case": "in-zoe"
+            "case": "in-tess"
           }
         },
         "state": {
           "chosen": null,
           "supposed": {
-            "case": "in-zoe"
+            "case": "in-tess"
           }
         },
         "goal": false
@@ -109,85 +111,101 @@
       {
         "move": {
           "suppose": {
-            "case": "in-tom"
+            "case": "in-finn"
           }
         },
         "state": {
           "chosen": null,
           "supposed": {
-            "case": "in-tom"
+            "case": "in-finn"
           }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "finn"
+        },
+        "state": {
+          "chosen": "finn",
+          "supposed": null
         },
         "goal": false
       },
       {
         "move": {
-          "suppose": {
-            "case": "in-mia"
-          }
+          "choose": "tess"
         },
         "state": {
-          "chosen": null,
-          "supposed": {
-            "case": "in-mia"
-          }
+          "chosen": "tess",
+          "supposed": null
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "mia"
+          "choose": "untold"
         },
         "state": {
-          "chosen": "mia",
-          "supposed": {
-            "case": "in-mia"
-          }
+          "chosen": "untold",
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "lena"
+        },
+        "state": {
+          "chosen": "lena",
+          "supposed": null
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": ["box-mia"],
+    "key": ["box-lena"],
     "asks": "parts",
     "witness": {
       "cases": [
         {
-          "case": "in-mia",
+          "case": "in-lena",
           "truths": {
-            "mia:1": false,
-            "mia:2": true,
-            "tom:1": false,
-            "tom:2": true,
-            "zoe:1": false,
-            "zoe:2": true
+            "lena:1": false,
+            "lena:2": true,
+            "finn:1": false,
+            "finn:2": true,
+            "tess:1": false,
+            "tess:2": true
           },
           "breaks": null
         },
         {
-          "case": "in-tom",
+          "case": "in-finn",
           "truths": {
-            "mia:1": true,
-            "mia:2": false,
-            "tom:1": true,
-            "tom:2": true,
-            "zoe:1": false,
-            "zoe:2": false
+            "lena:1": true,
+            "lena:2": false,
+            "finn:1": true,
+            "finn:2": true,
+            "tess:1": false,
+            "tess:2": false
           },
-          "breaks": "says:tom"
+          "breaks": "says:finn"
         },
         {
-          "case": "in-zoe",
+          "case": "in-tess",
           "truths": {
-            "mia:1": true,
-            "mia:2": true,
-            "tom:1": false,
-            "tom:2": false,
-            "zoe:1": true,
-            "zoe:2": false
+            "lena:1": true,
+            "lena:2": true,
+            "finn:1": false,
+            "finn:2": false,
+            "tess:1": true,
+            "tess:2": false
           },
-          "breaks": "says:mia"
+          "breaks": "says:lena"
         }
       ]
     }
