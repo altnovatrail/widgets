@@ -1,0 +1,89 @@
+{
+  "description": "A number of four digits with two given and a test by 3, nothing asked: the digits laid stand alone, and a supposition that leaves a place open answers no test.",
+  "scene": {
+    "number": {
+      "places": [1, null, 0, null],
+      "by": [3],
+      "digit_sum": true
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 7
+          },
+          "chosen": 7
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "place-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-3": 7
+          },
+          "chosen": 7,
+          "supposed": {
+            "at": "place-1",
+            "number": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-3",
+            "number": 5
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

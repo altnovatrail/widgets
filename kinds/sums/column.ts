@@ -1,20 +1,22 @@
-// A sum or a difference in columns, the fourth figure of sums: two or three operands over a rule,
-// the result under it, the ones lined up on the right. A cell holds a digit given, nothing — an
+// A sum, a difference or a product in columns, the fourth figure of sums: two or three operands
+// over a rule, a product's the number over the one digit that multiplies it, the result under it, the ones lined up on the right. A cell holds a digit given, nothing — an
 // empty box —, the "?", the digit a task asks, a star, a digit hidden on its own, or a letter, one
 // digit wherever it stands, two letters two digits; a row of two cells or more never starts with
 // 0. Over each column but the ones stands a carry place, which the child fills and a scene never
-// gives: on a sum the tens the column to its right carries over, on a difference the ten the column
-// lends to the one on its right. Each column is a rule of the figure — its digits, each times its
-// factor, with the carries added up to 0 — and each later cell of a letter one too, itself the
+// gives: on a sum and a product the tens the column to its right carries over, on a difference the
+// ten the column lends to the one on its right. Each column is a rule of the figure — its digits,
+// each times its factor, with the carries added up to 0; of a product two rules, the digit written
+// under the line and the tens carried on, each a table of times — and each later cell of a letter one too, itself the
 // letter's first cell, so the goals, the supposition and the showings read a column as they read a
 // wall.
 import { array, integer, object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import type { Holds, Rule, Spot } from "./figure.js";
 
-/** A column's sign: a sum, or a difference of two operands. */
-export type Sign = "+" | "-";
-export const signs: readonly Sign[] = ["+", "-"];
+/** A column's sign: a sum, a difference of two operands, or a product of one by a digit. */
+export type Sign = "+" | "-" | "×";
+export const TIMES = "×";
+export const signs: readonly Sign[] = ["+", "-", TIMES];
 
 /** A cell's star: a digit hidden on its own. */
 export const STAR = "*";
@@ -27,6 +29,12 @@ export const minOperands = 2;
 export const maxOperands = 3;
 export const maxOperandCells = 4;
 export const maxResultCells = 4;
+/** The most cells of the number a product multiplies, and those of the digit under it. */
+export const maxTimesCells = 3;
+export const factorCells = 1;
+
+/** The largest ten a column of a product carries on: 9 times 9 and 8 carried make 89. */
+const maxCarried = 8;
 
 /** The most cells hidden — empty, the "?" or a star — and letters together, as the topic holds them. */
 export const maxUnknowns = 6;
@@ -126,7 +134,7 @@ const numberOf = (row: readonly Holds[]): number =>
  */
 function columnRule(
   c: number,
-  sign: Sign,
+  sign: Exclude<Sign, typeof TIMES>,
   cells: readonly { readonly index: number; readonly row: number; readonly column: number }[],
   rows: number,
   carryAt: ReadonlyMap<number, number>,
@@ -145,9 +153,60 @@ function columnRule(
   return { clue: columnPart(c), terms, total: 0, head: null };
 }
 
+/** The numbers a place may hold: the digit given, else those its spot allows. */
+const valuesOf = ({ holds, values }: Spot): readonly number[] =>
+  typeof holds === "number" ? [holds] : (values ?? digits);
+
 /**
- * The column: its sign, + or -; its operands, 2 or 3 on a sum and 2 on a difference, each of 1 to 4
- * cells; and its result, of 1 to 4, each row from the left; at most one "?", at most six cells
+ * A column's two rules in a product, in the order a child works it: its digit times the one below,
+ * and what is carried to it, write their ones under the line, and carry their tens over the next
+ * column. A column past the number holds the carry alone; the last carries nothing.
+ */
+function timesRules(
+  c: number,
+  places: readonly Spot[],
+  cells: readonly { readonly index: number; readonly row: number; readonly column: number }[],
+  carryAt: ReadonlyMap<number, number>,
+): Rule[] {
+  const cell = (row: number, column: number) =>
+    cells.find((of) => of.row === row && of.column === column)?.index;
+  const digit = cell(1, c);
+  const factor = digit === undefined ? undefined : cell(2, 1);
+  const own = carryAt.get(c);
+  const read = [digit, factor, own].filter((at) => at !== undefined);
+  const made = read
+    .reduce<number[][]>(
+      (rows, at) => rows.flatMap((row) => valuesOf(places[at] as Spot).map((n) => [...row, n])),
+      [[]],
+    )
+    .map((row) => {
+      const of = (at: number | undefined) =>
+        at === undefined ? 0 : (row[read.indexOf(at)] as number);
+      return { row, all: of(digit) * of(factor) + of(own) };
+    });
+  const next = carryAt.get(c + 1);
+  const result = cell(3, c);
+  // Where nothing stands past the column, what it makes is one digit, and none where no digit is
+  // written under the line.
+  const kept = made.filter(
+    ({ all }) => (next !== undefined || all < 10) && (result !== undefined || all % 10 === 0),
+  );
+  const rule = (written: number | undefined, writes: (all: number) => number): Rule => ({
+    clue: columnPart(c),
+    terms: [...read, ...(written === undefined ? [] : [written])].map((at) => ({ at, factor: 1 })),
+    total: 0,
+    head: null,
+    rows: kept.map(({ row, all }) => (written === undefined ? row : [...row, writes(all)])),
+  });
+  return [
+    rule(result, (all) => all % 10),
+    ...(next === undefined ? [] : [rule(next, (all) => Math.floor(all / 10))]),
+  ];
+}
+
+/**
+ * The column: its sign, +, - or ×; its operands, 2 or 3 on a sum and 2 on a difference, each of 1 to
+ * 4 cells, on a product a number of 1 to 3 over one digit; and its result, of 1 to 4, each row from the left; at most one "?", at most six cells
  * hidden and letters together. Its places are the carry places from the left, then the cells, the
  * rows from the top, each from the left; a column whose every cell is given holds, as its sign says.
  */
@@ -159,10 +218,14 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
   if (!signs.includes(sign)) {
     errors.push({ path: "/column/sign", message: `one of ${signs.join(", ")}` });
   }
-  const most = sign === "-" ? minOperands : maxOperands;
+  const most = sign === "-" || sign === TIMES ? minOperands : maxOperands;
+  const cellsOf = (r: number): number => {
+    if (sign !== TIMES) return maxOperandCells;
+    return r === 0 ? maxTimesCells : factorCells;
+  };
   const items = array(members.operands, "/column/operands", errors, minOperands, most);
   const operands = (items ?? []).map((item, r) =>
-    readRow(item, pointer("/column/operands", r), maxOperandCells, errors),
+    readRow(item, pointer("/column/operands", r), cellsOf(r), errors),
   );
   const result = readRow(members.result, "/column/result", maxResultCells, errors);
   if (errors.length > before || result === undefined) return undefined;
@@ -173,11 +236,13 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
       ? pointer("/column/result", k)
       : pointer(pointer("/column/operands", r), k);
   const carries = Array.from({ length: width - 1 }, (_, i) => width - i);
+  // How many tens a carry place may hold, 0 among them.
+  const carried = { "+": rows.length - 1, "-": 2, [TIMES]: maxCarried + 1 };
   const places: Spot[] = carries.map((c) => ({
     id: carryPart(c),
     column: c,
     holds: null,
-    values: Array.from({ length: sign === "+" ? rows.length - 1 : 2 }, (_, n) => n),
+    values: Array.from({ length: carried[sign] }, (_, n) => n),
     carry: true,
   }));
   const cells: { index: number; row: number; column: number; path: string }[] = [];
@@ -192,11 +257,24 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
   });
   const asked = cells.filter((cell) => (places[cell.index] as Spot).holds === "?");
   for (const cell of asked.slice(1)) errors.push({ path: cell.path, message: 'one "?" at most' });
+  // The ones of a product carry nothing in, so given whole they hold or do not, whatever the rest.
+  const ones = rows.map((row) => row.at(-1));
+  const written = (ones[0] as number) * (ones[1] as number);
+  if (
+    sign === TIMES &&
+    ones.every((holds) => typeof holds === "number") &&
+    !rows.every((row) => row.every((holds) => typeof holds === "number")) &&
+    written % 10 !== ones[2]
+  ) {
+    const message = `the ones of the product, ${written % 10}`;
+    errors.push({ path: pathOf(2, result.length - 1), message });
+  }
   const letters = new Map<string, number[]>();
   for (const cell of cells) {
     const holds = (places[cell.index] as Spot).holds;
     if (isLetter(holds)) letters.set(holds, [...(letters.get(holds) ?? []), cell.index]);
   }
+  const named = { "+": "sum", "-": "difference", [TIMES]: "product" };
   const hidden = cells.filter((cell) => {
     const holds = (places[cell.index] as Spot).holds;
     return holds === null || holds === "?" || holds === STAR;
@@ -209,21 +287,24 @@ export function readColumn(value: unknown, errors: SceneError[]): ColumnRead | u
   }
   if (rows.every((row) => row.every((holds) => typeof holds === "number"))) {
     const [first, ...rest] = (operands as Holds[][]).map(numberOf);
-    const made =
-      sign === "+"
-        ? rest.reduce((all, n) => all + n, first as number)
-        : (first as number) - (rest[0] as number);
+    const made = rest.reduce(
+      (all, n) => (sign === "+" ? all + n : sign === TIMES ? all * n : all - n),
+      first as number,
+    );
     if (numberOf(result) !== made) {
       errors.push({
         path: "/column/result",
-        message: `the ${sign === "+" ? "sum" : "difference"} of the operands, ${made}`,
+        message: `the ${named[sign]} of the operands, ${made}`,
       });
     }
   }
   if (errors.length > before) return undefined;
   const carryAt = new Map(carries.map((c, i) => [c, i]));
   const rules: Rule[] = [];
-  for (let c = 1; c <= width; c++) rules.push(columnRule(c, sign, cells, rows.length, carryAt));
+  for (let c = 1; c <= width; c++) {
+    if (sign === TIMES) rules.push(...timesRules(c, places, cells, carryAt));
+    else rules.push(columnRule(c, sign, cells, rows.length, carryAt));
+  }
   for (const [, at] of letters) {
     const [first, ...later] = at as [number, ...number[]];
     for (const index of later) {

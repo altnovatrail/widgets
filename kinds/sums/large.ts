@@ -3,7 +3,9 @@
 // its limit of work, though a child reads the wall 2000 over 500, "?" and 700 off at once: twice
 // the "?" is what is left. So here a place is told, first, by a rule with no other place open, as a
 // child fills it; then by rules put together; then by the least and the most its rules leave it;
-// and what stays open is shown to be so by two fillings that differ there.
+// and what stays open is shown to be so by two fillings that differ there. A grid whose lines make
+// one sum nobody tells is worked out so too, whatever its numbers: no line of it says how much, so
+// the core would weigh every number of three places against every other.
 import type { Term } from "../../cores/constraints.js";
 import { eliminated } from "../balance/reduced.js";
 
@@ -136,15 +138,25 @@ const less = (equation: Equation, values: ReadonlyMap<number, number>): Equation
   ),
 });
 
-/** What the equations tell of the places, each within its range. */
-export function settle(equations: readonly Equation[], given: readonly Range[]): Settled {
+/**
+ * What the equations tell of the places, each within its range. `basis` are those of them, or as
+ * good, that are put together, where the rest follow from them and would only cost time.
+ */
+export function settle(
+  equations: readonly Equation[],
+  given: readonly Range[],
+  basis: readonly Equation[] = equations,
+): Settled {
   const told: ToldPlace[] = [];
   const values = new Map<number, number>();
   let ranges = given;
   for (;;) {
     const open = equations.map((equation) => less(equation, values));
     const alone = (list: readonly Equation[]) => list.find(({ terms }) => terms.length === 1);
-    const joined = together(open, given.length);
+    const joined = together(
+      basis === equations ? open : basis.map((equation) => less(equation, values)),
+      given.length,
+    );
     if ([...open, ...joined].some(({ terms, total }) => terms.length === 0 && total !== 0)) {
       return { end: "none" };
     }

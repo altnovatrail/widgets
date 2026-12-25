@@ -4,7 +4,11 @@
 // from the top, its row and its column sharing the middle; a grid has two or three rows of two or
 // three boxes, counted row by row from the top, each from the left, its lines its rows, its columns
 // and, on a square grid where the scene asks them, its two diagonals. A circle or a box holds a
-// number, nothing, or the "?", as a brick does, and is the part `slot-<n>`.
+// number, nothing, or the "?", as a brick does, and is the part `slot-<n>`. A grid of three by three
+// may tell no sum, only that every line makes the same: each two of its lines are then a rule, the
+// place they share crossed out of both.
+
+import type { Rule } from "./figure.js";
 
 /** The shapes of a magic figure. */
 export const shapeNames = ["triangle", "cross", "grid"] as const;
@@ -115,7 +119,27 @@ export interface Line {
   readonly id: string;
   /** Its circles, by their index among the figure's, in the line's order. */
   readonly slots: readonly number[];
-  readonly sum: number;
+  /** Null where the scene says only that every line makes the same. */
+  readonly sum: number | null;
   /** Its tag's part where the scene gives each line its own sum, else null. */
   readonly tag: string | null;
 }
+
+/**
+ * The rules of lines that make one sum nobody tells: each two of them, the first less the second,
+ * the places both hold crossed out, so that what is left of one equals what is left of the other.
+ */
+export const equalRules = (lines: readonly Line[]): Rule[] =>
+  lines.flatMap((line, i) =>
+    lines.slice(i + 1).map((other): Rule => {
+      const left = (of: Line, less: Line, factor: number) =>
+        of.slots.filter((at) => !less.slots.includes(at)).map((at) => ({ at, factor }));
+      return {
+        clue: line.id,
+        against: other.id,
+        terms: [...left(line, other, 1), ...left(other, line, -1)],
+        total: 0,
+        head: null,
+      };
+    }),
+  );

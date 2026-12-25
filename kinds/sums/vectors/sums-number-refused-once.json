@@ -1,0 +1,26 @@
+{
+  "description": "Digits given and a box said to be a pool: a digit goes as often as it is asked.",
+  "scene": {
+    "number": {
+      "places": [5, 3, "?"],
+      "by": [2, 3],
+      "digit_sum": true
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "once": true,
+    "goal": {
+      "value": "place-1"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/once",
+        "message": "no pool beside a number with digits given, whose box is its digits"
+      }
+    ]
+  }
+}

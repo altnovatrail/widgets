@@ -187,7 +187,7 @@ describe("the column", () => {
         },
       }),
     ).toEqual([
-      { path: "/column/sign", message: "one of +, -" },
+      { path: "/column/sign", message: "one of +, -, ×" },
       { path: "/column/operands/0", message: "an array of 1 to 4 items" },
       {
         path: "/column/operands/1/0",
@@ -1041,5 +1041,149 @@ describe("the wrong states of grade 3's lesson of missing digits", () => {
       .map((moves) => laid(whole, moves))
       .filter((state) => sums.meets(whole, state));
     expect(met).toEqual([laid(whole, [...filled, fill("carry-3", 1), fill("cell-3-2", 5)])]);
+  });
+});
+
+describe("a product by one digit", () => {
+  type Cell = number | string | null;
+  const product = (number: Cell[], factor: Cell, result: Cell[], goal?: object) => ({
+    column: { sign: "×", operands: [number, [factor]], result },
+    box: digits,
+    ...(goal === undefined ? {} : { goal }),
+  });
+  /** The key of grade 4's lesson of missing digits: 3? × 6 = 2*2. */
+  const key = product([3, "?"], 6, [2, "*", 2], { value: "cell-1-1" });
+
+  test("tells the digit hidden, with the digits the ones alone leave", () => {
+    expect(sums.asks?.(read(key))).toMatchObject({
+      value: 7,
+      witness: { ends: { "cell-1-1": [2, 7] } },
+    });
+    const whole = sums.asks?.(read({ ...key, goal: { fill: true } }));
+    expect(whole).toMatchObject({ key: "values", values: [2, 4, 7, 2] });
+    // A sum has no such ends.
+    expect(JSON.stringify(sums.asks?.(read(asked)))).not.toContain("ends");
+  });
+
+  test("agrees with every product tried in turn", () => {
+    const cases: [Cell[], Cell, Cell[]][] = [
+      [[3, "?"], 6, [2, "*", 2]],
+      [[2, "?"], 8, [2, "*", 4]],
+      [[4, 7], "?", [3, "*", 9]],
+      [["?"], 7, ["*", 1]],
+      [["*", "?"], 4, [1, "*", 6]],
+      [[1, "?", "*"], 5, ["*", "*", 0]],
+      [["?", 2, 5], 8, [5, 0, 0, 0]],
+      [["?", 5], 3, ["*", 5]],
+      [[9, 9, "?"], 9, [8, 9, 9, 1]],
+      [[1, "?"], 5, ["*", 0]],
+    ];
+    for (const [number, factor, result] of cases) {
+      const fits = new Set<number>();
+      const matches = (cells: Cell[], n: number, asked: number[]) => {
+        const row = [...String(n)].map(Number);
+        if (row.length !== cells.length) return false;
+        asked.push(...row.filter((_, i) => cells[i] === "?"));
+        return cells.every((cell, i) => typeof cell !== "number" || cell === row[i]);
+      };
+      for (let a = 1; a < 1000; a++) {
+        for (const b of digits) {
+          const found: number[] = [];
+          if (
+            matches(number, a, found) &&
+            matches([factor], b, found) &&
+            matches(result, a * b, found)
+          ) {
+            fits.add(found[0] as number);
+          }
+        }
+      }
+      const at = factor === "?" ? "cell-2-1" : `cell-1-${number.length - number.indexOf("?")}`;
+      const r = sums.read(product(number, factor, result, { value: at }));
+      expect(r.ok, `${number} × ${factor} = ${result}`).toBe(fits.size === 1);
+      if (r.ok) expect(sums.asks?.(r.scene)).toMatchObject({ value: [...fits][0] });
+    }
+  });
+
+  test("lays what a digit supposed gives, the tens carried up to 8, and rings the column that breaks", () => {
+    const tried = (input: unknown, number: number) => {
+      const scene = read(input);
+      return supposition(
+        scene,
+        play(scene, sums.start(scene), { suppose: { at: "cell-1-1", number } }),
+      );
+    };
+    const laid = (input: unknown, number: number) =>
+      tried(input, number)?.forced.map((f) => [f.at, f.number]);
+    expect(laid(key, 7)).toEqual([
+      ["carry-2", 4],
+      ["cell-3-2", 2],
+      ["carry-3", 2],
+    ]);
+    expect(tried(key, 7)?.ring).toBe(null);
+    expect(tried(key, 2)?.ring).toBe("column-3");
+    const nines = product([9, 9, "?"], 9, [8, 9, 9, 1], { value: "cell-1-1" });
+    expect(laid(nines, 9)).toEqual([
+      ["carry-2", 8],
+      ["carry-3", 8],
+      ["carry-4", 8],
+    ]);
+  });
+
+  test("shows its steps, the front first where it gives what is carried there, a carry of nothing left out", () => {
+    const steps = solvingSteps(read(key));
+    expect(steps?.map((step) => [step.at, step.number])).toEqual([
+      ["carry-3", 2],
+      ["cell-1-1", 7],
+      ["carry-2", 4],
+      ["cell-3-2", 2],
+    ]);
+    const plain = product([1, 2], 4, [null, null], { fill: true });
+    expect(answer(read(plain))?.numbers).toEqual({ "cell-3-2": 4, "cell-3-1": 8 });
+  });
+
+  test("holds stars, letters and the count of its fillings as a sum does", () => {
+    const letters = product([1, "A"], "A", [7, "A"], { letter: "A" });
+    expect(sums.asks?.(read(letters))).toMatchObject({ value: 5 });
+    const fillings = product([1, "*"], 5, ["*", 0], { fillings: true });
+    // 10, 12, 14, 16 and 18 by 5.
+    expect(sums.asks?.(read(fillings))).toMatchObject({ value: 5 });
+  });
+
+  test("keeps its widest within the kind's limits, or says that it is undecided", () => {
+    const widest = read(product([null, null, null], null, [1, 7, null, 1]));
+    const all = solve(figureProblem(figureOf(widest)).problem, constraintsLimit, true);
+    expect("undecided" in all || all.work <= constraintsLimit).toBe(true);
+    const graph = stateGraph(sums, { ...key, choose: false }, "0");
+    if (!graph.ok) throw new Error(graph.undecided);
+    expect(graph.graph.nodes.length).toBeLessThan(limit / 20);
+    expect(graph.graph.work).toBeLessThan(workLimit / 20);
+  });
+
+  test("refuses what no such column holds", () => {
+    const at = (input: unknown) => errorsOf(input).map((error) => error.path);
+    expect(at(product([1, 2, 3, 4], 2, [2, 4, 6, 8]))).toEqual(["/column/operands/0"]);
+    const wide = {
+      sign: "×",
+      operands: [
+        [1, 2],
+        [1, 2],
+      ],
+      result: [1, 4, 4],
+    };
+    expect(at({ column: wide })).toEqual(["/column/operands/1"]);
+    const three = { sign: "×", operands: [[2], [2], [2]], result: [8] };
+    expect(at({ column: three })).toEqual(["/column/operands"]);
+    expect(errorsOf(product([1, 2], 5, [6, 1]))).toEqual([
+      { path: "/column/result", message: "the product of the operands, 60" },
+    ]);
+    // The ones given whole hold or not, whatever the "?" is, with a goal and without.
+    const ones = product(["?", 4], 3, [7, 3]);
+    expect(errorsOf(ones)).toEqual([
+      { path: "/column/result/1", message: "the ones of the product, 2" },
+    ]);
+    expect(sums.read(product(["?", 4], 3, [7, 2], { value: "cell-1-2" })).ok).toBe(true);
+    // 7 times nothing ends in 1 and stays one digit.
+    expect(at(product(["?"], 7, [1], { value: "cell-1-1" }))).toEqual(["/goal/value"]);
   });
 });

@@ -1,0 +1,21 @@
+{
+  "description": "A product given whole that does not hold: 12 × 5 is not 61.",
+  "scene": {
+    "column": {
+      "sign": "×",
+      "operands": [[1, 2], [5]],
+      "result": [6, 1]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/column/result",
+        "message": "the product of the operands, 60"
+      }
+    ]
+  }
+}

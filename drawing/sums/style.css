@@ -162,6 +162,28 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* The sums of two equal lines that differ, and a test that fails, in the red of what breaks; the
+   place the two share crossed out. */
+.tag.broken {
+  stroke: var(--red);
+}
+.tag-sum.broken,
+.test-face.broken {
+  fill: var(--red);
+}
+.crossed {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+/* Under a number, the sum of its digits and each test. */
+.digit-sum,
+.test-face {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 /* A target of darts: each ring in a tint of its own, from the centre out, its score in the ink; a
    board's label; a dart a disc of the ink edged in the surface, so it reads on any ring, the slot
    of a dart thrown a dashed ring; a board's total an open dashed box; the options as pills, the

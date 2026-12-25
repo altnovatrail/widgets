@@ -651,7 +651,10 @@ describe("the magic figures", () => {
       { path: "", message: 'one figure, "wall", "magic", "column", "number" or "targets"' },
     ]);
     expect(magic({})).toEqual([
-      { path: "/magic", message: 'one of "sum", every line\'s, and "sums", each line\'s' },
+      {
+        path: "/magic",
+        message: 'one of "sum", every line\'s, "sums", each line\'s, and "equal", one nobody tells',
+      },
     ]);
     expect(magic({ sum: 10001 })).toEqual([
       { path: "/magic/sum", message: "a whole number from 0 to 10000" },

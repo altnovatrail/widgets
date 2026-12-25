@@ -3,7 +3,8 @@
 // two under it, or a triangle's or a cross's circles or a grid's boxes with a hairline along each
 // line, a sum's tag
 // beside a line where the scene gives each line its own, or a column as columnLayout.ts lays it, a
-// box round each place to fill and none round a digit given, or a number's places side by side —; then, past a hairline, the row of options, its
+// box round each place to fill and none round a digit given, or a number's places side by side, the
+// sum of its digits and its tests in rows under them —; then, past a hairline, the row of options, its
 // cards in cells, in balanced lines where one line cannot hold them: a card a lesson's step hides
 // leaves its cell empty, and the box hidden whole, or its lines hidden whole at the bottom, take no
 // room, as nothing lies under the box; on a phone, whose panel under a column of three numbers or a
@@ -18,13 +19,14 @@ import { isLetter } from "../../kinds/sums/column.js";
 import { toFill } from "../../kinds/sums/figure.js";
 import type { Scene } from "../../kinds/sums/kind.js";
 import type { Shape } from "../../kinds/sums/magic.js";
+import { DIGIT_SUM, type TestNumber, testPart } from "../../kinds/sums/number.js";
 import { boxHidden, parts } from "../../kinds/sums/parts.js";
 import type { Magic } from "../../kinds/sums/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { BOX_BOTTOM, BOX_EDGE, BOX_GAP, type BoxLaid, boxHairs, shownBox } from "../line/box.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
-import { type ColumnSizes, columnLaid } from "./columnLayout.js";
+import { type ColumnSizes, columnLaid, columnSizes } from "./columnLayout.js";
 import { type TargetLayout, targetLayout } from "./targetLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
@@ -59,6 +61,16 @@ export interface Sizes {
   readonly card: number;
   /** A column: its cells, its carry places, its sign and its rule. */
   readonly column: ColumnSizes;
+  /** What stands under a number's places. */
+  readonly number: NumberSizes;
+}
+
+/** The rows under a number's places: the room over each, its height and its type. */
+export interface NumberSizes {
+  readonly gap: number;
+  readonly sum: { readonly height: number; readonly type: number };
+  /** A test's pill, as wide as the longest words of either language. */
+  readonly test: { readonly width: number; readonly height: number; readonly type: number };
 }
 
 /**
@@ -94,6 +106,11 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
         sign: 18,
       },
     },
+    number: {
+      gap: 8,
+      sum: { height: 24, type: 15 },
+      test: { width: 172, height: 26, type: 13 },
+    },
   },
   ipad: {
     top: 12,
@@ -113,11 +130,16 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       sign: 40,
       rule: 8,
     },
+    number: {
+      gap: 10,
+      sum: { height: 32, type: 22 },
+      test: { width: 240, height: 34, type: 18 },
+    },
   },
 };
 
 /**
- * The cards beside a column or a grid on a phone: their cells two to a line and the cards in them,
+ * The cards beside a column, a grid or a number with digits given on a phone: their cells two to a line and the cards in them,
  * and the room either side of the hairline between the figure and the box, a grid's the narrower,
  * as three boxes and a tag leave less.
  */
@@ -125,7 +147,7 @@ export const BESIDE = {
   cell: { width: 42, height: 38 },
   card: 30,
   perLine: 2,
-  gap: { column: 12, grid: 10 },
+  gap: { column: 12, grid: 10, number: 12 },
 } as const;
 
 /** How wide a digit is, at most, as a share of its type. */
@@ -136,7 +158,7 @@ export const fitted = (number: number, room: number, type: number): number =>
   Math.min(type, Math.floor((10 * room) / (DIGIT * String(number).length)) / 10);
 
 /** How far a tag's number keeps within its pill, both sides together. */
-const TAG_INSET = 3;
+export const TAG_INSET = 3;
 
 /** The least side of what a tap acts on. */
 export const TARGET = 24;
@@ -173,6 +195,8 @@ export interface LaidLine {
   readonly to: Point;
   readonly outline: readonly Point[];
   readonly box: Box;
+  /** The room at its end for the sum a supposition writes out, where every line makes one untold. */
+  readonly end?: Box;
 }
 
 /** A sum's tag as laid: its part, its line's name, its sum and its pill. */
@@ -180,6 +204,13 @@ export interface LaidTag {
   readonly id: string;
   readonly line: string;
   readonly sum: number;
+  readonly box: Box;
+}
+
+/** A row under a number's places as laid: its part and its box, a test with its number. */
+export interface LaidRow {
+  readonly id: string;
+  readonly by: TestNumber | null;
   readonly box: Box;
 }
 
@@ -201,6 +232,8 @@ export interface Layout {
   readonly places: readonly LaidPlace[];
   readonly lines: readonly LaidLine[];
   readonly tags: readonly LaidTag[];
+  /** The rows under a number's places: the sum of its digits, then its tests. */
+  readonly rows: readonly LaidRow[];
   /** The row of options and its cards in the order it shows them; null and none where the scene has none. */
   readonly box: BoxLaid | null;
   readonly cards: readonly LaidCard[];
@@ -440,7 +473,7 @@ export function besideLayout(count: number, figure: Box, gap: number): { box: Bo
 }
 
 /** What a figure lays, centred on the panel, before the row of options. */
-type FigureLaid = Pick<Layout, "form" | "figure" | "places" | "lines" | "tags"> & {
+type FigureLaid = Pick<Layout, "form" | "figure" | "places" | "lines" | "tags" | "rows"> & {
   readonly figures: Drawn[];
 };
 
@@ -481,31 +514,59 @@ function columnFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
     places,
     lines,
     tags: [],
+    rows: [],
     figures,
   };
 }
 
+/** The most a digit's sum may take: a digit for each place and two of the sum, the signs between. */
+const sumWidth = (places: number, type: number): number =>
+  Math.ceil(type * (2 * DIGIT * places + 2 * DIGIT + 2 * DIGIT * places));
+
 /**
  * A number's places side by side from the first, centred in a width, each the size of a column's
- * cell, its top the device's room down.
+ * cell, a digit given with no box, its top the device's room down; under them the sum of its digits
+ * and its tests, a row each.
  */
 function numberFigure(scene: Scene, width: number, s: Sizes): FigureLaid {
-  const { cell, gap } = s.column;
+  const number = scene.number;
   const count = scene.places.length;
-  const figure: Box = {
-    x: (width - count * (cell.width + gap) + gap) / 2,
-    y: s.top,
-    width: count * (cell.width + gap) - gap,
-    height: cell.height,
-  };
+  // Its cards under it, a pool's number keeps the wide cells; the digits stand beside one given.
+  const { cell, gap } = number?.given === true ? columnSizes(s.column, count) : s.column;
+  const across = count * (cell.width + gap) - gap;
   const places = scene.places.map(({ id }, index): LaidPlace => {
-    const box = { ...figure, x: figure.x + index * (cell.width + gap), width: cell.width };
-    return { id, index, box, at: { x: box.x + box.width / 2, y: box.y + box.height / 2 } };
+    const x = (width - across) / 2 + index * (cell.width + gap);
+    const box = { x, y: s.top, ...cell };
+    return { id, index, box, at: { x: x + cell.width / 2, y: s.top + cell.height / 2 } };
   });
-  const figures = places.map(({ box }) =>
-    rect(placeLook("cell", null), box.x, box.y, box.width, box.height, 4),
-  );
-  return { form: "number", figure, places, lines: [], tags: [], figures };
+  const figures = places.flatMap(({ index, box }) => {
+    const holds = (scene.places[index] as { holds: unknown }).holds;
+    return typeof holds === "number"
+      ? []
+      : [rect(placeLook("cell", holds), box.x, box.y, box.width, box.height, 4)];
+  });
+  const { sum, test, gap: over } = s.number;
+  const rows: LaidRow[] = [];
+  let bottom = s.top + cell.height;
+  const row = (id: string, by: TestNumber | null, wide: number, height: number) => {
+    const box = { x: (width - wide) / 2, y: bottom + over, width: wide, height };
+    rows.push({ id, by, box });
+    bottom = box.y + height;
+    return box;
+  };
+  if (number?.digitSum === true) row(DIGIT_SUM, null, sumWidth(count, sum.type), sum.height);
+  for (const by of number?.by ?? []) {
+    const { x, y } = row(testPart(by), by, test.width, test.height);
+    figures.push(rect("tag", x, y, test.width, test.height, test.height / 2));
+  }
+  const widest = Math.max(across, ...rows.map(({ box }) => box.width));
+  const figure: Box = {
+    x: (width - widest) / 2,
+    y: s.top,
+    width: widest,
+    height: bottom - s.top,
+  };
+  return { form: "number", figure, places, lines: [], tags: [], rows, figures };
 }
 
 /** The figure of a scene centred in a width. */
@@ -525,7 +586,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   const laid = (within: number): FigureLaid => figureIn(scene, within, s);
   const gap = on === "phone" && scene.box !== null ? besideGap(scene) : null;
   const alone = laid(width);
-  // The cards stand beside a column or a grid on a phone whose panel holds the two side by side.
+  // The cards stand beside the figure on a phone whose panel holds the two side by side.
   const room = gap === null ? 0 : 2 * gap + BESIDE.perLine * BESIDE.cell.width;
   return gap !== null && alone.figure.width + room <= width - 2 * BOX_EDGE
     ? boxLaid(scene, width, hidden, s, on, gap, laid(width - room))
@@ -535,6 +596,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
 /** The room either side of the hairline where the cards may stand beside the figure; null where never. */
 const besideGap = (scene: Scene): number | null => {
   if (scene.column !== null) return BESIDE.gap.column;
+  if (scene.number?.given === true) return BESIDE.gap.number;
   return scene.magic?.shape === "grid" ? BESIDE.gap.grid : null;
 };
 
@@ -546,8 +608,10 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
   const centres = magic === null ? wallCentres(scene, s) : magicCentres(magic, s);
   const own = (at: Point): Box =>
     magic === null ? boxAt(at, s.brick.width, s.brick.height) : boxAt(at, s.circle, s.circle);
+  // Where every line makes one untold sum, each keeps room at its end for the sum a supposition
+  // writes out, so that nothing moves when it does.
   const tags = (magic?.lines ?? []).flatMap((line) =>
-    line.tag === null || magic === null
+    magic === null || (line.tag === null && !magic.equal)
       ? []
       : [{ line, box: tagAt(magic.shape, centres, line.slots, s) }],
   );
@@ -560,7 +624,8 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
     const tag = /^(row|column)-/.test(line.name)
       ? tags.find((t) => t.line === line)?.box
       : undefined;
-    return { line, from, to, outline: bandOf(from, to, r, tag) };
+    const end = magic?.equal === true ? tags.find((t) => t.line === line)?.box : undefined;
+    return { line, from, to, outline: bandOf(from, to, r, tag), end };
   });
   const round = bounds(
     [...centres.map(own), ...tags.map((t) => t.box)],
@@ -581,12 +646,12 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
   // tags and would read as one of them.
   const reach = new Map(
     tags.flatMap(({ line, box }) =>
-      magic?.shape === "grid" && line.name.startsWith("diagonal")
+      magic?.shape === "grid" && line.tag !== null && line.name.startsWith("diagonal")
         ? [[line.id, { x: box.x + box.width / 2, y: box.y + box.height / 2 }] as const]
         : [],
     ),
   );
-  const laidLines = lines.map(({ line, from, to, outline }): LaidLine => {
+  const laidLines = lines.map(({ line, from, to, outline, end: room }): LaidLine => {
     const moves = outline.map((p) => shifted(p, dx, dy));
     const a = shifted(from, dx, dy);
     const b = shifted(to, dx, dy);
@@ -594,7 +659,15 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
     figures.push(
       path("side", `M${hundredth(a.x)} ${hundredth(a.y)}L${hundredth(end.x)} ${hundredth(end.y)}`),
     );
-    return { id: line.id, name: line.name, from: a, to: b, outline: moves, box: bounds([], moves) };
+    return {
+      id: line.id,
+      name: line.name,
+      from: a,
+      to: b,
+      outline: moves,
+      box: bounds([], moves),
+      ...(room === undefined ? {} : { end: moved(room, dx, dy) }),
+    };
   });
   for (const place of places) {
     const holds = (scene.places[place.index] as { holds: unknown }).holds;
@@ -609,7 +682,8 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
       figures.push(circle(placeLook("slot", holds), place.at.x, place.at.y, r - 1));
     }
   }
-  const laidTags = tags.map(({ line, box }): LaidTag => {
+  const laidTags = tags.flatMap(({ line, box }): LaidTag[] => {
+    if (line.tag === null || line.sum === null) return [];
     const b = moved(box, dx, dy);
     figures.push(
       rect("tag", b.x, b.y, b.width, b.height, b.height / 2),
@@ -621,9 +695,17 @@ function figureLaid(scene: Scene, width: number, s: Sizes): FigureLaid {
         String(line.sum),
       ),
     );
-    return { id: line.tag as string, line: line.name, sum: line.sum, box: b };
+    return [{ id: line.tag, line: line.name, sum: line.sum, box: b }];
   });
-  return { form, figure: moved(round, dx, dy), places, lines: laidLines, tags: laidTags, figures };
+  return {
+    form,
+    figure: moved(round, dx, dy),
+    places,
+    lines: laidLines,
+    tags: laidTags,
+    rows: [],
+    figures,
+  };
 }
 
 /** The panel with the row of options under its figure or beside it, the cards a lesson's step hides left out. */
@@ -634,7 +716,7 @@ function boxLaid(
   s: Sizes,
   on: Device,
   beside: number | null,
-  { form, figure, places, lines, tags, figures }: FigureLaid,
+  { form, figure, places, lines, tags, rows, figures }: FigureLaid,
 ): Layout {
   const bottom = figure.y + figure.height;
   const count = scene.box?.length ?? 0;
@@ -662,6 +744,7 @@ function boxLaid(
     places,
     lines,
     tags,
+    rows,
     box,
     cards: cards.flatMap((c, i) =>
       shows(i) ? [{ id: c.id, number: c.number, cell: box?.cells[i] as Box }] : [],
@@ -691,6 +774,7 @@ export function panelLayout(scene: Scene, width: number, hidden: readonly string
     places: [],
     lines: [],
     tags: [],
+    rows: [],
     box: null,
     cards: [],
     card: 0,

@@ -14,7 +14,7 @@
     "errors": [
       {
         "path": "/column/sign",
-        "message": "one of +, -"
+        "message": "one of +, -, ×"
       },
       {
         "path": "/column/operands/0",

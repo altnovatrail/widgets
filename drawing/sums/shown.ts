@@ -2,7 +2,8 @@
 // DOM over its layout: each place's number — given in ink, put there by the child in ink on its open
 // outline, the "?" in the violet of the marks until a number is put there, then that number in
 // violet; a star, or a letter until a digit stands for it, then its name small at the corner —; a fork's supposition, the number supposed and what the rules then force faded in
-// their places; a solver's showing's numbers in its green, over what the state lays; each card of
+// their places, with the sums of the two equal lines it is read against at their ends, the place
+// they share crossed out of both while it is open, and each test's yes or no; the sum of a number's digits; a solver's showing's numbers in its green, over what the state lays; each card of
 // the row of options, faded where a pool's card is spent in a place, the card chosen on a disc; every part
 // with its label and what it shows; and what a tap acts on — each place to fill, then each card —
 // where the scene has a box.
@@ -15,10 +16,19 @@ import { type Supposition, supposition } from "../../kinds/sums/suppose.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box, Point } from "../frame.js";
 import { cellCentre } from "../line/box.js";
-import { circle, type Drawn, words } from "../line/shapes.js";
+import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { thingFigures } from "../line/thing.js";
 import type { Aimed, StagePart } from "../panel.js";
-import { fillable, fitted, type LaidLine, type LaidTag, type Layout } from "./layout.js";
+import {
+  fillable,
+  fitted,
+  type LaidLine,
+  type LaidRow,
+  type LaidTag,
+  type Layout,
+  SIZES,
+  TAG_INSET,
+} from "./layout.js";
 import {
   boxLabel,
   brickLabel,
@@ -26,12 +36,15 @@ import {
   cellLabel,
   circleLabel,
   columnLabel,
+  digitSumText,
   type Language,
   lineLabel,
   type Named,
   placeLabel as numberPlaceLabel,
   said,
   tagLabel,
+  testLabel,
+  withoutLabel,
 } from "./text.js";
 
 /** How far the disc behind the card chosen reaches past the card. */
@@ -73,11 +86,97 @@ export function supposedNumbers(laid: Supposition | null): ReadonlyMap<string, n
 }
 
 /**
+ * A supposition as a showing of the tutor's leaves it: the numbers shown stand over its own, so of
+ * equal lines and of a number with tests, whose sums and answers are written out and would be of
+ * the number no longer seen, it keeps its numbers alone.
+ */
+export function underShowing(
+  scene: Pick<Scene, "magic" | "number">,
+  laid: Supposition | null,
+  shown: ReadonlyMap<string, number> | undefined,
+): Supposition | null {
+  const writes = scene.magic?.equal === true || (scene.number?.by.length ?? 0) > 0;
+  if (laid === null || !writes || shown === undefined || shown.size === 0) return laid;
+  const { at, number, forced } = laid;
+  return { at, number, forced, ring: null };
+}
+
+/**
+ * The digits a number shows from its first place, those the scene gives, those put there, supposed
+ * or shown; null where a place is open.
+ */
+function digitsLaid(
+  scene: Scene,
+  state: State,
+  laid: Supposition | null,
+  shown: ReadonlyMap<string, number>,
+): (number | null)[] {
+  const filled = filledOf(scene, state);
+  const supposed = supposedNumbers(laid);
+  return scene.places.map(({ id, holds }, i) => {
+    if (typeof holds === "number") return holds;
+    return shown.get(id) ?? supposed.get(id) ?? filled.get(i) ?? null;
+  });
+}
+
+/**
+ * What a supposition writes out of two equal lines: the sum of each at its end, red where they
+ * differ, and a stroke through the place they share while it is open.
+ */
+function againstLaid(l: Layout, { against }: Supposition): Drawn[] {
+  if (against === undefined) return [];
+  const figures: Drawn[] = [];
+  const [one, other] = against.lines;
+  const look = one?.sum === other?.sum ? "" : " broken";
+  for (const { line, sum } of against.lines) {
+    const laid = l.lines.find(({ id }) => id === line);
+    const end = laid?.end;
+    if (laid === undefined || end === undefined) continue;
+    const at = cellCentre(end);
+    if (laid.name.startsWith("diagonal")) {
+      // Off its last box's corner, which the hairline of the line already reaches under.
+      const half = SIZES[l.device].circle / 2;
+      const x = laid.to.x + Math.sign(at.x - laid.to.x) * half;
+      figures.push(path("side", `M${x} ${laid.to.y + half}L${at.x} ${at.y}`));
+    }
+    const type = fitted(sum, end.width - TAG_INSET, SIZES[l.device].tag.type);
+    figures.push(
+      rect(`tag${look}`, end.x, end.y, end.width, end.height, end.height / 2),
+      words(`tag-sum${look}`, at.x, at.y, type, String(sum)),
+    );
+  }
+  const out = l.places.find(({ id }) => id === against.without)?.box;
+  if (out !== undefined) {
+    const [a, b] = [out.x + PLACE_INSET, out.x + out.width - PLACE_INSET];
+    const [top, bottom] = [out.y + PLACE_INSET, out.y + out.height - PLACE_INSET];
+    figures.push(path("crossed", `M${a} ${bottom}L${b} ${top}`));
+  }
+  return figures;
+}
+
+/** What the rows under a number say: the sum of its digits, and each test, answered once a supposition lays every digit. */
+function rowsLaid(
+  l: Layout,
+  digits: readonly (number | null)[],
+  laid: Supposition | null,
+  lang: Language,
+): Drawn[] {
+  const { sum, test } = SIZES[l.device].number;
+  return l.rows.map(({ by, box }) => {
+    const { x, y } = cellCentre(box);
+    if (by === null) return words("digit-sum", x, y, sum.type, digitSumText(digits));
+    const holds = laid?.tests?.find((t) => t.by === by)?.holds;
+    const look = holds === false ? "test-face broken" : "test-face";
+    return words(look, x, y, test.type, testLabel(by, holds, lang));
+  });
+}
+
+/**
  * What a state lays over the layout: each place's number or "?" — a supposition's numbers faded,
  * the one supposed in place of what was put there, a solver's showing's numbers in the green over
  * both —, each card of the box, faded where it is spent, and the disc behind the card chosen. The
  * supposition is the state's, worked out by the caller where it keeps one; the numbers shown are
- * the tutor's showings', by their places' parts.
+ * the tutor's showings', by their places' parts; the language is that of a number's tests.
  */
 export function shownFigures(
   l: Layout,
@@ -85,6 +184,7 @@ export function shownFigures(
   state: State,
   laid: Supposition | null = supposition(scene, state),
   shown: ReadonlyMap<string, number> = new Map(),
+  lang: Language = "en",
 ): { figures: Drawn[]; stamps: Stamp[] } {
   const filled = filledOf(scene, state);
   const supposed = supposedNumbers(laid);
@@ -115,6 +215,8 @@ export function shownFigures(
       figures.push(words("letter-tag", left + size * 0.7, top + size * 0.8, size, holds));
     }
   }
+  if (laid !== null) figures.push(...againstLaid(l, laid));
+  figures.push(...rowsLaid(l, digitsLaid(scene, state, laid, shown), laid, lang));
   const spent = spentCards(scene, state);
   const chosen = chosenOf(scene, state);
   const stamps: Stamp[] = [];
@@ -142,6 +244,13 @@ const corners = ({ x, y, width, height }: Box): Point[] => [
   { x: x + width, y: y + height },
   { x, y: y + height },
 ];
+
+/** A circle's or a box's number, by its part. */
+const slotOf = (id: string): number => Number(id.slice("slot-".length));
+
+/** Whether the row of options is a box of digits, each as often as asked: a column's, and a number's with digits given. */
+export const ofDigits = ({ column, number }: Pick<Scene, "column" | "number">): boolean =>
+  column !== null || number?.given === true;
 
 /** How the places of the scene's magic figure are named: a cross of five circles by where they stand. */
 const namedOf = ({ magic }: Scene): Named =>
@@ -175,8 +284,10 @@ function placeLabel(
 /**
  * Every part the panel reports at a state, in the kind's order: the bricks; or the circles, the
  * lines with their bands as outlines and the tags; or a column's places and its columns with their
- * bands; or a number's places; then the row of options and its cards. A place shows the
- * number put there, or the number a supposition lays there, a card whether it is chosen or spent.
+ * bands; or a number's places, the sum of its digits and its tests; then the row of options and its cards. A place shows the
+ * number put there, or the number a supposition lays there, a card whether it is chosen or spent,
+ * one of two equal lines that a supposition holds against each other its sum, a test its answer. The
+ * numbers shown are the tutor's showings', which the sum of the digits counts.
  */
 export function partsOf(
   l: Layout,
@@ -184,6 +295,7 @@ export function partsOf(
   state: State,
   lang: Language,
   laid: Supposition | null = supposition(scene, state),
+  shown: ReadonlyMap<string, number> = new Map(),
 ): StagePart[] {
   const filled = filledOf(scene, state);
   const supposed = supposedNumbers(laid);
@@ -193,7 +305,9 @@ export function partsOf(
   const places = new Map(l.places.map((p) => [p.id, p]));
   const lines = new Map<string, LaidLine>(l.lines.map((line) => [line.id, line]));
   const tags = new Map<string, LaidTag>(l.tags.map((tag) => [tag.id, tag]));
+  const rows = new Map<string, LaidRow>(l.rows.map((row) => [row.id, row]));
   const cards = new Map(l.cards.map((card) => [card.id, card]));
+  const digits = ofDigits(scene);
   let ringed = false;
   return parts(scene).flatMap((part): StagePart[] => {
     switch (part.of) {
@@ -222,12 +336,18 @@ export function partsOf(
       }
       case "line": {
         const line = lines.get(part.id) as LaidLine;
-        const circles = part.slots.map((id) => Number(id.slice("slot-".length)));
+        const circles = part.slots.map(slotOf);
+        const against = laid?.against;
+        const sum = against?.lines.find((held) => held.line === part.id)?.sum;
+        const without = against?.without ?? null;
         return [
           {
             id: part.id,
             label: lineLabel(part.line, circles, lang, namedOf(scene)),
-            look: "",
+            look:
+              sum === undefined
+                ? ""
+                : withoutLabel(sum, without === null ? null : slotOf(without), lang),
             box: line.box,
             outline: [line.outline],
           },
@@ -237,17 +357,28 @@ export function partsOf(
         const tag = tags.get(part.id) as LaidTag;
         return [{ id: part.id, label: tagLabel(tag.line, tag.sum, lang), look: "", box: tag.box }];
       }
+      case "digit-sum": {
+        const { box } = rows.get(part.id) as LaidRow;
+        const look = digitSumText(digitsLaid(scene, state, laid, shown));
+        return [{ id: part.id, label: words.digitSum, look, box }];
+      }
+      case "test": {
+        const { box } = rows.get(part.id) as LaidRow;
+        const holds = laid?.tests?.find((t) => t.by === part.by)?.holds;
+        const look = holds === undefined ? "" : words.holds(holds);
+        return [{ id: part.id, label: testLabel(part.by, undefined, lang), look, box }];
+      }
       case "box":
         return l.box === null
           ? []
-          : [{ id: part.id, label: boxLabel(lang, l.form === "column"), look: "", box: l.box.box }];
+          : [{ id: part.id, label: boxLabel(lang, digits), look: "", box: l.box.box }];
       case "card": {
         const card = cards.get(part.id);
         if (card === undefined) return [];
         const isChosen = !ringed && chosen === part.number && !spent.has(part.id);
         ringed ||= isChosen;
         const look = isChosen ? words.chosen : spent.has(part.id) ? words.spent : "";
-        const named = l.form === "column" ? words.digit : words.card;
+        const named = digits ? words.digit : words.card;
         return [{ id: part.id, label: named(part.number), look, box: card.cell as Box }];
       }
       default:

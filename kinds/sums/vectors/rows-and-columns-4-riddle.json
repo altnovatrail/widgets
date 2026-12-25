@@ -1,0 +1,103 @@
+{
+  "description": "The riddle of grade 4's lesson of rows and columns: a row of a hidden number, 9 and 6 and a column of the same number, 4 and a gap make one sum nobody tells, so without the number they share 15 is 4 and 11. 5 for the gap, what 9 alone is over 4, leaves 15 of the row and 9 of the column.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, 9, 6], [4, null, null], ["?", null, null]],
+      "equal": true
+    },
+    "box": [5, 11, 15, 19],
+    "choose": false,
+    "goal": {
+      "value": "slot-7"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 5
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 11
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 11
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 11
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 11
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 11,
+    "asks": "value",
+    "witness": {
+      "at": "slot-7",
+      "steps": [
+        {
+          "place": "slot-7",
+          "lost": 10000,
+          "left": [11],
+          "by": ["line-row-1", "line-column-1"],
+          "shared": ["slot-1"],
+          "rests": [15, 4]
+        }
+      ]
+    }
+  }
+}

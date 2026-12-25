@@ -1,0 +1,88 @@
+{
+  "description": "The sum of a magic square of nine numbers in equal steps, 3 to 27, each used once, no number laid: all nine make 135, three equal rows of 45.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, null, null], [null, null, null], [null, null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [3, 6, 9, 12, 15, 18, 21, 24, 27],
+    "once": true,
+    "choose": false,
+    "goal": {
+      "sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 15
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-5": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 15
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 15
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 45,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "slot-5",
+          "lost": 27,
+          "left": [15],
+          "by": [
+            "line-row-1",
+            "line-row-2",
+            "line-row-3",
+            "line-column-2",
+            "line-diagonal-1",
+            "line-diagonal-2",
+            "box"
+          ]
+        }
+      ],
+      "by": ["line-row-1", "line-row-3", "line-column-2", "line-diagonal-1", "line-diagonal-2"]
+    }
+  }
+}

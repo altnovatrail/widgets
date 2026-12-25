@@ -11,8 +11,8 @@
 // hidden hold its digits, and hidden-sum and fillings what the hidden digits add up to and how many
 // fillings hold, which no state meets: the task's option answers them, outside the widget. A letter
 // of a column is one digit, so a fill or a take of one cell of it is of every one. On a number laid
-// from digit cards the goals largest and smallest are met by the places' digits, and a 0 goes into
-// no first place. On a
+// from digits the goals largest and smallest are met by the places' digits, value by the "?", and a 0 goes into
+// no first place; the sum of a grid's equal lines is the task's option too. On a
 // target, a dart is thrown into a ring, throw, and an option chosen, choose; its goals ask a
 // board's score, the total the darts cannot make, or the board that scores the most or the fewest.
 import { isObject } from "../../cores/json.js";
@@ -287,6 +287,7 @@ function meets(scene: Scene, state: State): boolean {
     goal.asks === "most" ||
     goal.asks === "fewest" ||
     goal.asks === "hidden-sum" ||
+    goal.asks === "sum" ||
     goal.asks === "fillings"
   ) {
     return false;
@@ -358,9 +359,10 @@ export function sumsKind(limit: number, workLimit: number): Kind<Scene, State, M
         .map((number): Move => ({ choose: number }));
       const asked = scene.asked;
       const steps = [...towards(scene, filled), ...choices];
-      if (scene.number !== null) {
-        // A fork plays the first card, a 0 too, from the scene's start.
-        const at = (scene.places[0] as Spot).id;
+      if (scene.number !== null && asked === null) {
+        // A fork plays the first place to fill, a 0 too, from the scene's start.
+        const at = scene.places.find(toFill)?.id;
+        if (at === undefined) return steps;
         const start = filled.size === 0 && chosenOf(scene, state) === null;
         const now = supposedOf(scene, state)?.number;
         const tried = start ? numbers.filter((n) => n !== now) : [];

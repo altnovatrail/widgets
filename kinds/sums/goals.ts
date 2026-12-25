@@ -6,20 +6,24 @@
 // and for a pool a constraint `pool` of every place, named by the box. The "?" is the question of
 // the core's `tell`, and the whole filling the derivation's end, so each answer comes with the
 // steps that a hint and a walkthrough show. The core would pass its limit of work on a
-// figure of thousands, whose rules are taken as equations.
+// figure of thousands, and on a grid whose lines make a sum nobody tells, whose rules are taken as
+// equations. Of such a grid the goal `sum` asks that sum too.
 import {
   type Constraint,
   constraintsLimit,
   derive,
   type Problem,
   type Step,
+  solve,
   type Term,
   tell,
 } from "../../cores/constraints.js";
 import { integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { numbersGiven } from "./equal.js";
 import { type Rule, type Spot, toFill } from "./figure.js";
 import { type Equation, narrowed, type Range, settle } from "./large.js";
+import type { Line } from "./magic.js";
 import { commonNumber, largeNumber, maxNumber } from "./wall.js";
 
 /** The forms of a figure, as its errors name it. */
@@ -49,6 +53,29 @@ export interface Figure {
    * them by; null where none.
    */
   readonly distinct: { readonly clue: string; readonly places: readonly number[] } | null;
+  /** The lines of a grid that make one sum nobody tells; null where every sum is told. */
+  readonly equal: readonly Line[] | null;
+}
+
+/** A rule over the places to fill, perhaps by the rows its places' numbers are one of. */
+interface OpenRule extends Equation {
+  readonly rows?: readonly (readonly number[])[];
+}
+
+/** The clues of a rule: its own, and the line it holds its line against. */
+const cluesOf = ({ clue, against }: Rule): readonly string[] =>
+  against === undefined ? [clue] : [clue, against];
+
+/** The rows that hold the numbers given, less their columns. */
+function openRows(
+  { terms, rows = [] }: Rule,
+  places: readonly Spot[],
+  variable: ReadonlyMap<number, number>,
+): number[][] {
+  const open = terms.map(({ at }) => variable.has(at));
+  return rows
+    .filter((row) => row.every((n, i) => open[i] || n === places[terms[i]?.at as number]?.holds))
+    .map((row) => row.filter((_, i) => open[i]));
 }
 
 /**
@@ -59,7 +86,7 @@ function rulesOf(
   figure: Pick<Figure, "places" | "rules">,
   variable: ReadonlyMap<number, number>,
   tried = false,
-): Equation[] {
+): OpenRule[] {
   return figure.rules.flatMap((rule) => {
     if (tried && rule.head !== null && !toFill(figure.places[rule.head] as Spot)) return [];
     const terms: Term[] = [];
@@ -69,7 +96,11 @@ function rulesOf(
       if (v === undefined) total -= factor * ((figure.places[at] as Spot).holds as number);
       else terms.push({ variable: v, factor });
     }
-    return terms.length === 0 ? [] : [{ terms, total, by: [rule.clue] }];
+    if (terms.length === 0) return [];
+    const by = cluesOf(rule);
+    return rule.rows === undefined
+      ? [{ terms, total, by }]
+      : [{ terms, total, by, rows: openRows(rule, figure.places, variable) }];
   });
 }
 
@@ -85,10 +116,12 @@ const variablesOf = (places: readonly Spot[]): ReadonlyMap<number, number> =>
  * The largest number a place to fill may take: the least of the common one, the large one and the
  * kind's largest that no number given, no line's sum and no card of the box passes, and among whose
  * numbers the rules leave each place some — the brick over 900 and 800 is past a thousand though no
- * number told is. A pool's places take its cards alone, a column's digits.
+ * number told is. A pool's places take its cards alone, a column's digits; where nobody tells the
+ * sum of the lines, the numbers told say nothing of how large the rest are.
  */
 export function largestOf(
-  figure: Pick<Figure, "places" | "rules" | "box"> & Partial<Pick<Figure, "once" | "form">>,
+  figure: Pick<Figure, "places" | "rules" | "box"> &
+    Partial<Pick<Figure, "once" | "form" | "equal">>,
 ): number {
   const given = [
     ...figure.places.map((spot) => spot.holds),
@@ -99,6 +132,7 @@ export function largestOf(
   const enough = [commonNumber, largeNumber, maxNumber].filter(holds);
   const least = enough[0] ?? maxNumber;
   if (figure.once === true || figure.form === "column") return least;
+  if (figure.equal != null) return maxNumber;
   const variable = variablesOf(figure.places);
   const rules = rulesOf(figure, variable);
   const fits = (most: number) =>
@@ -114,6 +148,8 @@ export interface FigureProblem {
   readonly problem: Problem;
   /** The clue of each constraint, by its index: a brick's or a line's part, TRY or POOL. */
   readonly clues: readonly string[];
+  /** The second line of each constraint that holds two lines equal, by the constraint's index. */
+  readonly against: ReadonlyMap<number, string>;
   /** The index of the place each variable stands for, in the places' order. */
   readonly places: readonly number[];
 }
@@ -156,17 +192,24 @@ export function figureProblem(
   };
   const constraints: Constraint[] = [];
   const clues: string[] = [];
+  const against = new Map<number, string>();
   for (const [place, number] of tried ?? []) {
     constraints.push({ kind: "in", variable: variable.get(place) as number, values: [number] });
     clues.push(TRY);
   }
-  for (const { terms, total, by } of rulesOf(figure, variable, tried !== undefined)) {
-    constraints.push(
-      terms.every((term) => term.factor === 1)
-        ? { kind: "sum", variables: terms.map((term) => term.variable), total }
-        : { kind: "linear", terms, relation: "equal", total },
-    );
-    clues.push(...by);
+  for (const { terms, total, by, rows } of rulesOf(figure, variable, tried !== undefined)) {
+    const variables = terms.map((term) => term.variable);
+    const [clue, other] = by as [string, string?];
+    if (other !== undefined) against.set(constraints.length, other);
+    if (rows !== undefined) constraints.push({ kind: "together", variables, rows });
+    else {
+      constraints.push(
+        terms.every((term) => term.factor === 1)
+          ? { kind: "sum", variables, total }
+          : { kind: "linear", terms, relation: "equal", total },
+      );
+    }
+    clues.push(clue);
   }
   if (figure.distinct !== null) {
     const variables = figure.distinct.places.map((place) => variable.get(place) as number);
@@ -181,7 +224,7 @@ export function figureProblem(
     const number = fixed?.get(place);
     return number === undefined ? own(figure.places[place] as Spot) : [number];
   });
-  return { problem: { domains, constraints }, clues, places };
+  return { problem: { domains, constraints }, clues, against, places };
 }
 
 /** A step of the derivation as the witness writes it: places and clues by their parts. */
@@ -191,8 +234,13 @@ export function stepJson(places: readonly Spot[], figure: FigureProblem, step: S
     lost: [...step.lost],
     left: [...step.left],
   };
-  if ("by" in step) json.by = [...new Set(step.by.map((index) => figure.clues[index] as string))];
-  else json.tried = step.tried.map((inner) => stepJson(places, figure, inner));
+  if ("by" in step) {
+    const named = step.by.flatMap((index) => [
+      figure.clues[index] as string,
+      ...[figure.against.get(index) ?? []].flat(),
+    ]);
+    json.by = [...new Set(named)];
+  } else json.tried = step.tried.map((inner) => stepJson(places, figure, inner));
   return json;
 }
 
@@ -209,10 +257,38 @@ export interface Worked {
 
 /**
  * Whether a figure is worked out by its rules as equations: a place of it may take thousands, more
- * than the core weighs against another place's within its limit. A pool's take its few cards.
+ * than the core weighs against another place's within its limit, as any place may where nobody tells
+ * the sum of the lines. A pool's take its few cards.
  */
 const isLarge = (figure: Figure): boolean =>
   !figure.once && figure.form !== "column" && largestOf(figure) > largeNumber;
+
+/** The rules of equal lines that every other follows from: the first line's with each other. */
+const basisOf = (rules: readonly Rule[]): readonly Rule[] =>
+  rules.filter(({ clue, against }) => against !== undefined && clue === rules[0]?.clue);
+
+/**
+ * What a step told by two equal lines crosses out and what it reads the number from: the places
+ * both lines hold, and what each has left past them and the place told; null where something else
+ * of them is open yet.
+ */
+function crossedOut(
+  figure: Figure,
+  by: readonly string[],
+  place: number,
+  numberAt: (place: number) => number | undefined,
+): { readonly shared: readonly number[]; readonly rests: readonly number[] } | null {
+  const lines = by.map((id) => figure.equal?.find((line) => line.id === id));
+  const [a, b] = lines;
+  if (lines.length !== 2 || a === undefined || b === undefined) return null;
+  const shared = a.slots.filter((at) => b.slots.includes(at));
+  const rests = [a, b].map(({ slots }) =>
+    slots
+      .filter((at) => at !== place && !shared.includes(at))
+      .reduce((sum, at) => sum + (numberAt(at) ?? Number.NaN), 0),
+  );
+  return shared.includes(place) || rests.some(Number.isNaN) ? null : { shared, rests };
+}
 
 /**
  * A figure of thousands worked out. A step writes how many numbers its place lost, not which: a
@@ -249,7 +325,12 @@ function workedLarge(figure: Figure, tried: ReadonlyMap<number, number> | null):
   );
   if (broken) return { ...none, end: "contradiction" };
   const ranges = open.map((): Range => [0, most]);
-  const settled = settle(rulesOf({ places, rules }, variable), ranges);
+  const equations = rulesOf({ places, rules }, variable);
+  const settled = settle(
+    equations,
+    ranges,
+    figure.equal === null ? equations : rulesOf({ places, rules: basisOf(rules) }, variable),
+  );
   if (settled.end !== "filled") {
     return { ...none, end: settled.end === "none" ? "contradiction" : "undecided" };
   }
@@ -258,11 +339,28 @@ function workedLarge(figure: Figure, tried: ReadonlyMap<number, number> | null):
     value,
     by,
   }));
+  const numbers = new Map(laid);
+  for (const { place, value, by } of told) {
+    const crossed = crossedOut(figure, by, place, (at) => {
+      const holds = (figure.places[at] as Spot).holds;
+      return typeof holds === "number" ? holds : numbers.get(at);
+    });
+    steps.push(
+      crossed === null
+        ? step(place, value, by)
+        : {
+            ...(step(place, value, by) as { [member: string]: Json }),
+            shared: crossed.shared.map((at) => (figure.places[at] as Spot).id),
+            rests: [...crossed.rests],
+          },
+    );
+    numbers.set(place, value);
+  }
   return {
     end: told.length === open.length ? "solved" : settled.apart.size > 0 ? "open" : "undecided",
-    numbers: new Map([...laid, ...told.map(({ place, value }) => [place, value] as const)]),
+    numbers,
     apart: new Set([...settled.apart].map((v) => open[v] as number)),
-    steps: [...steps, ...told.map(({ place, value, by }) => step(place, value, by))],
+    steps,
   };
 }
 
@@ -307,6 +405,12 @@ export type Goal =
        * order: every place to fill, or those of one line or one column.
        */
       readonly filling: ReadonlyMap<number, number>;
+      readonly witness: { readonly [member: string]: Json };
+    }
+  | {
+      /** The sum every line of a grid makes, which the scene does not tell; no state meets it. */
+      readonly asks: "sum";
+      readonly answer: number;
       readonly witness: { readonly [member: string]: Json };
     };
 
@@ -486,11 +590,11 @@ function readPartFill(
 ): Goal | undefined {
   const path = "/goal/fill";
   // A letter's later cell names a rule too, by a place: no line or column.
-  const rule = figure.places.some((spot) => spot.id === value)
-    ? undefined
-    : figure.rules.find((r) => r.clue === value);
-  const open = (rule?.terms ?? [])
-    .map((term) => term.at)
+  const named = figure.places.some((spot) => spot.id === value);
+  const held =
+    figure.equal?.find((line) => line.id === value)?.slots ??
+    figure.rules.filter((r) => !named && r.clue === value).flatMap((r) => r.terms.map((t) => t.at));
+  const open = [...new Set(held)]
     .filter((at) => toFill(figure.places[at] as Spot))
     .sort((a, b) => a - b);
   if (open.length === 0) {
@@ -580,8 +684,84 @@ function fillingGoal(
   return { asks: "fill", filling, witness };
 }
 
+/**
+ * The sum every line of a grid makes where the scene does not tell it, or undefined with its error
+ * added: a variable of its own beside the places', which each line comes to; where a pool's cards
+ * are as many as the places, all of them together are the cards' total.
+ */
+function readSum(value: unknown, figure: Figure, errors: SceneError[]): Goal | undefined {
+  const path = "/goal/sum";
+  const lines = figure.equal;
+  if (value !== true || lines === null) {
+    errors.push({ path, message: "true, of a grid whose equal lines make a sum it does not tell" });
+    return undefined;
+  }
+  const variable = variablesOf(figure.places);
+  const open = [...variable.keys()];
+  const sum = open.length;
+  const given = numbersGiven(figure.places);
+  const cards = figure.once ? (figure.box as readonly number[]) : null;
+  const equations = lines.map(({ id, slots }): Equation => {
+    const [line] = rulesOf(
+      {
+        places: figure.places,
+        rules: [{ clue: id, terms: slots.map((at) => ({ at, factor: 1 })), total: 0, head: null }],
+      },
+      variable,
+    );
+    const total = slots.reduce((all, at) => all - (given.get(at) ?? 0), 0);
+    return {
+      terms: [...(line?.terms ?? []), { variable: sum, factor: -1 }],
+      total,
+      by: [id],
+    };
+  });
+  if (cards !== null && cards.length === open.length) {
+    equations.push({
+      terms: open.map((_, v) => ({ variable: v, factor: 1 })),
+      total: cards.reduce((all, card) => all + card, 0),
+      by: [POOL],
+    });
+  }
+  const most = cards === null ? maxNumber : Math.max(...cards);
+  const settled = settle(equations, [...open.map((): Range => [0, most]), [0, maxNumber]]);
+  const told = settled.end === "filled" ? settled.told.find((t) => t.variable === sum) : undefined;
+  // The equations know no card, so whether some cards fill the grid is the core's to say.
+  const filled =
+    cards === null || told === undefined
+      ? null
+      : solve(figureProblem(figure).problem, constraintsLimit);
+  const undecided = filled !== null && "undecided" in filled;
+  const none =
+    settled.end === "none" || (filled !== null && !undecided && filled.outcome === "none");
+  if (told === undefined || none || undecided) {
+    // Two fillings that differ in it, or, of a pool, lines alone that leave it open.
+    const loose =
+      settled.end === "filled" && !undecided && (cards !== null || settled.apart.has(sum));
+    errors.push({
+      path,
+      message:
+        loose && !none
+          ? "a grid that tells the sum of its lines: two fillings differ in it"
+          : valueFault(figure, none ? "none" : "undecided"),
+    });
+    return undefined;
+  }
+  const before = settled.end === "filled" ? settled.told.slice(0, settled.told.indexOf(told)) : [];
+  const steps = before.map(({ variable: v, value: left, by }) => ({
+    place: (figure.places[open[v] as number] as Spot).id,
+    lost: most,
+    left: [left],
+    by: [...by],
+  }));
+  return { asks: "sum", answer: told.value, witness: { steps, by: [...told.by] } };
+}
+
 /** The names of the goals, one of which a scene's goal gives. */
 export const goalNames = ["value", "fill"] as const;
+
+/** The goal of a grid whose equal lines make a sum it does not tell. */
+export const equalGoal = "sum";
 
 /**
  * The scene's goal, answered on the core, or undefined with its errors added: a goal only beside
@@ -590,12 +770,13 @@ export const goalNames = ["value", "fill"] as const;
 export function readGoal(value: unknown, figure: Figure, errors: SceneError[]): Goal | undefined {
   const path = "/goal";
   const before = errors.length;
-  const members = object(value, path, errors, [], [...goalNames]);
+  const names = figure.equal === null ? goalNames : ([...goalNames, equalGoal] as const);
+  const members = object(value, path, errors, [], [...names]);
   if (members === undefined || errors.length > before) return undefined;
-  const named = goalNames.filter((name) => Object.hasOwn(members, name));
+  const named = names.filter((name) => Object.hasOwn(members, name));
   const asks = named[0];
   if (asks === undefined || named.length > 1) {
-    errors.push({ path, message: `one goal, ${goalNames.join(" or ")}` });
+    errors.push({ path, message: `one goal, ${names.join(" or ")}` });
     return undefined;
   }
   const box = figure.box;
@@ -603,6 +784,7 @@ export function readGoal(value: unknown, figure: Figure, errors: SceneError[]): 
     errors.push({ path, message: "a goal only beside the row of options, whose numbers meet it" });
     return undefined;
   }
+  if (asks === equalGoal) return readSum(members.sum, figure, errors);
   return asks === "value"
     ? readValue(members.value, figure, box, errors)
     : readFill(members.fill, figure, box, errors);

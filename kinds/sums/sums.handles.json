@@ -79,13 +79,13 @@
     },
     {
       "name": "fill",
-      "description": "Put a number among the options into a place the figure leaves to fill, an empty brick, circle or cell, a star, a letter, the \"?\" or a carry place, as the learner would by a tap on the place and then on the card, in place of a number put there before, right or wrong; the same number again leaves it there. A letter of a column is one digit: put into one of its cells, the digit goes into every one. Where the box is a pool of cards each to use once, a card whose every copy is in a place leaves the first place that holds it. The panel shows the number as filled, never whether the figure holds. Refused on a part of no place, on a place the figure gives a number, on a number the box lacks, on a 0 for the first place of a number laid from digit cards, and on a scene with no box. The learner can undo it.",
+      "description": "Put a number among the options into a place the figure leaves to fill, an empty brick, circle or cell, a star, a letter, the \"?\" or a carry place, as the learner would by a tap on the place and then on the card, in place of a number put there before, right or wrong; the same number again leaves it there. A letter of a column is one digit: put into one of its cells, the digit goes into every one. Where the box is a pool of cards each to use once, a card whose every copy is in a place leaves the first place that holds it. The panel shows the number as filled, never whether the figure holds. Refused on a part of no place, on a place the figure gives a number, on a number the box lacks, on a 0 for the first place of a number of digits, and on a scene with no box. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the number.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number laid from digit cards by its column from the right, the ones 1, \"place-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
             "type": "string",
             "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
           },
@@ -109,7 +109,7 @@
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number laid from digit cards by its column from the right, the ones 1, \"place-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
             "type": "string",
             "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
           },
@@ -146,13 +146,13 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose a number among the options in a place to fill, as a lesson's fork does by its option: the number is laid faded there, then each number the rules force from it, a line, a brick or a column with one place unknown at a time, faded too, and the first line, brick or column whose sum breaks, or the first place no card can fill, is ringed in red; a number that fits rings nothing. In a number laid from digit cards the rest of the largest or the smallest number the task asks is laid round it, and a 0 in the first place, which may be supposed, or ones that make no even or odd number asked are ringed. It fills nothing; the next supposition takes its place, and any other move clears it. Refused as fill is, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
+      "description": "Suppose a number among the options in a place to fill, as a lesson's fork does: it is laid faded, then each number the rules force from it, and the first line, brick or column whose sum breaks, or the first place no card can fill, is ringed in red; a number that fits rings nothing. Where the lines of a grid are equal, their sum untold, two lines are held against each other: what each comes to is written at its end, a place both hold still empty crossed out, and both are ringed where they differ. In a number of digits the rest of the largest or the smallest number asked is laid round it; a 0 in the first place or ones of the wrong parity are ringed; once every place holds a digit, each test is answered yes or no and one that fails is ringed. It fills nothing; the next supposition takes its place, any other move clears it. Refused as fill is, but for a 0 first, and, in a pool, on a card whose every copy is in a place. The learner can undo it.",
       "inputSchema": {
         "description": "The place and the number supposed.",
         "type": "object",
         "properties": {
           "at": {
-            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number laid from digit cards by its column from the right, the ones 1, \"place-<n>\".",
+            "description": "A place to fill, by its part's ID: a brick by its row from the bottom and its place from the left, \"brick-<row>-<place>\", the top of a wall of three \"brick-3-1\"; a circle or a box of a magic figure by its place, clockwise from the top corner of a triangle, row by row from the top on a cross or a grid, \"slot-<n>\"; a cell of a column by its row from the top, the result's last, and its column from the right, the ones 1, \"cell-<row>-<column>\", or the carry place over a column, \"carry-<column>\"; a place of a number of digits by its column from the right, the ones 1, \"place-<n>\".",
             "type": "string",
             "pattern": "^(brick-[1-4]-[1-4]|slot-[1-9]|cell-[1-4]-[1-4]|carry-[2-4]|place-[1-4])$"
           },
@@ -194,7 +194,7 @@
     },
     {
       "name": "show_steps",
-      "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. A number laid from digit cards is filled from its first place, its steps ringing nothing. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
+      "description": "Show the order the figure is filled in, read off the scene by the solver: each place to fill gets its number faded in the solver's green and a badge with its step, 1 first, a line or a pair of bricks with one place unknown first, the line or the pair of each step ringed; in a grid whose lines are equal, both lines a step is read from; where no line or pair has one place unknown, the \"?\" is tried with its right number, its step ringing nothing. A number of digits is filled from its first place, or, with digits given, in the order its tests settle them, a step ringing the tests that tell its digit. It covers what the learner put there, fills nothing, and stays while the state is this one, until clear or your next reply. Refused on a target, and where the figure settles no place.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

@@ -1,0 +1,25 @@
+{
+  "description": "A \"?\" the lines leave open: the middle of the last row, where nothing stands against it.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, 10, 12], [8, null, null], [null, "?", null]],
+      "equal": true
+    },
+    "box": [14],
+    "goal": {
+      "value": "slot-8"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/value",
+        "message": "a grid that tells the number on \"?\": two fillings differ there"
+      }
+    ]
+  }
+}

@@ -38,9 +38,9 @@ import {
 import { type Layout, panelLayout } from "./layout.js";
 import { markShape, panelMarks } from "./marks.js";
 import { joined, type Showing, shownLaid, shownSaid, totalsLaid } from "./showings.js";
-import { partsOf, shownFigures } from "./shown.js";
+import { ofDigits, partsOf, shownFigures, underShowing } from "./shown.js";
 import { shownTargets, targetParts } from "./targetShown.js";
-import { said } from "./text.js";
+import { panelLabel, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -85,7 +85,14 @@ export class SumsDrawing extends ShowingPanelDrawing<
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
     const parts =
       l.target === null
-        ? partsOf(l, view.scene, view.state, this.lang, this.#supposition(view))
+        ? partsOf(
+            l,
+            view.scene,
+            view.state,
+            this.lang,
+            this.#supposition(view),
+            this.showing(view)?.numbers,
+          )
         : targetParts(l.target, view.scene, view.state, this.lang);
     return shownSaid(parts, this.showing(view), this.lang);
   }
@@ -155,7 +162,7 @@ export class SumsDrawing extends ShowingPanelDrawing<
     const now = this.view ?? view;
     const laid = this.layout ?? l;
     const left = dartsLeft(now.scene, now.state);
-    const digits = now.scene.column !== null;
+    const digits = ofDigits(now.scene);
     const words = tapSaid(tap, target, this.shown(now, laid), refused, this.lang, left, digits);
     this.tell(words, refused !== undefined || tap.placeFirst === true);
     this.lay();
@@ -165,7 +172,14 @@ export class SumsDrawing extends ShowingPanelDrawing<
     const words = said(this.lang);
     const laid = this.#supposition(view);
     const showing = shownLaid(l, this.showing(view));
-    const state = shownFigures(l, view.scene, view.state, laid, this.showing(view)?.numbers);
+    const state = shownFigures(
+      l,
+      view.scene,
+      view.state,
+      laid,
+      this.showing(view)?.numbers,
+      this.lang,
+    );
     const parts = new Map(this.shown(view, l).map((part) => [part.id, part] as const));
     const t = l.target;
     const marks = [
@@ -180,8 +194,8 @@ export class SumsDrawing extends ShowingPanelDrawing<
       ),
     ];
     return {
-      label: words.panel[l.form] ?? "",
-      keys: t !== null ? words.targetKeys : l.form === "column" ? words.columnKeys : words.keys,
+      label: panelLabel(l.form, view.scene, this.lang),
+      keys: t !== null ? words.targetKeys : ofDigits(view.scene) ? words.columnKeys : words.keys,
       figures: [
         ...l.figures.map((drawn) => this.figure(drawn)),
         ...(t === null ? [] : t.figures.map((drawn) => this.figure(drawn))),
@@ -202,7 +216,8 @@ export class SumsDrawing extends ShowingPanelDrawing<
     };
   }
 
-  // The supposition a view's state lays, worked out once for each state: the core forces it.
+  // The supposition a view's state lays, worked out once for each state, for the core forces it;
+  // under a showing, less what it writes out.
   #supposition(view: Seen): Supposition | null {
     let kept = this.#supposed;
     if (kept === undefined || kept.scene !== view.scene || kept.state !== view.state) {
@@ -213,6 +228,6 @@ export class SumsDrawing extends ShowingPanelDrawing<
       };
       this.#supposed = kept;
     }
-    return kept.laid;
+    return underShowing(view.scene, kept.laid, this.showing(view)?.numbers);
   }
 }

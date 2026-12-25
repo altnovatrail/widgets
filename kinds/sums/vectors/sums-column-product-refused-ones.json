@@ -1,0 +1,25 @@
+{
+  "description": "The ones of a product given whole and wrong, whatever the digit asked: 4 times 3 ends in 2, not in 3.",
+  "scene": {
+    "column": {
+      "sign": "×",
+      "operands": [["?", 4], [3]],
+      "result": [7, 3]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-1-2"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/column/result/1",
+        "message": "the ones of the product, 2"
+      }
+    ]
+  }
+}

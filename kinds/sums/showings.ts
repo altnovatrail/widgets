@@ -7,10 +7,13 @@
 // learner's fills change no answer. Each call of the core is held to the core's one limit of work.
 import { constraintsLimit, force } from "../../cores/constraints.js";
 import { columnOf } from "./column.js";
+import { forcedEqual, numbersGiven } from "./equal.js";
 import type { Rule, Spot } from "./figure.js";
 import { figureProblem, workedOut } from "./goals.js";
+import { type DigitNumber, digitsTold } from "./number.js";
 import { figureOf, type Scene } from "./scene.js";
 import { madeBy, maxScore } from "./targets.js";
+import { maxNumber } from "./wall.js";
 
 /** A step of show_steps: a place, its number, and why. */
 export interface SolvingStep {
@@ -53,9 +56,16 @@ function settled(scene: Scene, workLimit: number): ReadonlyMap<number, number> |
   return end === "undecided" && numbers.size === 0 ? null : numbers;
 }
 
-/** The digits of the number a goal asks of digit cards, from the first place; none with no goal. */
-const laidDigits = (scene: Scene): ReadonlyMap<number, number> =>
-  scene.goal !== null && "digits" in scene.goal ? scene.goal.digits : new Map();
+/**
+ * The digits a showing lays in a number, the first laid first: of the largest or the smallest the
+ * goal's, told by no part; where the "?" is asked, every place the tests settle and what tells it.
+ */
+function laidDigits(scene: Scene): ReturnType<typeof digitsTold> {
+  const goal = scene.goal;
+  if (goal?.asks === "value") return digitsTold(scene.places, scene.number as DigitNumber);
+  if (goal === null || !("digits" in goal)) return [];
+  return [...goal.digits].map(([place, digit]) => ({ place, digit, by: [] }));
+}
 
 /**
  * Whether a showing writes a place's number: a column's carry place with no ten carried holds
@@ -65,13 +75,42 @@ const written = (scene: Scene, place: number, number: number): boolean =>
   number !== 0 || (scene.places[place] as Spot).carry !== true;
 
 /**
+ * What the rules give of the numbers given and those laid, step by step, each by its rule; null past
+ * the core's limit of work. Equal lines are held against each other two at a time, where the core
+ * would try every number of thousands.
+ */
+function forcedNext(
+  scene: Scene,
+  laid: ReadonlyMap<number, number>,
+  workLimit: number,
+): readonly { readonly place: number; readonly value: number; readonly rule: Rule }[] | null {
+  if (scene.magic?.equal === true && !scene.once) {
+    const from = new Map([...numbersGiven(scene.places), ...laid]);
+    const { steps } = forcedEqual(scene.rules, from, maxNumber);
+    return steps.map(({ place, number, rule }) => ({ place, value: number, rule }));
+  }
+  const made = figureProblem(figureOf(scene), { fixed: laid });
+  const forcing = force(made.problem, workLimit);
+  if ("undecided" in forcing) return null;
+  return forcing.steps.map(({ variable, value, by }) => ({
+    place: made.places[variable] as number,
+    value,
+    // Only a rule gives a value: the pool's constraint says which values a place may take.
+    rule: scene.rules.find(
+      (r) => r.clue === made.clues[by] && r.against === made.against.get(by),
+    ) as Rule,
+  }));
+}
+
+/**
  * show_steps: each place to fill in the order a child fills it, a line, a pair of bricks or a
  * column with one place unknown first, as the core's forcing gives it from the numbers given and
  * those laid before; where no rule gives one, the "?" is tried with its number, else the first
  * place whose number every filling gives — on a column the first of the column nearest the ones,
  * as a child starts from the ones, else in the places' order. A place no filling settles is left
  * out, and so is every place past the core's limit of work; a carry of no ten is laid and not
- * shown. A number of digit cards is laid from its first place, each step of no rule. Null on a
+ * shown. A number of digits is laid from its first place, each step of no rule; where its "?" is asked, each place the tests settle, in the order they do,
+ * ringing what tells it. Null on a
  * target, which has no place to fill.
  */
 export function solvingSteps(
@@ -80,33 +119,28 @@ export function solvingSteps(
 ): readonly SolvingStep[] | null {
   if (scene.targets !== null) return null;
   if (scene.number !== null) {
-    return [...laidDigits(scene)].map(([place, number]) => ({
+    return laidDigits(scene).map(({ place, digit, by }) => ({
       at: (scene.places[place] as Spot).id,
-      number,
+      number: digit,
       by: null,
-      ring: [],
+      ring: by,
     }));
   }
   const numbers = settled(scene, workLimit);
   if (numbers === null) return [];
-  const figure = figureOf(scene);
   const id = (index: number): string => (scene.places[index] as Spot).id;
   const laid = new Map<number, number>();
   const steps: SolvingStep[] = [];
   for (;;) {
-    const made = figureProblem(figure, { fixed: laid });
-    const forcing = force(made.problem, workLimit);
-    if ("undecided" in forcing) return steps;
-    for (const { variable, value, by } of forcing.steps) {
-      const place = made.places[variable] as number;
-      const clue = made.clues[by] as string;
-      // Only a rule gives a value: the pool's constraint says which values a place may take.
-      const rule = scene.rules.find((r) => r.clue === clue) as Rule;
+    const forced = forcedNext(scene, laid, workLimit);
+    if (forced === null) return steps;
+    for (const { place, value, rule } of forced) {
+      const clue = rule.clue;
       // A line or a column rings itself; a pair of bricks, or a letter's other cell, the place
       // the number comes from, since a letter's rule is named by a cell of its own.
       const ring =
         rule.head === null && !scene.places.some((spot) => spot.id === clue)
-          ? [clue]
+          ? [clue, ...(rule.against === undefined ? [] : [rule.against])]
           : rule.terms.filter((term) => term.at !== place).map((term) => id(term.at));
       laid.set(place, value);
       if (written(scene, place, value))
@@ -137,7 +171,7 @@ export function answer(scene: Scene, workLimit = constraintsLimit): Answer | nul
   const settledNumbers =
     scene.number === null
       ? (settled(scene, workLimit) ?? new Map<number, number>())
-      : laidDigits(scene);
+      : new Map(laidDigits(scene).map(({ place, digit }) => [place, digit]));
   const numbers: Record<string, number> = {};
   scene.places.forEach((spot, index) => {
     const number = settledNumbers.get(index);

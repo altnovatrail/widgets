@@ -1,0 +1,84 @@
+{
+  "description": "The sum nobody tells asked of the key's square, 39: no state shows it, the task's options do, 36 three times the 12 of the corner. A number supposed in the corner still writes out the lines.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, 10, 12], [8, null, null], ["?", null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [13, 14, 17, 22],
+    "choose": false,
+    "goal": {
+      "sum": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-1",
+            "number": 17
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-1",
+            "number": 17
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 17
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 17
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 39,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "slot-1",
+          "lost": 10000,
+          "left": [17],
+          "by": [
+            "line-row-1",
+            "line-row-3",
+            "line-column-1",
+            "line-column-2",
+            "line-diagonal-1",
+            "line-diagonal-2"
+          ]
+        }
+      ],
+      "by": ["line-row-1"]
+    }
+  }
+}

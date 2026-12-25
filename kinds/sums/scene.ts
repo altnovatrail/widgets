@@ -1,10 +1,11 @@
 // A scene of the kind sums, the number figure: a figure of places that hold a number, nothing or
 // the "?" — a wall of number bricks, every brick above the bottom row the sum of the two under it,
 // a magic triangle or cross of circles or a grid of boxes, each line's numbers adding up to its
-// sum, or a sum or a
-// difference in columns, its digits hidden, a star or a letter among them, and a carry place over
+// sum, or all to one that nobody tells, or a sum, a difference or a product by one digit in
+// columns, its digits hidden, a star or a letter among them, and a carry place over
 // each column but the ones —; the row of options of number cards, which a tap puts into a place or chooses, perhaps a pool of cards each to use once;
-// a number laid from a pool of digit cards, the largest or the smallest of them;
+// a number laid from a pool of digit cards, the largest or the smallest of them, or one with some
+// digits given, perhaps held to tests of what it can be shared by;
 // or a target of darts on one to four boards, with the options a task offers; and at most one goal,
 // answered on the core of constraints, or read off the boards, as the scene is read.
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
@@ -16,6 +17,7 @@ import { type Figure, type Goal, readGoal } from "./goals.js";
 import {
   arms,
   cross,
+  equalRules,
   grid,
   gridSides,
   type Line,
@@ -60,11 +62,13 @@ export interface Magic {
   readonly size: number;
   /** A grid's columns; 0 on another shape. */
   readonly columns: number;
+  /** Whether every line makes one sum that the scene does not tell. */
+  readonly equal: boolean;
   readonly lines: readonly Line[];
 }
 
 /** The members a magic figure may give beside its shape and its circles. */
-const magicMembers = ["sum", "sums", "side", "arm", "diagonals"];
+const magicMembers = ["sum", "sums", "equal", "side", "arm", "diagonals"];
 
 export interface Scene {
   /**
@@ -78,7 +82,7 @@ export interface Scene {
   readonly magic: Magic | null;
   /** The column, or null where the figure is another. */
   readonly column: Column | null;
-  /** The number laid from digit cards, or null where the figure is another. */
+  /** The number laid of digits, or null where the figure is another. */
   readonly number: DigitNumber | null;
   /** Places whose numbers differ, a column's letters' first cells, and its clue; null where none. */
   readonly distinct: Figure["distinct"];
@@ -162,18 +166,35 @@ function readWall(value: unknown, errors: SceneError[]): Place[] | undefined {
   return errors.length > before ? undefined : bricks;
 }
 
-/** The sum of every line, or each line's own, by its name; or undefined with its errors added. */
+/** Each line's sum by its name, none where the scene only has them equal; whether each has a tag. */
+interface Sums {
+  readonly tagged: boolean;
+  readonly of: ReadonlyMap<string, number>;
+}
+
+/**
+ * The sum of every line, or each line's own, by its name, or none told of a grid of three by three
+ * whose lines are equal; or undefined with its errors added.
+ */
 function readSums(
   magic: Record<string, unknown>,
-  names: readonly string[],
+  { outline, size, columns }: Pick<Sized, "outline" | "size" | "columns">,
   errors: SceneError[],
-): { readonly tagged: boolean; readonly of: ReadonlyMap<string, number> } | undefined {
-  const named = ["sum", "sums"].filter((name) => Object.hasOwn(magic, name));
+): Sums | undefined {
+  const names = outline.lines.map(([name]) => name);
+  const named = ["sum", "sums", "equal"].filter((name) => Object.hasOwn(magic, name));
   if (named.length !== 1) {
     errors.push({
       path: "/magic",
-      message: 'one of "sum", every line\'s, and "sums", each line\'s',
+      message: 'one of "sum", every line\'s, "sums", each line\'s, and "equal", one nobody tells',
     });
+    return undefined;
+  }
+  if (named[0] === "equal") {
+    const square = size === gridSides.most && columns === gridSides.most;
+    if (magic.equal === true && square) return { tagged: false, of: new Map() };
+    const message = square ? "true, its one value" : "equal lines only of a grid of three by three";
+    errors.push({ path: "/magic/equal", message });
     return undefined;
   }
   if (named[0] === "sum") {
@@ -274,9 +295,31 @@ function readSized(
 }
 
 /**
+ * The first two lines that are to be equal and are not, by what the scene gives of them past the
+ * places they share, refused.
+ */
+function unequal(slots: readonly Spot[], lines: readonly Line[], errors: SceneError[]): void {
+  const left = (terms: Rule["terms"], factor: number): number =>
+    terms
+      .filter((term) => term.factor === factor)
+      .reduce((sum, { at }) => sum + ((slots[at] as Spot).holds as number), 0);
+  const broken = equalRules(lines).find(
+    ({ terms }) =>
+      terms.every(({ at }) => typeof (slots[at] as Spot).holds === "number") &&
+      left(terms, 1) !== left(terms, -1),
+  );
+  if (broken === undefined) return;
+  const { clue, against, terms } = broken;
+  errors.push({
+    path: "/magic/equal",
+    message: `equal lines: past what they share, ${clue} makes ${left(terms, 1)} and ${against} ${left(terms, -1)}`,
+  });
+}
+
+/**
  * The magic figure: its shape, triangle, cross or grid, at its size; its circles, as many as the
- * shape has, at most one the "?"; and one sum for every line, or each line's own; a line all given
- * adding up to its sum.
+ * shape has, at most one the "?"; and one sum for every line, each line's own, or none told, every
+ * line making the same; a line all given adding up to its sum.
  */
 function readMagic(
   value: unknown,
@@ -291,8 +334,7 @@ function readMagic(
     return undefined;
   }
   const sized = readSized(members, shape, errors);
-  const names = sized?.outline.lines.map(([name]) => name) ?? [];
-  const sums = sized === undefined ? undefined : readSums(members, names, errors);
+  const sums = sized === undefined ? undefined : readSums(members, sized, errors);
   if (sized?.holds === undefined || sums === undefined) return undefined;
   const holds = sized.holds.map((item, i) => readBrick(item, sized.path(i), errors));
   if (errors.length > before) return undefined;
@@ -303,11 +345,13 @@ function readMagic(
       name,
       id: linePart(name),
       slots: circles.map((circle) => circle - 1),
-      sum: sums.of.get(name) as number,
+      sum: sums.of.get(name) ?? null,
       tag: sums.tagged ? tagPart(name) : null,
     }),
   );
-  for (const line of lines) {
+  const equal = members.equal === true;
+  if (equal) unequal(slots, lines, errors);
+  for (const line of equal ? [] : lines) {
     const numbers = line.slots.map((slot) => (slots[slot] as Spot).holds);
     if (numbers.every((n) => typeof n === "number")) {
       const made = (numbers as number[]).reduce((sum, n) => sum + n, 0);
@@ -320,7 +364,7 @@ function readMagic(
     }
   }
   if (errors.length > before) return undefined;
-  const magic = { shape, size: sized.size, columns: sized.columns, lines };
+  const magic = { shape, size: sized.size, columns: sized.columns, equal, lines };
   return { magic, slots };
 }
 
@@ -418,21 +462,22 @@ function readFigure(input: Record<string, unknown>, errors: SceneError[]): Figur
         };
   }
   if (named[0] === "number") {
-    const places = readNumber(input.number, errors);
-    return places === undefined
-      ? undefined
-      : { ...nothing, places, rules: [], number: { places: places.length } };
+    const read = readNumber(input.number, errors);
+    return read === undefined ? undefined : { ...nothing, ...read, rules: [] };
   }
   const read = readMagic(input.magic, errors);
   if (read === undefined) return undefined;
-  const rules = read.magic.lines.map(
-    (line): Rule => ({
-      clue: line.id,
-      terms: line.slots.map((at) => ({ at, factor: 1 })),
-      total: line.sum,
-      head: null,
-    }),
-  );
+  const { equal, lines } = read.magic;
+  const rules = equal
+    ? equalRules(lines)
+    : lines.map(
+        (line): Rule => ({
+          clue: line.id,
+          terms: line.slots.map((at) => ({ at, factor: 1 })),
+          total: line.sum as number,
+          head: null,
+        }),
+      );
   return { ...nothing, places: read.slots, rules, magic: read.magic };
 }
 
@@ -469,6 +514,7 @@ export const figureOf = (
         ? "column"
         : "wall",
   distinct: scene.distinct,
+  equal: scene.magic?.equal === true ? scene.magic.lines : null,
 });
 
 /**
@@ -481,9 +527,11 @@ export const figureOf = (
  * with no options, options that leave the darts not exactly one total they cannot make or that
  * lack the answer, and a tie for the most or the fewest; on a column, a second "?", more than six
  * cells hidden and letters together, a column all given that does not hold, and a goal of its own
- * that the column does not tell; as the schema does, a goal, a pool or no choice of a card with no
+ * that the column does not tell; lines to be equal that are not, or of another figure than a grid of
+ * three by three; as the schema does, a goal, a pool or no choice of a card with no
  * box beside a figure, a box beside a target, options beside a figure, and a pool or a number past
- * 9 beside a column; on a number, fewer cards than places, and a goal whose number they do not make.
+ * 9 beside a column; on a number, fewer cards than places, a goal whose number they do not make, and
+ * a "?" that two digits or none may fill.
  */
 export function readScene(input: unknown): Read<Scene> {
   const errors: SceneError[] = [];
@@ -513,10 +561,12 @@ export function readScene(input: unknown): Read<Scene> {
     const message =
       figure?.number == null
         ? "no pool beside a column, whose box is its digits"
-        : "not beside a number, whose cards are always each to use once";
+        : figure.number.given
+          ? "no pool beside a number with digits given, whose box is its digits"
+          : "not beside a number, whose cards are always each to use once";
     errors.push({ path: "/once", message });
   }
-  if (figure?.number != null && box !== undefined) {
+  if (figure?.number != null && !figure.number.given && box !== undefined) {
     const { places } = figure.number;
     if (box === null || box.length < places) {
       errors.push({
@@ -536,7 +586,8 @@ export function readScene(input: unknown): Read<Scene> {
   ) {
     return { ok: false, errors };
   }
-  const read = { ...figure, box, once: once || figure.number !== null, chooses, options };
+  const cards = figure.number !== null && !figure.number.given;
+  const read = { ...figure, box, once: once || cards, chooses, options };
   const goal =
     input.goal === undefined
       ? null
@@ -545,7 +596,7 @@ export function readScene(input: unknown): Read<Scene> {
         : figure.column !== null
           ? readColumnGoal(input.goal, figureOf(read), errors)
           : figure.number !== null
-            ? readNumberGoal(input.goal, figure.places, box ?? [], errors)
+            ? readNumberGoal(input.goal, figure.places, figure.number, box, errors)
             : readGoal(input.goal, figureOf(read), errors);
   if (goal === undefined) return { ok: false, errors };
   const asked = figure.places.findIndex((spot) => spot.holds === "?");

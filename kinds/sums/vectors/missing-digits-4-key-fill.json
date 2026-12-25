@@ -1,0 +1,168 @@
+{
+  "description": "The key's product filled whole, 37 × 6 = 222, with what each column carries, 4 and 2.",
+  "scene": {
+    "column": {
+      "sign": "×",
+      "operands": [[3, "?"], [6]],
+      "result": [2, "*", 2]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 4,
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-2": 4,
+            "cell-1-1": 7,
+            "cell-3-2": 2
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 2,
+            "carry-2": 4,
+            "cell-1-1": 7,
+            "cell-3-2": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-3-2": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 4, 7, 2],
+    "asks": "values",
+    "witness": {
+      "places": ["carry-3", "carry-2", "cell-1-1", "cell-3-2"],
+      "steps": [
+        {
+          "place": "carry-3",
+          "lost": [0, 1, 3, 4, 5, 6, 7, 8],
+          "left": [2],
+          "by": ["column-2", "column-3"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [0, 1, 6, 7, 8],
+          "left": [2, 3, 4, 5],
+          "by": ["column-1", "column-2"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["column-1"]
+        },
+        {
+          "place": "carry-2",
+          "lost": [2, 3, 5],
+          "left": [4],
+          "by": ["column-1"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [0, 1, 3, 4, 5, 6, 7, 8, 9],
+          "left": [2],
+          "by": ["column-2"]
+        }
+      ],
+      "ends": {
+        "cell-1-1": [2, 7]
+      }
+    }
+  }
+}

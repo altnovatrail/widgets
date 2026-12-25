@@ -1,0 +1,150 @@
+{
+  "description": "A magic square of the numbers from 1 to 9, each used once: 8 in the corner and 5 in the middle leave 2 opposite and one filling of the rest. A supposition is forced by the cards left.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, null, 8], [null, 5, null], ["?", null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [1, 3, 4, 6, 7, 9, 2],
+    "once": true,
+    "goal": {
+      "value": "slot-7"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 2
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 4
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 2
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "refused": "used"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "at": "slot-7",
+      "steps": [
+        {
+          "place": "slot-1",
+          "lost": [1, 2, 3, 7, 9],
+          "left": [4, 6],
+          "by": ["line-row-1", "line-column-2", "line-column-1", "line-diagonal-2"]
+        },
+        {
+          "place": "slot-2",
+          "lost": [2, 7, 9],
+          "left": [1, 3, 4, 6],
+          "by": ["line-row-1", "line-column-1", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-4",
+          "lost": [1, 2, 3, 4, 6],
+          "left": [7, 9],
+          "by": ["line-row-1", "line-column-1", "line-row-2", "line-column-3", "line-diagonal-2"]
+        },
+        {
+          "place": "slot-6",
+          "lost": [2, 4, 6, 7, 9],
+          "left": [1, 3],
+          "by": ["line-row-1", "line-row-2", "line-column-3", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-2",
+          "lost": [4, 6],
+          "left": [1, 3],
+          "by": ["line-row-1", "line-row-2"]
+        },
+        {
+          "place": "slot-7",
+          "lost": [1, 3, 6, 7, 9],
+          "left": [2, 4],
+          "by": ["line-row-1", "line-column-1"]
+        },
+        {
+          "place": "slot-8",
+          "lost": [1, 2, 3, 4, 6],
+          "left": [7, 9],
+          "by": ["line-row-1", "line-row-3", "line-column-2"]
+        },
+        {
+          "place": "slot-9",
+          "lost": [1, 2, 3, 7, 9],
+          "left": [4, 6],
+          "by": ["line-row-1", "line-row-3", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-7",
+          "lost": [4],
+          "left": [2],
+          "by": ["box"]
+        }
+      ]
+    }
+  }
+}

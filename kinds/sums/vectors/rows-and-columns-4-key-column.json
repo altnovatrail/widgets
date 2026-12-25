@@ -1,0 +1,180 @@
+{
+  "description": "One line of the key's square filled, its first column, 17, 8 and 14, whatever stands in the rest: 14 alone does not meet the goal, and the column with its 17 does.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, 10, 12], [8, null, null], ["?", null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [17, 13, 18, 14, 16, 9, 22, 12],
+    "choose": false,
+    "goal": {
+      "fill": "line-column-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 17
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 17,
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 22
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 22
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 14
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 22,
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-1",
+            "number": 17
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 17,
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-5",
+            "number": 12
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-1": 17,
+            "slot-5": 12,
+            "slot-7": 14
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [17, 14],
+    "asks": "values",
+    "witness": {
+      "places": ["slot-1", "slot-7"],
+      "steps": [
+        {
+          "place": "slot-7",
+          "lost": 10000,
+          "left": [14],
+          "by": ["line-row-1", "line-column-1"],
+          "shared": ["slot-1"],
+          "rests": [22, 8]
+        },
+        {
+          "place": "slot-6",
+          "lost": 10000,
+          "left": [18],
+          "by": ["line-row-2", "line-diagonal-2"],
+          "shared": ["slot-5"],
+          "rests": [8, 26]
+        },
+        {
+          "place": "slot-8",
+          "lost": 10000,
+          "left": [16],
+          "by": ["line-row-2", "line-column-2"],
+          "shared": ["slot-5"],
+          "rests": [26, 10]
+        },
+        {
+          "place": "slot-1",
+          "lost": 10000,
+          "left": [17],
+          "by": ["line-row-1", "line-row-2", "line-row-3", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-5",
+          "lost": 10000,
+          "left": [13],
+          "by": ["line-row-1", "line-row-2"],
+          "shared": [],
+          "rests": [39, 26]
+        },
+        {
+          "place": "slot-9",
+          "lost": 10000,
+          "left": [9],
+          "by": ["line-row-1", "line-row-3"],
+          "shared": [],
+          "rests": [39, 30]
+        }
+      ]
+    }
+  }
+}

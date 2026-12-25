@@ -250,6 +250,32 @@ function readFillings(
 }
 
 /**
+ * The digits the ones of a product alone leave each cell to fill of them, as a child lists them
+ * before the front decides: 6 takes 2 and 7 to a number that ends in 2. Null on a sum and a
+ * difference.
+ */
+function endsOf(figure: Figure): { readonly [cell: string]: Json } | null {
+  const ones = figure.rules.find((rule) => rule.rows !== undefined);
+  if (ones === undefined) return null;
+  const holds = ones.terms.map(({ at }) => (figure.places[at] as Spot).holds);
+  const rows = (ones.rows ?? []).filter((row) =>
+    row.every((digit, i) => typeof holds[i] !== "number" || holds[i] === digit),
+  );
+  return Object.fromEntries(
+    ones.terms.flatMap(({ at }, i) =>
+      typeof holds[i] === "number"
+        ? []
+        : [
+            [
+              (figure.places[at] as Spot).id,
+              [...new Set(rows.map((row) => row[i] as number))].sort((a, b) => a - b),
+            ],
+          ],
+    ),
+  );
+}
+
+/**
  * A column's goal, or undefined with its errors added: the figure's, value or fill, or one of the column's own; only beside the row of options, the box of digits, as every figure's goal.
  */
 export function readColumnGoal(
@@ -273,7 +299,13 @@ export function readColumnGoal(
     errors.push({ path, message: "a goal only beside the row of options, whose numbers meet it" });
     return undefined;
   }
-  if (asks === "value" || asks === "fill") return readGoal(value, figure, errors);
+  if (asks === "value" || asks === "fill") {
+    const goal = readGoal(value, figure, errors);
+    const ends = endsOf(figure);
+    return goal === undefined || ends === null
+      ? goal
+      : { ...goal, witness: { ...goal.witness, ends } };
+  }
   switch (asks) {
     case "letter":
       return readLetter(members.letter, figure, box, errors);
