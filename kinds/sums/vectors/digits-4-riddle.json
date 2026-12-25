@@ -1,0 +1,160 @@
+{
+  "description": "The riddle of grade 4's lesson of digits: which of the cards 3, 7, 0 and 4 goes last in the smallest even number of four places. The guess 0, chosen and let go; 4 chosen, and 3 in its place, which answers nothing by itself; the number laid, 3074.",
+  "scene": {
+    "number": {
+      "places": 4
+    },
+    "box": [3, 7, 0, 4],
+    "goal": {
+      "smallest": "even"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "filled": {},
+          "chosen": 0
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 0
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 4
+        },
+        "state": {
+          "filled": {},
+          "chosen": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": 3
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 3,
+            "place-3": 0
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 3,
+            "place-3": 0,
+            "place-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 3,
+            "place-3": 0,
+            "place-2": 7,
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3074,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-4",
+          "lost": [0],
+          "left": [3]
+        },
+        {
+          "place": "place-3",
+          "lost": [],
+          "left": [0]
+        },
+        {
+          "place": "place-2",
+          "lost": [0, 3, 4],
+          "left": [7]
+        },
+        {
+          "place": "place-1",
+          "lost": [0, 3],
+          "left": [4]
+        }
+      ]
+    }
+  }
+}

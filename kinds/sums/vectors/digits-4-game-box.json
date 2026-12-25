@@ -1,0 +1,221 @@
+{
+  "description": "The largest even number of four places from the cards 3, 8, 3 and 4, two of them alike: 8334. The 4 last and the 8 first; 4338, the 8 kept for the ones, put right by moving cards.",
+  "scene": {
+    "number": {
+      "places": 4
+    },
+    "box": [3, 8, 3, 4],
+    "goal": {
+      "largest": "even"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 3,
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 3,
+            "place-2": 3,
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 4,
+            "place-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-3",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 4,
+            "place-3": 3,
+            "place-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 4,
+            "place-3": 3,
+            "place-2": 3,
+            "place-1": 8
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-4",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 3,
+            "place-2": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "place-4": 8,
+            "place-3": 3,
+            "place-2": 3,
+            "place-1": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8334,
+    "asks": "value",
+    "witness": {
+      "steps": [
+        {
+          "place": "place-4",
+          "lost": [],
+          "left": [8]
+        },
+        {
+          "place": "place-3",
+          "lost": [8, 4],
+          "left": [3]
+        },
+        {
+          "place": "place-2",
+          "lost": [8, 4],
+          "left": [3]
+        },
+        {
+          "place": "place-1",
+          "lost": [8],
+          "left": [4]
+        }
+      ]
+    }
+  }
+}
