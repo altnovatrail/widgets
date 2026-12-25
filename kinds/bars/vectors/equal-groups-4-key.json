@@ -1,0 +1,133 @@
+{
+  "description": "Steps 1 to 3 of the key of the lesson equal-groups, grade 4: 7 boxes hold 42 more tent pegs than 4 such boxes. The learner writes the pegs of one box, in every part of both strips at once. 14 meets the goal; 42, the three extra boxes together, is the trap, 12 a slip of the sharing and 39 the 42 less 3. No number is refused, and the one written goes by a second tap.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "four",
+          "label": "4 boxes",
+          "units": 4
+        },
+        {
+          "id": "seven",
+          "label": "7 boxes",
+          "units": 7
+        }
+      ],
+      "braces": [
+        {
+          "more": "seven",
+          "than": "four",
+          "number": 42
+        },
+        {
+          "over": "seven",
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [12, 14, 39, 42]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 42
+        },
+        "state": {
+          "written": 42
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 12
+        },
+        "state": {
+          "written": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 39
+        },
+        "state": {
+          "written": 39
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "written": 14
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 14
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 6
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "write": 0
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "14"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 14
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 98,
+    "asks": "value",
+    "witness": {
+      "unit": 14,
+      "bars": {
+        "four": 56,
+        "seven": 98
+      }
+    }
+  }
+}

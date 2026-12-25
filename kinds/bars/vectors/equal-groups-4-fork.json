@@ -1,0 +1,191 @@
+{
+  "description": "The fork of the lesson equal-groups, grade 4: 5 cups cost 120 coins, how many do 8 such cups cost? Each option is played by a number supposed: 123 at the \"?\", three coins for three more cups, and 24 there, one cup, leave the 120 broken; 24 in a cup makes the 120, and the \"?\" still asks. The next move takes a supposition away, and it meets no goal. Of the numbers 192 alone does; 320 is the 120 shared among the three new cups.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "five",
+          "label": "5 cups",
+          "units": 5
+        },
+        {
+          "id": "eight",
+          "label": "8 cups",
+          "units": 8
+        }
+      ],
+      "braces": [
+        {
+          "over": "five",
+          "number": 120
+        },
+        {
+          "over": "eight",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "24",
+          "label": "24"
+        },
+        {
+          "id": "123",
+          "label": "123"
+        },
+        {
+          "id": "192",
+          "label": "192"
+        },
+        {
+          "id": "320",
+          "label": "320"
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "asked": 123
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 123
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 24
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 24
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 24
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 24
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "asked": 192
+          }
+        },
+        "state": {
+          "supposed": {
+            "asked": 192
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "192"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "192"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "123"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "123"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "24"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "24"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "320"
+        },
+        "state": {
+          "supposed": null,
+          "chosen": "320"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 24,
+            "asked": 192
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "choose": "120"
+        },
+        "refused": "no-option"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 192,
+    "asks": "value",
+    "witness": {
+      "unit": 24,
+      "bars": {
+        "five": 120,
+        "eight": 192
+      }
+    }
+  }
+}
