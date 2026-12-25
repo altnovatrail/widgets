@@ -56,6 +56,16 @@ export const THREE_SIZES: Readonly<Record<Device, CircleSize>> = {
   ipad: { ...CIRCLE_SIZES.ipad, margin: 2 },
 };
 
+/**
+ * The sizes on an iPad of three circles over a row of options: a slot less, so that the circles are
+ * smaller and the panel, its options in sight, stands in a lesson's sheet; a phone's do already.
+ */
+const OVER_OPTIONS: CircleSize = {
+  ...THREE_SIZES.ipad,
+  slot: { width: 42, height: 35 },
+  count: 20,
+};
+
 /** The distance between two circles' centres, in radii: at it the least circles hold a slot in each part. */
 const APART = 1.1;
 
@@ -312,8 +322,9 @@ function cornerBoxes(corner: Corner, at: Point, by: "start" | "end", type: numbe
  * scene names one, its label and total on a line of their own at its top; each circle's label and
  * its total in a corner, clear of the circles, in as many lines as leave the panel lowest and in a
  * smaller type where that saves a line, a tag of a break taking the total's place and covering no
- * part's count and no card; the circles, as small as a slot in each part and its cards let them be; the part
- * outside in the corner under the second circle; and each part's room.
+ * part's count and no card; the circles, as small as a slot in each part and its cards let them be, the
+ * slot less where a row of options stands under them; the part outside in the corner under the second
+ * circle; and each part's room.
  */
 export function layThree(
   circles: Circles,
@@ -321,12 +332,14 @@ export function layThree(
   at: Point,
   width: number,
   on: Device,
+  overOptions: boolean,
 ): CirclesLaid {
-  const most = THREE_SIZES[on].label;
-  let best = layTyped(circles, laid, at, width, on, most);
+  const s = overOptions && on === "ipad" ? OVER_OPTIONS : THREE_SIZES[on];
+  const most = s.label;
+  let best = layTyped(circles, laid, at, width, s, most);
   // A label a little too wide for its corner would push the circles apart from it by a line.
   for (const label of [most - 1, most - 2]) {
-    const next = layTyped(circles, laid, at, width, on, label);
+    const next = layTyped(circles, laid, at, width, s, label);
     if (best.box.height - next.box.height >= label) best = next;
   }
   return best;
@@ -338,10 +351,9 @@ function layTyped(
   laid: Laid,
   at: Point,
   width: number,
-  on: Device,
+  s: CircleSize,
   most: number,
 ): CirclesLaid {
-  const s = THREE_SIZES[on];
   const boxed = circles.outside !== null;
   const pad = boxed ? s.pad : 0;
   const inner = width - 2 * pad;

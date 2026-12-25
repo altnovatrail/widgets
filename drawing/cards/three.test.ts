@@ -164,6 +164,32 @@ describe("three circles", () => {
     expect(layout(scene, 298).circles?.box.height ?? 999).toBeLessThanOrEqual(230);
   });
 
+  test("stand lower over a row of options on an iPad, as a riddle's sheet asks, and as before on a phone", () => {
+    const circles = {
+      sets: labels.russian.map((label) => ({ label })),
+      regions: { "in-1-2": "?", "in-1-2-3": 6 },
+      totals: [{ label: "рисуют и поют", regions: both, total: 14 }],
+    };
+    const options = [6, 8, 14, 20].map((n) => ({ id: `o${n}`, label: `${n}`, number: n }));
+    const plain = read({ circles });
+    const riddle = read({ circles, options, choose: {} });
+    for (const width of WIDTHS) {
+      const radius = (scene: Scene) => layout(scene, width).circles?.circles[0].radius ?? 0;
+      if (width === PAGE_WIDTH) expect(radius(riddle)).toBeLessThan(radius(plain));
+      else expect(radius(riddle)).toBe(radius(plain));
+    }
+    const l = layout(riddle, PAGE_WIDTH);
+    expect(l.height).toBeLessThanOrEqual(400);
+    // Hidden by a step, the options leave the circles as they are.
+    expect(
+      layout(
+        riddle,
+        PAGE_WIDTH,
+        options.map((o) => o.id),
+      ).circles,
+    ).toEqual(l.circles);
+  });
+
   test("grow with the cards of their fullest part", () => {
     const scene = (n: number) =>
       read({

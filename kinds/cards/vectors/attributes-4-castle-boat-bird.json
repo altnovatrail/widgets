@@ -1,0 +1,63 @@
+{
+  "description": "A task of grade 4's topic attributes, 37 postcards, 24 with a castle, 19 with a boat, 14 with a bird, 12 with exactly two of these and none with nothing: how many show all three? The middle from the three circles, the parts of two left open. A scene only to look at.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a castle",
+          "total": 24
+        },
+        {
+          "label": "a boat",
+          "total": 19
+        },
+        {
+          "label": "a bird",
+          "total": 14
+        }
+      ],
+      "outside": {
+        "label": "37 cards",
+        "total": 37
+      },
+      "regions": {
+        "in-1-2-3": "?",
+        "out": 0
+      },
+      "totals": [
+        {
+          "label": "exactly two",
+          "regions": ["in-1-2", "in-1-3", "in-2-3"],
+          "total": 12
+        }
+      ]
+    },
+    "goal": {
+      "regions": ["in-1-2-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": null,
+        "in-1-2": null,
+        "in-2": null,
+        "in-1-3": null,
+        "in-1-2-3": 4,
+        "in-2-3": null,
+        "in-3": null,
+        "out": 0
+      }
+    }
+  }
+}

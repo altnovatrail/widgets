@@ -1,24 +1,25 @@
 {
-  "description": "The riddle of grade 4's lesson on signs: 14 children draw and sing, 6 of them dance too, and those who do just these two are asked, 8: the total of two circles is its part and the middle together.",
+  "description": "The riddle of grade 4's lesson on signs: 14 kites have a tail and a bow, 6 of them stars too, and those with a tail and a bow alone are asked, 8: the total of two circles is its part and the middle together. 14 is the trap, 6 the middle, 20 the two added.",
   "scene": {
     "circles": {
       "sets": [
         {
-          "label": "draw"
+          "label": "tail"
         },
         {
-          "label": "sing"
+          "label": "bow"
         },
         {
-          "label": "dance"
+          "label": "stars"
         }
       ],
       "regions": {
+        "in-1-2": "?",
         "in-1-2-3": 6
       },
       "totals": [
         {
-          "label": "draw and sing",
+          "label": "tail and bow",
           "regions": ["in-1-2", "in-1-2-3"],
           "total": 14
         }
@@ -66,6 +67,24 @@
         },
         "state": {
           "chosen": ["option-14"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-6"
+        },
+        "state": {
+          "chosen": ["option-6"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-20"
+        },
+        "state": {
+          "chosen": ["option-20"]
         },
         "goal": false
       },

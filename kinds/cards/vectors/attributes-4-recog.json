@@ -1,0 +1,71 @@
+{
+  "description": "Recognize of grade 4's lesson on signs: four cards of tasks, each its statement's text and its topic, two of them, th0 and th2, of today's class: a number in two groups and one in all three. The learner rings both, by the lesson's marks, so no tap chooses a card and there is no goal: nothing to prove.",
+  "scene": {
+    "signs": [
+      {
+        "id": "class",
+        "label": "class",
+        "values": [
+          {
+            "id": "attributes",
+            "label": "Three circles"
+          },
+          {
+            "id": "ordering",
+            "label": "Who has what"
+          },
+          {
+            "id": "divisibility",
+            "label": "Two tests at once"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "tasks",
+        "cards": [
+          {
+            "id": "th0",
+            "text": "15 scarves have red and blue in them. 6 of these have green too. How many have red and blue, but no green?",
+            "signs": {
+              "class": "attributes"
+            }
+          },
+          {
+            "id": "th1",
+            "text": "Nina, Leo and Yusuf have a cat, a dog and a bird. Nina has no cat. The dog is Leo’s. Whose is the cat?",
+            "signs": {
+              "class": "ordering"
+            }
+          },
+          {
+            "id": "th2",
+            "text": "Three clubs have 20, 16 and 12 names on their lists. 9 children are in exactly two, 3 are in all three. How many children is that?",
+            "signs": {
+              "class": "attributes"
+            }
+          },
+          {
+            "id": "th3",
+            "text": "How many of the numbers from 1 to 40 can be shared by 3 and also by 4, with none left?",
+            "signs": {
+              "class": "divisibility"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

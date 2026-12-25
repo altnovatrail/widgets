@@ -582,10 +582,13 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
   const circles = scene.circles;
   if (circles !== null) {
     const parts = laidIn(scene);
-    const lay = circles.sets.length === 3 ? layThree : layCircles;
-    const height = lay(circles, parts, { x: room.side, y: 0 }, inner, on).box.height;
+    const lay = (y: number) =>
+      circles.sets.length === 3
+        ? layThree(circles, parts, { x: room.side, y }, inner, on, scene.options.length > 0)
+        : layCircles(circles, parts, { x: room.side, y }, inner, on);
+    const height = lay(0).box.height;
     section(height, (top) => {
-      const laid = lay(circles, parts, { x: room.side, y: top }, inner, on);
+      const laid = lay(top);
       circlesLaid = laid;
       const t = THING_SIZES[on];
       for (const region of laid.regions) {

@@ -1,23 +1,23 @@
 {
-  "description": "The fork of grade 4's lesson on signs: clubs of 18, 15 and 11, 7 children in exactly two and 4 in all three, and how many children there are, 29. Three ways to lay the parts: each list whole in its own part and nobody in two, as 44 reckons it; the middle left in the first list's own part, 33; and the right one, 29. What a way breaks is each club whose parts do not add up to its list, and those in exactly two. How the 7 share out is open, and the sum asked is not.",
+  "description": "The fork of grade 4's lesson on signs: lists of 18, 15 and 11 names, 7 children on exactly two and 5 on all three, and how many children there are, 27. Three ways to lay the parts: the right one; 32, the middle taken off once and left in the first list's own part; and 44, each list whole in its own part and nobody on two. A way breaks each list whose parts do not add up to it, and those on exactly two. How the 7 share out is open, and the sum asked is not.",
   "scene": {
     "circles": {
       "sets": [
         {
-          "label": "draw",
+          "label": "chess",
           "total": 18
         },
         {
-          "label": "sing",
+          "label": "clay",
           "total": 15
         },
         {
-          "label": "dance",
+          "label": "music",
           "total": 11
         }
       ],
       "regions": {
-        "in-1-2-3": 4
+        "in-1-2-3": 5
       },
       "totals": [
         {
@@ -28,49 +28,31 @@
       ],
       "suppose": [
         {
+          "in-1": 8,
+          "in-1-2": 3,
+          "in-2": 5,
+          "in-1-3": 2,
+          "in-2-3": 2,
+          "in-3": 2
+        },
+        {
+          "in-1": 13,
+          "in-1-2": 3,
+          "in-2": 5,
+          "in-1-3": 2,
+          "in-2-3": 2,
+          "in-3": 2
+        },
+        {
           "in-1": 18,
           "in-1-2": 0,
           "in-2": 15,
           "in-1-3": 0,
           "in-2-3": 0,
           "in-3": 11
-        },
-        {
-          "in-1": 13,
-          "in-1-2": 3,
-          "in-2": 6,
-          "in-1-3": 2,
-          "in-2-3": 2,
-          "in-3": 3
-        },
-        {
-          "in-1": 9,
-          "in-1-2": 3,
-          "in-2": 6,
-          "in-1-3": 2,
-          "in-2-3": 2,
-          "in-3": 3
         }
       ]
     },
-    "options": [
-      {
-        "id": "option-29",
-        "label": "29",
-        "number": 29
-      },
-      {
-        "id": "option-33",
-        "label": "33",
-        "number": 33
-      },
-      {
-        "id": "option-44",
-        "label": "44",
-        "number": 44
-      }
-    ],
-    "choose": {},
     "goal": {
       "regions": ["in-1", "in-1-2", "in-2", "in-1-3", "in-1-2-3", "in-2-3", "in-3"]
     }
@@ -113,10 +95,10 @@
           "suppose": {
             "in-1": 13,
             "in-1-2": 3,
-            "in-2": 6,
+            "in-2": 5,
             "in-1-3": 2,
             "in-2-3": 2,
-            "in-3": 3
+            "in-3": 2
           }
         },
         "state": {
@@ -124,10 +106,10 @@
           "supposed": {
             "in-1": 13,
             "in-1-2": 3,
-            "in-2": 6,
+            "in-2": 5,
             "in-1-3": 2,
             "in-2-3": 2,
-            "in-3": 3
+            "in-3": 2
           }
         },
         "goal": false
@@ -135,65 +117,31 @@
       {
         "move": {
           "suppose": {
-            "in-1": 9,
+            "in-1": 8,
             "in-1-2": 3,
-            "in-2": 6,
+            "in-2": 5,
             "in-1-3": 2,
             "in-2-3": 2,
-            "in-3": 3
+            "in-3": 2
           }
         },
         "state": {
           "chosen": [],
           "supposed": {
-            "in-1": 9,
+            "in-1": 8,
             "in-1-2": 3,
-            "in-2": 6,
+            "in-2": 5,
             "in-1-3": 2,
             "in-2-3": 2,
-            "in-3": 3
+            "in-3": 2
           }
         },
         "goal": false
-      },
-      {
-        "move": {
-          "choose": "option-33"
-        },
-        "state": {
-          "chosen": ["option-33"],
-          "supposed": {
-            "in-1": 9,
-            "in-1-2": 3,
-            "in-2": 6,
-            "in-1-3": 2,
-            "in-2-3": 2,
-            "in-3": 3
-          }
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "option-29"
-        },
-        "state": {
-          "chosen": ["option-29"],
-          "supposed": {
-            "in-1": 9,
-            "in-1-2": 3,
-            "in-2": 6,
-            "in-1-3": 2,
-            "in-2-3": 2,
-            "in-3": 3
-          }
-        },
-        "goal": true
       },
       {
         "move": {
           "suppose": {
-            "in-1": 9
+            "in-1": 8
           }
         },
         "refused": "not-supposable"
@@ -201,7 +149,7 @@
     ]
   ],
   "proof": {
-    "key": 29,
+    "key": 27,
     "asks": "value",
     "witness": {
       "regions": {
@@ -209,11 +157,10 @@
         "in-1-2": null,
         "in-2": null,
         "in-1-3": null,
-        "in-1-2-3": 4,
+        "in-1-2-3": 5,
         "in-2-3": null,
         "in-3": null
-      },
-      "option": "option-29"
+      }
     }
   }
 }

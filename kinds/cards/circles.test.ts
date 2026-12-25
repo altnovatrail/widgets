@@ -596,7 +596,7 @@ describe("the schema of two circles", () => {
   });
 });
 
-describe("the steps of grade 3's lesson on signs that wait on a state", () => {
+describe("the steps of the lessons on signs that wait on a state", () => {
   const scene = (name: string) =>
     (
       JSON.parse(readFileSync(new URL(`./vectors/${name}.json`, import.meta.url), "utf8")) as {
@@ -643,7 +643,61 @@ describe("the steps of grade 3's lesson on signs that wait on a state", () => {
         { "in-1": 7, "in-1-2": 15 },
       ],
     },
+    {
+      step: "the middle of three circles first",
+      name: "attributes-4-key",
+      goal: ["in-1-2-3"],
+      value: 6,
+      right: { "in-1-2-3": 6 },
+      wrong: [
+        ...[13, 10, 4, 7].map((n) => ({ "in-1-2-3": n })),
+        { "in-1-2": 6 },
+        { "in-1-3": 6 },
+        { "in-1-2": 7, "in-1-3": 4 },
+      ],
+    },
+    {
+      step: "the last part beside the middle, by the scene's own goal",
+      name: "attributes-4-key",
+      goal: ["in-1-2", "in-1-3", "in-1-2-3"],
+      value: 17,
+      right: { "in-1-2": 7, "in-1-3": 4, "in-1-2-3": 6 },
+      wrong: [
+        { "in-1-2": 7, "in-1-2-3": 6 },
+        ...[10, 13, 6, 7].map((n) => ({ "in-1-2": 7, "in-1-3": n, "in-1-2-3": 6 })),
+        { "in-1-2": 4, "in-1-3": 7, "in-1-2-3": 6 },
+        { "in-1-2": 7, "in-1-3": 6, "in-1-2-3": 4 },
+      ],
+    },
+    {
+      step: "the kites' middle and the part above it",
+      name: "attributes-4-box",
+      goal: ["in-1-2", "in-1-2-3"],
+      value: 14,
+      right: { "in-1-2": 8, "in-1-2-3": 6 },
+      wrong: [
+        { "in-1-2-3": 6 },
+        { "in-1-2": 14, "in-1-2-3": 6 },
+        { "in-1-2": 14 },
+        { "in-1-2": 20, "in-1-2-3": 6 },
+        { "in-1-2-3": 14 },
+        { "in-1-2": 6, "in-1-2-3": 8 },
+        { "in-1-2": 8 },
+      ],
+    },
   ];
+
+  test("break what the words of grade 4's fork say each way breaks", () => {
+    const fork = read(scene("attributes-4-fork"));
+    const broken = fork.circles?.suppose.map((way) =>
+      brokenBy(fork, way).map(({ id, holds, total }) => `${id}: ${holds}, not ${total}`),
+    );
+    expect(broken).toEqual([
+      [],
+      ["circle-1: 23, not 18"],
+      ["circle-1: 23, not 18", "circle-2: 20, not 15", "circle-3: 16, not 11", "total-1: 0, not 7"],
+    ]);
+  });
 
   test.each(steps)("take $step, and none of the wrong ones, by the step's own goal", (step) => {
     const own = read({ ...scene(step.name), goal: { regions: step.goal } });
