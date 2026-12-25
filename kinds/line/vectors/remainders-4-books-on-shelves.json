@@ -1,0 +1,61 @@
+{
+  "description": "The second task solved alone, the twin of remainders-books-on-the-last-shelf: 3 books over by eights and 1 by fives, more than 30 and fewer than 60. 51 lies past the lists' room, so the task's five options stand under them.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "8 on a shelf: 3 left",
+          "first": 3,
+          "step": 8
+        },
+        {
+          "label": "5 on a shelf: 1 left",
+          "first": 1,
+          "step": 5
+        }
+      ],
+      "things": {
+        "n43": {
+          "card": 43
+        },
+        "n40": {
+          "card": 40
+        },
+        "n46": {
+          "card": 46
+        },
+        "n51": {
+          "card": 51
+        },
+        "n44": {
+          "card": 44
+        }
+      },
+      "box": ["n43", "n40", "n46", "n51", "n44"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "from": 31,
+        "to": 59
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 51,
+    "asks": "value",
+    "witness": {
+      "lists": [[3, 11, 19, 27, 35, 43, 51], [1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51]]
+    }
+  }
+}

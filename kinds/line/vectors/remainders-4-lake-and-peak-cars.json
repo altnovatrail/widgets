@@ -1,0 +1,44 @@
+{
+  "description": "The first task of the stage solved alone in grade 4's lesson of remainders, the twin of remainders-lake-car-and-peak-car: cars every 4 minutes and every 10, both from 0; the next time together is 20.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Lake cars, in minutes",
+          "first": 0,
+          "step": 4,
+          "given": 3
+        },
+        {
+          "label": "Peak cars, in minutes",
+          "first": 0,
+          "step": 10,
+          "given": 2
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "from": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "lists": [[0, 4, 8, 12, 16, 20], [0, 10, 20]]
+    }
+  }
+}

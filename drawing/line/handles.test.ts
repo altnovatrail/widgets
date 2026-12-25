@@ -414,7 +414,9 @@ describe("the handles of line through the shell", () => {
   });
 
   test("show the first number of all the lists, and refuse it while nothing shows it", async () => {
-    const boxed = await opened({ scene: vector("remainders-4-key.json").scene as unknown as Json });
+    const boxed = await opened({
+      scene: vector("remainders-4-laid-and-chosen.json").scene as unknown as Json,
+    });
     expect(await boxed.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
     expect(boxed.stand().shownTold).toEqual([
       { told: { laid: [], box: ["n13"], rings: [] }, version: 0 },

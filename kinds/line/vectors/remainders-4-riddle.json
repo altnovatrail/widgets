@@ -1,18 +1,18 @@
 {
-  "description": "The riddle of grade 4's lesson of remainders: two boats leave together at 0, one every 6 minutes and one every 8; after how many do they next leave together? 24: the 0 both start at is no answer, and 14 and 48 are none either.",
+  "description": "The riddle of grade 4's lesson of remainders: a ferry and a motorboat leave together at 0, one every 6 minutes and one every 8; after how many do they next leave together? 24: the 0 both start at is no answer, nor are 14, the two added, and 48, a later time.",
   "scene": {
     "line": {
       "places": 10,
       "first": 1,
       "lists": [
         {
-          "label": "Every 6 minutes",
+          "label": "Ferry: every 6 minutes",
           "first": 0,
           "step": 6,
           "given": 2
         },
         {
-          "label": "Every 8 minutes",
+          "label": "Motorboat: every 8 minutes",
           "first": 0,
           "step": 8,
           "given": 2

@@ -1,8 +1,8 @@
 {
-  "description": "The step of the key that lays the lists, with no options under them: the goal is met once both have come to 13, whichever goes on first.",
+  "description": "The key's second step, that lays the lists: room for four cards in each, so that no tap goes past them. The goal is met once both have come to 13, whichever goes on first; the step asks them full.",
   "scene": {
     "line": {
-      "places": 10,
+      "places": 8,
       "first": 1,
       "lists": [
         {
@@ -22,7 +22,7 @@
     },
     "goal": {
       "common": {
-        "to": 40
+        "to": 39
       }
     }
   },
@@ -85,6 +85,64 @@
           "lengths": [4, 3]
         },
         "goal": true
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 4]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [3, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "refused": "list-full"
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 2]
+        },
+        "goal": false
       }
     ]
   ],

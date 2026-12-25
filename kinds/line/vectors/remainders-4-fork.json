@@ -1,33 +1,21 @@
 {
-  "description": "The fork of grade 4's lesson of remainders: a bell rings every 6 minutes and another every 9; when first together? Each option holds its number against both lists: 54, 6 times 9, stands in both far on; 15, the two added, in neither; 18 in both.",
+  "description": "The fork of grade 4's lesson of remainders: Ada comes to a rink every 6 days and Rosa every 9; how to find the day they next meet? A wrong option holds its number against both lists: 15, the two added, stands in neither, and 54, 6 times 9, in both far on.",
   "scene": {
     "line": {
       "places": 10,
       "first": 1,
       "lists": [
         {
-          "label": "Every 6 minutes",
+          "label": "Ada: every 6 days",
           "first": 6,
           "step": 6
         },
         {
-          "label": "Every 9 minutes",
+          "label": "Rosa: every 9 days",
           "first": 9,
           "step": 9
         }
-      ],
-      "things": {
-        "n15": {
-          "card": 15
-        },
-        "n18": {
-          "card": 18
-        },
-        "n54": {
-          "card": 54
-        }
-      },
-      "box": ["n15", "n18", "n54"]
+      ]
     },
     "operations": {
       "suppose": {}
@@ -46,13 +34,13 @@
       {
         "move": {
           "suppose": {
-            "number": 54
+            "number": 15
           }
         },
         "state": {
           "posts": [],
           "supposed": {
-            "number": 54
+            "number": 15
           }
         },
         "goal": false
@@ -60,13 +48,13 @@
       {
         "move": {
           "suppose": {
-            "number": 15
+            "number": 54
           }
         },
         "state": {
           "posts": [],
           "supposed": {
-            "number": 15
+            "number": 54
           }
         },
         "goal": false

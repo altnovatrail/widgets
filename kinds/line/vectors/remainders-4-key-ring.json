@@ -1,0 +1,35 @@
+{
+  "description": "The key's third step: both lists full and nothing to play, 13 to ring in each by the step's marks.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "In rows of 5: 3 left over",
+          "first": 3,
+          "step": 5,
+          "given": 4
+        },
+        {
+          "label": "In rows of 6: 1 left over",
+          "first": 1,
+          "step": 6,
+          "given": 4
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

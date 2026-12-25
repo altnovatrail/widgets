@@ -1,0 +1,33 @@
+{
+  "description": "The key's first step: in rows of 5 there are 3 left over and in rows of 6 one. One card in each list, and which comes next above, 8, is picked beside the panel: no move lays it.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "In rows of 5: 3 left over",
+          "first": 3,
+          "step": 5
+        },
+        {
+          "label": "In rows of 6: 1 left over",
+          "first": 1,
+          "step": 6
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

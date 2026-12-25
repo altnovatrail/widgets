@@ -1,22 +1,27 @@
 {
-  "description": "The fork's second step: the first time both bells ring together is asked, 18; 54 stands in both lists too, but later, and 15 in neither.",
+  "description": "The fork's second step: the first number in both lists, 18, of four options; 54 stands in both too, but later, 9 in Rosa's alone and 15 in neither.",
   "scene": {
     "line": {
       "places": 10,
       "first": 1,
       "lists": [
         {
-          "label": "Every 6 minutes",
+          "label": "Ada: every 6 days",
           "first": 6,
-          "step": 6
+          "step": 6,
+          "given": 4
         },
         {
-          "label": "Every 9 minutes",
+          "label": "Rosa: every 9 days",
           "first": 9,
-          "step": 9
+          "step": 9,
+          "given": 4
         }
       ],
       "things": {
+        "n9": {
+          "card": 9
+        },
         "n15": {
           "card": 15
         },
@@ -27,11 +32,9 @@
           "card": 54
         }
       },
-      "box": ["n15", "n18", "n54"]
+      "box": ["n9", "n15", "n18", "n54"]
     },
-    "operations": {
-      "choose": {}
-    },
+    "operations": {},
     "goal": {
       "common": {}
     }
@@ -39,35 +42,11 @@
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "choose": "n54"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n54"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "n18"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n18"
-        },
-        "goal": true
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 18,
     "asks": "value",

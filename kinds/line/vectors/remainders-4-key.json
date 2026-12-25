@@ -1,19 +1,21 @@
 {
-  "description": "The key of grade 4's lesson of remainders: in rows of 5 there are 3 left over and in rows of 6 one. Each list goes on by its step, 3, 8, 13 and 1, 7, 13, and 13, fewer than 40, is the first in both; 30, 5 times 6, is in neither.",
+  "description": "The key's last step: fewer than 40 chestnuts, 3 left over in rows of 5 and 1 in rows of 6. 13 of the four options answers; 30, 5 times 6, leaves none over, 43 fits both rules past the bound, and 8 the first alone. The step's marks judge the option tapped.",
   "scene": {
     "line": {
-      "places": 10,
+      "places": 8,
       "first": 1,
       "lists": [
         {
           "label": "In rows of 5: 3 left over",
           "first": 3,
-          "step": 5
+          "step": 5,
+          "given": 4
         },
         {
           "label": "In rows of 6: 1 left over",
           "first": 1,
-          "step": 6
+          "step": 6,
+          "given": 4
         }
       ],
       "things": {
@@ -32,176 +34,21 @@
       },
       "box": ["n8", "n13", "n30", "n43"]
     },
-    "operations": {
-      "choose": {},
-      "next": {}
-    },
+    "operations": {},
     "goal": {
       "common": {
-        "to": 40
+        "to": 39
       }
     }
   },
   "seed": "0",
   "start": {
     "state": {
-      "posts": [],
-      "chosen": null,
-      "lengths": [1, 1]
+      "posts": []
     },
     "goal": false
   },
-  "sequences": [
-    [
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [2, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [3, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [3, 2]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [3, 3]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "n30"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n30",
-          "lengths": [3, 3]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "n13"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n13",
-          "lengths": [3, 3]
-        },
-        "goal": true
-      }
-    ],
-    [
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [2, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [3, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [4, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [5, 1]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "next": 1
-        },
-        "refused": "list-full"
-      },
-      {
-        "move": {
-          "next": 3
-        },
-        "refused": "no-list"
-      },
-      {
-        "move": {
-          "next": 0
-        },
-        "refused": "no-list"
-      },
-      {
-        "move": {
-          "next": "1"
-        },
-        "refused": "no-list"
-      },
-      {
-        "move": {
-          "next": 2
-        },
-        "state": {
-          "posts": [],
-          "chosen": null,
-          "lengths": [5, 2]
-        },
-        "goal": false
-      }
-    ]
-  ],
+  "sequences": [],
   "proof": {
     "key": 13,
     "asks": "value",

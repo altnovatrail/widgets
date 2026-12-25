@@ -51,7 +51,7 @@ const rows = (name: string, more: object = {}) =>
 
 describe("the lists on the stage", () => {
   test.each(WIDTHS)("stand one under the other, every card a target, on %i", (width) => {
-    for (const name of ["key", "three-lists", "thousands"]) {
+    for (const name of ["laid-and-chosen", "three-lists", "thousands"]) {
       const { scene, shown, l } = at(name, {}, width);
       const count = scene.line.lists?.length ?? 0;
       const room = scene.line.places / count;
@@ -74,15 +74,15 @@ describe("the lists on the stage", () => {
   });
 
   test("lay the numbers so far, then the tile of the next, and none once full", () => {
-    expect(rows("key")).toEqual(["3 + . . .", "1 + . . ."]);
-    expect(rows("key", { lengths: [5, 3] })).toEqual(["3 8 13 18 23", "1 7 13 + ."]);
+    expect(rows("laid-and-chosen")).toEqual(["3 + . . .", "1 + . . ."]);
+    expect(rows("laid-and-chosen", { lengths: [5, 3] })).toEqual(["3 8 13 18 23", "1 7 13 + ."]);
     // Lists only to look at go on by dots alone.
     expect(rows("riddle")?.every((row) => row.includes("…") && !row.includes("+"))).toBe(true);
   });
 
   test("grow with no card or word moving", () => {
-    const before = at("key").l;
-    const after = at("key", { lengths: [5, 5] }).l;
+    const before = at("laid-and-chosen").l;
+    const after = at("laid-and-chosen", { lengths: [5, 5] }).l;
     expect(after).toEqual(before);
   });
 });
@@ -104,7 +104,7 @@ describe("a number held against the lists", () => {
       const { shown, l } = at("fork", { supposed: { number } });
       return stageParts(shown, l, lang).find((part) => part.id === id);
     };
-    expect(label(18, "3")?.label).toBe("Every 6 minutes — 18, the number tried stands here");
+    expect(label(18, "3")?.label).toBe("Ada: every 6 days — 18, the number tried stands here");
     expect(label(15, "3")?.label).toContain("the number tried, 15, falls between 12 and 18");
     expect(label(15, "3", "ru")?.label).toContain("15 попадает между 12 и 18");
     expect(label(3, "1")?.label).toContain("the number tried, 3, is less than the first");
@@ -116,7 +116,7 @@ describe("a number held against the lists", () => {
 
 describe("a tap on a list", () => {
   const tap = (place: number, lengths: number[]) => {
-    const { shown, l } = at("key", { lengths });
+    const { shown, l } = at("laid-and-chosen", { lengths });
     const box = placeBox(l, place - 1);
     const p = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const { focus, ...does } = release(shown, l, p, p, 1, undefined);
@@ -132,13 +132,13 @@ describe("a tap on a list", () => {
   });
 
   test("is Enter's too, with the undo under the lists", () => {
-    const { shown } = at("key");
+    const { shown } = at("laid-and-chosen");
     expect(enterDoes(shown)).toBe("next");
     expect(barUnder(shown)).toBe(true);
   });
 
   test("tells each place for a reader of the screen", () => {
-    const { shown, l } = at("key");
+    const { shown, l } = at("laid-and-chosen");
     const label = (id: string) => stageParts(shown, l, "en").find((p) => p.id === id)?.label;
     expect(label("1")).toBe("In rows of 5: 3 left over — 3");
     expect(label("2")).toBe("In rows of 5: 3 left over — Next number");
@@ -182,21 +182,21 @@ describe("a scene that lays numbers and supposes one", () => {
       "1 … 31 37 =43",
     ]);
     expect(commonTold(asking, far)).toBeNull();
-    expect(commonTold(asking, { ...state, supposed: null } as State)?.rings).toEqual([3, 8]);
+    expect(commonTold(asking, { ...state, supposed: null } as State)?.rings).toEqual([3, 7]);
     expect(commonTold(asking, line.start(asking))).toBeNull();
   });
 });
 
 describe("the marks and the answer", () => {
   test("a path's number stands at the foot of a place with no card yet", () => {
-    const { shown, l } = at("key");
+    const { shown, l } = at("laid-and-chosen");
     const [mark] = stageMarks(shown, l, [{ id: "2", kind: "path", label: "1" }]);
     const { x, y } = l.spots[1]?.at ?? { x: 0, y: 0 };
     expect(mark).toMatchObject({ label: { at: { x, y: y + l.thing / 2 - 8 }, text: "1" } });
   });
 
   test("a next number's mark goes on the place it is laid, and a list's frames it whole", () => {
-    const { shown, l, state } = at("key", { lengths: [2, 1] });
+    const { shown, l, state } = at("laid-and-chosen", { lengths: [2, 1] });
     const stage = (move: { next: number }) => moveParts(shown, { state, move }, state);
     expect(stage({ next: 1 })).toEqual(["2"]);
     expect(stage({ next: 2 })).toEqual(["6"]);
@@ -206,7 +206,7 @@ describe("the marks and the answer", () => {
   });
 
   test("the answer frames its card, and rings it in each list that has come to it", () => {
-    const { scene, state } = at("key", { lengths: [3, 2] });
+    const { scene, state } = at("laid-and-chosen", { lengths: [3, 2] });
     expect(commonTold(scene, state)).toEqual({ laid: [], box: ["n13"], rings: [3] });
     expect(commonTold(scene, line.start(scene))?.rings).toEqual([]);
     // A fork that asks nothing has no answer to show.

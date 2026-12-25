@@ -1,0 +1,56 @@
+{
+  "description": "The last stage's second step: both lists full, and the riddle's options to tap by the step's marks, 24 the one right.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Ferry: every 6 minutes",
+          "first": 0,
+          "step": 6,
+          "given": 5
+        },
+        {
+          "label": "Motorboat: every 8 minutes",
+          "first": 0,
+          "step": 8,
+          "given": 5
+        }
+      ],
+      "things": {
+        "n14": {
+          "card": 14
+        },
+        "n24": {
+          "card": 24
+        },
+        "n48": {
+          "card": 48
+        }
+      },
+      "box": ["n14", "n24", "n48"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {
+        "from": 1
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "lists": [[0, 6, 12, 18, 24], [0, 8, 16, 24]]
+    }
+  }
+}
