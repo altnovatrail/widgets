@@ -23,14 +23,11 @@ const words = {
     river: "A river with a boat and a log of the crossings.",
     riverWays: "Two ways to cross, side by side.",
     row: "Things in a row and a log of the moves.",
-    rowWays: "Two ways to turn them over, side by side.",
     banks: { near: "near bank", far: "far bank" },
     boat: "boat",
     aboard: "in the boat",
     rows: "rows",
     cross: "Cross",
-    turn: "Turn over",
-    turned: "turned over",
     start: "start",
     nobody: "nobody",
     empty: "Nobody is in the boat. Tap who goes.",
@@ -38,20 +35,16 @@ const words = {
     noRoom: "There is no more room in the boat.",
     elsewhere: "The boat is at the other bank.",
     seated: "When all are in, tap “Cross”.",
-    ready: "Now tap “Turn over”.",
   },
   ru: {
     river: "Река с лодкой и запись переправ.",
     riverWays: "Два способа переправиться, рядом.",
     row: "Вещи в ряд и запись ходов.",
-    rowWays: "Два способа перевернуть, рядом.",
     banks: { near: "этот берег", far: "тот берег" },
     boat: "лодка",
     aboard: "в лодке",
     rows: "гребёт",
     cross: "Переправить",
-    turn: "Перевернуть",
-    turned: "перевернули",
     start: "начало",
     nobody: "никого",
     empty: "В лодке никого нет. Нажми на тех, кто поплывёт.",
@@ -59,11 +52,50 @@ const words = {
     noRoom: "В лодке больше нет места.",
     elsewhere: "Лодка у другого берега.",
     seated: "Когда все сядут, нажми «Переправить».",
-    ready: "Теперь нажми «Перевернуть».",
   },
 } as const;
 
 export const sidesSaid = (lang: Language) => words[lang];
+
+/** What a move on a row is called: things are turned over, lamps switched. */
+const turnings = {
+  en: {
+    over: {
+      ways: "Two ways to turn them over, side by side.",
+      turn: "Turn over",
+      turned: "turned over",
+      ready: "Now tap “Turn over”.",
+      exactly: (n: number) => `Turn over exactly ${n} at a move.`,
+    },
+    switched: {
+      ways: "Two ways to switch them, side by side.",
+      turn: "Switch",
+      turned: "switched",
+      ready: "Now tap “Switch”.",
+      exactly: (n: number) => `Switch exactly ${n} at a move.`,
+    },
+  },
+  ru: {
+    over: {
+      ways: "Два способа перевернуть, рядом.",
+      turn: "Перевернуть",
+      turned: "перевернули",
+      ready: "Теперь нажми «Перевернуть».",
+      exactly: (n: number) => `За ход переворачивают ровно ${n}.`,
+    },
+    switched: {
+      ways: "Два способа переключить, рядом.",
+      turn: "Переключить",
+      turned: "переключили",
+      ready: "Теперь нажми «Переключить».",
+      exactly: (n: number) => `За ход переключают ровно ${n}.`,
+    },
+  },
+} as const;
+
+/** The words of a move on a row of things, by their look. */
+export const turningSaid = ({ things }: ThingsScene, lang: Language) =>
+  turnings[lang][things.look === "lamp" ? "switched" : "over"];
 
 /** A thing of a row and how it lies: standing up, then not. */
 const looks: Readonly<Record<Language, Readonly<Record<Look, readonly [string, string, string]>>>> =
@@ -131,15 +163,13 @@ export function traitsSaid({ riders }: Boat, rider: Rider, lang: Language): read
 }
 
 /** How many a move turns: "Turn over exactly 2 at a move.", «За ход переворачивают ровно 2.» */
-export const exactlySaid = ({ things }: ThingsScene, lang: Language): string =>
-  lang === "ru"
-    ? `За ход переворачивают ровно ${things.turn}.`
-    : `Turn over exactly ${things.turn} at a move.`;
+export const exactlySaid = (scene: ThingsScene, lang: Language): string =>
+  turningSaid(scene, lang).exactly(scene.things.turn);
 
 /** What to do next with so many chosen: the rest, or the button. */
 export function chosenSaid(scene: ThingsScene, chosen: number, lang: Language): string {
   const left = scene.things.turn - chosen;
-  if (left === 0) return words[lang].ready;
+  if (left === 0) return turningSaid(scene, lang).ready;
   return lang === "ru" ? `Выбери ещё ${left}.` : `Choose ${left} more.`;
 }
 
@@ -175,7 +205,7 @@ export function sidesWords(scene: SidesScene, lang: Language): readonly string[]
   const w = words[lang];
   if (scene.mode === "things") {
     if (!scene.turn) return [];
-    return [w.ready, exactlySaid(scene, lang), chosenSaid(scene, 0, lang)];
+    return [turningSaid(scene, lang).ready, exactlySaid(scene, lang), chosenSaid(scene, 0, lang)];
   }
   if (!scene.cross) return [];
   const { riders, carries } = scene.boat;

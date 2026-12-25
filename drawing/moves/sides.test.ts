@@ -195,6 +195,24 @@ describe("what the panel says", () => {
     expect([barWords(fork, "en"), barWords(cupFork, "ru")]).toEqual([[], []]);
   });
 
+  test("of lamps is that they are switched, in both languages, and of other things turned over", () => {
+    const lamps = row("moves-turned-after");
+    const button = (scene: typeof cups, lang: "en" | "ru") =>
+      part(seenOf(scene), "turn", { lang })?.label;
+    expect([button(lamps, "en"), button(lamps, "ru")]).toEqual(["Switch", "Переключить"]);
+    expect([button(cups, "en"), button(cups, "ru")]).toEqual(["Turn over", "Перевернуть"]);
+    expect(barWords(lamps, "en")).toEqual([
+      ...["Now tap “Switch”.", "Switch exactly 3 at a move.", "Choose 3 more."],
+    ]);
+    expect(barWords(lamps, "ru")).toEqual([
+      ...["Теперь нажми «Переключить».", "За ход переключают ровно 3.", "Выбери ещё 3."],
+    ]);
+    expect(refused(lamps, "not-so-many", "ru")).toBe("За ход переключают ровно 3.");
+    const played = seenOf(lamps, [turn(0, 3)]);
+    expect(part(played, "log.1")?.look).toMatch(/^switched 1, 2, 3/);
+    expect(part(played, "log.1", { lang: "ru" })?.look).toMatch(/^переключили 1, 2, 3/);
+  });
+
   test("of a crossing is who went, or that all stood so before; of things that is no news", () => {
     const saidAfter = (scene: SidesScene, ...played: Move[]) => {
       const seen = seenOf(scene, played);

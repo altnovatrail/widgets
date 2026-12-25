@@ -55,8 +55,9 @@ import {
   sidesSaid,
   thingSaid,
   traitsSaid,
+  turningSaid,
 } from "./sidesText.js";
-import { said } from "./text.js";
+import { type Language, said } from "./text.js";
 
 /** A view of a river or of a row, its scene narrowed. */
 type On<S extends SidesScene> = Omit<Seen, "scene"> & { readonly scene: S };
@@ -244,21 +245,19 @@ function rowItems(seen: On<ThingsScene>, laid: LaidThings, over: Over): Item[] {
   });
 }
 
+/** What the button of a move says. */
+const buttonSaid = (scene: SidesScene, lang: Language): string =>
+  scene.mode === "boat" ? sidesSaid(lang).cross : turningSaid(scene, lang).turn;
+
 /** The button that makes the move of those chosen. */
 function buttonItems(scene: SidesScene, l: Layout, over: Over): Item[] {
   const button = l.sides?.button ?? null;
   if (button === null) return [];
-  const w = sidesSaid(over.lang);
   const { x, y, width, height } = button;
   const face = { ...button, x: x + 6, width: width - 12 };
   return [
     rect("button", x, y, width, height, height / 2),
-    roomed(
-      "button-face",
-      face,
-      SIZES[l.device].road.buttonSize,
-      scene.mode === "boat" ? w.cross : w.turn,
-    ),
+    roomed("button-face", face, SIZES[l.device].road.buttonSize, buttonSaid(scene, over.lang)),
   ];
 }
 
@@ -516,11 +515,11 @@ function logParts(scene: SidesScene, seen: Seen, log: LaidLog, over: Over): Map<
       const hides = log.way === null && numberHidden(over.hidden, slot, id);
       return hides ? ASKED : columnSaid(scene, row, id, over);
     });
-    const turned = scene.mode === "things" && row !== undefined ? row.stage.took : [];
+    const turned = row?.stage.took ?? [];
     const change =
-      turned.length === 0
+      scene.mode === "boat" || turned.length === 0
         ? []
-        : [`${sidesSaid(lang).turned} ${turned.map((i) => i + 1).join(", ")}`];
+        : [`${turningSaid(scene, lang).turned} ${turned.map((i) => i + 1).join(", ")}`];
     const told = log.columns.flatMap(({ id }, i) => {
       const cell = cells[i] as string;
       return cell === "" || id === "near" || id === "far" || id === ROW ? [] : [cell];
@@ -555,10 +554,9 @@ export function sidesParts(
       ? riverParts({ ...seen, scene }, sides as LaidRiver, over)
       : rowParts({ ...seen, scene }, sides as LaidThings, over);
   for (const [id, part] of picture) parts.set(id, part);
-  const w = sidesSaid(over.lang);
   if (sides.button !== null) {
-    const [id, label] = scene.mode === "boat" ? [CROSS, w.cross] : [TURN, w.turn];
-    parts.set(id, { label, look: "", box: sides.button });
+    const id = scene.mode === "boat" ? CROSS : TURN;
+    parts.set(id, { label: buttonSaid(scene, over.lang), look: "", box: sides.button });
   }
   for (const log of l.logs) {
     for (const [id, part] of logParts(scene, seen, log, over)) parts.set(id, part);

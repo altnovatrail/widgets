@@ -32,7 +32,7 @@ import { partsOf, showingMarks, shownItems, targetsOf } from "./shown.js";
 import { onSides, type Picks } from "./sides.js";
 import { sidesAct } from "./sidesGesture.js";
 import { sidesMoved } from "./sidesShown.js";
-import { sidesSaid } from "./sidesText.js";
+import { sidesSaid, turningSaid } from "./sidesText.js";
 import { roadSaid, said } from "./text.js";
 import { trainSaid } from "./trainText.js";
 
@@ -262,7 +262,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     if (onSides(scene)) {
       const w = sidesSaid(this.lang);
       if (scene.mode === "boat") return { label: scene.ways === null ? w.river : w.riverWays };
-      return { label: scene.ways === null ? w.row : w.rowWays };
+      return { label: scene.ways === null ? w.row : turningSaid(scene, this.lang).ways };
     }
     if (scene.mode === "train") {
       const w = trainSaid(scene.train, this.lang);
