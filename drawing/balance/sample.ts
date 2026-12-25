@@ -36,7 +36,6 @@ export const SAMPLE: readonly string[] = [
   "shape-sums-lesson-key.json",
   "shape-sums-lesson-riddle.json",
   "shape-sums-suppose-number.json",
-  "weighings-4-key-laid.json",
   "weighings-4-key.json",
 ];
 

@@ -1,0 +1,122 @@
+{
+  "description": "Загадка of grade 4's lesson weighings: three friends say how few weighings are sure to find the light ring of three, and a tap chooses the one who is right; Ana is, since one weighing leaves one ring whatever the balance answers. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "advice",
+        "values": [
+          {
+            "id": "two",
+            "label": "Two"
+          },
+          {
+            "id": "one",
+            "label": "One"
+          },
+          {
+            "id": "three",
+            "label": "Three"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "otto",
+            "text": "Otto: “2. The first one may tell nothing.”",
+            "signs": {
+              "says": "two"
+            }
+          },
+          {
+            "id": "ana",
+            "text": "Ana: “1 is enough every time.”",
+            "signs": {
+              "says": "one"
+            }
+          },
+          {
+            "id": "zoe",
+            "text": "Zoe: “3. Every ring against every other.”",
+            "signs": {
+              "says": "three"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "one"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "otto"
+        },
+        "state": {
+          "chosen": ["otto"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "zoe"
+        },
+        "state": {
+          "chosen": ["zoe"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ana"
+        },
+        "state": {
+          "chosen": ["ana"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["ana"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "one"
+      },
+      "rows": [
+        {
+          "card": "otto",
+          "fits": [false]
+        },
+        {
+          "card": "ana",
+          "fits": [true]
+        },
+        {
+          "card": "zoe",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

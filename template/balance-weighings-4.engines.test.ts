@@ -1,46 +1,39 @@
 // Grade 4's lesson of weighings on the panel of balance, in the engines, as the platform's host plays
-// it: the riddle's one weighing of three rings; the key, whose nine rings the learner lays three
-// against three, its button hidden till they lie there, weighs, and weighs one against one of those
-// left, nothing on the panel moving but the rings; and the fork's options, each played as its first
-// weighing at once. Every state is held to what the kind's rules give in Node, and every message the
-// widget sends to the protocol.
+// it: the key, one scene for its five steps, whose nine rings the learner lays three against three by
+// their letters, its button hidden till they lie there, then sees weighed and weighs one against one of
+// those left, nothing on the panel moving but the rings, through the steps where the host takes the
+// touches too; the fork's options, each played as its weighing at once, and those of its second step; the
+// riddle's three rings again; and the two tasks of Сам the panel lays, on a phone. Every state is held
+// to what the kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
+import { frameWidth } from "../drawing/play.engines.ts";
 import { balance } from "../kinds/balance/index.ts";
 import type { Move } from "../kinds/balance/kind.ts";
-import { engines, parts } from "./harness.ts";
+import { engines, parts, quiet } from "./harness.ts";
 import { longest, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";
 
 const scene = (name: string) => vectorScene("balance", `weighings-4-${name}`);
-const [riddle, laying, weighing, key, fork] = [
-  scene("riddle"),
-  scene("key-laid"),
-  scene("key-weighed"),
-  scene("key"),
-  scene("fork"),
-];
+const [key, fork, box] = [scene("key"), scene("fork"), scene("box")];
 
-const put = (n: number, on: "left" | "right" | "beside"): Move => ({ put: n, on });
 const weigh: Move = { weigh: true };
-const first = (left: number[], right: number[]): Move => ({ weigh: { left, right } });
-const three = [
-  put(1, "left"),
-  put(4, "right"),
-  put(2, "left"),
-  put(5, "right"),
-  put(3, "left"),
-  put(6, "right"),
-];
+const lay = (left: number[], right: number[]): Move => ({ weigh: { left, right } });
+/** Rings put by taps, each on the pan with fewer, from empty pans or pans just weighed. */
+const taps = (...ns: readonly number[]): Move[] =>
+  ns.map((put, i) => ({ put, on: i % 2 === 0 ? "left" : "right" }));
 const things = (...ns: readonly number[]) => ns.map((n) => `thing-${n}`);
+const three = lay([1, 3, 5], [2, 4, 6]);
+const firsts = [lay([1, 2, 3, 4], [5, 6, 7, 8]), lay([1, 2, 3], [4, 5, 6]), lay([1], [2])];
+const seconds = [lay([4], [5]), lay([1], [2]), lay([7], [8])];
+const picks = (moves: readonly Move[]) => moves.map((move, option) => ({ option, move }));
 
 describe.each(engines())("grade 4's lesson of weighings on balance in %s", (engine) => {
-  const { tab, open, reply, states, view, drawn, tapOn, words, undo, learnerMoves } = scenarios(
-    "balance",
-    engine,
-  );
+  const { tab, open, reply, states, view, hint, drawn, tapOn, words, undo, learnerMoves } =
+    scenarios("balance", engine);
 
   // What stands still whatever is weighed: the things' room, the balance and the log.
   const still = async () =>
     [...(await parts(tab()))].filter(([id]) => /^(beside|b1|log-\d)$/.test(id));
+  const sentLast = async () => (await states()).at(-1)?.params as { version: number } | undefined;
 
   test(
     "lays rings on the pans by taps and weighs them by the button, the balance answering against the learner",
@@ -49,83 +42,137 @@ describe.each(engines())("grade 4's lesson of weighings on balance in %s", (engi
       await open({
         mode: "child",
         segment: {
-          scenes: { riddle, laying, weighing, key, fork },
+          scenes: { key, fork, box },
           steps: [
-            { scene: "riddle", moves: [] },
-            { scene: "laying", moves: [], hidden: ["weigh"] },
-            { scene: "weighing", moves: three },
-            { scene: "key", moves: [...three, weigh] },
-            {
-              scene: "fork",
-              moves: [],
-              fork: [
-                { option: 0, move: first([1, 2, 3, 4], [5, 6, 7, 8]) },
-                { option: 1, move: first([1], [2]) },
-              ],
-            },
+            { scene: "key", moves: [], hidden: ["weigh"] },
+            { scene: "key", moves: [three] },
+            { scene: "key", moves: [three, lay([7], [8])] },
+            { scene: "fork", moves: [], fork: picks(firsts) },
+            { scene: "fork", moves: [firsts[1]], fork: picks(seconds) },
+            { scene: "box", moves: [] },
           ],
         },
       });
-      // Загадка: one against one, and the third ring is the light one.
-      await tapOn(...things(1, 2), "weigh");
-      expect(await words("text.log-words")).toBe("Level");
-
-      // Ключ, step 1: three on each pan, one of them by a taking off and a second try.
-      await view({ step: 1 });
+      const done = async (ids: readonly string[], batch: number) => {
+        const version = (await sentLast())?.version ?? 0;
+        expect(await hint(ids, version, batch)).toEqual({ outcome: "done", version });
+      };
+      // Ключ, step 1: the rings tapped by their letters, one pan too full on the way and mended.
       expect((await parts(tab())).has("weigh")).toBe(false);
       expect(await drawn("rect.pill")).toBe(0);
       const empty = new Map(await still());
-      await tapOn(...things(1, 4, 7, 7, 2, 5, 3, 6));
+      await done(["thing-1"], 1);
+      await tapOn(...things(1, 2, 3, 4, 5, 6, 7, 8, 8, 7));
       expect(await drawn("rect.place")).toBe(6);
       for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
 
-      // Step 2: weighed, the button then dark, the rings still on the pans.
-      await view({ step: 2 });
-      expect(await drawn("rect.pill.halve:not(.cannot)")).toBe(1);
-      await tapOn("weigh");
-      expect(await words(".status")).toBe("Level.");
-      expect(await drawn("rect.pill.halve.cannot")).toBe(1);
+      // Steps 2 and 3: weighed, the touches the host's, and every ring where step 4 has it.
+      await view({ step: 1 });
+      await learnerMoves(false);
+      expect(await words("text.log-words")).toBe("Level");
       expect(await drawn("rect.place")).toBe(6);
+      await done(["b1"], 2);
+      const crossed = await parts(tab());
+      for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+        const at = crossed.get(`thing-${n}`);
+        expect(Math.min(at?.width ?? 0, at?.height ?? 0), `thing-${n}`).toBeGreaterThanOrEqual(24);
+      }
 
       // Step 4: the next ring empties the pans, and one against another finds the light one.
-      await view({ step: 3 });
+      await learnerMoves(true);
+      const back = await parts(tab());
+      for (const [id, place] of crossed) expect(back.get(id), id).toEqual(place);
+      await done(["beside"], 3);
       await tapOn(...things(7, 8), "weigh");
+      expect(await words(".status")).toBe("Level.");
       expect(await drawn("rect.place")).toBe(2);
-      expect(await drawn("text.log-words")).toBe(2);
+      expect(await drawn("rect.pill.halve.cannot")).toBe(1);
+      for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
 
-      // Развилка: four against four tips, one against one is level.
+      // Step 5, a pick beside the panel, on the state that stands: both lines of the log ringed.
+      await view({ step: 2 });
+      expect(await drawn("text.log-words")).toBe(2);
+      await done(["log-1", "log-2"], 4);
+
+      // Развилка: four against four and three against three tip, one against one is level; then two of
+      // the higher pan's rings find the light one.
+      await view({ step: 3 });
+      for (const [option, answer] of [
+        "The left pan is lower",
+        "The left pan is lower",
+        "Level",
+      ].entries()) {
+        await view({ step: 3, option });
+        expect(await words("text.log-words"), String(option)).toBe(answer);
+      }
       await view({ step: 4 });
-      await view({ step: 4, option: 0 });
-      expect(await words("text.log-words")).toBe("The left pan is lower");
-      await view({ step: 4, option: 1 });
+      for (const option of [2, 1, 0]) {
+        await view({ step: 4, option });
+        expect(await drawn("text.log-words"), String(option)).toBe(2);
+      }
+
+      // Шкатулка: the riddle's rings, one against one, and the third is the light one.
+      await view({ step: 5 });
+      await tapOn(...things(1, 2), "weigh");
       expect(await words("text.log-words")).toBe("Level");
 
-      const [guess, lay, comparing, whole, tried] = [riddle, laying, weighing, key, fork].map((s) =>
-        sceneOf(balance, s),
-      );
-      if (!guess || !lay || !comparing || !whole || !tried) throw new Error("a scene is missing");
-      const [one, four, seven, back] = [
-        put(1, "left"),
-        put(4, "right"),
-        put(7, "left"),
-        put(7, "beside"),
+      const [whole, tried, last] = [key, fork, box].map((s) => sceneOf(balance, s));
+      if (!whole || !tried || !last) throw new Error("a scene is missing");
+      const end = (of: typeof whole, ...moves: readonly Move[]) =>
+        statesOf(balance, of, moves).at(-1) ?? balance.start(of);
+      const mended: Move[] = [
+        ...taps(1, 2, 3, 4, 5, 6, 7, 8),
+        { put: 8, on: "beside" },
+        { put: 7, on: "beside" },
       ];
-      const laid = statesOf(balance, comparing, three).at(-1);
-      const next = statesOf(balance, whole, [...three, weigh, seven, put(8, "right"), weigh]).slice(
-        -4,
-      );
       const sent = (await states()).map((m) => (m.params as { state: unknown }).state);
       expect(sent).toEqual([
-        ...statesOf(balance, guess, [one, put(2, "right"), weigh]),
-        balance.start(lay),
-        ...statesOf(balance, lay, [one, four, seven, back, ...three.slice(2)]),
-        laid,
-        statesOf(balance, comparing, [...three, weigh]).at(-1),
-        ...next,
+        ...statesOf(balance, whole, mended),
+        ...statesOf(balance, whole, [three, ...taps(7, 8), weigh]),
         balance.start(tried),
-        statesOf(balance, tried, [first([1, 2, 3, 4], [5, 6, 7, 8])]).at(-1),
-        statesOf(balance, tried, [first([1], [2])]).at(-1),
+        ...firsts.map((move) => end(tried, move)),
+        end(tried, firsts[1] as Move),
+        ...[2, 1, 0].map((n) => end(tried, firsts[1] as Move, seconds[n] as Move)),
+        balance.start(last),
+        ...statesOf(balance, last, [...taps(1, 2), weigh]),
       ]);
+    },
+  );
+
+  test(
+    "lays the tasks of Сам on a phone's panel, every thing a target that weighs by taps",
+    slow,
+    async () => {
+      for (const [name, tapped] of [
+        ["four-loaves", [1, 2]],
+        ["pots-of-honey", [1, 2, 3, 4]],
+      ] as const) {
+        const given = scene(name);
+        await open({ scene: given, mode: "child", language: "ru" });
+        await frameWidth(tab(), "298px");
+        await quiet(tab());
+        const laid = await parts(tab());
+        const panel = await tab().locator("#widget iframe").boundingBox();
+        const { x: from, width: wide } = panel ?? { x: 0, width: 0 };
+        expect(wide).toBe(298);
+        for (const [id, { x, width, height }] of laid) {
+          expect(x, id).toBeGreaterThanOrEqual(from);
+          expect(x + width, id).toBeLessThanOrEqual(from + wide);
+          if (/^thing-|^weigh$/.test(id)) {
+            expect(Math.min(width, height), id).toBeGreaterThanOrEqual(24);
+          }
+        }
+        expect(
+          [...laid.keys()].filter((id) => /^log-/.test(id)),
+          name,
+        ).toHaveLength(4);
+        await tapOn(...things(...tapped), "weigh");
+        expect(await words("text.log-words"), name).toBe("Поровну");
+        const sent = (await states()).map((m) => (m.params as { state: unknown }).state);
+        expect(sent, name).toEqual(
+          statesOf(balance, sceneOf(balance, given), [...taps(...tapped), weigh]),
+        );
+      }
     },
   );
 

@@ -1,5 +1,5 @@
 {
-  "description": "Развилка of grade 4's lesson weighings, \"How many of eight rings are laid on each pan first?\": each option its first weighing, with the answer that leaves the most. Four against four leave four, the higher pan's; three against three leave three, the higher pan's, not the two beside; one against one, level, leaves six.",
+  "description": "Развилка of grade 4's lesson weighings, \"How many of eight rings go on the pans first?\": each option its first weighing, with the answer that leaves the most. Four against four leave four, the higher pan's; three against three leave three, the higher pan's, not the two beside; one against one, level, leaves six. After three against three its second step weighs D against E, which finds the light one, or A against B or G against H, cleared by the first, which leave three as before.",
   "scene": {
     "alike": {
       "look": {
@@ -169,6 +169,104 @@
             {
               "left": [1],
               "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [1],
+            "right": [2]
+          }
+        },
+        "state": {
+          "left": [1],
+          "right": [2],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            },
+            {
+              "left": [1],
+              "right": [2],
+              "tilt": "level"
+            }
+          ]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "weigh": {
+            "left": [1, 2, 3],
+            "right": [4, 5, 6]
+          }
+        },
+        "state": {
+          "left": [1, 2, 3],
+          "right": [4, 5, 6],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            }
+          ]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "weigh": {
+            "left": [7],
+            "right": [8]
+          }
+        },
+        "state": {
+          "left": [7],
+          "right": [8],
+          "weighed": true,
+          "log": [
+            {
+              "left": [1, 2, 3],
+              "right": [4, 5, 6],
+              "tilt": "left"
+            },
+            {
+              "left": [7],
+              "right": [8],
               "tilt": "level"
             }
           ]

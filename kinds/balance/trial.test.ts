@@ -310,3 +310,93 @@ describe("the goals", () => {
     }
   });
 });
+
+// Each step's one expected state is the rings' by their letters, and each other state its lesson has
+// words for is one the taps reach: a right weighing of other letters among them, which finds the ring too.
+describe("the steps of grade 4's lesson of weighings", () => {
+  const vector = (name: string) =>
+    (
+      JSON.parse(
+        readFileSync(new URL(`./vectors/weighings-4-${name}.json`, import.meta.url), "utf8"),
+      ) as { scene: { alike: Json; goal: Json } }
+    ).scene;
+  const taps = (scene: TrialScene & Scene, from: Trial, ...tapped: readonly (number | "weigh")[]) =>
+    tapped.reduce<Trial>((state, n) => {
+      const move = n === "weigh" ? { weigh: true } : { put: n, on: lighterPan(state) };
+      const played = balance.play(scene, state, move as Move, at);
+      if (!played.ok) throw new Error(`${JSON.stringify(move)}: ${played.reason}`);
+      return played.state as Trial;
+    }, from);
+  const pairs = (a: number, b: number, c: number) =>
+    [
+      [a, c],
+      [b, a],
+      [b, c],
+      [c, a],
+      [c, b],
+    ] as const;
+
+  test.each([
+    {
+      step: "Ключ, step 1",
+      scene: { ...vector("key"), goal: { laid: 3 } },
+      shown: [],
+      right: [1, 2, 3, 4, 5, 6],
+      key: 6,
+      others: [],
+      wrong: [0, 1, 2, 3, 4, 5, 7, 8].map((n) => upTo(1, n)),
+    },
+    {
+      step: "Ключ, step 4",
+      scene: vector("key"),
+      shown: [w([1, 3, 5], [2, 4, 6])],
+      right: [7, 8, "weigh"],
+      key: 2,
+      others: pairs(7, 8, 9),
+      wrong: [[], [7], [7, 8], [7, 8, 9]],
+    },
+    {
+      step: "Шкатулка",
+      scene: vector("box"),
+      shown: [],
+      right: [1, 2, "weigh"],
+      key: 1,
+      others: pairs(1, 2, 3),
+      wrong: [[], [1], [1, 2]],
+    },
+  ] as const)("$step: its state is reached and meets its goal", (step) => {
+    const scene = read(step.scene);
+    const from = play(scene, ...step.shown);
+    expect(prove(balance, step.scene, "0")).toMatchObject({ key: step.key });
+    const right = taps(scene, from, ...step.right);
+    const graph = stateGraph(balance, step.scene, "0");
+    if (!graph.ok) throw new Error("no graph");
+    expect(graph.graph.at(right)).toBeDefined();
+    expect(balance.meets(scene, right)).toBe(true);
+    for (const [l, r] of step.others) {
+      const other = taps(scene, from, l, r, "weigh");
+      expect(other).toMatchObject({ left: [l], right: [r], log: { length: right.log.length } });
+      expect(other.log.at(-1)?.tilt).toBe("level");
+      expect(balance.meets(scene, other)).toBe(true);
+      expect(trialOf(scene, other)).toEqual(other);
+    }
+    for (const tapped of step.wrong) {
+      const state = taps(scene, from, ...tapped);
+      expect(balance.meets(scene, state), JSON.stringify(state)).toBe(false);
+      expect(trialOf(scene, state)).toEqual(state);
+    }
+  });
+
+  test("Развилка: so many rings each option leaves", () => {
+    const scene = read(vector("fork"));
+    const leaves = (...moves: readonly unknown[]) =>
+      possibleOf(scene.alike, play(scene, ...moves).log);
+    expect(leaves(w([1, 2, 3, 4], [5, 6, 7, 8]))).toEqual([5, 6, 7, 8]);
+    expect(leaves(w([1], [2]))).toEqual([3, 4, 5, 6, 7, 8]);
+    const first = w([1, 2, 3], [4, 5, 6]);
+    expect(leaves(first)).toEqual([4, 5, 6]);
+    expect(leaves(first, w([4], [5]))).toEqual([6]);
+    expect(leaves(first, w([1], [2]))).toEqual([4, 5, 6]);
+    expect(leaves(first, w([7], [8]))).toEqual([4, 5, 6]);
+  });
+});

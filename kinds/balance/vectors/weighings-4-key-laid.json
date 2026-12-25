@@ -1,5 +1,5 @@
 {
-  "description": "The first step's goal of Ключ of grade 4's lesson weighings: three rings on each pan, whichever they are, with the weighing not yet made. Four against two do not meet it; a ring taken off its pan lies beside the balance again.",
+  "description": "The first step's goal of Ключ of grade 4's lesson weighings: three rings on each pan, whichever they are, weighed or not. Tapped by their letters, A, C and E lie against B, D and F; four on each pan do not meet it until the last two are taken off, which lie beside the balance again. Other letters meet it too; four against two do not.",
   "scene": {
     "alike": {
       "look": {
@@ -40,38 +40,12 @@
       },
       {
         "move": {
-          "put": 4,
+          "put": 2,
           "on": "right"
         },
         "state": {
           "left": [1],
-          "right": [4],
-          "weighed": false,
-          "log": []
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "put": 2,
-          "on": "left"
-        },
-        "state": {
-          "left": [1, 2],
-          "right": [4],
-          "weighed": false,
-          "log": []
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "put": 5,
-          "on": "right"
-        },
-        "state": {
-          "left": [1, 2],
-          "right": [4, 5],
+          "right": [2],
           "weighed": false,
           "log": []
         },
@@ -83,8 +57,34 @@
           "on": "left"
         },
         "state": {
-          "left": [1, 2, 3],
-          "right": [4, 5],
+          "left": [1, 3],
+          "right": [2],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 4,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 3],
+          "right": [2, 4],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 5,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 3, 5],
+          "right": [2, 4],
           "weighed": false,
           "log": []
         },
@@ -96,8 +96,60 @@
           "on": "right"
         },
         "state": {
-          "left": [1, 2, 3],
-          "right": [4, 5, 6],
+          "left": [1, 3, 5],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "put": 7,
+          "on": "left"
+        },
+        "state": {
+          "left": [1, 3, 5, 7],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 8,
+          "on": "right"
+        },
+        "state": {
+          "left": [1, 3, 5, 7],
+          "right": [2, 4, 6, 8],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 8,
+          "on": "beside"
+        },
+        "state": {
+          "left": [1, 3, 5, 7],
+          "right": [2, 4, 6],
+          "weighed": false,
+          "log": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "put": 7,
+          "on": "beside"
+        },
+        "state": {
+          "left": [1, 3, 5],
+          "right": [2, 4, 6],
           "weighed": false,
           "log": []
         },

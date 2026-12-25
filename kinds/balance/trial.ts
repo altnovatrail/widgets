@@ -282,7 +282,7 @@ export function lighterPan(trial: Trial): "left" | "right" {
  * The moves worth trying from a state: the first thing that can still be the one on the pan with
  * fewer, and the pans weighed. One thing of those alike is as good as another, so the graph holds
  * one of each way to weigh; a learner who takes other letters stands off it, where a hint has no
- * path but every step is judged by its goal. None once the one is found.
+ * path but the goal is judged as well. None once the one is found.
  */
 export function trialMoves(scene: TrialScene, state: unknown): readonly TrialMove[] {
   const trial = trialOf(scene, state);
