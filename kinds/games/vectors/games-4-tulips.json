@@ -1,0 +1,115 @@
+{
+  "description": "Сам of grade 4's lesson of games, 1 of 4: 6 tulips, one to three at a time. The first take sure to win is 2, which leaves 4; 1 leaves 5 and 3 leaves 3, from which the other wins.",
+  "scene": {
+    "heap": 6,
+    "thing": {
+      "picture": "tulip"
+    },
+    "take": [1, 2, 3],
+    "table": 6,
+    "moves": ["take", "mark"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 6,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 3,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 3
+        },
+        "state": {
+          "left": 0,
+          "turn": "other",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 4,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 3
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 4
+        },
+        "refused": "not-allowed"
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "left": 6,
+          "turn": "child",
+          "bad": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 3,
+          "turn": "child",
+          "bad": [4]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "leaves": 4
+    }
+  }
+}

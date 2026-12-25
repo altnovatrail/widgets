@@ -197,8 +197,8 @@ function buttonItems(seen: Seen, l: Layout, lang: Language): Item[] {
     rect(`button${off}`, box.x, box.y, box.width, box.height, height / 2),
     roomed(`button-face${off}`, { ...box, x: box.x + 6, width: box.width - 12 }, size, text),
   ];
-  if (l.answer !== null && position.left > 0 && position.turn === "other") {
-    return laid(l.answer, "", answerSaid(on, lang));
+  if (position.left > 0 && position.turn === "other") {
+    return l.answer === null ? [] : laid(l.answer, "", answerSaid(on, lang));
   }
   return l.buttons.flatMap(({ take, box }) =>
     laid(box, open(position, take) ? "" : " off", takeSaid(take, on, lang)),

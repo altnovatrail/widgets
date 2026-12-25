@@ -95,6 +95,20 @@ describe("the layout", () => {
     expect(layout(key, PANEL, ["log", "table"]).height).toBeLessThan(log.height);
   });
 
+  test("a button a step hides keeps its room, and the undo its place", () => {
+    const key = named("games-4-key");
+    for (const width of WIDTHS) {
+      const all = layout(key, width);
+      const none = layout(key, width, ["take-1", "take-2"]);
+      expect(none).toEqual({ ...all, buttons: [] });
+      expect(layout(key, width, ["take-1"]).buttons).toEqual(all.buttons.slice(1));
+      expect(layout(key, width, ["answer"])).toEqual({ ...all, answer: null });
+      expect(targetsOf(seenOf(key), none).map(({ id }) => id)).toEqual(
+        [1, 2, 3, 4, 5, 6, 7].map((n) => `number-${n}`),
+      );
+    }
+  });
+
   test("a hosted task lays no button nor its room, and a scene to look at no line of the turn", () => {
     const key = named("games-heap-8");
     const hosted = layout(key, PANEL, [], true);

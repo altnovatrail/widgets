@@ -2,12 +2,20 @@
 // with the opponent's answer, the opponent's own turn, a number marked bad — as the learner makes
 // them, and a first take supposed, as a lesson's fork plays it; and the showings, the next move, the
 // answer and why a number is bad or not, read off the scene and the state by the game itself. What
-// would act on the table or the log while a lesson's step hides it is refused, `table-hidden` or
-// `log-hidden`, as nothing of it would be seen. The kind has no handle of the class show of its own:
+// would act on the table, the log or a button while a lesson's step hides it is refused,
+// `table-hidden`, `log-hidden` or `button-hidden`: nothing of it would be seen, and a take would
+// begin a game the step does not play. The kind has no handle of the class show of its own:
 // the shell's highlight shows a part.
 import file from "../../kinds/games/games.handles.json" with { type: "json" };
 import type { Move, State } from "../../kinds/games/kind.js";
-import { LOG, numberPart, TABLE } from "../../kinds/games/parts.js";
+import {
+  ANSWER,
+  LOG,
+  numberPart,
+  parts as partsOfKind,
+  TABLE,
+  takePart,
+} from "../../kinds/games/parts.js";
 import type { Scene } from "../../kinds/games/scene.js";
 import type { Handle } from "../../shell/widget.js";
 import { moveHandle, type SceneShowings, specIn } from "../handles.js";
@@ -28,6 +36,26 @@ const tableHidden = ({ scene: { board }, parts }: Hand): boolean =>
   board.of === "heap" && board.table !== null && parts.length > 0 && !parts.includes(TABLE);
 
 const logHidden = ({ parts }: Hand): boolean => parts.length > 0 && !parts.includes(LOG);
+
+/** Whether a lesson's step hides a button that would stand on the panel at the state now. */
+const buttonHidden = ({ scene, state, parts }: Hand, id: string): boolean =>
+  parts.length > 0 &&
+  !parts.includes(id) &&
+  partsOfKind(scene, [], state).some((part) => part.id === id);
+
+/** A move of a button as its handle plays it, refused while the step hides the button. */
+const press = (
+  name: string,
+  made: (args: Arguments) => { id: string; move: Move },
+): GamesHandle => ({
+  ...spec(name),
+  run(args, hand) {
+    const { id, move } = made(args);
+    if (buttonHidden(hand, id)) return { ok: false, reason: "button-hidden" };
+    const taken = hand.play(move);
+    return taken.ok ? { ok: true } : taken;
+  },
+});
 
 /** A mark as its handle makes it, refused while the table it would lie on is hidden. */
 const mark: GamesHandle = {
@@ -50,6 +78,7 @@ function unseen({ next, answer, line, number }: Showing, hand: Hand): string | u
       : Array.from({ length: (board.table ?? 0) + 1 }, (_, n) => numberPart(n));
   const onTable = number !== null || [...next, ...answer].some((id) => numbers.includes(id));
   if (onTable && tableHidden(hand)) return "table-hidden";
+  if ([...next, ...answer].some((id) => buttonHidden(hand, id))) return "button-hidden";
   return line.length > 0 && logHidden(hand) ? "log-hidden" : undefined;
 }
 
@@ -71,8 +100,11 @@ const showing = (
 /** The handles of games beside the shell's, in the order of their file. */
 export const gamesHandles: readonly GamesHandle[] = [
   // Their schemas hold each argument to a whole number within the kind's limits.
-  moveHandle(spec("take"), (args): Move => ({ take: args.count as number })),
-  moveHandle(spec("answer"), (): Move => ({ answer: 1 })),
+  press("take", ({ count }) => ({
+    id: takePart(count as number),
+    move: { take: count as number },
+  })),
+  press("answer", () => ({ id: ANSWER, move: { answer: 1 } })),
   mark,
   moveHandle(spec("suppose"), (args): Move => ({ suppose: args.take as number })),
   showing("show_next", nextShown),

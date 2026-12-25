@@ -1,0 +1,80 @@
+{
+  "description": "Сам of grade 4's lesson of games, 4 of 4: 20 apples, one, four or five at a time. The first take sure to win is 4, which leaves 16; after 1 and 5 the other leaves a bad number, and 3 the rule does not take.",
+  "scene": {
+    "heap": 20,
+    "thing": {
+      "picture": "apple"
+    },
+    "take": [1, 4, 5],
+    "table": 20,
+    "moves": ["take", "mark"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 20,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 4
+        },
+        "state": {
+          "left": 15,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 18,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 5
+        },
+        "state": {
+          "left": 10,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 3
+        },
+        "refused": "not-allowed"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "leaves": 16
+    }
+  }
+}

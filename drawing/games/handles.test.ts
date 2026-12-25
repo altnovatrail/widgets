@@ -143,6 +143,30 @@ describe("the handles of games through the shell", () => {
     expect(await cells.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
   });
 
+  test("refuse a take, the opponent's turn and a showing on a button the lesson's step hides", async () => {
+    const step = (name: string, hidden: readonly string[]) =>
+      opened({
+        mode: "grown_up",
+        segment: { scenes: { s: scene(name) }, steps: [{ scene: "s", moves: [], hidden }] },
+      });
+    const refused = { outcome: "refused", reason: "button-hidden" };
+    const key = await step("games-4-key", ["take-1"]);
+    expect(await key.call("show_next", {}, 0)).toMatchObject(refused);
+    expect(await key.call("take", { count: 1 }, 0)).toMatchObject(refused);
+    // A number the rule does not take has no button to hide: the rules say why.
+    expect(await key.call("take", { count: 3 }, 0)).toMatchObject({ reason: "not-allowed" });
+    expect(await key.call("mark", { number: 3 }, 0)).toMatchObject({ outcome: "done" });
+    expect(await key.call("take", { count: 2 }, 1)).toMatchObject({ state: { left: 3 } });
+    const first = await step("games-4-tulips", ["take-2"]);
+    expect(await first.call("show_answer", {}, 0)).toMatchObject(refused);
+    const other = await step("games-other-starts", ["answer"]);
+    expect(await other.call("answer", {}, 0)).toMatchObject(refused);
+    // Its button laid, the opponent takes, and the learner's hidden ones stay so.
+    const takes = await step("games-other-starts", ["take-1", "take-2"]);
+    expect(await takes.call("answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(await takes.call("take", { count: 1 }, 1)).toMatchObject(refused);
+  });
+
   test("lay a hint as a highlight of parts the panel lays, and refuse one it does not lay", async () => {
     for (const [name, parts] of [
       ["games-heap-8", ["turn", "left", "take-2", "number-3"]],

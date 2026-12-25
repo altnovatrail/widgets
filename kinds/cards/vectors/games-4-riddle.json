@@ -1,0 +1,122 @@
+{
+  "description": "Загадка of grade 4's lesson of games: three friends say how to begin a game of 4 stones, one or two at a time, and a tap chooses the one who is right; Ben is, as from 3 the other cannot win. The guess is kept, not judged.",
+  "scene": {
+    "signs": [
+      {
+        "id": "says",
+        "label": "advice",
+        "values": [
+          {
+            "id": "greedy",
+            "label": "Take the most"
+          },
+          {
+            "id": "three",
+            "label": "Leave 3"
+          },
+          {
+            "id": "luck",
+            "label": "It is luck"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "friends",
+        "cards": [
+          {
+            "id": "ada",
+            "text": "Ada: “Take 2. More is better.”",
+            "signs": {
+              "says": "greedy"
+            }
+          },
+          {
+            "id": "ben",
+            "text": "Ben: “Take 1 and leave 3.”",
+            "signs": {
+              "says": "three"
+            }
+          },
+          {
+            "id": "cleo",
+            "text": "Cleo: “Take any. It is all luck.”",
+            "signs": {
+              "says": "luck"
+            }
+          }
+        ]
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "signs": {
+        "sign": "says",
+        "is": "three"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "ada"
+        },
+        "state": {
+          "chosen": ["ada"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "cleo"
+        },
+        "state": {
+          "chosen": ["cleo"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "ben"
+        },
+        "state": {
+          "chosen": ["ben"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["ben"],
+    "asks": "parts",
+    "witness": {
+      "rule": {
+        "sign": "says",
+        "is": "three"
+      },
+      "rows": [
+        {
+          "card": "ada",
+          "fits": [false]
+        },
+        {
+          "card": "ben",
+          "fits": [true]
+        },
+        {
+          "card": "cleo",
+          "fits": [false]
+        }
+      ]
+    }
+  }
+}

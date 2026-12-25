@@ -3,8 +3,8 @@
 // the strip with its counter over the cells; the buttons of the takes, the undo and reset beside
 // them where they leave room; the table of numbers; and the log, a column for each round. The room
 // is the scene's alone, so nothing moves as a game goes; a section a lesson's step hides keeps its
-// room while something shown lies under it. What a state lays on it is shown.ts's.
-import { LOG, TABLE } from "../../kinds/games/parts.js";
+// room while something shown lies under it, and a button always. What a state lays on it is shown.ts's.
+import { ANSWER, LOG, TABLE, takePart } from "../../kinds/games/parts.js";
 import { playsGame, rounds, type Scene } from "../../kinds/games/scene.js";
 import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
@@ -280,7 +280,12 @@ export function layout(
     undo: null,
   };
   if (scene.plays.has("take") && !hosted) {
-    buttons = layButtons(scene, width, bottom + s.gap, s);
+    const all = layButtons(scene, width, bottom + s.gap, s);
+    buttons = {
+      ...all,
+      buttons: all.buttons.filter(({ take }) => !hidden.includes(takePart(take))),
+      answer: hidden.includes(ANSWER) ? null : all.answer,
+    };
     bottom += s.gap + s.button.height;
   }
   const count = board.of === "heap" && board.table !== null ? board.table + 1 : 0;

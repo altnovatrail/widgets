@@ -1,0 +1,348 @@
+{
+  "description": "Ключ of grade 4's lesson of games, one scene for its five steps: 7 stones, one or two at a time, the last one wins. The bad numbers marked and the game won from them, 1, 2 and 2, which leave 6 and 3; the greedy 2, after which the learner is at 3; the start right and the second take wrong; and the game lost after each.",
+  "scene": {
+    "heap": 7,
+    "take": [1, 2],
+    "table": 7,
+    "moves": ["take", "mark"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 7,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 2,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "other",
+          "bad": [3, 6]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 3,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 3,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 3,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "left": 7,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 2,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child",
+          "bad": [3, 6]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "left": 5,
+          "turn": "child",
+          "bad": [3]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": 1
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": 0,
+        "turn": "other",
+        "bad": []
+      }
+    ]
+  }
+}

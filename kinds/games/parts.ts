@@ -5,7 +5,7 @@
 // rounds counted from the left, and in each round what the learner and the opponent took and what
 // each left. They follow the scene, and of the state only whose turn it is, never the layout. A
 // lesson's step may hide how many are left, the table and the log, each with all it holds, the room
-// of each kept while something shown lies under it.
+// of each kept while something shown lies under it; and a button by its own part, its room kept.
 import { type Turn, turns } from "./game.js";
 import { positionOf, type State } from "./kind.js";
 import { playsGame, rounds, type Scene } from "./scene.js";
@@ -91,6 +91,7 @@ const log = (scene: Scene): Part[] => [
 
 /** The section a part goes with, by the ID a step hides it by; none for a part no step hides. */
 function sectionOf(part: Part): string | undefined {
+  if (part.of === "take" || part.of === "answer") return part.id;
   if (part.of === "left") return LEFT;
   if (part.of === "table" || part.of === "number") return TABLE;
   return part.of === "log" || part.of === "round" || part.of === "entry" ? LOG : undefined;
@@ -99,7 +100,8 @@ function sectionOf(part: Part): string | undefined {
 /**
  * Every part of the scene at a state, its start where none is given, in its order from the top: the
  * log, whose turn it is and how many are left only where the scene plays the game. The sections the
- * step hides are left out with all they hold; any other ID hides nothing.
+ * step hides are left out with all they hold, and so is each button it names; any other ID hides
+ * nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = [], state: State = {}): Part[] {
   const all: Part[] = [

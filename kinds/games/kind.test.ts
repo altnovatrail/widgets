@@ -353,8 +353,17 @@ describe("the parts", () => {
 
   test("a step hides how many are left, the table and the log, each whole, and nothing else", () => {
     const all = ids(read(key));
-    const shown = ids(read(key), ["left", "table", "log", "heap", "take-1"]);
+    const shown = ids(read(key), ["left", "table", "log", "heap", "number-3"]);
     expect(shown).toEqual(all.filter((id) => !/^(left$|table|number|log)/.test(id)));
+  });
+
+  test("a step hides a button by its own part, and no other", () => {
+    const all = ids(read(key));
+    expect(ids(read(key), ["take-1"])).toEqual(all.filter((id) => id !== "take-1"));
+    const other = read({ ...key, starts: "other" });
+    const buttons = (hidden: string[]) =>
+      ids(other, hidden).filter((id) => /^(take|answer)/.test(id));
+    expect([buttons(["take-1", "take-2"]), buttons(["answer"])]).toEqual([["answer"], []]);
   });
 });
 

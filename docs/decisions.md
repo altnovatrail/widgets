@@ -6650,6 +6650,7 @@
 - **Toward the bad numbers the search goes one mark at a time**, a wrong one let go and then the least not marked, since the sets of marks of a table of 36 pass any limit; every other mark is a move all the same.
 - **The heap to give the other** is a goal of its own, `give`, one number marked of some: a question whose answer is a bad number told apart from others.
 - **A button the rules would refuse is dimmed** and takes no tap, so the panel has no line for refusals and keeps its height for the log.
+- **A step hides a button by its own part, and its room stays**: the lesson marks the bad numbers on the heap it plays afterwards, and a take tapped too early would begin the game in the middle of the marking.
 
 — *Why:* a lesson's step expects one state after a move, and with the answer in it a take leads to one; a child who takes and sees the other take at once reads the two as a round, which is what the bad numbers are counted by. One best answer, always the same, lets a step, a fork and a vector name it. With 1 among the numbers no position is without a move, so the end is one, nothing left. An option has to show where its first take leads, and one take and its answer do not: from ten, a take of 2 shows its worth only at 4. The tasks of the topic go to heaps of 36, where a graph of some 70 states is as cheap as of 8.
 
@@ -6661,9 +6662,10 @@
 - a member of the state that says who won — it follows from the rest;
 - the numbers taken by each in the state — the graph of a game of 36 becomes a tree of its courses;
 - a first move accepted where two are sure to win — the key is one number, and the check would refuse the other;
-- a fork's option as takes named one by one — an answer the author writes may not be the best one.
+- a fork's option as takes named one by one — an answer the author writes may not be the best one;
+- a scene with no `take` for the steps that mark — the panel is laid anew without the buttons' line, and the row of numbers leaves its place under the pen's marks.
 
-— *Consequence:* `kinds/games/`; `drawing/games/`; `template/games-4.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `shell/shell.test.ts`; `scripts/bundle.test.ts`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `scripts/release.test.ts`; `package.json`; `README.md`; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/games/`; `drawing/games/`; `kinds/cards/vectors/`; `template/games-4.engines.test.ts`; `kinds/vectors.test.ts`; `drawing/hosted.test.ts`; `shell/shell.test.ts`; `scripts/bundle.test.ts`; `scripts/package.test.ts`; `scripts/graphs.test.ts`; `scripts/release.test.ts`; `package.json`; `README.md`; `docs/architecture.md`; `run/DEBT.md`.
 
 ## Paint, a track and a tower of dice of `solids`
 

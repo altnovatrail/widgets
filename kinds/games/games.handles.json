@@ -79,7 +79,7 @@
     },
     {
       "name": "take",
-      "description": "Take so many from the heap, or move the counter so many cells on along the strip, as the learner does by a tap on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, where the turn is the opponent's, once the game is over, and on a scene that does not play take. The learner can undo it, the take and its answer together.",
+      "description": "Take so many from the heap, or move the counter so many cells on along the strip, as the learner does by a tap on the button: the opponent answers at once with its best take, and the log gains both. Refused for a number the rule does not take, for more than are left, where the turn is the opponent's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it, the take and its answer together.",
       "inputSchema": {
         "description": "How many to take.",
         "type": "object",
@@ -98,7 +98,7 @@
     },
     {
       "name": "answer",
-      "description": "Let the opponent make its own take, as the learner does by a tap on its button, where the turn is the opponent's: at the start of a game it begins. Refused where the turn is the learner's, once the game is over, and on a scene that does not play take. The learner can undo it.",
+      "description": "Let the opponent make its own take, as the learner does by a tap on its button, where the turn is the opponent's: at the start of a game it begins. Refused where the turn is the learner's, once the game is over, while the lesson's step hides its button, and on a scene that does not play take. The learner can undo it.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -146,7 +146,7 @@
     },
     {
       "name": "show_next",
-      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the table a number lies on.",
+      "description": "Show the next move, in green, without making it: the button of a take that is sure to win, or of the opponent's turn; toward bad numbers the next number to mark, or one marked that is not bad. It stays until clear, your next reply or the next change of the state. Refused with no goal, where the goal is met already, once the game is over, at a bad number, from which nothing is sure to win, and while the lesson's step hides the button, or the table the number lies on.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -156,7 +156,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the log or the table it lies on.",
+      "description": "Show the answer, in green, without making a move: how many to take first, ringed on its button; every bad number asked, ringed; or, for the game won, both players' takes to the end in the log. It stays until clear, your next reply or the next change of the state. Refused with no goal; for the first take, once one was made; for the game won, once it is over and where the opponent can always win; and while the lesson's step hides the button, the log or the table it lies on.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

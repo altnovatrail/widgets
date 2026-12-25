@@ -219,6 +219,15 @@ describe("the parts", () => {
       false,
     );
     expect(ids({}, true).filter((id) => id.startsWith("take"))).toEqual([]);
+    const takes = ids({ hidden: new Set(["take-1"]) }).filter((id) => id.startsWith("take"));
+    expect(takes).toEqual(["take-2"]);
+  });
+
+  test("lay no button in the opponent's turn where the step hides its own", () => {
+    const hidden = new Set(["answer"]);
+    const l = layout(other, 640, [...hidden]);
+    expect(textsOf(shownItems(seenOf(other), l, { ...PLAIN, hidden }), "button-face")).toEqual([]);
+    expect(targetsOf(seenOf(other), l).some(({ id }) => /^(take|answer)/.test(id))).toBe(false);
   });
 });
 

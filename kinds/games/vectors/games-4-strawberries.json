@@ -1,0 +1,208 @@
+{
+  "description": "Сам of grade 4's lesson of games, 2 of 4: 14 strawberries, one to three at a time, the numbers from 1 to 14 to mark. The bad ones are 4, 8 and 12; the marks of each wrong option are not the goal.",
+  "scene": {
+    "heap": 14,
+    "thing": {
+      "picture": "strawberry"
+    },
+    "take": [1, 2, 3],
+    "table": 14,
+    "moves": ["mark"],
+    "goal": {
+      "bad": {
+        "to": 14
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "bad": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 8
+        },
+        "state": {
+          "bad": [4, 8]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 12
+        },
+        "state": {
+          "bad": [4, 8, 12]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "bad": [5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "bad": [5, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 13
+        },
+        "state": {
+          "bad": [5, 9, 13]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "bad": [3, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 9
+        },
+        "state": {
+          "bad": [3, 6, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 12
+        },
+        "state": {
+          "bad": [3, 6, 9, 12]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 1
+        },
+        "state": {
+          "bad": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 2
+        },
+        "state": {
+          "bad": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "bad": [1, 2, 3]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "bad": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 7
+        },
+        "state": {
+          "bad": [4, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 10
+        },
+        "state": {
+          "bad": [4, 7, 10]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 13
+        },
+        "state": {
+          "bad": [4, 7, 10, 13]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4, 8, 12],
+    "asks": "values",
+    "witness": {
+      "takes": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "5": 1,
+        "6": 2,
+        "7": 3,
+        "9": 1,
+        "10": 2,
+        "11": 3,
+        "13": 1,
+        "14": 2
+      }
+    }
+  }
+}
