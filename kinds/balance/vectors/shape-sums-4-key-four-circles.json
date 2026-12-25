@@ -1,5 +1,5 @@
 {
-  "description": "The first step's goal of Ключ of grade 4's lesson shape-sums: the new row holds four circles and no other shape, met by two taps, row 2 and then row 1. Row 2 whole does not meet it, nor does one circle of the share. No number is chosen on the scene.",
+  "description": "Step 2 of Ключ of grade 4's lesson shape-sums, its own goal: the new row holds four circles and no other shape, met by two taps, row 2 and then row 1. The new row empty, row 1 in it, row 2 whole and one circle of the share do not meet it. No number is chosen on the scene.",
   "scene": {
     "things": {
       "triangle": {
@@ -25,7 +25,7 @@
         ],
         "right": [
           {
-            "number": 84
+            "number": 96
           }
         ],
         "tilt": "level"
@@ -43,13 +43,13 @@
         ],
         "right": [
           {
-            "number": 132
+            "number": 144
           }
         ],
         "tilt": "level"
       }
     ],
-    "box": [12, 24, 36, 48],
+    "box": [12, 24, 30, 36, 60],
     "join": "less",
     "goal": {
       "joined": [
@@ -120,7 +120,7 @@
     [
       {
         "move": {
-          "choose": 48
+          "choose": 60
         },
         "refused": "op-not-in-scene"
       },

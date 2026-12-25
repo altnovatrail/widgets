@@ -1,8 +1,10 @@
 // Grade 4's lesson of shape sums on the panel of balance, in the engines, as the platform's host plays
-// it: the riddle guessed by a tap on a number; the key, whose second row is tapped into the new one,
-// the first taken off it and what is left shared by the button its first step hides, no part of the
-// task's moving; and the fork's options, a triangle's number supposed in both rows at once. Every state
-// is held to what the kind's rules give in Node, and every message the widget sends to the protocol.
+// it: the riddle guessed by a tap on a number; the key, whose rows are compared on a scene of their
+// own, then the second tapped into the new one, the first taken off it and what is left shared by the
+// button the step before hides, no part of the task's moving; the fork's options, a diamond's number
+// supposed in both rows at once and its right one on clean rows; and the riddle's rows again. Every
+// state is held to what the kind's rules give in Node, and every message the widget sends to the
+// protocol.
 import { describe, expect, test } from "vitest";
 import { balance } from "../kinds/balance/index.ts";
 import type { Move } from "../kinds/balance/kind.ts";
@@ -18,13 +20,13 @@ import {
 } from "./scenarios.engines.ts";
 
 const scene = (name: string) => vectorScene("balance", `shape-sums-4-${name}`);
-const [riddle, key, fork] = [scene("riddle"), scene("key"), scene("fork")];
+const [riddle, key, fork, box] = [scene("riddle"), scene("key"), scene("fork"), scene("box")];
 
 const numbers = (of: unknown) =>
   (of as { readonly box: readonly number[] }).box.map((n) => `number-${n}`);
 const less: readonly Move[] = [{ join: 2 }, { join: 1 }];
 const share: Move = { share: true };
-const triangle = (number: number): Move => ({ suppose: { shape: "triangle", number } });
+const diamond = (number: number): Move => ({ suppose: { shape: "diamond", number } });
 
 describe.each(engines())("grade 4's lesson of shape sums on balance in %s", (engine) => {
   const { tab, open, reply, states, view, drawn, tapOn, words } = scenarios(
@@ -44,9 +46,10 @@ describe.each(engines())("grade 4's lesson of shape sums on balance in %s", (eng
       await open({
         mode: "child",
         segment: {
-          scenes: { riddle, key, fork },
+          scenes: { riddle, key_rows: key, key, fork, box },
           steps: [
             { scene: "riddle", moves: [] },
+            { scene: "key_rows", moves: [], hidden: [...numbers(key), "share"] },
             { scene: "key", moves: [], hidden: [...numbers(key), "share"] },
             { scene: "key", moves: less, hidden: numbers(key) },
             { scene: "key", moves: [...less, share], hidden: ["share"] },
@@ -55,17 +58,22 @@ describe.each(engines())("grade 4's lesson of shape sums on balance in %s", (eng
               moves: [],
               hidden: numbers(fork),
               fork: [
-                { option: 0, move: triangle(30) },
-                { option: 1, move: triangle(20) },
+                { option: 0, move: diamond(30) },
+                { option: 1, move: { choose: 30 } },
+                { option: 2, move: diamond(15) },
               ],
             },
+            { scene: "fork", moves: [] },
+            { scene: "box", moves: [], hidden: [...numbers(box), "share"] },
+            { scene: "box", moves: less, hidden: ["share"] },
           ],
         },
       });
       await tapOn("number-16");
 
-      // Ключ, step 1: row 1 first, which does not hold row 2; let go, then row 2 less row 1.
+      // Ключ, step 2: row 1 first, which does not hold row 2; let go, then row 2 less row 1.
       await view({ step: 1 });
+      await view({ step: 2 });
       expect(await words("text.sum-words")).toBe("new row");
       const empty = new Map(await still());
       await tapOn("row-1", "row-2", "row-1", "row-2", "row-1");
@@ -75,8 +83,8 @@ describe.each(engines())("grade 4's lesson of shape sums on balance in %s", (eng
       expect([left.has("sum-left-4"), left.has("sum-left-5")]).toEqual([true, false]);
       for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
 
-      // Step 2: the share, given back by a second tap, and taken again.
-      await view({ step: 2 });
+      // Step 3: the share, given back by a second tap, and taken again.
+      await view({ step: 3 });
       for (const [id, place] of await still()) {
         if (id !== "share") expect(place, id).toEqual(empty.get(id));
       }
@@ -84,37 +92,60 @@ describe.each(engines())("grade 4's lesson of shape sums on balance in %s", (eng
       expect(await drawn("rect.pill.halve.done")).toBe(1);
       expect((await parts(tab())).has("sum-left-2")).toBe(false);
 
-      // Step 3: the number, beside one circle.
-      await view({ step: 3 });
-      await tapOn("number-24");
-
-      // Развилка: 30 in every triangle breaks both rows, 20 none.
+      // Step 4: the number, beside one circle.
       await view({ step: 4 });
-      await view({ step: 4, option: 0 });
-      expect(await drawn("rect.mark.break")).toBe(2);
-      await view({ step: 4, option: 1 });
-      expect(await drawn("rect.mark.break")).toBe(0);
-      expect(await drawn("rect.mark.supposed")).toBe(6);
+      await tapOn("number-30");
 
-      const [guess, laid, tried] = [riddle, key, fork].map((s) => sceneOf(balance, s));
-      if (!guess || !laid || !tried) throw new Error("a scene is missing");
+      // Развилка: 30 in every diamond breaks both rows, 15 too; after either the right option, a
+      // number its step hides, shows the rows clean. Then the number, nothing chosen as it opens.
+      await view({ step: 5 });
+      for (const option of [0, 2]) {
+        await view({ step: 5, option });
+        expect(await drawn("rect.mark.break")).toBe(2);
+        await view({ step: 5, option: 1 });
+        for (const mark of ["break", "supposed", "chosen"]) {
+          expect(await drawn(`rect.mark.${mark}`), mark).toBe(0);
+        }
+      }
+      await view({ step: 6 });
+      expect(await drawn("rect.mark.chosen")).toBe(0);
+      await tapOn("number-20");
+
+      // Шкатулка: two squares left, then the number of one.
+      await view({ step: 7 });
+      await tapOn("row-2", "row-1");
+      expect((await parts(tab())).has("sum-left-3")).toBe(false);
+      await view({ step: 8 });
+      await tapOn("number-8");
+
+      const [guess, laid, tried, again] = [riddle, key, fork, box].map((s) => sceneOf(balance, s));
+      if (!guess || !laid || !tried || !again) throw new Error("a scene is missing");
+      const last = <T>(list: readonly T[]) => list.at(-1) as T;
       const taps: Move[] = [{ join: 1 }, { join: 1 }, ...less];
-      const taken = statesOf(balance, laid, less).at(-1);
-      const shared = statesOf(balance, laid, [...less, share]).at(-1);
-      if (taken === undefined || shared === undefined) throw new Error("no state");
+      const taken = last(statesOf(balance, laid, less));
+      const shared = last(statesOf(balance, laid, [...less, share]));
       const start = balance.start(tried);
+      const picked = (move: Move) => played(balance, tried, start, move, at(0));
       const sent = (await states()).map((m) => (m.params as { state: unknown }).state);
       expect(sent).toEqual([
         played(balance, guess, balance.start(guess), { choose: 16 }, at(0)),
+        // The rows compared, then the scene of the taps, the same rows under another name.
+        balance.start(laid),
         balance.start(laid),
         ...statesOf(balance, laid, taps),
         shared,
         taken,
         shared,
-        played(balance, laid, shared, { choose: 24 }, at(0)),
+        played(balance, laid, shared, { choose: 30 }, at(0)),
         start,
-        played(balance, tried, start, triangle(30), at(0)),
-        played(balance, tried, start, triangle(20), at(0)),
+        picked(diamond(30)),
+        picked({ choose: 30 }),
+        picked(diamond(15)),
+        picked({ choose: 30 }),
+        start,
+        picked({ choose: 20 }),
+        balance.start(again),
+        ...statesOf(balance, again, [...less, { choose: 8 }]),
       ]);
     },
   );

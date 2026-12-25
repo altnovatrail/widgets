@@ -1,7 +1,9 @@
 // A row taken off a row in the new one, "join": "less": where the scene lays it; what each move does
 // and why the rules refuse it; what a state of no moves counts as; which shape one row less another
-// tells, before rows added and after; the goal of the new row; the schema against the reading; and
+// tells, before rows added and after, and one row taken two or three times; the goal of the new row;
+// the states of the steps of grade 4's lesson, each right or one its words answer; the schema against the reading; and
 // how many states such scenes have.
+import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { prove, stateGraph } from "../../cores/search.ts";
@@ -18,7 +20,7 @@ const things = {
 const t = (thing: string, count = 1) => ({ thing, count });
 const row = (left: unknown[], number: number) => ({ left, right: [{ number }], tilt: "level" });
 
-// The lesson's Ключ: two triangles + three circles = 84, two triangles + seven circles = 132.
+// Two triangles + three circles = 84, two triangles + seven circles = 132.
 const key = {
   things,
   balances: [
@@ -29,7 +31,7 @@ const key = {
   join: "less",
   goal: { weight: [t("triangle")] },
 };
-// The lesson's Развилка: two triangles + a circle = 50, three triangles + two circles = 80.
+// Two triangles + a circle = 50, three triangles + two circles = 80.
 const fork = {
   things,
   balances: [row([t("triangle", 2), t("circle")], 50), row([t("triangle", 3), t("circle", 2)], 80)],
@@ -224,13 +226,36 @@ describe("the shape one row less another tells", () => {
     expect(breaks("circle", 30)).toEqual([1, 2]);
   });
 
+  const told = (...balances: unknown[]) => {
+    const { goal: _goal, ...free } = { ...fork, balances };
+    return foundOf(read(free));
+  };
+
   test("none where no row holds another whole and the rows added share into nothing", () => {
-    const apart = [
-      row([t("triangle", 2), t("circle", 5)], 38),
-      row([t("triangle", 3), t("circle")], 18),
+    expect(
+      told(row([t("triangle", 2), t("circle", 5)], 38), row([t("triangle", 3), t("circle")], 18)),
+    ).toEqual([]);
+  });
+
+  test("alone, a row taken two or three times, last of all, in the order of the rows", () => {
+    const [short, long] = [
+      row([t("triangle"), t("circle", 3)], 710),
+      row([t("triangle", 2), t("circle")], 820),
     ];
-    const { goal: _goal, ...free } = { ...fork, balances: apart };
-    expect(foundOf(read(free))).toEqual([]);
+    const circle = { times: 2, shared: 5, thing: "circle", number: 120 };
+    expect(told(short, long)).toEqual([
+      { joined: [1], less: 2, ...circle },
+      { row: 1, thing: "triangle", number: 350 },
+    ]);
+    expect(told(long, short)[0]).toEqual({ joined: [2], less: 1, ...circle });
+    // Three of row 1 hold row 2, with seven circles more; two of it do not.
+    const three = row([t("triangle", 3), t("circle", 2)], 130);
+    expect(told(row([t("triangle"), t("circle", 3)], 90), three)[0]).toEqual({
+      ...{ joined: [1], times: 3, less: 2, shared: 7, thing: "circle", number: 20 },
+    });
+    // A row that takes a circle away is no part of another, taken twice or not.
+    const away = row([t("triangle", 3), { thing: "circle", minus: true }], 40);
+    expect(told(row([t("triangle", 2), t("circle", 3)], 100), away)).toEqual([]);
   });
 });
 
@@ -240,6 +265,50 @@ describe("the goal of the new row", () => {
     expect(proof(t("circle", 4))).toMatchObject({ key: 2 });
     expect(proof(t("circle"))).toMatchObject({ key: 3 });
     expect(proof(t("triangle"))).toMatchObject({ key: "unreachable" });
+  });
+});
+
+describe("the steps of grade 4's lesson of shape sums", () => {
+  const scene = (name: string) => {
+    const file = new URL(`./vectors/shape-sums-4-${name}.json`, import.meta.url);
+    return JSON.parse(readFileSync(file, "utf8")).scene;
+  };
+  const less = [two, one];
+
+  // Each step on the scene of its own goal: what it opens with, its right state, and the states that
+  // its words answer, the one it opens with first; with the button hidden no tap shares.
+  test.each([
+    ["key-four-circles", [], less, false, [[], [one], [two]]],
+    ["key-one-circle", less, [...less, share], true, [less, [two], [], [one]]],
+    ["box-two-squares", [], less, false, [[], [one], [two]]],
+  ] as const)(
+    "%s: every state is right or one its words answer",
+    (name, opens, right, button, wrong) => {
+      const laid = read(scene(name));
+      const reached = (moves: readonly unknown[]) => play(laid, balance.start(laid), ...moves);
+      expect(reached(wrong[0])).toEqual(reached(opens));
+      expect(balance.meets(laid, reached(right) as State)).toBe(true);
+      for (const moves of wrong) expect(balance.meets(laid, reached(moves) as State)).toBe(false);
+      const seen = new Map<string, unknown>();
+      const queue = [reached(opens)];
+      for (let state = queue.pop(); state !== undefined; state = queue.pop()) {
+        if (seen.has(JSON.stringify(state))) continue;
+        seen.set(JSON.stringify(state), state);
+        const moves = balance.moves(laid, state as State);
+        for (const move of moves)
+          if (button || !("share" in move)) queue.push(play(laid, state, move));
+      }
+      const worded = [right, ...wrong].map((moves) => JSON.stringify(reached(moves)));
+      expect([...seen.keys()].sort()).toEqual(worded.sort());
+    },
+  );
+
+  test("the fork's wrong options each break both rows, and the right one's number none", () => {
+    const tried = read(scene("fork"));
+    const breaks = (number: number) =>
+      breaksOf(tried, { shape: "diamond", number }, foundOf(tried));
+    expect([30, 15, 20].map(breaks)).toEqual([[1, 2], [1, 2], []]);
+    expect(play(tried, balance.start(tried), { choose: 30 })).toMatchObject({ supposed: null });
   });
 });
 

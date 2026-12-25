@@ -308,12 +308,13 @@ export function holdsAsked(scene: Scene, state: unknown, asked: readonly Item[])
 }
 
 /**
- * How rows joined tell a shape's number: the rows added, or one row and the row taken off it, less;
- * into how many equal parts that is shared, and the row then taken off one part, or the row that
- * part is taken off, if any.
+ * How rows joined tell a shape's number: the rows added, or one row, taken so many times where that
+ * is more than once, and the row taken off it, less; into how many equal parts that is shared, and
+ * the row then taken off one part, or the row that part is taken off, if any.
  */
 export type ToldJoined = {
   readonly joined: readonly number[];
+  readonly times?: number;
   readonly less?: number;
   readonly shared: number;
   readonly off?: number;
@@ -361,8 +362,8 @@ const askedFirst = (told: readonly ToldJoined[], asked: readonly Item[]): ToldJo
  * whole, where that leaves one shape. Else the fewest rows added, the first in the scene's order: their
  * sum alone, then each equal part of it, alone, with one row taken off it, or taken off one row; of a
  * sum only a part is worth taking a row off. Else one row less another, or an equal part of that, with
- * one row taken off it, or taken off one row. Of each a shape asked first, as a solution goes.
- * Undefined where none tells a shape.
+ * one row taken off it, or taken off one row. Last, one row taken two or three times less another.
+ * Of each a shape asked first, as a solution goes. Undefined where none tells a shape.
  */
 export function toldByJoining(
   open: readonly Open[],
@@ -390,7 +391,46 @@ export function toldByJoining(
     const first = askedFirst(told, asked);
     if (first !== undefined) return first;
   }
-  return askedFirst(less.beside, asked);
+  return askedFirst(less.beside, asked) ?? askedFirst(toldByTimes(open), asked);
+}
+
+/**
+ * What one row, taken so many times, has more than another; undefined where it does not hold the
+ * other whole or nothing is left. A row that takes a shape away is no part of another, though the two
+ * may differ by one shape.
+ */
+function moreIn(whole: Open, times: number, taken: Open): Sum | undefined {
+  const left = plus(plus(NOTHING, whole, times), taken, -1);
+  const counts = [...left.counts.values()];
+  const adds = [...taken.counts.values()].every((n) => n > 0);
+  return whole === taken || !adds || counts.length === 0 || counts.some((n) => n < 0)
+    ? undefined
+    : left;
+}
+
+/** The most times the telling takes a row to take another off it. */
+const maxTimes = 3;
+
+/**
+ * The shapes that one row taken two times, then three, less another tells alone: a square and three
+ * circles, twice, hold two squares and a circle whole, and five circles are left. In the scene's
+ * order of the rows.
+ */
+function toldByTimes(open: readonly Open[]): readonly ToldJoined[] {
+  const told: ToldJoined[] = [];
+  for (let times = 2; times <= maxTimes; times += 1) {
+    for (const whole of open) {
+      for (const taken of open) {
+        const left = moreIn(whole, times, taken);
+        const only = left === undefined ? undefined : shapeIn(left);
+        if (left === undefined || only === undefined) continue;
+        const [shared] = left.counts.values();
+        const rows = { joined: [whole.row], times, less: taken.row };
+        told.push({ ...rows, shared: shared as number, ...only });
+      }
+    }
+  }
+  return told;
 }
 
 /**
@@ -407,14 +447,12 @@ function toldByLess(open: readonly Open[]): {
   const beside: ToldJoined[] = [];
   for (const whole of open) {
     for (const taken of open) {
-      const left = plus(whole, taken, -1);
-      const counts = [...left.counts.values()];
-      // A row that takes a shape away is no part of another, though the two may differ by one shape.
-      const adds = [...taken.counts.values()].every((n) => n > 0);
-      if (whole === taken || !adds || counts.length === 0 || counts.some((n) => n < 0)) continue;
+      const left = moreIn(whole, 1, taken);
+      if (left === undefined) continue;
       const rows = { joined: [whole.row], less: taken.row };
       const only = shapeIn(left);
-      if (only !== undefined) alone.push({ ...rows, shared: counts[0] as number, ...only });
+      const [shared] = left.counts.values();
+      if (only !== undefined) alone.push({ ...rows, shared: shared as number, ...only });
       for (const { shared, part } of shares(left)) {
         for (const row of open) {
           const off = shapeIn(plus(part, row, -1));

@@ -1,0 +1,146 @@
+{
+  "description": "The task shape-sums-chalk-diamond-minus-heart of Сам with the row of options: a blue diamond + a pink heart = 450, the diamond − the heart = 110, the \"?\" the heart; the box 170, 225, 280, 340 and 560. The two rows added are two diamonds, 560, and the heart is 450 less one of them, the key, 170, the module's.",
+  "scene": {
+    "things": {
+      "diamond": {
+        "shape": "diamond",
+        "color": "blue"
+      },
+      "heart": {
+        "shape": "heart",
+        "color": "pink"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "diamond"
+          },
+          {
+            "thing": "heart"
+          }
+        ],
+        "right": [
+          {
+            "number": 450
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "diamond"
+          },
+          {
+            "thing": "heart",
+            "minus": true
+          }
+        ],
+        "right": [
+          {
+            "number": 110
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [170, 225, 280, 340, 560],
+    "goal": {
+      "weight": [
+        {
+          "thing": "heart"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 225
+        },
+        "state": {
+          "chosen": 225,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 280
+        },
+        "state": {
+          "chosen": 280,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 340
+        },
+        "state": {
+          "chosen": 340,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 560
+        },
+        "state": {
+          "chosen": 560,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 170
+        },
+        "state": {
+          "chosen": 170,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 170,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2],
+          "shared": 2,
+          "from": 1,
+          "thing": "heart",
+          "number": 170
+        },
+        {
+          "row": 1,
+          "thing": "diamond",
+          "number": 280
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "description": "The task shape-sums-toy-safe-number of Сам with the row of options: an orange square + three blue circles = 710, two squares + a circle = 820, the \"?\" a square and a circle together; the box 120, 310, 350, 470 and 600. Neither row holds the other whole, and the rows added tell nothing, so the witness takes row 1 twice, 1420, and row 2 off it: five circles, 600, one 120. The square is 350, and the key, 470, the module's.",
+  "scene": {
+    "things": {
+      "square": {
+        "shape": "square",
+        "color": "orange"
+      },
+      "circle": {
+        "shape": "circle",
+        "color": "blue"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "square"
+          },
+          {
+            "thing": "circle",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 710
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "square",
+            "count": 2
+          },
+          {
+            "thing": "circle"
+          }
+        ],
+        "right": [
+          {
+            "number": 820
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [120, 310, 350, 470, 600],
+    "goal": {
+      "weight": [
+        {
+          "thing": "square"
+        },
+        {
+          "thing": "circle"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 120
+        },
+        "state": {
+          "chosen": 120,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 310
+        },
+        "state": {
+          "chosen": 310,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 350
+        },
+        "state": {
+          "chosen": 350,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 600
+        },
+        "state": {
+          "chosen": 600,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 470
+        },
+        "state": {
+          "chosen": 470,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 470,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1],
+          "times": 2,
+          "less": 2,
+          "shared": 5,
+          "thing": "circle",
+          "number": 120
+        },
+        {
+          "row": 1,
+          "thing": "square",
+          "number": 350
+        }
+      ]
+    }
+  }
+}

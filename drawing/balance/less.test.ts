@@ -118,7 +118,7 @@ describe("the button that shares the new row", () => {
 describe("the parts of a row less a row", () => {
   test("are the kind's in every state, the button hidden or not", () => {
     for (const state of STATES) {
-      for (const hidden of [[], ["share"], ["number-24"]]) {
+      for (const hidden of [[], ["share"], ["number-30"]]) {
         const ids = parts(key, hidden, state).map((p) => p.id);
         for (const width of [298, 634]) {
           const l = layout(key, width, "en", hidden, state);
@@ -162,6 +162,6 @@ describe("the parts of a row less a row", () => {
   });
 
   test("take the solver's numbers, told by the row less the row", () => {
-    expect(valuesShown(key)).toMatchObject({ values: { circle: 12, triangle: 24 } });
+    expect(valuesShown(key)).toMatchObject({ values: { circle: 12, triangle: 30 } });
   });
 });

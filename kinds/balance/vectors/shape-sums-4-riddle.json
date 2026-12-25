@@ -1,24 +1,24 @@
 {
-  "description": "Загадка of grade 4's lesson shape-sums, \"Which number is the circle?\", as its map writes it: a triangle + a circle = 20, the triangle + three circles = 36, with no place of a new row and nothing taken off. No row tells a shape alone, so the witness takes row 1 off row 2: two circles together 16, one 8. The numbers 12 and 16 wrong, 8 right.",
+  "description": "Загадка of grade 4's lesson shape-sums, \"Which number is the square?\": a yellow star + a green square = 20, the star + three squares = 36, with no place of a new row. No row tells a shape alone, so the witness takes row 1 off row 2: two squares together 16, one 8. The numbers 16, 10 and 12 wrong, 8 right. A row is taken into the new one on no scene that lays no place for it.",
   "scene": {
     "things": {
-      "triangle": {
-        "shape": "triangle",
-        "color": "red"
+      "star": {
+        "shape": "star",
+        "color": "yellow"
       },
-      "circle": {
-        "shape": "circle",
-        "color": "blue"
+      "square": {
+        "shape": "square",
+        "color": "green"
       }
     },
     "balances": [
       {
         "left": [
           {
-            "thing": "triangle"
+            "thing": "star"
           },
           {
-            "thing": "circle"
+            "thing": "square"
           }
         ],
         "right": [
@@ -31,10 +31,10 @@
       {
         "left": [
           {
-            "thing": "triangle"
+            "thing": "star"
           },
           {
-            "thing": "circle",
+            "thing": "square",
             "count": 3
           }
         ],
@@ -46,11 +46,11 @@
         "tilt": "level"
       }
     ],
-    "box": [8, 12, 16, 18],
+    "box": [8, 10, 12, 16],
     "goal": {
       "weight": [
         {
-          "thing": "circle"
+          "thing": "square"
         }
       ]
     }
@@ -79,6 +79,17 @@
       },
       {
         "move": {
+          "choose": 10
+        },
+        "state": {
+          "chosen": 10,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
           "choose": 12
         },
         "state": {
@@ -99,6 +110,20 @@
         },
         "goal": true
       }
+    ],
+    [
+      {
+        "move": {
+          "join": 2
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "refused": "op-not-in-scene"
+      }
     ]
   ],
   "proof": {
@@ -110,12 +135,12 @@
           "joined": [2],
           "less": 1,
           "shared": 2,
-          "thing": "circle",
+          "thing": "square",
           "number": 8
         },
         {
           "row": 1,
-          "thing": "triangle",
+          "thing": "star",
           "number": 12
         }
       ]

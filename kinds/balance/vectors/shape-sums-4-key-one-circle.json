@@ -1,5 +1,5 @@
 {
-  "description": "The second step's goal of Ключ of grade 4's lesson shape-sums: the new row holds one circle, met by the share of the four that row 1 off row 2 leaves.",
+  "description": "Step 3 of Ключ of grade 4's lesson shape-sums, its own goal: the new row holds one circle, met by the share of the four that row 1 off row 2 leaves, and not by the four, by row 1 put back, nor by an empty new row.",
   "scene": {
     "things": {
       "triangle": {
@@ -25,7 +25,7 @@
         ],
         "right": [
           {
-            "number": 84
+            "number": 96
           }
         ],
         "tilt": "level"
@@ -43,13 +43,13 @@
         ],
         "right": [
           {
-            "number": 132
+            "number": 144
           }
         ],
         "tilt": "level"
       }
     ],
-    "box": [12, 24, 36, 48],
+    "box": [12, 24, 30, 36, 60],
     "join": "less",
     "goal": {
       "joined": [
@@ -128,6 +128,106 @@
           }
         },
         "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [1],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [2],
+            "off": [1],
+            "shared": 4
+          }
+        },
+        "goal": true
       }
     ]
   ],

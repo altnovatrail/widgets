@@ -1,0 +1,152 @@
+{
+  "description": "The task shape-sums-picnic-basket-pear of Сам with the row of options, two balances of weights in grams: a basket + a lemon + two pears = 720, the same with three pears = 870, the \"?\" the pear; the box 150, 180, 290, 360 and 420. Row 1 off row 2 leaves one pear, the key, 150, the module's; the basket and the lemon stay untold.",
+  "scene": {
+    "things": {
+      "basket": {
+        "picture": "basket",
+        "name": "basket"
+      },
+      "lemon": {
+        "picture": "lemon",
+        "name": "lemon"
+      },
+      "pear": {
+        "picture": "pear",
+        "name": "pear"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "basket"
+          },
+          {
+            "thing": "lemon"
+          },
+          {
+            "thing": "pear",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 720
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "basket"
+          },
+          {
+            "thing": "lemon"
+          },
+          {
+            "thing": "pear",
+            "count": 3
+          }
+        ],
+        "right": [
+          {
+            "number": 870
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [150, 180, 290, 360, 420],
+    "goal": {
+      "weight": [
+        {
+          "thing": "pear"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 180
+        },
+        "state": {
+          "chosen": 180,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 290
+        },
+        "state": {
+          "chosen": 290,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 360
+        },
+        "state": {
+          "chosen": 360,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 420
+        },
+        "state": {
+          "chosen": 420,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 150
+        },
+        "state": {
+          "chosen": 150,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [2],
+          "less": 1,
+          "shared": 1,
+          "thing": "pear",
+          "number": 150
+        }
+      ]
+    }
+  }
+}

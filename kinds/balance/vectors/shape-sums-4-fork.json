@@ -1,25 +1,25 @@
 {
-  "description": "Развилка of grade 4's lesson shape-sums, \"What does the 30 stand for?\": two triangles + a circle = 50, three triangles + two circles = 80, the \"?\" the triangle; the box 10, 15, 20 and 30. Row 1 off row 2 leaves a triangle and a circle, 30, two shapes, and taken off row 1 that leaves a triangle, 20. A triangle's number is supposed in both rows at once: 30 keeps neither level, 20 both. Then the number: 30 and 10 wrong, 20 right.",
+  "description": "Развилка of grade 4's lesson shape-sums, \"What makes the 30?\": two purple diamonds + a pink heart = 50, three diamonds + two hearts = 80, the \"?\" the diamond; the box 10, 15, 20 and 30. Row 1 off row 2 leaves a diamond and a heart, 30, two shapes, and taken off row 1 that leaves a diamond, 20. The fork's options play a move each from the start: a diamond supposed 30, or 15, which each breaks both rows, and the number 30 chosen, which the step hides and which supposes nothing; chosen after a supposition it leaves that where it is. Then the number: 30, 15 and 10 wrong, 20 right.",
   "scene": {
     "things": {
-      "triangle": {
-        "shape": "triangle",
-        "color": "red"
+      "diamond": {
+        "shape": "diamond",
+        "color": "purple"
       },
-      "circle": {
-        "shape": "circle",
-        "color": "blue"
+      "heart": {
+        "shape": "heart",
+        "color": "pink"
       }
     },
     "balances": [
       {
         "left": [
           {
-            "thing": "triangle",
+            "thing": "diamond",
             "count": 2
           },
           {
-            "thing": "circle"
+            "thing": "heart"
           }
         ],
         "right": [
@@ -32,11 +32,11 @@
       {
         "left": [
           {
-            "thing": "triangle",
+            "thing": "diamond",
             "count": 3
           },
           {
-            "thing": "circle",
+            "thing": "heart",
             "count": 2
           }
         ],
@@ -53,7 +53,7 @@
     "goal": {
       "weight": [
         {
-          "thing": "triangle"
+          "thing": "diamond"
         }
       ]
     }
@@ -73,7 +73,7 @@
       {
         "move": {
           "suppose": {
-            "shape": "triangle",
+            "shape": "diamond",
             "number": 30
           }
         },
@@ -82,7 +82,7 @@
           "values": {},
           "taken": {},
           "supposed": {
-            "shape": "triangle",
+            "shape": "diamond",
             "number": 30
           }
         },
@@ -91,8 +91,8 @@
       {
         "move": {
           "suppose": {
-            "shape": "triangle",
-            "number": 20
+            "shape": "diamond",
+            "number": 15
           }
         },
         "state": {
@@ -100,8 +100,8 @@
           "values": {},
           "taken": {},
           "supposed": {
-            "shape": "triangle",
-            "number": 20
+            "shape": "diamond",
+            "number": 15
           }
         },
         "goal": false
@@ -115,9 +115,35 @@
           "values": {},
           "taken": {},
           "supposed": {
-            "shape": "triangle",
-            "number": 20
+            "shape": "diamond",
+            "number": 15
           }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 30
+        },
+        "state": {
+          "chosen": 30,
+          "values": {},
+          "taken": {},
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 15
+        },
+        "state": {
+          "chosen": 15,
+          "values": {},
+          "taken": {},
+          "supposed": null
         },
         "goal": false
       },
@@ -129,10 +155,7 @@
           "chosen": 10,
           "values": {},
           "taken": {},
-          "supposed": {
-            "shape": "triangle",
-            "number": 20
-          }
+          "supposed": null
         },
         "goal": false
       },
@@ -144,10 +167,7 @@
           "chosen": 20,
           "values": {},
           "taken": {},
-          "supposed": {
-            "shape": "triangle",
-            "number": 20
-          }
+          "supposed": null
         },
         "goal": true
       }
@@ -156,7 +176,7 @@
       {
         "move": {
           "suppose": {
-            "shape": "circle",
+            "shape": "heart",
             "number": 30
           }
         },
@@ -165,7 +185,7 @@
           "values": {},
           "taken": {},
           "supposed": {
-            "shape": "circle",
+            "shape": "heart",
             "number": 30
           }
         },
@@ -174,7 +194,7 @@
       {
         "move": {
           "suppose": {
-            "shape": "circle",
+            "shape": "heart",
             "number": 10
           }
         },
@@ -183,8 +203,26 @@
           "values": {},
           "taken": {},
           "supposed": {
-            "shape": "circle",
+            "shape": "heart",
             "number": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "shape": "diamond",
+            "number": 20
+          }
+        },
+        "state": {
+          "chosen": null,
+          "values": {},
+          "taken": {},
+          "supposed": {
+            "shape": "diamond",
+            "number": 20
           }
         },
         "goal": false
@@ -201,12 +239,12 @@
           "less": 1,
           "shared": 1,
           "from": 1,
-          "thing": "triangle",
+          "thing": "diamond",
           "number": 20
         },
         {
           "row": 1,
-          "thing": "circle",
+          "thing": "heart",
           "number": 10
         }
       ]
