@@ -1,0 +1,138 @@
+{
+  "description": "Steps 2 to 4 of the key of the lesson ages, grade 4: the year when Gran is 4 times as old as Sam, her bar 4 parts and his 1. The gap is 48 still and covers 3 parts, so a part is 16. 12 is 48 shared by 4 parts, 19 is Gran's age of now shared by 3, 48 is the 3 parts together.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "sam",
+          "label": "Sam",
+          "units": 1
+        },
+        {
+          "id": "gran",
+          "label": "Gran",
+          "units": 4
+        }
+      ],
+      "braces": [
+        {
+          "more": "gran",
+          "than": "sam",
+          "number": 48
+        },
+        {
+          "over": "gran",
+          "from": 1,
+          "to": 1,
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [12, 16, 19, 48]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 12
+        },
+        "state": {
+          "written": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 19
+        },
+        "state": {
+          "written": 19
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 48
+        },
+        "state": {
+          "written": 48
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "written": 16
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "written": 16
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 13
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 16
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "unit": 16,
+      "bars": {
+        "sam": 16,
+        "gran": 64
+      }
+    }
+  }
+}

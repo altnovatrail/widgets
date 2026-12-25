@@ -1,0 +1,106 @@
+{
+  "description": "Step 2 of the fork of the lesson ages, grade 4: Nina was 15 in that year and is 21 now, so it was 6 years ago. 15 is her age then, 11 years ago she was 10, 36 is 15 and 21 together.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "then",
+          "label": "Nina that year",
+          "units": 1
+        },
+        {
+          "id": "now",
+          "label": "Nina now",
+          "more": 21
+        }
+      ],
+      "unit": 15,
+      "braces": [
+        {
+          "more": "now",
+          "than": "then",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "6",
+          "label": "6"
+        },
+        {
+          "id": "11",
+          "label": "11"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        },
+        {
+          "id": "36",
+          "label": "36"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "11"
+        },
+        "state": {
+          "chosen": "11"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "36"
+        },
+        "state": {
+          "chosen": "36"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "6"
+        },
+        "state": {
+          "chosen": "6"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "unit": 15,
+      "bars": {
+        "then": 15,
+        "now": 21
+      }
+    }
+  }
+}

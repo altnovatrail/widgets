@@ -1,0 +1,118 @@
+{
+  "description": "Step 1 of the last stage of the lesson ages, grade 4, Tim and Mum again: the year when she is twice as old, so the gap, 32 without 6, is 1 part, and Tim is 26. The step hides the brace of the gap. 16 is half of Mum's age of now, 13 half of the gap, 52 her 2 parts together.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tim",
+          "label": "Tim",
+          "units": 1
+        },
+        {
+          "id": "mum",
+          "label": "Mum",
+          "units": 2
+        }
+      ],
+      "braces": [
+        {
+          "more": "mum",
+          "than": "tim",
+          "number": 26
+        },
+        {
+          "over": "mum",
+          "from": 1,
+          "to": 1,
+          "number": "?"
+        }
+      ]
+    },
+    "operations": {
+      "write": {
+        "numbers": [13, 16, 26, 52]
+      }
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "written": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "write": 16
+        },
+        "state": {
+          "written": 16
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 13
+        },
+        "state": {
+          "written": 13
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 52
+        },
+        "state": {
+          "written": 52
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "write": 26
+        },
+        "state": {
+          "written": 26
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "write": 26
+        },
+        "state": {
+          "written": 26
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "write": 26
+        },
+        "state": {
+          "written": null
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 26,
+    "asks": "value",
+    "witness": {
+      "unit": 26,
+      "bars": {
+        "tim": 26,
+        "mum": 52
+      }
+    }
+  }
+}

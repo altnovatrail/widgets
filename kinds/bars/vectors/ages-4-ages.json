@@ -1,0 +1,104 @@
+{
+  "description": "Step 1 of the key of the lesson ages, grade 4: Sam is 9 now and Gran 57, so she is 48 years older. 57 is her own age, 66 both ages together, 52 makes 61 with 9.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "sam",
+          "label": "Sam",
+          "more": 9
+        },
+        {
+          "id": "gran",
+          "label": "Gran",
+          "more": 57
+        }
+      ],
+      "braces": [
+        {
+          "more": "gran",
+          "than": "sam",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "48",
+          "label": "48"
+        },
+        {
+          "id": "52",
+          "label": "52"
+        },
+        {
+          "id": "57",
+          "label": "57"
+        },
+        {
+          "id": "66",
+          "label": "66"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "57"
+        },
+        "state": {
+          "chosen": "57"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "66"
+        },
+        "state": {
+          "chosen": "66"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "52"
+        },
+        "state": {
+          "chosen": "52"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "48"
+        },
+        "state": {
+          "chosen": "48"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "sam": 9,
+        "gran": 57
+      }
+    }
+  }
+}

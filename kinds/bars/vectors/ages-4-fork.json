@@ -1,0 +1,96 @@
+{
+  "description": "Step 1 of the fork of the lesson ages, grade 4: the year when Dad was 3 times as old as Nina, and 30 years older as he is now. The scene has no \"?\" and no goal, so that a number supposed tells no answer. 10 in a part, 30 shared by 3, makes the gap 20, and 17, Dad's age of now shared by 3, makes it 34: each breaks the brace of the 30; 15, 30 shared by the 2 parts of the gap, fits.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "nina",
+          "label": "Nina",
+          "units": 1
+        },
+        {
+          "id": "dad",
+          "label": "Dad",
+          "units": 3
+        }
+      ],
+      "braces": [
+        {
+          "more": "dad",
+          "than": "nina",
+          "number": 30
+        }
+      ]
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "unit": 10
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 10
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 17
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 17
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "unit": 15
+          }
+        },
+        "state": {
+          "supposed": {
+            "unit": 15
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "6"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "write": 15
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

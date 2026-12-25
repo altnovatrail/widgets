@@ -1,0 +1,106 @@
+{
+  "description": "Steps 2 and 3 of the last stage of the lesson ages, grade 4: Tim is 6 now and 26 in that year, 20 years on. 26 is his age then, in 10 years he is 16 alone, 32 is 6 and 26 together. Step 3 hides the options.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "now",
+          "label": "Tim now",
+          "more": 6
+        },
+        {
+          "id": "then",
+          "label": "Tim that year",
+          "units": 1
+        }
+      ],
+      "unit": 26,
+      "braces": [
+        {
+          "more": "then",
+          "than": "now",
+          "number": "?"
+        }
+      ],
+      "options": [
+        {
+          "id": "10",
+          "label": "10"
+        },
+        {
+          "id": "20",
+          "label": "20"
+        },
+        {
+          "id": "26",
+          "label": "26"
+        },
+        {
+          "id": "32",
+          "label": "32"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "26"
+        },
+        "state": {
+          "chosen": "26"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "10"
+        },
+        "state": {
+          "chosen": "10"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "32"
+        },
+        "state": {
+          "chosen": "32"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "20"
+        },
+        "state": {
+          "chosen": "20"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 20,
+    "asks": "value",
+    "witness": {
+      "unit": 26,
+      "bars": {
+        "now": 6,
+        "then": 26
+      }
+    }
+  }
+}
