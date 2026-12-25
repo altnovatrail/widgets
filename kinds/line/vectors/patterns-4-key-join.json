@@ -1,5 +1,5 @@
 {
-  "description": "The step of the key that joins the cards, with no options under them: every pair from the ends inward meets the goal of the row's sum, 116, and a pair of other cards does not.",
+  "description": "The key's third step, with no options under the cards: two pairs are joined by the step's view, and every pair from the ends inward meets the goal of the row's sum, 116. Neighbours joined, every other card joined, or a pair parted do not.",
   "scene": {
     "line": {
       "places": 8,
@@ -100,6 +100,122 @@
         "state": {
           "posts": [],
           "pairs": [[2, 7], [3, 6], [4, 5]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [4, 5]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 4], [5, 6]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 5], [4, 6]]
         },
         "goal": false
       }

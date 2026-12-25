@@ -1,0 +1,46 @@
+{
+  "description": "The first task of the stage solved alone in grade 4's lesson of patterns, the twin of patterns-eight-paper-flower-garlands: 5, 9 and 13 flowers on the first three garlands; the goal asks the flowers of eight, four pairs of 38, 152.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n5": {
+          "card": 5
+        },
+        "n9": {
+          "card": 9
+        },
+        "n13": {
+          "card": 13
+        }
+      },
+      "holds": ["n5", "n9", "n13"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 8
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 152,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [5, 9, 13]
+    }
+  }
+}

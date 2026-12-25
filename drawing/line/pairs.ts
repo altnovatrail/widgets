@@ -35,8 +35,9 @@ export const pairPart = ([a, b]: Pair): string => `pair-${a}-${b}`;
 
 /**
  * The level of each pair, 0 the lowest: the one its two cards' distance gives, or, where a pair laid
- * lower down the list has it over the same cards, the nearest one free. The pairs from the ends
- * inward each have their own.
+ * lower down the list has it over the same cards, the nearest one free: over the pairs laid within
+ * it while there is such a one, and the lower of two as near, so that two short pairs that cross
+ * leave the longer ones over them where they lay. The pairs from the ends inward each have their own.
  */
 function levelled(line: Line, pairs: readonly Pair[]): readonly (readonly [Pair, number])[] {
   const laid: [Pair, number][] = [];
@@ -45,9 +46,12 @@ function levelled(line: Line, pairs: readonly Pair[]): readonly (readonly [Pair,
     const [a, b] = pair;
     const own = Math.floor((b - a) / 2);
     const taken = laid.flatMap(([[c, d], level]) => (a < d && c < b ? [level] : []));
-    const free = levels
-      .filter((level) => !taken.includes(level))
-      .sort((one, other) => Math.abs(one - own) - Math.abs(other - own) || other - one);
+    const within = laid.flatMap(([[c, d], level]) => (a < c && d < b ? [level] : []));
+    const open = levels.filter((level) => !taken.includes(level));
+    const over = open.filter((level) => within.every((under) => under < level));
+    const free = (over.length > 0 ? over : open).sort(
+      (one, other) => Math.abs(one - own) - Math.abs(other - own) || one - other,
+    );
     // Every pair has two cards of its own, so there are never more pairs than levels.
     laid.push([pair, free[0] ?? own]);
   }

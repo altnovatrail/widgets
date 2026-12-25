@@ -1,5 +1,5 @@
 {
-  "description": "The fork of grade 4's lesson of patterns: five cards 5, 8, 11, 14, 17 have a middle that no other card pairs. Each option supposes its pairs: two and the middle left out, 44; three, the middle joined with itself, 66; or two and the middle alone, 55.",
+  "description": "The fork of grade 4's lesson of patterns: five cards 5, 8, 11, 14, 17 have a middle that no other card pairs. Each option supposes its pairs: three, the middle joined with itself, 66; two and the middle alone, 55; or two and the middle left out, 44. The sum is asked on the next scene, the row on the same places.",
   "scene": {
     "line": {
       "places": 5,
@@ -19,33 +19,21 @@
         },
         "n17": {
           "card": 17
-        },
-        "n44": {
-          "card": 44
-        },
-        "n55": {
-          "card": 55
-        },
-        "n66": {
-          "card": 66
         }
       },
       "holds": ["n5", "n8", "n11", "n14", "n17"],
-      "box": ["n44", "n55", "n66"],
       "numbers": "none",
       "pairs": true
     },
     "operations": {
-      "suppose": {},
-      "pair": {}
+      "suppose": {}
     }
   },
   "seed": "0",
   "start": {
     "state": {
       "posts": [],
-      "supposed": null,
-      "pairs": []
+      "supposed": null
     },
     "goal": false
   },
@@ -54,21 +42,6 @@
       {
         "move": {
           "suppose": {
-            "pairs": 2
-          }
-        },
-        "state": {
-          "posts": [],
-          "supposed": {
-            "pairs": 2
-          },
-          "pairs": []
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "suppose": {
             "pairs": 3
           }
         },
@@ -76,8 +49,7 @@
           "posts": [],
           "supposed": {
             "pairs": 3
-          },
-          "pairs": []
+          }
         },
         "goal": false
       },
@@ -93,8 +65,7 @@
           "supposed": {
             "pairs": 2,
             "alone": true
-          },
-          "pairs": []
+          }
         },
         "goal": false
       },
@@ -110,8 +81,21 @@
           "supposed": {
             "pairs": 2,
             "alone": true
-          },
-          "pairs": []
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "pairs": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "pairs": 2
+          }
         },
         "goal": false
       }
@@ -169,8 +153,7 @@
           "posts": [],
           "supposed": {
             "pairs": 1
-          },
-          "pairs": []
+          }
         },
         "goal": false
       }

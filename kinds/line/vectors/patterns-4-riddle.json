@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of grade 4's lesson of patterns: six buckets hold 6, 10, 14 … 26 balls; how many are there in all? Three pairs of 32, 96. The cards 78, one step too few in a pair, and 32, one pair alone, are no answer; the learner's guess is a tap on a card.",
+  "description": "The riddle of grade 4's lesson of patterns: six buckets hold 6, 10, 14 … 26 balls; how many are there in all? Three pairs of 32, 96. The other cards are two pairs, 64, and the pair's sum once for each bucket, 192; the learner's guess is a tap on a card.",
   "scene": {
     "line": {
       "places": 6,
@@ -23,21 +23,18 @@
         "n26": {
           "card": 26
         },
-        "n32": {
-          "card": 32
+        "c64": {
+          "card": 64
         },
-        "n90": {
-          "card": 90
-        },
-        "n96": {
+        "c96": {
           "card": 96
         },
-        "n192": {
+        "c192": {
           "card": 192
         }
       },
       "holds": ["n6", "n10", "n14", "n18", "n22", "n26"],
-      "box": ["n32", "n90", "n96", "n192"],
+      "box": ["c64", "c96", "c192"],
       "numbers": "none"
     },
     "operations": {
@@ -61,17 +58,17 @@
     [
       {
         "move": {
-          "choose": "n192"
+          "choose": "c192"
         },
         "state": {
           "posts": [],
-          "chosen": "n192"
+          "chosen": "c192"
         },
         "goal": false
       },
       {
         "move": {
-          "choose": "n192"
+          "choose": "c192"
         },
         "state": {
           "posts": [],
@@ -81,11 +78,11 @@
       },
       {
         "move": {
-          "choose": "n96"
+          "choose": "c96"
         },
         "state": {
           "posts": [],
-          "chosen": "n96"
+          "chosen": "c96"
         },
         "goal": true
       }

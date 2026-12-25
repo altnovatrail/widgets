@@ -1,0 +1,60 @@
+{
+  "description": "The key of grade 4's lesson of patterns, its first step: eight cards 4, 7, 10 … 25 and what the two ends make among the options, 29, beside 21, how much more 25 is, and 28, one short. The row keeps the room of its arcs and joins no cards yet, as an arc would say the sum; the step's mark judges the card tapped, so the scene has no goal.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n13": {
+          "card": 13
+        },
+        "n16": {
+          "card": 16
+        },
+        "n19": {
+          "card": 19
+        },
+        "n22": {
+          "card": 22
+        },
+        "n25": {
+          "card": 25
+        },
+        "e21": {
+          "card": 21
+        },
+        "e28": {
+          "card": 28
+        },
+        "e29": {
+          "card": 29
+        }
+      },
+      "holds": ["n4", "n7", "n10", "n13", "n16", "n19", "n22", "n25"],
+      "box": ["e21", "e28", "e29"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

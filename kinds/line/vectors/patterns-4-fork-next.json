@@ -1,5 +1,5 @@
 {
-  "description": "The fork's second step: the row's sum is asked, 55, two pairs of 22 and the middle 11 once.",
+  "description": "The fork's second step, its two pairs joined by the step's view: the row's sum is asked, 55, two pairs of 22 and the middle 11 once, beside 44, the middle forgotten, 66, the middle twice, and 33, one pair and the middle. The step's mark judges the card tapped.",
   "scene": {
     "line": {
       "places": 5,
@@ -20,23 +20,25 @@
         "n17": {
           "card": 17
         },
-        "n44": {
+        "c33": {
+          "card": 33
+        },
+        "c44": {
           "card": 44
         },
-        "n55": {
+        "c55": {
           "card": 55
         },
-        "n66": {
+        "c66": {
           "card": 66
         }
       },
       "holds": ["n5", "n8", "n11", "n14", "n17"],
-      "box": ["n44", "n55", "n66"],
+      "box": ["c33", "c44", "c55", "c66"],
       "numbers": "none",
       "pairs": true
     },
     "operations": {
-      "choose": {},
       "pair": {}
     },
     "goal": {
@@ -49,7 +51,6 @@
   "start": {
     "state": {
       "posts": [],
-      "chosen": null,
       "pairs": []
     },
     "goal": false
@@ -62,7 +63,6 @@
         },
         "state": {
           "posts": [],
-          "chosen": null,
           "pairs": [[1, 5]]
         },
         "goal": false
@@ -73,32 +73,9 @@
         },
         "state": {
           "posts": [],
-          "chosen": null,
           "pairs": [[1, 5], [2, 4]]
         },
         "goal": false
-      },
-      {
-        "move": {
-          "choose": "n66"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n66",
-          "pairs": [[1, 5], [2, 4]]
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": "n55"
-        },
-        "state": {
-          "posts": [],
-          "chosen": "n55",
-          "pairs": [[1, 5], [2, 4]]
-        },
-        "goal": true
       }
     ]
   ],

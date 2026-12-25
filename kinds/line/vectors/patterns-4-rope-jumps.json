@@ -1,0 +1,46 @@
+{
+  "description": "The fourth task of the stage solved alone in grade 4's lesson of patterns, the twin of patterns-rope-jumps-forty-days: 6, 8 and 10 jumps on the first days; the goal asks the jumps of forty days, twenty pairs of 90, 1800.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n8": {
+          "card": 8
+        },
+        "n10": {
+          "card": 10
+        }
+      },
+      "holds": ["n6", "n8", "n10"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 1800,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 2
+      },
+      "row": [6, 8, 10]
+    }
+  }
+}

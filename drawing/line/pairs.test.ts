@@ -78,6 +78,22 @@ describe("the arcs of the pairs joined", () => {
     const y = (pairs: number[][]) =>
       at("key", { pairs }).laid.arcs.find(({ id }) => id === "pair-2-7")?.text.at.y;
     expect(y([[2, 7]])).toBe(y(ends));
+    // The key's wrong states: neighbours joined, or every other card, under two pairs from the ends.
+    for (const wrong of [
+      [
+        [3, 4],
+        [5, 6],
+      ],
+      [
+        [3, 5],
+        [4, 6],
+      ],
+    ]) {
+      const heights = (pairs: number[][]) =>
+        new Map(at("key-join", { pairs }).laid.arcs.map(({ id, text }) => [id, text.at.y]));
+      const [laid, right] = [heights([...ends.slice(0, 2), ...wrong]), heights(ends)];
+      for (const id of ["pair-1-8", "pair-2-7"]) expect(laid.get(id), id).toBe(right.get(id));
+    }
   });
 
   test("of cards that cross each lie on a level of their own", () => {
@@ -89,6 +105,17 @@ describe("the arcs of the pairs joined", () => {
     ];
     const { arcs } = at("key", { pairs }).laid;
     expect(new Set(arcs.map(({ text }) => text.at.y)).size).toBe(4);
+    // Of ten cards 4 and 9 joined over 5 and 8 keep over them, with two pairs that cross both.
+    const long = at("ten-cards", {
+      pairs: [
+        [2, 6],
+        [3, 7],
+        [4, 9],
+        [5, 8],
+      ],
+    }).laid.arcs;
+    const top = (id: string) => long.find((arc) => arc.id === id)?.text.at.y ?? Number.NaN;
+    expect(top("pair-4-9")).toBeLessThan(top("pair-5-8"));
     const apart = at("key", {
       pairs: [
         [1, 2],
