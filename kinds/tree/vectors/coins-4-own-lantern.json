@@ -1,0 +1,178 @@
+{
+  "description": "Сам of grade 4's lesson of coins, the twin of coins-lantern-fewest-from-purse: a lantern of 270 from a purse of 90 twice, 60 three times and 10 six times, four coins at the fewest, one 90 and three of 60; the 90 taken twice first needs six.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [90, 90, 60, 60, 60, 10, 10, 10, 10, 10, 10]
+        }
+      ],
+      "goods": [
+        {
+          "id": "lantern",
+          "picture": "lantern",
+          "price": 270
+        }
+      ],
+      "tray": 8
+    },
+    "moves": ["take"],
+    "goal": {
+      "coins": {
+        "ask": "fewest",
+        "good": "lantern"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [90]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 60]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 60, 60]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.5"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 60, 60, 60]
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [90]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 90]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 90, 60]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 90, 60, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.7"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 90, 60, 10, 10]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.8"
+        },
+        "state": {
+          "taken": {
+            "purse": [90, 90, 60, 10, 10, 10]
+          }
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "take": "purse.1"
+        },
+        {
+          "take": "purse.3"
+        },
+        {
+          "take": "purse.3"
+        },
+        {
+          "take": "purse.3"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "taken": {
+          "purse": [90, 60, 60, 60]
+        }
+      }
+    ]
+  }
+}

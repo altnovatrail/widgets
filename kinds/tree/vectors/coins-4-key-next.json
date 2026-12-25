@@ -1,0 +1,167 @@
+{
+  "description": "Ключ of grade 4's lesson of coins, step 2: the scene of step 1 with the numbers of its own question, how many fives go beside three tens. The view keeps the first way and lays three tens in the tray, which pay nothing yet.",
+  "scene": {
+    "coins": {
+      "strip": [10, 5],
+      "tray": 10,
+      "table": 7
+    },
+    "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
+      {
+        "id": "2",
+        "label": "2"
+      },
+      {
+        "id": "3",
+        "label": "3"
+      },
+      {
+        "id": "5",
+        "label": "5"
+      }
+    ],
+    "moves": ["take", "keep"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 45
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-5"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10, 10, 5]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[4, 1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10]
+          },
+          "kept": [[4, 1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10]
+          },
+          "kept": [[4, 1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "strip-10"
+        },
+        "state": {
+          "taken": {
+            "strip": [10, 10, 10]
+          },
+          "kept": [[4, 1]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "refused": "not-price"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 5,
+    "asks": "value",
+    "witness": {
+      "coins": [10, 5],
+      "ways": [[4, 1], [3, 3], [2, 5], [1, 7], [0, 9]]
+    }
+  }
+}

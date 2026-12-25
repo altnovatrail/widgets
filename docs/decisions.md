@@ -6609,13 +6609,13 @@
 - a table with exactly as many lines as ways, or `"ways": true` for one the widget sizes — the empty lines, or the size, tell the answer;
 - a line as the list of its coins, `[10, 10, 10, 5, 5]` — two orders of one way are two lists, and the columns of the lesson's table are the counts;
 - the lines in the order kept — a step would have to accept every order of two lines, and the table would not show the gap;
-- a goal "a payment with so many of the biggest coin" for the steps of the key — a step compares the state `kept` as it does any other;
+- a goal "a payment with so many of the biggest coin" for the steps of the key — the first ways are asked as numbers, and the state a step expects is the whole table, which meets the goal of the scene;
 - a line removed by a tap — undo takes back the last way, and no wrong line ever stands;
 - the ways the purse cannot pay taken by a tap — a purse gives no coin it has not, and the option of the fork is the only one that supposes it;
 - the search as the source of the key — the number is read off the coins, so that a tray or a move left out of a scene changes no answer;
 - the table under the tray — a phone's sheet would show the tray or the lines, never both.
 
-— *Consequence:* `kinds/tree/table.ts`, `coins.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `tree.schema.json`, `tree.handles.json`, the vectors `coins-4-…`, `tree-table-cases` and the refusals; `drawing/tree/tableLayout.ts`, `coinsLayout.ts`, `coinsShown.ts`, `coinsShowings.ts`, `showings.ts`, `gesture.ts`, `modes.ts`, `handles.ts`, `text.ts`, `sample.ts`, `treeDrawing.ts`, `play.engines.ts`, `style.css`; their tests, `kinds/tree/table.test.ts` and `drawing/tree/table.test.ts` among them; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/tree/table.ts`, `coins.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `tree.schema.json`, `tree.handles.json`, the vectors `coins-4-…`, `tree-coins-ways-…`, `tree-table-cases` and the refusals; `drawing/tree/tableLayout.ts`, `coinsLayout.ts`, `coinsShown.ts`, `coinsShowings.ts`, `showings.ts`, `gesture.ts`, `modes.ts`, `handles.ts`, `text.ts`, `sample.ts`, `treeDrawing.ts`, `play.engines.ts`, `style.css`; their tests, `kinds/tree/table.test.ts` and `drawing/tree/table.test.ts` among them; `docs/architecture.md`; `run/DEBT.md`.
 
 ## Two clocks that part, and a month whose 1st is laid, of `cycle`
 

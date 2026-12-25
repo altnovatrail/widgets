@@ -396,7 +396,7 @@ bundleInEngines("tree", (on) => {
     "keeps the ways of the key by taps, says why a payment is none, and moves nothing",
     slow,
     async () => {
-      await open(named("coins-4-key.json").scene);
+      await open(named("tree-coins-ways-forty.json").scene);
       const f = await frame();
       const wide = await frameWidth(tab, "298px");
       try {

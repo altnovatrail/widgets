@@ -1,7 +1,14 @@
 {
-  "description": "The lesson's Загадка of the fourth year: 50 in coins of 20 and 10, as many of each as it takes, three ways, 2 and 1, 1 and 3, none and 5; the numbers alone take a tap, and no table stands, so nothing on the sheet lists the ways.",
+  "description": "Загадка of grade 4's lesson of coins: a magnet of 50 on its shelf and coins of 20 and 10, as many of each as it takes, three ways, 2 and 1, 1 and 3, none and 5; the numbers alone take a tap, and no table stands, so nothing on the sheet lists the ways.",
   "scene": {
     "coins": {
+      "goods": [
+        {
+          "id": "magnet",
+          "picture": "magnet",
+          "price": 50
+        }
+      ],
       "strip": [20, 10]
     },
     "options": [
@@ -26,7 +33,7 @@
     "goal": {
       "coins": {
         "ask": "ways",
-        "price": 50
+        "good": "magnet"
       }
     }
   },

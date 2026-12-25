@@ -25,9 +25,9 @@ import { sharedWidth, TABLE_SIZES } from "./tableLayout.ts";
 import { keepRefused, keepWords } from "./text.ts";
 import { namedCoins, overlap, PANEL, sceneOf, WIDTHS, within } from "./vectors.fixture.ts";
 
-const key = namedCoins("coins-4-key");
+const key = namedCoins("tree-coins-ways-forty");
 const fork = namedCoins("coins-4-fork");
-const hundred = namedCoins("coins-4-own-hundred");
+const hundred = namedCoins("tree-coins-ways-hundred");
 const riddle = namedCoins("coins-4-riddle");
 /** The most a table holds: four kinds, ten lines, a tray of ten and four options. */
 const full = sceneOf({

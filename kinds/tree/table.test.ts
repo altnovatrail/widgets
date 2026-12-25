@@ -1,9 +1,7 @@
 // The table of the ways to pay on the rules of tree: which counts of coins are ways and in which
 // order, a payment kept as a line, a line supposed, what each is refused for, what a state from
 // outside counts as, the search a table costs, and the parts it lays; the schema against the reading
-// on the samples of both; and the fourth year's lesson on its scene vectors, whose Ключ and Развилка
-// ask what the proof finds, step by step, each question with one right answer.
-import { readFileSync } from "node:fs";
+// on the samples of both.
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, test } from "vitest";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
@@ -396,58 +394,5 @@ describe("the schema and the reading", () => {
   test.each(samples)("%s", (_, scene, schema, paths) => {
     expect(takes(scene), JSON.stringify(takes.errors)).toBe(schema);
     expect(errorsOf(scene).map(({ path }) => path)).toEqual(paths);
-  });
-});
-
-describe("the lesson of the fourth year", () => {
-  const given = (name: string): unknown =>
-    (
-      JSON.parse(
-        readFileSync(new URL(`./vectors/coins-4-${name}.json`, import.meta.url), "utf8"),
-      ) as { scene: unknown }
-    ).scene;
-
-  test.each([
-    ["riddle", 3, "3"],
-    ["key", 5, "5"],
-    ["fork", 2, "2"],
-    ["own-hundred", 6, null],
-    ["own-purse", 3, null],
-    ["own-sacks", 3, null],
-  ] as const)("%s asks %d ways, and one option alone is the count", (name, ways, option) => {
-    expect(proofJson(prove(tree, given(name), "0"))).toMatchObject({ key: ways });
-    expect(read(given(name)).answering).toBe(option);
-  });
-
-  test("Ключ steps from the most tens to none, each step a table of its own", () => {
-    const key = read(given("key"));
-    const lines = [strip(10, 10, 10, 10), strip(10, 10, 10, 5, 5), strip(10, 10, 5, 5, 5, 5)];
-    lines.push(strip(10, 5, 5, 5, 5, 5, 5), strip(5, 5, 5, 5, 5, 5, 5, 5));
-    const table = (ways: number) =>
-      reach(
-        key,
-        lines.slice(0, ways).flatMap((coins) => [...coins, KEEP]),
-      );
-    for (const ways of [1, 2, 5]) {
-      expect(table(ways)).toEqual({ taken: {}, kept: key.payments.slice(0, ways) });
-      expect(tree.meets(key, table(ways))).toBe(ways === 5);
-    }
-  });
-
-  test("Развилка supposes the ways the purse cannot pay, which its table never takes", () => {
-    const fork = read(given("fork"));
-    expect(fork.payments).toEqual([
-      [3, 0],
-      [2, 2],
-    ]);
-    for (const line of [
-      [1, 4],
-      [0, 6],
-    ]) {
-      const state = reach(fork, [{ suppose: line }]);
-      expect(state).toMatchObject({ supposed: line });
-      expect(heldOf(fork.coins as Coins, line)).toContain(false);
-      expect(refused(fork, state, KEEP)).toBe("not-price");
-    }
   });
 });

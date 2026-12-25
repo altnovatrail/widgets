@@ -1,5 +1,5 @@
 {
-  "description": "The lesson's Развилка of the fourth year: 30 from a purse of three tens and three fives, two ways, 3 and 0, 2 and 2. A way the purse cannot pay, one ten and four fives or six fives, is laid on the tray by its option's view, not by a tap, and the coins the purse lacks are told apart; it is no payment, and the next coin taken lets it go. The same way with its coins in another order stands in the table already.",
+  "description": "Развилка of grade 4's lesson of coins: 30 from a purse of three tens and three fives, two ways, 3 and 0, 2 and 2. A way the purse cannot pay, one ten and four fives or six fives, is laid on the tray by its option's view, not by a tap, and the coins the purse lacks are told apart; it is no payment, and the next coin taken lets it go. The same way with its coins in another order stands in the table already.",
   "scene": {
     "coins": {
       "holders": [
@@ -13,6 +13,10 @@
       "table": 5
     },
     "options": [
+      {
+        "id": "1",
+        "label": "1"
+      },
       {
         "id": "2",
         "label": "2"
@@ -382,6 +386,30 @@
           },
           "kept": [],
           "supposed": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": [3, 0]
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": [3, 0]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": [2, 2]
+        },
+        "state": {
+          "taken": {},
+          "kept": [],
+          "supposed": [2, 2]
         },
         "goal": false
       }
