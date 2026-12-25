@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R299.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R300.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6270,7 +6270,7 @@
 — *Rejected:*
 - a figure by the name of its growth — a staircase, a square, a cross — with its stage's number: each shape a rule of the kind's, and the next one a new version;
 - a figure as a picture of the set: its squares would be no parts and its count unknown to the solver;
-- a member of the scene that asks for the room over the hops: a scene without it would let a hop off the stage, and the steps of one row could differ;
+- a member of the scene that asks for the room over the hops of a row of figures or under braces: such a row tells by itself that its gaps are hopped, a scene without the member would let a hop off the stage, and the steps of one row could differ;
 - a gap of figures with an outline over their tops, for a flat hop: its target would lie over the figures and not on them;
 - every row of things framed so: on a row no step hops, its gaps would take the touches of its things, and the stage would grow for nothing;
 - the count told by a colour the goal names: the rule of a row reads one number of each thing;
@@ -6900,3 +6900,23 @@
 - a cross drawn aslant — at a picture's size it reads as a crossed-out cell.
 
 — *Consequence:* `kinds/cells/paper.ts`; `kinds/cells/punch.ts`; `kinds/cells/sheet.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/slant.test.ts`; `kinds/cells/layers.test.ts`; `kinds/cells/vectors/mirror-and-turn-4-*.json`, `mirror-and-turn-cells-*.json`, `paper-laid*.json`; `drawing/cells/flatSigns.ts`; `drawing/cells/text.ts`; `drawing/cells/slants.test.ts`; `drawing/cells/flatSigns.test.ts`; `template/cells-mirror-and-turn-4.engines.test.ts`; `docs/architecture.md`.
+
+## Several rows alike, and hops over posts, of `line`
+
+**R299. A line of `line` may stand for several rows alike, `"rows": 2`, from 2 to 10: a goal then counts the posts, the gaps, the cuts, the pieces and their total of all the rows, and the length of one, while the state, the moves and the panel stay those of the one line. A row of posts whose gaps a lesson's step hops over says so, `"hops": true`: its gaps are framed from place to place, with a hop's room over the posts. The schema is 1.32.**
+- **Only a greatest or a least is asked of several rows**, by `counters`: the fewest moves, and every other goal, would answer for one row.
+- **The bar shows no counter of all the rows**, and a scene may not name one: the panel draws one row and says nothing of the others.
+- **Every scene of a stage has `hops`**, the ones with no hop to make too, so that the row stands still.
+- **A row hopped over plays `post`, `choose` and `suppose` alone**: a jumper's arcs would lie where the hops do, and a fill or a cut would have no room.
+
+— *Why:* the course's fourth year asks the trees of both sides of a road and the cuts of five logs, and the lesson's one thought is that a row is worked out to its end and then taken as many times as there are rows. Without the count the solver proved one side, 7 posts of 14, and a wrong option, one side alone, is that very number. The picture shows one row, since how many there are is what the statement says and the child has to keep in mind. The hops of the lesson's first step go over a road with a single tree on it: between posts a frame is 12 CSS px wide on a phone, and a host's half circle on it is a speck between two crowns.
+
+— *Rejected:*
+- the options written as halves or fifths of themselves by the module: 13 posts and 116 coins have none that is whole;
+- a second row drawn: the statement's other side would be counted off the picture, and a phone has no height for five logs;
+- the counters of all the rows on the bar: 16 beside eight trees is the answer, and 8 beside a question of both sides is the mistake;
+- the fewest moves multiplied by the rows: the key would be no length of the path the solver shows;
+- every row of posts framed for hops: the released lessons put bars between their posts, and the frame between two posts is the bar's;
+- hops told by the row itself, as a row under braces tells them: a row of posts with no rails is the same scene whether a step puts bars or hops.
+
+— *Consequence:* `kinds/line/rows.ts` and `kinds/line/hops.ts`, new, with their tests; `kinds/line/operation.ts`; `kinds/line/posts.ts`; `kinds/line/cut.ts`; `kinds/line/line.ts`; `kinds/line/kind.ts`; `kinds/line/parts.ts`; `kinds/line/schema.ts`; `kinds/line/registry.ts`; `kinds/line/line.schema.json`; `kinds/line/vectors/posts-and-gaps-4-*.json`, `rows-*.json` and `hops-*.json`; `drawing/line/layout.ts`; `drawing/line/picture.ts`; `drawing/line/posts.ts`; `drawing/line/showing.ts`; `drawing/line/sample.ts`; `drawing/line/rows.test.ts`; `template/line-posts-and-gaps-4.engines.test.ts`; `docs/architecture.md`.

@@ -6,6 +6,7 @@
 
 import { queueIn } from "../../kinds/line/change.js";
 import { type Way, wayPart, ways } from "../../kinds/line/gears.js";
+import { hopped } from "../../kinds/line/hops.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { isPlace, type State } from "../../kinds/line/line.js";
 import { LETTERS } from "../../kinds/line/parts.js";
@@ -27,6 +28,7 @@ import {
   DIGIT,
   gapOutline,
   isOmitted,
+  LABEL,
   type Layout,
   letterRoom,
   midway,
@@ -433,7 +435,7 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
       continue;
     }
     const gap = shown.gaps.find((g) => gapId(g) === mark.id);
-    if (gap !== undefined) {
+    if (gap !== undefined && !hopped(line, gap)) {
       laid.push({
         kind: mark.kind,
         band: between(l, indexOf(line, gap[0]), indexOf(line, gap[1])),
@@ -556,7 +558,8 @@ export const GAP_COUNT = 13;
  * from 1 — on a ring the gap past the last post last —, each where it is counted: a post's beyond
  * its top, a gap's out from the middle of its rail, under a row of things; where a number would
  * overlap one written before it, as on a dense line, it is left out, so the numbers written still
- * read in order.
+ * read in order. Where two hops may meet on a post's top, its number stands under the line, past the
+ * places' own.
  */
 export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): readonly Counted[] {
   const line = shown.line;
@@ -567,9 +570,11 @@ export function counts(shown: Picture, l: Layout, what: ReadonlySet<Counting>): 
     if (standsClear(before, at, text)) out.push({ what: counting, text, at });
   };
   if (what.has("posts")) {
+    const under = l.numberOff + (l.labelled.includes(true) ? LABEL : 0);
+    const off = line.hops ? -under : l.post + POST_COUNT + l.out;
     shown.posts.forEach((place, i) => {
       const spot = l.spots[indexOf(line, place)];
-      if (spot !== undefined) add("posts", beside(spot, l.post + POST_COUNT + l.out), i);
+      if (spot !== undefined) add("posts", beside(spot, off), i);
     });
   }
   if (what.has("gaps")) {

@@ -1,0 +1,23 @@
+{
+  "description": "Hops over the gaps of a ring of posts, where they would cross the numbers: the kind frames a hop on an open row of posts alone.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "closed": true,
+      "posts": [0],
+      "hops": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/hops",
+        "message": "hops only over an open row of posts lying flat, one given at least, with none of holds, room, clues, story, gears, lines, lists, braces, body"
+      }
+    ]
+  }
+}

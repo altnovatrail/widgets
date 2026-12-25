@@ -1,0 +1,148 @@
+{
+  "description": "The task posts-and-gaps-line-sawmill-coins-for-cuts of grade 4's lesson of posts and gaps: five logs sawn alike into thirty pieces in all, 4 coins a cut. One log is drawn as a bare pole, with no line that would tell its pieces; the goal counts the pieces and the coins of all five, and the key is 100: five cuts of 4 on each.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "pole",
+      "each": {
+        "cut": 4
+      },
+      "shown": [],
+      "rows": 5
+    },
+    "operations": {
+      "cut": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "pieces": 30
+        },
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "cuts": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cut": {
+            "at": 1
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 2
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "cut": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [],
+          "cuts": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 100,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "cut": {
+            "at": 1
+          }
+        },
+        {
+          "cut": {
+            "at": 2
+          }
+        },
+        {
+          "cut": {
+            "at": 3
+          }
+        },
+        {
+          "cut": {
+            "at": 4
+          }
+        },
+        {
+          "cut": {
+            "at": 5
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [],
+        "cuts": [1, 2, 3, 4, 5]
+      }
+    ]
+  }
+}

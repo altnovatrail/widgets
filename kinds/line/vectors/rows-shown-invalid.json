@@ -1,0 +1,23 @@
+{
+  "description": "A counter shown that counts several rows alike together: one row's number would be read as that of all, so the kind refuses it; the length, which is of one, stands.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "posts": [0, 3],
+      "shown": ["length", "posts"],
+      "rows": 2
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/shown/1",
+        "message": "no counter shown that counts several rows alike together"
+      }
+    ]
+  }
+}

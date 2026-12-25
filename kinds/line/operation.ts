@@ -42,6 +42,11 @@ export interface Counter<Options = unknown> {
    * the operation where left out. A goal that names a counter the scene lacks is refused.
    */
   has?(line: Line, options: Options): boolean;
+  /**
+   * Whether it counts what every row of the statement has, so that on a line that stands for several
+   * rows alike a goal reads it of all of them together; of the line alone where left out.
+   */
+  readonly rows?: boolean;
   /** Whether the widget shows it only where the scene's goal names it. */
   readonly named?: boolean;
 }

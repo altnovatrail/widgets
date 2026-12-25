@@ -1,0 +1,27 @@
+{
+  "description": "A jumper on a row hopped over, whose arcs would lie where the hops do: the kind refuses it.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "posts": [0],
+      "hops": true
+    },
+    "operations": {
+      "jump": {
+        "from": 0,
+        "step": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/jump",
+        "message": "an operation a row hopped over plays: post, choose or suppose"
+      }
+    ]
+  }
+}

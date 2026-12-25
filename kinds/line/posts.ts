@@ -10,7 +10,7 @@
 import { object, pointer } from "../../cores/json.js";
 import type { Json, Played, SceneError } from "../../cores/kind.js";
 import { type Line, lastPlace, moveAt, placesOf, type State, withPlace } from "./line.js";
-import type { Counter, Operation } from "./operation.js";
+import type { Counter, Operation, Registry } from "./operation.js";
 
 const posts = (line: Line, state: State) => placesOf(line, state, "posts");
 
@@ -33,11 +33,13 @@ const cutsOf = (line: Line, state: State): number =>
 export const lineCounters: Readonly<Record<string, Counter>> = {
   posts: {
     description: "The posts on the line.",
+    rows: true,
     value: (line, _options, state) => posts(line, state).length,
   },
   gaps: {
     description:
       "The gaps between neighbouring posts: on an open line one fewer than the posts, on a ring as many as the posts, a lone post's gap the way round from it back to it; none where there is no post.",
+    rows: true,
     value: (line, _options, state) => gapsOf(line, state),
   },
   length: {
@@ -55,6 +57,7 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
   total: {
     description:
       "What the cuts made or the gaps between neighbouring posts take together, as the line's each names, each its value: minutes of sawing, minutes of painting panels. Only where the line names each.",
+    rows: true,
     value(line, _options, state) {
       if (line.each === null) return 0;
       return (line.each.of === "cut" ? cutsOf(line, state) : gapsOf(line, state)) * line.each.value;
@@ -66,6 +69,12 @@ export const lineCounters: Readonly<Record<string, Counter>> = {
 /** The line's own counters a scene of it has, by their names. */
 export const ownCounters = (line: Line): [string, Counter][] =>
   Object.entries(lineCounters).filter(([, counter]) => counter.has?.(line, undefined) ?? true);
+
+/** The names of the counters that count every row where the statement has several alike. */
+export const ofEveryRow = (registry: Registry): string[] =>
+  [lineCounters, ...registry.operations.map((op) => op.counters ?? {})].flatMap((counters) =>
+    Object.entries(counters).flatMap(([name, counter]) => (counter.rows === true ? [name] : [])),
+  );
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };

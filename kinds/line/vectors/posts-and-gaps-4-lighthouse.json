@@ -1,0 +1,69 @@
+{
+  "description": "The task posts-and-gaps-line-lighthouse-sixth-flash of grade 4's lesson of posts and gaps: six flashes by their cards, 60 seconds from the first to the third, and the first to the sixth under the brace with the \"?\". One wait is 30, and five are 150: here there is one row, and one gap is found first.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "f1": {
+          "card": 1
+        },
+        "f2": {
+          "card": 2
+        },
+        "f3": {
+          "card": 3
+        },
+        "f4": {
+          "card": 4
+        },
+        "f5": {
+          "card": 5
+        },
+        "f6": {
+          "card": 6
+        }
+      },
+      "holds": ["f1", "f2", "f3", "f4", "f5", "f6"],
+      "numbers": "none",
+      "braces": {
+        "unit": "s",
+        "runs": [
+          {
+            "from": 1,
+            "to": 3,
+            "worth": 60
+          },
+          {
+            "from": 1,
+            "to": 6,
+            "worth": "?"
+          }
+        ]
+      }
+    },
+    "operations": {},
+    "goal": {
+      "worth": {
+        "from": 1,
+        "to": 6
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "each": 30,
+      "gaps": 5
+    }
+  }
+}

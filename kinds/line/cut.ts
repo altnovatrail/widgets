@@ -70,11 +70,13 @@ export const cut: Operation<true> = {
   counters: {
     cuts: {
       description: "The cuts made.",
+      rows: true,
       value: (line, _options, state) => cuts(line, state).length,
     },
     pieces: {
       description:
         "The pieces the cuts leave: on an open line one more than the cuts; on a ring as many as the cuts, and one where there is none.",
+      rows: true,
       value(line, _options, state) {
         const made = cuts(line, state).length;
         return line.closed && made > 0 ? made : made + 1;

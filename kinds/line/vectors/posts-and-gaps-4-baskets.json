@@ -1,0 +1,42 @@
+{
+  "description": "The task posts-and-gaps-line-baskets-on-bridge-railing of grade 4's lesson of posts and gaps: the railing of one side of a bridge, eight posts with four baskets in every gap, and the other side the same. Only to look at; the key is 56, seven gaps of four, twice.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8],
+      "each": {
+        "gap": 4
+      },
+      "shown": [],
+      "numbers": "none",
+      "rows": 2
+    },
+    "operations": {},
+    "goal": {
+      "counters": {
+        "max": "total"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2, 3, 4, 5, 6, 7, 8]
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 56,
+    "asks": "max",
+    "witness": {
+      "path": []
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7, 8]
+      }
+    ]
+  }
+}

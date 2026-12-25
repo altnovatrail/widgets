@@ -1,0 +1,33 @@
+{
+  "description": "Another goal and an operation whose counters the rows do not multiply, on several rows alike: the kind refuses both.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "rows": 2
+    },
+    "operations": {
+      "jump": {
+        "from": 0,
+        "step": 1
+      }
+    },
+    "goal": {
+      "every": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/jump",
+        "message": "an operation several rows alike play: post, cut, choose or suppose"
+      },
+      {
+        "path": "/goal/every",
+        "message": "of several rows alike no goal, or counters with max or min: any other answers for one row"
+      }
+    ]
+  }
+}

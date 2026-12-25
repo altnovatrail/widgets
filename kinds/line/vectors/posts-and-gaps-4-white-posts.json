@@ -1,0 +1,142 @@
+{
+  "description": "The task posts-and-gaps-line-white-posts-three-kilometres of grade 4's lesson of posts and gaps: a road of 3 kilometres, a white post every 500 metres on both sides and at both ends. The line shows the first two posts of one side, eight places in all, one past the road's end; the goal asks the posts of both sides where a side is 3000 metres long, and the key is 14, seven a side.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "spacing": 500,
+      "posts": [1, 2],
+      "shown": [],
+      "unit": "m",
+      "rails": false,
+      "numbers": "none",
+      "rows": 2
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "length": 3000
+        },
+        "max": "posts"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [1, 2]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "post": {
+            "at": 7
+          }
+        },
+        "state": {
+          "posts": [1, 2, 7]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "post": {
+            "at": 3
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 7]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "post": {
+            "at": 4
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 7]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "post": {
+            "at": 5
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 7]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "post": {
+            "at": 6
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "post": {
+            "at": 8
+          }
+        },
+        "state": {
+          "posts": [1, 2, 3, 4, 5, 6, 7, 8]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 14,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "post": {
+            "at": 3
+          }
+        },
+        {
+          "post": {
+            "at": 4
+          }
+        },
+        {
+          "post": {
+            "at": 5
+          }
+        },
+        {
+          "post": {
+            "at": 6
+          }
+        },
+        {
+          "post": {
+            "at": 7
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "posts": [1, 2, 3, 4, 5, 6, 7]
+      }
+    ]
+  }
+}

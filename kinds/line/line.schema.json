@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.31/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.32/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1352,6 +1352,162 @@
       }
     },
     {
+      "description": "Post, cut, choose and suppose alone on several rows alike.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "Of several rows alike.",
+            "not": {
+              "not": {
+                "properties": {
+                  "rows": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "rows"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "An operation it plays.",
+                "enum": [
+                  "post",
+                  "cut",
+                  "choose",
+                  "suppose"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "Of several rows alike the goal counters alone, with max or min.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "Of several rows alike.",
+            "not": {
+              "not": {
+                "properties": {
+                  "rows": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "rows"
+                ]
+              }
+            }
+          },
+          "goal": {
+            "description": "Another goal, or the fewest moves.",
+            "not": {
+              "description": "Counters.",
+              "not": {
+                "not": {
+                  "properties": {
+                    "counters": {
+                      "description": "With max or min.",
+                      "anyOf": [
+                        {
+                          "description": "With max.",
+                          "not": {
+                            "not": {
+                              "properties": {
+                                "max": {
+                                  "description": "A counter."
+                                }
+                              },
+                              "required": [
+                                "max"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "description": "With min.",
+                          "not": {
+                            "not": {
+                              "properties": {
+                                "min": {
+                                  "description": "A counter."
+                                }
+                              },
+                              "required": [
+                                "min"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "counters"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "Post, choose and suppose alone on a row hopped over.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "Hopped over.",
+            "not": {
+              "not": {
+                "properties": {
+                  "hops": {
+                    "description": "True.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "hops"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "An operation it plays.",
+                "enum": [
+                  "post",
+                  "choose",
+                  "suppose"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
       "description": "Of lists of numbers the goal common alone.",
       "not": {
         "properties": {
@@ -1983,6 +2139,16 @@
           },
           "minItems": 2,
           "maxItems": 3
+        },
+        "rows": {
+          "description": "How many rows alike the statement has, 2 to 10, of which the line is one — two sides of a road, five logs —; one where left out. A goal's counters posts, gaps, total, cuts and pieces then count all of them together, and length stays of one. The panel draws one row alone and says nothing of the rest, nor shows a counter that counts them all, which shown may not name. Only post, cut, choose and suppose play on it, and it has no goal, or counters with max or min, since the fewest moves would be those of one row. It changes no move.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10
+        },
+        "hops": {
+          "description": "Whether a learner hops over the gaps of a row of posts, a mark of a lesson's step on each: every gap between two neighbouring places is a part framed from the one place to the other, whatever stands on them, and the panel keeps the room of a hop over the posts, the spacing's words over it. Every scene of a stage has it, so that the row stands still from step to step. An open row of posts lying flat, one given at least, with none of holds, room, clues, story, gears, lines, lists, braces, body. Only post, choose and suppose play on it. False where left out; it changes no rule.",
+          "type": "boolean"
         },
         "shown": {
           "description": "The counters the bar shows, by their names, each a counter of the scene: none where it is empty, as where a counter would say the answer a lesson's step or a task asks; every counter of the scene where left out.",
@@ -3260,6 +3426,270 @@
                 ]
               }
             }
+          }
+        },
+        {
+          "description": "No counter shown that counts several rows alike together.",
+          "not": {
+            "properties": {
+              "rows": {
+                "description": "Several rows."
+              },
+              "shown": {
+                "description": "Showing one of them.",
+                "contains": {
+                  "description": "A counter of all the rows.",
+                  "enum": [
+                    "posts",
+                    "gaps",
+                    "total",
+                    "cuts",
+                    "pieces"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "rows",
+              "shown"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "holds": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "holds",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "room": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "room",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "clues": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "clues",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "story": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "story",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "gears",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "lines": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "lines",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "lists": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "lists",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "braces": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "braces",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "body": {
+                "description": "Given."
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "body",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "True.",
+                "const": true
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "closed",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "True.",
+                "const": true
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "vertical",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over an open row of posts lying flat.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "None.",
+                "maxItems": 0
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "posts",
+              "hops"
+            ]
+          }
+        },
+        {
+          "description": "Hops over a row that gives a post.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "None given.",
+                "not": {}
+              },
+              "hops": {
+                "description": "Hopped.",
+                "const": true
+              }
+            },
+            "required": [
+              "hops"
+            ]
           }
         },
         {

@@ -18,13 +18,14 @@ import type { Each } from "../../kinds/line/each.js";
 import { type Square, squarePart, squaresOf } from "../../kinds/line/figure.js";
 import { type Gears, type Way, wayPart } from "../../kinds/line/gears.js";
 import type { CountersOptions, Stretch } from "../../kinds/line/goals.js";
+import { hopped } from "../../kinds/line/hops.js";
 import { type Jumper, jumpsMade } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, lastPlace, placesOf, type State } from "../../kinds/line/line.js";
 import { linePart } from "../../kinds/line/lines.js";
 import { listPart } from "../../kinds/line/lists.js";
 import { type CutsSupposition, cutsSupposition, supposedCutsOf } from "../../kinds/line/log.js";
-import { countersOf } from "../../kinds/line/operation.js";
+import { type Counter, countersOf } from "../../kinds/line/operation.js";
 import {
   type Pair,
   type PairsSupposition,
@@ -307,11 +308,13 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const queue = named.has("suppose") ? supposedQueueOf(line, state) : null;
   const rails = named.has("suppose") ? supposedRailsOf(line, state) : null;
   const sawn = named.has("suppose") ? supposedCutsOf(line, state) : null;
-  // The counters the line shows, where it names them; every one where it does not.
-  const shows = (name: string) => line.shown === null || line.shown.includes(name);
+  // The counters the line shows, where it names them; every one where it does not, but on one of
+  // several rows alike those that count them all, as one row's count would be read as the answer.
+  const shows = (name: string, counter: Counter<never>) =>
+    line.shown === null ? line.rows === 1 || counter.rows !== true : line.shown.includes(name);
   const counters: Counted[] = [];
-  const add = (name: string, value: number, unit?: string | null) => {
-    if (!shows(name)) return;
+  const add = (name: string, counter: Counter<never>, value: number, unit?: string | null) => {
+    if (!shows(name, counter)) return;
     counters.push({
       name,
       value,
@@ -326,15 +329,15 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
   const ownNamed = Object.keys(own).some((n) => targets.has(n) || measured?.name === n);
   if (named.has("post") || line.posts.length > 0 || stretch !== undefined || ownNamed) {
     for (const [name, counter] of Object.entries(own))
-      add(name, counter.value(line, undefined, state));
+      add(name, counter, counter.value(line, undefined, state));
   }
   if (line.each !== null && total !== undefined) {
-    add("total", total.value(line, undefined, state), line.each.unit);
+    add("total", total, total.value(line, undefined, state), line.each.unit);
   }
   for (const { op, options } of scene.operations) {
     for (const [name, counter] of countersOf(op, line, options)) {
       if (!counter.named || targets.has(name) || measured?.name === name)
-        add(name, counter.value(line, options, state));
+        add(name, counter, counter.value(line, options, state));
     }
   }
 
@@ -690,6 +693,8 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     }
   }
   for (const gap of drawn ? shown.gaps : []) {
+    // A gap a learner hops over keeps its own frame whatever posts stand beside it.
+    if (hopped(line, gap)) continue;
     const id = gapId(gap);
     const label = said.gap(shownNumber(line, gap[0]), shownNumber(line, gap[1]));
     const [from, to] = [indexOf(line, gap[0]), indexOf(line, gap[1])];

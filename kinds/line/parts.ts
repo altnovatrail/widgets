@@ -78,8 +78,12 @@ export const drawnAsPosts = (scene: Scene): boolean =>
     scene.line.posts.length > 0 &&
     !scene.operations.some(({ op }) => op.name === "fill"));
 
-/** Whether a line's gaps between neighbouring places are parts: a line of things', but on a log. */
-export const gapsAreParts = (line: Line): boolean => holdsThings(line) && line.body === null;
+/**
+ * Whether a line's gaps between neighbouring places are parts: a line of things', but on a log, and
+ * those a learner hops over.
+ */
+export const gapsAreParts = (line: Line): boolean =>
+  line.hops || (holdsThings(line) && line.body === null);
 
 /** Whether a place of a pole is one the drawing leaves out: every one but its two ends. */
 export const poleInner = (line: Line, place: number): boolean =>

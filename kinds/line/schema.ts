@@ -12,6 +12,7 @@ import { cluesSchema } from "./clues.js";
 import { eachSchema } from "./each.js";
 import { squaresSchema } from "./figure.js";
 import { gearsSchema } from "./gears.js";
+import { hopsRules, hopsSceneRules, hopsSchema } from "./hops.js";
 import { besideBody, besideSquares, maxNumber, maxPlaces, maxSpacing } from "./line.js";
 import { linesSchema } from "./lines.js";
 import { listsRules, listsSchema } from "./lists.js";
@@ -19,8 +20,9 @@ import { lookSchema, maxBodyPlaces } from "./look.js";
 import { onwardRules, onwardSchema } from "./onward.js";
 import { allows, holding, type Registry, type Schema } from "./operation.js";
 import { pairsRules, pairsSchema } from "./pairs.js";
-import { lineCounters } from "./posts.js";
+import { lineCounters, ofEveryRow } from "./posts.js";
 import { ringRules, ringSchema } from "./ring.js";
+import { rowsRules, rowsSceneRules, rowsSchema } from "./rows.js";
 import { storySchema } from "./story.js";
 import { idPattern, thingsSchema, UNTOLD } from "./things.js";
 
@@ -159,6 +161,8 @@ export function lineSchema(registry: Registry): Schema {
         },
       }),
     ),
+    ...rowsSceneRules(),
+    ...hopsSceneRules(),
     {
       description: "Of lists of numbers the goal common alone.",
       not: {
@@ -325,6 +329,8 @@ export function lineSchema(registry: Registry): Schema {
           goes_on: onwardSchema,
           pairs: pairsSchema,
           lists: listsSchema(),
+          rows: rowsSchema,
+          hops: hopsSchema,
           ...lookSchema(),
           ...ringSchema(maxPlaces),
         },
@@ -344,6 +350,8 @@ export function lineSchema(registry: Registry): Schema {
           ...onwardRules(),
           ...pairsRules(),
           ...listsRules(),
+          ...rowsRules(ofEveryRow(registry)),
+          ...hopsRules(),
           ...(
             [
               ["closed", { description: "A ring.", const: true }],

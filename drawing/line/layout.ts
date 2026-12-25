@@ -95,8 +95,8 @@ export interface Layout {
   readonly post: number;
   /**
    * Whether the frame of a gap runs from the middle of one place to the middle of the next, with the
-   * room for a hop over it kept over the things: a row of figures of squares that are no parts, or
-   * of things under braces.
+   * room for a hop over it kept over the things: a row of figures of squares that are no parts, of
+   * things under braces, or of posts a learner hops along.
    */
   readonly strides?: true;
   /** How far under its places a row of things draws its line, a hairline; 0 on every other line. */
@@ -681,6 +681,16 @@ export function layout(
     height += down.y;
     if (onward !== undefined) onward = add(onward, down);
   }
+  // The hops over a row of posts take room over their tops, the spacing's words over the hops.
+  if (line.hops) {
+    const y = (spots[0] as Spot).at.y;
+    const top = Math.max(TARGET, postReach(line, pitch, 0)) + pitch / 2;
+    const over = line.unit === null ? HOP_OVER : UNIT_OFF + LABEL / 2 + 1;
+    const down = { x: 0, y: Math.max(0, top + over - y) };
+    spots = spots.map((spot) => ({ ...spot, at: add(spot.at, down) }));
+    centre = add(centre, down);
+    height += down.y;
+  }
   // The places an unseen ring draws lie as far apart as they are, not as its places would.
   const unseen =
     line.unseen === null ? undefined : spots.map((spot) => unseenAt(line, spot.number));
@@ -720,7 +730,7 @@ export function layout(
     out: side / 2,
     picture,
     post: picture > 0 ? POST_PICTURE.off + picture : POST,
-    ...(shape === "row" && holds && strides(line) ? { strides: true } : {}),
+    ...(line.hops || (shape === "row" && holds && strides(line)) ? { strides: true } : {}),
     under,
     ...(letters === undefined ? {} : { letters }),
     ...(names === undefined ? {} : { names }),
@@ -1292,7 +1302,8 @@ export function frameBetween(a: Point, b: Point, thing: number): Frame {
 /**
  * The frame of the gap between a place and the next, by the first's index, round a ring past the
  * last: on a line of things between the things, on a row of figures from the middle of one place to
- * the middle of the next, so that a hop over it is a stride from stage to stage, on a line of posts
+ * the middle of the next, so that a hop over it is a stride from stage to stage, as on a row of posts
+ * a learner hops along, there up to the posts' tops, on another line of posts
  * between the posts — as high as a post, out from the line, and along it the room between their
  * pictures, at least `GAP_LEAST`.
  */
@@ -1307,6 +1318,11 @@ export function gapFrame(l: Layout, index: number): Frame {
     return frameBetween(a.at, { x: Math.min(a.at.x + l.lines.slot, edge), y: a.at.y }, l.thing);
   }
   const d = sub(b.at, a.at);
+  // Over posts the hop starts from their tops, where the frame ends.
+  if (l.strides && l.thing === 0) {
+    const high = Math.max(TARGET, l.post);
+    return turnedFrame(add(add(a.at, d, 0.5), a.normal, high / 2), unit(d), length(d), high);
+  }
   if (l.strides) {
     return turnedFrame(add(a.at, d, 0.5), unit(d), length(d), Math.max(TARGET, l.thing));
   }

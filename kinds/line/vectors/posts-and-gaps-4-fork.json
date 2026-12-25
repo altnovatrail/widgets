@@ -1,0 +1,71 @@
+{
+  "description": "The fork of grade 4's lesson of posts and gaps: one of five poles sawn into forty pieces in all, drawn bare, so that nothing says how many pieces one gives. Two of its three options suppose cuts, laid from the left end: seven, which make eight pieces, and eight, one for each piece, the last at the pole's end; the third, all the poles as one long pole, is words alone. A scene with a supposition has no goal: posts-and-gaps-4-fork-cuts proves the 35.",
+  "scene": {
+    "line": {
+      "places": 9,
+      "body": "pole",
+      "things": {
+        "n7": {
+          "card": 7
+        },
+        "n35": {
+          "card": 35
+        },
+        "n39": {
+          "card": 39
+        },
+        "n40": {
+          "card": 40
+        }
+      },
+      "box": ["n7", "n35", "n39", "n40"],
+      "shown": []
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "cuts": 7
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 7
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "cuts": 8
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "cuts": 8
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
