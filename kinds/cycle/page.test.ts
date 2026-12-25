@@ -601,6 +601,9 @@ describe("the tasks of the topic", () => {
     "calendar-duck-pond-wednesdays": "5",
     // Of grade 3, the twin of a task: the last Monday of a month.
     "calendar-cycle-chess-day-last-monday": "24",
+    // Of grade 4, the twins of its tasks on the day of the 1st.
+    "calendar-cycle-rabbit-fed-at-weekends": "Sunday",
+    "calendar-cycle-library-ten-evenings-month": "Thursday",
   };
   const dir = new URL("./vectors/", import.meta.url);
   const vectorOf = (task: string) =>

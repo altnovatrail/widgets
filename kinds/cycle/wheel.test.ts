@@ -675,6 +675,9 @@ describe("the tasks of the topic", () => {
     "calendar-cycle-big-wheel-september-to-october": "Wednesday",
     "calendar-cycle-farm-cheese-hundred-days": "Sunday",
     "calendar-cycle-snow-hut-built-in-december": "Monday",
+    // Of grade 4, the twins of its tasks over a year and over 29 February.
+    "calendar-cycle-first-strawberries": "Friday",
+    "calendar-cycle-bees-fly-out-after-snow": "Saturday",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {

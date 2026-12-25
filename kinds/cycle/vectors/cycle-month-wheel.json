@@ -1,0 +1,106 @@
+{
+  "description": "The riddle of grade 4's lesson on the weekdays that come five times: a month of 30 days whose 1st is a Wednesday, on the wheel, as a page would show the answer. A tap on a day is the guess, a second lets it go; nothing is judged, so the scene has no goal. Its last stage asks it again on a page, cycle-month-riddle.",
+  "scene": {
+    "wheel": {
+      "days": [
+        {
+          "id": "mon",
+          "label": "Monday",
+          "short": "Mon"
+        },
+        {
+          "id": "tue",
+          "label": "Tuesday",
+          "short": "Tue"
+        },
+        {
+          "id": "wed",
+          "label": "Wednesday",
+          "short": "Wed"
+        },
+        {
+          "id": "thu",
+          "label": "Thursday",
+          "short": "Thu"
+        },
+        {
+          "id": "fri",
+          "label": "Friday",
+          "short": "Fri"
+        },
+        {
+          "id": "sat",
+          "label": "Saturday",
+          "short": "Sat"
+        },
+        {
+          "id": "sun",
+          "label": "Sunday",
+          "short": "Sun"
+        }
+      ],
+      "today": "wed",
+      "start": "wed",
+      "sheets": [
+        {
+          "at": "wed",
+          "tag": "the 1st"
+        }
+      ]
+    },
+    "operations": {
+      "choose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "wed"
+        },
+        "state": {
+          "chosen": "wed"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "thu"
+        },
+        "state": {
+          "chosen": "thu"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "thu"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
