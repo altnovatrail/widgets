@@ -38,7 +38,9 @@ import { eased } from "../panel.js";
 import { type BoxLaid, boxLayout, nameCell, nameRoom, shownBox, type Wide } from "./box.js";
 import { type BraceLaid, ringBraces, rowBraces, rowRoom } from "./braces.js";
 import { type GearSize, gearsLayout, shownWays, type WaysLaid } from "./gears.js";
+import { type ListsLaid, listsLayout } from "./lists.js";
 import { type LogSize, logSize, logStrip } from "./log.js";
+import { arcsRoom } from "./pairs.js";
 import { type AfterLaid, thingsRing, unseenPitch } from "./ring.js";
 import { FIGURE, figureSize, labelOff, thingSize } from "./thing.js";
 import { LEAST_NAME, NAME, NAME_AFTER, NAME_GAP, untoldCell, wordsWidth } from "./words.js";
@@ -129,6 +131,10 @@ export interface Layout {
   readonly lines?: LinesLaid;
   /** The middle of the sign that a row of things goes on past its last place, where it does. */
   readonly onward?: Point;
+  /** Lists of numbers: each one's words and its whole box. */
+  readonly lists?: ListsLaid;
+  /** Whether a row keeps the room of the arcs over the pairs its cards are joined in. */
+  readonly arcs?: true;
   /** A line drawn as a log or a pole: its size. */
   readonly log?: LogSize;
   /** Which places an unseen ring or a pole leaves out of the drawing, by their indices, where it is one. */
@@ -521,6 +527,7 @@ export function layout(
 ): Layout {
   if (line.gears !== null && !line.closed) return gearLine(line, width, hidden);
   if (line.body !== null) return logLayout(line, line.body, width, hidden);
+  if (line.lists !== null) return listsStage(line, listsLayout(line, line.lists, width), hidden);
   const shape = shapeOf(line);
   const n = line.places;
   const number = (i: number) => line.first + i;
@@ -551,7 +558,7 @@ export function layout(
     const drawn = holdsFigures(line);
     const s = Math.min(drawn ? FIGURE.slot : SLOT, Math.max(0, width - 2 * SLOT_EDGE) / all);
     thing = drawn ? figureSize(s) : thingSize(s);
-    const over = overThings(line, s);
+    const over = Math.max(overThings(line, s), line.pairs ? arcsRoom(line) : 0);
     const y = thing / 2 + (raised ? Math.max(RAISED, over) : over);
     const x0 = (width - all * s) / 2;
     if (goesOn) onward = { x: x0 + (n + ONWARD.room / 2) * s, y };
@@ -722,6 +729,43 @@ export function layout(
     ...(braces === undefined ? {} : { braces }),
     ...(unseen === undefined ? {} : { unseen }),
     ...(after === undefined ? {} : { after }),
+    ...(line.pairs ? { arcs: true } : {}),
+  };
+}
+
+/**
+ * Lists of numbers as a stage: each list's places a line of a row laid in lines, so that the keys go
+ * along a list and from one to the other, no number of a place written, and the row of options under
+ * them.
+ */
+function listsStage(line: Line, lists: ListsLaid, hidden: readonly string[]): Layout {
+  const { slot, thing, height } = lists;
+  const width = 2 * ((lists.boxes[0]?.x ?? 0) + (lists.boxes[0]?.width ?? 0) / 2);
+  const each = line.places / lists.boxes.length;
+  const box = line.box.length > 0 ? boxLaid(line, boxOf(line, width, height), hidden) : undefined;
+  return {
+    shape: "row",
+    width,
+    height: box?.bottom ?? height,
+    spots: lists.spots.map((at, i) => ({ number: line.first + i, at, normal: { x: 0, y: -1 } })),
+    centre: { x: width / 2, y: height / 2 },
+    radius: 0,
+    pitch: slot,
+    thing,
+    numberOff: 0,
+    labelled: lists.spots.map(() => false),
+    out: thing / 2,
+    picture: 0,
+    post: POST,
+    under: thing / 2 + HAIR,
+    lines: {
+      slot,
+      rows: lists.boxes.map((_, k) => [k * each, (k + 1) * each - 1] as const),
+      lead: 0,
+      omitted: null,
+    },
+    lists,
+    ...(box === undefined ? {} : { box }),
   };
 }
 
@@ -1166,6 +1210,11 @@ export function placeBox(l: Layout, index: number): Box {
   }
   // A figure of squares is larger than the reach, and takes a touch wherever it is drawn.
   const side = Math.min(l.pitch, Math.max(REACH, l.thing));
+  // Over a card of a list lie the list's words, and over one joined in pairs the arcs.
+  if (l.lists !== undefined || l.arcs) {
+    const high = Math.max(TARGET, l.thing + 2 * HAIR);
+    return { x: at.x - side / 2, y: at.y - high / 2, width: side, height: high };
+  }
   const inward = IN + l.numberOff - LABEL_OFF;
   if (l.shape === "row") {
     // A line of a row laid in lines takes a touch no higher than its own top.

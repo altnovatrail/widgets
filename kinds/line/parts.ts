@@ -11,7 +11,9 @@
 // comes and goes with the state — a gap between posts that stand apart, the counters, the buttons
 // of the jumps and of leaving a queue — is the drawing's alone. A line drawn as a log has its
 // places, the lines to saw at and its two ends, and no gaps; one drawn as a pole its two ends
-// alone, since its other places are not drawn.
+// alone, since its other places are not drawn. Lists of numbers have their places, a card or the room
+// for one each, and each list whole, "list-2", its words with its cards, and no gaps. The arc over a
+// pair of cards joined comes with the state, so it is the drawing's alone too.
 //
 // A lesson's step may hide the end of an open row of things that a learner fills, chooses from or
 // supposes on, so that the row grows on one scene: a place hides with every place after it and
@@ -29,6 +31,7 @@ import { type Way, wayPart, ways } from "./gears.js";
 import type { Scene } from "./kind.js";
 import { type Line, lastPlace } from "./line.js";
 import { linePart, linesOf, omitted } from "./lines.js";
+import { listPart } from "./lists.js";
 import { afterPart, unseenAt } from "./ring.js";
 
 export type Part =
@@ -39,6 +42,7 @@ export type Part =
   | { readonly id: string; readonly of: "brace"; readonly brace: Brace }
   | { readonly id: string; readonly of: "letters" }
   | { readonly id: string; readonly of: "line"; readonly places: readonly [number, number] }
+  | { readonly id: string; readonly of: "list"; readonly list: number }
   | { readonly id: string; readonly of: "jumper" }
   | { readonly id: string; readonly of: "box" }
   | { readonly id: string; readonly of: "thing"; readonly thing: string }
@@ -54,8 +58,12 @@ export const boxPart = (thing: string): string => `box-${thing}`;
 /** The gap from one place to another, forward, by their numbers. */
 export const gapId = (gap: readonly [number, number]): string => `${gap[0]}-${gap[1]}`;
 
-/** Whether a line's places hold things: it names things, or what its places hold. */
-export const holdsThings = (line: Line): boolean => line.things.size > 0 || line.holds !== null;
+/**
+ * Whether a line's places hold things: it names things, or what its places hold; never lists of
+ * numbers, whose places are cards of their own and whose things are the row of options' alone.
+ */
+export const holdsThings = (line: Line): boolean =>
+  line.lists === null && (line.things.size > 0 || line.holds !== null);
 
 /**
  * Whether a scene's line of things is drawn as posts — a fence, a row of flags —, not as a row of
@@ -105,13 +113,14 @@ const growing = new Set(["fill", "choose", "suppose"]);
 
 /**
  * Whether a lesson's step may hide the end of the scene's row: an open row of things with no posts,
- * clues or story, whose operations only fill, choose and suppose, so that no post, jumper or name
- * stands on a place hidden.
+ * clues or story and joined in no pairs, whose operations only fill, choose and suppose, so that no
+ * post, jumper or name stands on a place hidden, and no pair loses a card.
  */
 function hidesEnd(scene: Scene): boolean {
   const line = scene.line;
   return (
     rowOfThings(scene) &&
+    !line.pairs &&
     line.posts.length === 0 &&
     line.clues.length === 0 &&
     line.story.length === 0 &&
@@ -206,8 +215,8 @@ export function shownLine(scene: Scene, hidden: readonly string[]): Line {
  * squares of the figures the scene gives on them, where they are parts; the panel of ways and its
  * ways, under a line of gears; the gaps between neighbouring places of a line of things, round a
  * ring the last to the first; the braces; the places of the ring after its turn; the row of
- * letters; the lines of a row laid in lines, each whose first place shows; the jumper; the row of
- * options and its things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`,
+ * letters; the lines of a row laid in lines, each whose first place shows; the lists of numbers; the
+ * jumper; the row of options and its things. `hidden` is the step's hidden parts, by their IDs, as `hiddenFrom`,
  * `lettersHidden`, `boxShown` and `waysShown` read them; an ID of any other part, or of none, is
  * left out of the reckoning, and that part stays. With nothing hidden it is every part of the
  * scene.
@@ -262,6 +271,9 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
       all.push({ id: linePart(from, to), of: "line", places: [from, to] });
     }
   }
+  line.lists?.forEach((_, i) => {
+    all.push({ id: listPart(i + 1), of: "list", list: i + 1 });
+  });
   if (scene.operations.some(({ op }) => op.name === "jump"))
     all.push({ id: "jumper", of: "jumper" });
   const box = boxShown(line, hidden);

@@ -1,0 +1,72 @@
+{
+  "description": "Figures of squares that keep a step, 1, 3 and 5 squares at stages 1 to 3: how many squares do six stages take in all? 36.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "a": {
+          "figure": ["#"]
+        },
+        "b": {
+          "figure": ["#+", "+."]
+        },
+        "c": {
+          "figure": ["##+", "#..", "+.."]
+        },
+        "n21": {
+          "card": 21
+        },
+        "n36": {
+          "card": 36
+        },
+        "n66": {
+          "card": 66
+        }
+      },
+      "holds": ["a", "b", "c"],
+      "box": ["n21", "n36", "n66"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 6
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n36"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n36"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 36,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 2
+      },
+      "row": [1, 3, 5]
+    }
+  }
+}

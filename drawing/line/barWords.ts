@@ -25,7 +25,9 @@ export function pickedSaid(
   picked: number | null | undefined,
   lang: Language,
 ): string | undefined {
-  if (picked === undefined) return undefined;
+  // The bar under a row joined in pairs says nothing of a card chosen, whose ring shows it: words that
+  // came and went there would grow the panel at every tap.
+  if (picked === undefined || shown.pair) return undefined;
   if (picked === null) return "";
   const said = text(lang);
   if (shown.gears !== null) {

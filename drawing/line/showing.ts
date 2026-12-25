@@ -35,7 +35,9 @@ import {
   roundedBox,
   type Spot,
 } from "./layout.js";
+import { listNamed, placeLaid } from "./lists.js";
 import { logMark, PATH_OFF } from "./log.js";
+import { pairsLaid } from "./pairs.js";
 import {
   boxCentre,
   boxPart,
@@ -116,7 +118,8 @@ export interface Told {
  * laid, or the one given —, the name's place and the place just in front of it for a pass, the two
  * names' places for a swap, the name's place for a leaving, and the first empty place behind the
  * queue and the name's thing of the box for a joining; for a mark of a gear's way the gear and the
- * way of the panel — so a move's mark goes where a tap or a key plays it.
+ * way of the panel; for a pair its two cards, and for a list's next number the place it goes on — so a
+ * move's mark goes where a tap or a key plays it.
  */
 export function moveParts(
   shown: Picture,
@@ -134,6 +137,11 @@ export function moveParts(
     typeof thing === "string" && shown.box.includes(thing) ? [boxPart(thing)] : [];
   if (Object.hasOwn(move, "choose")) return inBox(move.choose);
   if (Object.hasOwn(move, "turn")) return turnParts(shown, move.turn);
+  if (Array.isArray(move.pair)) return move.pair.map(String);
+  if (Object.hasOwn(move, "next")) {
+    const laid = placeLaid(shown.line, move.next, stage.state);
+    return laid === undefined ? [] : [String(laid)];
+  }
   const inner = (move.post ?? move.cut ?? move.cross_out ?? move.fill) as
     | { readonly at?: unknown; readonly thing?: unknown }
     | undefined;
@@ -252,9 +260,14 @@ const RING: Readonly<Record<string, number>> = {
   hint: 5,
 };
 
-/** How far a path's number lies from its place, beyond the place's own number. */
+/**
+ * How far a path's number lies from its place, beyond the place's own number; on lists of numbers
+ * at the foot of the place, which holds no card yet where a next number goes, under the tile's dots.
+ */
 export const pathOff = (l: Layout): number =>
-  l.numberOff + (l.log === undefined ? 15 : PATH_OFF) + letterRoom(l.letters);
+  l.lists !== undefined
+    ? l.thing / 2 - 8
+    : l.numberOff + (l.log === undefined ? 15 : PATH_OFF) + letterRoom(l.letters);
 
 /**
  * Whether a number at a point stands clear of every number kept so far, by its width and theirs
@@ -328,7 +341,8 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
   const labels: { at: Point; text: string }[] = [];
   // Only a line of things or of gears groups its places: a fence's neighbouring places keep their
   // rings, which its posts stand clear of. Gears apart are never one group.
-  const groups = shown.held === null && shown.gears === null ? [] : GROUPED;
+  const bare = shown.held === null && shown.gears === null && shown.lists === null;
+  const groups = bare ? [] : GROUPED;
   const apart = new Set((shown.gears?.gears.apart ?? []).map((place) => indexOf(line, place)));
   // A pole's inner places are not drawn, but a solver's showing on one says where a cut goes.
   const placeOf = (id: string) =>
@@ -440,7 +454,9 @@ export function stageMarks(shown: Picture, l: Layout, marks: readonly Mark[]): r
     }
     const framed =
       bracesOf(shown, l).find((brace) => brace.id === mark.id)?.box ??
-      squaresLaid(shown, l).find((square) => square.id === mark.id)?.box;
+      squaresLaid(shown, l).find((square) => square.id === mark.id)?.box ??
+      pairsLaid(shown, l).arcs.find((arc) => arc.id === mark.id)?.box ??
+      l.lists?.boxes[listNamed(mark.id, l.lists.boxes)];
     if (framed !== undefined) {
       laid.push({ kind: mark.kind, outline: roundedBox(framed, 4) });
       continue;

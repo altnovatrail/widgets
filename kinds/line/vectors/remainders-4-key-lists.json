@@ -1,0 +1,98 @@
+{
+  "description": "The step of the key that lays the lists, with no options under them: the goal is met once both have come to 13, whichever goes on first.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "In rows of 5: 3 left over",
+          "first": 3,
+          "step": 5
+        },
+        {
+          "label": "In rows of 6: 1 left over",
+          "first": 1,
+          "step": 6
+        }
+      ]
+    },
+    "operations": {
+      "next": {}
+    },
+    "goal": {
+      "common": {
+        "to": 40
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "lengths": [1, 1]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "lengths": [1, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [3, 3]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "lengths": [4, 3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 13,
+    "asks": "value",
+    "witness": {
+      "lists": [[3, 8, 13], [1, 7, 13]]
+    }
+  }
+}

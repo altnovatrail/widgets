@@ -8,8 +8,9 @@
 // place names on them, read by clues.ts, the story that changes their queue, read by story.ts, and
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
 // look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, what each cut
-// or gap takes, by each.ts, what several gaps come to at once, by braces.ts, and that its row goes
-// on past the last place, by onward.ts.
+// or gap takes, by each.ts, what several gaps come to at once, by braces.ts, that its row goes on
+// past the last place, by onward.ts, that its cards are joined in pairs, by pairs.ts, and the lists of
+// numbers its places are, by lists.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
 import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
@@ -19,8 +20,10 @@ import { type Each, readEach } from "./each.js";
 import { mostSquares, sideOf } from "./figure.js";
 import { type Gears, readGears } from "./gears.js";
 import { type Lines, readLines } from "./lines.js";
+import { type List, readLists } from "./lists.js";
 import { type LineLook, lookMembers, maxBodyPlaces, readLineLook } from "./look.js";
 import { onwardTaken } from "./onward.js";
+import { pairsTaken } from "./pairs.js";
 import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Thing, type Things } from "./things.js";
@@ -69,6 +72,10 @@ export interface Line extends Things, LineLook, Ring {
   readonly squares: boolean;
   /** Whether the statement's row goes on past the last place, where no goal tells it. */
   readonly goesOn: boolean;
+  /** Whether the row's cards are joined in pairs, so that the room of the arcs over it is kept. */
+  readonly pairs: boolean;
+  /** The lists of numbers the places are, as many of them each; null where the line has none. */
+  readonly lists: readonly List[] | null;
 }
 
 /** A state of the kind: the posts under "posts", and a member for each operation that keeps one. */
@@ -198,6 +205,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
         "braces",
         "squares",
         "goes_on",
+        "pairs",
+        "lists",
         ...lookMembers,
         ...ringMembers,
       ],
@@ -272,6 +281,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     braces: null,
     squares: false,
     goesOn: false,
+    pairs: false,
+    lists: null,
     ...things,
     ...look,
     ...noRing,
@@ -292,6 +303,10 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   const goesOn =
     o.goes_on === undefined ? false : readBoolean(o.goes_on, pointer(path, "goes_on"), errors);
   if (goesOn === true) onwardTaken(o, pointer(path, "goes_on"), errors);
+  const pairs =
+    o.pairs === undefined ? false : readBoolean(o.pairs, pointer(path, "pairs"), errors);
+  if (pairs === true) pairsTaken(o, line, pointer(path, "pairs"), errors);
+  const lists = o.lists === undefined ? null : readLists(o, places, path, errors);
   if (look.numbers === "back" && (closed || gears != null)) {
     errors.push({
       path: pointer(path, "numbers"),
@@ -316,9 +331,24 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     braces === undefined ||
     squares === undefined ||
     goesOn === undefined ||
+    pairs === undefined ||
+    lists === undefined ||
     errors.length > before
     ? undefined
-    : { ...line, posts, clues, story, gears, lines, braces, squares, goesOn, ...ring };
+    : {
+        ...line,
+        posts,
+        clues,
+        story,
+        gears,
+        lines,
+        braces,
+        squares,
+        goesOn,
+        pairs,
+        lists,
+        ...ring,
+      };
 }
 
 /** The members of a line beside which no square of a figure is a part. */
@@ -457,3 +487,10 @@ export function moveAt(line: Line, move: Json): number | undefined {
   const keys = Object.keys(move);
   return keys.length === 1 && keys[0] === "at" && isPlace(line, move.at) ? move.at : undefined;
 }
+
+/**
+ * What a move of the learner's own leaves of a supposition: none, so that the panel shows what the
+ * move laid. A scene that supposes nothing keeps no member for it.
+ */
+export const unsupposed = (state: State): { readonly supposed?: null } =>
+  state.supposed === undefined ? {} : { supposed: null };

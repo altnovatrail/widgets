@@ -1,0 +1,104 @@
+{
+  "description": "The riddle of grade 4's lesson of patterns: six buckets hold 6, 10, 14 … 26 balls; how many are there in all? Three pairs of 32, 96. The cards 78, one step too few in a pair, and 32, one pair alone, are no answer; the learner's guess is a tap on a card.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n10": {
+          "card": 10
+        },
+        "n14": {
+          "card": 14
+        },
+        "n18": {
+          "card": 18
+        },
+        "n22": {
+          "card": 22
+        },
+        "n26": {
+          "card": 26
+        },
+        "n32": {
+          "card": 32
+        },
+        "n90": {
+          "card": 90
+        },
+        "n96": {
+          "card": 96
+        },
+        "n192": {
+          "card": 192
+        }
+      },
+      "holds": ["n6", "n10", "n14", "n18", "n22", "n26"],
+      "box": ["n32", "n90", "n96", "n192"],
+      "numbers": "none"
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "n192"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n192"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n192"
+        },
+        "state": {
+          "posts": [],
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n96"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n96"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 96,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 4
+      },
+      "row": [6, 10, 14, 18, 22, 26]
+    }
+  }
+}

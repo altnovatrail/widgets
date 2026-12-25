@@ -1,0 +1,42 @@
+{
+  "description": "An operation that a row joined in pairs does not play.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n20": {
+          "card": 20
+        }
+      },
+      "holds": ["n4", "n7", "n10"],
+      "box": ["n10", "n20"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "fill": {},
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/fill",
+        "message": "an operation a row joined in pairs plays: pair, choose or suppose"
+      }
+    ]
+  }
+}

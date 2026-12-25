@@ -1,0 +1,235 @@
+{
+  "description": "The key of grade 4's lesson of patterns: eight cards 4, 7, 10 … 25 joined from the ends inward, each pair 29, four pairs of them, 116. The same two tapped again part, a card in a pair joins no other, and eight times the pair, 232, counts each card twice.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n13": {
+          "card": 13
+        },
+        "n16": {
+          "card": 16
+        },
+        "n19": {
+          "card": 19
+        },
+        "n22": {
+          "card": 22
+        },
+        "n25": {
+          "card": 25
+        },
+        "n108": {
+          "card": 108
+        },
+        "n112": {
+          "card": 112
+        },
+        "n116": {
+          "card": 116
+        },
+        "n232": {
+          "card": 232
+        }
+      },
+      "holds": ["n4", "n7", "n10", "n13", "n16", "n19", "n22", "n25"],
+      "box": ["n108", "n112", "n116", "n232"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "choose": {},
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 7]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 8], [2, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 6]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 8], [2, 7], [3, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 5]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 8], [2, 7], [3, 6], [4, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n232"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n232",
+          "pairs": [[1, 8], [2, 7], [3, 6], [4, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n116"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n116",
+          "pairs": [[1, 8], [2, 7], [3, 6], [4, 5]]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [8, 1]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [8, 1]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [1, 7]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [7, 8]
+        },
+        "refused": "paired"
+      },
+      {
+        "move": {
+          "pair": [2, 2]
+        },
+        "refused": "no-pair"
+      },
+      {
+        "move": {
+          "pair": [0, 3]
+        },
+        "refused": "no-place"
+      },
+      {
+        "move": {
+          "pair": [1, 9]
+        },
+        "refused": "no-place"
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [4, 5]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[4, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [1]
+        },
+        "refused": "no-pair"
+      },
+      {
+        "move": {
+          "pair": {
+            "at": 1
+          }
+        },
+        "refused": "no-pair"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 116,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [4, 7, 10, 13, 16, 19, 22, 25]
+    }
+  }
+}

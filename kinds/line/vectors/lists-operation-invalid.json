@@ -1,0 +1,46 @@
+{
+  "description": "An operation that lists of numbers do not play, and a goal they do not ask.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "In rows of 5: 3 left over",
+          "first": 3,
+          "step": 5
+        },
+        {
+          "label": "In rows of 6: 1 left over",
+          "first": 1,
+          "step": 6
+        }
+      ]
+    },
+    "operations": {
+      "post": {}
+    },
+    "goal": {
+      "counters": {
+        "is": {
+          "posts": 1
+        }
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/post",
+        "message": "an operation lists of numbers play: next, choose or suppose"
+      },
+      {
+        "path": "/goal/counters",
+        "message": "the goal lists of numbers ask: common"
+      }
+    ]
+  }
+}

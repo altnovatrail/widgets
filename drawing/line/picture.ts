@@ -22,8 +22,17 @@ import { type Jumper, jumpsMade } from "../../kinds/line/jump.js";
 import type { Scene } from "../../kinds/line/kind.js";
 import { isPlace, type Line, lastPlace, placesOf, type State } from "../../kinds/line/line.js";
 import { linePart } from "../../kinds/line/lines.js";
+import { listPart } from "../../kinds/line/lists.js";
 import { type CutsSupposition, cutsSupposition, supposedCutsOf } from "../../kinds/line/log.js";
 import { countersOf } from "../../kinds/line/operation.js";
+import {
+  type Pair,
+  type PairsSupposition,
+  pairsOf,
+  pairsSupposition,
+  sumOf,
+  supposedPairsOf,
+} from "../../kinds/line/pairs.js";
 import {
   boxPart,
   boxShown,
@@ -83,6 +92,8 @@ import {
   shownNumber,
   stretchPoints,
 } from "./layout.js";
+import { cellLabel, cellLook, type ListsShown, listsShown } from "./lists.js";
+import { pairsLaid } from "./pairs.js";
 import {
   counterName,
   gearColour,
@@ -178,6 +189,29 @@ export interface Picture {
   readonly gears: GearsShown | null;
   /** Whether the scene lets the learner mark the way a gear turns. */
   readonly turn: boolean;
+  /** Whether the scene lets the learner join cards in pairs, and the pairs the state has joined. */
+  readonly pair: boolean;
+  readonly joined: readonly Pair[];
+  /** The pairs the stage lays, the state's or those supposed last; null on a line that has none. */
+  readonly paired: PairsShown | null;
+  /** The line's lists of numbers as the state has them, or null where the line has none. */
+  readonly lists: ListsShown | null;
+  /** Whether the scene lets the learner lay a list's next number. */
+  readonly next: boolean;
+}
+
+/** The pairs of a row's cards the stage lays, and whether they are supposed. */
+export interface PairsShown extends PairsSupposition {
+  readonly supposed: boolean;
+}
+
+/** The pairs supposed in a state, else those joined; null on a line whose cards are joined in none. */
+function pairsShown(line: Line, state: State, supposing: boolean): PairsShown | null {
+  if (!line.pairs) return null;
+  const supposed = supposing ? supposedPairsOf(line, state) : null;
+  return supposed === null
+    ? { joined: pairsOf(line, state), doubled: null, alone: null, left: [], supposed: false }
+    : { ...pairsSupposition(line, supposed), supposed: true };
 }
 
 /**
@@ -343,6 +377,11 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
         : { front: run.front, names, room: run.room, forms: changing.forms },
     gears: gearsShown(scene, state, named.has("suppose")),
     turn: named.has("turn"),
+    pair: named.has("pair"),
+    joined: pairsOf(line, state),
+    paired: pairsShown(line, state, named.has("suppose")),
+    lists: listsShown(line, state, named.has("next"), named.has("suppose")),
+    next: named.has("next"),
   };
 }
 
@@ -364,7 +403,8 @@ export const raised = (shown: Picture): boolean =>
  * Whether the bar lies under the stage and takes no room it has no use for, so that the line and the
  * options under it stand as high on a phone's sheet as they can: where the learner makes no move but
  * a choice, which another tap changes, so undo and reset would have nothing to do; and round a ring
- * where the jumps made are drawn, as an option of a lesson's fork makes them.
+ * where the jumps made are drawn, as an option of a lesson's fork makes them. Under cards joined in
+ * pairs, which another tap parts, and under lists of numbers, whose undo stands there with it.
  */
 export const barUnder = (shown: Picture): boolean =>
   !(shown.post || shown.cut || shown.cross || shown.fill || shown.turn || shown.queue !== null) &&
@@ -408,6 +448,7 @@ export const indexOf = (line: Line, place: number): number => place - line.first
 /** A place's label: its number, and what stands on it — its thing, the "?" or empty, a post, a cut. */
 export function placeLabel(shown: Picture, place: number, lang: Language): string {
   if (shown.gears !== null) return gearLabel(shown.gears, shown.line.first, place, lang);
+  if (shown.lists !== null) return cellLabel(shown.lists, place - shown.line.first, lang);
   const said = text(lang);
   const held = shown.held;
   const what = [
@@ -420,10 +461,22 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
     ...(shown.jumper?.from === place ? [said.start] : []),
     ...(shown.railed?.past === place ? [said.railsPast] : []),
     ...endSaid(shown.line, place, lang),
+    ...pairedSaid(shown, place, lang),
     ...supposedSaid(shown, place, lang),
   ];
   const called = placeName(shown.line, place, lang);
   return what.length === 0 ? called : `${called}: ${what.join(", ")}`;
+}
+
+/** What the pairs laid say of a card: the card it is joined with, or that a supposition leaves it. */
+function pairedSaid({ paired, line }: Picture, place: number, lang: Language): string[] {
+  if (paired === null) return [];
+  const said = text(lang);
+  if (paired.doubled === place) return [said.pairedTwice];
+  if (paired.alone === place) return [said.pairedAlone];
+  if (paired.left.includes(place)) return [said.pairedNone];
+  const pair = paired.joined.find((one) => one.includes(place));
+  return pair === undefined ? [] : [said.pairedIn(sumOf(line, pair))];
 }
 
 /** What a place is called: by its number, or on a log or a pole its line from the left, or its end. */
@@ -523,6 +576,8 @@ function placeLook(shown: Picture, place: number): string {
     const shows = [gears.marks.get(place) ?? "", gears.supposed?.breaks === place ? "break" : ""];
     return shows.filter((what) => what !== "").join(" ");
   }
+  if (shown.lists !== null) return cellLook(shown.lists, place - shown.line.first);
+  const { paired } = shown;
   const shows = [
     shown.posts.includes(place) ? "post" : "",
     shown.cuts.includes(place) ? "cut" : "",
@@ -532,7 +587,9 @@ function placeLook(shown: Picture, place: number): string {
     shown.railed?.past === place ||
     shown.sawn?.whole === place ||
     shown.sawn?.past === place ||
-    shown.run?.named.includes(place) === true
+    shown.run?.named.includes(place) === true ||
+    paired?.doubled === place ||
+    paired?.left.includes(place) === true
       ? "break"
       : "",
     shown.placed?.place === place ||
@@ -540,6 +597,7 @@ function placeLook(shown: Picture, place: number): string {
     shown.sawn?.laid.includes(place) === true
       ? "supposed"
       : "",
+    paired?.joined.some((pair) => pair.includes(place)) === true ? "paired" : "",
   ];
   return shows.filter((what) => what !== "").join(" ");
 }
@@ -686,6 +744,10 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       box: { ...things, height: things.height + numbered },
     });
   }
+  shown.lists?.lists.forEach(({ label }, k) => {
+    const box = l.lists?.boxes[k];
+    if (box !== undefined) parts.push({ id: listPart(k + 1), label, look: "", box });
+  });
   if (shown.jumper !== undefined) {
     const at = perch(l, indexOf(line, shown.jumper.at));
     const r = JUMPER.radius + 4;
@@ -697,6 +759,10 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       look: String(shown.jumper.at),
       box: { x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r },
     });
+  }
+  // The arc over a pair comes with the state, as a gap between posts does.
+  for (const { id, text: sum, box } of pairsLaid(shown, l).arcs) {
+    parts.push({ id, label: said.pairOf(sum.text), look: sum.text, box });
   }
   const laid = l.box;
   if (laid !== undefined) {

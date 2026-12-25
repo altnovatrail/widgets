@@ -1,0 +1,93 @@
+{
+  "description": "Lists of numbers of four digits, five in each: counted by 250 from 1000 and by 400 from 1200, 2000 is the first in both.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "By 250 from 1000",
+          "first": 1000,
+          "step": 250
+        },
+        {
+          "label": "By 400 from 1200",
+          "first": 1200,
+          "step": 400
+        }
+      ],
+      "things": {
+        "n1600": {
+          "card": 1600
+        },
+        "n2000": {
+          "card": 2000
+        },
+        "n2250": {
+          "card": 2250
+        }
+      },
+      "box": ["n1600", "n2000", "n2250"]
+    },
+    "operations": {
+      "choose": {},
+      "next": {}
+    },
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "lengths": [1, 1]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n2000"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n2000",
+          "lengths": [2, 2]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2000,
+    "asks": "value",
+    "witness": {
+      "lists": [[1000, 1250, 1500, 1750, 2000], [1200, 1600, 2000]]
+    }
+  }
+}

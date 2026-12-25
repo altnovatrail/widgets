@@ -1,0 +1,34 @@
+{
+  "description": "The sum of a row whose part repeats, which keeps no step.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "things": {
+        "a": {
+          "card": 1
+        },
+        "b": {
+          "card": 5
+        }
+      },
+      "holds": ["a", "b", "a", "b"]
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "the sum of a row that keeps a step"
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "description": "Cards of four digits joined in pairs: 1200, 1500, 1800 and 2100, two pairs of 3300, 6600.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n1200": {
+          "card": 1200
+        },
+        "n1500": {
+          "card": 1500
+        },
+        "n1800": {
+          "card": 1800
+        },
+        "n2100": {
+          "card": 2100
+        },
+        "n3300": {
+          "card": 3300
+        },
+        "n6600": {
+          "card": 6600
+        },
+        "n9900": {
+          "card": 9900
+        }
+      },
+      "holds": ["n1200", "n1500", "n1800", "n2100"],
+      "box": ["n3300", "n6600", "n9900"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "choose": {},
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 4]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 3]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 4], [2, 3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n6600"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n6600",
+          "pairs": [[1, 4], [2, 3]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6600,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 300
+      },
+      "row": [1200, 1500, 1800, 2100]
+    }
+  }
+}

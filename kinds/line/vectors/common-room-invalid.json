@@ -1,0 +1,38 @@
+{
+  "description": "A number in both lists past the room of both, with no option to answer by.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "lists": [
+        {
+          "label": "By 7",
+          "first": 7,
+          "step": 7
+        },
+        {
+          "label": "By 9",
+          "first": 9,
+          "step": 9
+        }
+      ]
+    },
+    "operations": {
+      "next": {}
+    },
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/common",
+        "message": "room in every list for 63, where no option answers"
+      }
+    ]
+  }
+}

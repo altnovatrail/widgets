@@ -1,0 +1,29 @@
+{
+  "description": "A next number, and a goal of lists, on a line with no lists.",
+  "scene": {
+    "line": {
+      "places": 5
+    },
+    "operations": {
+      "next": {}
+    },
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/next",
+        "message": "a line of lists of numbers, by its member lists"
+      },
+      {
+        "path": "/goal/common",
+        "message": "a line of lists of numbers, by its member lists"
+      }
+    ]
+  }
+}

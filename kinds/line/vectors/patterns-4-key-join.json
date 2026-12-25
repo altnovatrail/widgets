@@ -1,0 +1,160 @@
+{
+  "description": "The step of the key that joins the cards, with no options under them: every pair from the ends inward meets the goal of the row's sum, 116, and a pair of other cards does not.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        },
+        "n13": {
+          "card": 13
+        },
+        "n16": {
+          "card": 16
+        },
+        "n19": {
+          "card": 19
+        },
+        "n22": {
+          "card": 22
+        },
+        "n25": {
+          "card": 25
+        }
+      },
+      "holds": ["n4", "n7", "n10", "n13", "n16", "n19", "n22", "n25"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 5]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 8], [2, 7], [3, 6], [4, 5]]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "pair": [1, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[2, 7], [3, 6], [4, 5]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 8]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [4, 7]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 8], [4, 7]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2], [3, 8], [4, 7], [5, 6]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 116,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [4, 7, 10, 13, 16, 19, 22, 25]
+    }
+  }
+}

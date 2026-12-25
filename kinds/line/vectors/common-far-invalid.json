@@ -1,0 +1,46 @@
+{
+  "description": "A number in both lists past the hundredth of one.",
+  "scene": {
+    "line": {
+      "places": 8,
+      "first": 1,
+      "lists": [
+        {
+          "label": "By 1",
+          "first": 1,
+          "step": 1
+        },
+        {
+          "label": "By 2",
+          "first": 101,
+          "step": 101
+        }
+      ],
+      "things": {
+        "n101": {
+          "card": 101
+        }
+      },
+      "box": ["n101"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "common": {
+        "to": 9000
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/common",
+        "message": "a number among the first 100 of every list, not 101"
+      }
+    ]
+  }
+}

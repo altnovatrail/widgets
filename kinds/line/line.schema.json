@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.30/line.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/line/1.31/line.schema.json",
   "title": "A scene of the widget kind line",
   "description": "A line of places, the operations a learner may play on it with their parameters, and at most one goal a state may meet. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -70,7 +70,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; no parameters.",
+          "description": "Suppose, the move of a fork's option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the \"?\", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; on a row of cards joined in pairs, how many pairs its cards make, joined from its ends inward, each card they leave marked, the middle one too where a pair more joins it with itself, or, \"alone\", added by itself; on lists of numbers, which number stands in every one, its place in each ringed, or the two numbers it falls between; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -104,6 +104,16 @@
         },
         "cross_out": {
           "description": "Cross out a place of a ring of at most 12 places, as who leaves a circle counted out; a place crossed and tapped again is in the circle again; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "pair": {
+          "description": "Join two cards of the row in a pair, their sum on an arc over them; the same two again part. Only on a line whose cards are joined in pairs, by its member pairs; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "next": {
+          "description": "Lay a list's next number behind its last, by its step, while the list has room; only on a line of lists of numbers; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         }
@@ -174,7 +184,7 @@
           "unevaluatedProperties": false
         },
         "pattern": {
-          "description": "The row follows a rule the things the scene gives show: a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where \"turns\" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"stage\", the number of the place the step puts a number on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named.",
+          "description": "The row follows a rule the things the scene gives show: a part of 1 to 6 things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where \"turns\" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: \"ask\" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; \"ask\" thing, the thing the rule puts on the one \"?\", or with \"at\" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; \"ask\" number, the number on the card the rule puts there; \"count\", how many places hold the thing named once the part continues the row to its last place, or with \"length\" to a length past it; \"nth\", the number of the place the part continued puts the nth of a thing on; \"stage\", the number of the place the step puts a number on; \"places\", how many places a ring holds, where the part continued round it puts the count given of the thing named; \"total\", what the numbers of a row that keeps a step come to together, to its last place or with \"length\" to a length past it: a state meets it by a card of the sum chosen among the options, or, on a row joined in pairs with no options, by every pair from its ends joined and a middle card left alone.",
           "type": "object",
           "properties": {
             "ask": {
@@ -195,8 +205,12 @@
               "description": "The thing whose places the goal counts once the part that repeats continues the row to its last place, or to its length.",
               "$ref": "#/$defs/thing-id"
             },
+            "total": {
+              "description": "Whether the goal asks what the row's numbers come to together: cards in figures or in dots, or figures by their squares, that keep a step.",
+              "const": true
+            },
             "length": {
-              "description": "How many places the row has, from its first place, where it goes on past the places drawn, at most 10000: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.",
+              "description": "How many places the row has that a count or a sum takes, from its first place, where it goes on past the places drawn, at most 10000: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.",
               "type": "integer",
               "minimum": 3,
               "maximum": 10000
@@ -297,14 +311,40 @@
               "required": [
                 "stage"
               ]
+            },
+            {
+              "description": "What the goal asks, by total.",
+              "properties": {
+                "total": {
+                  "description": "The goal's total."
+                }
+              },
+              "required": [
+                "total"
+              ]
             }
           ],
           "dependentRequired": {
             "at": [
               "ask"
-            ],
-            "length": [
-              "count"
+            ]
+          },
+          "not": {
+            "properties": {
+              "length": {
+                "description": "A length."
+              },
+              "count": {
+                "description": "No count.",
+                "not": {}
+              },
+              "total": {
+                "description": "No sum.",
+                "not": {}
+              }
+            },
+            "required": [
+              "length"
             ]
           },
           "unevaluatedProperties": false
@@ -509,6 +549,25 @@
             "from",
             "to"
           ],
+          "unevaluatedProperties": false
+        },
+        "common": {
+          "description": "The first number that stands in every list of the line, among the first 100 of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The least number that may answer, 0 where left out.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "to": {
+              "description": "The greatest number that may answer, 10000 where left out.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
           "unevaluatedProperties": false
         },
         "opposite": {
@@ -817,7 +876,7 @@
       }
     },
     {
-      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, a ring of names by clues, gears, posts for rails, or is a log or a pole for cuts.",
+      "description": "A supposition only where the line gives a thing on a place to hold a part against, a \"?\" for a name of a queue, a ring of names by clues, gears, posts for rails, is a log or a pole for cuts, or is lists of numbers.",
       "not": {
         "properties": {
           "operations": {
@@ -832,7 +891,7 @@
             }
           },
           "line": {
-            "description": "A line that gives no thing and no \"?\" on its places, has no gears and no posts, and is no log and no pole.",
+            "description": "A line that gives no thing and no \"?\" on its places, has no gears, no posts and no lists of numbers, and is no log and no pole.",
             "not": {
               "anyOf": [
                 {
@@ -901,6 +960,17 @@
                   "required": [
                     "body"
                   ]
+                },
+                {
+                  "description": "Lists of numbers.",
+                  "properties": {
+                    "lists": {
+                      "description": "Given."
+                    }
+                  },
+                  "required": [
+                    "lists"
+                  ]
                 }
               ]
             }
@@ -967,6 +1037,77 @@
               },
               "required": [
                 "closed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "Pairs joined only on a row whose cards are joined in pairs.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing pair.",
+            "not": {
+              "properties": {
+                "pair": {
+                  "description": "pair left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "line": {
+            "description": "A line with no pairs.",
+            "not": {
+              "properties": {
+                "pairs": {
+                  "description": "Joined in pairs.",
+                  "const": true
+                }
+              },
+              "required": [
+                "pairs"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "line"
+        ]
+      }
+    },
+    {
+      "description": "A next number only of lists of numbers.",
+      "not": {
+        "properties": {
+          "operations": {
+            "description": "Allowing next.",
+            "not": {
+              "properties": {
+                "next": {
+                  "description": "next left out.",
+                  "not": {}
+                }
+              }
+            }
+          },
+          "line": {
+            "description": "A line with no lists.",
+            "not": {
+              "properties": {
+                "lists": {
+                  "description": "Lists of numbers."
+                }
+              },
+              "required": [
+                "lists"
               ]
             }
           }
@@ -1128,6 +1269,120 @@
         "required": [
           "line",
           "operations"
+        ]
+      }
+    },
+    {
+      "description": "On a row joined in pairs pair, choose and suppose alone.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "Joined in pairs.",
+            "not": {
+              "not": {
+                "properties": {
+                  "pairs": {
+                    "description": "True.",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "pairs"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "An operation it plays.",
+                "enum": [
+                  "pair",
+                  "choose",
+                  "suppose"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "On lists of numbers next, choose and suppose alone.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "With lists.",
+            "not": {
+              "not": {
+                "properties": {
+                  "lists": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "lists"
+                ]
+              }
+            }
+          },
+          "operations": {
+            "description": "Allowing another operation.",
+            "not": {
+              "propertyNames": {
+                "description": "An operation it plays.",
+                "enum": [
+                  "next",
+                  "choose",
+                  "suppose"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "Of lists of numbers the goal common alone.",
+      "not": {
+        "properties": {
+          "line": {
+            "description": "With lists.",
+            "not": {
+              "not": {
+                "properties": {
+                  "lists": {
+                    "description": "Given."
+                  }
+                },
+                "required": [
+                  "lists"
+                ]
+              }
+            }
+          },
+          "goal": {
+            "description": "Another goal.",
+            "not": {
+              "propertyNames": {
+                "description": "The goal of lists.",
+                "const": "common"
+              }
+            }
+          }
+        },
+        "required": [
+          "line",
+          "goal"
         ]
       }
     },
@@ -1682,6 +1937,53 @@
           "description": "Whether the statement's row goes on past the last place drawn, which the panel says by a sign after it, three dots, where no goal tells it: a fork's scene, whose words ask a place far past the row. A goal beside it asks past the row too, which draws the sign by itself. An open row of things lying flat, with no posts, gears, clues, story, room, words under its ends or squares as parts. False where left out; it changes no rule.",
           "type": "boolean"
         },
+        "pairs": {
+          "description": "Whether the cards of the row are joined in pairs, as a long row is added up from its ends: the panel keeps the room of the arcs over the row, one within the other, each with its pair's sum. An open row lying flat of 2 to 10 cards in figures, each place given one, with no posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, words under its ends, squares as parts or sign that it goes on. The operations pair, choose and suppose alone are played on it. False where left out.",
+          "type": "boolean"
+        },
+        "lists": {
+          "description": "Two or three lists of numbers one under the other, each going up by its own step, as the numbers that leave 3 over by fives and those that leave 1 over by sixes. The line's places are the lists' in turn, as many in each, 4 to 8, and at most 5 where a list's last number passes 999: with ten places from 1 on, places 1 to 5 are the first list's cards and 6 to 10 the second's. Each list is a part \"list-<n>\", from 1. Beside the lists the line has only its places, its first number, and the things of its row of options; the operations next, choose and suppose alone are played on it, and the goal common alone is asked.",
+          "type": "array",
+          "items": {
+            "description": "A list of numbers.",
+            "type": "object",
+            "properties": {
+              "label": {
+                "description": "The words over the list, in the lesson's language, as \"In rows of 5: 3 left over\", 1 to 40 characters, not only spaces.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S"
+              },
+              "first": {
+                "description": "The list's first number.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "step": {
+                "description": "How much more each next number is.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "given": {
+                "description": "How many of its numbers the scene lays from the start, 1 where left out.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              }
+            },
+            "required": [
+              "label",
+              "first",
+              "step"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
         "shown": {
           "description": "The counters the bar shows, by their names, each a counter of the scene: none where it is empty, as where a counter would say the answer a lesson's step or a task asks; every counter of the scene where left out.",
           "type": "array",
@@ -2004,6 +2306,9 @@
           "things"
         ],
         "goes_on": [
+          "holds"
+        ],
+        "pairs": [
           "holds"
         ]
       },
@@ -2588,6 +2893,370 @@
               "squares",
               "goes_on"
             ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "posts": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "posts",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "clues": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "clues",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "story": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "story",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "gears": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "gears",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "lines": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "lines",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "each": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "each",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "braces": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "braces",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "body": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "body",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "room": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "room",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "unit": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "unit",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "notebook": {
+                "description": "Given."
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "notebook",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "closed": {
+                "description": "True.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "closed",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "vertical": {
+                "description": "True.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "vertical",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "end_words": {
+                "description": "True.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "end_words",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "squares": {
+                "description": "True.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "squares",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "goes_on": {
+                "description": "True.",
+                "const": true
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "goes_on",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "places": {
+                "description": "Too many.",
+                "minimum": 11
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "places",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Pairs of an open row of a few cards lying flat, each given.",
+          "not": {
+            "properties": {
+              "holds": {
+                "description": "A place left to fill.",
+                "not": {
+                  "description": "Things alone.",
+                  "items": {
+                    "description": "A thing.",
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                  }
+                }
+              },
+              "pairs": {
+                "description": "Joined in pairs.",
+                "const": true
+              }
+            },
+            "required": [
+              "holds",
+              "pairs"
+            ]
+          }
+        },
+        {
+          "description": "Lists of numbers beside no other member of a line but its row of options.",
+          "not": {
+            "properties": {
+              "lists": {
+                "description": "Lists of numbers."
+              }
+            },
+            "required": [
+              "lists"
+            ],
+            "not": {
+              "propertyNames": {
+                "description": "A member beside lists.",
+                "enum": [
+                  "places",
+                  "first",
+                  "things",
+                  "box",
+                  "untold",
+                  "lists"
+                ]
+              }
+            }
           }
         },
         {
@@ -4400,7 +5069,7 @@
           "$ref": "#/$defs/thing-id"
         },
         "suppose": {
-          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, the rails that join the posts, or the cuts of a log.",
+          "description": "Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the \"?\" of a queue, the ways of the gears, the rails that join the posts, the cuts of a log, the pairs of a row, or the number in every list.",
           "oneOf": [
             {
               "description": "A part that repeats, where the line gives things on its places.",
@@ -4526,6 +5195,40 @@
               "required": [
                 "cuts"
               ]
+            },
+            {
+              "description": "How many pairs a row's cards make, where they are joined in pairs.",
+              "type": "object",
+              "properties": {
+                "pairs": {
+                  "description": "The pairs supposed, joined from the row's ends inward; on a row of an odd count one more than its pairs joins the middle card with itself.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "alone": {
+                  "description": "Whether the middle card, the one the pairs leave, is added alone; false where left out.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "pairs"
+              ]
+            },
+            {
+              "description": "The number in every list, where the line is lists of numbers.",
+              "type": "object",
+              "properties": {
+                "number": {
+                  "description": "The number held against each list.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "number"
+              ]
             }
           ],
           "unevaluatedProperties": false
@@ -4572,6 +5275,23 @@
             "at"
           ],
           "unevaluatedProperties": false
+        },
+        "pair": {
+          "description": "Join the cards on two places, by the places' numbers in either order, neither in a pair with another; or part them where the two are joined.",
+          "type": "array",
+          "items": {
+            "description": "A place, by its number.",
+            "$ref": "#/$defs/place"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "next": {
+          "description": "The list that goes on, by its place among the lists, from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
         }
       },
       "minProperties": 1,
@@ -4758,6 +5478,40 @@
               ]
             },
             {
+              "description": "The pairs supposed.",
+              "type": "object",
+              "properties": {
+                "pairs": {
+                  "description": "The count of pairs.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "alone": {
+                  "description": "Whether the middle card, the one the pairs leave, is added alone; false where left out.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "pairs"
+              ]
+            },
+            {
+              "description": "The number in every list, supposed.",
+              "type": "object",
+              "properties": {
+                "number": {
+                  "description": "The number.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "number"
+              ]
+            },
+            {
               "description": "No supposition.",
               "type": "null"
             }
@@ -4800,6 +5554,33 @@
           },
           "maxItems": 12,
           "uniqueItems": true
+        },
+        "pairs": {
+          "description": "The pairs joined, by their first places in ascending order.",
+          "type": "array",
+          "items": {
+            "description": "A pair: its first place and its second.",
+            "type": "array",
+            "items": {
+              "description": "A place, by its number.",
+              "$ref": "#/$defs/place"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "maxItems": 5
+        },
+        "lengths": {
+          "description": "How many numbers each list has laid, in the lists' order.",
+          "type": "array",
+          "items": {
+            "description": "The numbers a list has laid.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "maxItems": 3
         }
       },
       "required": [

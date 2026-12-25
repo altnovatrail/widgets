@@ -1,0 +1,115 @@
+{
+  "description": "The fork's second step: the row's sum is asked, 55, two pairs of 22 and the middle 11 once.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n5": {
+          "card": 5
+        },
+        "n8": {
+          "card": 8
+        },
+        "n11": {
+          "card": 11
+        },
+        "n14": {
+          "card": 14
+        },
+        "n17": {
+          "card": 17
+        },
+        "n44": {
+          "card": 44
+        },
+        "n55": {
+          "card": 55
+        },
+        "n66": {
+          "card": 66
+        }
+      },
+      "holds": ["n5", "n8", "n11", "n14", "n17"],
+      "box": ["n44", "n55", "n66"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "choose": {},
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 5]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 5]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [2, 4]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 5], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n66"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n66",
+          "pairs": [[1, 5], [2, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n55"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n55",
+          "pairs": [[1, 5], [2, 4]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 55,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3
+      },
+      "row": [5, 8, 11, 14, 17]
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "description": "Eleven cards, one more than a row joined in pairs has.",
+  "scene": {
+    "line": {
+      "places": 11,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n4": {
+          "card": 4
+        },
+        "n5": {
+          "card": 5
+        },
+        "n6": {
+          "card": 6
+        },
+        "n7": {
+          "card": 7
+        },
+        "n8": {
+          "card": 8
+        },
+        "n9": {
+          "card": 9
+        },
+        "n10": {
+          "card": 10
+        },
+        "n11": {
+          "card": 11
+        }
+      },
+      "holds": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11"],
+      "numbers": "none",
+      "pairs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/pairs",
+        "message": "pairs only of an open row lying flat of 2 to 10 cards in figures, each given, with none of posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, end_words, squares or goes_on"
+      }
+    ]
+  }
+}

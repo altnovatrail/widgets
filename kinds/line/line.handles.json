@@ -136,11 +136,19 @@
         },
         "oneOf": [
           {
-            "properties": { "direction": { "description": "One jump." } },
+            "properties": {
+              "direction": {
+                "description": "One jump."
+              }
+            },
             "required": ["direction"]
           },
           {
-            "properties": { "times": { "description": "Several jumps." } },
+            "properties": {
+              "times": {
+                "description": "Several jumps."
+              }
+            },
             "required": ["times"]
           }
         ],
@@ -194,9 +202,9 @@
     },
     {
       "name": "suppose",
-      "description": "Suppose, as a lesson's fork does. On gears, each gear's way, the driver's too, faded; the first out from the driver that breaks the rule ringed. On a queue, the names hidden on its \"?\", faded there, the first clue they break ringed. On things the row gives, the part it repeats, small at each thing's corner, the first that differs ringed, the place to fill left empty; or the place asked, ringed, the row's things faded on each place to fill before it; or, on an open row, the run of places the question counts: one dashed ring, each named thing in it ringed red. On posts and no things, how many rails join them, faded from the first post on, the first bare gap ringed; or, where too many, a ring's first gap, laid twice, or an open line's last post. On a log or a pole, how many cuts, faded from its first end on, the first line left whole ringed, or the end a cut too many falls on. It changes nothing else; the next one takes its place. Only where the scene allows it. The learner can undo it.",
+      "description": "Suppose, as a lesson's fork does. On gears, each gear's way, faded, the first that breaks the rule ringed. On a queue, the names hidden on its \"?\", faded there, the first clue they break ringed. On things, the part the row repeats, small at each thing's corner, the first that differs ringed; or the place asked, ringed, the row's things faded on each place to fill before it; or the run of places the question counts, in one dashed ring. On posts alone, how many rails join them, faded, the first bare gap or one too many ringed. On a log or a pole, how many cuts, faded, the first line left whole or a cut too many ringed. On a row joined in pairs, how many pairs from the ends inward, dashed, a card left out or joined with itself ringed. On lists of numbers, a number: each list as far as it, ringed where it stands, or in red between the two it falls between. The next one takes its place. Only where the scene allows it. The learner can undo it.",
       "inputSchema": {
-        "description": "The part supposed, the place asked, the run of places counted, the queue, the gears' ways, the rails, or the cuts.",
+        "description": "The part supposed, the place asked, the run of places counted, the queue, the gears' ways, the rails, the cuts, the pairs, or the number looked for.",
         "type": "object",
         "properties": {
           "part": {
@@ -264,6 +272,23 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 101
+          },
+          "pairs": {
+            "description": "How many pairs the row's cards make, joined from the ends inward, no more than half its cards rounded up.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "alone": {
+            "description": "Whether the middle card no other joins is added once, alone; only beside pairs.",
+            "type": "boolean",
+            "const": true
+          },
+          "number": {
+            "description": "The number held against every list.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "oneOf": [
@@ -322,6 +347,22 @@
               }
             },
             "required": ["cuts"]
+          },
+          {
+            "properties": {
+              "pairs": {
+                "description": "Pairs supposed."
+              }
+            },
+            "required": ["pairs"]
+          },
+          {
+            "properties": {
+              "number": {
+                "description": "A number supposed."
+              }
+            },
+            "required": ["number"]
           }
         ],
         "unevaluatedProperties": false
@@ -449,6 +490,50 @@
       "class": "solve"
     },
     {
+      "name": "pair",
+      "description": "Join two cards of the row in a pair, as the learner would by a tap on one and then on the other: an arc goes over them with their sum. On two cards that are a pair already it parts them. Only where the scene lets cards be joined; refused on one card twice, on a place the row has none of, and on a card another pair holds. The learner can undo it.",
+      "inputSchema": {
+        "description": "The two cards to join, or to part.",
+        "type": "object",
+        "properties": {
+          "places": {
+            "description": "The places of the two cards, by their numbers, in either order.",
+            "type": "array",
+            "items": {
+              "description": "A place, by its number, as the line numbers its places from its first number on.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": ["places"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "next",
+      "description": "Lay the next number of a list, as the learner would by a tap past its last one: each list of numbers goes on by its own step. Only where the scene lets lists go on; refused where there is no such list, or no room left in it. The learner can undo it.",
+      "inputSchema": {
+        "description": "The list to go on.",
+        "type": "object",
+        "properties": {
+          "list": {
+            "description": "The list, by its number from the top, 1 the first: its part is \"list-<number>\".",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "required": ["list"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_best_path",
       "description": "Show on the line the solver's best path from the state now to the goal — on a maximum or a minimum, to its best —: the places each move acts on, numbered in turn, a jump's on the place it lands on, and the jump's button. It stays while the state is this one, until clear or your next reply. Refused where the scene has no goal.",
       "inputSchema": {
@@ -518,7 +603,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing on the \"?\", or on every place to fill, its place framed, and the thing among the options that answers; a count's things numbered. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed in the row of options; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded, each place ringed where another differs. Of gears: each gear's way faded on it, the gears that turn like the one asked ringed, numbered on a count, or the way of the panel that answers framed. Of a ring: the place that answers ringed, a line to it from the opposite one, the places a jumper lands on or a count takes numbered in order, or the thing a turn puts on the \"?\" faded, and the option that answers framed. A place or gear already right is framed alone. It stays while the state is this one, until clear or your next reply. Refused with no goal, or one it cannot show.",
+      "description": "Show the answer of the scene's question, read off the scene. Of a row's rule: the thing on the \"?\", or on every place to fill, its place framed, and the option that answers; a count's things numbered; of a row's sum, the option alone. Of lists of numbers: the option framed, the number ringed in each list that has come to it. Of a queue: the queue the clues decide, or the story makes, laid faded, the answer framed; where the clues cannot tell, \"It cannot be told\" framed, one queue that fits laid faded, each place ringed where another differs. Of gears: each gear's way faded on it, the gears like the one asked ringed, numbered on a count, or the way that answers framed. Of a ring: the place that answers ringed, a line to it from the opposite one, the places a jumper lands on or a count takes numbered, or the thing a turn puts on the \"?\" faded, and the option framed. It stays while the state is this one, until clear or your next reply. Refused with no goal, or one it cannot show.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

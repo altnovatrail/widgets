@@ -32,6 +32,10 @@ const inLines = new Set(["fill", "choose", "suppose"]);
 /** The operations a line with braces plays: a jumper's arc would lie where they do, a cut move them. */
 const besideBrace = new Set(["post", "fill", "choose", "suppose"]);
 
+/** The operations a row of cards joined in pairs plays, and those lists of numbers do. */
+const onPairs = new Set(["pair", "choose", "suppose"]);
+const onLists = new Set(["next", "choose", "suppose"]);
+
 /** The operations a log or a pole plays: it has no room for a post, a jumper or a thing on it. */
 const onBody = new Set(["cut", "choose", "suppose"]);
 
@@ -182,6 +186,32 @@ export function lineKind(
         }
       }
 
+      if (line?.pairs) {
+        for (const named of chosen.keys()) {
+          if (onPairs.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a row joined in pairs plays: pair, choose or suppose",
+          });
+        }
+      }
+
+      if (line != null && line.lists !== null) {
+        for (const named of chosen.keys()) {
+          if (onLists.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation lists of numbers play: next, choose or suppose",
+          });
+        }
+        if (goal !== null && goal.goal.name !== "common") {
+          errors.push({
+            path: pointer("/goal", goal.goal.name),
+            message: "the goal lists of numbers ask: common",
+          });
+        }
+      }
+
       if (line != null && line.body !== null) {
         for (const named of chosen.keys()) {
           if (onBody.has(named)) continue;
@@ -226,6 +256,15 @@ export function lineKind(
           errors.push({
             path: "/line/squares",
             message: "squares as parts only where the goal asks nothing past the row",
+          });
+        }
+      }
+      // The pairs join a row's ends, which a row that goes on past them has not.
+      if (line?.pairs && goal?.goal.name === "pattern") {
+        if (pastRow(line, goal.options as PatternOptions)) {
+          errors.push({
+            path: "/line/pairs",
+            message: "pairs only where the goal asks nothing past the row",
           });
         }
       }

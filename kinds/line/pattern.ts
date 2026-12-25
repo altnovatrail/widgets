@@ -5,7 +5,8 @@
 // row continued to its last place, the thing at its "?" or at a place past the row, the number on
 // the card there, how many of a thing the row holds once continued — to its last place or to a
 // length past it —, the place of the nth of a thing or of a number, or how many places a ring holds
-// where it continues to so many of a thing. Where the statement tells that two things take turns,
+// where it continues to so many of a thing, or what the numbers of a row that keeps a step come to
+// together. Where the statement tells that two things take turns,
 // the part is those two, each given on some place, whole twice or not. The rule and the answer are
 // read off the scene with no search; a state meets the goal where it holds that answer. A row that
 // follows no rule, or two that disagree on a place to fill, is refused: a child could not tell
@@ -18,6 +19,7 @@ import { squaresOf } from "./figure.js";
 import { type Line, lastPlace, maxPlaces, readBoolean, type State } from "./line.js";
 import { omitted } from "./lines.js";
 import type { Goal } from "./operation.js";
+import { allPaired } from "./pairs.js";
 import { ASKED, maxDots, maxLineCard, type Thing } from "./things.js";
 
 /** The most things of a part that repeats. */
@@ -51,19 +53,19 @@ export interface Pattern {
 export const asks = ["row", "thing", "number"] as const;
 
 export interface PatternOptions {
-  readonly ask: (typeof asks)[number] | "count" | "places" | "nth" | "stage";
+  readonly ask: (typeof asks)[number] | "count" | "places" | "nth" | "stage" | "total";
   readonly pattern: Pattern;
   /** The place the goal asks what is on: the "?", or a place past the row. */
   readonly at: number | null;
   /** The thing's ID the goal asks for, its part in the box, or the first place that gives it where there is none. */
   readonly thing: string | null;
-  /** The number the goal asks for: on the card it asks about, the count, the ring's places, the place of the nth or of a stage. */
+  /** The number the goal asks for: on the card it asks about, the count, the ring's places, the place of the nth or of a stage, the row's sum. */
   readonly value: number | null;
   /** The thing whose places the goal counts, where it asks a count, the ring's places or the nth's place. */
   readonly counted: string | null;
   /** The number whose place the goal asks, as a stage of so many squares; null where it asks no stage. */
   readonly stage: number | null;
-  /** The length a count goes to past the drawn row, where the goal gives one; null where it counts the row. */
+  /** The length a count or a sum goes to past the drawn row, where the goal gives one; null where it is the row's. */
   readonly length: number | null;
 }
 
@@ -457,8 +459,8 @@ function readFarMembers(
   }
   if (o.length !== undefined) {
     const at = pointer(path, "length");
-    if (o.count === undefined) {
-      errors.push({ path: at, message: 'a length only where the goal asks "count"' });
+    if (o.count === undefined && o.total === undefined) {
+      errors.push({ path: at, message: 'a length only where the goal asks "count" or "total"' });
     } else {
       far.length = readFar(o.length, line.places + 1, at, errors, "a length");
     }
@@ -527,10 +529,29 @@ export function pastRow(line: Line, goal: PatternOptions): boolean {
   return (at ?? last) > last || length !== null || (placed && (value ?? last) > last);
 }
 
+/**
+ * What the numbers of a row that keeps a step come to together, to its last place or to a length
+ * past it, or why it has no such sum: the row's part repeats, or the step puts a number on some
+ * place that no card and no figure shows.
+ */
+function totalOf(pattern: Pattern, places: number): number | string {
+  const rule = pattern.rule;
+  if (!("form" in rule)) return "the sum of a row that keeps a step";
+  let sum = 0;
+  for (let i = 0; i < places; i++) {
+    const number = ruleAt(pattern, i) as number;
+    if (turnsBack(rule, i) || !shows(rule.form, number)) {
+      return `a length to whose end the step puts a ${puts(rule.form)}, not ${number}`;
+    }
+    sum += number;
+  }
+  return sum;
+}
+
 export const pattern: Goal<PatternOptions> = {
   name: "pattern",
   schema: {
-    description: `The row follows a rule the things the scene gives show: a part of 1 to ${maxPart} things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where "turns" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "stage", the number of the place the step puts a number on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named.`,
+    description: `The row follows a rule the things the scene gives show: a part of 1 to ${maxPart} things that repeats, shown whole at least twice, or cards or figures of squares, all of one form, whose number grows or falls by one step, shown at least twice, or by a step that changes by one number each time, four of them given in a row, or, where "turns" is true, two things by turns; a figure's number is its count of squares; the kind refuses a row that follows none, or two that put different things on a place to fill. It asks one of: "ask" row, the row continued, every place to fill holding what the rule puts there, the fewest moves; "ask" thing, the thing the rule puts on the one "?", or with "at" on a place past the row, the key its part of the row of options, or, on a line with none, the first place that gives it; "ask" number, the number on the card the rule puts there; "count", how many places hold the thing named once the part continues the row to its last place, or with "length" to a length past it; "nth", the number of the place the part continued puts the nth of a thing on; "stage", the number of the place the step puts a number on; "places", how many places a ring holds, where the part continued round it puts the count given of the thing named; "total", what the numbers of a row that keeps a step come to together, to its last place or with "length" to a length past it: a state meets it by a card of the sum chosen among the options, or, on a row joined in pairs with no options, by every pair from its ends joined and a middle card left alone.`,
     type: "object",
     properties: {
       ask: {
@@ -549,8 +570,13 @@ export const pattern: Goal<PatternOptions> = {
           "The thing whose places the goal counts once the part that repeats continues the row to its last place, or to its length.",
         $ref: "#/$defs/thing-id",
       },
+      total: {
+        description:
+          "Whether the goal asks what the row's numbers come to together: cards in figures or in dots, or figures by their squares, that keep a step.",
+        const: true,
+      },
       length: {
-        description: `How many places the row has, from its first place, where it goes on past the places drawn, at most ${maxFar}: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.`,
+        description: `How many places the row has that a count or a sum takes, from its first place, where it goes on past the places drawn, at most ${maxFar}: a scarf of 77 stripes, of which the line draws the first. An open line's; the drawn row's own where left out.`,
         type: "integer",
         minimum: 3,
         maximum: maxFar,
@@ -594,12 +620,21 @@ export const pattern: Goal<PatternOptions> = {
         type: "boolean",
       },
     },
-    oneOf: (["ask", "count", "places", "nth", "stage"] as const).map((member) => ({
+    oneOf: (["ask", "count", "places", "nth", "stage", "total"] as const).map((member) => ({
       description: `What the goal asks, by ${member}.`,
       properties: { [member]: { description: `The goal's ${member}.` } },
       required: [member],
     })),
-    dependentRequired: { at: ["ask"], length: ["count"] },
+    dependentRequired: { at: ["ask"] },
+    // A length serves a count or a sum: beside neither is it taken.
+    not: {
+      properties: {
+        length: { description: "A length." },
+        count: { description: "No count.", not: {} },
+        total: { description: "No sum.", not: {} },
+      },
+      required: ["length"],
+    },
     unevaluatedProperties: false,
   },
 
@@ -610,15 +645,15 @@ export const pattern: Goal<PatternOptions> = {
       path,
       errors,
       [],
-      ["ask", "count", "places", "nth", "stage", "turns", "at", "length"],
+      ["ask", "count", "places", "nth", "stage", "total", "turns", "at", "length"],
     );
     if (o === undefined) return undefined;
-    const asked = [o.ask, o.count, o.places, o.nth, o.stage];
+    const asked = [o.ask, o.count, o.places, o.nth, o.stage, o.total];
     if (asked.filter((member) => member !== undefined).length !== 1) {
       errors.push({
         path,
         message:
-          'what the goal asks: "ask", "count" a thing, "nth" of a thing, "stage" of a number, or "places" by a thing\'s count',
+          'what the goal asks: "ask", "count" a thing, "nth" of a thing, "stage" of a number, "total" of the row, or "places" by a thing\'s count',
       });
       return undefined;
     }
@@ -630,10 +665,15 @@ export const pattern: Goal<PatternOptions> = {
             ? "nth"
             : o.stage !== undefined
               ? "stage"
-              : "places"
+              : o.total !== undefined
+                ? "total"
+                : "places"
         : (string(o.ask, pointer(path, "ask"), errors, asks, "row, thing or number") as
             | (typeof asks)[number]
             | undefined);
+    if (o.total !== undefined && o.total !== true) {
+      errors.push({ path: pointer(path, "total"), message: "true" });
+    }
     if (o.count !== undefined && (typeof o.count !== "string" || !line.things.has(o.count))) {
       errors.push({
         path: pointer(path, "count"),
@@ -675,6 +715,14 @@ export const pattern: Goal<PatternOptions> = {
         return undefined;
       }
       return { ...options, value: place, stage };
+    }
+    if (ask === "total") {
+      const total = totalOf(pattern, far.length ?? line.places);
+      if (typeof total === "string") {
+        errors.push({ path, message: total });
+        return undefined;
+      }
+      return { ...options, value: total, length: far.length ?? null };
     }
     if (ask === "row") {
       if (!(line.holds ?? []).some((held) => held === null || held === ASKED)) {
@@ -779,6 +827,10 @@ export const pattern: Goal<PatternOptions> = {
   },
 
   meets(line: Line, goal: PatternOptions, state: State): boolean {
+    if (goal.ask === "total" && line.box.length > 0) {
+      return showsNumber(line, chosenOf(line, state), goal.value);
+    }
+    if (goal.ask === "total" && line.pairs) return allPaired(line, state);
     if (goal.at === null) {
       return goal.pattern.row.every((wanted, i) => {
         const place = line.first + i;

@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д137.
+Numbers are not reused: next — Д138.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -74,3 +74,4 @@ Numbers are not reused: next — Д137.
 | Д134 | The boat of `moves` has no riders who may not be left together on a bank (`kinds/moves/boat.ts`), a rule of a bank and not of the boat | T1191 of spec's E62 | a task of a wolf, a goat and a cabbage stays words with an answer beside the sheet; the Key, the Riddle and the Fork of the lesson of pouring of grade 4 need none | when a lesson or a task of Сам asks it on the panel: pairs of sorts of `boat`, a refusal that names the two left, and the pair drawn beside the river |
 | Д135 | `points` of `bars` (`kinds/bars/points.ts`) finds the split of two kinds of heads by the total alone, on 12 heads at most: no scene tells a split by another fact — as many left out as wrong, one team so many points past another | T1189 of spec's E62 | the tasks of Сам of `legs-and-ears` of grade 4 on three kinds with a fact between two of them, on two totals compared or on more than twelve throws are words and a picture with no key the solver proves | when a task or a lesson asks one on the panel: a fact between two kinds read beside the total, the key proved by going through the splits; past twelve heads two lines a row |
 | Д136 | A whole of `bars` on strips is cut into 2 to 5 parts (`into` of `kinds/bars/strips.ts`), and the part more beside the units is each strip's own, never one unknown part the same in two strips | T1189 of spec's E62 | the tasks of Сам of `fractions` of grade 4 on sixths to tenths and those of `equal-groups` on a parcel paid for twice stay words and a picture | when a lesson or a task asks one on the panel: the parts to 10, held to what a phone draws apart and to the limit of states; for the part, one name shared by two strips and found with the unit from two braces |
+| Д137 | `line` keeps no rule of a row that doubles or trebles, 1, 2, 4, 8, and asks no first place whose number passes a bound (`kinds/line/pattern.ts`) | T1180 of spec's E62 | a task of grade 4's patterns by such a row is laid as a row only to look at or on another kind, with no key proven by `line` | when a lesson or a task needs one: a rule `times` beside `step`, and a question `past` beside `at` |

@@ -5,7 +5,9 @@
 // counts, on an open line of things; `{queue}`, which names stand on the "?", on a line whose names
 // make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears;
 // `{gaps}`, how many rails join the posts, on a line that gives posts and no things on its places;
-// or `{cuts}`, how many cuts a log takes, on a line drawn as one. It keeps the supposition under
+// or `{cuts}`, how many cuts a log takes, on a line drawn as one; `{pairs}`, how many pairs a row's
+// cards make from its ends inward, on a row joined in pairs; or `{number}`, the number that stands
+// in every list, on lists of numbers. It keeps the supposition under
 // "supposed" and changes nothing else, and the panel lays what it gives: the part along the line
 // from its first place, against each thing the scene gives, up to the first that differs; the part
 // the row itself repeats, or the numbers its step comes to, faded on each place to fill before the
@@ -13,7 +15,9 @@
 // gear's way and the first gear that breaks the rule, which ways.ts finds; the run ringed whole and
 // each named thing on it, as run.ts reads it; or the rails from the first post forward, the first
 // gap left bare or laid twice, or the last post a rail goes past; or the cuts from the line's first
-// end, the first inner place left whole, or the end a cut falls on, as log.ts reads them. A learner
+// end, the first inner place left whole, or the end a cut falls on, as log.ts reads them; or the
+// pairs with their sums and the cards they leave, as pairs.ts reads them; or the number's place in
+// each list, or between which two of its numbers it falls, as lists.ts reads it. A learner
 // makes no supposition by a tap: the lesson's fork plays it by its option, and the tutor by its
 // handle.
 import { isObject } from "../../cores/json.js";
@@ -23,28 +27,33 @@ import { clueHeld, hidingPlaces, namesOf, queueFault } from "./clues.js";
 import { ways } from "./gears.js";
 import { type Line, maxPlaces, moveAt, placesOf, type State } from "./line.js";
 import { omitted } from "./lines.js";
+import { numberNamed, supposedNumberOf } from "./lists.js";
 import { cutsNamed, maxCuts, supposedCutsOf, takesCuts } from "./log.js";
 import { allows, type Operation } from "./operation.js";
+import { maxPaired, pairsNamed, supposedPairsOf } from "./pairs.js";
 import { maxPart, type Pattern, patternOf, thingOn } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
 import { runIn, runNamed, type Span } from "./run.js";
-import { ASKED, idPattern, maxBox } from "./things.js";
+import { ASKED, idPattern, maxBox, maxLineCard } from "./things.js";
 import { supposedWaysOf, waysOf } from "./ways.js";
 
 /** The forms of a supposition, each by the member its move and its state name it by. */
-export type Form = "part" | "queue" | "ways" | "gaps" | "cuts";
+export type Form = "part" | "queue" | "ways" | "gaps" | "cuts" | "pairs" | "number";
 
 function refuse(reason: string): Played<State> {
   return { ok: false, reason };
 }
 
 /**
- * The form of a supposition the line takes: the ways where it has gears; a queue where clues place
+ * The form of a supposition the line takes: a number where it is lists of numbers; the pairs where
+ * its cards are joined so; the ways where it has gears; a queue where clues place
  * its names, which make one with names hidden on its "?"; a part where it gives a thing on a
  * place; else the rails where it gives posts; the cuts where it is drawn as a log or a pole; none
  * where it does none of these. A row of named pictures with no clues is a row whose part repeats.
  */
 export function formOf(line: Line): Form | undefined {
+  if (line.lists !== null) return "number";
+  if (line.pairs) return "pairs";
   if (line.gears !== null) return "ways";
   if (line.clues.length > 0 && queueFault(line) === undefined) return "queue";
   const given = (line.holds ?? []).some((held) => held !== null && held !== ASKED);
@@ -118,6 +127,19 @@ const cutsSchema = (description: string) => ({
   type: "integer",
   minimum: 1,
   maximum: maxCuts,
+});
+
+const pairsSupposed = (description: string) => ({
+  pairs: { description, type: "integer", minimum: 1, maximum: maxPaired / 2 },
+  alone: {
+    description:
+      "Whether the middle card, the one the pairs leave, is added alone; false where left out.",
+    type: "boolean",
+  },
+});
+
+const numberSupposed = (description: string) => ({
+  number: { description, type: "integer", minimum: 0, maximum: maxLineCard },
 });
 
 const partSchema = (description: string) => ({
@@ -345,11 +367,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; on a row of cards joined in pairs, how many pairs its cards make, joined from its ends inward, each card they leave marked, the middle one too where a pair more joins it with itself, or, "alone", added by itself; on lists of numbers, which number stands in every one, its place in each ringed, or the two numbers it falls between; no parameters.',
     ),
     move: {
       description:
-        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, the rails that join the posts, or the cuts of a log.',
+        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, the rails that join the posts, the cuts of a log, the pairs of a row, or the number in every list.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -426,6 +448,20 @@ export const suppose: Operation<Form> = {
           },
           required: ["cuts"],
         },
+        {
+          description: "How many pairs a row's cards make, where they are joined in pairs.",
+          type: "object",
+          properties: pairsSupposed(
+            "The pairs supposed, joined from the row's ends inward; on a row of an odd count one more than its pairs joins the middle card with itself.",
+          ),
+          required: ["pairs"],
+        },
+        {
+          description: "The number in every list, where the line is lists of numbers.",
+          type: "object",
+          properties: numberSupposed("The number held against each list."),
+          required: ["number"],
+        },
       ],
       unevaluatedProperties: false,
     },
@@ -478,6 +514,18 @@ export const suppose: Operation<Form> = {
             properties: { cuts: cutsSchema("The count of cuts.") },
             required: ["cuts"],
           },
+          {
+            description: "The pairs supposed.",
+            type: "object",
+            properties: pairsSupposed("The count of pairs."),
+            required: ["pairs"],
+          },
+          {
+            description: "The number in every list, supposed.",
+            type: "object",
+            properties: numberSupposed("The number."),
+            required: ["number"],
+          },
           { description: "No supposition.", type: "null" },
         ],
         unevaluatedProperties: false,
@@ -492,7 +540,7 @@ export const suppose: Operation<Form> = {
       errors.push({
         path,
         message:
-          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, posts, whose rails are supposed, or a log or a pole, whose cuts are supposed',
+          'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, posts, whose rails are supposed, a log or a pole, whose cuts are supposed, or lists of numbers',
       });
     }
     return form;
@@ -502,13 +550,13 @@ export const suppose: Operation<Form> = {
   scene: [
     {
       description:
-        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, a ring of names by clues, gears, posts for rails, or is a log or a pole for cuts.',
+        'A supposition only where the line gives a thing on a place to hold a part against, a "?" for a name of a queue, a ring of names by clues, gears, posts for rails, is a log or a pole for cuts, or is lists of numbers.',
       not: {
         properties: {
           operations: allows("suppose"),
           line: {
             description:
-              'A line that gives no thing and no "?" on its places, has no gears and no posts, and is no log and no pole.',
+              'A line that gives no thing and no "?" on its places, has no gears, no posts and no lists of numbers, and is no log and no pole.',
             not: {
               anyOf: [
                 {
@@ -550,6 +598,11 @@ export const suppose: Operation<Form> = {
                   properties: { body: { description: "Given." } },
                   required: ["body"],
                 },
+                {
+                  description: "Lists of numbers.",
+                  properties: { lists: { description: "Given." } },
+                  required: ["lists"],
+                },
               ],
             },
           },
@@ -571,6 +624,20 @@ export const suppose: Operation<Form> = {
       if (typeof cuts === "string") return refuse(cuts);
       if (supposedCutsOf(line, state) === cuts) return { ok: true, state };
       return { ok: true, state: { ...state, supposed: { cuts } } };
+    }
+    if (form === "pairs") {
+      const pairs = pairsNamed(line, move);
+      if (typeof pairs === "string") return refuse(pairs);
+      const before = supposedPairsOf(line, state);
+      if (before?.pairs === pairs.pairs && before.alone === pairs.alone) return { ok: true, state };
+      const supposed = { pairs: pairs.pairs, ...(pairs.alone ? { alone: true } : {}) };
+      return { ok: true, state: { ...state, supposed } };
+    }
+    if (form === "number") {
+      const number = numberNamed(move);
+      if (typeof number === "string") return refuse(number);
+      if (supposedNumberOf(line, state) === number) return { ok: true, state };
+      return { ok: true, state: { ...state, supposed: { number } } };
     }
     if (form === "part" && isObject(move) && "run" in move && !("part" in move)) {
       const run = runNamed(line, move);

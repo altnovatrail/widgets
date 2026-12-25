@@ -1,0 +1,37 @@
+{
+  "description": "Lists that come past the greatest number of a card, and of four digits with room for six.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "lists": [
+        {
+          "label": "By 5000",
+          "first": 1,
+          "step": 5000
+        },
+        {
+          "label": "By 300",
+          "first": 1,
+          "step": 300
+        }
+      ]
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/lists/0",
+        "message": "a last number of at most 10000, not 25001"
+      },
+      {
+        "path": "/line/lists/1",
+        "message": "room for at most 5 cards in each list where one shows four digits, as 1501"
+      }
+    ]
+  }
+}

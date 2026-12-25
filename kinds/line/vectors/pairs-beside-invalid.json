@@ -1,0 +1,36 @@
+{
+  "description": "A row joined in pairs that goes on past its last place, so it has no last card.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n10": {
+          "card": 10
+        }
+      },
+      "holds": ["n4", "n7", "n10"],
+      "numbers": "none",
+      "pairs": true,
+      "goes_on": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/pairs",
+        "message": "pairs only of an open row lying flat of 2 to 10 cards in figures, each given, with none of posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, end_words, squares or goes_on"
+      }
+    ]
+  }
+}

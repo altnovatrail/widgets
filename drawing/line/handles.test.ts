@@ -133,6 +133,8 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
     return { name: "jump", args: typeof inner === "string" ? { direction: inner } : inner };
   }
   if (operation === "choose") return { name: "choose", args: { thing: inner } };
+  if (operation === "pair") return { name: "pair", args: { places: inner } };
+  if (operation === "next") return { name: "next", args: { list: inner } };
   return { name: operation, args: inner };
 }
 
@@ -352,6 +354,8 @@ describe("the handles of line through the shell", () => {
       change: { passes: "red" },
       turn: { at: 2, way: "clockwise" },
       cross_out: { at: 2 },
+      pair: { places: [1, 2] },
+      next: { list: 1 },
       show_count: { of: "gaps" },
       show_step: { n: 1 },
     };
@@ -407,6 +411,22 @@ describe("the handles of line through the shell", () => {
       [{ jump: "forward" }, "closer"],
       [{ jump: "back" }, "farther"],
     ]);
+  });
+
+  test("show the first number of all the lists, and refuse it while nothing shows it", async () => {
+    const boxed = await opened({ scene: vector("remainders-4-key.json").scene as unknown as Json });
+    expect(await boxed.call("show_answer", {}, 0)).toMatchObject({ outcome: "done" });
+    expect(boxed.stand().shownTold).toEqual([
+      { told: { laid: [], box: ["n13"], rings: [] }, version: 0 },
+    ]);
+    const bare = await opened({
+      scene: vector("remainders-4-key-lists.json").scene as unknown as Json,
+    });
+    expect(await bare.call("show_answer", {}, 0)).toMatchObject({
+      outcome: "refused",
+      reason: "no-rule",
+    });
+    expect(bare.stand().shownTold).toEqual([]);
   });
 
   test("refuse a showing of the solver where the scene has no goal, or a move the rules refuse", async () => {

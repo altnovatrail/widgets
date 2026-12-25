@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R295.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R296.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6772,3 +6772,24 @@
 - a walk of the ladybird round a part — no step of the three lessons walks, and a side said by the short ones does its work.
 
 — *Consequence:* `kinds/dots/` — the scale, the measures, the areas, the two sticks, the plane figure, the supposition, the scene, the kind, the schema, the handles and the vectors `lengths-4-*`, `area-4-*`, `matchsticks-4-*` with their refusals; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`, whose row of the way round one of equal figures is closed.
+
+## Pairs in a row and lists of numbers of `line`
+
+**R295. A row of cards of `line` may be joined in pairs, `"pairs": true`, by an operation `pair` that joins or parts two cards, with the row's sum for a goal, `{"pattern": {"total": true}}`. A line may be two or three lists of numbers one under the other, `"lists"`, that an operation `next` lays number by number, with the first number in all of them for a goal, `common`. A lesson's fork supposes a count of pairs or a number held against the lists.**
+- **The pairs are a member of the line, not the operation's alone**, so that a fork and a row only to look at keep the arcs' room, and the row stands still from step to step.
+- **The solver joins the pairs from the ends alone, in any order.** A learner may join any two cards, and a state of others lies outside the graph.
+- **A learner's move takes the supposition away**, as the panel lays either what was supposed or what the learner laid.
+- **The number an option names may be in both lists and still be wrong**: the product stands in both far on. So the panel shows the lists as far as the number tried, with the numbers before it, and says nothing of "both": the child sees whether an earlier one was in both.
+- **A list's places are the line's own**, so a hint, a hidden part and a host's mark name them as on any row, by number.
+
+— *Why:* the lessons of a long sum and of a number by two clues rest on a move the child makes and sees: an arc with 29 on it four times over, and two rows of numbers grown until one stands in both. Both read as a row of cards, so `line` has them with its cards, its row of options and its handles.
+
+— *Rejected:*
+- every way of pairing in the solver's graph — ten cards have 9,496, past the limit of states, and no question asks for them;
+- the pairs refused where they are not of equal sums — a child who joins 4 and 7 sees 11 beside 29, which is the lesson's point, and a refusal would hide it;
+- a kind of its own for lists — it would write the cards, the row of options, the supposition and the numbers to 10 000 a second time;
+- two lines in one scene — every place would need a name of two parts, and every rule of a row would have to say which line it means;
+- the number found marked in both lists by the panel — it answers the question before the child does;
+- a bar of words for the card chosen — the panel grew and shrank at every tap.
+
+— *Consequence:* `kinds/line/pairs.ts`; `kinds/line/pair.ts`; `kinds/line/lists.ts`; `kinds/line/next.ts`; `kinds/line/common.ts`; `kinds/line/line.ts`; `kinds/line/pattern.ts`; `kinds/line/suppose.ts`; `kinds/line/parts.ts`; `kinds/line/kind.ts`; `kinds/line/registry.ts`; `kinds/line/schema.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; `kinds/line/vectors/patterns-4-*.json`, `remainders-4-*.json` and the refusals beside them; `drawing/line/pairs.ts`; `drawing/line/lists.ts`; `drawing/line/shared.ts`; `drawing/line/layout.ts`; `drawing/line/picture.ts`; `drawing/line/gesture.ts`; `drawing/line/showing.ts`; `drawing/line/rule.ts`; `drawing/line/handles.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/text.ts`; `drawing/line/style.css`; `template/line-patterns-4.engines.test.ts`; `template/line-remainders-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

@@ -403,6 +403,45 @@ body {
   fill: var(--violet);
   font-size: 18px;
 }
+/* The arc over two cards joined in a pair, its sum on its top over a ground of the stage's; one a fork
+   supposes dashed. */
+.arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arc.supposed {
+  stroke-dasharray: 5 4;
+}
+.arc-sum {
+  fill: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--stage);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* The words over a list of numbers, and the tile a tap lays its next number on, which goes where the
+   host takes every touch, its dots left to say that the list goes on. */
+.list-words {
+  fill: var(--ink);
+  font-weight: 600;
+  pointer-events: none;
+}
+.next-tile {
+  fill: var(--surface);
+  stroke: var(--violet);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
+.line[data-host-moves] .next-tile {
+  visibility: hidden;
+}
 /* A log or a pole: its bark with the grain on it, a sawn face at each piece's right, the lines to saw
    at dashed across it, and the cuts a fork supposes laid faded over it. */
 .bark {
