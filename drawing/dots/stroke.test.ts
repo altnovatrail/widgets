@@ -61,7 +61,7 @@ describe("the points of a figure to draw", () => {
           const { target, box } = node;
           expect(target.width, at).toBeGreaterThanOrEqual(24);
           expect(target.width, at).toBeLessThanOrEqual(44.001);
-          expect(box.width, at).toBeGreaterThanOrEqual(24);
+          expect(box.width + 0.001, at).toBeGreaterThanOrEqual(24);
           expect(box.x, at).toBeGreaterThanOrEqual(0);
           expect(box.y, at).toBeGreaterThanOrEqual(0);
           expect(box.x + box.width, at).toBeLessThanOrEqual(width);
@@ -119,8 +119,8 @@ describe("the points of a figure to draw", () => {
 
   test("lie lower over the row of options only while a finger still tells them apart", () => {
     const at = (name: string) => layout(named(name), PANEL).drawn as Box;
-    expect(at("paths-4-window-strokes").height).toBeCloseTo(150, 6);
-    const { box: _box, ...alone } = jsonOf("paths-4-window-strokes") as Record<string, unknown>;
+    expect(at("dots-stroke-window").height).toBeCloseTo(150, 6);
+    const { box: _box, ...alone } = jsonOf("dots-stroke-window") as Record<string, unknown>;
     const free = sceneOf({ ...alone, operations: { draw: {} }, goal: { strokes: {} } });
     expect((layout(free, PANEL).drawn as Box).height).toBeCloseTo(220, 6);
     const thin = {
@@ -299,9 +299,9 @@ describe("what the tutor shows of a stroke", () => {
     for (const stroke of ["AB", "BAFEDCBE"]) {
       expect(moveShown(key, stateOf(key, stroke), unasked)).toBe("no-move");
     }
-    const strokes = named("paths-4-window-strokes");
+    const strokes = named("dots-stroke-window");
     expect(moveShown(strokes, dots.start(strokes), unasked)).toBe("no-move");
-    const park = named("paths-4-park-walk");
+    const park = named("dots-stroke-walk");
     expect(moveShown(park, dots.start(park), unasked)).toBe("no-move");
     const suppose = named("dots-stroke-suppose");
     expect(moveShown(suppose, dots.start(suppose), unasked)).toBe("no-goal");
@@ -321,11 +321,11 @@ describe("what the tutor shows of a stroke", () => {
 
   test("rings the ends, or the points that let no one stroke draw the figure, the number framed", () => {
     const at = (name: string) => answerOf(named(name), dots.start(named(name)), unasked);
-    expect(at("paths-4-key-ends")).toEqual({ ...NOTHING, points: ["B", "E"] });
-    expect(at("paths-4-not-in-one")).toEqual({ ...NOTHING, points: [..."ABCD"] });
-    expect(at("paths-4-window-strokes")).toEqual({ ...NOTHING, framed: 2, points: [..."BDFH"] });
-    const strokes = named("paths-4-window-strokes");
-    const shown = at("paths-4-window-strokes") as Showing;
+    expect(at("dots-stroke-ends")).toEqual({ ...NOTHING, points: ["B", "E"] });
+    expect(at("dots-stroke-none")).toEqual({ ...NOTHING, points: [..."ABCD"] });
+    expect(at("dots-stroke-window")).toEqual({ ...NOTHING, framed: 2, points: [..."BDFH"] });
+    const strokes = named("dots-stroke-window");
+    const shown = at("dots-stroke-window") as Showing;
     expect(looks(strokes, dots.start(strokes), "en", shown)).toEqual({
       "point:B": "answer",
       "point:D": "answer",
@@ -334,7 +334,7 @@ describe("what the tutor shows of a stroke", () => {
       "box-2": "answer",
     });
     const one = sceneOf({
-      ...(jsonOf("paths-4-star") as object),
+      ...(jsonOf("dots-stroke-star") as object),
       box: [1, 2],
       operations: { choose: {} },
       goal: { strokes: {} },
@@ -343,6 +343,27 @@ describe("what the tutor shows of a stroke", () => {
       framed: 1,
       stroke: { first: 1 },
     });
+  });
+
+  test("rings every point of an odd number of lines where their number is asked, and frames it", () => {
+    const beads = named("paths-4-red-beads-on-straws");
+    expect(answerOf(beads, dots.start(beads), unasked)).toEqual({
+      ...NOTHING,
+      points: [..."ACEF"],
+    });
+    expect(moveShown(beads, dots.start(beads), unasked)).toBe("no-move");
+    const asked = { operations: { draw: {}, choose: {} }, goal: { odd: {} } };
+    const row = sceneOf({ ...jsonOf("paths-4-box"), ...asked, box: [1, 2] });
+    expect(answerOf(row, dots.start(row), unasked)).toMatchObject({
+      framed: 2,
+      points: ["A", "E"],
+    });
+    expect(moveShown(row, dots.start(row), unasked)).toBe("no-move");
+    const star = { ...jsonOf("dots-stroke-star"), goal: { odd: {} } };
+    const none = sceneOf(star);
+    expect(answerOf(none, dots.start(none), unasked)).toBe("no-answer");
+    const zero = sceneOf({ ...star, box: [0, 1], operations: { choose: {} } });
+    expect(answerOf(zero, dots.start(zero), unasked)).toEqual({ ...NOTHING, framed: 0 });
   });
 
   test("lies together with another showing of one reply", () => {

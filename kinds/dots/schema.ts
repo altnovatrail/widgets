@@ -675,7 +675,7 @@ const acrossSaid = (which: "move" | "move-one", said: boolean): Schema => {
 };
 
 /**
- * What says that a scene's points and lines are a figure to draw in one stroke, one of the five.
+ * What says that a scene's points and lines are a figure to draw in one stroke, one of the six.
  */
 const strokeSaid: Schema = {
   anyOf: [
@@ -684,7 +684,7 @@ const strokeSaid: Schema = {
       properties: playing(operation),
       required: ["operations"],
     })),
-    ...(["one-stroke", "ends", "strokes"] as const).map((goal) => ({
+    ...(["one-stroke", "ends", "odd", "strokes"] as const).map((goal) => ({
       description: `The goal ${goal}.`,
       properties: asking(goal),
       required: ["goal"],
@@ -697,7 +697,7 @@ const strokeAdditions: readonly Schema[] = [
   needs("draw", "The operation draw needs the points and the lines of a figure.", {
     scene: lacks("member", "points"),
   }),
-  ...(["one-stroke", "ends", "strokes"] as const).map((goal) =>
+  ...(["one-stroke", "ends", "odd", "strokes"] as const).map((goal) =>
     never(
       "A stroke draws a figure of points and lines.",
       `The goal ${goal} on a scene with no points.`,
@@ -1097,7 +1097,7 @@ export function dotsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, or the fewest strokes.",
+          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, how many points an odd number of lines meets at, or the fewest strokes.",
         type: "object",
         properties: {
           count: {
@@ -1264,6 +1264,12 @@ export function dotsSchema(): Schema {
           ends: {
             description:
               "The two points one stroke that draws the figure begins and ends at, whichever first: those an odd number of lines meets at, and the figure has just two. They are the two a line added between brings the pencil home by. The key is the two points' parts. A state meets it once the whole figure is drawn, where the scene plays draw. No members.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          odd: {
+            description:
+              "How many points of the figure an odd number of lines meets at: none, or two, or more, always an even number. A state meets it where the number chosen is it. No members.",
             type: "object",
             unevaluatedProperties: false,
           },

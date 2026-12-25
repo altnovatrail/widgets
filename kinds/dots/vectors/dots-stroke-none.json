@@ -1,5 +1,5 @@
 {
-  "description": "A task of the learner's own: a square with both diagonals is drawn in no one stroke, as three lines meet at each of its four points.",
+  "description": "A square with both diagonals is drawn in no one stroke, as three lines meet at each of its four points.",
   "scene": {
     "points": {
       "A": [0, 0],

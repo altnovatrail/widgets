@@ -118,6 +118,11 @@ describe("a figure drawn in one stroke", () => {
         const fewest = Math.min(...names.map((at) => strokes.get(`${all} ${at}`) as number));
         const told = JSON.stringify(scene.lines);
         expect(keyOf({ ...scene, goal: { strokes: {} } }), told).toBe(fewest);
+        // One stroke takes two of the points of an odd number of lines, or none, for its ends.
+        const met = names.filter(
+          (at) => scene.lines.filter((line) => line.includes(at)).length % 2 === 1,
+        );
+        expect(keyOf({ ...scene, goal: { odd: {} } }), told).toBe(met.length);
         expect(
           keyOf({ ...scene, operations: { draw: {} }, goal: { "one-stroke": {} } }),
           told,
@@ -287,14 +292,30 @@ describe("the scene of a figure to draw", () => {
     });
   });
 
-  test("lists no line where the goal is the fewest strokes, nor where none is asked", () => {
-    for (const goal of [{ strokes: {} }, undefined]) {
+  test("lists no line where the goal is a number, nor where none is asked", () => {
+    for (const goal of [{ strokes: {} }, { odd: {} }, undefined]) {
       const scene = read({ ...squares, operations: { draw: {} }, ...(goal && { goal }) });
       expect(dots.moves(scene, dots.start(scene))).toEqual([]);
     }
     const ends = read({ ...squares, goal: { ends: {} } });
     expect(dots.moves(ends, dots.start(ends))).toEqual([]);
     expect(dots.meets(ends, dots.start(ends))).toBe(false);
+  });
+
+  test("is met by how many points an odd number of lines meets at, chosen, and by no figure drawn", () => {
+    const scene = read({
+      ...squares,
+      box: [1, 2],
+      operations: { draw: {}, choose: {} },
+      goal: { odd: {} },
+    });
+    const chosen = (choose: number) => {
+      const played = dots.play(scene, dots.start(scene), { choose }, { version: 0, seed: "0" });
+      if (!played.ok) throw new Error(played.reason);
+      return dots.meets(scene, played.state);
+    };
+    expect([1, 2].map(chosen)).toEqual([false, true]);
+    expect(dots.meets(scene, drawn(scene, "BAFEDCBE"))).toBe(false);
   });
 
   test("is of points and lines alone: a count of figures on them reads the pieces as it did", () => {
@@ -318,6 +339,8 @@ describe("the schema of a figure to draw", () => {
     ["a figure to draw", { ...squares, operations: draw, goal: { "one-stroke": {} } }, true],
     ["lines that cross where no point is", { ...house, operations: draw }, true],
     ["its ends asked with nothing played", { ...squares, goal: { ends: {} } }, true],
+    ["its odd points asked with nothing played", { ...squares, goal: { odd: {} } }, true],
+    ["odd points asked of a text", { text: "19", goal: { odd: {} } }, false],
     ["an option's stroke", { ...squares, operations: { suppose: {} } }, true],
     ["a stroke on a sheet", { paper: { across: 2, down: 1 }, operations: draw }, false],
     ["strokes asked of a text", { text: "19", goal: { strokes: {} } }, false],

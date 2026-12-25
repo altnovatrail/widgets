@@ -6770,7 +6770,7 @@
 - **The squares are drawn on an author's word**, `"grid": true`, and only where each square drawn is one of the unit's.
 - **With no box, `move-two` has one sum two sticks make, and the key 2**, as a text to reach has the fewest moves.
 - **An option lays the outer rectangle it reckons with**, and may add a stick to a text, which no move does.
-- **What a stroke has drawn is its lines and the point the pencil stands at**, not the points in their order, and the figure drawn whole holds no pencil; where it starts, where it ends and how many strokes a figure takes are told by the points of an odd number of lines, with no search.
+- **What a stroke has drawn is its lines and the point the pencil stands at**, not the points in their order, and the figure drawn whole holds no pencil; where it starts, where it ends and how many strokes a figure takes are told by the points of an odd number of lines, with no search; how many such points there are is a goal too, `odd`.
 - **The pencil is not lifted**: undo takes a line back, and a figure that takes more strokes is asked for their number, not drawn.
 - **Lines may cross where no point is only on a figure to draw**, which has no pieces to count.
 

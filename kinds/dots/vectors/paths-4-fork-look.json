@@ -8,10 +8,8 @@
       "D": [0, 6]
     },
     "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
-    "box": [1, 2, 3, 4],
     "operations": {
-      "suppose": {},
-      "choose": {}
+      "suppose": {}
     },
     "goal": {
       "strokes": {}
@@ -20,8 +18,7 @@
   "seed": "0",
   "start": {
     "state": {
-      "supposed": null,
-      "chosen": null
+      "supposed": null
     },
     "goal": false
   },
@@ -36,34 +33,9 @@
         "state": {
           "supposed": {
             "stroke": ["A", "B", "C", "D", "A", "C"]
-          },
-          "chosen": null
+          }
         },
         "goal": false
-      },
-      {
-        "move": {
-          "choose": 1
-        },
-        "state": {
-          "supposed": {
-            "stroke": ["A", "B", "C", "D", "A", "C"]
-          },
-          "chosen": 1
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "choose": 2
-        },
-        "state": {
-          "supposed": {
-            "stroke": ["A", "B", "C", "D", "A", "C"]
-          },
-          "chosen": 2
-        },
-        "goal": true
       },
       {
         "move": {
@@ -72,10 +44,9 @@
           }
         },
         "state": {
-          "supposed": null,
-          "chosen": 2
+          "supposed": null
         },
-        "goal": true
+        "goal": false
       }
     ]
   ],

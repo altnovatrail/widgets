@@ -1,5 +1,5 @@
 {
-  "description": "The Key of the fourth year's lesson of paths: two squares side by side, seven lines from point to point. The stroke from B, where three lines meet, ends at E whichever way it goes round, and the figure drawn is one state, the lines and the pencil at E.",
+  "description": "The Key of the fourth year's lesson of paths: two squares side by side, seven lines from point to point. Begun at B or at E, where three lines meet, a stroke draws them all and ends at the other, and the figure drawn whole is one state whichever way it went; begun at A it is stuck at E with the line from A to B left.",
   "scene": {
     "points": {
       "A": [0, 0],
@@ -10,7 +10,6 @@
       "F": [0, 4]
     },
     "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
-    "box": [1, 2, 3, 4],
     "operations": {
       "draw": {}
     },
@@ -112,50 +111,20 @@
     [
       {
         "move": {
-          "draw": "B"
-        },
-        "state": {
-          "drawn": [],
-          "pencil": "B"
-        },
-        "goal": false
-      },
-      {
-        "move": {
           "draw": "E"
         },
         "state": {
-          "drawn": ["seg:B-E"],
+          "drawn": [],
           "pencil": "E"
         },
         "goal": false
       },
       {
         "move": {
-          "draw": "D"
-        },
-        "state": {
-          "drawn": ["seg:E-D", "seg:B-E"],
-          "pencil": "D"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "C"
-        },
-        "state": {
-          "drawn": ["seg:E-D", "seg:B-E", "seg:C-D"],
-          "pencil": "C"
-        },
-        "goal": false
-      },
-      {
-        "move": {
           "draw": "B"
         },
         "state": {
-          "drawn": ["seg:B-C", "seg:E-D", "seg:B-E", "seg:C-D"],
+          "drawn": ["seg:B-E"],
           "pencil": "B"
         },
         "goal": false
@@ -165,7 +134,7 @@
           "draw": "A"
         },
         "state": {
-          "drawn": ["seg:A-B", "seg:B-C", "seg:E-D", "seg:B-E", "seg:C-D"],
+          "drawn": ["seg:A-B", "seg:B-E"],
           "pencil": "A"
         },
         "goal": false
@@ -175,7 +144,7 @@
           "draw": "F"
         },
         "state": {
-          "drawn": ["seg:A-B", "seg:B-C", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
+          "drawn": ["seg:A-B", "seg:A-F", "seg:B-E"],
           "pencil": "F"
         },
         "goal": false
@@ -185,10 +154,98 @@
           "draw": "E"
         },
         "state": {
-          "drawn": ["seg:A-B", "seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
-          "pencil": null
+          "drawn": ["seg:A-B", "seg:F-E", "seg:A-F", "seg:B-E"],
+          "pencil": "E"
         },
-        "goal": true
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E"],
+          "pencil": "D"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "A"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "F"
+        },
+        "state": {
+          "drawn": ["seg:A-F"],
+          "pencil": "F"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:F-E", "seg:A-F"],
+          "pencil": "E"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "F"
+        },
+        "refused": "drawn"
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:F-E", "seg:A-F", "seg:B-E"],
+          "pencil": "B"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:F-E", "seg:A-F", "seg:B-E"],
+          "pencil": "C"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:F-E", "seg:A-F", "seg:B-E", "seg:C-D"],
+          "pencil": "D"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
+          "pencil": "E"
+        },
+        "goal": false
       }
     ]
   ],

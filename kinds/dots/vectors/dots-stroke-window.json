@@ -1,5 +1,5 @@
 {
-  "description": "A task of the learner's own: a window of four panes has four points of three lines, so two strokes draw it and not one.",
+  "description": "A window of four panes has four points of three lines, so two strokes draw it and not one.",
   "scene": {
     "points": {
       "A": [0, 0],

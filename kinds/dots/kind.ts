@@ -37,8 +37,9 @@
 // round, the steps of both ways pushed out, rectangle, and every half joined, pairs. On a figure of
 // points and lines a tap on a point, draw, sets the pencil down, and one on a neighbour draws the
 // line there, never twice. The goal asks the figure drawn whole in one stroke, its key how many
-// lines the stroke draws, or that none does; or the two points it begins and ends at, or the fewest
-// strokes, both read off how many lines meet at each point, as stroke.ts tells them.
+// lines the stroke draws, or that none does; or the two points it begins and ends at, how many
+// points an odd number of lines meets at, or the fewest strokes, all three read off how many lines
+// meet at each point, as stroke.ts tells them.
 import { isObject } from "../../cores/json.js";
 import type { Ask, Json, Kind, Played, Read, SceneError } from "../../cores/kind.js";
 import { type AreaOf, areaAsked, misfit, sideByArea } from "./areas.js";
@@ -143,8 +144,9 @@ export interface Made {
  * A scene of dots as the kind reads it, with what its goal counts: the figures of a drawing, or the
  * bands that are the shape asked, by their IDs in the scene's order, or the count of a scene of
  * sticks or of digits with its witness, or the thing one stick moved makes, or two, and the one sum
- * two of them make, or the fewest strokes that draw a figure, or the two ends of the one that does;
- * each null with no goal and where the goal asks another.
+ * two of them make, or the fewest strokes that draw a figure or how many of its points an odd number
+ * of lines meets at, both `strokes`, or the two ends of the one stroke that draws it; each null
+ * with no goal and where the goal asks another.
  */
 export type Scene = SceneRead & {
   readonly figures: readonly Figure[] | null;
@@ -623,11 +625,13 @@ function nextJoins(scene: Scene, state: State): Move[] {
 
 /**
  * Whether a state meets the goal by the figure drawn whole: it is the goal itself, and it shows the
- * two points a stroke begins and ends at where the goal asks them. The fewest strokes are a number,
- * which no one stroke shows.
+ * two points a stroke begins and ends at where the goal asks them. The fewest strokes and the
+ * points of an odd number of lines are a number, which no one stroke shows.
  */
 const drawsWhole = (scene: Scene): boolean =>
-  scene.goal !== null && "stroke" in scene.goal && scene.goal.stroke !== "strokes";
+  scene.goal !== null &&
+  "stroke" in scene.goal &&
+  ["one-stroke", "ends"].includes(scene.goal.stroke);
 
 /**
  * The next point of a stroke that draws the rest of the figure, under a goal the figure drawn whole
@@ -913,18 +917,20 @@ const nothing: Counted = {
 
 /**
  * What a goal of a figure to draw asks by how many lines meet at each point: the fewest strokes,
- * or the two points one stroke begins and ends at, each with those counts as its witness.
+ * how many of the points have an odd number, or the two points one stroke begins and ends at, each
+ * with those counts as its witness.
  * Undefined with its error added where the ends are asked of a figure that has no such two.
  */
 function strokesOf(
   scene: SceneRead,
-  asked: "ends" | "strokes",
+  asked: "ends" | "odd" | "strokes",
   errors: SceneError[],
 ): Pick<Counted, "strokes" | "ends"> | undefined {
   const odd = oddPoints(scene.drawing);
   const witness = { lines: countedLines(scene.drawing), odd };
-  if (asked === "strokes") {
-    return { ends: null, strokes: { value: fewestStrokes(scene.drawing), witness } };
+  if (asked !== "ends") {
+    const value = asked === "odd" ? odd.length : fewestStrokes(scene.drawing);
+    return { ends: null, strokes: { value, witness } };
   }
   if (odd.length !== 2) {
     errors.push({

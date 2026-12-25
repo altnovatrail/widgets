@@ -1,5 +1,5 @@
 {
-  "description": "A task of the learner's own: a walk along every path of a park, each once, begins at one of the two places where three paths meet, C and E, and ends at the other: a path added between them would bring it home.",
+  "description": "A walk along every path of a park, each once, begins at one of the two places where three paths meet, C and E, and ends at the other: a path added between them would bring it home.",
   "scene": {
     "points": {
       "A": [2, 0],

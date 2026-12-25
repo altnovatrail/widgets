@@ -20,8 +20,8 @@
 // many short sides go round a figure drawn to scale, the walk all round a figure, or a staircase's
 // steps pushed out to a rectangle; the area of a figure on squared paper or by its lengths, or
 // every half of its squares joined; a figure of points and lines drawn whole in one stroke, the
-// points such a stroke begins and ends at, or the fewest strokes. The reading finds no answer: the
-// count, the thing and the length are the kind's.
+// points such a stroke begins and ends at, how many points an odd number of lines meets at, or the
+// fewest strokes. The reading finds no answer: the count, the thing and the length are the kind's.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -96,11 +96,12 @@ export const goalNames = [
   "pairs",
   "one-stroke",
   "ends",
+  "odd",
   "strokes",
 ] as const;
 
 /** The goals of a figure drawn in one stroke. */
-const strokeGoals = ["one-stroke", "ends", "strokes"] as const;
+const strokeGoals = ["one-stroke", "ends", "odd", "strokes"] as const;
 type StrokeGoal = (typeof strokeGoals)[number];
 
 /**
@@ -152,7 +153,8 @@ export interface SideLength {
  * squared paper, in its squares, or how much larger one of two is, or the area of a plane figure by
  * its lengths, of the rectangles inside it or of what lies between; or every half of its squares
  * joined, two by two; or a figure of points and lines drawn whole in one stroke, the two points
- * such a stroke begins and ends at, or the fewest strokes that draw it.
+ * such a stroke begins and ends at, how many points an odd number of its lines meets at, or the
+ * fewest strokes that draw it.
  */
 export type Goal =
   | Count

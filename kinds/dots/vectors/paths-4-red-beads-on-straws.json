@@ -1,0 +1,50 @@
+{
+  "description": "The first task of a child's own of the lesson: the points of a toy bridge of straws where an odd number of straws meets, 4 of its 7.",
+  "scene": {
+    "points": {
+      "A": [3, 0],
+      "B": [9, 0],
+      "C": [15, 0],
+      "D": [0, 5],
+      "E": [6, 5],
+      "F": [12, 5],
+      "G": [18, 5]
+    },
+    "lines": [
+      ["A", "B", "C"],
+      ["D", "E"],
+      ["F", "G"],
+      ["D", "A"],
+      ["A", "E"],
+      ["E", "B"],
+      ["B", "F"],
+      ["F", "C"],
+      ["C", "G"]
+    ],
+    "goal": {
+      "odd": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "lines": {
+        "A": 3,
+        "B": 4,
+        "C": 3,
+        "D": 2,
+        "E": 3,
+        "F": 3,
+        "G": 2
+      },
+      "odd": ["A", "C", "E", "F"]
+    }
+  }
+}

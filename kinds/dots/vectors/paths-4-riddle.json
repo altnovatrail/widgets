@@ -1,35 +1,35 @@
 {
-  "description": "The Riddle of the fourth year's lesson of paths: a house, a square with both diagonals and a roof. It is drawn in one stroke from a foot, where three lines meet, and ends at the other: 8 lines, the diagonals crossing where no point is.",
+  "description": "The Riddle of the fourth year's lesson of paths: the fewest strokes that draw a house, a wide square with both diagonals and a roof. Three lines meet at each foot, A and E, and an even number everywhere else, so one stroke is enough.",
   "scene": {
     "points": {
-      "A": [3, 0],
-      "B": [0, 3],
-      "C": [6, 3],
-      "D": [6, 9],
-      "E": [0, 9]
+      "A": [0, 6],
+      "B": [0, 2],
+      "C": [5, 0],
+      "D": [10, 2],
+      "E": [10, 6]
     },
     "lines": [
-      ["B", "A"],
-      ["A", "C"],
+      ["A", "B"],
       ["B", "C"],
       ["C", "D"],
-      ["E", "D"],
-      ["B", "E"],
+      ["D", "E"],
+      ["A", "E"],
       ["B", "D"],
-      ["C", "E"]
+      ["A", "D"],
+      ["B", "E"]
     ],
+    "box": [1, 2, 3, 4],
     "operations": {
-      "draw": {}
+      "choose": {}
     },
     "goal": {
-      "one-stroke": {}
+      "strokes": {}
     }
   },
   "seed": "0",
   "start": {
     "state": {
-      "drawn": [],
-      "pencil": null
+      "chosen": null
     },
     "goal": false
   },
@@ -37,215 +37,54 @@
     [
       {
         "move": {
-          "draw": "E"
+          "choose": 2
         },
         "state": {
-          "drawn": [],
-          "pencil": "E"
+          "chosen": 2
         },
         "goal": false
       },
       {
         "move": {
-          "draw": "B"
+          "choose": 3
         },
         "state": {
-          "drawn": ["seg:B-E"],
-          "pencil": "B"
+          "chosen": 3
         },
         "goal": false
       },
       {
         "move": {
-          "draw": "C"
+          "choose": 4
         },
         "state": {
-          "drawn": ["seg:B-C", "seg:B-E"],
-          "pencil": "C"
+          "chosen": 4
         },
         "goal": false
       },
       {
         "move": {
-          "draw": "D"
+          "choose": 1
         },
         "state": {
-          "drawn": ["seg:B-C", "seg:C-D", "seg:B-E"],
-          "pencil": "D"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "E"
-        },
-        "state": {
-          "drawn": ["seg:B-C", "seg:C-D", "seg:E-D", "seg:B-E"],
-          "pencil": "E"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "C"
-        },
-        "state": {
-          "drawn": ["seg:B-C", "seg:C-D", "seg:E-D", "seg:B-E", "seg:C-E"],
-          "pencil": "C"
-        },
-        "goal": false
-      }
-    ],
-    [
-      {
-        "move": {
-          "draw": "E"
-        },
-        "state": {
-          "drawn": [],
-          "pencil": "E"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "B"
-        },
-        "state": {
-          "drawn": ["seg:B-E"],
-          "pencil": "B"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "A"
-        },
-        "state": {
-          "drawn": ["seg:B-A", "seg:B-E"],
-          "pencil": "A"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "C"
-        },
-        "state": {
-          "drawn": ["seg:B-A", "seg:A-C", "seg:B-E"],
-          "pencil": "C"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "B"
-        },
-        "state": {
-          "drawn": ["seg:B-A", "seg:A-C", "seg:B-C", "seg:B-E"],
-          "pencil": "B"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "D"
-        },
-        "state": {
-          "drawn": ["seg:B-A", "seg:A-C", "seg:B-C", "seg:B-E", "seg:B-D"],
-          "pencil": "D"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "C"
-        },
-        "state": {
-          "drawn": ["seg:B-A", "seg:A-C", "seg:B-C", "seg:C-D", "seg:B-E", "seg:B-D"],
-          "pencil": "C"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "E"
-        },
-        "state": {
-          "drawn": ["seg:B-A", "seg:A-C", "seg:B-C", "seg:C-D", "seg:B-E", "seg:B-D", "seg:C-E"],
-          "pencil": "E"
-        },
-        "goal": false
-      },
-      {
-        "move": {
-          "draw": "D"
-        },
-        "state": {
-          "drawn": [
-            "seg:B-A",
-            "seg:A-C",
-            "seg:B-C",
-            "seg:C-D",
-            "seg:E-D",
-            "seg:B-E",
-            "seg:B-D",
-            "seg:C-E"
-          ],
-          "pencil": null
+          "chosen": 1
         },
         "goal": true
       }
     ]
   ],
   "proof": {
-    "key": 8,
-    "asks": "max",
+    "key": 1,
+    "asks": "value",
     "witness": {
-      "path": [
-        {
-          "draw": "D"
-        },
-        {
-          "draw": "C"
-        },
-        {
-          "draw": "A"
-        },
-        {
-          "draw": "B"
-        },
-        {
-          "draw": "C"
-        },
-        {
-          "draw": "E"
-        },
-        {
-          "draw": "D"
-        },
-        {
-          "draw": "B"
-        },
-        {
-          "draw": "E"
-        }
-      ]
-    },
-    "ends": [
-      {
-        "drawn": [
-          "seg:B-A",
-          "seg:A-C",
-          "seg:B-C",
-          "seg:C-D",
-          "seg:E-D",
-          "seg:B-E",
-          "seg:B-D",
-          "seg:C-E"
-        ],
-        "pencil": null
-      }
-    ]
+      "lines": {
+        "A": 3,
+        "B": 4,
+        "C": 2,
+        "D": 4,
+        "E": 3
+      },
+      "odd": ["A", "E"]
+    }
   }
 }

@@ -38,9 +38,10 @@ export const SAMPLE: readonly string[] = [
   "matchsticks-4-key.json",
   "matchsticks-lesson-fork.json",
   "matchsticks-lesson-key-notebook.json",
+  "paths-4-box.json",
   "paths-4-fork-look.json",
   "paths-4-fork.json",
-  "paths-4-riddle.json",
+  "paths-4-red-beads-on-straws.json",
 ];
 
 /** The width of the test host's iframe in CSS pixels, at which the engines play the vectors. */

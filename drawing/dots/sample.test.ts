@@ -173,7 +173,7 @@ describe("what a vector draws", () => {
       ],
     ];
     const start = { drawn: [], pencil: null };
-    expect(drawn(jsonOf("paths-4-riddle"), draws, start)).toEqual([
+    expect(drawn(jsonOf("paths-4-box"), draws, start)).toEqual([
       "a figure to draw in one stroke",
       "goal one-stroke",
       "the pencil set down",
