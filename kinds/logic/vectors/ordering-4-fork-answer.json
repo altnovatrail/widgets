@@ -1,0 +1,237 @@
+{
+  "description": "The answer of the fork of grade 4's lesson ordering: the same toys, balls and places with the clue about the frog and the question, what colour the ball of the child with the fox is, orange. Who of Eva and Sam is second cannot be told, and the question does not need it.",
+  "scene": {
+    "who": [
+      {
+        "id": "eva",
+        "name": "Eva"
+      },
+      {
+        "id": "sam",
+        "name": "Sam"
+      },
+      {
+        "id": "leo",
+        "name": "Leo"
+      }
+    ],
+    "what": [
+      {
+        "id": "frog",
+        "picture": "frog"
+      },
+      {
+        "id": "mouse",
+        "picture": "mouse"
+      },
+      {
+        "id": "fox",
+        "picture": "fox"
+      }
+    ],
+    "second": [
+      {
+        "id": "orange",
+        "bead": "orange"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "purple",
+        "bead": "purple"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "mouse-green",
+        "thing": "mouse",
+        "with": "green"
+      },
+      {
+        "id": "green-first",
+        "thing": "green",
+        "with": "first"
+      },
+      {
+        "id": "eva-not-first",
+        "who": "eva",
+        "not": "first"
+      },
+      {
+        "id": "sam-purple",
+        "who": "sam",
+        "has": "purple"
+      },
+      {
+        "id": "eva-not-frog",
+        "who": "eva",
+        "not": "frog"
+      }
+    ],
+    "table": true,
+    "box": ["green", "orange", "purple", "untold"],
+    "words": {
+      "untold": "We can't tell"
+    },
+    "goal": {
+      "match": {
+        "with": "fox"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "purple"
+        },
+        "state": {
+          "chosen": "purple"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "green"
+        },
+        "state": {
+          "chosen": "green"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "orange"
+        },
+        "state": {
+          "chosen": "orange"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-orange"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "eva",
+          "lost": ["frog"],
+          "left": ["mouse", "fox"],
+          "by": ["eva-not-frog"]
+        },
+        {
+          "name": "sam",
+          "lost": ["orange", "green"],
+          "left": ["purple"],
+          "by": ["sam-purple"]
+        },
+        {
+          "name": "sam",
+          "lost": ["mouse"],
+          "left": ["frog", "fox"],
+          "by": ["mouse-green"]
+        },
+        {
+          "name": "eva",
+          "lost": ["purple"],
+          "left": ["orange", "green"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "leo",
+          "lost": ["purple"],
+          "left": ["orange", "green"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "eva",
+          "lost": ["first"],
+          "left": ["second", "third"],
+          "by": ["eva-not-first"]
+        },
+        {
+          "name": "eva",
+          "lost": ["green"],
+          "left": ["orange"],
+          "by": ["green-first"]
+        },
+        {
+          "name": "eva",
+          "lost": ["mouse"],
+          "left": ["fox"],
+          "by": ["mouse-green"]
+        },
+        {
+          "name": "sam",
+          "lost": ["fox"],
+          "left": ["frog"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "leo",
+          "lost": ["frog", "fox"],
+          "left": ["mouse"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "leo",
+          "lost": ["orange"],
+          "left": ["green"],
+          "by": ["mouse-green"]
+        },
+        {
+          "name": "sam",
+          "lost": ["first"],
+          "left": ["second", "third"],
+          "by": ["green-first"]
+        },
+        {
+          "name": "leo",
+          "lost": ["second", "third"],
+          "left": ["first"],
+          "by": ["green-first"]
+        },
+        {
+          "thing": "fox",
+          "lost": ["green", "purple"],
+          "left": ["orange"],
+          "by": ["mouse-green", "the tables"]
+        }
+      ]
+    }
+  }
+}

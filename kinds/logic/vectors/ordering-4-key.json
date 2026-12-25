@@ -1,5 +1,5 @@
 {
-  "description": "The Key of grade 4's lesson ordering: Ida, Jo and Kai have a pet, a cap and a place in a queue each, three lists with a table each. The owl's child wears the red cap and the red cap is third, two clues that name nobody; Ida's cap is blue, Jo is not third, Ida has no cat, and the cat's child is first. Who has the cat: Jo. The steps carry a cross from one table into the next and, once Kai is third, the ticks back.",
+  "description": "The Key of grade 4's lesson ordering: Ida, Jo and Kai have a pet, a cap and a place in a queue each, three lists with a table each. The owl's child wears the red cap and the red cap is third, two clues that name nobody; Ida's cap is blue, Jo is not third, Ida has no cat, and the dog's child is not first. Who is first: Jo. The steps carry a cross from one table into the next and, once Kai is third, the ticks back.",
   "scene": {
     "who": [
       {
@@ -84,16 +84,16 @@
         "not": "cat"
       },
       {
-        "id": "cat-first",
-        "thing": "cat",
-        "with": "first"
+        "id": "dog-not-first",
+        "thing": "dog",
+        "not-with": "first"
       }
     ],
     "table": true,
     "box": ["ida", "jo", "kai"],
     "goal": {
       "match": {
-        "whose": "cat"
+        "whose": "first"
       }
     }
   },
@@ -186,7 +186,7 @@
           "name": "ida",
           "lost": ["first", "third"],
           "left": ["second"],
-          "by": ["red-third", "cat-first"]
+          "by": ["red-third", "dog-not-first"]
         },
         {
           "name": "jo",
@@ -196,21 +196,21 @@
         },
         {
           "name": "jo",
+          "lost": ["red"],
+          "left": ["white"],
+          "by": ["red-third"]
+        },
+        {
+          "name": "jo",
           "lost": ["owl"],
           "left": ["cat"],
-          "by": ["cat-first"]
+          "by": ["owl-red"]
         },
         {
           "name": "kai",
           "lost": ["cat"],
           "left": ["owl"],
           "by": ["one-each"]
-        },
-        {
-          "name": "jo",
-          "lost": ["red"],
-          "left": ["white"],
-          "by": ["owl-red"]
         },
         {
           "name": "kai",

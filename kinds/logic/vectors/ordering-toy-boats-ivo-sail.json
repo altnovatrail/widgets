@@ -1,0 +1,188 @@
+{
+  "description": "The task ordering-toy-boats-ivo-sail of olympiad-tasks-4 with its options in order: the boats of Hana, Ivo and Mina have a colour, a picture on the sail and a place each; the whale comes second, the white boat does not, Ivo's boat is white, Mina's has the owl. What is on Ivo's sail: the fox.",
+  "scene": {
+    "who": [
+      {
+        "id": "hana",
+        "name": "Hana"
+      },
+      {
+        "id": "ivo",
+        "name": "Ivo"
+      },
+      {
+        "id": "mina",
+        "name": "Mina"
+      }
+    ],
+    "what": [
+      {
+        "id": "red",
+        "bead": "red"
+      },
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "second": [
+      {
+        "id": "owl",
+        "picture": "owl"
+      },
+      {
+        "id": "fox",
+        "picture": "fox"
+      },
+      {
+        "id": "whale",
+        "picture": "whale"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "whale-second",
+        "thing": "whale",
+        "with": "second"
+      },
+      {
+        "id": "white-not-second",
+        "thing": "white",
+        "not-with": "second"
+      },
+      {
+        "id": "ivo-white",
+        "who": "ivo",
+        "has": "white"
+      },
+      {
+        "id": "mina-owl",
+        "who": "mina",
+        "has": "owl"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nothing"
+    },
+    "box": ["owl", "untold", "whale", "fox", "none"],
+    "goal": {
+      "match": {
+        "what": "ivo"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "fox"
+        },
+        "state": {
+          "chosen": "fox"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-fox"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "ivo",
+          "lost": ["red", "blue"],
+          "left": ["white"],
+          "by": ["ivo-white"]
+        },
+        {
+          "name": "hana",
+          "lost": ["white"],
+          "left": ["red", "blue"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mina",
+          "lost": ["white"],
+          "left": ["red", "blue"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "mina",
+          "lost": ["fox", "whale"],
+          "left": ["owl"],
+          "by": ["mina-owl"]
+        },
+        {
+          "name": "hana",
+          "lost": ["owl"],
+          "left": ["fox", "whale"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ivo",
+          "lost": ["owl"],
+          "left": ["fox", "whale"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "ivo",
+          "lost": ["second"],
+          "left": ["first", "third"],
+          "by": ["white-not-second"]
+        },
+        {
+          "name": "ivo",
+          "lost": ["whale"],
+          "left": ["fox"],
+          "by": ["whale-second"]
+        },
+        {
+          "name": "hana",
+          "lost": ["fox"],
+          "left": ["whale"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "hana",
+          "lost": ["first", "third"],
+          "left": ["second"],
+          "by": ["whale-second"]
+        },
+        {
+          "name": "mina",
+          "lost": ["second"],
+          "left": ["first", "third"],
+          "by": ["whale-second"]
+        }
+      ]
+    }
+  }
+}

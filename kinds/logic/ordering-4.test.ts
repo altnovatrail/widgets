@@ -2,10 +2,11 @@
 // lesson of ordering gives them: the scene and its refusals, the parts of the three tables, the
 // derivation that carries a cross and a tick from any table into any other, the question of what goes
 // with a thing by a thing of the list between, the fork's supposition whose ring lies in another
-// table, and the solver's work on the most the kind takes.
+// table, and the solver's work on the most the kind takes. The lesson's marks and the four tasks of
+// Сам are read on their scene vectors.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { constraintsLimit, solve } from "../../cores/constraints.ts";
+import { constraintsLimit, derive, solve } from "../../cores/constraints.ts";
 import type { Json } from "../../cores/kind.ts";
 import { proofJson, prove, stateGraph } from "../../cores/search.ts";
 import { logic } from "./index.ts";
@@ -148,14 +149,18 @@ describe("the derivation through the three tables", () => {
 
   test("carries a cross from the caps into the pets and into the places, and a tick back", () => {
     const by = (clue: string) => steps.filter((s) => s.by?.includes(clue));
-    // Ida's cap is blue, so she has no owl and is not third; Jo, who is first, has the cat.
+    // Ida's cap is blue, so she has no owl and is not third; the dog is hers, so she is not first.
     expect(by("owl-red").some((s) => s.name === "ida" && s.lost.includes("owl"))).toBe(true);
     expect(by("red-third").some((s) => s.name === "ida" && s.lost.includes("third"))).toBe(true);
-    expect(by("cat-first").some((s) => s.name === "jo" && s.left[0] === "cat")).toBe(true);
+    expect(by("dog-not-first").some((s) => s.name === "ida" && s.lost.includes("first"))).toBe(
+      true,
+    );
+    expect(by("owl-red").some((s) => s.name === "jo" && s.lost.includes("owl"))).toBe(true);
   });
 
   test("answers of any list, whose a thing is and what a name has", () => {
-    expect(proofOf(given("ordering-4-key-second")).key).toEqual(["box-ida"]);
+    const whose = (thing: string) => proofOf({ ...key, goal: { match: { whose: thing } } }).key;
+    expect(["cat", "blue", "second"].map(whose)).toEqual([["box-jo"], ["box-ida"], ["box-ida"]]);
     const asks = (name: string, box: string[]) =>
       proofOf({ ...key, box, goal: { match: { what: name } } }).key;
     expect(asks("kai", ["cat", "dog", "owl"])).toEqual(["box-owl"]);
@@ -224,8 +229,8 @@ describe("the fork's supposition", () => {
     return supposition(fork, read);
   };
 
-  test("of the duck Eva's rings her places, two tables away from the duck", () => {
-    expect(supposed({ eva: "duck" }).breaks).toEqual({
+  test("of the mouse Eva's rings her places, two tables away from the mouse", () => {
+    expect(supposed({ eva: "mouse" }).breaks).toEqual({
       clue: "green-first",
       rings: [
         ["eva", "second"],
@@ -235,16 +240,16 @@ describe("the fork's supposition", () => {
     });
   });
 
-  test("of the duck Sam's rings his purple ball, in the table beside", () => {
-    expect(supposed({ sam: "duck" }).breaks).toEqual({
-      clue: "duck-green",
+  test("of the mouse Sam's rings his purple ball, in the table beside", () => {
+    expect(supposed({ sam: "mouse" }).breaks).toEqual({
+      clue: "mouse-green",
       rings: [["sam", "purple"]],
       stranded: "sam",
     });
   });
 
-  test("of the duck Leo's holds every clue and leaves the other two pets open", () => {
-    const { breaks, derived } = supposed({ leo: "duck" });
+  test("of the mouse Leo's holds every clue and leaves the other two toys open", () => {
+    const { breaks, derived } = supposed({ leo: "mouse" });
     expect(breaks).toBeNull();
     expect(derived).toEqual(
       expect.arrayContaining([
@@ -256,12 +261,77 @@ describe("the fork's supposition", () => {
     );
     expect(derived).toHaveLength(4);
   });
+
+  test("waits for the clue about the frog, which would show whose the fox is", () => {
+    const { clues, goal: _, ...asked } = given("ordering-4-fork-answer");
+    const { clues: fewer, operations: __, ...rest } = given("ordering-4-fork");
+    expect(rest).toEqual(asked);
+    expect(fewer).toEqual((clues as { id: string }[]).filter((c) => c.id !== "eva-not-frog"));
+    const all = readOf({ ...given("ordering-4-fork"), clues: clues as Json });
+    const read = pairsSupposed(all, { pairs: { leo: "mouse" } });
+    if (typeof read === "string") throw new Error(read);
+    expect(supposition(all, read).derived).toContainEqual(["eva", "fox"]);
+  });
+});
+
+describe("the lesson's marks", () => {
+  /** What the clues leave each name, "name thing", and whether it is the one thing left of its list. */
+  const leftOf = (name: string): ReadonlyMap<string, boolean> => {
+    const scene = readOf(given(name));
+    const end = derive(matchOf(scene).problem, constraintsLimit);
+    if ("undecided" in end) throw new Error("undecided");
+    const things = thingsOf(scene).map((t) => t.id);
+    return new Map(
+      end.domains.flatMap((d, i) =>
+        d.map((thing) => [`${scene.who[i % 3]?.id} ${things[thing]}`, d.length === 1] as const),
+      ),
+    );
+  };
+
+  // The marks of the brief's steps 2 to 4, each ticks and crosses, a name with a thing.
+  const steps = [
+    [["ida blue"], ["ida red", "ida white", "ida owl", "ida third"]],
+    [
+      ["kai third", "kai red", "kai owl"],
+      ["jo third", "jo red", "jo owl"],
+    ],
+    [
+      ["ida dog", "jo cat", "ida second", "jo first"],
+      ["ida cat", "jo dog", "ida first", "jo second"],
+    ],
+  ] as const;
+
+  test("of Ключ are what its clues leave each name, on cells of the tables, none twice", () => {
+    const left = leftOf("ordering-4-key");
+    const ticks = steps.flatMap(([yes]) => [...yes]);
+    const crosses = steps.flatMap(([, no]) => [...no]);
+    expect(ticks.map((pair) => left.get(pair))).toEqual(ticks.map(() => true));
+    expect(crosses.filter((pair) => left.has(pair))).toEqual([]);
+    const all = [...ticks, ...crosses];
+    expect(new Set(all).size).toBe(all.length);
+    const cells = new Set(parts(readOf(key)).map((p) => p.id));
+    for (const pair of all) expect(cells).toContain(`cell:${pair.replace(" ", ":")}`);
+  });
+
+  test("of Шкатулка tell the columns of the kite, the green scarf and second place whole, and no other toy", () => {
+    const left = leftOf("ordering-4-riddle");
+    for (const thing of ["kite", "green", "second"]) {
+      const column = ["pia", "tom", "nils"].map((name) => left.get(`${name} ${thing}`));
+      expect(column, thing).toEqual([undefined, undefined, true]);
+    }
+    expect(["robot", "drum"].map((toy) => left.get(`pia ${toy}`))).toEqual([false, false]);
+  });
 });
 
 describe("the answers", () => {
   test.each([
+    ["ordering-4-riddle", "nils"],
     ["ordering-4-key", "jo"],
-    ["ordering-4-key-second", "ida"],
+    ["ordering-4-fork-answer", "orange"],
+    ["ordering-toy-wheels-race-gate", "tractor"],
+    ["ordering-toy-boats-ivo-sail", "fox"],
+    ["ordering-football-shoes-drinks", "lucia"],
+    ["ordering-trip-home-magnet-open", "untold"],
     ["logic-thirds-dog", "dev"],
     ["logic-thirds-with", "third"],
     ["logic-thirds-untold", "untold"],
@@ -273,6 +343,23 @@ describe("the answers", () => {
       return played.ok && logic.meets(scene, played.state);
     });
     expect(met).toEqual([answer]);
+  });
+
+  test("need every clue of the lesson's scenes: with one left out the question is open", () => {
+    for (const name of ["ordering-4-riddle", "ordering-4-key", "ordering-4-fork-answer"]) {
+      const scene = given(name);
+      const clues = scene.clues as { id: string }[];
+      const box = (scene.box as string[]).filter((item) => item !== "untold");
+      for (const { id } of clues) {
+        const open = {
+          ...scene,
+          clues: clues.filter((c) => c.id !== id),
+          words: { untold: "It cannot be told" },
+          box: [...box, "untold"],
+        };
+        expect(proofOf(open).key, `${name} without ${id}`).toBe("untold");
+      }
+    }
   });
 
   test("take the core far less than its limit of work, on all 216 matches of three lists", () => {

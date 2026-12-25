@@ -71,7 +71,7 @@ describe("three tables side by side", () => {
 
 describe("the fork's supposition", () => {
   const laid = (name: string, lang: "en" | "ru", width: number) => {
-    const state = { chosen: null, supposed: { pairs: { [name]: "duck" } } } as State;
+    const state = { chosen: null, supposed: { pairs: { [name]: "mouse" } } } as State;
     const l = layout(fork, width);
     const held = heldOf(fork, state);
     return { l, marks: stateMarks(fork, held, l), ...stateLaid(fork, held, l, lang) };

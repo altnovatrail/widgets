@@ -221,7 +221,10 @@
                     "magnet",
                     "die",
                     "scissors",
-                    "orange"
+                    "orange",
+                    "train",
+                    "hockey-stick",
+                    "water"
                   ]
                 },
                 "count": {
@@ -787,7 +790,10 @@
                 "magnet",
                 "die",
                 "scissors",
-                "orange"
+                "orange",
+                "train",
+                "hockey-stick",
+                "water"
               ]
             }
           },
@@ -2344,7 +2350,10 @@
             "magnet",
             "die",
             "scissors",
-            "orange"
+            "orange",
+            "train",
+            "hockey-stick",
+            "water"
           ]
         },
         "text": {
@@ -2797,7 +2806,10 @@
             "magnet",
             "die",
             "scissors",
-            "orange"
+            "orange",
+            "train",
+            "hockey-stick",
+            "water"
           ]
         }
       },
@@ -3266,7 +3278,10 @@
                 "magnet",
                 "die",
                 "scissors",
-                "orange"
+                "orange",
+                "train",
+                "hockey-stick",
+                "water"
               ]
             },
             "name": {

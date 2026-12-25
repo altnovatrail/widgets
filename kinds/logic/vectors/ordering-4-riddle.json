@@ -1,0 +1,198 @@
+{
+  "description": "The riddle of grade 4's lesson ordering, and Шкатулка again: Pia, Tom and Nils have a toy, a scarf and a place in a queue each. The kite's child wears the green scarf and the green scarf is second, two clues that name nobody; Pia is first, Tom's scarf is not green. Whose the kite is, Nils's, whom no clue names, is told, though whose the robot and the yellow scarf are is not.",
+  "scene": {
+    "who": [
+      {
+        "id": "pia",
+        "name": "Pia"
+      },
+      {
+        "id": "tom",
+        "name": "Tom"
+      },
+      {
+        "id": "nils",
+        "name": "Nils"
+      }
+    ],
+    "what": [
+      {
+        "id": "kite",
+        "picture": "kite"
+      },
+      {
+        "id": "robot",
+        "picture": "robot"
+      },
+      {
+        "id": "drum",
+        "picture": "drum"
+      }
+    ],
+    "second": [
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "yellow",
+        "bead": "yellow"
+      },
+      {
+        "id": "white",
+        "bead": "white"
+      }
+    ],
+    "third": [
+      {
+        "id": "first",
+        "card": 1
+      },
+      {
+        "id": "second",
+        "card": 2
+      },
+      {
+        "id": "third",
+        "card": 3
+      }
+    ],
+    "clues": [
+      {
+        "id": "kite-green",
+        "thing": "kite",
+        "with": "green"
+      },
+      {
+        "id": "green-second",
+        "thing": "green",
+        "with": "second"
+      },
+      {
+        "id": "pia-first",
+        "who": "pia",
+        "has": "first"
+      },
+      {
+        "id": "tom-not-green",
+        "who": "tom",
+        "not": "green"
+      }
+    ],
+    "table": true,
+    "box": ["pia", "nils", "tom"],
+    "goal": {
+      "match": {
+        "whose": "kite"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "tom"
+        },
+        "state": {
+          "chosen": "tom"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nils"
+        },
+        "state": {
+          "chosen": "nils"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "nils"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": "kite"
+        },
+        "refused": "not-in-box"
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-nils"],
+    "asks": "parts",
+    "witness": {
+      "steps": [
+        {
+          "name": "tom",
+          "lost": ["green"],
+          "left": ["yellow", "white"],
+          "by": ["tom-not-green"]
+        },
+        {
+          "name": "tom",
+          "lost": ["kite"],
+          "left": ["robot", "drum"],
+          "by": ["kite-green"]
+        },
+        {
+          "name": "pia",
+          "lost": ["second", "third"],
+          "left": ["first"],
+          "by": ["pia-first"]
+        },
+        {
+          "name": "pia",
+          "lost": ["green"],
+          "left": ["yellow", "white"],
+          "by": ["green-second"]
+        },
+        {
+          "name": "pia",
+          "lost": ["kite"],
+          "left": ["robot", "drum"],
+          "by": ["kite-green"]
+        },
+        {
+          "name": "nils",
+          "lost": ["robot", "drum"],
+          "left": ["kite"],
+          "by": ["one-each"]
+        },
+        {
+          "name": "nils",
+          "lost": ["yellow", "white"],
+          "left": ["green"],
+          "by": ["kite-green"]
+        },
+        {
+          "name": "tom",
+          "lost": ["first", "second"],
+          "left": ["third"],
+          "by": ["green-second", "one-each"]
+        },
+        {
+          "name": "nils",
+          "lost": ["first", "third"],
+          "left": ["second"],
+          "by": ["green-second"]
+        }
+      ]
+    }
+  }
+}

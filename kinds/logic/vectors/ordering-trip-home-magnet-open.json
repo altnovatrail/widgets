@@ -1,0 +1,145 @@
+{
+  "description": "The task ordering-trip-home-magnet-open of olympiad-tasks-4 with its options in order: Freya, Kwame and Rio come home by aeroplane, ship and train with a thing and a bag each; the ship goes with the green bag, the magnet with the red, the book never with the green, Kwame has no shell, Rio comes by train. Who brings the magnet cannot be told: Kwame or Rio.",
+  "scene": {
+    "who": [
+      {
+        "id": "freya",
+        "name": "Freya"
+      },
+      {
+        "id": "kwame",
+        "name": "Kwame"
+      },
+      {
+        "id": "rio",
+        "name": "Rio"
+      }
+    ],
+    "what": [
+      {
+        "id": "aeroplane",
+        "picture": "aeroplane"
+      },
+      {
+        "id": "ship",
+        "picture": "ship"
+      },
+      {
+        "id": "train",
+        "picture": "train"
+      }
+    ],
+    "second": [
+      {
+        "id": "book",
+        "picture": "book"
+      },
+      {
+        "id": "magnet",
+        "picture": "magnet"
+      },
+      {
+        "id": "shell",
+        "picture": "shell"
+      }
+    ],
+    "third": [
+      {
+        "id": "blue",
+        "bead": "blue"
+      },
+      {
+        "id": "green",
+        "bead": "green"
+      },
+      {
+        "id": "red",
+        "bead": "red"
+      }
+    ],
+    "clues": [
+      {
+        "id": "ship-green",
+        "thing": "ship",
+        "with": "green"
+      },
+      {
+        "id": "magnet-red",
+        "thing": "magnet",
+        "with": "red"
+      },
+      {
+        "id": "book-not-green",
+        "thing": "book",
+        "not-with": "green"
+      },
+      {
+        "id": "kwame-not-shell",
+        "who": "kwame",
+        "not": "shell"
+      },
+      {
+        "id": "rio-train",
+        "who": "rio",
+        "has": "train"
+      }
+    ],
+    "table": true,
+    "words": {
+      "untold": "It cannot be told",
+      "none": "Nobody"
+    },
+    "box": ["kwame", "freya", "none", "untold", "rio"],
+    "goal": {
+      "match": {
+        "whose": "magnet"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "rio"
+        },
+        "state": {
+          "chosen": "rio"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "untold"
+        },
+        "state": {
+          "chosen": "untold"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": "untold",
+    "witness": {
+      "matches": [
+        {
+          "freya": ["ship", "shell", "green"],
+          "kwame": ["aeroplane", "book", "blue"],
+          "rio": ["train", "magnet", "red"]
+        },
+        {
+          "freya": ["ship", "shell", "green"],
+          "kwame": ["aeroplane", "magnet", "red"],
+          "rio": ["train", "book", "blue"]
+        }
+      ]
+    }
+  }
+}
