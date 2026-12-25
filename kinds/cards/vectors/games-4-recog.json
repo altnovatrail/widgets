@@ -1,5 +1,5 @@
 {
-  "description": "Узнай of grade 4's lesson of games: three cards of tasks in which somebody takes turns or makes moves. Only over the nuts, the third, does somebody play against the learner; the bell goes round, a task of remainders, and the cards turned over are of what never changes.",
+  "description": "Узнай of grade 4's lesson of games: three cards of tasks with two people or with moves. Only over the nuts, the third, does somebody play against the learner; the two bells, rung every 6 and every 9 minutes, are a task of remainders, and the cards turned over are of what never changes.",
   "scene": {
     "signs": [
       {
@@ -27,7 +27,7 @@
         "cards": [
           {
             "id": "bell",
-            "text": "Ann, Bo and Cy ring a bell in turn. Who rings it the 40th time?",
+            "text": "Ann rings a bell every 6 minutes, and Bo every 9. When do they ring together?",
             "signs": {
               "class": "remainders"
             }

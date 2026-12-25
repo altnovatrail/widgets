@@ -327,7 +327,8 @@ describe("the things", () => {
   test("say which way each lies, and turn over by their edge in a motion", () => {
     const seen = seenOf(cups, [turn(0, 2)]);
     expect(part(seen, "thing-1")).toMatchObject({ label: "cup 1", look: "standing" });
-    expect(part(seen, "thing-3", { lang: "ru" })?.look).toBe("вверх дном");
+    expect(part(seen, "thing-1", { lang: "ru" })?.look).toBe("дном вниз");
+    expect(part(seen, "thing-3", { lang: "ru" })?.look).toBe("дном вверх");
     const within = (at: number) =>
       items(seen, { moment: { at: [at], way: null, back: 0 } })
         .slice(0, 5)

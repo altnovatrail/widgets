@@ -1,5 +1,5 @@
 {
-  "description": "Recognize of grade 4's lesson on signs: four cards of tasks, each its statement's text and its topic, two of them, th0 and th2, of today's class: a number in two groups and one in all three. The learner rings both, by the lesson's marks, so no tap chooses a card and there is no goal: nothing to prove.",
+  "description": "Recognize of grade 4's lesson on signs: three cards of tasks, each its statement's text and its topic, two of them, th0 and th2, of today's class: a number in two groups and one in all three. The learner rings both, by the lesson's marks, so no tap chooses a card and there is no goal: nothing to prove.",
   "scene": {
     "signs": [
       {
@@ -13,10 +13,6 @@
           {
             "id": "ordering",
             "label": "Who has what"
-          },
-          {
-            "id": "divisibility",
-            "label": "Two tests at once"
           }
         ]
       }
@@ -44,13 +40,6 @@
             "text": "Three clubs have 20, 16 and 12 names on their lists. 9 children are in exactly two, 3 are in all three. How many children is that?",
             "signs": {
               "class": "attributes"
-            }
-          },
-          {
-            "id": "th3",
-            "text": "How many of the numbers from 1 to 40 can be shared by 3 and also by 4, with none left?",
-            "signs": {
-              "class": "divisibility"
             }
           }
         ]

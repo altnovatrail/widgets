@@ -75,7 +75,7 @@ const looks: Readonly<Record<Language, Readonly<Record<Look, readonly [string, s
       disc: ["disc", "red", "blue"],
     },
     ru: {
-      cup: ["чашка", "стоит", "вверх дном"],
+      cup: ["чашка", "дном вниз", "дном вверх"],
       card: ["карточка", "лицом вверх", "лицом вниз"],
       lamp: ["лампа", "горит", "не горит"],
       disc: ["круг", "красный", "синий"],
@@ -86,7 +86,7 @@ const looks: Readonly<Record<Language, Readonly<Record<Look, readonly [string, s
 export const thingSaid = ({ things }: ThingsScene, place: number, lang: Language): string =>
   `${looks[lang][things.look][0]} ${place}`;
 
-/** Which way a thing lies: "upside down", «вверх дном». */
+/** Which way a thing lies: "upside down", «дном вверх». */
 export const liesSaid = ({ things }: ThingsScene, up: boolean, lang: Language): string =>
   looks[lang][things.look][up ? 1 : 2];
 

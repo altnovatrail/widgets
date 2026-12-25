@@ -385,8 +385,8 @@ body {
   fill: var(--thing-shine);
 }
 .lamp-out {
-  fill: var(--surface);
-  stroke: var(--hair);
+  fill: var(--thing-grey);
+  stroke: var(--soft);
   stroke-width: 5px;
 }
 .lamp-ray {

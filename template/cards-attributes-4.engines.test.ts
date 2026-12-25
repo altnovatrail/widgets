@@ -2,7 +2,7 @@
 // it: the stages laid by view, each hint of its data a call of highlight on its step's part; the
 // key's parts filled from the middle outwards by taps, by way of each wrong state, the numbers its
 // forks try written by the view while the row of numbers is hidden, and no part of the circles
-// moving between its two scenes; the fork's three ways, each with the totals it breaks; the four
+// moving between its two scenes; the fork's three ways, each with the totals it breaks; the three
 // tasks of Recognize, which take no tap of the widget's; the last stage's two parts filled by way of
 // the wrong ones; and the riddle's options in sight on a page's panel and the four tasks of Сам laid
 // on a phone's, where a tap makes no move. Every state is held to what the kind's rules give in

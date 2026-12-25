@@ -251,11 +251,11 @@ describe("what a train passes besides", () => {
     expect(box.y).toBeLessThan(l.train.y);
     expect(box.y).toBeGreaterThanOrEqual(l.over.y + l.over.height);
     expect(part(seen, "bridge")?.label).toBe("tunnel A–B");
-    expect(part(seen, "bridge-length", { lang: "ru" })?.label).toBe("длина туннеля");
+    expect(part(seen, "bridge-length", { lang: "ru" })?.label).toBe("длина тоннеля");
     expect(textsOf(items(seen), "log-head").at(-1)).toBe("not out yet");
     expect(textsOf(items(seen, { lang: "ru" }), "log-head").at(-1)).toBe("ещё не вышло");
     expect(refused(tunnel, "off", "en")).toBe("The whole train is out of the tunnel.");
-    expect(refused(tunnel, "off", "ru")).toBe("Весь поезд уже вышел из туннеля.");
+    expect(refused(tunnel, "off", "ru")).toBe("Весь поезд уже вышел из тоннеля.");
   });
 
   test.each(WIDTHS)("its letters beside it, off the bridge and the tree, %s wide", (width) => {
