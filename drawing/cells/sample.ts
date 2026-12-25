@@ -40,6 +40,7 @@ export const SAMPLE: readonly string[] = [
   "knight-par-56-d2-2.json",
   "maze-enum-34-d3-8.json",
   "mirror-and-turn-3-corner.json",
+  "mirror-and-turn-4-fork.json",
   "mirror-and-turn-cells-quarter-back.json",
   "mirror-and-turn-cells-two-folds.json",
   "mirror-grid-56-d3-5.json",

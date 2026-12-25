@@ -1,0 +1,27 @@
+{
+  "description": "A slanting line alone on a sheet of 3 by 6, which no fold makes a square, so the paper is never folded along it.",
+  "scene": {
+    "sheet": {
+      "rows": 3,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1"],
+        "unfold": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/paper/lines",
+        "message": "slanting lines alone on a sheet that is no square: a straight fold makes it one"
+      }
+    ]
+  }
+}

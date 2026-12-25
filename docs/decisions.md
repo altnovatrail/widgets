@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R291.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R292.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6667,3 +6667,23 @@
 - a kind of its own for the rolling die — the die, its faces, the row of options and the panel would be written twice.
 
 — *Consequence:* `kinds/solids/paint.ts`; `kinds/solids/track.ts`; `kinds/solids/tower.ts`; `kinds/solids/block.ts`; `kinds/solids/scene.ts`; `kinds/solids/kind.ts`; `kinds/solids/parts.ts`; `kinds/solids/schema.ts`; `kinds/solids/solids.schema.json`; `kinds/solids/solids.handles.json`; `kinds/solids/*.test.ts`; `kinds/solids/vectors/*.json`; `drawing/solids/sawn.ts`; `drawing/solids/track.ts`; `drawing/solids/tower.ts`; `drawing/solids/buttons.ts`; `drawing/solids/block.ts`; `drawing/solids/layout.ts`; `drawing/solids/showing.ts`; `drawing/solids/gesture.ts`; `drawing/solids/answer.ts`; `drawing/solids/solidsDrawing.ts`; `drawing/solids/handles.ts`; `drawing/solids/text.ts`; `drawing/solids/sizes.ts`; `drawing/solids/style.css`; `drawing/solids/sample.ts`; `drawing/solids/play.engines.ts`; `drawing/solids/*.test.ts`; `docs/architecture.md`; `docs/measurements.md`; `run/DEBT.md`.
+
+## Slanting folds of `cells`
+
+**R291. Paper of `cells` that opens fold by fold folds along slanting lines too, `d1` and `d2`, the diagonals of the square the paper covers, after its straight folds; a punch on the fold's own cells, half a square each, is refused; and an option of a fork lays the open sheet with the holes it supposes, `{"suppose": {"holes": [...]}}`, the wrong ones ringed.**
+- A slanting line is there only where the scene names it, and its fold lays the part above it, `top`, or below it, `bottom`.
+- Each line is a part a step can ring, folded or opened.
+
+— *Why:* the lesson of mirrors and turns of grade 4 folds a napkin corner onto corner, where a hole's row and column change places and a child copies it along its row. The lines of the square the paper covers, not of the sheet, take the tasks that fold in half first and then aslant, 3 by 6 and 4 by 4, by the same rule. Both diagonals of a square are all there are, so a name with no number says which. Half a hole would open into one hole on the line, a sheet no task of the topic asks and no picture draws. A scene released before names none, so its moves, its key and its states stay. A guess that opened the paper would show the truth in place of what the child supposed; laid as supposed, with a ring where no hole comes, it shows where the guess fails. The state keeps the guess apart from the punches, so no goal takes it for a sheet.
+
+— *Rejected:*
+- slanting lines through any corner of the grid — a part laid over would stick out past the paper, and no statement folds so;
+- slanting lines wherever no line is named — released scenes would gain moves, and their graphs grow;
+- a straight fold after a slanting one — what it leaves is neither a rectangle nor a triangle, and no task of the lesson folds so;
+- a hole punched on the fold — half a square, which opens into one hole and not two, a rule of its own for one trap;
+- sides of their own for a slanting fold, by corners — two more words for what above and below say;
+- the supposed sheet by an option's ID — a fork's paper need not have pictures, and a hole's cell is what the kind already names;
+- holes missing from a guess ringed too — the ring would show the answer before the child opens the paper;
+- the crease of an opened fold left out, as a straight fold's is — the grid's own line shows where a straight fold was, and nothing shows a slanting one.
+
+— *Consequence:* `kinds/cells/slant.ts`; `kinds/cells/folds.ts`; `kinds/cells/unfold.ts`; `kinds/cells/paper.ts`; `kinds/cells/punch.ts`; `kinds/cells/holes.ts`; `kinds/cells/operation.ts`; `kinds/cells/kind.ts`; `kinds/cells/schema.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/slant.test.ts`; `kinds/cells/vectors/mirror-and-turn-4-*.json`, `paper-slant-*.json`; `drawing/cells/slants.ts`; `drawing/cells/flatPaper.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/picture.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/slants.test.ts`; `template/cells-mirror-and-turn-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

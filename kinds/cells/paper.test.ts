@@ -98,7 +98,7 @@ describe("reading paper", () => {
       { path: "/operations/paper/lines", message: "an array of at least 1 items" },
     ]);
     expect(errorsOf(["v1", "x1", "v1", "v3", "h1"])).toEqual([
-      { path: "/operations/paper/lines/1", message: "a line, v<k> or h<k>" },
+      { path: "/operations/paper/lines/1", message: "a line, v<k> or h<k>, d1 or d2" },
       { path: "/operations/paper/lines/2", message: "a line named twice" },
       { path: "/operations/paper/lines/3", message: "no line of the sheet" },
     ]);

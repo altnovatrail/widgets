@@ -14,6 +14,8 @@ export type Schema = { readonly [keyword: string]: Json };
 /** What an operation that reads more of the scene than its own parameters is bound by. */
 export interface Beside {
   readonly sheet: Sheet;
+  /** Whether the scene is seen flat; left out on the table. */
+  readonly flat?: true;
   /** The scene's own operations, each by its name with its parameters as read. */
   readonly operations: ReadonlyMap<string, unknown>;
   /**
@@ -33,6 +35,11 @@ export interface Operation<Options = unknown> {
   readonly schema: {
     /** The operation's parameters in a scene, under "operations". */
     readonly options: Schema;
+    /**
+     * Parameters only a scene seen flat gives, as a schema they pass: the operation refuses them on
+     * the table by its checkBeside, and the kind's schema says the same of the scene's own.
+     */
+    readonly flatOptions?: Schema;
     /** What a move of the operation holds, under the operation's name. */
     readonly move: Schema;
     /**

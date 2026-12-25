@@ -14,6 +14,7 @@ import { canonicalKey } from "../../cores/key.ts";
 import type { Json } from "../../cores/kind.ts";
 import file from "../../kinds/cells/cells.handles.json" with { type: "json" };
 import type { Move, Scene } from "../../kinds/cells/kind.ts";
+import { linePattern } from "../../kinds/cells/line.ts";
 import { OPTION } from "../../kinds/cells/options.ts";
 import type { Square } from "../../kinds/cells/polyomino.ts";
 import { registry } from "../../kinds/cells/registry.ts";
@@ -157,7 +158,8 @@ describe("the arguments of the handles of cells", () => {
     const option = defs.option.properties.id.pattern;
     // A thing's ID is kebab-case as an option's.
     expect(defs["thing-id"].pattern).toBe(option);
-    const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\[vh\][^"]*)"/)?.[1];
+    // Paper folds along a slanting line too, a fold of the sheet along the grid's alone.
+    const line = JSON.stringify(kindSchema).match(/"pattern":"(\^\(d\[12\][^"]*)"/)?.[1];
     const patterns = new Set<string>();
     const walk = (node: unknown): void => {
       if (typeof node !== "object" || node === null) return;
@@ -168,7 +170,7 @@ describe("the arguments of the handles of cells", () => {
     };
     for (const handle of cellsHandles) walk(handle.inputSchema);
     expect([...patterns].sort()).toEqual(
-      [defs.cell.pattern, line, defs.side.pattern, option].sort(),
+      [defs.cell.pattern, line, linePattern.source, defs.side.pattern, option].sort(),
     );
   });
 
@@ -197,6 +199,7 @@ describe("the arguments of the handles of cells", () => {
       "paper_fold",
       "paper_punch",
       "paper_unfold",
+      "paper_suppose",
       "strip_fill",
       "strip",
       "turn",
@@ -232,6 +235,7 @@ describe("the handles of cells through the shell", () => {
       polyomino_lift: { cell: "A1" },
       paper_fold: { line: "v2", lay: "left" },
       paper_punch: { cell: "A1" },
+      paper_suppose: { holes: ["A1"] },
       choose: { cell: "A1" },
       overlay: { card: 2 },
       pile: { leaf: "a" },

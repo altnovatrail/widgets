@@ -97,6 +97,7 @@ import {
   seenSaid,
 } from "./flatOverlay.js";
 import {
+  creaseParts,
   linesParts,
   paperAt,
   paperLook,
@@ -926,8 +927,8 @@ export function flatParts(
 
 /**
  * The parts of a pile, its leaves, the places of its row and "It cannot be told", or of the clear
- * cards, each card to lay, with the part the tutor shows the answer; or the button of paper that
- * opens fold by fold and its arrow back.
+ * cards, each card to lay, with the part the tutor shows the answer; or, of paper that opens fold by
+ * fold, its slanting lines, its button and its arrow back.
  */
 function layerParts(
   scene: Scene,
@@ -946,6 +947,7 @@ function layerParts(
     ...(cleared === undefined || l.cards === null
       ? []
       : overlayParts(cleared, l.cards, state, lang)),
+    ...creaseParts(scene, state, l.cells, lang),
     ...unfoldParts(scene, state, l.unfold, lang, from),
   ];
 }

@@ -1,0 +1,26 @@
+{
+  "description": "A slanting line on a sheet on the table, which lays none.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "operations": {
+      "paper": {
+        "lines": ["d1"],
+        "unfold": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/paper/lines",
+        "message": "a slanting line on a sheet on the table: only a scene seen flat lays it"
+      }
+    ]
+  }
+}

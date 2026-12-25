@@ -125,6 +125,22 @@ export function cellsSchema(registry: Registry): Schema {
       }),
     ),
   );
+  // Parameters of an operation a scene on the table may not give, which the operation refuses too.
+  const flatOptions = Object.fromEntries(
+    registry.operations.flatMap((op) =>
+      op.schema.flatOptions === undefined
+        ? []
+        : [
+            [
+              op.name,
+              {
+                description: `The operation ${op.name} of a scene on the table.`,
+                not: op.schema.flatOptions,
+              },
+            ],
+          ],
+    ),
+  );
   // The operations that read the whole scene, which are the scene's own to allow: the kind refuses
   // one among an option's, which are never played.
   const whole = registry.operations.filter((op) => op.bind !== undefined).map((op) => op.name);
@@ -223,6 +239,18 @@ export function cellsSchema(registry: Registry): Schema {
         },
       },
     },
+    ...(Object.keys(flatOptions).length === 0
+      ? {}
+      : {
+          else: {
+            properties: {
+              operations: {
+                description: "The operations of a scene on the table.",
+                allOf: [{ description: "What the table lays of each.", properties: flatOptions }],
+              },
+            },
+          },
+        }),
     unevaluatedProperties: false,
     $defs: {
       operations: {

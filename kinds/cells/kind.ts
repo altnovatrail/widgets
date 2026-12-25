@@ -722,6 +722,7 @@ export function cellsKind(
       if (errors.length === 0 && sheet !== undefined) {
         const beside: Beside = {
           sheet,
+          ...(flat ? { flat } : {}),
           operations: own.chosen,
           ...(told === undefined
             ? {}

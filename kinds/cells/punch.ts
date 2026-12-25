@@ -6,9 +6,9 @@
 // is the key.
 import { array, integer, object, pointer } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
-import { laidMark } from "./card.js";
+import { type Lie, laidMark } from "./card.js";
+import { type Fold, foldLinePattern, layFolds } from "./folds.js";
 import { punchedOf } from "./holes.js";
-import { linePattern } from "./line.js";
 import type { Goal, Schema } from "./operation.js";
 import { type PaperOptions, paper } from "./paper.js";
 import {
@@ -21,7 +21,7 @@ import {
   type State,
   signShown,
 } from "./sheet.js";
-import { type Fold, keptOf, maxFolds, maxPunches } from "./unfold.js";
+import { keptOf, maxFolds, maxPunches } from "./unfold.js";
 
 export interface PaperAs {
   /** The holes of the open sheet, by the cell's index, each of its shape as the open sheet shows it. */
@@ -42,17 +42,33 @@ export interface PaperAs {
   readonly opened?: number;
 }
 
+/** How a fold along a line leaves the part laid over: mirrored left and right, then turned. */
+const flips: Readonly<Record<string, Lie>> = {
+  v: { turn: 0, mirrored: true },
+  h: { turn: 2, mirrored: true },
+  d1: { turn: 3, mirrored: true },
+  d2: { turn: 1, mirrored: true },
+};
+
 /**
- * A punch's shape on a cell of the open sheet, punched at the place. Every fold that laid the cell
- * over mirrored its layer and moved the cell's column, or its row, by an odd count, so the layer
- * lies mirrored left and right where the cell's column is an odd count from the place's, and top
- * and bottom where its row is; the two together are a half turn. A layer half opened lies on a place
- * by the same rule, its own place now in the cell's stead.
+ * A punch's shape on the layer of a cell, once so many folds are left: every fold opened since the
+ * punch that had laid the cell over mirrors the shape back across its line. `stages` is where the
+ * cells lay after each fold.
  */
-export function shapeAt(sheet: Sheet, cell: number, place: number, shape: SignMark): SignMark {
-  const across = (cell % sheet.cols) % 2 !== (place % sheet.cols) % 2;
-  const down = Math.floor(cell / sheet.cols) % 2 !== Math.floor(place / sheet.cols) % 2;
-  return laidMark({ turn: down ? 2 : 0, mirrored: across !== down }, shape);
+export function shapeAt(
+  folds: readonly Fold[],
+  stages: readonly (readonly number[])[],
+  cell: number,
+  left: number,
+  shape: SignMark,
+): SignMark {
+  let mark = shape;
+  for (let i = folds.length; i > left; i--) {
+    if (stages[i]?.[cell] === stages[i - 1]?.[cell]) continue;
+    const line = folds[i - 1]?.line ?? "";
+    mark = laidMark(flips[line] ?? (flips[line.slice(0, 1)] as Lie), mark);
+  }
+  return mark;
 }
 
 /** A hole as a picture shows it, its shape as a child sees it; "" where there is none. */
@@ -120,6 +136,7 @@ function holesBy(
   sheet: Sheet,
   options: PaperOptions,
   folded: State,
+  folds: readonly Fold[],
   value: unknown,
   path: string,
   errors: SceneError[],
@@ -127,6 +144,7 @@ function holesBy(
   const before = errors.length;
   const places = new Map<number, SignMark>();
   const holes = new Map<number, SignMark>();
+  const stages = layFolds(sheet, folds)?.stages ?? [];
   array(value, path, errors, 1, maxPunches)?.forEach((item, i) => {
     const at = pointer(path, i);
     const o = object(item, at, errors, ["cell"], ["sign", "turned", "mirrored"]);
@@ -145,7 +163,7 @@ function holesBy(
       return;
     }
     for (const cell of punchedOf(sheet, played.state) ?? []) {
-      holes.set(cell, shapeAt(sheet, cell, place, shape));
+      holes.set(cell, shapeAt(folds, stages, cell, 0, shape));
     }
   });
   return errors.length > before ? undefined : { holes, cuts: places };
@@ -250,13 +268,13 @@ export const paperAs: Goal<PaperAs> = {
           properties: {
             line: {
               description:
-                'The line, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1.',
+                'The line, "v<k>" between the columns k and k + 1, or "h<k>" between the rows k and k + 1; or a slanting one of the square the paper covers, "d1" from its top left corner, "d2" from its top right.',
               type: "string",
-              pattern: linePattern.source,
+              pattern: foldLinePattern.source,
             },
             lay: {
               description:
-                "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
               enum: ["left", "right", "top", "bottom"],
             },
           },
@@ -334,16 +352,21 @@ export const paperAs: Goal<PaperAs> = {
     const options: PaperOptions | undefined =
       scene === undefined
         ? undefined
-        : { lines: scene.lines, ...(scene.drawn === undefined ? {} : { drawn: scene.drawn }) };
+        : {
+            lines: scene.lines,
+            ...(scene.drawn === undefined ? {} : { drawn: scene.drawn }),
+            ...(scene.slants === undefined ? {} : { slants: scene.slants }),
+          };
     if (!operations.has("paper")) {
       errors.push({ path, message: "the scene allows no operation paper, so nothing is punched" });
     }
     if (o === undefined || options === undefined || errors.length > before) return undefined;
     const folded = foldedBy(sheet, options, o.folds, pointer(path, "folds"), errors);
     if (folded === undefined) return undefined;
-    const punched = holesBy(sheet, options, folded, o.punches, pointer(path, "punches"), errors);
-    if (punched === undefined) return undefined;
     const folds = o.folds as readonly Fold[];
+    const at = pointer(path, "punches");
+    const punched = holesBy(sheet, options, folded, folds, o.punches, at, errors);
+    if (punched === undefined) return undefined;
     const punches = o.punches as readonly { readonly cell: string }[];
     const opens = scene?.unfold !== undefined;
     if (opens && !keptPlays(sheet, scene, folds, punches, path, errors)) return undefined;

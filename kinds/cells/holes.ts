@@ -21,6 +21,8 @@ export interface HolesOptions {
  */
 export function punchedOf(sheet: Sheet, state: State): ReadonlySet<number> | undefined {
   const kept = keptOf(sheet, state);
+  // A sheet an option of a fork supposes is a guess, and no hole of it is punched.
+  if (kept?.supposed !== undefined) return undefined;
   if (kept !== undefined) return isOpen(kept) ? new Set(holesNow(kept).keys()) : undefined;
   const paper = state.paper;
   if (!isObject(paper) || !Array.isArray(paper.punched)) {

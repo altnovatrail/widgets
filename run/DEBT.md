@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д131.
+Numbers are not reused: next — Д132.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -69,3 +69,4 @@ Numbers are not reused: next — Д131.
 | Д128 | Two clocks that part, of `cycle`, ask a time or the hours (`driftGoalNames` of `kinds/cycle/driftScene.ts`), not the minutes the wrong one gains or loses in an hour, read off the two faces some hours on; and one of the two is always right | T1190 of spec's E62 | a task of Сам of the lesson of clocks that asks how much a clock gains in an hour, or sets two wrong clocks side by side, is words and a picture with no key the solver proves | when a brief asks one on the panel: a goal of the minutes from the two times and the hours between them, whose wrong clock's hands stand still; a second clock's `gains` or `loses` in place of the right one's |
 | Д129 | `games` lays one heap: no second one, and no rule of any number from one of two heaps (`kinds/games/scene.ts`) | T1194 of spec's E62 | the third task of Сам in the lesson of games of grade 4 takes a rule of 1, 3 and 4, not two heaps; a task on two heaps stays words | when a brief asks two heaps: the state is two counts, up to 37 × 37 of them with a turn, within the core's limits, a take names its heap, and the table of bad numbers gives way to pairs |
 | Д130 | `solids` asks the most cubes two views allow, `most`, and not the fewest that two or three views allow (`mostOf` of `kinds/solids/scene.ts`) | T1184 of spec's E62 | a task of grade 4 that asks the fewest cubes three pictures allow has no twin on the widget in Сам of the lesson `views`, and stays words with its pictures; no twin planned for the lesson asks it | when a lesson or a task on the widget asks it: a goal `fewest` read off the three views by a search over the towers' heights, at most 4 by 4 places |
+| Д131 | Paper of `cells` folded aslant (`kinds/cells/slant.ts`) takes no straight fold after a slanting one, no tip snipped off on the fold, where a cell is half a square, no slanting line on the table, and no sheet with a hole; blocks folded crooked and a pile seen from behind are not drawn either | T1183 of spec's E62 | a task of the topic of mirrors and turns of grade 4 that asks one stays words or a picture with no paper to fold | when a lesson or a task of Сам asks one on the panel: first the tip, a punch that covers the corner of four half squares |

@@ -49,7 +49,7 @@ import { tangram, tangramFill } from "./tangram.js";
 import { walkOption } from "./walk.js";
 
 export const registry: Registry = {
-  version: "3.41",
+  version: "3.42",
   operations: [
     fold,
     paint,

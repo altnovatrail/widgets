@@ -1,0 +1,42 @@
+{
+  "description": "A statement that punches the slanting fold itself, on C3, where only half a square of the folded sheet is.",
+  "scene": {
+    "sheet": {
+      "rows": 4,
+      "cols": 4
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1"],
+        "unfold": true
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "d1",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "C3"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/paper_as/punches/0",
+        "message": "a move of paper that opens fold by fold, which refuses half-square"
+      }
+    ]
+  }
+}

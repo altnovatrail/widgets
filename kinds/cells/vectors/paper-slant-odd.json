@@ -1,0 +1,457 @@
+{
+  "description": "Two slanting folds of a sheet with a middle cell, 5 by 5: the middle, C3, lies on both lines, a quarter of it left in sight, and takes no punch; the bottom row's whole cells do, two punches, 8 holes. The second sequence folds along d2 first, and a cell of the side the paper left takes no punch.",
+  "scene": {
+    "sheet": {
+      "rows": 5,
+      "cols": 5
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1", "d2"],
+        "unfold": true,
+        "punches": 2
+      }
+    },
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "d1",
+            "lay": "top"
+          },
+          {
+            "line": "d2",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "D3"
+          },
+          {
+            "cell": "E2"
+          }
+        ],
+        "count": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              },
+              {
+                "line": "d2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "C3"
+            }
+          }
+        },
+        "refused": "half-square"
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "E2"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              },
+              {
+                "line": "d2",
+                "lay": "top"
+              }
+            ],
+            "punches": ["E2"],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "D3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              },
+              {
+                "line": "d2",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D3", "E2"],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              },
+              {
+                "line": "d2",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D3", "E2"],
+            "opened": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              },
+              {
+                "line": "d2",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D3", "E2"],
+            "opened": 2
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d2",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "A2"
+            }
+          }
+        },
+        "refused": "off-paper"
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "E2"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["E2"],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "E3"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["E2", "E3"],
+            "opened": 0
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["E2", "E3"],
+            "opened": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d2",
+                "lay": "top"
+              },
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["E2", "E3"],
+            "opened": 2
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        {
+          "paper": {
+            "fold": {
+              "line": "d2",
+              "lay": "top"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "D3"
+            }
+          }
+        },
+        {
+          "paper": {
+            "punch": {
+              "cell": "E2"
+            }
+          }
+        },
+        {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        {
+          "paper": {
+            "unfold": {}
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "marks": {},
+        "paper": {
+          "folds": [
+            {
+              "line": "d1",
+              "lay": "top"
+            },
+            {
+              "line": "d2",
+              "lay": "top"
+            }
+          ],
+          "punches": ["D3", "E2"],
+          "opened": 2
+        }
+      }
+    ]
+  }
+}

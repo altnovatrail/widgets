@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.41/cells.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/cells/3.42/cells.schema.json",
   "title": "A scene of the widget kind cells",
   "description": "A sheet of cells, the operations a learner may play on it with their parameters, at most one goal a state may meet, and a task's options, each with operations of its own or a sheet it shows. Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -1041,12 +1041,12 @@
                 "type": "object",
                 "properties": {
                   "line": {
-                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1.",
+                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
                     "type": "string",
-                    "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                    "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
                   },
                   "lay": {
-                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
                     "enum": [
                       "left",
                       "right",
@@ -1721,6 +1721,41 @@
       }
     }
   },
+  "else": {
+    "properties": {
+      "operations": {
+        "description": "The operations of a scene on the table.",
+        "allOf": [
+          {
+            "description": "What the table lays of each.",
+            "properties": {
+              "paper": {
+                "description": "The operation paper of a scene on the table.",
+                "not": {
+                  "properties": {
+                    "lines": {
+                      "description": "Lines with a slanting one among them.",
+                      "type": "array",
+                      "contains": {
+                        "description": "A slanting line.",
+                        "enum": [
+                          "d1",
+                          "d2"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "lines"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
   "unevaluatedProperties": false,
   "$defs": {
     "operations": {
@@ -1874,12 +1909,12 @@
               "maximum": 4
             },
             "lines": {
-              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the sheet where the scene gives none. Their order is no order of the folds.",
+              "description": "The lines the paper may be folded along, as the statement draws them on the open sheet, each moving with a part laid over; every line of the grid, and no slanting one, where the scene gives none. Their order is no order of the folds, but a slanting line is folded along once no straight one is left.",
               "type": "array",
               "items": {
-                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                "description": "A line of the sheet, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or, on paper that opens fold by fold on a sheet seen flat with no hole, a slanting line of the square the paper covers then, \"d1\" from its top left corner to its bottom right, \"d2\" from its top right to its bottom left.",
                 "type": "string",
-                "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
               },
               "minItems": 1,
               "uniqueItems": true
@@ -1890,6 +1925,34 @@
               "unfold"
             ],
             "shown": [
+              "unfold"
+            ]
+          },
+          "if": {
+            "properties": {
+              "lines": {
+                "description": "Lines with a slanting one among them.",
+                "type": "array",
+                "contains": {
+                  "description": "A slanting line.",
+                  "enum": [
+                    "d1",
+                    "d2"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "lines"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unfold": {
+                "description": "Paper that opens fold by fold."
+              }
+            },
+            "required": [
               "unfold"
             ]
           },
@@ -4306,20 +4369,20 @@
           "unevaluatedProperties": false
         },
         "paper": {
-          "description": "A fold of the paper, the punch, or folds opened.",
+          "description": "A fold of the paper, the punch, folds opened, or an open sheet supposed.",
           "type": "object",
           "properties": {
             "fold": {
-              "description": "A fold along a line of the grid within the paper.",
+              "description": "A fold along a line within the paper.",
               "type": "object",
               "properties": {
                 "line": {
-                  "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                  "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
                   "type": "string",
-                  "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                  "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
                 },
                 "lay": {
-                  "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                  "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
                   "enum": [
                     "left",
                     "right",
@@ -4331,6 +4394,26 @@
               "required": [
                 "line",
                 "lay"
+              ],
+              "unevaluatedProperties": false
+            },
+            "suppose": {
+              "description": "The open sheet laid with holes where an option of a lesson's fork supposes them, on paper only shown, once it is punched: a guess, right or wrong, in place of the one before.",
+              "type": "object",
+              "properties": {
+                "holes": {
+                  "description": "The cells the holes are supposed on.",
+                  "type": "array",
+                  "items": {
+                    "description": "A cell with a hole.",
+                    "$ref": "#/$defs/cell"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "holes"
               ],
               "unevaluatedProperties": false
             },
@@ -4878,12 +4961,12 @@
                 "type": "object",
                 "properties": {
                   "line": {
-                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1.",
+                    "description": "The line, \"v<k>\" between the columns k and k + 1, or \"h<k>\" between the rows k and k + 1, counted from 1; or a slanting one of the square the paper covers, \"d1\" from its top left corner, \"d2\" from its top right.",
                     "type": "string",
-                    "pattern": "^[vh]([1-9]|1[0-9]|2[0-5])$"
+                    "pattern": "^(d[12]|[vh]([1-9]|1[0-9]|2[0-5]))$"
                   },
                   "lay": {
-                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal one.",
+                    "description": "The part laid over the other: left or right of a vertical line, top or bottom of a horizontal or a slanting one.",
                     "enum": [
                       "left",
                       "right",
@@ -4913,6 +4996,16 @@
               "description": "On paper that opens fold by fold, how many folds are opened, the last first.",
               "type": "integer",
               "minimum": 0
+            },
+            "supposed": {
+              "description": "On paper only shown, the holes an option of a fork supposes on the open sheet, in reading order; every fold is then opened.",
+              "type": "array",
+              "items": {
+                "description": "A cell with a hole supposed.",
+                "$ref": "#/$defs/cell"
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           },
           "oneOf": [
@@ -4959,6 +5052,30 @@
                 "opened"
               ],
               "maxProperties": 3
+            },
+            {
+              "description": "Such paper open, its holes supposed.",
+              "properties": {
+                "folds": {
+                  "description": "The member folds."
+                },
+                "punches": {
+                  "description": "The member punches."
+                },
+                "opened": {
+                  "description": "The member opened."
+                },
+                "supposed": {
+                  "description": "The member supposed."
+                }
+              },
+              "required": [
+                "folds",
+                "punches",
+                "opened",
+                "supposed"
+              ],
+              "maxProperties": 4
             }
           ],
           "unevaluatedProperties": false

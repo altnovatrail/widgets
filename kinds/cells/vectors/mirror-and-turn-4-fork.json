@@ -1,0 +1,413 @@
+{
+  "description": "The fork of the lesson of mirrors and turns of grade 4: a sheet of 6 by 6 folded along d1 and punched on D1, the paper only shown. An option lays the open sheet it supposes: the hole copied along its row, on D6, where none comes, or row and column changed, on A4, where it does. A guess before the punch, on no cell and with nothing in it is refused, another takes its place, and the paper itself opens to the right one; no guess is a sheet the learner punched. Three pictures, B the key.",
+  "scene": {
+    "sheet": {
+      "rows": 6,
+      "cols": 6
+    },
+    "view": "flat",
+    "operations": {
+      "paper": {
+        "lines": ["d1"],
+        "unfold": true,
+        "shown": true
+      }
+    },
+    "options": [
+      {
+        "id": "a",
+        "sheet": {
+          "rows": 6,
+          "cols": 6,
+          "punches": {
+            "D1": {},
+            "D6": {}
+          }
+        }
+      },
+      {
+        "id": "b",
+        "sheet": {
+          "rows": 6,
+          "cols": 6,
+          "punches": {
+            "A4": {},
+            "D1": {}
+          }
+        }
+      },
+      {
+        "id": "c",
+        "sheet": {
+          "rows": 6,
+          "cols": 6,
+          "punches": {
+            "C1": {},
+            "D1": {}
+          }
+        }
+      }
+    ],
+    "goal": {
+      "paper_as": {
+        "folds": [
+          {
+            "line": "d1",
+            "lay": "top"
+          }
+        ],
+        "punches": [
+          {
+            "cell": "D1"
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "marks": {},
+      "paper": {
+        "folds": [],
+        "punches": [],
+        "opened": 0
+      },
+      "option": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": ["D1", "D6"]
+            }
+          }
+        },
+        "refused": "not-punched"
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "D1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": ["D6", "D1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 1,
+            "supposed": ["D1", "D6"]
+          },
+          "option": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "D1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": ["D1", "G1"]
+            }
+          }
+        },
+        "refused": "no-cell"
+      },
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": []
+            }
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": ["A4", "D1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 1,
+            "supposed": ["A4", "D1"]
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "suppose": {
+              "holes": ["D1"]
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 1,
+            "supposed": ["D1"]
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "refused": "unfolded"
+      }
+    ],
+    [
+      {
+        "move": {
+          "paper": {
+            "fold": {
+              "line": "d1",
+              "lay": "top"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": [],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "punch": {
+              "cell": "D1"
+            }
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 0
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "paper": {
+            "unfold": {}
+          }
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 1
+          },
+          "option": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "option": "b"
+        },
+        "state": {
+          "marks": {},
+          "paper": {
+            "folds": [
+              {
+                "line": "d1",
+                "lay": "top"
+              }
+            ],
+            "punches": ["D1"],
+            "opened": 1
+          },
+          "option": "b"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["option-b"],
+    "asks": "parts",
+    "witness": {
+      "options": [
+        {
+          "option": "a",
+          "fits": false,
+          "differs": ["A4", "D6"]
+        },
+        {
+          "option": "b",
+          "fits": true,
+          "differs": []
+        },
+        {
+          "option": "c",
+          "fits": false,
+          "differs": ["A4", "C1"]
+        }
+      ]
+    }
+  }
+}
