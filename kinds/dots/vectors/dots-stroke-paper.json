@@ -1,0 +1,30 @@
+{
+  "description": "A sheet of squared paper drawn in one stroke: its lines are the sides of its cells.",
+  "scene": {
+    "paper": {
+      "across": 2,
+      "down": 1
+    },
+    "operations": {
+      "draw": {}
+    },
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/strokes",
+        "message": "the points and the lines of a figure, which a stroke draws"
+      },
+      {
+        "path": "/operations/draw",
+        "message": "the points and the lines of a figure, which it draws in one stroke"
+      }
+    ]
+  }
+}

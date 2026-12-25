@@ -1,0 +1,42 @@
+{
+  "description": "Ten points, one more than a figure to draw takes.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [2, 1],
+      "C": [4, 0],
+      "D": [6, 1],
+      "E": [8, 0],
+      "F": [10, 1],
+      "G": [12, 0],
+      "H": [14, 1],
+      "I": [16, 0],
+      "J": [18, 1]
+    },
+    "lines": [
+      ["A", "B"],
+      ["B", "C"],
+      ["C", "D"],
+      ["D", "E"],
+      ["E", "F"],
+      ["F", "G"],
+      ["G", "H"],
+      ["H", "I"],
+      ["I", "J"]
+    ],
+    "operations": {
+      "draw": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "4 to 9 points of a figure to draw"
+      }
+    ]
+  }
+}

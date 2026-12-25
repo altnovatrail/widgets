@@ -1,0 +1,361 @@
+{
+  "description": "Moves of a figure drawn in one stroke: the pencil set down, a line drawn, and the refusals — a point the figure lacks, the point the pencil stands at, one no line leads to, a line drawn already, any point once the stroke is stuck, and any once every line is drawn.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "box": [2, 3],
+    "operations": {
+      "draw": {},
+      "choose": {}
+    },
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "drawn": [],
+      "pencil": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "draw": "Z"
+        },
+        "refused": "no-point"
+      },
+      {
+        "move": {
+          "draw": "seg:A-B"
+        },
+        "refused": "no-point"
+      },
+      {
+        "move": {
+          "draw": 1
+        },
+        "refused": "no-point"
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "A",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "refused": "here"
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "refused": "no-line"
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B"],
+          "pencil": "B",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "refused": "drawn"
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-E"],
+          "pencil": "E",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-E"],
+          "pencil": "E",
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:E-D", "seg:B-E"],
+          "pencil": "D",
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B"]
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "A",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B"],
+          "pencil": "B",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C"],
+          "pencil": "C",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:C-D"],
+          "pencil": "D",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:E-D", "seg:C-D"],
+          "pencil": "E",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:E-D", "seg:B-E", "seg:C-D"],
+          "pencil": "B",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "refused": "drawn"
+      },
+      {
+        "move": {
+          "draw": "F"
+        },
+        "refused": "no-line"
+      }
+    ],
+    [
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": [],
+          "pencil": "B",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "state": {
+          "drawn": ["seg:A-B"],
+          "pencil": "A",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "F"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:A-F"],
+          "pencil": "F",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:F-E", "seg:A-F"],
+          "pencil": "E",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "D"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:F-E", "seg:E-D", "seg:A-F"],
+          "pencil": "D",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "C"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:F-E", "seg:E-D", "seg:A-F", "seg:C-D"],
+          "pencil": "C",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "B"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:C-D"],
+          "pencil": "B",
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "state": {
+          "drawn": ["seg:A-B", "seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
+          "pencil": null,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "draw": "E"
+        },
+        "refused": "whole"
+      },
+      {
+        "move": {
+          "draw": "A"
+        },
+        "refused": "whole"
+      },
+      {
+        "move": {
+          "draw": "Z"
+        },
+        "refused": "no-point"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "draw": "B"
+        },
+        {
+          "draw": "A"
+        },
+        {
+          "draw": "F"
+        },
+        {
+          "draw": "E"
+        },
+        {
+          "draw": "D"
+        },
+        {
+          "draw": "C"
+        },
+        {
+          "draw": "B"
+        },
+        {
+          "draw": "E"
+        }
+      ]
+    },
+    "ends": [
+      {
+        "drawn": ["seg:A-B", "seg:B-C", "seg:F-E", "seg:E-D", "seg:A-F", "seg:B-E", "seg:C-D"],
+        "pencil": null,
+        "chosen": null
+      }
+    ]
+  }
+}

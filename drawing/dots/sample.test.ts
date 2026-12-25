@@ -165,6 +165,22 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("reads a figure to draw, the pencil set down and a line drawn", () => {
+    const draws = [
+      [
+        { move: { draw: "E" }, state: { drawn: [], pencil: "E" } },
+        { move: { draw: "B" }, state: { drawn: ["seg:B-E"], pencil: "B" } },
+      ],
+    ];
+    const start = { drawn: [], pencil: null };
+    expect(drawn(jsonOf("paths-4-riddle"), draws, start)).toEqual([
+      "a figure to draw in one stroke",
+      "goal one-stroke",
+      "the pencil set down",
+      "a line drawn",
+    ]);
+  });
+
   test("reads a figure on squared paper, its halves joined, and an option's reading laid and let go", () => {
     const joins = [
       [

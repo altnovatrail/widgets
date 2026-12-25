@@ -1,13 +1,14 @@
-// The solver's showings on the panel of dots, worked out with no DOM from the scene's goal, read
-// as the kind reads it, with no search: the figures the count lists, of a size or all of them in
-// the count's order, and the answer — every figure, or on a lattice the bands that are the shape,
-// and the count in the row of options. The figures are a line of copies of their own, in the solver's green,
-// laid under all the state lays, past a hairline, so that no copy of the learner's is covered and
-// no part above moves: the panel asks the line's height while the showing stands. The showings of
-// sticks and of digits, read in stickShown.ts, are laid here too, within the drawing: the squares
-// shaded under the sticks, the sticks shared ringed, and a stick in green on each place one goes
-// to, with a ghost on each place one leaves; and so are those of a plane figure, a length on its
-// side and a staircase's steps pushed, and the count of a figure on squared paper.
+// The solver's showings on the panel of dots, worked out with no DOM from the scene's goal, read as
+// the kind reads it, with no search: the figures the count lists, of a size or all of them in the
+// count's order, and the answer — every figure, or on a lattice the bands that are the shape, and
+// the count in the row of options. The figures are a line of copies of their own, in the solver's
+// green, laid under all the state lays, past a hairline, so that no copy of the learner's is
+// covered and no part above moves: the panel asks the line's height while the showing stands. The
+// showings of sticks and of digits, read in stickShown.ts, are laid here too, within the drawing:
+// the squares shaded under the sticks, the sticks shared ringed, and a stick in green on each place
+// one goes to, with a ghost on each place one leaves; and so are those of a plane figure, a length
+// on its side and a staircase's steps pushed, and the count of a figure on squared paper; and of a
+// figure to draw the lines a stroke draws, numbered, and its points ringed.
 
 import { bandPart } from "../../kinds/dots/bands.js";
 import type { Copy } from "../../kinds/dots/copies.js";
@@ -24,12 +25,13 @@ import { copiesRoom, type Layout, SIZES } from "./layout.js";
 import { planeShown } from "./plane.js";
 import { answerFigures, countFigures } from "./squares.js";
 import { placeFigures, type Span } from "./sticks.js";
+import { ringFigures, strokeFigures } from "./stroke.js";
 
 /**
  * What the tutor shows: figures by their pieces, the thing of the box framed, bands ringed; on
  * sticks and digits the sticks shared, the squares shaded and the sticks a move or a row lays; on
  * a plane figure lengths of its sides, its steps pushed, how many short sides each side is and the
- * lengths of what lies inside.
+ * lengths of what lies inside; on a figure to draw, a stroke and points of it.
  */
 export interface Showing {
   /** The figures shown, each by its pieces, in the count's order. */
@@ -61,6 +63,12 @@ export interface Showing {
   readonly areas: readonly number[];
   /** Whether the halves of a figure's squares are shown two by two, where they alone are asked. */
   readonly squared: true | null;
+  /**
+   * A stroke by the points it passes, and the number of its first line; null where none is shown.
+   */
+  readonly stroke: { readonly points: readonly string[]; readonly first: number } | null;
+  /** The points of a figure to draw that are ringed, by their names. */
+  readonly points: readonly string[];
 }
 
 /** A showing that lays nothing, which each showing fills in. */
@@ -78,6 +86,8 @@ export const NOTHING: Showing = {
   inside: null,
   areas: [],
   squared: null,
+  stroke: null,
+  points: [],
 };
 
 /** The part of the line of figures shown. */
@@ -120,6 +130,13 @@ const both = <T>(a: readonly T[], b: readonly T[], key: (one: T) => string = Str
   return [...a, ...b.filter((one) => !seen.has(key(one)))];
 };
 
+/**
+ * Two strokes shown at one version: both draw the rest of the figure from its state, so the shorter
+ * is where the longer begins, and the longer is kept.
+ */
+const longer = (a: Showing["stroke"], b: Showing["stroke"]): Showing["stroke"] =>
+  (b?.points.length ?? 0) > (a?.points.length ?? 0) ? b : a;
+
 /** Two showings of one version together: what both lay, each once, the figures in the count's order. */
 export function joined(before: Showing, showing: Showing): Showing {
   const byJoin = (one: readonly unknown[]) => one.join();
@@ -137,6 +154,8 @@ export function joined(before: Showing, showing: Showing): Showing {
     inside: showing.inside ?? before.inside,
     areas: both(before.areas, showing.areas),
     squared: showing.squared ?? before.squared,
+    stroke: longer(before.stroke, showing.stroke),
+    points: both(before.points, showing.points),
   };
 }
 
@@ -144,11 +163,12 @@ export interface ShownLaid {
   readonly showing: Showing;
   /** The line of figures, its hairline first; none where no figure is shown. */
   readonly figures: readonly Drawn[];
-  /** The squares shaded, laid under the sticks. */
+  /** The squares shaded, laid under the sticks, or the band of a stroke, under its lines. */
   readonly under: readonly Drawn[];
   /**
    * The sticks a showing puts, in green, and the ghosts of those it moves, laid over the sticks; or
-   * the lengths and the steps pushed, over a plane figure, or the count of one on squared paper.
+   * the lengths and the steps pushed, over a plane figure, or the count of one on squared paper, or
+   * the numbers of a stroke's lines and the points ringed.
    */
   readonly over: readonly Drawn[];
   /** The box round the line of figures; null where none is shown. */
@@ -214,6 +234,14 @@ function withinDrawing(l: Layout, showing: Showing): { under: Drawn[]; over: Dra
   if (l.plane !== null) {
     const { lengths, pushed, shorts, inside } = showing;
     return { under: [], over: planeShown(l.plane, lengths, pushed, shorts, inside === true) };
+  }
+  if (l.stroke !== null) {
+    const { stroke, points } = showing;
+    const laid =
+      stroke === null
+        ? { under: [], over: [] }
+        : strokeFigures(l.stroke, stroke.points, stroke.first, " shown");
+    return { under: [...laid.under], over: [...laid.over, ...ringFigures(l.stroke, points)] };
   }
   if (l.squares === null) return sticksShown(l, showing);
   const { areas, squared } = showing;

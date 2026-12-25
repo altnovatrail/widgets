@@ -23,6 +23,7 @@ import {
 import type { Solved } from "../../shell/widget.js";
 import { saysLength } from "./plane.js";
 import { answerShown, NOTHING, type Showing } from "./shown.js";
+import { strokeAnswer, strokeMove } from "./strokeShown.js";
 
 /** What the solver computes at the state now, asked only where a showing needs it. */
 export type Solver = () => Solved<State, Move>;
@@ -119,12 +120,13 @@ const placesOff = (digits: Digits, held: Layout, other: Layout): string[] =>
  * text to reach, every move of the solver's best path from the state now. Refused where the scene
  * has no goal, `no-goal`; no text, `no-text`; a goal no move meets, a count, or no move left — the
  * witness's stick moved since, the sticks reading as the text already, or no move making it —,
- * `no-move`; and where the solver has no graph, `no-graph`: a reach past the limit of work, or a
- * state off the graph's ways to the text.
+ * `no-move`; on a figure to draw as its own move is, strokeShown.ts's; and where the solver has no
+ * graph, `no-graph`: a reach past the limit of work, or a state off the graph's ways to the text.
  */
 export function moveShown(scene: Scene, state: State, solver: Solver): Showing | string {
   const { goal, made, mended } = scene;
   if (goal === null) return "no-goal";
+  if (scene.stroke) return strokeMove(scene, state);
   if (scene.digits === null) return "no-text";
   if (mended !== null) {
     const lying = layoutAt(scene, state);
@@ -243,11 +245,12 @@ function squaresAnswer(scene: Scene): Showing | string {
 }
 
 /**
- * The answer of any scene: of sticks or digits their own, of lengths theirs, of squared paper its
- * count, else of a drawing or of bands.
+ * The answer of any scene: of sticks or digits their own, of a figure to draw its own, of lengths
+ * theirs, of squared paper its count, else of a drawing or of bands.
  */
 export function answerOf(scene: Scene, state: State, solver: Solver): Showing | string {
   if (scene.sticks !== null || scene.digits !== null) return sticksAnswer(scene, state, solver);
+  if (scene.stroke) return strokeAnswer(scene, state);
   const { goal, plane, lengths } = scene;
   if (goal !== null && scene.squares !== null) return squaresAnswer(scene);
   return goal !== null && (plane !== null || lengths !== null)

@@ -1,0 +1,101 @@
+{
+  "description": "A stroke supposed on a figure with no goal: laid, let go by the very same, and refused where it has one point, stays at one, goes back along its line or to a point the figure lacks.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 6],
+      "D": [0, 6]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "C", "B"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "C", "B"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "C", "B"]
+          }
+        },
+        "state": {
+          "supposed": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A"]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "A"]
+          }
+        },
+        "refused": "here"
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "A"]
+          }
+        },
+        "refused": "drawn"
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "Q"]
+          }
+        },
+        "refused": "no-point"
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": "AB"
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": ["side-1"]
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

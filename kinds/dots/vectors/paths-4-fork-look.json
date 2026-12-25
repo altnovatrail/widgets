@@ -1,0 +1,95 @@
+{
+  "description": "The Fork's other half: a square with both diagonals, which looks easy. Three lines meet at each of its four points, so one stroke is stuck with a line left, and the figure takes two.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 6],
+      "D": [0, 6]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+    "box": [1, 2, 3, 4],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 1
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          },
+          "chosen": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 2
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          },
+          "chosen": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "B", "C", "D", "A", "C"]
+          }
+        },
+        "state": {
+          "supposed": null,
+          "chosen": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "lines": {
+        "A": 3,
+        "B": 3,
+        "C": 3,
+        "D": 3
+      },
+      "odd": ["A", "B", "C", "D"]
+    }
+  }
+}

@@ -729,7 +729,7 @@ describe("a scene of digits", () => {
       { path: "/goal/reach", message: text },
     ]);
     const one =
-      'one member: "count", "move-one", "move-two", "reach", "perimeter", "side-length", "shorts", "round", "rectangle", "area", "pairs"';
+      'one member: "count", "move-one", "move-two", "reach", "perimeter", "side-length", "shorts", "round", "rectangle", "area", "pairs", "one-stroke", "ends", "strokes"';
     expect(errorsOf({ text: "8", goal: {} })).toEqual([{ path: "/goal", message: one }]);
     expect(errorsOf({ ...zero, goal: { ...moveOne, reach: { text: "6" } } })).toEqual([
       { path: "/goal", message: one },

@@ -10,6 +10,7 @@
 import { bandPart } from "../../kinds/dots/bands.ts";
 import { copyPart, newCopyPart } from "../../kinds/dots/copies.ts";
 import { dots } from "../../kinds/dots/index.ts";
+import { pointPart } from "../../kinds/dots/pieces.ts";
 import { edgePart, PLANE_PART, stepsOf } from "../../kinds/dots/plane.ts";
 import { boxPart, piecePart } from "../../kinds/dots/scene.ts";
 import { parts as partsOf } from "../../template/harness.ts";
@@ -36,12 +37,14 @@ type Move =
   | { measure: { side: string; shorts: number } }
   | { push: "across" | "down" }
   | { join: [string, string] }
+  | { draw: string }
   | {
       suppose:
         | { sides: string[] }
         | { outer: number[] }
         | { halves: string }
-        | { sticks: { from?: string; to: string }[] };
+        | { sticks: { from?: string; to: string }[] }
+        | { stroke: string[] };
     }
   | { choose: number | string };
 export type Vector = Played<unknown, Move>;
@@ -54,9 +57,9 @@ export const named = namedIn(vectors);
 
 /**
  * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
- * sticks by its name, a stick of a text lifted, a half of a square to join, a side walked or a
- * length is written on, or one said by the short ones, the figure whose steps are pushed, a thing
- * among the options.
+ * sticks by its name, a stick of a text lifted, a half of a square to join, a point of a figure to
+ * draw, a side walked or a length is written on, or one said by the short ones, the figure whose
+ * steps are pushed, a thing among the options.
  */
 export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("pick" in move) return piecePart(move.pick);
@@ -69,6 +72,7 @@ export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("measure" in move) return move.measure.side;
   if ("push" in move) return PLANE_PART;
   if ("join" in move) return move.join[0];
+  if ("draw" in move) return pointPart(move.draw);
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
 }
 

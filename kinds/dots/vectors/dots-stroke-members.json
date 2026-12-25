@@ -1,0 +1,39 @@
+{
+  "description": "Members the operation draw and the goals of a stroke do not have.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "operations": {
+      "draw": {
+        "from": "A"
+      }
+    },
+    "goal": {
+      "one-stroke": {
+        "from": "A"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/draw/from",
+        "message": "no member of this name is allowed here"
+      },
+      {
+        "path": "/goal/one-stroke/from",
+        "message": "no member of this name is allowed here"
+      }
+    ]
+  }
+}

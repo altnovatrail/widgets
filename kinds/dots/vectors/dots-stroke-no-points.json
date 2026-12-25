@@ -1,0 +1,27 @@
+{
+  "description": "A figure to draw on a text, which has no points and no lines, and a stroke asked of it.",
+  "scene": {
+    "text": "19",
+    "operations": {
+      "draw": {}
+    },
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/one-stroke",
+        "message": "the points and the lines of a figure, which a stroke draws"
+      },
+      {
+        "path": "/operations/draw",
+        "message": "the points and the lines of a figure, which it draws in one stroke"
+      }
+    ]
+  }
+}

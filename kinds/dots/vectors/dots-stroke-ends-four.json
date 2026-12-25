@@ -1,0 +1,26 @@
+{
+  "description": "The ends asked of a figure with four points of an odd number of lines, which no one stroke draws.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [6, 0],
+      "C": [6, 6],
+      "D": [0, 6]
+    },
+    "lines": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"], ["A", "C"], ["B", "D"]],
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/ends",
+        "message": "a figure with two points of an odd number of lines, where its one stroke begins and ends: it has 4"
+      }
+    ]
+  }
+}

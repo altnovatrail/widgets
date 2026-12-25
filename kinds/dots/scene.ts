@@ -11,15 +11,17 @@
 // of the box on a side of a plane figure, measure, which says a side of a figure drawn to scale by
 // the short ones with a number of the box, push, which pushes a staircase's steps out to the sides
 // of its box, join, two taps that join two halves of squares, suppose, which lays over the picture
-// how an option of a fork reads it, and choose, a tap on a thing of the box —; and the goal: how
-// many triangles, squares or rectangles the drawing holds, how many of the bands are one, how many
-// sticks lie, how many a row of squares takes and how many squares the sticks make, which thing of
-// the box one stick moved makes, the sum two sticks moved make true, the fewest moves to another
-// text, the perimeter of a plane figure, of its part or of a sheet, the length of a figure's side
-// asked, how many short sides go round a figure drawn to scale, the walk all round a figure, or a
-// staircase's steps pushed out to a rectangle; the area of a figure on squared paper or by its
-// lengths, or every half of its squares joined. The reading finds no answer: the count, the thing
-// and the length are the kind's.
+// how an option of a fork reads it, draw, a tap on a point, which draws a figure of points and
+// lines in one stroke, and choose, a tap on a thing of the box —; and the goal: how many triangles,
+// squares or rectangles the drawing holds, how many of the bands are one, how many sticks lie, how
+// many a row of squares takes and how many squares the sticks make, which thing of the box one
+// stick moved makes, the sum two sticks moved make true, the fewest moves to another text, the
+// perimeter of a plane figure, of its part or of a sheet, the length of a figure's side asked, how
+// many short sides go round a figure drawn to scale, the walk all round a figure, or a staircase's
+// steps pushed out to a rectangle; the area of a figure on squared paper or by its lengths, or
+// every half of its squares joined; a figure of points and lines drawn whole in one stroke, the
+// points such a stroke begins and ends at, or the fewest strokes. The reading finds no answer: the
+// count, the thing and the length are the kind's.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -40,6 +42,7 @@ import { maxTotal, type Plane, pushes, readPlane, stepsOf, ways } from "./plane.
 import { measuredSides, shortsOf } from "./scaled.js";
 import { allHalves, maxFigures, readSquares, type Squares, unjoined } from "./squares.js";
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
+import { readFigure } from "./stroke.js";
 
 /**
  * The least and the greatest number of the row of options, as far as the numbers a lesson tells go.
@@ -69,6 +72,7 @@ export const operationNames = [
   "measure",
   "push",
   "join",
+  "draw",
   "suppose",
   "choose",
 ] as const;
@@ -90,7 +94,14 @@ export const goalNames = [
   "rectangle",
   "area",
   "pairs",
+  "one-stroke",
+  "ends",
+  "strokes",
 ] as const;
+
+/** The goals of a figure drawn in one stroke. */
+const strokeGoals = ["one-stroke", "ends", "strokes"] as const;
+type StrokeGoal = (typeof strokeGoals)[number];
 
 /**
  * A count: how many figures of a shape the drawing holds, or with sizes only those made of so many
@@ -140,7 +151,8 @@ export interface SideLength {
  * staircase's steps of both ways pushed out, which make a rectangle; or the area of a figure on
  * squared paper, in its squares, or how much larger one of two is, or the area of a plane figure by
  * its lengths, of the rectangles inside it or of what lies between; or every half of its squares
- * joined, two by two.
+ * joined, two by two; or a figure of points and lines drawn whole in one stroke, the two points
+ * such a stroke begins and ends at, or the fewest strokes that draw it.
  */
 export type Goal =
   | Count
@@ -154,7 +166,8 @@ export type Goal =
   | { readonly of?: undefined; readonly round: true }
   | { readonly of?: undefined; readonly rectangle: true }
   | { readonly of?: undefined; readonly area: Area }
-  | { readonly of?: undefined; readonly pairs: true };
+  | { readonly of?: undefined; readonly pairs: true }
+  | { readonly of?: undefined; readonly stroke: StrokeGoal };
 
 /** A sum of the row of options: a thing by its ID, and its text. */
 export interface Sum {
@@ -177,6 +190,8 @@ export interface Scene {
   readonly plane: Plane | null;
   /** The figure on squared paper of a scene of squares, and null on any other. */
   readonly squares: Squares | null;
+  /** Whether the drawing is a figure to draw in one stroke, of points and lines and no pieces. */
+  readonly stroke: boolean;
   /** The row of options, its numbers in the order it shows them; empty where the scene has none, or sums. */
   readonly box: readonly number[];
   /** The row of options of sums, in the order it shows them; empty where the scene has none, or numbers. */
@@ -317,9 +332,9 @@ function readOperations(value: unknown, errors: SceneError[]): Set<OperationName
 /**
  * What a scene draws on: a lattice with bands, a lattice with sticks, a lattice that says neither,
  * which is refused as such and told nothing that holds of one of the two alone, a text of digits
- * and signs, or a drawing of pieces.
+ * and signs, a figure to draw in one stroke, or a drawing of pieces.
  */
-type Ground = "bands" | "sticks" | "lattice" | "text" | "plane" | "squares" | "drawing";
+type Ground = "bands" | "sticks" | "lattice" | "text" | "plane" | "squares" | "stroke" | "drawing";
 
 /** A scene with no piece, as an operation of pieces is told of it. */
 const noPieces = {
@@ -329,6 +344,7 @@ const noPieces = {
   text: "a scene of digits",
   plane: "a plane figure",
   squares: "a figure on squared paper",
+  stroke: "a figure to draw in one stroke",
 } as const;
 
 /**
@@ -414,6 +430,11 @@ function readCount(value: unknown, ground: Ground, errors: SceneError[]): Count 
       path: "/goal/count",
       message: "the area: a figure on squared paper has its squares to count, and no pieces",
     });
+  } else if (of !== undefined && ground === "stroke") {
+    errors.push({
+      path: "/goal/count",
+      message: "a goal of the stroke: a figure to draw in one has no pieces to count",
+    });
   } else if (of !== undefined && of !== "sticks" && ground === "text") {
     errors.push({
       path: "/goal/count/of",
@@ -478,6 +499,14 @@ function readGoal(
   }
   if (name === "area" && ground === "plane") return readPlaneArea(goal.area, errors);
   const path = pointer("/goal", name);
+  const stroke = strokeGoals.find((one) => one === name);
+  if (stroke !== undefined) {
+    if (ground !== "stroke") {
+      errors.push({ path, message: "the points and the lines of a figure, which a stroke draws" });
+      return undefined;
+    }
+    return object(goal[name], path, errors, []) && { stroke };
+  }
   const members = object(
     goal[name],
     path,
@@ -692,7 +721,8 @@ const sticked = ["lattice", "sticks"] as const;
 /**
  * What a scene draws on, by the members it names, well formed or not: bands where it names them;
  * sticks where it names them or empty places and no bands; a lattice that says neither; a text
- * where it names one and no lattice; a drawing otherwise.
+ * where it names one and no lattice; a figure to draw in one stroke where it names points or lines
+ * and draws them, supposes a stroke or asks one; a drawing otherwise.
  */
 function groundOf(root: Readonly<Record<string, unknown>>): Ground {
   const has = (name: string) => Object.hasOwn(root, name);
@@ -701,7 +731,16 @@ function groundOf(root: Readonly<Record<string, unknown>>): Ground {
   if (has("lattice")) return "lattice";
   if (has("plane")) return "plane";
   if (has("squares")) return "squares";
-  return has("text") ? "text" : "drawing";
+  if (has("text")) return "text";
+  const says = (group: string, names: readonly string[]) => {
+    const members = root[group];
+    return isObject(members) && names.some((name) => Object.hasOwn(members, name));
+  };
+  return !has("paper") &&
+    drawn.some(has) &&
+    (says("operations", ["draw", "suppose"]) || says("goal", strokeGoals))
+    ? "stroke"
+    : "drawing";
 }
 
 /** The drawing of a scene on a lattice or of a text: no point, no line and no piece. */
@@ -709,7 +748,7 @@ const noDrawing: Drawing = { points: [], byName: new Map(), lines: [], stretches
 
 type Drawn = Pick<
   Scene,
-  "drawing" | "lattice" | "bands" | "sticks" | "digits" | "plane" | "squares"
+  "drawing" | "lattice" | "bands" | "sticks" | "digits" | "plane" | "squares" | "stroke"
 >;
 
 /** What a scene of no drawing, no bands, no sticks, no text and no figure holds of each. */
@@ -721,6 +760,7 @@ const undrawn: Drawn = {
   digits: null,
   plane: null,
   squares: null,
+  stroke: false,
 };
 
 /** Whether the scene has every member of a group, each one it lacks named missing at the scene. */
@@ -752,7 +792,8 @@ function alone(
  * What the scene draws: its lattice and bands, both there, with nothing beside them; or its
  * lattice and sticks, likewise; or its text, its plane figure or its figure on squared paper, alone;
  * or the drawing of its sheet of squared paper,
- * with no points and lines beside it; or of its points and lines, both there.
+ * with no points and lines beside it; or of its points and lines, both there, cut into pieces or
+ * drawn in one stroke.
  */
 function readDrawn(
   root: Readonly<Record<string, unknown>>,
@@ -794,6 +835,12 @@ function readDrawn(
     const across = [...acrossAt(root).values()].includes(true);
     const digits = readText(root.text, "/text", errors, across);
     return digits === undefined ? undefined : { ...undrawn, digits };
+  }
+  if (ground === "stroke") {
+    const figure = present(root, drawn, errors)
+      ? readFigure(root.points, root.lines, errors)
+      : undefined;
+    return figure === undefined ? undefined : { ...undrawn, drawing: figure, stroke: true };
   }
   let drawing: Drawing | undefined;
   if (Object.hasOwn(root, "paper")) {
@@ -896,8 +943,13 @@ function checkReadings(
   }
   const across = acrossAt(root);
   if (plays.has("suppose")) {
-    if (ground !== "plane" && ground !== "squares" && ground !== "text") {
-      refuse("suppose", "a plane figure, a figure on squared paper or a text, which it reads");
+    if (!["plane", "squares", "text", "stroke"].includes(ground)) {
+      refuse(
+        "suppose",
+        "a plane figure, a figure on squared paper, a text or a figure to draw, which it reads",
+      );
+    } else if (ground === "stroke" && plays.has("draw")) {
+      refuse("suppose", "no draw beside it: it lays its stroke where the learner's would lie");
     } else if (
       ground === "text" &&
       !["/goal/move-one", "/goal/move-two"].some((path) => across.get(path) === true)
@@ -979,6 +1031,16 @@ function checkOperations(
     refuse,
   );
   checkReadings(root, ground, plays, read, refuse, errors);
+  if (plays.has("draw") && ground !== "stroke") {
+    refuse("draw", "the points and the lines of a figure, which it draws in one stroke");
+  }
+  // A figure drawn whole with nothing to draw it by is a goal no tap meets.
+  if (goal && "stroke" in goal && goal.stroke === "one-stroke" && !plays.has("draw")) {
+    errors.push({
+      path: "/goal/one-stroke",
+      message: "the operation draw, which draws the figure",
+    });
+  }
   if (goal && "pairs" in goal && !plays.has("join")) {
     errors.push({
       path: "/goal/pairs",
@@ -1136,7 +1198,8 @@ function readTally(
 /**
  * A scene read by the kind's schema, and refused where the schema cannot say it: what the drawing
  * refuses, as kinds/dots/pieces.ts lists it, the sheet of paper, as kinds/dots/paper.ts does, the
- * bands, as kinds/dots/bands.ts does, a figure on squared paper, as kinds/dots/squares.ts does, the
+ * bands, as kinds/dots/bands.ts does, a figure on squared paper, as kinds/dots/squares.ts does, a
+ * figure to draw in one stroke, as kinds/dots/stroke.ts does, the
  * sticks, as kinds/dots/sticks.ts does, and a text to
  * reach, as kinds/dots/digits.ts does; copies kept on a drawing of more pieces than a copy's part
  * names; a row asked of sticks that are no row of squares, or a longer one than asked; sticks

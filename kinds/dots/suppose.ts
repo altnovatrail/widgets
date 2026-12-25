@@ -3,14 +3,17 @@
 // the option counts, those of the edge and the inner ones alike, or the outer rectangle it reckons
 // with where a path goes round one inside, the path taken at one end or at none; on squared paper
 // how it takes the halves; and on a text the sticks it moves, one after another, so that a sum two
-// moves away shows both, or a stick it adds, which no move brings. No tap makes one: a handle does,
-// or an option of a lesson's fork.
+// moves away shows both, or a stick it adds, which no move brings; and on a figure to draw in one
+// stroke the stroke it draws, as far as it goes. No tap makes one: a handle does, or an option of a
+// lesson's fork.
 import { isObject } from "../../cores/json.js";
 import type { Json } from "../../cores/kind.js";
 import { pathEnds } from "./areas.js";
 import { type Digits, given, type Layout, layStick, moveStick } from "./digits.js";
+import type { Drawing } from "./pieces.js";
 import { isLength, type Plane, sideParts, told } from "./plane.js";
 import { type HalvesAs, halvesAs, type Squares } from "./squares.js";
+import { maxStrokeLines, strokeThrough } from "./stroke.js";
 
 /** The most sticks a supposition moves: one more than the move a task asks, and one to spare. */
 export const maxSupposed = 3;
@@ -25,12 +28,16 @@ export type Supposed =
   | { readonly sides: readonly string[] }
   | { readonly outer: readonly [number, number] }
   | { readonly halves: HalvesAs }
-  | { readonly sticks: readonly SupposedStick[] };
+  | { readonly sticks: readonly SupposedStick[] }
+  | { readonly stroke: readonly string[] };
 
 type Ground = {
   readonly plane: Plane | null;
   readonly squares: Squares | null;
   readonly digits: Digits | null;
+  readonly drawing: Drawing;
+  /** Whether the drawing is a figure to draw in one stroke. */
+  readonly stroke: boolean;
 };
 
 /** The two places of a stick moved, where a value names them and nothing else. */
@@ -80,11 +87,12 @@ export function outerEnds(
  * A supposition as a move gives it, or a state from outside the kind, its sides in the figure's
  * order; or the code of its refusal: of another form than the scene's ground takes, not-a-move, a
  * side the figure lacks, no-side, an outer rectangle the path makes at no end, at one or at both,
- * no-outer, and a stick that cannot be moved so, the code of the move.
+ * no-outer, a stick that cannot be moved so, the code of the move, and a stroke that cannot go so,
+ * the code of its first tap refused.
  */
 export function supposition(ground: Ground, value: unknown): Supposed | string {
   if (!isObject(value) || Object.keys(value).length !== 1) return "not-a-move";
-  const { sides, outer, halves, sticks } = value;
+  const { sides, outer, halves, sticks, stroke } = value;
   if (ground.plane !== null && Array.isArray(sides)) {
     if (sides.length === 0 || new Set(sides).size < sides.length) return "not-a-move";
     const named = sideParts(ground.plane).filter((part) => sides.includes(part));
@@ -99,6 +107,11 @@ export function supposition(ground: Ground, value: unknown): Supposed | string {
   }
   if (ground.squares !== null && halvesAs.includes(halves as HalvesAs)) {
     return { halves: halves as HalvesAs };
+  }
+  if (ground.stroke && Array.isArray(stroke)) {
+    if (stroke.length < 2 || stroke.length > maxStrokeLines + 1) return "not-a-move";
+    const laid = strokeThrough(ground.drawing, stroke);
+    return typeof laid === "string" ? laid : { stroke: [...(stroke as string[])] };
   }
   if (ground.digits !== null && Array.isArray(sticks)) {
     if (sticks.length === 0 || sticks.length > maxSupposed) return "not-a-move";

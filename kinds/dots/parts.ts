@@ -20,11 +20,14 @@ import { insidePart, stripPart, strips } from "./areas.js";
 import { bandPart, sidePart } from "./bands.js";
 import { copiesPart, newCopyPart } from "./copies.js";
 import { placePart } from "./digits.js";
+import { pointPart, stretchPart } from "./pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart } from "./plane.js";
 import { PART_PART } from "./scaled.js";
 import { boxPart, piecePart, type Scene } from "./scene.js";
 import { figurePart, JOINED_PART } from "./squares.js";
 import { cellPart, type Place, placeOf, type Sticks } from "./sticks.js";
+
+export { pointPart, stretchPart };
 
 export type Part = {
   readonly id: string;
@@ -53,10 +56,6 @@ export type Part = {
     | "copies"
     | "copy";
 };
-
-/** The part of a point of a drawing, and of a stretch of a line between two neighbouring points. */
-export const pointPart = (name: string): string => `point:${name}`;
-export const stretchPart = (from: string, to: string): string => `seg:${from}-${to}`;
 
 /** The part of the row of options, round its cells. */
 export const BOX_PART = "box";

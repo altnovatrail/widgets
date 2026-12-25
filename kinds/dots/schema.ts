@@ -28,7 +28,9 @@
 // that one stick mends, and one that two sticks make true no way or two, a staircase that pushes
 // out to no rectangle, a sheet whose cells make no one shape beside its perimeter, a corner off the
 // squared paper, an area that is no whole number of squares, a figure whose halves a join or a
-// supposition does not take — may still match it.
+// supposition does not take, a figure to draw in one stroke with a part that hangs loose or more
+// lines from point to point than it takes, the ends asked of one that has no two points of an odd
+// number of lines — may still match it.
 import type { Json } from "../../cores/kind.js";
 import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
@@ -77,10 +79,11 @@ import {
   minCells,
 } from "./squares.js";
 import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
+import { maxStrokeLines, maxStrokePoints, minStrokePoints } from "./stroke.js";
 import { maxSupposed } from "./suppose.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.11";
+export const version = "1.12";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -114,8 +117,9 @@ const operations: Readonly<Record<(typeof operationNames)[number], string>> = {
     "A tap on a side of the part of a figure drawn to scale, or, where the scene names no part, of the figure, and then on a number of the box says how many of the shortest side it is, in place of the number said there, and the very number said there again lets it go; each side is a whole number of the shortest, and the box holds it; the scene has a plane figure drawn to scale and a box, and plays no choose, write, walk or push; no parameters.",
   push: "A tap on a step of a staircase, or a move, pushes its steps of one way out to the sides of its box, where they lie end to end as a rectangle's sides, and the same again brings them back; beside walk or write the sides take those taps, and the push is a move alone; the scene has a plane figure whose every side runs across or down; no parameters.",
   join: "A tap on a half of a square and then on another joins the two into a square, and they stay joined; the scene has a figure on squared paper of halves in an even count, few enough to keep in mind; no parameters.",
+  draw: "A tap on a point sets the pencil down there, and a tap on a point a line leads to from it draws the line; a line is drawn once and stays; the scene has points and lines, a figure to draw in one stroke, and plays no suppose; no parameters.",
   suppose:
-    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; no parameters.",
+    "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; or the stroke it draws on a figure of points and lines, beside no draw; no parameters.",
   choose:
     "A tap on a thing among the options chooses it, and on the one chosen lets it go; the scene has a box; no parameters.",
 };
@@ -664,6 +668,78 @@ const acrossSaid = (which: "move" | "move-one", said: boolean): Schema => {
       };
 };
 
+/**
+ * What says that a scene's points and lines are a figure to draw in one stroke, one of the five.
+ */
+const strokeSaid: Schema = {
+  anyOf: [
+    ...(["draw", "suppose"] as const).map((operation) => ({
+      description: `The operation ${operation}.`,
+      properties: playing(operation),
+      required: ["operations"],
+    })),
+    ...(["one-stroke", "ends", "strokes"] as const).map((goal) => ({
+      description: `The goal ${goal}.`,
+      properties: asking(goal),
+      required: ["goal"],
+    })),
+  ],
+};
+
+/** What a figure to draw in one stroke needs of a scene. */
+const strokeAdditions: readonly Schema[] = [
+  needs("draw", "The operation draw needs the points and the lines of a figure.", {
+    scene: lacks("member", "points"),
+  }),
+  ...(["one-stroke", "ends", "strokes"] as const).map((goal) =>
+    never(
+      "A stroke draws a figure of points and lines.",
+      `The goal ${goal} on a scene with no points.`,
+      asking(goal),
+      lacks("member", "points"),
+    ),
+  ),
+  never(
+    "The figure is drawn by the operation draw.",
+    "The goal one-stroke on a scene that plays no draw.",
+    asking("one-stroke"),
+    { allOf: [playsNo("draw")] },
+  ),
+  never(
+    "A supposition lays its stroke where the learner's would lie.",
+    "The operation suppose beside draw.",
+    playing("suppose", { required: ["suppose", "draw"] }),
+  ),
+  never(
+    `A figure to draw in one stroke has ${minStrokePoints} to ${maxStrokePoints} points.`,
+    "Fewer or more points of a figure to draw.",
+    {
+      points: {
+        description: "Fewer or more points.",
+        not: {
+          description: "As many as it takes.",
+          type: "object",
+          minProperties: minStrokePoints,
+          maxProperties: maxStrokePoints,
+        },
+      },
+    },
+    strokeSaid,
+  ),
+  never(
+    "A figure to draw in one stroke has no pieces.",
+    "The operation pick on a figure to draw.",
+    { ...named("member", "points"), ...playing("pick") },
+    strokeSaid,
+  ),
+  never(
+    "A figure to draw in one stroke has no pieces to count.",
+    "A count on a figure to draw.",
+    { ...named("member", "points"), ...asking("count") },
+    strokeSaid,
+  ),
+];
+
 /** What squared paper, a supposition and a stick that goes across the text need of a scene. */
 const additions: readonly Schema[] = [
   never("A figure on squared paper has no pieces.", "The operation pick on squared paper.", {
@@ -814,17 +890,19 @@ const additions: readonly Schema[] = [
   ),
   needs(
     "suppose",
-    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper or a text.",
+    "The operation suppose needs a picture an option reads: a plane figure, a figure on squared paper, a text or a figure to draw in one stroke.",
     {
       scene: {
         allOf: [
           { description: "No plane figure.", ...lacks("member", "plane") },
           { description: "No squared paper.", ...lacks("member", "squares") },
           { description: "No text.", ...lacks("member", "text") },
+          { description: "No points.", ...lacks("member", "points") },
         ],
       },
     },
   ),
+  ...strokeAdditions,
   never(
     "A supposition moves the sticks of a text whose goal is one stick moved across it, or two.",
     "The operation suppose on a text of another goal, or of none.",
@@ -879,7 +957,7 @@ export function dotsSchema(): Schema {
     properties: {
       points: {
         description:
-          "The points, by name, each at a place of its own: where two lines meet or cross, a line's ends, and any point a line is to be cut at. Every point is on a line.",
+          "The points, by name, each at a place of its own: where two lines meet or cross, a line's ends, and any point a line is to be cut at. Every point is on a line. Of a figure to draw in one stroke — a scene that plays draw, supposes a stroke or asks one —, 4 to 9 points, each drawn with its name, no line passing one it does not name.",
         type: "object",
         propertyNames: ref("A point's name.", "point"),
         additionalProperties: {
@@ -899,7 +977,7 @@ export function dotsSchema(): Schema {
       },
       lines: {
         description:
-          "The lines, each straight through two or more points in its order. A line names every point that lies on it; two lines meet or cross only at a point both name, and no two draw one stretch.",
+          "The lines, each straight through two or more points in its order. A line names every point that lies on it; two lines meet or cross only at a point both name, and no two draw one stretch. Lines of a figure to draw in one stroke may cross where no point is, and the pencil goes straight on there, but none passes nearer a point it does not name than a third of the way between the two nearest points; they lead from every point to every other, and are at most 14 from point to point.",
         type: "array",
         items: {
           description: "A line: its points from one end to the other.",
@@ -1013,7 +1091,7 @@ export function dotsSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined.",
+          "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined. Of a figure of points and lines, the whole of it drawn in one stroke, the points where such a stroke begins and ends, or the fewest strokes.",
         type: "object",
         properties: {
           count: {
@@ -1168,6 +1246,24 @@ export function dotsSchema(): Schema {
           pairs: {
             description:
               "Every half of the figure's squares joined, two by two, whichever two: a state meets it once none is left. The key is how many squares they make. The scene plays join. No members.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          "one-stroke": {
+            description:
+              "The figure of points and lines drawn whole in one stroke, no line twice: a state meets it once every line is drawn, whichever way. The key is how many lines the stroke draws, each from a point to the next, or unreachable where no one stroke draws them: more than two points have an odd number of lines. The scene plays draw. No members.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          ends: {
+            description:
+              "The two points one stroke that draws the figure begins and ends at, whichever first: those an odd number of lines meets at, and the figure has just two. They are the two a line added between brings the pencil home by. The key is the two points' parts. A state meets it once the whole figure is drawn, where the scene plays draw. No members.",
+            type: "object",
+            unevaluatedProperties: false,
+          },
+          strokes: {
+            description:
+              "The fewest strokes that draw the figure whole, no line twice: 1 where no point or two have an odd number of lines, and else half as many as there are such points. A state meets it where the number chosen is it. No members.",
             type: "object",
             unevaluatedProperties: false,
           },
@@ -1638,7 +1734,7 @@ export function dotsSchema(): Schema {
       },
       supposed: {
         description:
-          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, one after another from the text as given.",
+          "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; the sticks of a text it moves or adds, one after another from the text as given; or the stroke it draws on a figure of points and lines.",
         type: "object",
         properties: {
           sides: {
@@ -1679,13 +1775,21 @@ export function dotsSchema(): Schema {
             minItems: 1,
             maxItems: maxSupposed,
           },
+          stroke: {
+            description:
+              "The points the stroke passes, in order, each led to by a line from the one before, none drawn twice; it may stop with lines left.",
+            type: "array",
+            items: ref("A point.", "point"),
+            minItems: 2,
+            maxItems: maxStrokeLines + 1,
+          },
         },
         minProperties: 1,
         maxProperties: 1,
       },
       move: {
         description:
-          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; or a reading of the picture supposed.",
+          "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; the pencil set down at a point or led to one; or a reading of the picture supposed.",
         oneOf: [
           {
             description: "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -1838,6 +1942,13 @@ export function dotsSchema(): Schema {
           },
           {
             description:
+              "A tap on a point of a figure: the pencil is set down there, or the line to it from where the pencil stands is drawn.",
+            type: "object",
+            properties: { draw: ref("The point.", "point") },
+            required: ["draw"],
+          },
+          {
+            description:
               "How an option reads the picture laid over it, in place of any laid before, and the very one laid let go.",
             type: "object",
             properties: { suppose: closed("The reading.", "supposed") },
@@ -1971,6 +2082,23 @@ export function dotsSchema(): Schema {
             maxItems: maxHalves,
             uniqueItems: true,
           },
+          drawn: {
+            description:
+              "On a scene that plays draw, the lines drawn, each from a point to its neighbour by its part, in the scene's order and with no word of the order they were drawn in; empty where none is.",
+            type: "array",
+            items: {
+              description: 'A line, "seg:<point>-<point>".',
+              type: "string",
+              pattern: "^seg:[A-Z][0-9]{0,2}-[A-Z][0-9]{0,2}$",
+            },
+            maxItems: maxStrokeLines,
+            uniqueItems: true,
+          },
+          pencil: {
+            description:
+              "On a scene that plays draw, the point the pencil stands at; null until it is set down, and again once every line is drawn, so that the figure drawn whole is one state from whichever point it was begun.",
+            anyOf: [ref("The point.", "point"), { description: "None.", type: "null" }],
+          },
           supposed: {
             description:
               "On a scene that plays suppose, how an option reads the picture laid over it, or null where none is.",
@@ -1990,7 +2118,7 @@ export function dotsSchema(): Schema {
       },
       key: {
         description:
-          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options.",
+          "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options; where it asks the ends of a stroke, the parts of its two points.",
         oneOf: [
           ...(searchKeySchema as { readonly oneOf: readonly Json[] }).oneOf,
           {
@@ -2004,6 +2132,18 @@ export function dotsSchema(): Schema {
             },
             minItems: 1,
             maxItems: 1,
+          },
+          {
+            description: "The two points a stroke begins and ends at, by their parts.",
+            type: "array",
+            items: {
+              description: 'A point, "point:<name>".',
+              type: "string",
+              pattern: "^point:[A-Z][0-9]{0,2}$",
+            },
+            minItems: 2,
+            maxItems: 2,
+            uniqueItems: true,
           },
         ],
       },

@@ -1,0 +1,28 @@
+{
+  "description": "The figure drawn whole asked on a scene that draws nothing.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "goal": {
+      "one-stroke": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/one-stroke",
+        "message": "the operation draw, which draws the figure"
+      }
+    ]
+  }
+}

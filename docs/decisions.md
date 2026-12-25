@@ -6754,7 +6754,7 @@
 
 ## What the fourth year's lessons ask of `dots`
 
-**R294. A plane figure of `dots` may be drawn to scale, and then one length told tells every other, a part of it is named by its sides, and a learner says a side by the short ones, `measure`, an operation of its own. An area of a plane figure comes from the lengths told and never from the drawing; a path is one width beside the rectangle inside it. Two sticks moved are a goal of their own, `move-two`, which no one stick mends.**
+**R294. A plane figure of `dots` may be drawn to scale, and then one length told tells every other, a part of it is named by its sides, and a learner says a side by the short ones, `measure`, an operation of its own. An area of a plane figure comes from the lengths told and never from the drawing; a path is one width beside the rectangle inside it. Two sticks moved are a goal of their own, `move-two`, which no one stick mends. A figure is drawn in one stroke by `draw`, from point to point, its state the set of lines drawn and the pencil.**
 
 - **The scale is said by the scene**, `"scaled": true`; every other figure stays laid out as its author likes, its lengths the words alone.
 - **A part is its sides in order**, the inner ones among them, and not a set of squares or a rectangle by its corners.
@@ -6763,8 +6763,11 @@
 - **The squares are drawn on an author's word**, `"grid": true`, and only where each square drawn is one of the unit's.
 - **With no box, `move-two` has one sum two sticks make, and the key 2**, as a text to reach has the fewest moves.
 - **An option lays the outer rectangle it reckons with**, and may add a stick to a text, which no move does.
+- **What a stroke has drawn is its lines and the point the pencil stands at**, not the points in their order, and the figure drawn whole holds no pencil; where it starts, where it ends and how many strokes a figure takes are told by the points of an odd number of lines, with no search.
+- **The pencil is not lifted**: undo takes a line back, and a figure that takes more strokes is asked for their number, not drawn.
+- **Lines may cross where no point is only on a figure to draw**, which has no pieces to count.
 
-— *Why:* a strip that is a third of a square has a way round that is two thirds of the square's, and a child sees it only by saying each side as short ones; that needs a side inside the figure to take a number, and a drawing whose sides are really one to three. A length told of each side would give the answer away, and one worked out from a drawing that is no scale would be wrong. The mistake of a path is that it is added at one end, so the picture has to know both. Any two sticks moved one after another are thousands of texts, past the limits of a search from a sum of five symbols, while each symbol reads in ten ways or two; a sum that one stick mends as well teaches the lesson of the year before.
+— *Why:* a strip that is a third of a square has a way round that is two thirds of the square's, and a child sees it only by saying each side as short ones; that needs a side inside the figure to take a number, and a drawing whose sides are really one to three. A length told of each side would give the answer away, and one worked out from a drawing that is no scale would be wrong. The mistake of a path is that it is added at one end, so the picture has to know both. Any two sticks moved one after another are thousands of texts, past the limits of a search from a sum of five symbols, while each symbol reads in ten ways or two; a sum that one stick mends as well teaches the lesson of the year before. A step of a lesson expects one state of a panel, and one figure is drawn whole in many orders and from either end: kept as an order, or with the point it ended at, only some of the right strokes would pass the step.
 
 — *Rejected:*
 - the numbers of short sides as `write` with a unit of its own — a scene would hold two meanings of a number on a side, and `write` takes no side inside;
@@ -6774,6 +6777,9 @@
 - the squares of the unit drawn wherever they fit — they give the count away on a figure whose area is asked by its lengths;
 - two sticks as `move-one` with a number — its witness is one stick, its key one thing that stick makes, and the released scenes read it so;
 - the moves of two sticks searched one by one — the same pair in two orders, and most of the texts between read as nothing;
+- a stroke kept as its points in order — right strokes would fail the step that asks the figure drawn; every one of them put into the graph — a figure of 14 lines has far more than the limit of states, and the points of an odd number tell the same;
+- the pencil set down again within one figure — the Key asks one stroke, and a figure of four odd points would then be drawn whole without its point being seen;
+- a line the learner adds between two points — which line brings the pencil home is asked by the two ends it joins;
 - a walk of the ladybird round a part — no step of the three lessons walks, and a side said by the short ones does its work.
 
 — *Consequence:* `kinds/dots/` — the scale, the measures, the areas, the two sticks, the plane figure, the supposition, the scene, the kind, the schema, the handles and the vectors `lengths-4-*`, `area-4-*`, `matchsticks-4-*` with their refusals; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`, whose row of the way round one of equal figures is closed.
@@ -6852,3 +6858,5 @@
 - two trains that pass each other — the last of the tasks of Сам alone asks it, and it is a second train, a gap and a goal of its own.
 
 — *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-train-4.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.
+
+— *Consequence:* `kinds/dots/` — the scale, the measures, the areas, the two sticks, the stroke, the plane figure, the supposition, the scene, the kind, the schema, the handles and the vectors `lengths-4-*`, `area-4-*`, `matchsticks-4-*`, `paths-4-*` with their refusals; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`, whose row of the way round one of equal figures is closed.

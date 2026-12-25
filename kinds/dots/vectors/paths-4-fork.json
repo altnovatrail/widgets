@@ -1,0 +1,72 @@
+{
+  "description": "The Fork of the fourth year's lesson of paths: the stroke begun at a corner, where two lines meet, is stuck at E with the line from A to B left; begun at B it draws all seven.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [4, 0],
+      "C": [8, 0],
+      "D": [8, 4],
+      "E": [4, 4],
+      "F": [0, 4]
+    },
+    "lines": [["A", "B", "C"], ["F", "E", "D"], ["A", "F"], ["B", "E"], ["C", "D"]],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "ends": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["A", "F", "E", "B", "C", "D", "E"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["A", "F", "E", "B", "C", "D", "E"]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "stroke": ["B", "A", "F", "E", "B", "C", "D", "E"]
+          }
+        },
+        "state": {
+          "supposed": {
+            "stroke": ["B", "A", "F", "E", "B", "C", "D", "E"]
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["point:B", "point:E"],
+    "asks": "parts",
+    "witness": {
+      "lines": {
+        "A": 2,
+        "B": 3,
+        "C": 2,
+        "D": 2,
+        "E": 3,
+        "F": 2
+      },
+      "odd": ["B", "E"]
+    }
+  }
+}

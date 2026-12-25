@@ -1,16 +1,17 @@
 // Where the panel of dots lays a drawing of lines, in CSS pixels, from the scene and the width
 // alone, top to bottom: the drawing, its points and lines scaled alike into the room the device
 // gives it and centred, a sheet of squared paper the same drawing, a lattice of bands lattice.ts's
-// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure plane.ts's, a figure on
-// squared paper squares.ts's; past a
-// hairline, the row of options of numbers, laid as line's box is, or of sums, each in a cell as wide as its
-// words; and under it the room of the line of copies, where the scene keeps them. A lesson's step
-// may hide the box or its things: a thing hidden leaves its cell empty, and the box hidden whole,
-// or its lines hidden whole at the bottom, take no room unless the copies lie under them. Each piece the lines cut is laid with its shape, a polygon, the largest upright
-// square it holds, where a finger taps it, and its outline as the widget protocol takes one; each
-// stretch of a line with the band a mark is read against; each point with a square about it. The
-// state changes nothing here: what it shades and chooses is showing.ts's, and the copies it keeps
-// copies.ts's. Nothing here names the DOM.
+// lattice, a lattice of sticks sticks.ts's, a text of digits and signs symbols.ts's, a plane figure
+// plane.ts's, a figure on squared paper squares.ts's, and over a figure to draw in one stroke its
+// points stroke.ts's; past a hairline, the row of options of numbers, laid as line's box is, or of
+// sums, each in a cell as wide as its words; and under it the room of the line of copies, where the
+// scene keeps them. A lesson's step may hide the box or its things: a thing hidden leaves its cell
+// empty, and the box hidden whole, or its lines hidden whole at the bottom, take no room unless the
+// copies lie under them. Each piece the lines cut is laid with its shape, a polygon, the largest
+// upright square it holds, where a finger taps it, and its outline as the widget protocol takes
+// one; each stretch of a line with the band a mark is read against; each point with a square about
+// it. The state changes nothing here: what it shades and chooses is showing.ts's, and the copies it
+// keeps copies.ts's. Nothing here names the DOM.
 
 import { bandPart, sidePart } from "../../kinds/dots/bands.js";
 import type { Scene } from "../../kinds/dots/kind.js";
@@ -41,6 +42,7 @@ import { CHECK_SIZES, type LaidLattice, layLattice } from "./lattice.js";
 import { type LaidPlane, layPlane } from "./plane.js";
 import { type LaidSquares, laySquares } from "./squares.js";
 import { type LaidSticks, laySticks, laysOn, placeFigures, STICK_SIZES } from "./sticks.js";
+import { type LaidStroke, layStroke, NODE, spacing } from "./stroke.js";
 import { type LaidText, layText, movesOn, TEXT_MOST } from "./symbols.js";
 import {
   bandLabel,
@@ -220,6 +222,8 @@ export interface Layout {
   readonly plane: LaidPlane | null;
   /** The figure on squared paper, its cells and the tray of the squares made; null on any other scene. */
   readonly squares: LaidSquares | null;
+  /** The points and lines of a figure to draw in one stroke; null on any other scene. */
+  readonly stroke: LaidStroke | null;
   /**
    * The row of options laid as line's is, and its things: numbers, or sums each in a cell as wide as its
    * words; null where the scene has none.
@@ -254,42 +258,62 @@ type Drawing = Pick<Layout, "drawn" | "lines" | "pieces" | "points" | "stretches
 
 /**
  * The drawing from a height down, in the device's room; lower where a thing to tap lies under it,
- * as low as that asks, but only where its least piece stays easy to tap and to tell from another.
+ * as low as that asks, but only where its least piece, or the least room between two points of a
+ * figure to draw, stays easy to tap and to tell from another. The discs of such a figure's points
+ * stand within the room too.
  */
-function layDrawing(scene: Scene, s: Sizes, width: number, top: number): Drawing {
-  const whole = drawingWithin(scene, s.room, width, top);
+function layDrawing(scene: Scene, s: Sizes, width: number, top: number, disc: number): Drawing {
+  const whole = drawingWithin(scene, s.room, width, top, disc);
   const keeps = scene.plays.has("keep");
   if (whole.drawn === null || (!keeps && scene.box.length === 0)) return whole;
   const height = keeps ? s.over.copies : s.over.options;
   if (height >= whole.drawn.height) return whole;
-  const low = drawingWithin(scene, { ...s.room, height }, width, top);
-  return low.pieces.every((piece) => piece.square.width >= EASY) ? low : whole;
+  const low = drawingWithin(scene, { ...s.room, height }, width, top, disc);
+  const easy =
+    low.pieces.every((piece) => piece.square.width >= EASY) &&
+    (!scene.stroke || spacing(low.points) >= EASY);
+  return easy ? low : whole;
 }
 
 /**
  * The drawing from a height down: the box round its points scaled into a room, no wider than the
- * panel leaves beside the bands of its outer lines, and centred; nothing where the scene draws no
- * point.
+ * panel leaves beside the bands of its outer lines, or the discs of its points, by how far one goes
+ * from its middle, and centred; nothing where the scene draws no point.
  */
-function drawingWithin(scene: Scene, room: Sizes["room"], width: number, top: number): Drawing {
+function drawingWithin(
+  scene: Scene,
+  room: Sizes["room"],
+  width: number,
+  top: number,
+  disc: number,
+): Drawing {
   const { points, byName, lines, stretches, pieces } = scene.drawing;
   if (points.length === 0) return { drawn: null, lines: [], pieces: [], points: [], stretches: [] };
   const round = boxAround(points, 0);
   // A panel too narrow for any drawing still lays one, a pixel wide, so that no stretch has no length.
-  const wide = Math.max(1, Math.min(room.width, width - 2 * EDGE - BAND));
+  const wide = Math.max(
+    1,
+    Math.min(room.width - 2 * disc, width - 2 * EDGE - Math.max(BAND, 2 * disc)),
+  );
+  const high = room.height - 2 * disc;
   // A drawing of one line across or down has no height or no width, and is scaled by the other.
   const scale = Math.min(
     round.width === 0 ? Number.POSITIVE_INFINITY : wide / round.width,
-    round.height === 0 ? Number.POSITIVE_INFINITY : room.height / round.height,
+    round.height === 0 ? Number.POSITIVE_INFINITY : high / round.height,
   );
   const left = (width - round.width * scale) / 2;
   const at = (p: Point): Point => ({
     x: left + (p.x - round.x) * scale,
-    y: top + (p.y - round.y) * scale,
+    y: top + disc + (p.y - round.y) * scale,
   });
   const named = (name: string): Point => at(byName.get(name) as Named);
   return {
-    drawn: { x: left, y: top, width: round.width * scale, height: round.height * scale },
+    drawn: {
+      x: left - disc,
+      y: top,
+      width: round.width * scale + 2 * disc,
+      height: round.height * scale + 2 * disc,
+    },
     lines: lines.map((line) => line.map(named)),
     pieces: pieces.map((piece) => {
       const corners = cornersOf(piece.outline.map((name) => byName.get(name) as Named));
@@ -343,7 +367,8 @@ export function copiesRoom(s: Sizes, width: number, top: number): CopiesRoom {
 export function layout(scene: Scene, width: number, hidden: readonly string[] = []): Layout {
   const on = device(width);
   const s = SIZES[on];
-  const drawing = layDrawing(scene, s, width, s.top);
+  const drawing = layDrawing(scene, s, width, s.top, scene.stroke ? NODE[on].radius : 0);
+  const stroke = layStroke(scene, on, drawing.points);
   const figures: Drawn[] = drawing.lines.map((line) => path("line", pathOf(line, false)));
   const stamps: Stamp[] = [];
   const { drawn } = drawing;
@@ -478,6 +503,7 @@ export function layout(scene: Scene, width: number, hidden: readonly string[] = 
     moves: movesOn(scene, text),
     plane,
     squares,
+    stroke,
     box,
     items,
     sums,
@@ -561,7 +587,7 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
       box: piece.box,
       outline: piece.outline,
     })),
-    ...l.points.map((point) => ({
+    ...(l.stroke?.nodes ?? l.points).map((point) => ({
       id: pointPart(point.name),
       label: pointLabel(point.name, lang),
       box: point.box,
