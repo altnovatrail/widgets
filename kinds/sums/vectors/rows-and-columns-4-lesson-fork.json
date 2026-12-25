@@ -1,0 +1,112 @@
+{
+  "description": "The fork of grade 4's lesson of rows and columns as the lesson lays it: 12 and 3 beside the corner 20, 7 under it. Its three options, each supposed from the start: 8 makes both lines 35; 20, the corner both hold, makes the column 47; 22, 12 and 3 and 7, makes it 49. Then 8 laid, as the view of the second step lays it.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[20, 12, 3], [7, null, null], ["?", null, null]],
+      "equal": true
+    },
+    "box": [8, 20, 22],
+    "choose": false,
+    "goal": {
+      "value": "slot-7"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 8
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 20
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 20
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "slot-7",
+            "number": 22
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "slot-7",
+            "number": 22
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-7",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-7": 8
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "at": "slot-7",
+      "steps": [
+        {
+          "place": "slot-7",
+          "lost": 10000,
+          "left": [8],
+          "by": ["line-row-1", "line-column-1"],
+          "shared": ["slot-1"],
+          "rests": [15, 7]
+        }
+      ]
+    }
+  }
+}

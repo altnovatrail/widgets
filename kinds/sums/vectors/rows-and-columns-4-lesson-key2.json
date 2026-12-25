@@ -1,0 +1,176 @@
+{
+  "description": "The second scene of the key of grade 4's lesson of rows and columns, the first with its 14 laid: the diagonal of 14 and 12 and the row of 8 and the \"?\" share the middle, so 26 is 8 and 18. 26, 16 and 34 on the \"?\", each a wrong state step 5 answers, then 18, the state it expects; 18 and 16 laid, as the view of step 6 lays them; a choice refused.",
+  "scene": {
+    "magic": {
+      "shape": "grid",
+      "slots": [[null, 10, 12], [8, null, "?"], [14, null, null]],
+      "equal": true,
+      "diagonals": true
+    },
+    "box": [16, 18, 26, 34],
+    "choose": false,
+    "goal": {
+      "value": "slot-6"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 26
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 26
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 16
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 34
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 34
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "slot-6",
+            "number": 18
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 18
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "slot-8",
+            "number": 16
+          }
+        },
+        "state": {
+          "filled": {
+            "slot-6": 18,
+            "slot-8": 16
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "choose": 18
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "at": "slot-6",
+      "steps": [
+        {
+          "place": "slot-6",
+          "lost": 10000,
+          "left": [18],
+          "by": ["line-row-2", "line-diagonal-2"],
+          "shared": ["slot-5"],
+          "rests": [8, 26]
+        },
+        {
+          "place": "slot-8",
+          "lost": 10000,
+          "left": [16],
+          "by": ["line-row-2", "line-column-2"],
+          "shared": ["slot-5"],
+          "rests": [26, 10]
+        },
+        {
+          "place": "slot-1",
+          "lost": 10000,
+          "left": [17],
+          "by": ["line-row-1", "line-row-2", "line-row-3", "line-diagonal-1"]
+        },
+        {
+          "place": "slot-5",
+          "lost": 10000,
+          "left": [13],
+          "by": ["line-row-1", "line-row-2"],
+          "shared": [],
+          "rests": [39, 26]
+        },
+        {
+          "place": "slot-9",
+          "lost": 10000,
+          "left": [9],
+          "by": ["line-row-1", "line-row-3"],
+          "shared": [],
+          "rests": [39, 30]
+        }
+      ]
+    }
+  }
+}
