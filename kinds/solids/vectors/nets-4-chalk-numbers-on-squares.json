@@ -1,0 +1,158 @@
+{
+  "description": "The last task: the lowest faces on all five squares added, 6, 2, 4, 5 and 6, 23. The track draws no prints, as the die at its end would stand over one.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 4,
+        "right": 2
+      }
+    ],
+    "track": {
+      "ways": ["right", "front", "front", "left"]
+    },
+    "box": [
+      {
+        "number": 12
+      },
+      {
+        "number": 17
+      },
+      {
+        "number": 20
+      },
+      {
+        "number": 22
+      },
+      {
+        "number": 23
+      }
+    ],
+    "goal": {
+      "prints": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "17"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "17",
+          "eye": null,
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "23"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "23",
+          "eye": null,
+          "square": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 4
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 5
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 5
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 23,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 1,
+          "front": 4,
+          "right": 2
+        },
+        {
+          "top": 5,
+          "front": 4,
+          "right": 1
+        },
+        {
+          "top": 3,
+          "front": 5,
+          "right": 1
+        },
+        {
+          "top": 2,
+          "front": 3,
+          "right": 1
+        },
+        {
+          "top": 1,
+          "front": 3,
+          "right": 5
+        }
+      ],
+      "prints": [6, 2, 4, 5, 6]
+    }
+  }
+}

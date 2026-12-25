@@ -9,8 +9,9 @@
 // what a touch means is worked out in layout.ts, showing.ts, answer.ts and gesture.ts; the
 // document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
 // module lays what is the kind's own.
-import type { Move, Scene, State } from "../../kinds/solids/kind.js";
-import { rollBackPart, rollPart } from "../../kinds/solids/track.js";
+import { inSight, inView, sidePart } from "../../kinds/solids/dice.js";
+import { type Move, type Scene, type State, squareOf } from "../../kinds/solids/kind.js";
+import { rollBackPart, rollPart, trackSquare } from "../../kinds/solids/track.js";
 import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
@@ -22,6 +23,7 @@ import { holds, refusesTap, type Target, tapOn, tapRefused, targets } from "./ge
 import { type Layout, layout } from "./layout.js";
 import { inPanel, panelMarks, type Shown, shown } from "./showing.js";
 import { panelLabel, said, tapSaid } from "./text.js";
+import { covers } from "./track.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -126,19 +128,33 @@ export class SolidsDrawing
       ...(showing === undefined ? [] : showingMarks(showing)),
       ...panelMarks(view.state, view.lesson, this.highlights, cursor),
     ];
-    // A mark on a cut, a layer or a cube of a block runs along its faces in sight: a ring round its
-    // box would hold the cubes beside it too. On a whole block, round a cube, small among
-    // edges like its own, and round a painted layer, the mark lies on a ground, or paint would drown
-    // it; sawn apart, where the ground would cover the painted sides, on none. Every ground lies
-    // under every mark, and a second mark of one part has its dashes in the first one's gaps.
+    // A mark on a cut, a layer or a cube of a block, on a face of a die in depth or on a square of a
+    // track runs along its faces in sight: a ring round its box would hold what is beside it too. On
+    // a whole block, round a cube, small among edges like its own, and round a painted layer, and on
+    // a die and its track the mark lies on a ground, or paint and edges would drown it; sawn apart,
+    // where the ground would cover the painted sides, and beside the rings of a supposition, which it
+    // would cover, on none. A square a die covers keeps the ring round its box, as its edges would
+    // run over the die's dots. Every ground lies under every mark, and a second mark of one part has
+    // its dashes in the first one's gaps.
     const paint = view.scene.block?.paint !== undefined;
+    const { track } = view.scene;
+    const stood = squareOf(view.state);
+    const dice = view.state.supposed && "top" in view.state.supposed ? [stood, stood + 1] : [stood];
+    const clear = (square: number) =>
+      track !== null && !dice.some((on) => covers(track, on, square));
+    const rung = now.figures.some((f) => f.look === "ring");
+    const faces = new Set([
+      ...(track?.squares.flatMap((_, i) => (clear(i + 1) ? [trackSquare(i + 1)] : [])) ?? []),
+      ...view.scene.dice.filter(inView).flatMap((die) => inSight.map((f) => sidePart(die.id, f))),
+    ]);
     const grounded = (id: string) =>
-      view.state.sawn !== true && (id.startsWith("cube-") || (paint && id.startsWith("layer-")));
+      (faces.has(id) && !rung) ||
+      (view.state.sawn !== true && (id.startsWith("cube-") || (paint && id.startsWith("layer-"))));
     const between = (id: string, at: number) =>
       marks.findIndex((mark) => mark.id === id) < at ? " between" : "";
     const along = new Map(
       now.parts.flatMap((p) =>
-        /^(cut|layer|cube)-/.test(p.id) && p.outline !== undefined
+        (faces.has(p.id) || /^(cut|layer|cube)-/.test(p.id)) && p.outline !== undefined
           ? [[p.id, p.outline] as const]
           : [],
       ),

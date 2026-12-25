@@ -1252,14 +1252,15 @@ The showings:
 | `views-4-fork`, four cards and a supposition | 10 | 6,545 | 1.0 |
 | `solids-paint-lift`, two layers, two cards | 12 | 5,564 | 2.1 |
 | `nets-4-riddle`, two squares, four cards | 10 | 5,660 | 1.8 |
-| `nets-4-key`, four squares, four cards | 20 | 12,452 | 0.5 |
-| `nets-4-fork`, four squares, three cards and a supposition | 16 | 9,306 | 7.9 |
+| `nets-4-key`, four squares, four cards, dots of a flat face supposed; its three other questions alike | 140 | 238,372 | 10.9 |
+| `nets-4-fork`, three squares, four cards and a supposition of the die | 15 | 10,336 | 0.5 |
 | `nets-4-prints`, six squares, four cards | 30 | 19,380 | 11.4 |
-| `nets-4-tower`, four cards | 5 | 2,056 | 1.5 |
+| `nets-4-tower-faces-that-touch`, five cards | 6 | 3,085 | 0.5 |
+| `nets-4-foam-die-five-rolls`, six squares, five cards | 36 | 27,160 | 13.6 |
 | `solids-track-cases`, six squares, dots of a flat face supposed | 126 | 181,308 | 369.6 |
 | the painted block with two layers, six cards | 28 | 25,912 | 14.2 |
 | seven squares, three flat faces, a supposition, six cards | 343 | 696,192 | 201.8 |
 
 - A tint and a die supposed add no state: with them listed as moves `views-4-fork` had 310 states and 1.6 million units of work.
 - The largest is under a tenth of the states and of the work the limits allow.
-- The times are of a loaded machine, and scatter more than the scenes differ.
+- The times are of a loaded machine, and scatter more than the scenes differ; the key, the fork, the tower and the foam die of `nets` were measured at a load average of 65.

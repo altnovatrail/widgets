@@ -249,10 +249,10 @@ bundleInEngines("solids", (on) => {
       await settled(tab);
       expect(await states()).toHaveLength(0);
       await tapOn("roll");
-      expect(await stateAt(1)).toEqual({ ...start, square: 2 });
+      expect(await stateAt(1)).toEqual({ ...start, supposed: null, square: 2 });
       expect(await frame.locator("rect.button.off").count()).toBe(0);
       await tapOn("roll-back");
-      expect(await stateAt(2)).toEqual({ ...start, square: 1 });
+      expect(await stateAt(2)).toEqual({ ...start, supposed: null, square: 1 });
     },
   );
 
@@ -267,7 +267,7 @@ bundleInEngines("solids", (on) => {
       for (const square of [2, 3, 4, 3, 2, 1, 2]) {
         const sent = (await states()).length;
         await tab.keyboard.press("Enter");
-        expect(await stateAt(sent + 1)).toEqual({ ...start, square });
+        expect(await stateAt(sent + 1)).toEqual({ ...start, supposed: null, square });
       }
     },
   );

@@ -163,6 +163,16 @@ export function layTrack(
   };
 }
 
+/**
+ * Whether a die on a square covers another, wholly or in part, its own with it: drawn in depth it
+ * reaches back over two rows, over its own place and the one to the left.
+ */
+export function covers({ squares }: Track, on: number, square: number): boolean {
+  const die = squares[on - 1] as Square;
+  const q = squares[square - 1] as Square;
+  return [0, -1, -2].includes(q.y - die.y) && [0, -1].includes(q.x - die.x);
+}
+
 /** The room between two dice of the row under a track, of their edge. */
 const LOG_GAP = 0.35;
 

@@ -1,36 +1,38 @@
 {
-  "description": "A tower of three dice with 5 on top: how many dots the lying faces have but the top. Seven on each die, 21, less the top: 16.",
+  "description": "The first task of the learner's own of the lesson nets of grade 4: a tower of three dice, 4 on the very top, and the dots of the faces that touch the table or a die. Seven on each die, 21, less the top: 17.",
   "scene": {
     "tower": {
       "dice": [
         {
-          "front": 2,
+          "front": 5,
           "right": 3
         },
         {
-          "front": 6,
-          "right": 4
+          "front": 3,
+          "right": 6
         },
         {
           "front": 1,
-          "right": 3
+          "right": 5
         }
       ],
-      "top": 5,
-      "label": "tower"
+      "top": 4
     },
     "box": [
       {
-        "number": 5
+        "number": 9
       },
       {
-        "number": 16
+        "number": 14
       },
       {
-        "number": 19
+        "number": 17
       },
       {
         "number": 21
+      },
+      {
+        "number": 27
       }
     ],
     "goal": {
@@ -61,11 +63,11 @@
       },
       {
         "move": {
-          "choose": "16"
+          "choose": "17"
         },
         "state": {
           "painted": {},
-          "chosen": "16",
+          "chosen": "17",
           "eye": null
         },
         "goal": true
@@ -73,11 +75,11 @@
     ]
   ],
   "proof": {
-    "key": 16,
+    "key": 17,
     "asks": "value",
     "witness": {
       "dice": 3,
-      "top": 5
+      "top": 4
     }
   }
 }

@@ -419,6 +419,7 @@ body {
   fill: none;
   stroke: var(--ring);
   stroke-width: 2.5px;
+  stroke-linejoin: round;
 }
 .button {
   fill: var(--surface);
@@ -538,8 +539,8 @@ body {
   font-variant-numeric: tabular-nums;
 }
 /* The marks round a part, each kind at its own distance: the thing chosen ringed in blue; a
-   lesson's part, its next tap, the tutor's highlight and the keys' cursor; under a mark along a
-   cube's faces its ground. */
+   lesson's part, its next tap, the tutor's highlight and the keys' cursor; under a mark along the
+   faces of a cube or a die or along a track's square its ground. */
 .mark {
   fill: none;
   stroke-width: 2.5;

@@ -11,6 +11,7 @@ import { answerShown } from "./answer.ts";
 import { tapOn, targets } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { shown, tapped } from "./showing.ts";
+import { covers } from "./track.ts";
 import { named, SHEET, within } from "./vectors.fixture.ts";
 
 const looks = (figures: readonly { readonly look: string }[], look: string) =>
@@ -95,13 +96,36 @@ describe("a die on its track", () => {
     expect(read).toBeGreaterThan(20);
   });
 
+  test.each(tracks)("covers the squares of %s that covers names, and no other", (_name, scene) => {
+    const l = layout(scene, 640, "en");
+    const { track } = scene;
+    if (track === null) throw new Error("no track");
+    for (let stood = 1; stood <= track.squares.length; stood++) {
+      const { parts } = shown(scene, on(scene, stood), l, "en", null);
+      const faces = parts.filter((p) => /^die-/.test(p.id)).flatMap((p) => p.outline ?? []);
+      for (let square = 1; square <= track.squares.length; square++) {
+        const [a, b, , d] = parts.find((p) => p.id === `track-${square}`)?.outline?.[0] ?? [];
+        if (a === undefined || b === undefined || d === undefined) throw new Error("no square");
+        const steps = Array.from({ length: 19 }, (_, i) => (i + 0.5) / 19);
+        const hidden = steps.some((u) =>
+          steps.some((v) => {
+            const x = a.x + u * (b.x - a.x) + v * (d.x - a.x);
+            const y = a.y + u * (b.y - a.y) + v * (d.y - a.y);
+            return faces.some((face) => inside(face, { x, y }));
+          }),
+        );
+        expect(covers(track, stood, square), `${stood} ${square}`).toBe(hidden);
+      }
+    }
+  });
+
   test("says its faces as they stand, and its flat faces as the roll turns them", () => {
-    const scene = named("nets-4-key-lowest");
+    const scene = named("solids-track-cases");
     const l = layout(scene, SHEET, "ru");
     const { parts } = shown(scene, on(scene, 2), l, "ru", null);
     const label = (id: string) => parts.find((p) => p.id === id)?.label;
-    expect(label("die-top")).toBe("Верхняя грань, 4 точки");
-    expect(label("face-bottom")).toBe("bottom: 3 точки");
+    expect(label("die-top")).toBe("Верхняя грань, 2 точки");
+    expect(label("face-left")).toBe("left: 4 точки");
   });
 
   test("leaves a print on each square behind it, and stands anew in the row under the track", () => {
@@ -120,18 +144,19 @@ describe("a die on its track", () => {
   });
 
   test("lays a die supposed on the next square over its own faded, the faces it breaks ringed", () => {
-    const scene = named("nets-4-fork");
+    const scene = named("nets-4-fork-first");
     const l = layout(scene, SHEET, "en");
     const at = (top: number, front: number) =>
       shown(scene, on(scene, 1, { supposed: { top, front } }), l, "en", null);
-    const wrong = at(3, 2);
+    const wrong = at(2, 1);
     expect(looks(wrong.figures, "ring")).toBe(2);
     expect(looks(wrong.figures, "die-face die-top faded")).toBe(1);
-    expect(looks(wrong.figures, "die-face die-top")).toBe(1);
+    // The one supposed, and the first of the row under the track.
+    expect(looks(wrong.figures, "die-face die-top")).toBe(2);
     expect(wrong.parts.find((p) => p.id === "track-2")?.look).toBe(
-      "supposed: top face 3 dots, front face 2 dots, right face 6 dots",
+      "supposed: top face 2 dots, front face 1 dot, right face 4 dots",
     );
-    expect(looks(at(4, 2).figures, "ring")).toBe(0);
+    expect(looks(at(5, 6).figures, "ring")).toBe(0);
   });
 
   test("rings the flat face and the face in sight that breaks the dots supposed on it", () => {
@@ -170,7 +195,7 @@ describe("the buttons of a track", () => {
   test("are what a roll of the best path marks, and the square what the answer outlines", () => {
     expect(tapped({ move: { roll: 2 } })).toEqual(["roll"]);
     expect(tapped({ move: { roll: 2 } }, 3)).toEqual(["roll-back"]);
-    expect(answerShown(scene)).toMatchObject({ makers: ["track-4"], things: ["box-2"] });
+    expect(answerShown(scene)).toMatchObject({ makers: ["track-3"], things: ["box-6"] });
     const step = named("nets-4-key-rolled");
     const showing = answerShown(step);
     if (typeof showing === "string") throw new Error(showing);
@@ -182,7 +207,7 @@ describe("the buttons of a track", () => {
 
 describe("a tower of dice", () => {
   test("shows two faces of each die and the top of the highest, within the panel's height", () => {
-    for (const name of ["nets-4-tower", "solids-tower-of-four"]) {
+    for (const name of ["nets-4-tower-faces-that-touch", "solids-tower-of-four"]) {
       const scene = named(name);
       const high = scene.tower?.dice.length ?? 0;
       for (const [width, most] of [

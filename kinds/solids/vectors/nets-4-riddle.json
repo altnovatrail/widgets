@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson nets of grade 4: a die with 1 on top, 2 in front and 3 on the right rolls once to the right, and what is on top. The left face comes up, 7 less 3: 4.",
+  "description": "The riddle and the box of the lesson nets of grade 4: a die with 1 on top, 2 in front and 3 on the right rolls once to the right, and what is on top. The left face comes up, 7 less 3: 4.",
   "scene": {
     "dice": [
       {
