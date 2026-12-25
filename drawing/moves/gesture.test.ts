@@ -1,10 +1,16 @@
 import { describe, expect, test } from "vitest";
-import type { RoadScene, Scene } from "../../kinds/moves/scene.ts";
+import type {
+  BoatScene,
+  JugScene,
+  RoadScene,
+  Scene,
+  ThingsScene,
+} from "../../kinds/moves/scene.ts";
 import { act, barWords, movedParts, movedSaid, refused, states, undoes } from "./gesture.ts";
 import { layout } from "./layout.ts";
 import { partsOf } from "./shown.ts";
 import { moverName, paceSaid } from "./text.ts";
-import { named, PLAIN, sceneOf, seenOf, vectors } from "./vectors.fixture.ts";
+import { plain as named, PLAIN, plainOf as sceneOf, seenOf, vectors } from "./vectors.fixture.ts";
 
 const pour = (from: string, to: string) => ({ pour: { from, to } });
 const key = named("moves-pouring-key");
@@ -153,7 +159,13 @@ describe("what the panel says", () => {
   }, () => {
     for (const { file, scene } of vectors) {
       const some = barWords(scene, "ru").length > 0;
-      expect(some, file).toBe(scene.mode === "road" ? scene.minute : scene.moves.length > 0);
+      const plays = {
+        jugs: () => (scene as JugScene).moves.length > 0,
+        road: () => (scene as RoadScene).minute,
+        boat: () => (scene as BoatScene).cross,
+        things: () => (scene as ThingsScene).turn,
+      };
+      expect(some, file).toBe(plays[scene.mode]());
       expect(undoes(scene), file).toBe(some);
     }
     expect(barWords(dry, "en")).not.toContain("Which jug to fill? Tap it.");
@@ -166,7 +178,7 @@ describe("what the panel says", () => {
     expect(refused(rain, "full", "ru")).toBe("Здесь уже полно.");
     expect(refused(rain, "empty", "ru")).toBe("Здесь пусто.");
     expect(refused(key, "full", "ru")).toBe("Этот кувшин полный.");
-    const says = (scene: Scene, part: string) => {
+    const says = (scene: JugScene | RoadScene, part: string) => {
       const does = act(scene, part, undefined, "ru");
       return "says" in does ? does.says : "";
     };

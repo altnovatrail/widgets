@@ -1,0 +1,26 @@
+{
+  "description": "Numbers among which two can come, so that none is the answer.",
+  "scene": {
+    "things": {
+      "look": "disc",
+      "count": 7,
+      "turn": 2
+    },
+    "goal": {
+      "comes": {
+        "among": [2, 4, 5]
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/comes/among",
+        "message": "exactly one number that can stand up"
+      }
+    ]
+  }
+}

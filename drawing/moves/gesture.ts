@@ -1,26 +1,32 @@
 // What the learner's touch and keys mean on the panel of moves, with no DOM. On jugs a move is two
-// taps, where the water comes from and where it goes: the tap and then a jug fills it, a jug and then
-// the sink empties it, a jug and then another pours the one into the other; the jug first and the tap
-// after it fill it too, for water comes from the tap alone. The part tapped first stays chosen, and
-// tapped again it is let go. On two ways a tap on a log not filled yet lays its way whole; on a road
-// a tap on the button runs a minute, and one on a number of a riddle's row chooses it. What the panel says after a tap is what to tap next, why the
-// rules took no move, that the log had the line already, or the line the move wrote.
-import type { Water } from "../../kinds/moves/jugs.js";
+// taps, where the water comes from and where it goes: the tap and then a jug fills it, a jug and
+// then the sink empties it, a jug and then another pours the one into the other; the jug first and
+// the tap after it fill it too, for water comes from the tap alone. The part tapped first stays
+// chosen, and tapped again it is let go. On two ways a tap on a log not filled yet lays its way
+// whole; on a road a tap on the button runs a minute, and one on a number of a riddle's row chooses
+// it. A river and a row of things turned over are sidesGesture.ts's. What the panel says after a
+// tap is what to tap next, why the rules took no move, that the log had the line already, or the
+// line the move wrote.
 import type { Move } from "../../kinds/moves/kind.js";
 import {
+  CROSS,
   jugPart,
   linePart,
   MINUTE,
   optionPart,
   SINK,
   TAP,
+  TURN,
   wayPart,
 } from "../../kinds/moves/parts.js";
-import type { Scene } from "../../kinds/moves/scene.js";
+import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
 import { type Aimed, cursorSaid, type StagePart } from "../panel.js";
 import type { LaidLog } from "./logLayout.js";
 import { followed, repeated, type Seen, written } from "./rows.js";
 import { waterParts } from "./showings.js";
+import { onSides } from "./sides.js";
+import { sideRows, stoodBefore } from "./sidesRows.js";
+import { sidesRefusal, sidesWords } from "./sidesText.js";
 import {
   jugFirstSaid,
   jugsSaid,
@@ -43,7 +49,12 @@ const jugOf = (scene: Scene, part: string): string | undefined =>
   scene.mode === "jugs" ? scene.jugs.find(({ id }) => jugPart(id) === part)?.id : undefined;
 
 /** What a tap on a part does with a part chosen before it or none. */
-export function act(scene: Scene, part: string, chosen: string | undefined, lang: Language): Act {
+export function act(
+  scene: JugScene | RoadScene,
+  part: string,
+  chosen: string | undefined,
+  lang: Language,
+): Act {
   if (scene.mode === "road") {
     const n = scene.box?.find((number) => optionPart(number) === part);
     return { move: n === undefined ? { minute: 1 } : { choose: n } };
@@ -71,13 +82,17 @@ export function act(scene: Scene, part: string, chosen: string | undefined, lang
   return { choose: part, says: jugFirstSaid(scene, lang) };
 }
 
-/** The parts a move's taps land on, in their order, which a lesson's next tap marks. */
+/**
+ * The parts a move's taps land on, in their order, which a lesson's next tap marks; of a crossing
+ * and of things turned over the button alone, for who goes hangs on where each one stands.
+ */
 export function movedParts(stage: { readonly move: Move }): readonly string[] {
   const { move } = stage;
   if ("minute" in move) return [MINUTE];
   if ("choose" in move) return [optionPart(move.choose)];
   if ("lay" in move) return [wayPart(move.lay)];
-  return waterParts(move as Water);
+  if ("cross" in move) return [CROSS];
+  return "turn" in move ? [TURN] : waterParts(move);
 }
 
 /** How many states a move is made by: a minute each, every other move one. */
@@ -102,7 +117,14 @@ export function movedSaid(
     const line = told ? undefined : repeated(seen);
     if (line !== undefined) return { words: repeatedSaid(line, lang), seen: true };
   }
-  const slot = Math.min(written(seen), log.rows.length) - 1;
+  if (onSides(scene)) {
+    const line = stoodBefore(scene, seen);
+    if (line !== undefined) return { words: repeatedSaid(line, lang), seen: true };
+  }
+  const lines = onSides(scene)
+    ? sideRows(scene, seen, log, {}).length
+    : written({ ...seen, scene });
+  const slot = Math.min(lines, log.rows.length) - 1;
   const id = log.way === null ? linePart(slot) : wayPart(log.way);
   return { words: cursorSaid(parts.find((part) => part.id === id)), seen: false };
 }
@@ -111,15 +133,25 @@ export function movedSaid(
  * Whether the panel lays the learner's undo and reset over a scene: one whose learner plays moves of
  * their own. A way of the scene's, laid whole, is no such move, and its log is there to be compared.
  */
-export const undoes = (scene: Scene): boolean =>
-  scene.mode === "road" ? scene.minute : scene.moves.length > 0;
+export function undoes(scene: Scene): boolean {
+  if (scene.mode === "boat") return scene.cross;
+  if (scene.mode === "things") return scene.turn;
+  return scene.mode === "road" ? scene.minute : scene.moves.length > 0;
+}
 
 /** The words a tap on a scene may bring to the line under the panel; none on two ways. */
 export function barWords(scene: Scene, lang: Language): readonly string[] {
   if (scene.mode === "road") return scene.minute ? roadWords(scene.unit, lang) : [];
+  if (onSides(scene)) {
+    const words = sidesWords(scene, lang);
+    return scene.mode === "boat" && scene.cross ? [...words, repeatedSaid(88, lang)] : words;
+  }
   return scene.moves.length > 0 ? jugWords(scene, lang) : [];
 }
 
-/** Why the rules refused a move. */
-export const refused = (scene: Scene, reason: string, lang: Language): string =>
-  refusalSaid(scene, reason, lang);
+/** Why the rules refused a move, of a boat too heavy by what those aboard weigh. */
+export function refused(scene: Scene, reason: string, lang: Language, move?: Move): string {
+  if (!onSides(scene)) return refusalSaid(scene, reason, lang);
+  const aboard = move !== undefined && "cross" in move ? move.cross : {};
+  return sidesRefusal(scene, reason, aboard, lang);
+}

@@ -10,7 +10,7 @@ import {
   wayRows,
   written,
 } from "./rows.ts";
-import { named, seenOf } from "./vectors.fixture.ts";
+import { plain as named, seenOf } from "./vectors.fixture.ts";
 
 const pour = (from: string, to: string) => ({ pour: { from, to } });
 const key = named("moves-pouring-key");

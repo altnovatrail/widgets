@@ -3,11 +3,17 @@
 // moves, with the trail the shell gives, what a view lays, and the widths a panel is tried at.
 import { moves } from "../../kinds/moves/index.ts";
 import type { Move, State } from "../../kinds/moves/kind.ts";
-import type { Scene } from "../../kinds/moves/scene.ts";
+import type {
+  BoatScene,
+  JugScene,
+  RoadScene,
+  Scene,
+  ThingsScene,
+} from "../../kinds/moves/scene.ts";
 import type { Solved } from "../../shell/widget.ts";
 import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
+import type { Item, Over } from "./items.ts";
 import type { Seen } from "./rows.ts";
-import type { Item, Over } from "./shown.ts";
 
 /** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
 export const WIDTHS = [PANEL, 390, 640] as const;
@@ -20,11 +26,33 @@ export const vectors = vectorsOf(folder, moves);
 /** The scene of a vector, by its file's name without the extension. */
 export const named = (file: string): Scene => namedIn(vectors, file);
 
+/** A scene of a mode, or a failure where it is of another. */
+function inMode<Mode extends Scene["mode"]>(
+  scene: Scene,
+  ...modes: readonly Mode[]
+): Extract<Scene, { mode: Mode }> {
+  if (!modes.some((mode) => mode === scene.mode)) throw new Error(`a scene of ${scene.mode}`);
+  return scene as Extract<Scene, { mode: Mode }>;
+}
+
+/** The scene of a vector of jugs or of a road; of a river; and of things turned over. */
+export const plain = (file: string): JugScene | RoadScene => inMode(named(file), "jugs", "road");
+export const river = (file: string): BoatScene => inMode(named(file), "boat");
+export const row = (file: string): ThingsScene => inMode(named(file), "things");
+
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(moves, input);
 
+/** A scene of jugs or of a road of the tests' own. */
+export const plainOf = (input: unknown): JugScene | RoadScene =>
+  inMode(sceneOf(input), "jugs", "road");
+
 /** A view of a scene after moves from a state, its start where none is given. */
-export function seenOf(scene: Scene, played: readonly Move[] = [], from?: State): Seen {
+export function seenOf<S extends Scene>(
+  scene: S,
+  played: readonly Move[] = [],
+  from?: State,
+): Seen & { readonly scene: S } {
   const start = from ?? moves.start(scene);
   const stages: { move: Move; state: State }[] = [];
   let state = start;

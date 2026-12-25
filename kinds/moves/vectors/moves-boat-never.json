@@ -1,0 +1,68 @@
+{
+  "description": "Two friends and a boat for one: each can only take himself over and back, so both never cross.",
+  "scene": {
+    "boat": {
+      "seats": 1,
+      "riders": [
+        {
+          "id": "friend",
+          "picture": ["girl", "boy"],
+          "count": 2
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "friend": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "friend": 1
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "friend": 1
+          }
+        },
+        "state": {
+          "far": {
+            "friend": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 1]
+    },
+    "ends": []
+  }
+}

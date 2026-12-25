@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R292.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R293.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6297,7 +6297,7 @@
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `shell/lesson.test.ts`; `drawing/handles.ts`; `drawing/moves/rows.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
-**R275. The kind `moves` is one kind of two modes, `jugs` and `road`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
+**R275. The kind `moves` is one kind of four modes, `jugs`, `road`, `boat` and `things`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
 - **The parts of the log are places**, `log.0` at the top, not the numbers of the lines, so a lesson's hint names one before anything is written.
 - **The goal `after`** plays the moves told and no others towards its answer; the learner may leave the way, and the panel says so.
 - **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
@@ -6307,10 +6307,10 @@
 - **A jug with a name is called by it alone**, in the parts and by the bar, since a bucket stands among the jugs of a task.
 - **A place on the panel for undo and reset** is `undoAt` of `PanelDrawing`, null for a bar over the panel; a camera that frames a part leaves them unseen, for they stand by the whole.
 
-— *Why:* both modes are a few whole numbers changed by a named move and read by one log, so they share the log, the shell's trail, the search and the handles' showings. The map of the lessons of grade 3 asks that a child see the loop, which a move refused would hide. A tap on the source and a tap on where the water goes say a pour as it is said in words, and leave no target that moves. The lesson of motion opens with a guess among four numbers over a road no one has walked yet, and its steps before the button comes are the same road, so the guess belongs to the scene and not to a sheet beside it. Its task of a bus and a lorry goes 40 kilometres in an hour, which in metres and minutes no child would believe. A phone's sheet holds the road, the button and a log of four lines only without a bar's 44 CSS px over them.
+— *Why:* every mode is a few whole numbers changed by a named move and read by one log, so they share the log, the shell's trail, the search and the handles' showings. The map of the lessons of grade 3 asks that a child see the loop, which a move refused would hide. A tap on the source and a tap on where the water goes say a pour as it is said in words, and leave no target that moves. The lesson of motion opens with a guess among four numbers over a road no one has walked yet, and its steps before the button comes are the same road, so the guess belongs to the scene and not to a sheet beside it. Its task of a bus and a lorry goes 40 kilometres in an hour, which in metres and minutes no child would believe. A phone's sheet holds the road, the button and a log of four lines only without a bar's 44 CSS px over them.
 
 — *Rejected:*
-- two kinds, jugs and a road — the log, its parts and its showings twice;
+- a kind for each mode — the log, its parts and its showings as many times;
 - a mode of `bars` or of `line` — the rows of `bars` hold things moved one by one, and the jumper of `line` is one, with no gap to a second;
 - the move that comes back to a line refused, or taken back by itself — the child would not see why the way was no way;
 - a drag from jug to jug — a finger's drag on the panel is the host's scroll on a phone, and a second way to make a move;
@@ -6699,3 +6699,28 @@
 - the crease of an opened fold left out, as a straight fold's is — the grid's own line shows where a straight fold was, and nothing shows a slanting one.
 
 — *Consequence:* `kinds/cells/slant.ts`; `kinds/cells/folds.ts`; `kinds/cells/unfold.ts`; `kinds/cells/paper.ts`; `kinds/cells/punch.ts`; `kinds/cells/holes.ts`; `kinds/cells/operation.ts`; `kinds/cells/kind.ts`; `kinds/cells/schema.ts`; `kinds/cells/parts.ts`; `kinds/cells/registry.ts`; `kinds/cells/cells.schema.json`; `kinds/cells/cells.handles.json`; `kinds/cells/slant.test.ts`; `kinds/cells/vectors/mirror-and-turn-4-*.json`, `paper-slant-*.json`; `drawing/cells/slants.ts`; `drawing/cells/flatPaper.ts`; `drawing/cells/flatGesture.ts`; `drawing/cells/flat.ts`; `drawing/cells/flatShowing.ts`; `drawing/cells/picture.ts`; `drawing/cells/handles.ts`; `drawing/cells/text.ts`; `drawing/cells/style.css`; `drawing/cells/sample.ts`; `drawing/cells/slants.test.ts`; `template/cells-mirror-and-turn-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## A boat and things turned over in `moves`
+
+**R292. The scenes of `moves`, from version 1.3, take a `boat` with riders of a few sorts on a river, and `things` of a row turned over exactly so many at a move. One move is a whole crossing, `cross`, or a whole turning, `turn`, and tells how many of those alike it takes; the state counts them too. Who sits in the boat or is ringed before the button is the panel's, and so is which of those alike went.**
+- **A sort of riders** has its count, the seats each takes, whether it rows and, just where the boat carries so many kilograms, its weight. The boat never crosses with nobody aboard who rows; somebody brings it back.
+- **The goals** are a state in the fewest moves, `across`, `stands` and `up`, whose key may be `unreachable`; the first crossing told that breaks a rule, `breaks`; and the one number among some that can stand up, `comes`, or never can, `never`, after exactly `after` moves or any.
+- **A way of a fork may tell a crossing with nobody aboard**, `{"cross": {}}`; its line of the log is red and has no number. No other move the rules refuse is told by a way, and the learner's own empty boat is refused.
+- **The panel remembers whom the learner's taps took** by the move's place in the trail, and holds it against the move's counts; another's move takes the first of those alike.
+- **A refusal leaves those chosen.** On jugs the part chosen is let go, as there it is half of the move that failed; in a boat it is up to three riders, of whom one is to change.
+- **A line of before is said of a boat alone.** A crossing back to it gained nothing; a row of things comes back to a count in every try, and the lesson is that it does.
+
+— *Why:* a lesson and a check compare states as JSON, so a state that names each cup or rabbit would refuse a right row reached by other cups, and five cups would be 32 states where their count is six. A child sees each of them all the same, and a tap on the right-hand rabbit that sent the left-hand one would read as a fault of the panel. The boat's seats, its load and its rower are the three rules the tasks of the topic use, each with a mistake of its own that the bar names. That nothing brings five cups up two at a time is the lesson's whole thought, so `unreachable` is an answer and not a scene refused. The fork of the river is the child who forgets that the boat has to be brought back: it is read off two logs side by side, and the first has to show the crossing nobody made without counting it.
+
+— *Rejected:*
+- a kind of its own for each — the log, two ways told, the trail and the showings again;
+- a move for each rider seated or thing chosen — the fewest moves would count taps, and an undo would let one rider out;
+- the state told by names, or beside the counts — two states of one place on the way, one of which no step expects;
+- a rider's size as its seats and its weight in one number — the hippo of a boat for two and the kilograms of a load are told by different words of a task;
+- the fork's first way with no line for the boat's return — the child reads two crossings and sees no mistake;
+- a red line that is numbered — the count would say three beside three;
+- `never` as a flag of a goal of moves — a scene would say its own answer, where the solver proves it;
+- a parity or an invariant told by the widget — it is what the child has to find, and the tutor's words hold it;
+- riders who may not be left together on a bank — one task of Сам asks it, and it is a rule of the bank, not of the boat, with a refusal and a picture of its own.
+
+— *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-sides-4.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.

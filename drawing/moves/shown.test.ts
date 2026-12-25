@@ -1,4 +1,4 @@
-// What a view lays: the water, the numbers and the log at states of both modes, a number hidden asked
+// What a view lays: the water, the numbers and the log on jugs and on a road, a number hidden asked
 // in its place, a line the log held tinted, the answer's lines in green, a moment of a motion, and
 // what each part says.
 import { describe, expect, test } from "vitest";
@@ -7,20 +7,12 @@ import { moves } from "../../kinds/moves/index.ts";
 import type { Move, State } from "../../kinds/moves/kind.ts";
 import { parts as kindParts } from "../../kinds/moves/parts.ts";
 import type { JugScene, Scene } from "../../kinds/moves/scene.ts";
+import type { Item, Over } from "./items.ts";
 import { layout } from "./layout.ts";
 import type { Seen } from "./rows.ts";
 import { answerShown, NOTHING, nextShown, type Showing } from "./showings.ts";
-import {
-  answered,
-  type Item,
-  logRows,
-  type Over,
-  partsOf,
-  showingMarks,
-  shownItems,
-  targetsOf,
-} from "./shown.ts";
-import { named, noSolver, PLAIN, seenOf, textsOf, vectors } from "./vectors.fixture.ts";
+import { answered, logRows, partsOf, showingMarks, shownItems, targetsOf } from "./shown.ts";
+import { plain as named, noSolver, PLAIN, seenOf, textsOf, vectors } from "./vectors.fixture.ts";
 
 const pour = (from: string, to: string) => ({ pour: { from, to } });
 const key = named("moves-pouring-key");
@@ -32,8 +24,8 @@ const items = (seen: Seen, over: Partial<Over> = {}): Item[] =>
   shownItems(seen, layout(seen.scene, 298), { ...PLAIN, ...over });
 const looks = (all: readonly Item[], look: string): number =>
   all.filter((item) => "el" in item && item.look === look).length;
-const lookOf = (seen: Seen, id: string, over: Partial<Over> = {}, chosen?: string) =>
-  partsOf(seen, layout(seen.scene, 298), { ...PLAIN, ...over }, chosen).find((p) => p.id === id);
+const lookOf = (seen: Seen, id: string, over: Partial<Over> = {}) =>
+  partsOf(seen, layout(seen.scene, 298), { ...PLAIN, ...over }).find((p) => p.id === id);
 
 /** The solver's answers from a state, of the best path alone. */
 const solverOf = (scene: Scene, path: readonly Move[]) => (state: State) => () => {
@@ -119,7 +111,7 @@ describe("jugs", () => {
 
   test("take a tap on the tap, the jugs and the sink where the scene plays them, and on ways to lay", () => {
     const ids = (scene: Scene, played: Move[] = []) =>
-      targetsOf(scene, seenOf(scene, played).state, layout(scene, 298)).map(({ id }) => id);
+      targetsOf(seenOf(scene, played), layout(scene, 298)).map(({ id }) => id);
     expect(ids(key)).toEqual(["tap", "jug-small", "jug-big", "sink"]);
     expect(ids(named("moves-pouring-three-jugs"))).toEqual(["jug-nine", "jug-five", "jug-four"]);
     expect(ids(named("moves-jugs-look"))).toEqual([]);
@@ -129,11 +121,11 @@ describe("jugs", () => {
   });
 
   test("say the part chosen", () => {
-    expect(lookOf(seenOf(key), "jug-big", {}, "jug-big")).toMatchObject({
+    expect(lookOf(seenOf(key), "jug-big", { chosen: ["jug-big"] })).toMatchObject({
       label: "8 L jug",
       look: "0 L, chosen",
     });
-    expect(lookOf(seenOf(key), "tap", { lang: "ru" }, "tap")?.look).toBe("выбрано");
+    expect(lookOf(seenOf(key), "tap", { lang: "ru", chosen: ["tap"] })?.look).toBe("выбрано");
   });
 });
 
@@ -199,7 +191,7 @@ describe("a road", () => {
     expect(lookOf(seen, "number-6")).toMatchObject({ label: "6", look: "chosen" });
     expect(lookOf(seen, "number-4")?.look).toBe("");
     expect(looks(items(seenOf(riddle)), "option-chosen")).toBe(0);
-    const ids = targetsOf(riddle, seen.state, layout(riddle, 298)).map(({ id }) => id);
+    const ids = targetsOf(seen, layout(riddle, 298)).map(({ id }) => id);
     expect(ids).toEqual(["number-4", "number-6", "number-12", "number-90"]);
   });
 
@@ -240,8 +232,10 @@ describe("the answer", () => {
     const l = layout(key, 298);
     expect(answered(seen, l, showing)).toEqual(["log.4.big"]);
     expect(lookOf(seen, "log.4.big", { showing })?.look).toBe("2 L, answer");
-    expect(showingMarks(seen, l, showing)).toEqual([{ id: "log.4.big", kind: "answer" }]);
-    expect(showingMarks(seen, l, undefined)).toEqual([]);
+    expect(showingMarks(seen, l, { ...PLAIN, showing })).toEqual([
+      { id: "log.4.big", kind: "answer" },
+    ]);
+    expect(showingMarks(seen, l, PLAIN)).toEqual([]);
   });
 
   test("rings no jug the amount is not asked in", () => {
@@ -276,7 +270,9 @@ describe("the answer", () => {
   test("rings the parts of the next move, and says so", () => {
     const seen = seenOf(told, [{ fill: "ten" }]);
     const next = nextShown(seen, noSolver) as Showing;
-    const marks = showingMarks(seen, layout(told, 298), next).map(({ id }) => id);
+    const marks = showingMarks(seen, layout(told, 298), { ...PLAIN, showing: next }).map(
+      ({ id }) => id,
+    );
     expect(marks).toEqual(["jug-ten", "jug-four"]);
     expect(lookOf(seen, "jug-four", { showing: next })?.look).toBe("0 L, next");
   });

@@ -142,7 +142,7 @@
     },
     {
       "name": "lay",
-      "description": "Lay one of the two ways the scene tells, whole, into its own log beside the other's, so that their moves are counted against each other; the jugs are left as the way leaves them. Refused for a way laid already, for one the scene does not tell, and on a scene without ways. The learner can undo it.",
+      "description": "Lay one of the two ways the scene tells, whole, into its own log beside the other's, so that their moves are counted against each other; the jugs, the riders and the boat, or the things of a row are left as the way leaves them. Refused for a way laid already, for one the scene does not tell, and on a scene without ways. The learner can undo it.",
       "inputSchema": {
         "description": "The way to lay.",
         "type": "object",
@@ -197,8 +197,63 @@
       "class": "solve"
     },
     {
+      "name": "cross",
+      "description": "Take riders over the river, as the learner does by a tap on each and then on the button: those named go aboard, the boat goes to the other bank, and the log gains a line. Refused with nobody aboard or nobody who rows, for more than the boat has seats for or carries, for riders who stand on the other bank, for a sort the scene has not, and on a scene that does not play cross. The learner can undo it.",
+      "inputSchema": {
+        "description": "Who goes aboard.",
+        "type": "object",
+        "properties": {
+          "riders": {
+            "description": "How many of each sort go, by the sort's ID, as {\"rabbit\": 2}; a sort that stays is left out. A rider's part is \"rider-rabbit-1\".",
+            "type": "object",
+            "propertyNames": {
+              "description": "A sort's ID.",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 12
+            },
+            "additionalProperties": {
+              "description": "How many of it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "minProperties": 1
+          }
+        },
+        "required": ["riders"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "turn",
+      "description": "Turn over things of the row, as the learner does by a tap on each and then on the button: so many of those that stand up and so many of those that do not, together as many as the scene turns at a move; the log gains a line. Refused for more or fewer, for more than stand so, and on a scene that does not play turn. The learner can undo it.",
+      "inputSchema": {
+        "description": "How many to turn over.",
+        "type": "object",
+        "properties": {
+          "up": {
+            "description": "How many of those that stand up: cups the right way up, cards face up, lamps that are on, discs red side up.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "down": {
+            "description": "How many of those that do not.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        },
+        "required": ["up", "down"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_next",
-      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told.",
+      "description": "Show the next move of the shortest way from the state as it stands, in green, without making it: on jugs the two it goes between ringed, on the goal of moves told the next of them; on a road the button of a minute; on a river those who go aboard and the button, and of things those to turn over and the button. It stays until clear, your next reply or the next change of the state. Refused with no goal of moves, where the goal is met already, where nothing reaches it, and once the learner has left the moves told or made a move toward a number that can come.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",
@@ -208,7 +263,7 @@
     },
     {
       "name": "show_answer",
-      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, or the minute and how far apart the two are then. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, and once the learner has left the moves told.",
+      "description": "Show the answer, in green, without making a move: the lines the log still lacks to the goal laid under its own, and the number asked ringed — the litres measured, the litres the jug asked holds after the moves told, the minute and how far apart the two are then, how many things stand up —, or the line at which all are across, or the first of the crossings told that breaks a rule. It stays until clear, your next reply or the next change of the state. Refused with no goal, where nothing reaches it, for a number that never comes, and once the learner has left the moves told or made a move toward a number that can come.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

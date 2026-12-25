@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д134.
+Numbers are not reused: next — Д135.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -72,3 +72,4 @@ Numbers are not reused: next — Д134.
 | Д131 | Paper of `cells` folded aslant (`kinds/cells/slant.ts`) takes no straight fold after a slanting one, no tip snipped off on the fold, where a cell is half a square, no slanting line on the table, and no sheet with a hole; blocks folded crooked and a pile seen from behind are not drawn either | T1183 of spec's E62 | a task of the topic of mirrors and turns of grade 4 that asks one stays words or a picture with no paper to fold | when a lesson or a task of Сам asks one on the panel: first the tip, a punch that covers the corner of four half squares |
 | Д132 | A product in a column of `sums` with three digits hidden in the number and the factor hidden too, as `??? × ? = 1701`, is refused as past the core's limit of work (`timesRules` of `kinds/sums/column.ts`) | T1179 of spec's E62 | a task that hides the whole of both factors has no scene | when a lesson or a task needs one: the ones' digits tried first, as a child does, and the front after |
 | Д133 | Lines equal with no sum told stand only on a grid of three by three (`equal` of `kinds/sums/magic.ts`); a star of five or six points is no shape of `sums` | T1179 of spec's E62 | the tasks of Сам of `number-puzzles` on a star, and a triangle or a cross whose lines are only said to be equal, stay without a widget | when a task needs one: `equalRules` serves any lines, so a shape needs its outline, its drawing and the room of the sums at its lines' ends |
+| Д134 | The boat of `moves` has no riders who may not be left together on a bank (`kinds/moves/boat.ts`), a rule of a bank and not of the boat | T1191 of spec's E62 | a task of a wolf, a goat and a cabbage stays words with an answer beside the sheet; the Key, the Riddle and the Fork of the lesson of pouring of grade 4 need none | when a lesson or a task of Сам asks it on the panel: pairs of sorts of `boat`, a refusal that names the two left, and the pair drawn beside the river |

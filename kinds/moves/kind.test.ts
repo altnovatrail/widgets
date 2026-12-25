@@ -152,8 +152,8 @@ describe("the scene", () => {
     const one = (input: unknown, path: string, message: string) =>
       expect(errorsOf(input), `${path}: ${message}`).toEqual([{ path, message }]);
     one(null, "", "an object");
-    one({}, "", "one mode, jugs or road");
-    one({ ...key, ...key84 }, "", "one mode, jugs or road");
+    one({}, "", "one mode, jugs or road or boat or things");
+    one({ ...key, ...key84 }, "", "one mode, jugs or road or boat or things");
     one({ ...key, shown: 1 }, "/shown", "no member of this name is allowed here");
     one({ ...key, tap: 1, moves: ["pour"] }, "/tap", "true or false");
     one({ ...key, jugs: [jug("a", 1)] }, "/jugs", "an array of 2 to 3 items");
@@ -718,4 +718,18 @@ test("the handles name an ID and count minutes as the kind's schema does", () =>
   });
   const { minimum, maximum } = schema.properties.box.items;
   expect(props("choose").number).toMatchObject({ minimum, maximum });
+  // A move of a river counts a sort's riders as the state does, and one of things as many as a row.
+  const { cross } = schema.$defs.aboard.properties;
+  const { minimum: least, maximum: most } = cross.additionalProperties;
+  expect(props("cross").riders).toMatchObject({
+    propertyNames: { pattern, maxLength },
+    additionalProperties: { minimum: least, maximum: most },
+  });
+  const { up, down } = schema.$defs.turned.properties.turn.properties;
+  for (const [name, side] of Object.entries({ up, down })) {
+    expect(props("turn")[name], name).toMatchObject({
+      minimum: side.minimum,
+      maximum: side.maximum,
+    });
+  }
 });

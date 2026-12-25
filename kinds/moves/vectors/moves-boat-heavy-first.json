@@ -1,0 +1,157 @@
+{
+  "description": "Two ways of the key: the bear sent first has to bring the boat back himself, and two crossings gain nothing, seven in all; the rabbits first, five.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "riders": [
+        {
+          "id": "bear",
+          "picture": "bear",
+          "takes": 2
+        },
+        {
+          "id": "rabbit",
+          "picture": "rabbit",
+          "count": 2
+        }
+      ]
+    },
+    "ways": [
+      {
+        "id": "heavy",
+        "label": "The bear first",
+        "moves": [
+          {
+            "cross": {
+              "bear": 1
+            }
+          },
+          {
+            "cross": {
+              "bear": 1
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 2
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 1
+            }
+          },
+          {
+            "cross": {
+              "bear": 1
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 1
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "light",
+        "label": "The rabbits first",
+        "moves": [
+          {
+            "cross": {
+              "rabbit": 2
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 1
+            }
+          },
+          {
+            "cross": {
+              "bear": 1
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 1
+            }
+          },
+          {
+            "cross": {
+              "rabbit": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "bear": 0,
+        "rabbit": 0
+      },
+      "boat": "near",
+      "laid": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lay": "heavy"
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 2
+          },
+          "boat": "far",
+          "laid": ["heavy"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "lay": "light"
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 2
+          },
+          "boat": "far",
+          "laid": ["light"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lay": "heavy"
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "rabbit": 2
+          },
+          "boat": "far",
+          "laid": ["light", "heavy"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

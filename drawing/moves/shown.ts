@@ -2,7 +2,8 @@
 // their water, or the two on their road with the gap between them; the log's lines, those made, those
 // told and still to make, and the answer's; every part with its label and what it shows; and what a
 // tap acts on. A number a lesson's step hides is written as "?". At a moment of a motion the picture
-// stands between two states, and the lines not reached yet are not written.
+// stands between two states, and the lines not reached yet are not written. A river and a row of
+// things turned over are sidesShown.ts's.
 import type { Water } from "../../kinds/moves/jugs.js";
 import { signOf } from "../../kinds/moves/jugs.js";
 import { chosenOf, laidOf, lineOf, minuteOf, type State } from "../../kinds/moves/kind.js";
@@ -24,14 +25,23 @@ import {
 } from "../../kinds/moves/parts.js";
 import { gapAt, gone } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
-import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
-import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
+import { circle, type Drawn, path, rect } from "../line/shapes.js";
 import { type Aimed, chosenRing, type StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
+import {
+  ASKED,
+  arrow,
+  type Item,
+  indexBox,
+  type Over,
+  roomed,
+  type Told,
+  tableItems,
+  titleItems,
+} from "./items.js";
 import { type LaidJug, type LaidRoad, type Layout, middleAt, SIZES, TARGET } from "./layout.js";
 import { cellBox, type LaidLog, signBoxes } from "./logLayout.js";
-import type { Moment } from "./motion.js";
 import { jugFigures, jugSign, moverAt, sinkAt, tapAt, waterFigures } from "./pictures.js";
 import {
   followed,
@@ -45,7 +55,9 @@ import {
   wayRows,
   written,
 } from "./rows.js";
-import { minuteOn, type Showing } from "./showings.js";
+import { minuteOn, nextParts, type Showing } from "./showings.js";
+import { onSides } from "./sides.js";
+import { sidesAnswered, sidesItems, sidesMoved, sidesParts, sidesTargets } from "./sidesShown.js";
 import {
   cellsSaid,
   jugLabel,
@@ -61,33 +73,11 @@ import {
   takesSaid,
 } from "./text.js";
 
-/** A text kept to a room, squeezed into it where its face lays it wider. */
-export interface Roomed {
-  readonly roomed: Drawn;
-  readonly room: number;
-}
-
-/** What the panel lays, back to front: a figure, a picture in its box, or a text kept to a room. */
-export type Item = Drawn | Stamp | Roomed;
-
-const roomed = (look: string, box: Box, size: number, text: string): Roomed => ({
-  roomed: words(look, box.x + box.width / 2, box.y + box.height / 2, size, text),
-  room: box.width,
-});
-
-/** The sign of a number not known yet, or hidden by a lesson's step. */
-const ASKED = "?";
-
-/** What the panel shows besides the state: the parts hidden, a moment of a motion, a showing. */
-export interface Over {
-  readonly lang: Language;
-  readonly hidden: ReadonlySet<string>;
-  readonly moment?: Moment | undefined;
-  readonly showing?: Showing | undefined;
-}
+/** A view of jugs or of a road. */
+type Plain = Seen & { readonly scene: JugScene | RoadScene };
 
 /** The lines of the scene's own log with those the answer adds under them. */
-function allRows(seen: Seen, showing: Showing | undefined): readonly Row[] {
+function allRows(seen: Plain, showing: Showing | undefined): readonly Row[] {
   const { scene, state } = seen;
   const own = rowsOf(seen);
   if (showing?.answer == null) return own;
@@ -115,7 +105,7 @@ function allRows(seen: Seen, showing: Showing | undefined): readonly Row[] {
 
 /** The lines a laid log shows, each in its slot from the top. */
 export function logRows(
-  seen: Seen,
+  seen: Plain,
   log: LaidLog,
   over: Pick<Over, "moment" | "showing">,
 ): readonly Row[] {
@@ -131,18 +121,6 @@ export function logRows(
   const told = rows.filter((row) => row.made === "told").length;
   const still = back === 0 ? rows : rows.filter((_, i) => i < rows.length - told - back);
   return inSight(still, log.rows.length);
-}
-
-/** A thin line across a box at a height. */
-const hair = (box: Box, y: number): Drawn => rect("rule", box.x, y - 0.5, box.width, 1, 0);
-
-/** The arrow between two signs, from the left to the right, about a middle. */
-function arrow(x: number, y: number, width: number): Drawn {
-  const [half, head] = [width / 2 - 2, 4];
-  return path(
-    "sign-arrow",
-    `M${x - half} ${y} L${x + half} ${y} M${x + half - head} ${y - head} L${x + half} ${y} L${x + half - head} ${y + head}`,
-  );
 }
 
 /** A move of water in a line of the log: the sign it goes from, an arrow and the sign it goes to. */
@@ -161,7 +139,7 @@ function moveItems(scene: JugScene, move: Water, row: Box, log: LaidLog, l: Layo
 }
 
 /** The head of a log: the numbers' name, the move's, and over each column whose numbers it holds. */
-function headItems(scene: Scene, log: LaidLog, l: Layout, lang: Language): Item[] {
+function headItems(scene: Plain["scene"], log: LaidLog, l: Layout, lang: Language): Item[] {
   const s = SIZES[l.device].log;
   const w = said(lang);
   const middle = log.head.y + log.head.height / 2;
@@ -210,7 +188,7 @@ const askedColumn = (scene: Scene): string | undefined =>
 
 /** A line's numbers, each in its column. */
 function numberItems(
-  seen: Seen,
+  seen: Plain,
   log: LaidLog,
   row: Row,
   slot: number,
@@ -235,35 +213,24 @@ function numberItems(
 }
 
 /** A log as it stands: its title, its table, its head and its lines. */
-function logItems(seen: Seen, log: LaidLog, l: Layout, over: Over): Item[] {
+function logItems(seen: Plain, log: LaidLog, l: Layout, over: Over): Item[] {
   const s = SIZES[l.device].log;
   const { scene } = seen;
   const rows = logRows(seen, log, over);
-  const { table } = log;
   const same = log.way === null && over.moment === undefined ? repeated(seen) : undefined;
   const made = rows.filter((row) => row.made === "made").at(-1);
-  const items: Item[] = log.title.map(({ text, y }) =>
-    roomed(
-      "way-title",
-      { x: log.box.x + 2, y: y - s.title / 2, width: log.box.width - 4, height: s.title },
-      s.titleSize,
-      text,
-    ),
-  );
-  items.push(rect("log", table.x, table.y, table.width, table.height, 8));
-  rows.forEach((row, slot) => {
-    const box = log.rows[slot] as Box;
+  const tints = rows.map((row) => {
     const twin = same !== undefined && (row.n === same || row === made) && row.made === "made";
-    if (twin) items.push(rect("row-same", box.x + 1, box.y + 1, box.width - 2, box.height - 1, 4));
+    return twin ? "row-same" : null;
   });
-  log.rows.forEach((box) => {
-    items.push(hair(table, box.y));
-  });
-  items.push(...headItems(scene, log, l, over.lang));
+  const items: Item[] = [
+    ...titleItems(log, s),
+    ...tableItems(log, tints),
+    ...headItems(scene, log, l, over.lang),
+  ];
   rows.forEach((row, slot) => {
     const box = log.rows[slot] as Box;
-    const number = { ...box, x: log.index.x - log.index.width / 2 + 1, width: log.index.width - 2 };
-    items.push(roomed("log-n", number, s.small, String(row.n)));
+    items.push(roomed("log-n", indexBox(log, box), s.small, String(row.n)));
     if (scene.mode === "jugs" && row.move !== null) {
       items.push(...moveItems(scene, row.move, box, log, l));
     }
@@ -369,22 +336,25 @@ function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[
 /** Everything a view lays under the marks, back to front. */
 export function shownItems(seen: Seen, l: Layout, over: Over): Item[] {
   const { scene, state } = seen;
+  if (onSides(scene)) return sidesItems(scene, seen, l, over);
   return [
     ...(scene.mode === "jugs" ? jugItems(scene, state, l, over) : roadItems(scene, state, l, over)),
-    ...l.logs.flatMap((log) => logItems(seen, log, l, over)),
+    ...l.logs.flatMap((log) => logItems({ ...seen, scene }, log, l, over)),
   ];
 }
 
 /**
  * The parts the answer rings: the jug's number that is the amount, in the line that brings it; the
- * litres asked after the moves told; the line of the meeting; the gap at the minute asked.
+ * litres asked after the moves told; the line of the meeting; the gap at the minute asked; on a
+ * river and of things what sidesShown.ts says.
  */
 export function answered(seen: Seen, l: Layout, showing: Showing): readonly string[] {
   const { scene } = seen;
+  if (onSides(scene)) return sidesAnswered(scene, seen, l, showing);
   const [log] = l.logs;
   if (showing.answer === null || scene.goal === null || log === undefined) return [];
   const { goal } = scene;
-  const rows = logRows(seen, log, { showing });
+  const rows = logRows({ ...seen, scene }, log, { showing });
   const slot = goal.asks === "apart" ? rows.findIndex((row) => row.n === goal.at) : rows.length - 1;
   const cells = rows[slot]?.cells;
   if (cells == null) return [];
@@ -396,16 +366,26 @@ export function answered(seen: Seen, l: Layout, showing: Showing): readonly stri
     .map(({ id }) => numberPart(slot, id));
 }
 
-/** The marks of a showing: the next move's parts and the answer's ringed. */
-export const showingMarks = (seen: Seen, l: Layout, showing: Showing | undefined): Mark[] =>
-  showing === undefined
-    ? []
-    : [...showing.next, ...answered(seen, l, showing)].map((id) => ({ id, kind: "answer" }));
+/** The parts of the next move a showing rings. */
+function nextOf(seen: Seen, { showing, picks, chosen }: Over): readonly string[] {
+  const move = showing?.next ?? null;
+  if (move === null) return [];
+  return onSides(seen.scene)
+    ? sidesMoved(seen.scene, seen, move, { picks, chosen })
+    : nextParts(move);
+}
 
-type Told = Omit<StagePart, "id">;
+/** The marks of a showing: the next move's parts and the answer's ringed. */
+export const showingMarks = (seen: Seen, l: Layout, over: Over): Mark[] =>
+  over.showing === undefined
+    ? []
+    : [...nextOf(seen, over), ...answered(seen, l, over.showing)].map((id) => ({
+        id,
+        kind: "answer",
+      }));
 
 /** The parts of a log: the whole, each line and each number, with what they show. */
-function logParts(seen: Seen, log: LaidLog, over: Over): Map<string, Told> {
+function logParts(seen: Plain, log: LaidLog, over: Over): Map<string, Told> {
   const { scene } = seen;
   const { lang } = over;
   const w = said(lang);
@@ -452,7 +432,7 @@ function logParts(seen: Seen, log: LaidLog, over: Over): Map<string, Told> {
   return parts;
 }
 
-function pictured(seen: Seen, l: Layout, over: Over): Map<string, Told> {
+function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
   const { scene, state } = seen;
   const { lang, hidden } = over;
   const w = said(lang);
@@ -492,22 +472,31 @@ function pictured(seen: Seen, l: Layout, over: Over): Map<string, Told> {
   return parts;
 }
 
+/** Every part of a view by its ID, those hidden among them. */
+function laidParts(seen: Seen, l: Layout, over: Over): ReadonlyMap<string, Told> {
+  const { scene } = seen;
+  if (onSides(scene)) return sidesParts(scene, seen, l, over);
+  const plain = { ...seen, scene };
+  const laid = pictured(plain, l, over);
+  for (const log of l.logs) for (const [id, part] of logParts(plain, log, over)) laid.set(id, part);
+  return laid;
+}
+
 /**
  * Every part the panel reports at a view, in the order of the kind's parts, those the step hides
  * left out, with what it shows, the part chosen and what a showing rings said too.
  */
-export function partsOf(seen: Seen, l: Layout, over: Over, chosen?: string): StagePart[] {
+export function partsOf(seen: Seen, l: Layout, over: Over): StagePart[] {
   const w = said(over.lang);
-  const laid = pictured(seen, l, over);
-  for (const log of l.logs) for (const [id, part] of logParts(seen, log, over)) laid.set(id, part);
-  const next = new Set(over.showing?.next ?? []);
+  const laid = laidParts(seen, l, over);
+  const next = new Set(nextOf(seen, over));
   const answer = new Set(over.showing === undefined ? [] : answered(seen, l, over.showing));
   return partsOfKind(seen.scene, [...over.hidden]).flatMap(({ id }) => {
     const part = laid.get(id);
     if (part === undefined) return [];
     const look = [
       part.look,
-      id === chosen ? w.chosen : "",
+      over.chosen?.includes(id) === true ? w.chosen : "",
       next.has(id) ? w.next : "",
       answer.has(id) ? w.answer : "",
     ].filter((said) => said !== "");
@@ -524,9 +513,17 @@ const widened = (b: Box): Box => {
 /**
  * What a tap acts on, from the left and then down: the tap where the scene fills, each jug where it
  * plays any move of water, the sink where it empties; a way not laid yet; the button of a minute, or
- * each number of a riddle's row.
+ * each number of a riddle's row; on a river and of things what sidesShown.ts says.
  */
-export function targetsOf(scene: Scene, state: State, l: Layout): Aimed[] {
+export function targetsOf(
+  seen: Seen,
+  l: Layout,
+  over: Pick<Over, "picks" | "chosen"> = {},
+): Aimed[] {
+  const { scene, state } = seen;
+  if (onSides(scene)) {
+    return sidesTargets(scene, seen, l, { lang: "en", hidden: new Set(), ...over });
+  }
   if (scene.mode === "road") {
     const button = l.road?.button ?? null;
     return [

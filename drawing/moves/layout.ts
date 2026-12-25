@@ -1,11 +1,12 @@
-// Where the panel of moves lays a scene, in CSS pixels, from the scene and the width, top to bottom.
-// On jugs: the tap, the jugs from the left on one floor and the sink, each jug as high as the litres
-// it takes make it on one scale, what it takes written over its rim and what it holds under it. On
-// a road: a lane for each of the two, the line of the road between them with the gap on it, each
-// one's name and pace beyond its lane, a line for the tutor's words on a minute, and the button that
-// runs one, the undo and reset beside it; or, for a riddle's guess, a row of numbers and no log. Then
-// the log, or the logs of two ways side by side. The room is the scene's alone, so nothing moves as
-// the log fills but the two on their road. What a state lays on it is shown.ts's.
+// Where the panel of moves lays a scene, in CSS pixels, from the scene and the width, top to
+// bottom. On jugs: the tap, the jugs from the left on one floor and the sink, each jug as high as
+// the litres it takes make it on one scale, what it takes written over its rim and what it holds
+// under it. On a road: a lane for each of the two, the line of the road between them with the gap
+// on it, each one's name and pace beyond its lane, a line for the tutor's words on a minute, and
+// the button that runs one, the undo and reset beside it; or, for a riddle's guess, a row of
+// numbers and no log. A river and a row of things turned over are sidesLayout.ts's. Then the log,
+// or the logs of two ways side by side. The room is the scene's alone, so nothing moves as the log
+// fills but the two on their road. What a state lays on it is shown.ts's.
 import { wayLines } from "../../kinds/moves/parts.js";
 import { placeAt, type Road } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
@@ -13,6 +14,8 @@ import { type Device, device } from "../cards/picture.js";
 import type { Box, Point } from "../frame.js";
 import { type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
 import { type LaidLog, type LogSizes, layLog } from "./logLayout.js";
+import { onSides } from "./sides.js";
+import { type LaidButton, type LaidSides, laySides, type SidesSizes } from "./sidesLayout.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -21,9 +24,9 @@ export interface Sizes {
   /** The room between the picture and the log. */
   readonly above: number;
   /**
-   * The jugs: the height of the tallest, on two ways too, and the least of any, a jug's width at most, the room
-   * between two, the side of the tap and the sink, and the lines and types of what a jug takes,
-   * over it, and what it holds, under it.
+   * The jugs: the height of the tallest, on two ways too, and the least of any, a jug's width at
+   * most, the room between two, the side of the tap and the sink, and the lines and types of what a
+   * jug takes, over it, and what it holds, under it.
    */
   readonly jugs: {
     readonly tall: number;
@@ -57,6 +60,7 @@ export interface Sizes {
     readonly undoGap: number;
     readonly pills: PillSizes;
   };
+  readonly sides: SidesSizes;
   readonly log: LogSizes;
 }
 
@@ -73,6 +77,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       ...{ picture: 44, band: 30, line: 20, size: 13, gapSize: 16 },
       ...{ button: 36, buttonWidth: 160, buttonLeast: 96, buttonSize: 15, undo: 180, undoGap: 8 },
       pills: { above: 4, height: 40, least: 48, pad: 12, size: 18, gap: 8 },
+    },
+    sides: {
+      ...{ widest: 420, least: 104, face: 42, tag: 15, tagSize: 12, seat: 36, hull: 22 },
+      ...{ loadSize: 12, cell: 50, line: 8, above: 10 },
     },
     log: {
       ...{
@@ -101,6 +109,10 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
       ...{ picture: 60, band: 38, line: 26, size: 16, gapSize: 20 },
       ...{ button: 44, buttonWidth: 200, buttonLeast: 96, buttonSize: 17, undo: 200, undoGap: 12 },
       pills: { above: 8, height: 48, least: 60, pad: 16, size: 22, gap: 12 },
+    },
+    sides: {
+      ...{ widest: 600, least: 150, face: 62, tag: 20, tagSize: 15, seat: 54, hull: 30 },
+      ...{ loadSize: 15, cell: 72, line: 12, above: 14 },
     },
     log: {
       ...{
@@ -179,6 +191,7 @@ export interface Layout {
   readonly height: number;
   readonly jugs: LaidJugs | null;
   readonly road: LaidRoad | null;
+  readonly sides: LaidSides | null;
   readonly logs: readonly LaidLog[];
 }
 
@@ -225,6 +238,25 @@ function layJugs(scene: JugScene, width: number, s: Sizes): { laid: LaidJugs; bo
 }
 
 /**
+ * The button that makes a move from a top, with the undo and reset beside it: in the middle where
+ * they leave it room, alone on a panel too narrow for them.
+ */
+function layButton(width: number, top: number, s: Sizes): LaidButton & { readonly bottom: number } {
+  const r = s.road;
+  const right = width - s.edge;
+  const free = right - r.undo - r.undoGap;
+  const beside = free - s.edge >= r.buttonLeast;
+  const own = beside ? Math.min(r.buttonWidth, free - s.edge) : r.buttonWidth;
+  const middle = (width - own) / 2;
+  const x = beside ? Math.min(middle, free - own) : middle;
+  return {
+    button: { x, y: top, width: own, height: r.button },
+    undo: beside ? { x: right, y: top + r.button / 2 } : null,
+    bottom: top + r.button,
+  };
+}
+
+/**
  * The road from a top: a lane, the line between the two, the other lane, then the words and the
  * button with the undo and reset beside it, the button in the middle where they leave it room, alone
  * on a panel too narrow for them; or a riddle's row of numbers.
@@ -249,23 +281,8 @@ function layRoad(
   const under = lower + r.picture;
   const note = across(under + r.line, r.line);
   let bottom = note.y + note.height;
-  let button: Box | null = null;
-  let undo: Point | null = null;
-  if (scene.minute && !hosted) {
-    const right = width - s.edge;
-    const free = right - r.undo - r.undoGap;
-    const beside = free - s.edge >= r.buttonLeast;
-    const own = beside ? Math.min(r.buttonWidth, free - s.edge) : r.buttonWidth;
-    const middle = (width - own) / 2;
-    button = {
-      x: beside ? Math.min(middle, free - own) : middle,
-      y: bottom,
-      width: own,
-      height: r.button,
-    };
-    if (beside) undo = { x: right, y: bottom + r.button / 2 };
-    bottom += r.button;
-  }
+  const run = scene.minute && !hosted ? layButton(width, bottom, s) : null;
+  bottom = run?.bottom ?? bottom;
   const box = scene.box?.map((number) => ({ number, label: String(number) })) ?? null;
   const { laid: options, bottom: foot } = pillsUnder(box, width, s.edge, bottom, r.pills);
   bottom = foot;
@@ -279,8 +296,8 @@ function layRoad(
         { id: b.id, y: lower, line: across(under, r.line) },
       ],
       note,
-      button,
-      undo,
+      button: run?.button ?? null,
+      undo: run?.undo ?? null,
       options,
     },
     bottom,
@@ -298,7 +315,7 @@ export function middleAt(l: LaidRoad, road: Road, lane: 0 | 1, minute: number): 
 /** The logs under a top: the scene's own, centred, or the two ways' side by side; none under a riddle's row. */
 function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] {
   const room = width - 2 * s.edge;
-  if (scene.mode === "jugs" && scene.ways !== null) {
+  if (scene.mode !== "road" && scene.ways !== null) {
     const own = (room - s.log.between) / 2;
     const lines = wayLines(scene);
     return scene.ways.map((way, i) =>
@@ -318,14 +335,17 @@ function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] 
 
 /**
  * The panel laid for a scene at a width and, `hosted`, on a child's task whose touches the host
- * takes, without the button of a minute and its room.
+ * takes, without the button that makes a move and its room.
  */
 export function layout(scene: Scene, width: number, hosted = false): Layout {
   const on = device(width);
   const s = SIZES[on];
   const jugs = scene.mode === "jugs" ? layJugs(scene, width, s) : null;
   const road = scene.mode === "road" ? layRoad(scene, width, s, hosted) : null;
-  const picture = jugs?.bottom ?? road?.bottom ?? 0;
+  const plays = onSides(scene) && (scene.mode === "boat" ? scene.cross : scene.turn);
+  const button = plays && !hosted ? (y: number) => layButton(width, y, s) : null;
+  const sides = onSides(scene) ? laySides(scene, width, s.top, s.edge, s.sides, button) : null;
+  const picture = jugs?.bottom ?? road?.bottom ?? sides?.bottom ?? 0;
   const logs = layLogs(scene, width, picture + s.above, s);
   const bottom = Math.max(picture, ...logs.map(({ box }) => box.y + box.height));
   return {
@@ -334,6 +354,7 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
     height: bottom + s.top,
     jugs: jugs?.laid ?? null,
     road: road?.laid ?? null,
+    sides: sides?.laid ?? null,
     logs,
   };
 }

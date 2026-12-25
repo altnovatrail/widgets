@@ -1,15 +1,25 @@
 // The parts of a scene of moves, each with its ID, which the widget's parts carry and a handle, a
 // mark of the pen and a lesson's step name. Of jugs: the tap, each jug with the number of litres
 // under it, the sink. Of a road: each mover, the gap between them and the button of a minute. Of
-// both the log, its lines counted from the top, the first the state before any move, and in each
+// each the log, its lines counted from the top, the first the state before any move, and in each
 // line its numbers; or, where the scene tells two ways, the log of each. Of a road with a riddle's
-// row the numbers of the row stand in place of the button and the log. They follow the scene alone,
-// never the state or the layout. A lesson's step may hide a number, so that a child finds it: of a
-// jug, of the gap, of a line, or a line's every number.
-import { GAP, type Scene } from "./scene.js";
+// row the numbers of the row stand in place of the button and the log. Of a river: the two banks,
+// the boat, each rider with a place of its own among those of its sort, and the button that
+// crosses; of things turned over each of them, counted from the left, and the button that turns;
+// and in a line of their logs who stood where and who crossed, or the row and how many stand up.
+// They follow the scene alone, never the state or the layout. A lesson's step may hide a number, so
+// that a child finds it: of a jug, of the gap, of a line, or a line's every number.
+import { type Bank, banks } from "./boat.js";
+import { type BoatScene, GAP, type Scene } from "./scene.js";
 
 export type Part =
-  | { readonly id: string; readonly of: "tap" | "sink" | "gap" | "minute" | "log" }
+  | {
+      readonly id: string;
+      readonly of: "tap" | "sink" | "gap" | "minute" | "log" | "boat" | "cross" | "turn";
+    }
+  | { readonly id: string; readonly of: "bank"; readonly bank: Bank }
+  | { readonly id: string; readonly of: "rider"; readonly rider: string }
+  | { readonly id: string; readonly of: "thing"; readonly place: number }
   | { readonly id: string; readonly of: "jug" | "level"; readonly jug: string }
   | { readonly id: string; readonly of: "mover"; readonly mover: string }
   | { readonly id: string; readonly of: "way"; readonly way: string }
@@ -24,7 +34,7 @@ export type Part =
       readonly id: string;
       readonly of: "number";
       readonly line: number;
-      /** The jug or the mover whose number it is, or `gap`. */
+      /** The jug or the mover whose number it is, or `gap`; or what a river's or a row's line shows. */
       readonly column: string;
     };
 
@@ -33,6 +43,16 @@ export const SINK = "sink";
 export { GAP };
 export const MINUTE = "minute";
 export const LOG = "log";
+/** The boat, the button that takes it over and the one that turns things over. */
+export const BOAT = "boat";
+export const CROSS = "cross";
+export const TURN = "turn";
+/** The columns of a log of things: the row as it stands, and how many of it stand up. */
+export const ROW = "row";
+export const UP = "up";
+/** A rider, by its sort and its place among those alike, from 1; and a thing by its place in the row. */
+export const riderPart = (sort: string, n: number): string => `rider-${sort}-${n}`;
+export const thingPart = (place: number): string => `thing-${place}`;
 export const jugPart = (id: string): string => `jug-${id}`;
 export const levelPart = (id: string): string => `level-${id}`;
 export const moverPart = (id: string): string => `mover-${id}`;
@@ -45,15 +65,30 @@ export const linePart = (line: number, way: string | null = null): string =>
 /** A number of a line of the log, by its column: a jug's or a mover's, or the gap's. */
 export const numberPart = (line: number, column: string): string => `${linePart(line)}.${column}`;
 
-/** The columns of a scene's log, from the left: a jug or a mover by its ID, and the gap, `GAP`. */
-export const columns = (scene: Scene): readonly string[] =>
-  scene.mode === "jugs"
-    ? scene.jugs.map(({ id }) => id)
-    : [...scene.road.movers.map(({ id }) => id), GAP];
+/**
+ * The columns of a scene's log, from the left: a jug or a mover by its ID, and the gap, `GAP`; on a
+ * river who is on each bank after the crossing and, between them, who was aboard, or who was aboard
+ * alone where crossings are told and nobody's place is; of things the row and how many stand up.
+ */
+export function columns(scene: Scene): readonly string[] {
+  if (scene.mode === "jugs") return scene.jugs.map(({ id }) => id);
+  if (scene.mode === "road") return [...scene.road.movers.map(({ id }) => id), GAP];
+  if (scene.mode === "things") return [ROW, UP];
+  const told = scene.ways !== null || scene.goal?.asks === "breaks";
+  return told ? [BOAT] : ["near", BOAT, "far"];
+}
+
+/** Every rider of a river: its sort's place in the scene, and its own part. */
+export const ridersOf = ({ boat }: BoatScene): readonly { sort: number; id: string }[] =>
+  boat.riders.flatMap(({ id, count }, sort) =>
+    Array.from({ length: count }, (_, n) => ({ sort, id: riderPart(id, n + 1) })),
+  );
 
 /** The lines of a way's log: as many as the longer way needs, so that both logs are of one height. */
 export const wayLines = (scene: Scene): number =>
-  scene.mode === "jugs" ? Math.max(0, ...(scene.ways ?? []).map(({ lines }) => lines.length)) : 0;
+  scene.mode === "road"
+    ? 0
+    : Math.max(0, ...(scene.ways ?? []).map(({ moves }) => moves.length + 1));
 
 /** Whether a step hides a number of a line: it alone, or its line whole. */
 export const numberHidden = (hidden: ReadonlySet<string>, line: number, column: string): boolean =>
@@ -68,6 +103,24 @@ const pictured = (scene: Scene): Part[] => {
       ...(scene.minute ? [{ id: MINUTE, of: "minute" } as const] : []),
     ];
   }
+  if (scene.mode === "boat") {
+    return [
+      ...banks.map((bank): Part => ({ id: bank, of: "bank", bank })),
+      { id: BOAT, of: "boat" },
+      ...ridersOf(scene).map(({ sort, id }): Part => {
+        return { id, of: "rider", rider: scene.boat.riders[sort]?.id as string };
+      }),
+      ...(scene.cross ? [{ id: CROSS, of: "cross" } as const] : []),
+    ];
+  }
+  if (scene.mode === "things") {
+    return [
+      ...Array.from({ length: scene.things.count }, (_, i): Part => {
+        return { id: thingPart(i + 1), of: "thing", place: i + 1 };
+      }),
+      ...(scene.turn ? [{ id: TURN, of: "turn" } as const] : []),
+    ];
+  }
   const jugs = scene.jugs.flatMap(({ id }): Part[] => [
     { id: jugPart(id), of: "jug", jug: id },
     { id: levelPart(id), of: "level", jug: id },
@@ -76,7 +129,7 @@ const pictured = (scene: Scene): Part[] => {
 };
 
 function logged(scene: Scene): Part[] {
-  if (scene.mode === "jugs" && scene.ways !== null) {
+  if (scene.mode !== "road" && scene.ways !== null) {
     return scene.ways.flatMap(({ id: way }): Part[] => [
       { id: wayPart(way), of: "way", way },
       ...Array.from(

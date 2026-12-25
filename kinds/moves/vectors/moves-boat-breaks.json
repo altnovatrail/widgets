@@ -1,0 +1,83 @@
+{
+  "description": "Which of the crossings told is the first that breaks the load: two sheep, one back, and then a bear beside the other sheep, 90 kilograms in a boat that carries 60. The third.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "carries": 60,
+      "riders": [
+        {
+          "id": "bear",
+          "picture": "bear",
+          "count": 2,
+          "weighs": 60
+        },
+        {
+          "id": "sheep",
+          "picture": "sheep",
+          "count": 2,
+          "weighs": 30
+        }
+      ]
+    },
+    "goal": {
+      "breaks": {
+        "moves": [
+          {
+            "cross": {
+              "sheep": 2
+            }
+          },
+          {
+            "cross": {
+              "sheep": 1
+            }
+          },
+          {
+            "cross": {
+              "bear": 1,
+              "sheep": 1
+            }
+          },
+          {
+            "cross": {
+              "sheep": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "bear": 0,
+        "sheep": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "cross": {
+        "bear": 1,
+        "sheep": 1
+      }
+    }
+  }
+}

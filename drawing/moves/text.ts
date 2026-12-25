@@ -7,7 +7,7 @@
 // language it lacks falls back to English.
 import type { Line, Water } from "../../kinds/moves/jugs.js";
 import type { Mover, Unit, Way } from "../../kinds/moves/road.js";
-import type { JugScene, MoverPicture, Scene } from "../../kinds/moves/scene.js";
+import type { JugScene, MoverPicture, RoadScene } from "../../kinds/moves/scene.js";
 import { type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -170,7 +170,7 @@ const refusals = {
 } as const;
 
 /** What the line under the panel says of a refusal: of a road by what it is told in. */
-export function refusalSaid(scene: Scene, reason: string, lang: Language): string {
+export function refusalSaid(scene: JugScene | RoadScene, reason: string, lang: Language): string {
   if (scene.mode === "road") return roadRefusal(scene.unit, reason, lang);
   const w = jugsSaid(scene, lang);
   return reason === "empty" || reason === "full" ? w[reason] : "";

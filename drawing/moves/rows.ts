@@ -7,8 +7,9 @@
 // the log already is found here, since the move that led to it stands and the panel only says so.
 import { type Line, sameLine, type Water } from "../../kinds/moves/jugs.js";
 import { laidOf, lineOf, type Move, minuteOf, type State } from "../../kinds/moves/kind.js";
+import type { Told } from "../../kinds/moves/reading.js";
 import { gapAt, gone } from "../../kinds/moves/road.js";
-import type { JugScene, RoadScene, Scene, Told } from "../../kinds/moves/scene.js";
+import type { JugScene, RoadScene, Scene } from "../../kinds/moves/scene.js";
 import type { Trail, View } from "../../shell/widget.js";
 
 /** What a line is: made already, told and still to make, or laid by the showing of the answer. */
@@ -28,8 +29,7 @@ export type Seen = Pick<View<Scene, State, Move>, "scene" | "state"> & {
   readonly trail?: Trail<State, Move> | undefined;
 };
 
-const isWater = (move: Move): move is Water =>
-  !("lay" in move) && !("minute" in move) && !("choose" in move);
+const isWater = (move: Move): move is Water => "fill" in move || "empty" in move || "pour" in move;
 
 const sameWater = (a: Water, b: Water): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -100,7 +100,7 @@ export const minuteRows = (scene: RoadScene, from: number, to: number, made: Mad
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => minuteRow(scene, from + i, made));
 
 /** The lines of a scene's one log at a view, those made first, then those the goal still tells. */
-export function rowsOf(seen: Seen): readonly Row[] {
+export function rowsOf(seen: Seen & { readonly scene: JugScene | RoadScene }): readonly Row[] {
   const { scene, state } = seen;
   if (scene.mode === "road") return minuteRows(scene, 0, minuteOf(scene, state), "made");
   const made = madeRows(scene, seen);
@@ -109,11 +109,11 @@ export function rowsOf(seen: Seen): readonly Row[] {
 }
 
 /** How many lines the moves made have written in a scene's one log, the first among them. */
-export const written = (seen: Seen): number =>
+export const written = (seen: Seen & { readonly scene: JugScene | RoadScene }): number =>
   rowsOf(seen).filter((row) => row.made === "made").length;
 
 /** The lines of a way told: every one once it is laid, else the first alone. */
-export function wayRows(scene: JugScene, state: State, way: Told): readonly Row[] {
+export function wayRows(scene: JugScene, state: State, way: Told<Water, Line>): readonly Row[] {
   const rows = way.lines.map(
     (cells, n): Row => ({ n, move: way.moves[n - 1] ?? null, cells, made: "made" }),
   );
@@ -127,7 +127,7 @@ export function wayRows(scene: JugScene, state: State, way: Told): readonly Row[
  */
 export function repeated(seen: Seen): number | undefined {
   const { scene } = seen;
-  if (scene.mode === "road" || followed(seen) !== undefined) return undefined;
+  if (scene.mode !== "jugs" || followed(seen) !== undefined) return undefined;
   const made = madeRows(scene, seen);
   const last = made.at(-1) as Row;
   const before = made.slice(0, -1).find((row) => sameLine(row.cells as Line, last.cells as Line));

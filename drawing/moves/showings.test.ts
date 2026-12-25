@@ -40,7 +40,7 @@ describe("the next move and the answer", () => {
     const best = [{ move: { empty: "small" }, state: { holds: { small: 0, big: 5 } } }];
     expect(nextShown(seenOf(key), solved(1, best))).toEqual({
       ...NOTHING,
-      next: ["jug-small", "sink"],
+      next: { empty: "small" },
     });
     expect(answerShown(seenOf(key), solved(1, best))).toEqual({
       ...NOTHING,
@@ -53,7 +53,7 @@ describe("the next move and the answer", () => {
   });
 
   test("are the moves told from where the state stands, refused off them", () => {
-    expect(nextShown(seenOf(told), noSolver)).toMatchObject({ next: ["tap", "jug-ten"] });
+    expect(nextShown(seenOf(told), noSolver)).toMatchObject({ next: { fill: "ten" } });
     const there = seenOf(told, [], { holds: { ten: 6, four: 0 } });
     expect(answerShown(there, noSolver)).toMatchObject({
       answer: { path: [{ state: { holds: { ten: 2, four: 4 } } }] },
@@ -68,7 +68,7 @@ describe("the next move and the answer", () => {
 
   test("follow the list and not the litres where it comes back to a line", () => {
     const seen = seenOf(loop, [{ fill: "big" }, { empty: "big" }]);
-    expect(nextShown(seen, noSolver)).toMatchObject({ next: ["tap", "jug-small"] });
+    expect(nextShown(seen, noSolver)).toMatchObject({ next: { fill: "small" } });
     const whole = seenOf(loop, [{ fill: "big" }, { empty: "big" }, { fill: "small" }]);
     expect(answerShown(whole, noSolver)).toMatchObject({ answer: { path: [] } });
     expect(nextShown(whole, noSolver)).toBe("no-answer");
@@ -86,7 +86,7 @@ describe("the next move and the answer", () => {
   });
 
   test("are the minutes to the one asked, refused past it, and none with no goal", () => {
-    expect(nextShown(seenOf(apart), noSolver)).toMatchObject({ next: ["minute", "gap"] });
+    expect(nextShown(seenOf(apart), noSolver)).toMatchObject({ next: { minute: 1 } });
     expect(answerShown({ scene: apart, state: { minute: 6 } }, noSolver)).toMatchObject({
       answer: { path: [] },
     });
@@ -99,15 +99,17 @@ describe("the next move and the answer", () => {
   });
 
   test("join at one version", () => {
-    const next = { ...NOTHING, next: ["tap"] };
+    const next = { ...NOTHING, next: { fill: "big" } };
     const minute = { ...NOTHING, minute: true };
     const answer = { ...NOTHING, answer: { path: [] } };
     expect(joined(joined(next, minute), answer)).toEqual({
-      next: ["tap"],
+      next: { fill: "big" },
       minute: true,
       answer: { path: [] },
     });
-    expect(joined(answer, { ...NOTHING, next: ["sink"] }).next).toEqual(["sink"]);
+    expect(joined(answer, { ...NOTHING, next: { empty: "big" } }).next).toEqual({
+      empty: "big",
+    });
   });
 });
 

@@ -18,6 +18,11 @@ test.each([
   ["--asked", "--surface"],
   ["--green", "--stage"],
   ["--green", "--surface"],
+  ["--green", "--told"],
+  ["--soft", "--told"],
+  ["--alone", "--surface"],
+  ["--ink", "--bank"],
+  ["--hull-ink", "--hull"],
 ])("writes %s on %s with a contrast of 4.5 at least, in both themes", (ink, paper) => {
   for (const token of themes(css)) {
     expect(contrast(token(ink), token(paper))).toBeGreaterThanOrEqual(4.5);

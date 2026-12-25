@@ -1,0 +1,258 @@
+{
+  "description": "Two heavy and two light by weight: bears of 60 kilograms and sheep of 30, a boat for two that carries 60. Four crossings bring one bear over, so nine. A bear and a sheep are too heavy.",
+  "scene": {
+    "boat": {
+      "seats": 2,
+      "carries": 60,
+      "riders": [
+        {
+          "id": "bear",
+          "picture": "bear",
+          "count": 2,
+          "weighs": 60
+        },
+        {
+          "id": "sheep",
+          "picture": "sheep",
+          "count": 2,
+          "weighs": 30
+        }
+      ]
+    },
+    "moves": ["cross"],
+    "log": 9,
+    "goal": {
+      "across": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "far": {
+        "bear": 0,
+        "sheep": 0
+      },
+      "boat": "near"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "sheep": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 0,
+            "sheep": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "bear": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "sheep": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "sheep": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "sheep": 2
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 1,
+            "sheep": 1
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "bear": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 2,
+            "sheep": 1
+          },
+          "boat": "far"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 2,
+            "sheep": 0
+          },
+          "boat": "near"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        "state": {
+          "far": {
+            "bear": 2,
+            "sheep": 2
+          },
+          "boat": "far"
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "cross": {
+            "bear": 1,
+            "sheep": 1
+          }
+        },
+        "refused": "too-heavy"
+      },
+      {
+        "move": {
+          "cross": {
+            "bear": 2
+          }
+        },
+        "refused": "too-heavy"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "witness": {
+      "path": [
+        {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "bear": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 2
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "bear": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 1
+          }
+        },
+        {
+          "cross": {
+            "sheep": 2
+          }
+        }
+      ]
+    },
+    "ends": [
+      {
+        "far": {
+          "bear": 2,
+          "sheep": 2
+        },
+        "boat": "far"
+      }
+    ]
+  }
+}

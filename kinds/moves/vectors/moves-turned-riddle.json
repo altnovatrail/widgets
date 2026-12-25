@@ -1,0 +1,69 @@
+{
+  "description": "The riddle of grade 4's lesson on what can never be: three cups upside down, two turned over at each move. The number that stand is always even, so three never stand.",
+  "scene": {
+    "things": {
+      "look": "cup",
+      "count": 3,
+      "turn": 2
+    },
+    "moves": ["turn"],
+    "log": 4,
+    "goal": {
+      "up": 3
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "up": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "turn": {
+            "up": 0,
+            "down": 2
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 1,
+            "down": 1
+          }
+        },
+        "state": {
+          "up": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "turn": {
+            "up": 2,
+            "down": 0
+          }
+        },
+        "state": {
+          "up": 0
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": "unreachable",
+    "witness": {
+      "layers": [1, 1]
+    },
+    "ends": []
+  }
+}

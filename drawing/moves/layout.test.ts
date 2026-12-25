@@ -39,7 +39,7 @@ describe.each(WIDTHS)("at a width of %i", (width) => {
 
   test("lays what a tap acts on a finger's size, none over another", { timeout: 60_000 }, () => {
     for (const { file, scene } of vectors) {
-      const boxes = targetsOf(scene, seenOf(scene).state, layout(scene, width));
+      const boxes = targetsOf(seenOf(scene), layout(scene, width));
       for (const [i, { id, box }] of boxes.entries()) {
         expect(box.width, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
         expect(box.height, `${file}: ${id}`).toBeGreaterThanOrEqual(TARGET);
@@ -55,7 +55,8 @@ describe.each(WIDTHS)("at a width of %i", (width) => {
   }, () => {
     for (const { file, scene } of vectors) {
       const l = layout(scene, width);
-      const picture = l.jugs?.jugs.map(({ box }) => box) ?? [l.road?.note as Box];
+      const drawn = l.sides?.mode === "boat" ? Object.values(l.sides.banks) : l.sides?.cells;
+      const picture = l.jugs?.jugs.map(({ box }) => box) ?? drawn ?? [l.road?.note as Box];
       for (const log of l.logs) {
         for (const box of picture) expect(box.y + box.height, file).toBeLessThan(log.box.y);
         for (const [i, column] of log.columns.entries()) {

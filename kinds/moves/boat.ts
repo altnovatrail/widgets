@@ -1,0 +1,100 @@
+// The rules of a boat on a river: riders of a few sorts, those of one sort alike, stand on two banks,
+// and the boat takes some of them over from the bank it stands at, never more than it has seats for
+// or can carry, and never with nobody aboard who rows, as a boat does not come back by itself. Where
+// they stand is a count of each sort on the far bank and the boat's own bank, so that who of two
+// alike went over makes no other state.
+import type { Picture } from "../line/things.js";
+
+/** The bank everybody stands on at first, drawn on the left, and the one across the river. */
+export const banks = ["near", "far"] as const;
+export type Bank = (typeof banks)[number];
+
+/** Riders of one sort. */
+export interface Rider {
+  readonly id: string;
+  /** How they look, one picture for all or some dealt to them in turn. */
+  readonly pictures: readonly Picture[];
+  readonly count: number;
+  /** The seats each takes. */
+  readonly takes: number;
+  /** What each weighs, in kilograms; null where the boat's load is not told. */
+  readonly weighs: number | null;
+  readonly rows: boolean;
+}
+
+export interface Boat {
+  readonly seats: number;
+  /** The most kilograms it carries; null where seats alone bound it. */
+  readonly carries: number | null;
+  readonly riders: readonly Rider[];
+}
+
+/** Where all stand: how many of each sort are on the far bank, in the boat's order, and the boat. */
+export interface Standing {
+  readonly far: readonly number[];
+  readonly boat: Bank;
+}
+
+/** Who is aboard: how many of each sort by its ID, a sort that stays left out. */
+export type Aboard = { readonly [rider: string]: number };
+
+export const atStart = ({ riders }: Boat): Standing => ({
+  far: riders.map(() => 0),
+  boat: "near",
+});
+
+export const across = (bank: Bank): Bank => (bank === "near" ? "far" : "near");
+
+/** How many of each sort stand on the bank the boat is at. */
+export const ashore = ({ riders }: Boat, { far, boat }: Standing): readonly number[] =>
+  far.map((n, i) => (boat === "far" ? n : (riders[i] as Rider).count - n));
+
+/** How many of each sort are aboard, in the boat's order. */
+const seatedOf = ({ riders }: Boat, aboard: Aboard): readonly number[] =>
+  riders.map(({ id }) => (Object.hasOwn(aboard, id) ? (aboard[id] as number) : 0));
+
+const total = ({ riders }: Boat, seated: readonly number[], of: (rider: Rider) => number): number =>
+  seated.reduce((sum, n, i) => sum + n * of(riders[i] as Rider), 0);
+
+/** The seats those aboard take, and the kilograms they weigh. */
+export const seatsTaken = (boat: Boat, aboard: Aboard): number =>
+  total(boat, seatedOf(boat, aboard), ({ takes }) => takes);
+export const loadOf = (boat: Boat, aboard: Aboard): number =>
+  total(boat, seatedOf(boat, aboard), ({ weighs }) => weighs ?? 0);
+
+/**
+ * Where all stand once the boat has crossed, or why it does not: no-rider, a sort the scene has
+ * not; not-there, more of a sort than stand on the boat's bank; nobody, an empty boat; no-rower,
+ * nobody aboard rows; too-many, more than the seats; too-heavy, more than it carries.
+ */
+export function cross(boat: Boat, at: Standing, aboard: Aboard): Standing | string {
+  if (Object.keys(aboard).some((id) => !boat.riders.some((rider) => rider.id === id))) {
+    return "no-rider";
+  }
+  const seated = seatedOf(boat, aboard);
+  const there = ashore(boat, at);
+  if (seated.some((n, i) => n > (there[i] as number))) return "not-there";
+  if (seated.every((n) => n === 0)) return "nobody";
+  if (!boat.riders.some(({ rows }, i) => rows && (seated[i] as number) > 0)) return "no-rower";
+  if (seatsTaken(boat, aboard) > boat.seats) return "too-many";
+  if (boat.carries !== null && loadOf(boat, aboard) > boat.carries) return "too-heavy";
+  return over(boat, at, aboard);
+}
+
+/** Where all stand once those aboard are over, whatever the rules say of the crossing. */
+export function over(boat: Boat, at: Standing, aboard: Aboard): Standing {
+  const way = at.boat === "near" ? 1 : -1;
+  const seated = seatedOf(boat, aboard);
+  return { far: at.far.map((n, i) => n + way * (seated[i] as number)), boat: across(at.boat) };
+}
+
+/** Every crossing the rules take from where all stand, the fewest of the first sort first. */
+export function crossings(boat: Boat, at: Standing): readonly Aboard[] {
+  let all: readonly Aboard[] = [{}];
+  ashore(boat, at).forEach((there, i) => {
+    const { id } = boat.riders[i] as Rider;
+    const some = Array.from({ length: Math.min(there, boat.seats) }, (_, n) => n + 1);
+    all = all.flatMap((aboard) => [aboard, ...some.map((n) => ({ ...aboard, [id]: n }))]);
+  });
+  return all.filter((aboard) => typeof cross(boat, at, aboard) !== "string");
+}
