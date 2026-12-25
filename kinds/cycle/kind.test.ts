@@ -913,6 +913,11 @@ describe("the tasks of the topic", () => {
     "clocks-cycle-museum-rainy-day": "3 hours 45 minutes",
     "clocks-cycle-chick-first-crack": "8:45",
     "clocks-cycle-hut-clock-slow": "8:20",
+    // Of grade 4, the twins of its tasks of clocks that go more wrong with every hour.
+    "clocks-cycle-alarm-clock-beach-day": "6:45",
+    "clocks-cycle-fox-photo-at-night": "6:00",
+    "clocks-cycle-ship-cabin-apart": "3:45",
+    "clocks-cycle-tower-seen-from-park": "4:30",
   };
 
   test.each(Object.entries(tasks))("%s proves the task's key, %s", (task, key) => {
@@ -934,8 +939,9 @@ describe("the tasks of the topic", () => {
   });
 
   test("every vector named by a task is of this table", { timeout: 60_000 }, () => {
+    // The scenes of grade 4's lesson are named by the topic too, and are no tasks.
     const files = readdirSync(new URL("./vectors/", import.meta.url))
-      .filter((file) => file.startsWith("clocks-"))
+      .filter((file) => file.startsWith("clocks-") && !file.startsWith("clocks-4-"))
       .map((file) => file.replace(/\.json$/, ""));
     expect(new Set(files)).toEqual(new Set(Object.keys(tasks)));
   });

@@ -1,5 +1,5 @@
 {
-  "description": "The riddle of the lesson on clocks that part: a clock that gains 3 minutes in every hour and was right at 10:00 shows 2:12 at 2:00, four hours on. One hour's 3 minutes, and an hour too many, meet nothing.",
+  "description": "A wrong clock by single minutes: one that gains 3 minutes in every hour and was right at 10:00 shows 2:12 at 2:00, four hours on. One hour's 3 minutes, and an hour too many, meet nothing.",
   "scene": {
     "drift": { "face": "numbers", "start": "10:00", "gains": 3, "within": 6 },
     "operations": { "hop": {} },

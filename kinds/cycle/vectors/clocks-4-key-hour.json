@@ -1,0 +1,103 @@
+{
+  "description": "The first step of the key of grade 4's lesson of clocks, on the very clocks of cycle-drift-key: the clock that gains 10 minutes in every hour shows 12:10 when it is 12:00, one hour on. The start, the second hour and the key's own five meet nothing.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "11:00",
+      "gains": 10,
+      "within": 7
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "wrong-at": {
+        "time": "12:00"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 1
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": 1
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 5
+          }
+        },
+        "state": {
+          "hops": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -4
+          }
+        },
+        "state": {
+          "hops": 1
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [12, 10],
+    "asks": "values",
+    "witness": {
+      "start": [11, 0],
+      "each": 10,
+      "hours": 1,
+      "table": [
+        {
+          "hours": 1,
+          "right": [12, 0],
+          "wrong": [12, 10]
+        }
+      ]
+    }
+  }
+}

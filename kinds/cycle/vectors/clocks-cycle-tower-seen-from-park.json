@@ -1,0 +1,118 @@
+{
+  "description": "The twin of the task clocks-tower-seen-from-park, on a face of marks alone: a tower's clock at 3:30 that has lost 8 minutes in every hour since 9:00 is 60 minutes behind, so it is 4:30.",
+  "scene": {
+    "dial": {
+      "face": "ticks",
+      "clocks": [
+        {
+          "id": "A",
+          "time": "3:30"
+        }
+      ],
+      "rows": [["A"]]
+    },
+    "operations": {
+      "hop": {
+        "clocks": ["A"],
+        "minutes": [60, 5]
+      }
+    },
+    "goal": {
+      "later": {
+        "from": "A",
+        "minutes": [60]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": {
+        "A": {
+          "5": 0,
+          "60": 0
+        }
+      }
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": 1
+            }
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": 12,
+            "minutes": 5
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 12,
+              "60": 0
+            }
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "hop": {
+            "clock": "A",
+            "by": -1,
+            "minutes": 60
+          }
+        },
+        "state": {
+          "hops": {
+            "A": {
+              "5": 0,
+              "60": -1
+            }
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4, 30],
+    "asks": "values",
+    "witness": {
+      "from": "A",
+      "start": [3, 30],
+      "minutes": 60,
+      "hops": {
+        "5": 0,
+        "60": 1
+      },
+      "lands": [[4, 30]],
+      "time": [4, 30],
+      "long": 6,
+      "short": [4, 5]
+    }
+  }
+}

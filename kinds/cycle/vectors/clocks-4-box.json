@@ -1,0 +1,111 @@
+{
+  "description": "The last stage of grade 4's lesson of clocks, its riddle again on two clocks: the clock that gains 5 minutes in every hour and was right at 8:00 shows 11:15 at 11:00, three hours on. An hour or two, and one too many, meet nothing.",
+  "scene": {
+    "drift": {
+      "face": "numbers",
+      "start": "8:00",
+      "gains": 5,
+      "within": 7
+    },
+    "operations": {
+      "hop": {}
+    },
+    "goal": {
+      "wrong-at": {
+        "time": "11:00"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "hops": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "hop": {
+            "by": 1
+          }
+        },
+        "state": {
+          "hops": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "hop": {
+            "by": -1
+          }
+        },
+        "state": {
+          "hops": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [11, 15],
+    "asks": "values",
+    "witness": {
+      "start": [8, 0],
+      "each": 5,
+      "hours": 3,
+      "table": [
+        {
+          "hours": 1,
+          "right": [9, 0],
+          "wrong": [9, 5]
+        },
+        {
+          "hours": 2,
+          "right": [10, 0],
+          "wrong": [10, 10]
+        },
+        {
+          "hours": 3,
+          "right": [11, 0],
+          "wrong": [11, 15]
+        }
+      ]
+    }
+  }
+}

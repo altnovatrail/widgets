@@ -1,5 +1,5 @@
 {
-  "description": "The fork of the lesson on clocks that part: a clock that loses 5 minutes in every hour, right at 8:00, shows 11:40 at noon. The time of one loss alone, 11:55, and the loss added, 12:20, are laid on the wrong clock by a supposition, and so is 11:40, which the hours give; none meets the goal, and the next hop goes on from the hour with no supposition.",
+  "description": "A wrong clock's time supposed by a fork's options: one that loses 5 minutes in every hour, right at 8:00, shows 11:40 at noon. The time of one loss alone, 11:55, and the loss added, 12:20, are laid on the wrong clock by a supposition, and so is 11:40, which the hours give; none meets the goal, and the next hop goes on from the hour with no supposition.",
   "scene": {
     "drift": { "face": "numbers", "start": "8:00", "loses": 5, "within": 6 },
     "operations": { "hop": {}, "suppose": {} },
