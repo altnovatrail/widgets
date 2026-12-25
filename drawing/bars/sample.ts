@@ -10,7 +10,7 @@ import { bars } from "../../kinds/bars/index.js";
 import type { Scene } from "../../kinds/bars/kind.js";
 import { isPoints, isStrips } from "../../kinds/bars/modes.js";
 import type { PointsScene } from "../../kinds/bars/points.js";
-import { packOf, showsCards } from "../../kinds/bars/scene.js";
+import { maxHeads, packOf, showsCards } from "../../kinds/bars/scene.js";
 import type { StripsScene } from "../../kinds/bars/stripsKind.js";
 import { stripLines } from "./layout.js";
 import { filledCount } from "./motion.js";
@@ -51,11 +51,11 @@ export const SAMPLE: readonly string[] = [
   "fractions-boats-more-blue.json",
   "legs-and-ears-2-notebook.json",
   "legs-and-ears-4-riddle.json",
+  "legs-and-ears-animal-quiz-four-left-out.json",
   "legs-and-ears-bikes-at-gate.json",
   "legs-and-ears-farm-four-friends.json",
   "legs-and-ears-rabbit-ears.json",
   "legs-and-ears-short-and-long-trains.json",
-  "points-cases.json",
   "points-quiz-left-out.json",
   "strips-told.json",
 ];
@@ -165,6 +165,7 @@ function laidPoints(scene: PointsScene, found: Set<string>): void {
     );
   }
   if (scene.kept !== null) found.add("heads of a third kind");
+  if (Math.max(scene.free, scene.kept?.count ?? 0) > maxHeads) found.add("heads in two lines");
   if (scene.covered) found.add("covered heads");
   if (scene.sum) found.add("the points now");
   if (scene.total !== null) found.add("the total told");

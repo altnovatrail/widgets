@@ -6754,8 +6754,9 @@
 - A card writes its number bare, with a triangle up or down; the row's name says "gives 5" or "takes away 1".
 - A third kind, `kept`, has the number of heads its statement tells and is never swapped.
 - One head at least is of each kind, and a total that no such split makes is refused.
+- Heads are 24 at most, and past twelve a row lays them in two lines, both rows alike.
 
-— *Why:* the lesson supposes that every throw was a hit and then turns hits into misses, each turn taking away the points not won and those lost, 5 and 1 at once; the child sees that step of 6 only where the whole sum stands beside the swap. The grade does not know numbers below zero, and "−1" on a card would be read as one. A count keeps twelve heads at 13 states, and a right split is right whichever cards were tapped.
+— *Why:* the lesson supposes that every throw was a hit and then turns hits into misses, each turn taking away the points not won and those lost, 5 and 1 at once; the child sees that step of 6 only where the whole sum stands beside the swap. The grade does not know numbers below zero, and "−1" on a card would be read as one. A count keeps twenty-four heads at 25 states, and a right split is right whichever cards were tapped. A quiz of the learner's own tasks has twenty-four questions, and twelve cards are as many as a phone lays in a line at a finger's width.
 
 — *Rejected:*
 - the points as parts of the first mode's things, below zero — its strips of parts and its bar of the whole draw what there is, not what is lost, and the released scenes would change their reading;
@@ -6764,9 +6765,11 @@
 - heads that change where they lie — the two kinds stand mixed, and the child counts them by colour alone; two rows show how many of each at a glance;
 - a button that swaps — a tap on a card says which way it goes, and a button more is one to lay on a phone;
 - a panel that writes how far the points are from the total and what one swap changes — these two numbers are the lesson's own question, and the witness keeps them for the tutor;
+- the first line always of ten — thirteen heads would lie as ten and three, their cards narrower than of seven and six;
+- cards narrower than a finger, or drawn in a pack, past twelve — a tap on a card is the move;
 - the third kind as a third of `kinds` — a swap would need to say between which two.
 
-— *Consequence:* `kinds/bars/` — `points.ts`, `pointsParts.ts`, `pointsSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `scene.ts`, `schema.ts`, `bars.schema.json`, `bars.handles.json`, the vectors `legs-and-ears-4-*` and `points-*`; `drawing/bars/` — `points.ts`, `pointsShown.ts`, `pointsText.ts`, `pointsDrawing.ts`, `modesDrawing.ts`, `handles.ts`, `show.ts`, `sample.ts`, `play.engines.ts`, `vectors.fixture.ts`, `style.css`; their tests; `template/bars-equal-3.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+— *Consequence:* `kinds/bars/` — `points.ts`, `pointsParts.ts`, `pointsSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `scene.ts`, `schema.ts`, `bars.schema.json`, `bars.handles.json`, the vectors `legs-and-ears-4-*`, those of its tasks and `points-*`; `drawing/bars/` — `points.ts`, `pointsShown.ts`, `pointsText.ts`, `pointsDrawing.ts`, `modesDrawing.ts`, `handles.ts`, `show.ts`, `sample.ts`, `play.engines.ts`, `vectors.fixture.ts`, `style.css`; their tests; `template/bars-equal-3.engines.test.ts`; `template/bars-legs-4.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
 ## What the fourth year's lessons ask of `dots`
 

@@ -54,7 +54,7 @@ const partsOf = (scene: AnyScene, of: AnyState, hidden: readonly string[] = []) 
   }
   if (isPoints(scene)) {
     const laid = pointsLayout(scene, of as PointsState, 640, { lang: "en", hidden });
-    return pointsReported(laid, scene, undefined, "en");
+    return pointsReported(laid, undefined, "en");
   }
   const state = of as State;
   return shownParts(
@@ -241,8 +241,8 @@ describe("the arguments of the handles of bars", () => {
       }
     }
     expect(handles.fits("suppose", { of: "unit", number: 9 })).toBe(true);
-    for (const count of [-12, -1, 1, 12]) expect(handles.fits("swap", { count })).toBe(true);
-    for (const count of [-13, 0, 1.5, 13]) expect(handles.fits("swap", { count })).toBe(false);
+    for (const count of [-24, -1, 1, 24]) expect(handles.fits("swap", { count })).toBe(true);
+    for (const count of [-25, 0, 1.5, 25]) expect(handles.fits("swap", { count })).toBe(false);
     expect(handles.fits("suppose", { of: "asked", number: 10_000 })).toBe(true);
     past.push(
       ["cut", { bar: "beads", count: 0 }],

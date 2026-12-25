@@ -18,13 +18,14 @@ import {
 } from "../../cores/json.js";
 import type { Ask, Json, Played, Read, SceneError } from "../../cores/kind.js";
 import { maxIdLength } from "../line/things.js";
-import { groupPattern, maxHeads, type Option, readLabel, readOptions } from "./scene.js";
+import { groupPattern, type Option, readLabel, readOptions } from "./scene.js";
 
-/** The fewest heads, and the most points one brings or, below 0, takes away. */
+/** The fewest heads and the most, and the most points one brings or, below 0, takes away. */
 export const minHeads = 2;
+export const mostHeads = 24;
 export const maxWorth = 9;
 /** The greatest number the heads make together. */
-export const maxPoints = maxHeads * maxWorth;
+export const maxPoints = mostHeads * maxWorth;
 
 /**
  * The longest name of a kind and of what is counted, in characters: a phone writes the first on one
@@ -124,7 +125,7 @@ function swap(scene: PointsScene, state: PointsState, value: unknown): Played<Po
     typeof count !== "number" ||
     !Number.isInteger(count) ||
     count === 0 ||
-    Math.abs(count) > maxHeads
+    Math.abs(count) > mostHeads
   ) {
     return refuse("not-a-move");
   }
@@ -236,7 +237,7 @@ function readKinds(points: Members, heads: number, errors: SceneError[]): Kinds 
     const own = pointer(at, "kept");
     const members = object(points.kept, own, errors, [...kindMembers, "count"]);
     if (members !== undefined) {
-      const most = maxHeads - minHeads;
+      const most = mostHeads - minHeads;
       const count = integer(members.count, pointer(own, "count"), errors, 1, most) ?? 0;
       if (count > heads - minHeads) {
         const message = `${minHeads} heads at least of the first two kinds`;
@@ -317,8 +318,8 @@ export function readPoints(input: unknown): Read<PointsScene> {
       ["kept", "covered", "label", "sum", "total", "options"],
     );
   if (root === undefined || members === undefined) return { ok: false, errors };
-  const heads = integer(members.heads, pointer(at, "heads"), errors, minHeads, maxHeads);
-  const read = readKinds(members, heads ?? maxHeads, errors);
+  const heads = integer(members.heads, pointer(at, "heads"), errors, minHeads, mostHeads);
+  const read = readKinds(members, heads ?? mostHeads, errors);
   const covered = flag(members.covered, pointer(at, "covered"), errors);
   const sum = flag(members.sum, pointer(at, "sum"), errors);
   if (sum && covered) {

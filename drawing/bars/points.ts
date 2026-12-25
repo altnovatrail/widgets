@@ -3,7 +3,7 @@
 // covered heads in one row under the names of both; the heads of a third kind in a row of their
 // own; under them the points now and the total told, on one line; and the options. Each tray has a
 // place for every head it may hold, so that a swap moves a card from a row's end to the other row's
-// and nothing else. What a tap on a card does and where the keys come back to are here too.
+// and nothing else; past twelve places a tray lays them in two lines, the first filled first. What a tap on a card does and where the keys come back to are here too.
 import { hiddenOptions, optionPart } from "../../kinds/bars/parts.js";
 import {
   type HeadKind,
@@ -16,7 +16,7 @@ import {
   swappedOf,
 } from "../../kinds/bars/points.js";
 import { COVERED, headPart, SUM_PART, TOTAL_PART } from "../../kinds/bars/pointsParts.js";
-import type { Option } from "../../kinds/bars/scene.js";
+import { maxHeads, type Option } from "../../kinds/bars/scene.js";
 import { type Device, device, reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { type Aimed, type LaidPill, type PillSizes, pillsUnder } from "../panel.js";
@@ -70,6 +70,9 @@ export const POINT_SIZES: Readonly<Record<Device, Sizes>> = {
     pill: STRIP_SIZES.ipad.pill,
   },
 };
+
+/** How many heads a tray lays in a line: all of them, or, past what a phone's width takes, half. */
+const inLine = (places: number): number => (places > maxHeads ? Math.ceil(places / 2) : places);
 
 /** The room of the triangle before a kind's name, and of the answer's number after it. */
 export const SIGN = 16;
@@ -145,9 +148,10 @@ function lineOf(
   // The points now keep the room of three figures, whatever they come to; the total is always one.
   const framed = line.number * 0.66 * 3 + 8;
   const toldWide = line.number * 0.66 * String(scene.total ?? 0).length + 4;
-  const counted = sumLabel(scene, lang);
   const must = totalLabel(lang);
   const told = scene.total !== null;
+  // With no points now between them, a colon parts what is counted from the words of the total.
+  const counted = `${sumLabel(scene, lang)}${scene.sum ? "" : ":"}`;
   const fixed =
     (scene.sum ? framed + line.gap : 0) +
     (told ? reckon(must) * line.words + toldWide + (scene.sum ? 3 : 2) * line.gap : 0);
@@ -190,7 +194,10 @@ export function pointsLayout(
   const s = POINT_SIZES[on];
   const { edge, card } = s;
   const room = width - 2 * edge;
-  const place = Math.min(card.widest, room / Math.max(scene.free, scene.kept?.count ?? 0));
+  const place = Math.min(
+    card.widest,
+    room / Math.max(inLine(scene.free), inLine(scene.kept?.count ?? 0)),
+  );
   const swapped = swappedOf(scene, state);
   const rows: {
     at: LaidKind["at"];
@@ -222,21 +229,28 @@ export function pointsLayout(
       name = { text, x: edge + sign, y: middle, size, room: own };
       // At the end of the tray, past the name, within the panel.
       const said = edge + sign + Math.min(own, reckon(text) * size) + ANSWER / 2;
-      answer = Math.max(said, edge + places * place - ANSWER / 2);
+      answer = Math.max(said, edge + inLine(places) * place - ANSWER / 2);
       y += s.name.room;
     }
-    const tray = places === 0 ? null : { x: edge, y, width: places * place, height: card.height };
+    const columns = inLine(places);
+    const high = places === 0 ? 0 : Math.ceil(places / columns) * card.height;
+    const tray = places === 0 ? null : { x: edge, y, width: columns * place, height: high };
     const heads = Array.from({ length: held }, (_, k): LaidHead => {
-      const box = { x: edge + k * place, y, width: place, height: card.height };
+      const box = {
+        x: edge + (k % columns) * place,
+        y: y + Math.floor(k / columns) * card.height,
+        width: place,
+        height: card.height,
+      };
       const inside = {
         x: box.x + card.gap / 2,
-        y: y + card.gap / 2,
+        y: box.y + card.gap / 2,
         width: place - card.gap,
         height: card.height - card.gap,
       };
       return { id: headPart(kind?.id ?? COVERED, k + 1), n: k + 1, box, card: inside };
     });
-    if (tray !== null) y += card.height;
+    y += high;
     const box = { x: edge, y: top, width: room, height: y - top };
     if (i < rows.length - 1) y += tray === null ? 0 : s.between;
     return {

@@ -46,7 +46,7 @@ export class PointsDrawing extends ShowingPanelDrawing<
   }
 
   protected shown(view: Seen, l: PointsLayout): readonly StagePart[] {
-    return pointsReported(l, view.scene, this.showing(view), this.lang);
+    return pointsReported(l, this.showing(view), this.lang);
   }
 
   protected reach(_view: Seen, l: PointsLayout): readonly PointsTarget[] {

@@ -1,0 +1,126 @@
+{
+  "description": "The second step of the fork of grade 4's lesson legs-and-ears: the view lays the three wrong answers. How many are wrong, 3; 8 is the right ones, 5 what one costs, 15 the points lost.",
+  "scene": {
+    "points": {
+      "heads": 11,
+      "kinds": [
+        {
+          "id": "right",
+          "label": "Right",
+          "worth": 3
+        },
+        {
+          "id": "wrong",
+          "label": "Wrong",
+          "worth": -2
+        }
+      ],
+      "label": "Points",
+      "sum": true,
+      "total": 18,
+      "options": [
+        {
+          "id": "3",
+          "label": "3"
+        },
+        {
+          "id": "5",
+          "label": "5"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "15",
+          "label": "15"
+        }
+      ]
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "wrong"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 3
+          }
+        },
+        "state": {
+          "swapped": 3,
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "swapped": 3,
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "swapped": 3,
+          "chosen": "5"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "swapped": 3,
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "swapped": 3,
+          "chosen": "3"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "supposed": 33,
+      "off": 15,
+      "swap": 5,
+      "heads": {
+        "right": 8,
+        "wrong": 3
+      }
+    }
+  }
+}

@@ -353,7 +353,7 @@
           "description": "How many heads in all, those of a third kind among them.",
           "type": "integer",
           "minimum": 2,
-          "maximum": 12
+          "maximum": 24
         },
         "kinds": {
           "description": "The two kinds, which bring different points: the first, of which every head is at the start, and the second, which a swap makes.",
@@ -413,7 +413,7 @@
               "description": "How many of the heads are of it.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 10
+              "maximum": 22
             }
           },
           "required": [
@@ -442,7 +442,7 @@
           "description": "The points of all the heads in the end, told.",
           "type": "integer",
           "minimum": 1,
-          "maximum": 108
+          "maximum": 216
         },
         "options": {
           "description": "The options a tap chooses among, 2 to 6; on a scene with a goal the ID of one is the answer in figures.",
@@ -2798,8 +2798,8 @@
                 "count": {
                   "description": "How many: swapped, or given back below 0; never 0.",
                   "type": "integer",
-                  "minimum": -12,
-                  "maximum": 12,
+                  "minimum": -24,
+                  "maximum": 24,
                   "not": {
                     "description": "No head.",
                     "const": 0
@@ -3153,7 +3153,7 @@
           "description": "On points that play swap, how many heads are of the second kind.",
           "type": "integer",
           "minimum": 0,
-          "maximum": 12
+          "maximum": 24
         },
         "counts": {
           "description": "On a scene that plays add, grow or move, each group's count of each kind it holds, shows heads of or the scene lets join it.",

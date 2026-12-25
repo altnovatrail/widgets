@@ -1,8 +1,8 @@
 {
-  "description": "The riddle of grade 4's lesson legs-and-ears: four throws, 3 points for a hit, 1 taken away for a miss, 8 points in the end. How many misses, 1: the throws lie covered, since no one tells which missed, and nothing is swapped; 3 is the hits, 4 the points lost, 2 half of the throws.",
+  "description": "The riddle of grade 4's lesson legs-and-ears: five rings, 3 points for a hit, 1 taken away for a miss, 7 points in the end. How many misses, 2: the rings lie covered, since no one tells which missed, and nothing is swapped; 3 is the hits, 1 leaves 11 points, 5 all the rings.",
   "scene": {
     "points": {
-      "heads": 4,
+      "heads": 5,
       "kinds": [
         {
           "id": "hit",
@@ -17,7 +17,7 @@
       ],
       "covered": true,
       "label": "Points",
-      "total": 8,
+      "total": 7,
       "options": [
         {
           "id": "1",
@@ -32,8 +32,8 @@
           "label": "3"
         },
         {
-          "id": "4",
-          "label": "4"
+          "id": "5",
+          "label": "5"
         }
       ]
     },
@@ -63,16 +63,16 @@
       },
       {
         "move": {
-          "choose": "1"
+          "choose": "2"
         },
         "state": {
-          "chosen": "1"
+          "chosen": "2"
         },
         "goal": true
       },
       {
         "move": {
-          "choose": "1"
+          "choose": "2"
         },
         "state": {
           "chosen": null
@@ -87,18 +87,38 @@
         },
         "refused": "op-not-in-scene"
       }
+    ],
+    [
+      {
+        "move": {
+          "choose": "1"
+        },
+        "state": {
+          "chosen": "1"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "chosen": "5"
+        },
+        "goal": false
+      }
     ]
   ],
   "proof": {
-    "key": 1,
+    "key": 2,
     "asks": "value",
     "witness": {
-      "supposed": 12,
-      "off": 4,
+      "supposed": 15,
+      "off": 8,
       "swap": 4,
       "heads": {
         "hit": 3,
-        "miss": 1
+        "miss": 2
       }
     }
   }

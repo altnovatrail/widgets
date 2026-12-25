@@ -1,0 +1,121 @@
+{
+  "description": "The most heads a scene lays, twenty-four, in two lines of twelve, and the most points they bring or take, 9: all of the first kind make 216, each swap 18 fewer, so two swapped make the 180 told, and past twelve the points would fall below zero.",
+  "scene": {
+    "points": {
+      "heads": 24,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 9
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -9
+        }
+      ],
+      "sum": true,
+      "total": 180
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "miss"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 2
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 11
+          }
+        },
+        "refused": "below-zero"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 10
+          }
+        },
+        "state": {
+          "swapped": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "refused": "below-zero"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -12
+          }
+        },
+        "state": {
+          "swapped": 0
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 24
+          }
+        },
+        "refused": "below-zero"
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 25
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "supposed": 216,
+      "off": 36,
+      "swap": 18,
+      "heads": {
+        "hit": 22,
+        "miss": 2
+      }
+    }
+  }
+}

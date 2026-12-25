@@ -426,8 +426,8 @@
           "count": {
             "description": "How many heads are swapped, or given back below 0; never 0.",
             "type": "integer",
-            "minimum": -12,
-            "maximum": 12,
+            "minimum": -24,
+            "maximum": 24,
             "not": {
               "description": "No head.",
               "const": 0

@@ -57,7 +57,7 @@ describe("a scene of points is refused", () => {
   test.each<[string, Json, string, RegExp]>([
     ["that is no object", { points: 5 }, "/points", /object/],
     ["with no kinds", { points: { heads: 3 } }, "/points", /"kinds" is missing/],
-    ["with thirteen heads", withPoints({ heads: 13 }), "/points/heads", /2 to 12/],
+    ["with twenty-five heads", withPoints({ heads: 25 }), "/points/heads", /2 to 24/],
     ["with one kind", withPoints({ kinds: [hit] }), "/points/kinds", /exactly 2/],
     ["with a kind that is no object", withPoints({ kinds: [hit, 1] }), "/points/kinds/1", /object/],
     [
@@ -110,7 +110,7 @@ describe("a scene of points is refused", () => {
       "/points/label",
       /1 to 12/,
     ],
-    ["with a total of 0", withPoints({ total: 0 }), "/points/total", /1 to 108/],
+    ["with a total of 0", withPoints({ total: 0 }), "/points/total", /1 to 216/],
     ["with a total no split makes", withPoints({ total: 41 }), "/points/total", /both kinds/],
     ["with a total of one kind alone", withPoints({ total: 60 }), "/points/total", /each at least/],
     [
@@ -157,7 +157,7 @@ describe("a scene of points is refused", () => {
 describe("the points and the key", () => {
   test("are those of every split, whatever the kinds bring", () => {
     let asked = 0;
-    for (const heads of [2, 7, 12]) {
+    for (const heads of [2, 7, 12, 24]) {
       for (let a = -9; a <= 9; a += 3) {
         for (const b of [-9, -2, 0, 1, 9]) {
           for (const kept of [undefined, { ...left, worth: -1, count: 1 }]) {
@@ -185,7 +185,7 @@ describe("the points and the key", () => {
       }
     }
     expect(asked).toBeGreaterThan(200);
-    expect(maxPoints).toBe(108);
+    expect(maxPoints).toBe(216);
   });
 
   test("never fall below zero on the way: the most swapped is the last with none", () => {
@@ -208,7 +208,7 @@ describe("a move on points", () => {
     ["of a member more", { swap: { count: 1, of: "hit" } }, "not-a-move"],
     ["of two moves", { swap: { count: 1 }, choose: "9" }, "not-a-move"],
     ["of none", {}, "not-a-move"],
-    ["past twelve", swap(13), "not-a-move"],
+    ["past twenty-four", swap(25), "not-a-move"],
     ["of no name", { turn: 1 }, "not-a-move"],
     ["of a take", { take: { from: "a", thing: "b", count: 1 } }, "op-not-in-scene"],
     ["of a strip", { write: 3 }, "op-not-in-scene"],
@@ -235,7 +235,19 @@ describe("a move on points", () => {
   test("makes a graph of a state for each number swapped and each option", () => {
     const graph = stateGraph(bars, withPoints({ options: pills(3, 9) }), "0");
     expect(graph.ok && graph.graph.nodes.length).toBe(11 * 3);
-    expect(13 * 7).toBeLessThan(limit);
+    const most = {
+      points: {
+        heads: 24,
+        kinds: [hit, { ...miss, worth: 1 }],
+        total: 24 * 5 - 8,
+        options: pills(1, 2, 3, 4, 5, 6),
+      },
+      operations: { swap: {} },
+      goal: { count: { of: "miss" } },
+    };
+    const states = stateGraph(bars, most, "0");
+    expect(states.ok && states.graph.nodes.length).toBe(25 * 7);
+    expect(25 * 7).toBeLessThan(limit);
   });
 
   test("meets no goal on a scene with none", () => {

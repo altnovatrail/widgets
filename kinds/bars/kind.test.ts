@@ -1190,6 +1190,11 @@ describe("the tasks of the topic", () => {
     "legs-and-ears-paper-stars-window": "7",
     "legs-and-ears-ant-and-mouse-puppets": "6",
     "legs-and-ears-short-and-long-trains": "6",
+    // Grade 4, heads that give points and take them away.
+    "legs-and-ears-lift-in-tall-tower": "7",
+    "legs-and-ears-children-at-rain-barrel": "9",
+    "legs-and-ears-dominoes-for-beans": "8",
+    "legs-and-ears-animal-quiz-four-left-out": "17",
     // Grade 4, on three strips, one of them told by another.
     "compare-groups-fish-of-little-tiles": "50",
     "compare-groups-a-week-of-skipping": "1080",

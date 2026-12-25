@@ -1,0 +1,91 @@
+{
+  "description": "The first step of the key of grade 4's lesson legs-and-ears: nine balls, all supposed hits of 6 points. How many points that is, 54, by a check of marks, so no goal; the step hides the points now, which would say it, and the 26 told. 45 is 5 a ball, 15 is 9 and 6 added, 63 is 7 a ball.",
+  "scene": {
+    "points": {
+      "heads": 9,
+      "kinds": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "worth": 6
+        },
+        {
+          "id": "miss",
+          "label": "Miss",
+          "worth": -1
+        }
+      ],
+      "label": "Points",
+      "sum": true,
+      "total": 26,
+      "options": [
+        {
+          "id": "15",
+          "label": "15"
+        },
+        {
+          "id": "45",
+          "label": "45"
+        },
+        {
+          "id": "54",
+          "label": "54"
+        },
+        {
+          "id": "63",
+          "label": "63"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "45"
+        },
+        "state": {
+          "chosen": "45"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "15"
+        },
+        "state": {
+          "chosen": "15"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "63"
+        },
+        "state": {
+          "chosen": "63"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "54"
+        },
+        "state": {
+          "chosen": "54"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

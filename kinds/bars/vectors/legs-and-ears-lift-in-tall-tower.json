@@ -1,0 +1,98 @@
+{
+  "description": "A lift makes nine rides, one up takes it 4 floors higher and one down 2 floors lower, and it ends 24 floors above its start: nine up would be 36, the 12 too many are two rides down of 6, so seven go up. The floors now are not laid: they would write the first number of the way.",
+  "scene": {
+    "points": {
+      "heads": 9,
+      "kinds": [
+        {
+          "id": "up",
+          "label": "Up",
+          "worth": 4
+        },
+        {
+          "id": "down",
+          "label": "Down",
+          "worth": -2
+        }
+      ],
+      "label": "Floors",
+      "total": 24
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "up"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -1
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "supposed": 36,
+      "off": 12,
+      "swap": 6,
+      "heads": {
+        "up": 7,
+        "down": 2
+      }
+    }
+  }
+}

@@ -20,8 +20,6 @@ import {
   chosenLook,
   headLabel,
   type Language,
-  sumLabel,
-  totalLabel,
 } from "./pointsText.js";
 
 /** The answer the tutor shows: how many heads are of the kind asked; the option ringed. */
@@ -123,7 +121,6 @@ export function pointsFigures(l: PointsLayout, showing: PointsShowing | undefine
 /** Every part the panel shows, in the kind's order, with its label and what it shows. */
 export function pointsReported(
   l: PointsLayout,
-  scene: PointsScene,
   showing: PointsShowing | undefined,
   lang: Language,
 ): StagePart[] {
@@ -149,9 +146,9 @@ export function pointsReported(
         box: head.box,
       })),
     ]),
-    ...l.numbers.map(({ id, number, box }) => ({
+    ...l.numbers.map(({ id, words: before, number, box }) => ({
       id,
-      label: id === SUM_PART ? sumLabel(scene, lang) : totalLabel(lang),
+      label: before.map(({ text }) => text).join(" "),
       look: String(number),
       box,
     })),

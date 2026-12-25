@@ -11,16 +11,10 @@ import {
   maxPoints,
   maxWorth,
   minHeads,
+  mostHeads,
   reservedKinds,
 } from "./points.js";
-import {
-  groupPattern,
-  maxHeads,
-  maxLabel,
-  maxOptions,
-  minOptions,
-  optionPattern,
-} from "./scene.js";
+import { groupPattern, maxLabel, maxOptions, minOptions, optionPattern } from "./scene.js";
 
 type Schema = { readonly [keyword: string]: Json };
 
@@ -67,7 +61,7 @@ const kindMembers: Schema = {
 export const pointsMember: Schema = closed(
   "The mode of points: heads of two kinds, all of the first at the start, each bringing points or taking some away, and the points of all of them.",
   {
-    heads: whole("How many heads in all, those of a third kind among them.", minHeads, maxHeads),
+    heads: whole("How many heads in all, those of a third kind among them.", minHeads, mostHeads),
     kinds: {
       description:
         "The two kinds, which bring different points: the first, of which every head is at the start, and the second, which a swap makes.",
@@ -80,7 +74,7 @@ export const pointsMember: Schema = closed(
       "A third kind, whose heads the statement counts and no swap changes, as the questions left out.",
       {
         ...kindMembers,
-        count: whole("How many of the heads are of it.", 1, maxHeads - minHeads),
+        count: whole("How many of the heads are of it.", 1, mostHeads - minHeads),
       },
     ),
     covered: flag(
@@ -135,7 +129,7 @@ export const pointsMoveForms: readonly Schema[] = [
     properties: {
       swap: closed("How many heads.", {
         count: {
-          ...whole("How many: swapped, or given back below 0; never 0.", -maxHeads, maxHeads),
+          ...whole("How many: swapped, or given back below 0; never 0.", -mostHeads, mostHeads),
           not: { description: "No head.", const: 0 },
         },
       }),
@@ -146,7 +140,7 @@ export const pointsMoveForms: readonly Schema[] = [
 
 /** The members of a state of the mode of points but the option chosen, which every mode's has. */
 export const pointsStateMembers: { readonly [name: string]: Schema } = {
-  swapped: whole("On points that play swap, how many heads are of the second kind.", 0, maxHeads),
+  swapped: whole("On points that play swap, how many heads are of the second kind.", 0, mostHeads),
 };
 
 /** The ID of a kind of heads, under $defs. */

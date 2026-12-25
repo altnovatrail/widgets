@@ -31,14 +31,14 @@ import { namedPoints, overlap, pointsVectors, WIDTHS, within } from "./vectors.f
 const langs = ["en", "ru"] as const;
 const laid = (scene: PointsScene, state: PointsState, width: number, hidden: string[] = []) =>
   pointsLayout(scene, state, width, { lang: "en", hidden });
-const ids = (l: PointsLayout, scene: PointsScene) =>
-  pointsReported(l, scene, undefined, "en").map(({ id }) => id);
+const ids = (l: PointsLayout) => pointsReported(l, undefined, "en").map(({ id }) => id);
 const every = pointsVectors.flatMap(({ file, scene, states }) =>
   WIDTHS.map((width) => [file, width, scene, states] as const),
 );
 const key = namedPoints("legs-and-ears-4-key");
 const quiz = namedPoints("points-quiz-left-out");
 const riddle = namedPoints("legs-and-ears-4-riddle");
+const animals = namedPoints("legs-and-ears-animal-quiz-four-left-out");
 
 describe("the panel of points", () => {
   test.each(every)(
@@ -47,7 +47,7 @@ describe("the panel of points", () => {
       const order = parts(scene);
       for (const state of states) {
         const l = laid(scene, state, width);
-        const reported = pointsReported(l, scene, undefined, "en");
+        const reported = pointsReported(l, undefined, "en");
         const now = reported.map(({ id }) => id);
         expect(order.map(({ id }) => id).filter((id) => now.includes(id))).toEqual(now);
         const always = order.filter(({ of }) => of !== "head").map(({ id }) => id);
@@ -97,9 +97,9 @@ describe("the panel of points", () => {
   test("writes the longest name of what is counted beside both numbers within the panel", () => {
     for (const label of ["Summed coins", "Всего очков", "WWWWWWWWWWWW", null]) {
       for (const [sum, total] of [
-        [true, 98],
+        [true, 216],
         [true, null],
-        [false, 108],
+        [false, 216],
       ] as const) {
         const scene: PointsScene = { ...key, label, sum, total };
         for (const width of WIDTHS) {
@@ -135,6 +135,71 @@ describe("the panel of points", () => {
   });
 });
 
+describe("the heads past what a phone lays in a line", () => {
+  const boxes = (scene: PointsScene, state: PointsState, width: number) =>
+    new Map(
+      pointsReported(laid(scene, state, width), undefined, "en").map(({ id, box }) => [id, box]),
+    );
+  const box = (all: ReadonlyMap<string, { x: number; y: number; width: number }>, id: string) => {
+    const found = all.get(id);
+    if (found === undefined) throw new Error(id);
+    return found;
+  };
+
+  test("lie in two lines of ten, the first filled first, the questions left out in one", () => {
+    for (const width of WIDTHS) {
+      const l = laid(animals, { swapped: 3 }, width);
+      const at = boxes(animals, { swapped: 3 }, width);
+      const high = l.kinds[2]?.tray?.height ?? 0;
+      expect(l.kinds.map(({ tray }) => tray?.height)).toEqual([2 * high, 2 * high, high]);
+      expect(box(at, "right-10").y).toBe(box(at, "right-1").y);
+      expect(box(at, "right-11")).toMatchObject({ x: box(at, "right-1").x });
+      expect(box(at, "right-11").y).toBe(box(at, "right-1").y + high);
+      expect(box(at, "right-17").x).toBe(box(at, "right-7").x);
+      expect(box(at, "wrong-3").y).toBe(box(at, "wrong-1").y);
+      expect(box(at, "none-4").y).toBe(box(at, "none-1").y);
+    }
+    // A phone's card of the twenty is wider than one of twelve in a line, under a long statement.
+    expect(box(boxes(animals, {}, 298), "right-1").width).toBeGreaterThan(28);
+    expect(laid(animals, {}, 298).height).toBeLessThan(330);
+  });
+
+  test("stay in one line up to twelve, and never in lines for the third kind's sake", () => {
+    const of = (free: number, count: number): PointsScene => ({
+      ...animals,
+      free,
+      kept: animals.kept && { ...animals.kept, count },
+    });
+    const lines = (free: number, count: number) =>
+      laid(of(free, count), {}, 298).kinds.map(
+        ({ heads }) => new Set(heads.map((h) => h.box.y)).size,
+      );
+    expect(lines(12, 12)).toEqual([1, 0, 1]);
+    expect(lines(13, 11)).toEqual([2, 0, 1]);
+    expect(lines(2, 22)).toEqual([1, 0, 2]);
+    const covered = laid({ ...riddle, free: 24 }, {}, 298).kinds.at(-1);
+    expect(covered?.tray?.height).toBe(2 * (covered?.heads[0]?.box.height ?? 0));
+  });
+});
+
+describe("the line under the heads", () => {
+  test("parts what is counted from the total by a colon where no points now stand between", () => {
+    const said = (scene: PointsScene) =>
+      langs.map((lang) =>
+        pointsLayout(scene, {}, 298, { lang }).numbers.flatMap((n) => n.words.map((w) => w.text)),
+      );
+    expect(said(riddle)).toEqual([
+      ["Points:", "must be"],
+      ["Points:", "надо"],
+    ]);
+    expect(said(key)).toEqual([
+      ["Points", "must be"],
+      ["Points", "надо"],
+    ]);
+    expect(said({ ...riddle, label: null })[1]).toEqual(["Всего:", "надо"]);
+  });
+});
+
 describe("a tap on points", () => {
   test("on a card of the first row swaps one, on one of the second gives it back, on a kept one nothing", () => {
     const l = laid(quiz, { swapped: 2, chosen: null }, 298);
@@ -147,14 +212,14 @@ describe("a tap on points", () => {
     const told = namedPoints("points-told");
     expect(pointsTargets(laid(told, {}, 298))).toEqual([]);
     expect(pointsTargets(laid(riddle, {}, 298)).map(({ id }) => id)).toEqual(
-      ["1", "2", "3", "4"].map((n) => `option-${n}`),
+      ["1", "2", "3", "5"].map((n) => `option-${n}`),
     );
   });
 
   test("brings the keys back to a card that does the same", () => {
     const at = (swapped: number) => pointsTargets(laid(key, { swapped }, 298));
-    const swap = { id: "hit-12", role: "swap 1" };
-    expect(keptTarget(at(1), swap)?.id).toBe("hit-11");
+    const swap = { id: "hit-9", role: "swap 1" };
+    expect(keptTarget(at(1), swap)?.id).toBe("hit-8");
     expect(keptTarget(at(1), { ...swap, id: "hit-3" })?.id).toBe("hit-3");
     expect(keptTarget(at(0), { id: "miss-1", role: "swap -1" })).toBeUndefined();
   });
@@ -165,8 +230,8 @@ describe("a tap on points", () => {
       if (!done.ok) throw new Error(done.reason);
       return movedIn(key)({ move, state: done.state as PointsState });
     };
-    expect(moved({ swap: { count: 1 } }, 0)).toEqual(["hit-12"]);
-    expect(moved({ swap: { count: 3 } }, 2)).toEqual(["hit-10"]);
+    expect(moved({ swap: { count: 1 } }, 0)).toEqual(["hit-9"]);
+    expect(moved({ swap: { count: 3 } }, 2)).toEqual(["hit-7"]);
     expect(moved({ swap: { count: -1 } }, 3)).toEqual(["miss-3"]);
     expect(movedIn(key)({ move: { choose: "9" }, state: {} })).toEqual(["option-9"]);
   });
@@ -185,12 +250,12 @@ describe("what a step hides of points", () => {
   test("is not laid and moves nothing shown", () => {
     for (const width of WIDTHS) {
       const boxes = new Map(
-        pointsReported(laid(quiz, {}, width), quiz, undefined, "en").map((p) => [p.id, p.box]),
+        pointsReported(laid(quiz, {}, width), undefined, "en").map((p) => [p.id, p.box]),
       );
       for (const hidden of [["sum"], ["total"], ["sum", "total"], ["option-6"]]) {
         const l = laid(quiz, {}, width, hidden);
-        expect(ids(l, quiz)).toEqual([...boxes.keys()].filter((id) => !hidden.includes(id)));
-        for (const part of pointsReported(l, quiz, undefined, "en")) {
+        expect(ids(l)).toEqual([...boxes.keys()].filter((id) => !hidden.includes(id)));
+        for (const part of pointsReported(l, undefined, "en")) {
           expect(part.box).toEqual(boxes.get(part.id));
         }
       }
@@ -203,7 +268,7 @@ describe("what the panel of points says", () => {
     timeout: 60_000,
   }, () => {
     const [hit, miss] = key.kinds;
-    expect(langs.map((lang) => kindSaid(hit, lang))).toEqual(["Hit: gives 5", "Hit: даёт 5"]);
+    expect(langs.map((lang) => kindSaid(hit, lang))).toEqual(["Hit: gives 6", "Hit: даёт 6"]);
     expect(langs.map((lang) => kindSaid(miss, lang))).toEqual([
       "Miss: takes away 1",
       "Miss: отнимает 1",
@@ -219,10 +284,7 @@ describe("what the panel of points says", () => {
           const drawn = [...pointsFigures(l, undefined), ...pointsWords(l).map((one) => one.drawn)];
           const said = [
             ...drawn.flatMap((one) => ("text" in one ? [one.text] : [])),
-            ...pointsReported(l, scene, undefined, lang).flatMap(({ label, look }) => [
-              label,
-              look,
-            ]),
+            ...pointsReported(l, undefined, lang).flatMap(({ label, look }) => [label, look]),
           ];
           for (const one of said) expect(one).not.toMatch(/[-−–]\s*\d/);
         }
@@ -237,17 +299,18 @@ describe("what the panel of points says", () => {
   test("is the cards of each kind, the points now and the total", () => {
     const looks = (scene: PointsScene, state: PointsState, showing?: PointsShowing) =>
       new Map(
-        pointsReported(laid(scene, state, 298), scene, showing, "en").map((p) => [
+        pointsReported(laid(scene, state, 298), showing, "en").map((p) => [
           p.id,
           `${p.label} | ${p.look}`,
         ]),
       );
     const three = looks(key, { swapped: 3 });
-    expect(three.get("hit")).toBe("Hit: gives 5 | cards: 9");
+    expect(three.get("hit")).toBe("Hit: gives 6 | cards: 6");
     expect(three.get("miss-3")).toBe("Miss, card 3 | ");
-    expect(three.get("sum")).toBe("Points | 42");
-    expect(three.get("total")).toBe("must be | 42");
+    expect(three.get("sum")).toBe("Points | 33");
+    expect(three.get("total")).toBe("must be | 26");
     expect(looks(riddle, {}).get("head-1")).toBe("covered card 1 | ");
+    expect(looks(riddle, {}).get("total")).toBe("Points: must be | 7");
     expect(looks(riddle, {}).get("hit")).toBe("Hit: gives 3 | ");
     expect(looks(namedPoints("points-both-bring"), {}).get("sum")).toBe("In all | 16");
     const shown = pointsAnswer(quiz, []) as PointsShowing;
@@ -259,7 +322,7 @@ describe("what the panel of points says", () => {
   test("shows the answer by the kind asked, ringing the option the step shows", () => {
     expect(pointsAnswer(quiz, [])).toEqual({ kind: "right", number: 8, framed: ["option-8"] });
     expect(pointsAnswer(quiz, ["right"])).toEqual({ kind: "right", number: 8, framed: [] });
-    expect(pointsAnswer(key, [])).toEqual({ kind: "hit", number: 9, framed: [] });
+    expect(pointsAnswer(key, [])).toEqual({ kind: "miss", number: 4, framed: [] });
     expect(pointsAnswer(namedPoints("points-told"), [])).toBe("no-goal");
     const shown = pointsAnswer(quiz, []) as PointsShowing;
     const l = laid(quiz, {}, 298);

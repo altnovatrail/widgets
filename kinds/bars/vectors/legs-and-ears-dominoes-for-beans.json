@@ -1,0 +1,98 @@
+{
+  "description": "Ten rounds of dominoes, 6 beans for a round won and 3 given away for one lost, 42 beans more in the end: ten won would be 60, the 18 too many are two rounds lost of 9, so eight are won. The beans now are not laid.",
+  "scene": {
+    "points": {
+      "heads": 10,
+      "kinds": [
+        {
+          "id": "win",
+          "label": "Win",
+          "worth": 6
+        },
+        {
+          "id": "loss",
+          "label": "Loss",
+          "worth": -3
+        }
+      ],
+      "label": "Beans",
+      "total": 42
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "win"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -1
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "asks": "value",
+    "witness": {
+      "supposed": 60,
+      "off": 18,
+      "swap": 9,
+      "heads": {
+        "win": 8,
+        "loss": 2
+      }
+    }
+  }
+}

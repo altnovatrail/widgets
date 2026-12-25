@@ -12,8 +12,8 @@ import { withModes } from "./modes.js";
  * this limit, and times the moves from each to what the limit of work takes; deal and pack add a state for each round or box; the pairs of
  * two rows that never cross, 1716 for rows of six and seven, multiply them too, and rows of seven
  * and seven pass the limit of work. A strip cut into 4, into 3 and into 2 has 36 states, and eight
- * numbers to write make 324 of them; a scene of strips past the limit is refused as it is read. Twelve
- * heads swapped, beside six options, are 91 states.
+ * numbers to write make 324 of them; a scene of strips past the limit is refused as it is read. Twenty-four
+ * heads swapped, beside six options, are 175 states.
  */
 export const limit = 5_000;
 

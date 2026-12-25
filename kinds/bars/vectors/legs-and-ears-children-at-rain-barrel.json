@@ -1,0 +1,109 @@
+{
+  "description": "Twelve children at a rain barrel, one with a bucket pours 6 litres in and one with a can takes 2 out, 48 litres more in the end: twelve buckets would be 72, the 24 too many are three cans of 8, so nine come with a bucket. The litres now are not laid.",
+  "scene": {
+    "points": {
+      "heads": 12,
+      "kinds": [
+        {
+          "id": "in",
+          "label": "In",
+          "worth": 6
+        },
+        {
+          "id": "out",
+          "label": "Out",
+          "worth": -2
+        }
+      ],
+      "label": "Litres",
+      "total": 48
+    },
+    "operations": {
+      "swap": {}
+    },
+    "goal": {
+      "count": {
+        "of": "in"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "swapped": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "swap": {
+            "count": 1
+          }
+        },
+        "state": {
+          "swapped": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "swap": {
+            "count": -1
+          }
+        },
+        "state": {
+          "swapped": 3
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "supposed": 72,
+      "off": 24,
+      "swap": 8,
+      "heads": {
+        "in": 9,
+        "out": 3
+      }
+    }
+  }
+}

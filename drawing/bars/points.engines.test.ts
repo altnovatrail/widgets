@@ -31,6 +31,7 @@ const slow = { timeout: 60_000 };
 const PHONE = 298;
 
 const key = () => named("legs-and-ears-4-key.json").scene;
+const animals = () => named("legs-and-ears-animal-quiz-four-left-out.json").scene;
 const quiz = () => named("points-quiz-left-out.json").scene;
 
 bundleInEngines("bars", (on) => {
@@ -77,16 +78,16 @@ bundleInEngines("bars", (on) => {
       const before = (await parts()).get("miss");
       await tapOn("hit-7");
       expect(await stateAt(1)).toEqual({ swapped: 1 });
-      expect(await numbers()).toEqual(["54"]);
+      expect(await numbers()).toEqual(["47"]);
       await tapOn("hit-1");
       await tapOn("miss-1");
       expect(await stateAt(3)).toEqual({ swapped: 1 });
       expect((await parts()).get("miss")).toEqual(before);
-      expect(await call("swap", { count: 9 }, 3, 1)).toMatchObject({
+      expect(await call("swap", { count: 6 }, 3, 1)).toMatchObject({
         result: { outcome: "done" },
       });
       await quiet(tab);
-      expect(await numbers()).toEqual(["0"]);
+      expect(await numbers()).toEqual(["5"]);
       const count = (await states()).length;
       await tapOn("hit-1");
       await expect.poll(said).toBe("There is not enough left to take away.");
@@ -110,6 +111,30 @@ bundleInEngines("bars", (on) => {
     await (await frame()).locator("text.brace-number.answer").waitFor();
     expect(await (await frame()).locator("text.brace-number.answer").textContent()).toBe("8");
     expect(await (await frame()).locator("rect.mark.answer").count()).toBe(1);
+  });
+
+  test("swaps a card of either line of a row, and gives one back by a tap", slow, async () => {
+    await open(animals());
+    const wide = await frameWidth(tab, `${PHONE}px`);
+    try {
+      await quiet(tab);
+      const kept = (await parts()).get("none-4");
+      await tapOn("right-20");
+      await tapOn("right-3");
+      expect(await stateAt(2)).toEqual({ swapped: 2 });
+      expect(await call("swap", { count: 10 }, 2, 1)).toMatchObject({
+        result: { outcome: "done" },
+      });
+      await quiet(tab);
+      const at = await parts();
+      expect([at.has("wrong-12"), at.has("right-9")]).toEqual([true, false]);
+      expect(at.get("none-4")).toEqual(kept);
+      await tapOn("wrong-12");
+      expect(await stateAt(4)).toEqual({ swapped: 11 });
+    } finally {
+      await frameWidth(tab, wide);
+      await settled(tab);
+    }
   });
 
   test("lays the theme and the language that settings bring", slow, async () => {
@@ -144,7 +169,7 @@ bundleInEngines("bars", (on) => {
         false,
         false,
       ]);
-      await tapOn("hit-9");
+      await tapOn("hit-6");
       await quiet(tab);
       expect((await states()).at(-1)?.params?.state).toEqual({ swapped: 4 });
       await viewStep(tab, 2);
