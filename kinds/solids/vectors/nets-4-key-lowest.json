@@ -1,0 +1,102 @@
+{
+  "description": "The second question of the same Key: the lowest face once the die has rolled to the right, its right face before, 3.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right", "right", "back"],
+      "log": true
+    },
+    "faces": [
+      {
+        "id": "bottom",
+        "of": "die",
+        "face": "bottom",
+        "label": "bottom",
+        "dots": true
+      }
+    ],
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "lands": {
+        "face": "bottom",
+        "square": 2
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "square": 2
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 1,
+          "front": 2,
+          "right": 3
+        },
+        {
+          "top": 4,
+          "front": 2,
+          "right": 1
+        }
+      ]
+    }
+  }
+}

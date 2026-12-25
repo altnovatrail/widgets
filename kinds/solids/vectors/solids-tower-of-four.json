@@ -1,0 +1,54 @@
+{
+  "description": "The highest tower, with no label and no question.",
+  "scene": {
+    "tower": {
+      "dice": [
+        {
+          "front": 1,
+          "right": 2
+        },
+        {
+          "front": 2,
+          "right": 1
+        },
+        {
+          "front": 3,
+          "right": 6
+        },
+        {
+          "front": 4,
+          "right": 5
+        }
+      ],
+      "top": 6
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "1"
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "roll": 2
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

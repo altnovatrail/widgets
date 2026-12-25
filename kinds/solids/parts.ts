@@ -1,32 +1,38 @@
 // The parts of a scene of solids at its start, the eye at the front, each with its ID, which the
 // widget's parts carry and a handle, a mark and a lesson's step name: a tower that holds a cube in
-// sight by its row and place, "back-1", "middle-1" between the back and the front on a building
-// of three rows, the row "front" alone on a building of one row, and each cube in sight by its
-// level from the table, "back-2-1", a building beside's after its ID and a dash, "leo-front-2"; a
-// place of a wall, "front-4", a tower of none before a cube is put on it; the arrow, "arrow"; a
-// view, "view-<id>", and each square of its grid, "view-<id>-<column>-<level>", none for a view
-// asked; the plan, "plan", and each square of the floor, "plan-back-2", the plan to fill and the
-// plan given in place of the building, whose towers are then no parts; a die by its ID, each face
-// in sight, "<die>-top", and a flat face, "face-<id>"; a layer of a block of cubes that shows a cube,
+// sight by its row and place, "back-1", "middle-1" between the back and the front on a building of
+// three rows, the row "front" alone on a building of one row, and each cube in sight by its level
+// from the table, "back-2-1", a building beside's after its ID and a dash, "leo-front-2"; a place
+// of a wall, "front-4", a tower of none before a cube is put on it; the arrow, "arrow"; a view,
+// "view-<id>", and each square of its grid, "view-<id>-<column>-<level>", none for a view asked;
+// the plan, "plan", and each square of the floor, "plan-back-2", the plan to fill and the plan
+// given in place of the building, whose towers are then no parts; a die by its ID, each face in
+// sight, "<die>-top", and a flat face, "face-<id>"; a layer of a block of cubes that shows a cube,
 // "layer-2", each cube of it in sight by its place, its row from the back and its level,
-// "cube-1-3-2", and each cut the scene names, "cut-<id>"; a net, "net", each square of it by its
-// face's ID, "net-star", and, where a learner folds it, the cube it makes, "folded"; the row of options, "box", and each thing,
-// "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
+// "cube-1-3-2", each cut the scene names, "cut-<id>", and the button that saws a painted one,
+// "saw"; a tower of dice, "tower", each die of it from the table, "tower-1", and its faces in
+// sight, "tower-1-front"; a track, "track", each square of it, "track-1", and the buttons that roll
+// the die, "roll" and "roll-back"; a net, "net", each square of it by its face's ID, "net-star",
+// and, where a learner folds it, the cube it makes, "folded"; the row of options, "box", and each
+// thing, "box-<id>". They follow the scene alone, never the layout: which cubes are in sight is the
 // small triangles of the drawing in depth that sight.ts works out. The eye's view, "eye", comes
-// with a look's state and is the drawing's alone, and so are the cubes a cut taken out or a layer
-// lifted brings in sight.
+// with a look's state and is the drawing's alone, and so are the cubes a cut taken out, a layer
+// lifted or a block sawn apart brings in sight.
 //
-// A lesson's step may hide the row of options, "box", with its things, or a thing by its own name, so that
-// the things come on one scene from a later step with every other part where it stood: a hidden
-// thing keeps its cell, and the box goes whole, its own part with it, where every thing is hidden.
-// No other part hides.
+// A lesson's step may hide the row of options, "box", with its things, or a thing by its own name,
+// so that the things come on one scene from a later step with every other part where it stood: a
+// hidden thing keeps its cell, and the box goes whole, its own part with it, where every thing is
+// hidden. No other part hides.
 import { hiddenSection } from "../hidden.js";
 import { blockCube, cutPart, layerPart, standing } from "./block.js";
 import { cubePart, floorOf, wallPart } from "./count.js";
 import { facePart, inSight, inView, sidePart } from "./dice.js";
 import { netPart } from "./net.js";
+import { sawPart } from "./paint.js";
 import { boxPart, type Scene, type View } from "./scene.js";
 import { cubesDrawn, sight } from "./sight.js";
+import { towerDie, towerFace, towerFaces, towerWhole } from "./tower.js";
+import { rollBackPart, rollPart, trackPart, trackSquare } from "./track.js";
 import { gridOf, type Rows, squareName, towerPart } from "./views.js";
 
 export type Part = {
@@ -47,6 +53,10 @@ export type Part = {
     | "net"
     | "net-square"
     | "folded"
+    | "tower-die"
+    | "track"
+    | "track-square"
+    | "button"
     | "box"
     | "thing";
 };
@@ -137,8 +147,27 @@ function blockParts(block: NonNullable<Scene["block"]>): Part[] {
     ...layers.map((z): Part => ({ id: layerPart(z + 1), of: "layer" })),
     ...shown.map((c): Part => ({ id: blockCube(c), of: "cube" })),
     ...block.cuts.map((cut): Part => ({ id: cutPart(cut.id), of: "cut" })),
+    ...(block.saw ? [{ id: sawPart, of: "button" } as const] : []),
   ];
 }
+
+/** The tower of dice, each die of it from the table up with its faces in sight. */
+const towerParts = (tower: NonNullable<Scene["tower"]>): Part[] => [
+  { id: towerWhole, of: "tower" },
+  ...tower.dice.flatMap((_, i): Part[] => [
+    { id: towerDie(i + 1), of: "tower-die" },
+    ...towerFaces(tower, i + 1).map(
+      (face): Part => ({ id: towerFace(i + 1, face), of: "die-face" }),
+    ),
+  ]),
+];
+
+/** The track, each square of it from the first, and the buttons that roll the die. */
+const trackParts = (track: NonNullable<Scene["track"]>): Part[] => [
+  { id: trackPart, of: "track" },
+  ...track.squares.map((_, i): Part => ({ id: trackSquare(i + 1), of: "track-square" })),
+  ...[rollBackPart, rollPart].map((id): Part => ({ id, of: "button" })),
+];
 
 /** The plan and each square of its floor, rows from the back, places from the left. */
 const planParts = (rows: Rows): Part[] => [
@@ -161,10 +190,11 @@ function viewParts(scene: Scene, view: View): Part[] {
 /**
  * Every part of the scene at its start, in the order the panel reports them: the building's towers
  * each followed by its cubes in sight, the wall's places, or the plan given and its squares, and
- * the arrow; each building beside's
- * towers; each view and its squares; the plan and its squares; each die and its faces in sight,
- * then the flat faces; the row of options and its things. The row of options or a thing the step's hidden parts name
- * is left out, the box where every thing is hidden too; any other name hides nothing.
+ * the arrow; each building beside's towers; each view and its squares; the plan and its squares;
+ * the tower of dice; the track, its squares and its buttons; each die and its faces in sight, then
+ * the flat faces; the row of options and its things. The row of options or a thing the step's
+ * hidden parts name is left out, the box where every thing is hidden too; any other name hides
+ * nothing.
  */
 export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const out: Part[] = [];
@@ -192,6 +222,8 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
     out.push(...scene.net.squares.map(({ id }): Part => ({ id: netPart(id), of: "net-square" })));
     if (scene.net.bottom !== null) out.push({ id: "folded", of: "folded" });
   }
+  if (scene.tower !== null) out.push(...towerParts(scene.tower));
+  if (scene.track !== null) out.push(...trackParts(scene.track));
   for (const die of scene.dice) {
     out.push({ id: die.id, of: "die" });
     const faces = inView(die) ? inSight : (["top"] as const);

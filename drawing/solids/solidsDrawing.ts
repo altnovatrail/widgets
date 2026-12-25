@@ -1,19 +1,23 @@
-// The panel of solids as SVG in the widget's document: the building in depth, the dice, a block of
-// cubes, or a net and the cube it folds into, the views and the plan beside them, and the row of options; what the state paints — the eye, the squares painted, the
-// cubes put on, the numbers written, a supposition's dots and rings —; the thing chosen and the
-// marks of a lesson's step, the tutor's highlights and the keys' cursor over the panel; the
-// solver's showings the tutor asks for, until another version is laid; the learner's taps and
-// keys as moves, and why a tap on the plan or a wall wrote nothing, on a line under the panel.
-// Where each figure lies, what the state paints and what a touch means is worked out in layout.ts,
-// showing.ts, answer.ts and gesture.ts; the document, its touch, keys and camera are the panel's
-// every kind shares, panelDrawing.ts; this module lays what is the kind's own.
+// The panel of solids as SVG in the widget's document: the building in depth, the dice, a die on
+// its track, a tower of dice, a block of cubes, whole or sawn apart, or a net and the cube it folds
+// into, the buttons that make a move, the views and the plan beside them, and the row of options;
+// what the state paints — the eye, the squares painted, the cubes put on, the numbers written, a
+// supposition's dots and rings —; the thing chosen and the marks of a lesson's step, the tutor's
+// highlights and the keys' cursor over the panel; the solver's showings the tutor asks for, until
+// another version is laid; the learner's taps and keys as moves, and why a tap on the plan or a
+// wall wrote nothing, on a line under the panel. Where each figure lies, what the state paints and
+// what a touch means is worked out in layout.ts, showing.ts, answer.ts and gesture.ts; the
+// document, its touch, keys and camera are the panel's every kind shares, panelDrawing.ts; this
+// module lays what is the kind's own.
 import type { Move, Scene, State } from "../../kinds/solids/kind.js";
-import type { Surface, View } from "../../shell/widget.js";
+import { rollBackPart, rollPart } from "../../kinds/solids/track.js";
+import type { Change, Surface, View } from "../../shell/widget.js";
 import type { Point } from "../frame.js";
 import type { StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { joined, markBox, type Showing, type Showings, showingMarks } from "./answer.js";
 import { polygon } from "./building.js";
+import { buttonsOf } from "./buttons.js";
 import { holds, refusesTap, type Target, tapOn, tapRefused, targets } from "./gesture.js";
 import { type Layout, layout } from "./layout.js";
 import { inPanel, panelMarks, type Shown, shown } from "./showing.js";
@@ -28,13 +32,25 @@ export class SolidsDrawing
   extends ShowingPanelDrawing<Scene, State, Move, Layout, Target, Chosen, Showing>
   implements Showings
 {
+  /** The target the keys' cursor stood on before the view now being shown. */
+  #under: Target | undefined;
+
   constructor(doc: Document, surface: Surface<Move>) {
     super(doc, surface, "solids", joined);
   }
 
   // The labels and the words of the box are the interface's: the panel is laid in the language.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): Layout {
-    return layout(scene, width, this.lang, hidden);
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): Layout {
+    return layout(scene, width, this.lang, hidden, hosted);
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return buttonsOf(scene);
   }
 
   protected shown(view: Seen, l: Layout): readonly StagePart[] {
@@ -50,10 +66,24 @@ export class SolidsDrawing
     return holds(target, p);
   }
 
+  // The cursor is held by its part, not its place: a roll may change how many buttons stand before it.
+  override show(view: Seen, change: Change<Move>): void {
+    this.#under = this.aimed;
+    super.show(view, change);
+    this.#under = undefined;
+  }
+
   // A new scene, and every new state — the tap that wrote on the square, an undo, the tutor's
-  // move —, takes the solver's showing away, which lies over the state.
-  protected turned(_scene: boolean, state: boolean): void {
+  // move —, takes the solver's showing away, which lies over the state. A state leaves the keys'
+  // cursor on the target it stood on; at an end of a track, whose button is dead, it goes to the
+  // other one, or Enter pressed again would choose a thing of the box.
+  protected turned(scene: boolean, state: boolean): void {
     if (state) this.unshown();
+    const under = this.#under;
+    if (scene || under === undefined) return;
+    const other = { [rollPart]: rollBackPart, [rollBackPart]: rollPart }[under.id];
+    if (other !== undefined) this.refocus(other);
+    this.refocus(under.id);
   }
 
   protected override spoken(): void {
@@ -106,11 +136,18 @@ export class SolidsDrawing
     const boxes = new Map(
       now.parts.flatMap((p) => (along.has(p.id) ? [] : [[p.id, p.box] as const])),
     );
+    // A button's words keep within it whatever face the system lays them in.
+    const { width, height } = l.sizes.button;
     return {
       label: panelLabel(view.scene, this.lang),
       keys: w.keys,
       figures: [
-        ...now.figures.map((f) => (f.el === "stamp" ? this.stamp(f) : this.figure(f))),
+        ...now.figures.map((f) => {
+          if (f.el === "stamp") return this.stamp(f);
+          return f.look.startsWith("button-face")
+            ? this.roomed(f, width - height / 2)
+            : this.figure(f);
+        }),
         ...marks.flatMap(({ id, kind }) =>
           (along.get(id) ?? []).map((face) => this.figure(polygon(`mark ${kind}`, face))),
         ),

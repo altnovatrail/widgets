@@ -3,6 +3,7 @@
 // shares, as every kind's are in `drawing/play.engines.ts`. The panel has no motion, so each vector
 // is played once, at once.
 
+import type { AnySupposed } from "../../kinds/solids/kind.ts";
 import { parts as partsOf } from "../../template/harness.ts";
 import {
   byHandle,
@@ -21,10 +22,12 @@ type Move =
   | { fill: { at: string; number: number } }
   | { add: string }
   | { look: string }
-  | { suppose: { face: string; dots: number } }
+  | { suppose: AnySupposed }
   | { take: string }
   | { lift: number }
-  | { fold: string };
+  | { fold: string }
+  | { saw: true }
+  | { roll: number };
 export type Vector = Played<unknown, Move>;
 
 /** The scene vectors of solids with a start, by their files' names. */
@@ -35,16 +38,28 @@ export const named = namedIn(vectors);
 
 /**
  * A move as the learner makes it, on the parts the widget reports: a square painted by a tap on it,
- * a thing chosen by a tap on it in the row of options, a number written by a tap on the square of the plan
- * and then on the card, a cube put on by a tap on the tower or on the empty place of the wall —
- * within the tower's faces in sight, since its box takes in its neighbour's —, a cut taken, a layer
- * lifted and a square folded by a tap on it; a look and a
- * supposition, which no tap makes, by the tutor's handles, as a lesson's fork plays them by its
- * options.
+ * a thing chosen by a tap on it in the row of options, a number written by a tap on the square of
+ * the plan and then on the card, a cube put on by a tap on the tower or on the empty place of the
+ * wall — within the tower's faces in sight, since its box takes in its neighbour's —, a cut taken,
+ * a layer lifted and a square folded by a tap on it, a block sawn and a die rolled by a tap on a
+ * button; a look and a supposition, which no tap makes, by the tutor's handles, as a lesson's fork
+ * plays them by its options.
  */
-export async function touch(page: Tab, _vector: Vector, move: Move): Promise<void> {
+export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("look" in move) return byHandle(page, "look", { from: move.look });
-  if ("suppose" in move) return byHandle(page, "suppose", move.suppose);
+  if ("suppose" in move) return byHandle(page, "suppose", { ...move.suppose });
+  if ("roll" in move) {
+    // On where the die lies on a square before it, back where on the one after.
+    const parts = await partsOf(page);
+    const { dice = [] } = vector.scene as { dice?: { id: string }[] };
+    const die = parts.get(dice[0]?.id ?? "");
+    const next = parts.get(`track-${move.roll + 1}`);
+    const foot = (box?: { y: number; height: number }) => (box?.y ?? 0) + (box?.height ?? 0);
+    const after =
+      Math.abs((die?.x ?? 0) - (next?.x ?? 0)) < 1 && Math.abs(foot(die) - foot(next)) < 1;
+    await click(page, parts.get(after ? "roll-back" : "roll"));
+    return;
+  }
   if ("fill" in move) {
     await click(page, (await partsOf(page)).get(`plan-${move.fill.at}`));
     await click(page, (await partsOf(page)).get(`box-${move.fill.number}`));
@@ -55,12 +70,13 @@ export async function touch(page: Tab, _vector: Vector, move: Move): Promise<voi
 
 /** The part a tap that plays a move lands on, by its ID. */
 function tappedPart(
-  move: Exclude<Move, { look: string } | { suppose: object } | { fill: object }>,
+  move: Exclude<Move, { look: string } | { suppose: object } | { fill: object } | { roll: number }>,
 ): string {
   if ("choose" in move) return `box-${move.choose}`;
   if ("take" in move) return `cut-${move.take}`;
   if ("lift" in move) return `layer-${move.lift}`;
   if ("fold" in move) return `net-${move.fold}`;
+  if ("saw" in move) return "saw";
   return "paint" in move ? move.paint : move.add;
 }
 

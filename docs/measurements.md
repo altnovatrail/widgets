@@ -1240,3 +1240,26 @@ The showings:
 
 - The cuts and the layers multiply, 16 by 8, and a net's folds do not pass 24, each beside every option and none: the largest is under a fifth of the states and a sixth of the work the limits allow.
 - The times are of a loaded machine; even so every scene ends within a second.
+
+### 16.3. A painted block, a track and a tower of dice
+
+**The measurement.** As 16.1, on 2026-12-25, the load average 125, but by a script of Node's own with the kind's source: `stateGraph` on each scene, the median of five runs in a row, and the work the least limit under which the graph is laid. The scenes are the vectors of grade 4's lessons of views and of nets with two of the kind's cases; a painted block of 3 by 4 by 3 whose two upper layers lift, beside six cards; and a die on seven squares with three flat faces of it and a supposition of dots, beside six cards, the most of a track.
+
+| Scene | States | Work | Node, ms |
+|---|---|---|---|
+| `views-4-riddle`, sawn or whole, four cards | 10 | 5,735 | 4.3 |
+| `views-4-key`, four cards | 10 | 5,775 | 11.0 |
+| `views-4-fork`, four cards and a supposition | 10 | 6,545 | 1.0 |
+| `solids-paint-lift`, two layers, two cards | 12 | 5,564 | 2.1 |
+| `nets-4-riddle`, two squares, four cards | 10 | 5,660 | 1.8 |
+| `nets-4-key`, four squares, four cards | 20 | 12,452 | 0.5 |
+| `nets-4-fork`, four squares, three cards and a supposition | 16 | 9,306 | 7.9 |
+| `nets-4-prints`, six squares, four cards | 30 | 19,380 | 11.4 |
+| `nets-4-tower`, four cards | 5 | 2,056 | 1.5 |
+| `solids-track-cases`, six squares, dots of a flat face supposed | 126 | 181,308 | 369.6 |
+| the painted block with two layers, six cards | 28 | 25,912 | 14.2 |
+| seven squares, three flat faces, a supposition, six cards | 343 | 696,192 | 201.8 |
+
+- A tint and a die supposed add no state: with them listed as moves `views-4-fork` had 310 states and 1.6 million units of work.
+- The largest is under a tenth of the states and of the work the limits allow.
+- The times are of a loaded machine, and scatter more than the scenes differ.

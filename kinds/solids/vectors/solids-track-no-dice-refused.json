@@ -1,0 +1,31 @@
+{
+  "description": "A track with no die, and a goal of it.",
+  "scene": {
+    "track": {
+      "ways": ["right"]
+    },
+    "box": [
+      {
+        "number": 3
+      }
+    ],
+    "goal": {
+      "prints": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "the member \"building\" is missing"
+      },
+      {
+        "path": "",
+        "message": "the member \"dice\" is missing: a die rolls along the track"
+      }
+    ]
+  }
+}

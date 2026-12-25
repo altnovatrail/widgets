@@ -1,0 +1,28 @@
+{
+  "description": "Prints on a track whose last square lies right in front of the first: the die there would hide the print.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["front"],
+      "prints": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/track/ways",
+        "message": "a last square from which the die hides no print"
+      }
+    ]
+  }
+}

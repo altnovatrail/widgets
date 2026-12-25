@@ -1,0 +1,31 @@
+{
+  "description": "A track that comes back to a square, and a die by the name of its track.",
+  "scene": {
+    "dice": [
+      {
+        "id": "track-die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right", "front", "left", "back"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/dice/0/id",
+        "message": "an ID that begins with no track or roll"
+      },
+      {
+        "path": "/track/ways/3",
+        "message": "a square the track comes to once"
+      }
+    ]
+  }
+}

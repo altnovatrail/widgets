@@ -1,0 +1,32 @@
+{
+  "description": "A way that is none, prints that are not true and a track too long.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["up", "right", "right", "right", "right", "right", "right"],
+      "prints": false
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/track/prints",
+        "message": "true"
+      },
+      {
+        "path": "/track/ways",
+        "message": "an array of 1 to 6 items"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "description": "A painted block of two layers and no question: nothing to choose, and it may be sawn and put together.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 2],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "saw": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "sawn": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sawn": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "sawn": false
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

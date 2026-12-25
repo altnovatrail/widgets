@@ -317,7 +317,7 @@ describe("on every scene vector", () => {
       }
     });
 
-    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall and what a layer lifts`, {
+    test(`at ${width}: no state a vector plays moves a part, but a tower of a wall, what a layer lifts and a die that rolls`, {
       timeout: 60_000,
     }, () => {
       for (const { file, scene } of vectors) {
@@ -329,6 +329,7 @@ describe("on every scene vector", () => {
           for (const p of shown(scene, state, l, "en", null).parts) {
             if (scene.wall !== null && /^front-\d/.test(p.id)) continue;
             if (scene.block !== null && /^(layer|cube|cut)-/.test(p.id)) continue;
+            if (scene.track !== null && /^die(-|$)/.test(p.id)) continue;
             if (p.id === "eye" || (state.eye ?? "front") !== "front") continue;
             expect(p.box, `${file} ${p.id}`).toEqual(before.get(p.id));
           }

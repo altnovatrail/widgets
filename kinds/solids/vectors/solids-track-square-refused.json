@@ -1,0 +1,35 @@
+{
+  "description": "A step's square past the track.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right"]
+    },
+    "box": [
+      {
+        "number": 3
+      }
+    ],
+    "goal": {
+      "square": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/square",
+        "message": "a square of the track"
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "description": "A painted block whose layers lift, with no saw: the paint stays on the cubes a layer lifted shows, and their inner faces have none.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "lift": true
+    },
+    "box": [
+      {
+        "number": 8
+      },
+      {
+        "number": 12
+      }
+    ],
+    "goal": {
+      "painted": 2
+    },
+    "words": {
+      "arrow": "Front"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "lifted": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "lift": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "lift": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "lifted": [2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "saw": true
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "12",
+          "eye": null,
+          "lifted": [2, 3]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "whole": 27,
+      "painted": [1, 6, 12, 8],
+      "places": {
+        "corners": [0, 0, 0, 8],
+        "edges": [0, 0, 12, 0],
+        "middles": [0, 6, 0, 0],
+        "inside": [1, 0, 0, 0]
+      }
+    }
+  }
+}

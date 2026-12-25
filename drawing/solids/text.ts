@@ -1,19 +1,24 @@
-// The panel's words in the text language, for a screen reader and the log of calls: a tower by
-// its row, its place and how many cubes it has, as the module's alt says it; a cube by its tower
-// and its level from the table, and whether a learner put it on; the arrow; a view by its caption,
-// and each square of its grid by its column, its level and whether it is filled; the row of options and
+// The panel's words in the text language, for a screen reader and the log of calls: a tower by its
+// row, its place and how many cubes it has, as the module's alt says it; a cube by its tower and
+// its level from the table, and whether a learner put it on; the arrow; a view by its caption, and
+// each square of its grid by its column, its level and whether it is filled; the row of options and
 // each thing in it — a picture by its columns or its squares from above, a side by its words, a
 // building by its rows, a card by its number; the plan and each square of it by its row, its place
 // and the number written on it; a die, each face of it in sight by its dots, and a flat face by its
 // caption and its dots, "?" or those supposed; a layer, a cube and a cut of a block; a net and each
 // of its squares by what it shows, and the cube they fold into by the squares on its faces; a shape
-// by the places of its squares, and a cube by its three colours. The captions on the panel are the scene's words,
-// since the widget knows no language; these are the interface's. A language it lacks falls back to
-// English.
+// by the places of its squares, and a cube by its three colours; a cube of a painted block sawn
+// apart by its painted faces; the squares of a track by the die or the print on them; a tower by
+// its dice. The captions on the panel are the scene's words, since the widget knows no language;
+// these are the interface's, and so are the words of a button and the names of the layers sawn
+// apart. A language it lacks falls back to English.
 
 import type { InSight } from "../../kinds/solids/dice.js";
 import type { CubeFace, Painted, Shape, SquareLook } from "../../kinds/solids/net.js";
+import type { BlockFace } from "../../kinds/solids/paint.js";
+import { sawPart } from "../../kinds/solids/paint.js";
 import { planTower } from "../../kinds/solids/scene.js";
+import { rollPart, type Standing } from "../../kinds/solids/track.js";
 import { type RowName, type Rows, rowName, rowNames } from "../../kinds/solids/views.js";
 import { colourName, gearColour, type Language, thingName } from "../line/text.js";
 
@@ -79,7 +84,20 @@ const words = {
     panel: "A building of cubes.",
     panelBlock: "A block of cubes.",
     panelNet: "A shape to fold into a cube.",
-    keys: "Arrows move among the squares, the places, the layers and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
+    panelTrack: "A die on a track.",
+    panelTower: "A tower of dice.",
+    layers: { top: "Top", middle: "Middle", bottom: "Bottom" },
+    noPaint: "no paint",
+    paint: (faces: string) => `paint: ${faces}`,
+    saw: "Saw apart",
+    join: "Put together",
+    roll: "Roll",
+    back: "Roll back",
+    track: "Track",
+    here: "the die stands here",
+    print: (dots: string) => `print of ${dots}`,
+    tower: "Tower of dice",
+    keys: "Arrows move among the squares, the places, the layers, the buttons and the things among the options; Enter or Space taps there, Escape lets a square of the plan go.",
     picked: "tap a card among the options to write its number there.",
     height: (most: number) => `No tower is over ${most} cubes: pick a smaller card.`,
     card: (most: number) => `Tap a card of 1 to ${most}.`,
@@ -143,7 +161,20 @@ const words = {
     panel: "Постройка из кубиков.",
     panelBlock: "Блок из кубиков.",
     panelNet: "Фигура, из которой складывают кубик.",
-    keys: "Стрелки ведут по клеткам, местам, слоям и вариантам; Enter или пробел нажимает там, Escape снимает выбор клетки плана.",
+    panelTrack: "Кубик на дорожке.",
+    panelTower: "Башня из кубиков.",
+    layers: { top: "Верх", middle: "Середина", bottom: "Низ" },
+    noPaint: "без краски",
+    paint: (faces: string) => `краска: ${faces}`,
+    saw: "Распилить",
+    join: "Сложить",
+    roll: "Катить",
+    back: "Назад",
+    track: "Дорожка",
+    here: "кубик стоит здесь",
+    print: (dots: string) => `отпечаток: ${dots}`,
+    tower: "Башня из кубиков",
+    keys: "Стрелки ведут по клеткам, местам, слоям, кнопкам и вариантам; Enter или пробел нажимает там, Escape снимает выбор клетки плана.",
     picked: "нажми на карточку среди вариантов, чтобы написать её число здесь.",
     height: (most: number) => `Башен выше ${most} кубиков нет: выбери меньше.`,
     card: (most: number) => `Нажми на карточку от 1 до ${most}.`,
@@ -232,12 +263,21 @@ export function cubeLabel(
   return `${upper(w.row[row])}, ${w.place} ${place}, ${w.level(level)}${added ? `, ${w.added}` : ""}`;
 }
 
-/** What the panel lays, for a screen reader: a building, a block or a net. */
+/**
+ * What the panel lays, for a screen reader: a building, a block, a net, a track or a tower of dice.
+ */
 export function panelLabel(
-  scene: { readonly block: unknown; readonly net: unknown },
+  scene: {
+    readonly block: unknown;
+    readonly net: unknown;
+    readonly track: unknown;
+    readonly tower: unknown;
+  },
   lang: Language,
 ): string {
   const w = words[lang];
+  if (scene.track !== null) return w.panelTrack;
+  if (scene.tower !== null) return w.panelTower;
   return scene.block !== null ? w.panelBlock : scene.net !== null ? w.panelNet : w.panel;
 }
 
@@ -250,6 +290,62 @@ export function blockCubeLabel(place: number, row: number, level: number, lang: 
   const w = words[lang];
   return `${w.single}: ${w.place} ${place}, ${w.behind} ${row}, ${w.layer.toLowerCase()} ${level}`;
 }
+
+/**
+ * The name of a layer of a block sawn apart, by its level of so many: the top, the bottom, and
+ * between them the middle or its number from the table.
+ */
+export function layerName(level: number, high: number, lang: Language): string {
+  const { layers, layer } = words[lang];
+  if (level === high) return layers.top;
+  if (level === 1) return layers.bottom;
+  return high === 3 ? layers.middle : `${layer} ${level}`;
+}
+
+/** The painted faces of a cube, in words: "paint: top, front", or that it has none. */
+export const paintWords = (faces: readonly BlockFace[], lang: Language): string => {
+  const w = words[lang];
+  return faces.length === 0 ? w.noPaint : w.paint(faces.map((face) => w.side[face]).join(", "));
+};
+
+/** That a cube is one a supposition counts. */
+export const supposedSaid = (lang: Language): string => words[lang].supposed;
+
+/** A button by its part: a block sawn apart is put together by the button that saws it. */
+export function buttonLabel(id: string, sawn: boolean, lang: Language): string {
+  const w = words[lang];
+  if (id === sawPart) return sawn ? w.join : w.saw;
+  return id === rollPart ? w.roll : w.back;
+}
+
+/** A square of a track by its number. */
+export const trackSquareLabel = (square: number, lang: Language): string =>
+  `${upper(words[lang].square)} ${square}`;
+
+/**
+ * What a square of a track has on it: the die, its print, or the die supposed by its faces in
+ * sight.
+ */
+export function trackWords(
+  on: {
+    readonly here: boolean;
+    readonly print: number | null;
+    readonly supposed: Standing | null;
+  },
+  lang: Language,
+): string {
+  const w = words[lang];
+  if (on.here) return w.here;
+  if (on.print !== null) return w.print(w.dots(on.print));
+  if (on.supposed === null) return "";
+  const { top, front, right } = on.supposed;
+  const faces = Object.entries({ top, front, right }) as [InSight, number][];
+  return `${w.supposed}: ${faces.map(([face, dots]) => `${w.face[face]} ${w.dots(dots)}`).join(", ")}`;
+}
+
+/** A die of a tower by its place from the table. */
+export const towerDieLabel = (place: number, lang: Language): string =>
+  `${words[lang].die} ${place} ${words[lang].fromTable}`;
 
 /** A cut by the scene's words for it, else the interface's. */
 export const cutLabel = (label: string | null, lang: Language): string =>

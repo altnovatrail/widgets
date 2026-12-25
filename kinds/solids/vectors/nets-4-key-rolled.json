@@ -1,0 +1,96 @@
+{
+  "description": "A step of the same Key: the die rolled once, whatever is chosen.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right", "right", "back"],
+      "log": true
+    },
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      }
+    ],
+    "goal": {
+      "square": 2
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "square": 2
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "roll": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "square": 3
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "witness": {
+      "path": [
+        {
+          "roll": 2
+        }
+      ]
+    },
+    "ends": [
+      {
+        "painted": {},
+        "chosen": null,
+        "eye": null,
+        "square": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "description": "A supposition on a block with no paint, which nothing could tint.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3]
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/suppose",
+        "message": "none: the scene lays a block of cubes alone"
+      }
+    ]
+  }
+}

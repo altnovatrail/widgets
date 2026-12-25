@@ -66,6 +66,31 @@ export interface Sizes {
   readonly diceGap: number;
   /** The most a block of cubes is high as drawn, every layer lifted, its cubes smaller past it. */
   readonly blockHeight: number;
+  /**
+   * A cube of a block sawn apart, seen from above, the least and the most it is wide, and the room
+   * between its layers; and the most a cube of a block a learner saws is drawn at whole.
+   */
+  readonly sawnSquare: { readonly least: number; readonly most: number };
+  readonly sawnGap: number;
+  readonly sawCube: number;
+  /**
+   * The most a die's edge is on a track, in the row of dice under it and in a tower, and the type
+   * of a track square's number.
+   */
+  readonly trackEdge: number;
+  readonly logEdge: number;
+  readonly towerEdge: number;
+  readonly trackNumber: number;
+  /**
+   * A button under the figures: its width and height, the type of its words and the room between
+   * two.
+   */
+  readonly button: {
+    readonly width: number;
+    readonly height: number;
+    readonly size: number;
+    readonly gap: number;
+  };
   /** A square of a net on the sheet; the edge of the cube beside it, and how far its hidden faces stand off it. */
   readonly netSquare: number;
   readonly foldEdge: number;
@@ -79,13 +104,15 @@ export interface Sizes {
 
 /**
  * The brief's phone: cubes of 26, squares of 26, so a grid of three columns by three squares is 78
- * wide; the row of options of three things in cells of 64 by 64, its views at squares of 12, five things in
- * cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the plan's squares
- * 36 by 36, a die 90 across and its flat face 44; a picture's letter 12 px, as on an iPad, the least
- * a child reads, its picture clear of it. A net's squares are 28, over the least a tap takes, so
- * that one of five columns and the cube beside it stand on one line. An iPad: cubes of 44, squares of 36,
- * cells of 96 by 88, the plan's squares 56, a die 140 across, the rest grown alike. A counted
- * cube's disc is as wide as a cube's top is high, half its edge, so it lies within a top in sight.
+ * wide; the row of options of three things in cells of 64 by 64, its views at squares of 12, five
+ * things in cells of 56 by 56, six number cards in cells of 46 by 40, their numbers 20 px; the
+ * plan's squares 36 by 36, a die 90 across and its flat face 44; a picture's letter 12 px, as on an
+ * iPad, the least a child reads, its picture clear of it. A net's squares are 28, over the least a
+ * tap takes, so that one of five columns and the cube beside it stand on one line. An iPad: cubes
+ * of 44, squares of 36, cells of 96 by 88, the plan's squares 56, a die 140 across, the rest grown
+ * alike. A cube of a block sawn apart is 24 square at least on a phone, the least a tap takes. A
+ * counted cube's disc is as wide as a cube's top is high, half its edge, so it lies within a top in
+ * sight.
  */
 export const SIZES: Readonly<Record<Device, Sizes>> = {
   phone: {
@@ -114,6 +141,14 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     flatFace: 44,
     diceGap: 16,
     blockHeight: 190,
+    sawnSquare: { least: 24, most: 32 },
+    sawnGap: 14,
+    sawCube: 39,
+    trackEdge: 48,
+    logEdge: 30,
+    towerEdge: 56,
+    trackNumber: 15,
+    button: { width: 136, height: 36, size: 15, gap: 12 },
     netSquare: 28,
     foldEdge: 36,
     foldGap: 6,
@@ -147,6 +182,14 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     flatFace: 68,
     diceGap: 24,
     blockHeight: 300,
+    sawnSquare: { least: 36, most: 56 },
+    sawnGap: 28,
+    sawCube: 60,
+    trackEdge: 84,
+    logEdge: 48,
+    towerEdge: 90,
+    trackNumber: 24,
+    button: { width: 180, height: 44, size: 17, gap: 16 },
     netSquare: 56,
     foldEdge: 72,
     foldGap: 12,

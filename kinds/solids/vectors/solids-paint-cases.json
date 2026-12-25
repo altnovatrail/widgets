@@ -1,0 +1,174 @@
+{
+  "description": "Paint on the top and the front alone, told by the label, in a supposition's every form: two counts at once, and as if painted all over. The moves refused: a cut, a lift, dots and a die, which this scene lays not; numbers of painted faces twice, out of order, none and past 3.",
+  "scene": {
+    "block": {
+      "size": [3, 2, 2],
+      "label": "paint on the top and the front",
+      "paint": ["top", "front"],
+      "saw": true
+    },
+    "box": [
+      {
+        "number": 0
+      },
+      {
+        "number": 3
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "painted": 2
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "sawn": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "painted": [0, 2]
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [0, 2]
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [3],
+            "all": true
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "painted": [3],
+            "all": true
+          },
+          "sawn": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "3"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "3",
+          "eye": null,
+          "supposed": null,
+          "sawn": false
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": "a"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "lift": 2
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "roll": 2
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "face": "bottom",
+            "dots": 1
+          }
+        },
+        "refused": "no-face"
+      },
+      {
+        "move": {
+          "suppose": {
+            "top": 1,
+            "front": 2
+          }
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [1, 1]
+          }
+        },
+        "refused": "not-a-count"
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [2, 1]
+          }
+        },
+        "refused": "not-a-count"
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": []
+          }
+        },
+        "refused": "not-a-count"
+      },
+      {
+        "move": {
+          "suppose": {
+            "painted": [4]
+          }
+        },
+        "refused": "not-a-count"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "whole": 12,
+      "painted": [3, 6, 3, 0],
+      "places": {
+        "corners": [2, 4, 2, 0],
+        "edges": [1, 2, 1, 0],
+        "middles": [0, 0, 0, 0],
+        "inside": [0, 0, 0, 0]
+      }
+    }
+  }
+}

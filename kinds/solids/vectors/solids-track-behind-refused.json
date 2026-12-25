@@ -1,0 +1,27 @@
+{
+  "description": "A track with a square the die hides whole at the start.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["back", "back", "left"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/track/ways",
+        "message": "no square the die hides whole at the start"
+      }
+    ]
+  }
+}

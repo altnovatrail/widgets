@@ -1,0 +1,41 @@
+{
+  "description": "Paint the kind refuses: beside what is gone and a cut, with a layer to lift off a block to saw.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 3],
+      "paint": ["top", "top", "sky"],
+      "saw": true,
+      "lift": true,
+      "out": [
+        {
+          "corners": "top"
+        }
+      ],
+      "cuts": [
+        {
+          "id": "a",
+          "corners": "all"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/out",
+        "message": "none: the block painted is whole"
+      },
+      {
+        "path": "/block/cuts",
+        "message": "none: the block painted is whole"
+      },
+      {
+        "path": "/block/lift",
+        "message": "no layer lifted off a block sawn apart"
+      }
+    ]
+  }
+}

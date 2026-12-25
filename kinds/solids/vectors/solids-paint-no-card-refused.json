@@ -1,0 +1,32 @@
+{
+  "description": "A goal of painted faces with no card of its answer in the box.",
+  "scene": {
+    "block": {
+      "size": [4, 3, 3],
+      "paint": ["top", "bottom", "front", "back", "left", "right"],
+      "saw": true
+    },
+    "box": [
+      {
+        "number": 24
+      },
+      {
+        "number": 10
+      }
+    ],
+    "goal": {
+      "painted": 2
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a card of the cubes with 2 painted faces, 16"
+      }
+    ]
+  }
+}

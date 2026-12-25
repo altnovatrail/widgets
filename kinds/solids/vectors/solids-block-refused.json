@@ -41,7 +41,7 @@
       },
       {
         "path": "/goal",
-        "message": "a goal of a block of cubes: left, count, missing, lifted"
+        "message": "a goal of a block of cubes: left, count, missing, lifted, painted, sawn"
       }
     ]
   }

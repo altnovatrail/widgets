@@ -1,0 +1,195 @@
+{
+  "description": "The Key of the lesson nets of grade 4: the same die rolls to the right, to the right and away, drawn anew after every roll, and what is on top at the end. Two rolls to the right change the top and the bottom, 6; the roll away brings the front up, 2.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right", "right", "back"],
+      "log": true
+    },
+    "box": [
+      {
+        "number": 2
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 5
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "lands": {
+        "face": "top",
+        "square": 4
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "roll": 3
+        },
+        "refused": "not-next"
+      },
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 1
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 5
+        },
+        "refused": "no-square"
+      },
+      {
+        "move": {
+          "roll": 0
+        },
+        "refused": "no-square"
+      },
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 3
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 4
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "square": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "5"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "5",
+          "eye": null,
+          "square": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "2"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "2",
+          "eye": null,
+          "square": 4
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 1,
+          "front": 2,
+          "right": 3
+        },
+        {
+          "top": 4,
+          "front": 2,
+          "right": 1
+        },
+        {
+          "top": 6,
+          "front": 2,
+          "right": 4
+        },
+        {
+          "top": 2,
+          "front": 1,
+          "right": 4
+        }
+      ]
+    }
+  }
+}

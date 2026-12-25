@@ -1,7 +1,8 @@
 // A block of cubes drawn in depth, in CSS pixels, as a building is: its cubes that stand, the cubes
-// of a cut not yet taken in a tint of their own, the layers lifted raised off the ones below, on the
-// block's floor; or the cubes given in a glass box, its floor and the two walls behind them ruled in
-// squares, so that the places left empty can be counted, and its edges in front. Which face of
+// of a cut not yet taken in a tint of their own, the layers lifted raised off the ones below, on
+// the block's floor, the faces of a block that have paint in its colour and the cubes a supposition
+// counts tinted; or the cubes given in a glass box, its floor and the two walls behind them ruled
+// in squares, so that the places left empty can be counted, and its edges in front. Which face of
 // which cube is in sight is worked out by the small triangles the kind's rules read, a raised layer
 // at half edges too.
 //
@@ -20,6 +21,7 @@ import {
   raised,
   standing,
 } from "../../kinds/solids/block.js";
+import { type PaintSupposed, paintedOf, supposesCube } from "../../kinds/solids/paint.js";
 import {
   type Cube,
   depth,
@@ -76,10 +78,14 @@ export interface LaidBlock {
   readonly arrow: Box | null;
 }
 
-/** What of a block the state changes: the cuts taken and the layers lifted. */
+/**
+ * What of a block the state changes: the cuts taken, the layers lifted and the cubes a supposition
+ * counts.
+ */
 export interface BlockNow {
   readonly taken: readonly string[];
   readonly lifted: readonly number[];
+  readonly supposed?: PaintSupposed | null;
 }
 
 export interface BlockOptions {
@@ -193,11 +199,16 @@ export function layBlock(block: Block, now: BlockNow, o: BlockOptions, at: Point
     .map((_, i) => i)
     .sort((a, b) => depth(drawn[a] as Cube) - depth(drawn[b] as Cube));
   for (const i of order) {
-    const look = cutOf(cubes[i] as Cube) === undefined ? "" : " to-cut";
+    const cube = cubes[i] as Cube;
+    const toCut = cutOf(cube) === undefined ? "" : " to-cut";
+    const painted = paintedOf(block, block.paint, cube);
+    const { supposed = null } = now;
+    const tinted = supposed !== null && supposesCube(block, block.paint, supposed, cube);
     for (const face of FACES) {
-      if (own[i]?.faces.has(face)) {
-        figures.push(polygon(`cube-${face}${look}`, corners(drawn[i] as Cube, face, project)));
-      }
+      if (!own[i]?.faces.has(face)) continue;
+      const outline = corners(drawn[i] as Cube, face, project);
+      const paint = tinted ? " tinted" : painted.includes(face) ? " painted" : "";
+      figures.push(polygon(`cube-${face}${toCut}${paint}`, outline));
     }
   }
   if (block.glass) figures.push(...glass(block, project));

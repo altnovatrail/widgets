@@ -1,0 +1,152 @@
+{
+  "description": "The fork of the lesson nets of grade 4: what is on top after the first roll to the right. The die turned the other way has 3 on top and the one laid upside down 6; each is laid faded on the next square, the faces the roll gives otherwise ringed, and 4 breaks nothing.",
+  "scene": {
+    "dice": [
+      {
+        "id": "die",
+        "top": 1,
+        "front": 2,
+        "right": 3
+      }
+    ],
+    "track": {
+      "ways": ["right", "right", "back"]
+    },
+    "box": [
+      {
+        "number": 3
+      },
+      {
+        "number": 4
+      },
+      {
+        "number": 6
+      }
+    ],
+    "goal": {
+      "lands": {
+        "face": "top",
+        "square": 2
+      }
+    },
+    "suppose": true
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null,
+      "supposed": null,
+      "square": 1
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "top": 6,
+            "front": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "top": 6,
+            "front": 2
+          },
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "top": 4,
+            "front": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "top": 4,
+            "front": 2
+          },
+          "square": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "roll": 2
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": null,
+          "square": 2
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "4",
+          "eye": null,
+          "supposed": null,
+          "square": 2
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "top": 3,
+            "front": 2
+          }
+        },
+        "state": {
+          "painted": {},
+          "chosen": null,
+          "eye": null,
+          "supposed": {
+            "top": 3,
+            "front": 2
+          },
+          "square": 1
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "asks": "value",
+    "witness": {
+      "stands": [
+        {
+          "top": 1,
+          "front": 2,
+          "right": 3
+        },
+        {
+          "top": 4,
+          "front": 2,
+          "right": 1
+        }
+      ]
+    }
+  }
+}

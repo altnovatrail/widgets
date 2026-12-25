@@ -1,0 +1,29 @@
+{
+  "description": "Paint the kind refuses: faces out of order, a block one cube high, and the bottom without paint and no label to say so.",
+  "scene": {
+    "block": {
+      "size": [3, 3, 1],
+      "paint": ["front", "top"],
+      "saw": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/block/paint",
+        "message": "faces each once, in the order top, bottom, front, back, left, right"
+      },
+      {
+        "path": "/block/paint",
+        "message": "a block 2 cubes at least along each side"
+      },
+      {
+        "path": "/block",
+        "message": "the member \"label\" is missing: a face out of sight has no paint, which it tells"
+      }
+    ]
+  }
+}

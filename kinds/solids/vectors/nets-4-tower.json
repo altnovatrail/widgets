@@ -1,0 +1,83 @@
+{
+  "description": "A tower of three dice with 5 on top: how many dots the lying faces have but the top. Seven on each die, 21, less the top: 16.",
+  "scene": {
+    "tower": {
+      "dice": [
+        {
+          "front": 2,
+          "right": 3
+        },
+        {
+          "front": 6,
+          "right": 4
+        },
+        {
+          "front": 1,
+          "right": 3
+        }
+      ],
+      "top": 5,
+      "label": "tower"
+    },
+    "box": [
+      {
+        "number": 5
+      },
+      {
+        "number": 16
+      },
+      {
+        "number": 19
+      },
+      {
+        "number": 21
+      }
+    ],
+    "goal": {
+      "lying": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "painted": {},
+      "chosen": null,
+      "eye": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "21"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "21",
+          "eye": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "16"
+        },
+        "state": {
+          "painted": {},
+          "chosen": "16",
+          "eye": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 16,
+    "asks": "value",
+    "witness": {
+      "dice": 3,
+      "top": 5
+    }
+  }
+}
