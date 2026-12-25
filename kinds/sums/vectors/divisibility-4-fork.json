@@ -1,5 +1,5 @@
 {
-  "description": "The fork of grade 4's lesson of divisibility: 4?3 is shared by 9, and 5 makes 453, whose digits come to 12, which 3 shares and 9 does not; 2 makes 9.",
+  "description": "The fork of grade 4's lesson of divisibility: 4?3 is shared by 9. 5 supposed makes 453, whose digits come to 12, which 3 shares and 9 does not; 6 makes 463, 13; 2 makes 423, 9, the key. Then the 2 laid.",
   "scene": {
     "number": {
       "places": [4, "?", 3],
@@ -35,6 +35,40 @@
           "supposed": {
             "at": "place-2",
             "number": 5
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "place-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-2",
+            "number": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "place-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-2",
+            "number": 2
           }
         },
         "goal": false

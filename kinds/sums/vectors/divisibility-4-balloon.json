@@ -1,0 +1,132 @@
+{
+  "description": "The digit that ends 38? so that 9 shares the number: 7, 387. The 1, whose sum 12 only 3 shares, put right; 9 supposed fails the test, 7 passes it.",
+  "scene": {
+    "number": {
+      "places": [3, 8, "?"],
+      "by": [9]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "place-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "place-1": 1
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "place-1": 7
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "at": "place-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-1",
+            "number": 9
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "supposed": {
+            "at": "place-1",
+            "number": 7
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "at": "place-1",
+      "steps": [
+        {
+          "place": "digit-sum",
+          "lost": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24,
+            25, 26, 27
+          ],
+          "left": [18],
+          "by": ["test-9", "digit-sum"]
+        },
+        {
+          "place": "place-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["digit-sum"]
+        }
+      ]
+    }
+  }
+}
