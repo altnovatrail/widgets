@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д143.
+Numbers are not reused: next — Д145.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -80,3 +80,5 @@ Numbers are not reused: next — Д143.
 | Д140 | The train of `moves` is one alone (`kinds/moves/train.ts`): two trains that pass each other, each with its own length, are no scene | T1192 of spec's E62 | the last task of Сам of `motion` of grade 4 stays words with an answer beside the sheet; its Key, Riddle and Fork need none | when a lesson or a task of Сам asks it on the panel: a second train with its own length, the two lengths added, a goal of the second they part |
 | Д141 | No goal of `dots` asks a length beside the operation `measure` (`checkOperations` and `readGoal` of `kinds/dots/scene.ts`), as every number of the row goes on a side | T1143 of spec's E62 | the later steps of the Key and of the Box of grade 4's lesson of lengths, whose numbers of short sides stay on the figure, are scenes with no key: `modules`' gate does not prove 7, 21, 84 and 56, which `drawing/dots/lengths-4-lesson.test.ts` proves on the figure without them | when a lesson asks a length on such a scene at its state, not by the marks: a rule which numbers of the row are said of sides and which answer |
 | Д142 | The vessel of `moves` has no name of its own: the panel calls every one a boat, in its log, its words and its parts (`drawing/moves/sidesText.ts`), and draws a hull | T1174 of spec's E62 | two tasks of Сам of `pouring` of grade 4, the penguins' and the cows', tell of a raft, and the panel beside them says "boat"; the rules, the keys and the answers are the same | when a child is found puzzled by it, or a lesson's Key or Fork has a raft: `"look": "raft"` of `boat`, as a train's tunnel has, its own picture and its words in both languages |
+| Д143 | Three lists of `logic` stand side by side on a phone, a cell of a table about 20 px wide and 39 high, 16 px while a verdict stands under the sheet | T1176 of spec's E62 | in the lesson of ordering of grade 4 a child taps cells narrower than the least 24 px; the sheet can be drawn larger with two fingers | with the next lesson of three lists, or when a child is seen to miss a cell: two tables above and one under them on a narrow sheet, if the height allows |
+| Д144 | On a phone a card of `cards` in a row of options gives its words half its width, 9 to 11 short lines beside an empty half | T1176 of spec's E62 | the cards of Recognize are read slowly on a phone; nothing is cut | the next change of the options' cards: the words under the picture, across the card |
