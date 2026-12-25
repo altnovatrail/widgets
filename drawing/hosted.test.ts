@@ -9,6 +9,8 @@ import type { Scene as BarsScene } from "../kinds/bars/kind.ts";
 import { offered } from "../kinds/bars/parts.ts";
 import { boxes } from "../kinds/boxes/index.ts";
 import type { Scene as BoxesScene } from "../kinds/boxes/kind.ts";
+import { games } from "../kinds/games/index.ts";
+import type { Scene as GamesScene } from "../kinds/games/scene.ts";
 import { moves } from "../kinds/moves/index.ts";
 import type { Scene as MovesScene } from "../kinds/moves/scene.ts";
 import { layout as balanceLayout } from "./balance/layout.ts";
@@ -19,6 +21,8 @@ import { layout as dialLayout } from "./cycle/layout.ts";
 import { pageLayout } from "./cycle/page.ts";
 import { vectors as dials, pages, wheels } from "./cycle/vectors.fixture.ts";
 import { wheelLayout } from "./cycle/wheel.ts";
+import { layout as gamesLayout } from "./games/layout.ts";
+import { shownItems as gamesItems } from "./games/shown.ts";
 import { layout as movesLayout } from "./moves/layout.ts";
 import { shownItems } from "./moves/shown.ts";
 import { PANEL, vectorsOf } from "./vectors.fixture.ts";
@@ -73,6 +77,15 @@ describe("a child's task whose touches the host takes", () => {
   holds("balance", read<BalanceScene>("balance", balance as never), (scene, width, hosted) =>
     balanceLayout(scene, width, "en", [], undefined, true, hosted),
   );
+  holds("games", read<GamesScene>("games", games as never), (scene, width, hosted) => {
+    const l = gamesLayout(scene, width, [], hosted);
+    const over = { lang: "en", hidden: new Set<string>() } as const;
+    const items = gamesItems({ scene, state: games.start(scene) }, l, over);
+    return {
+      height: l.height,
+      figures: items.map((item) => ("roomed" in item ? item.roomed : item)),
+    };
+  });
   holds("moves", read<MovesScene>("moves", moves as never), (scene, width, hosted) => {
     const l = movesLayout(scene, width, hosted);
     const over = { lang: "en", hidden: new Set<string>() } as const;

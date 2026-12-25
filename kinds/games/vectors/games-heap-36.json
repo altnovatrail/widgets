@@ -1,0 +1,101 @@
+{
+  "description": "The largest heap with four takes, and its win: the graph of the game stays small.",
+  "scene": {
+    "heap": 36,
+    "take": [1, 2, 3, 4],
+    "table": 36,
+    "thing": {
+      "bead": "blue"
+    },
+    "moves": ["take", "mark"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 36,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 34,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 8,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": 1
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 4
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": 0,
+        "turn": "other",
+        "bad": []
+      }
+    ]
+  }
+}

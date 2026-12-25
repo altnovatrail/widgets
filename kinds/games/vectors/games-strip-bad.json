@@ -1,0 +1,102 @@
+{
+  "description": "The bad cells of the strip, 4 and 8: the counter's own cell and the ones behind it take no mark, nor the last, which ends the game.",
+  "scene": {
+    "strip": {
+      "cells": 12,
+      "at": 2
+    },
+    "take": [1, 2, 3],
+    "moves": ["mark"],
+    "goal": {
+      "bad": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "bad": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 8
+        },
+        "state": {
+          "bad": [4, 8]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 2
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "mark": 1
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "mark": 12
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "mark": 13
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "bad": [5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "bad": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": [4, 8],
+    "asks": "values",
+    "witness": {
+      "takes": {
+        "3": 1,
+        "5": 3,
+        "6": 2,
+        "7": 1,
+        "9": 3,
+        "10": 2,
+        "11": 1
+      }
+    }
+  }
+}

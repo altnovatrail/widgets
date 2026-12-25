@@ -1,0 +1,62 @@
+{
+  "description": "One to four from 22, the last one wins: take 2, which leaves 20, a five each round.",
+  "scene": {
+    "heap": 22,
+    "take": [1, 2, 3, 4],
+    "moves": ["take"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 22,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 19,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "take": 4
+        },
+        "state": {
+          "left": 14,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 4
+        },
+        "state": {
+          "left": 15,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "asks": "value",
+    "witness": {
+      "leaves": 20
+    }
+  }
+}

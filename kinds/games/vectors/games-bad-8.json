@@ -1,0 +1,177 @@
+{
+  "description": "The key's table: from 1 to 8 the bad numbers are 3 and 6. A wrong mark let go, the marks in either order, and the whole table marked, which is not the goal.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "table": 8,
+    "moves": ["mark"],
+    "goal": {
+      "bad": {
+        "to": 8
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "bad": [3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "bad": [3, 6]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "bad": [4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "bad": [4, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "bad": [3, 4, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "bad": [3, 6]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "mark": 1
+        },
+        "state": {
+          "bad": [1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 2
+        },
+        "state": {
+          "bad": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 3
+        },
+        "state": {
+          "bad": [1, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 4
+        },
+        "state": {
+          "bad": [1, 2, 3, 4]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 5
+        },
+        "state": {
+          "bad": [1, 2, 3, 4, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 6
+        },
+        "state": {
+          "bad": [1, 2, 3, 4, 5, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 7
+        },
+        "state": {
+          "bad": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "mark": 8
+        },
+        "state": {
+          "bad": [1, 2, 3, 4, 5, 6, 7, 8]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": [3, 6],
+    "asks": "values",
+    "witness": {
+      "takes": {
+        "1": 1,
+        "2": 2,
+        "4": 1,
+        "5": 2,
+        "7": 1,
+        "8": 2
+      }
+    }
+  }
+}

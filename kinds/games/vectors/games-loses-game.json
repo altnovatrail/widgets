@@ -1,0 +1,121 @@
+{
+  "description": "The last one loses: one or two from 5, won by leaving 4 and then 1, which the other has to take; lost by whoever takes the last.",
+  "scene": {
+    "heap": 5,
+    "take": [1, 2],
+    "last": "loses",
+    "moves": ["take"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 5,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 3,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "answer": 1
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 1,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "other"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "left": 1,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "not-enough"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 2,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": 1
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "left": 0,
+        "turn": "child"
+      }
+    ]
+  }
+}

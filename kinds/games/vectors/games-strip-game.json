@@ -1,0 +1,133 @@
+{
+  "description": "The game along a strip from its first cell, won in two rounds, and lost.",
+  "scene": {
+    "strip": {
+      "cells": 8
+    },
+    "take": [1, 2],
+    "moves": ["take", "mark"],
+    "goal": {
+      "win": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "at": 1,
+      "turn": "child",
+      "bad": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "at": 3,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "at": 6,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "at": 8,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 1
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "at": 5,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "state": {
+          "at": 8,
+          "turn": "child",
+          "bad": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "over"
+      },
+      {
+        "move": {
+          "take": 2
+        },
+        "refused": "over"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "witness": {
+      "line": [
+        {
+          "move": {
+            "take": 1
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": 1
+        },
+        {
+          "move": {
+            "take": 2
+          },
+          "answer": null
+        }
+      ]
+    },
+    "ends": [
+      {
+        "at": 8,
+        "turn": "other",
+        "bad": []
+      }
+    ]
+  }
+}

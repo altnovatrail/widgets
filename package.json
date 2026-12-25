@@ -137,6 +137,17 @@
     "./kinds/expr/expr.schema.json": "./kinds/expr/expr.schema.json",
     "./kinds/expr/expr.handles.json": "./kinds/expr/expr.handles.json",
     "./kinds/expr/vectors/*": "./kinds/expr/vectors/*",
+    "./kinds/games": {
+      "types": "./lib/kinds/games/index.d.ts",
+      "default": "./lib/kinds/games/index.js"
+    },
+    "./kinds/games/parts": {
+      "types": "./lib/kinds/games/parts.d.ts",
+      "default": "./lib/kinds/games/parts.js"
+    },
+    "./kinds/games/games.schema.json": "./kinds/games/games.schema.json",
+    "./kinds/games/games.handles.json": "./kinds/games/games.handles.json",
+    "./kinds/games/vectors/*": "./kinds/games/vectors/*",
     "./kinds/line": {
       "types": "./lib/kinds/line/index.d.ts",
       "default": "./lib/kinds/line/index.js"

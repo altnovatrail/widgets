@@ -1,0 +1,26 @@
+{
+  "description": "Refused: a table beside a strip, and a counter past its last cell.",
+  "scene": {
+    "strip": {
+      "cells": 8,
+      "at": 8
+    },
+    "take": [1, 2],
+    "table": 8
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/table",
+        "message": "no table beside a strip, whose cells are marked"
+      },
+      {
+        "path": "/strip/at",
+        "message": "a whole number from 1 to 7"
+      }
+    ]
+  }
+}

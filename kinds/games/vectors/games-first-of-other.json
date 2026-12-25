@@ -1,0 +1,23 @@
+{
+  "description": "Refused: a first move asked, and a supposition, where the opponent begins.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "starts": "other",
+    "moves": ["take", "suppose"],
+    "goal": {
+      "first": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/moves",
+        "message": "suppose only where the learner starts"
+      }
+    ]
+  }
+}

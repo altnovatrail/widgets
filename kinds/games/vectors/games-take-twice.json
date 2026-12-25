@@ -1,0 +1,27 @@
+{
+  "description": "Refused: a number of the rule named twice, one out of the range, and a word for what the last one brings.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 1, 10],
+    "last": "draw"
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/last",
+        "message": "one of wins, loses"
+      },
+      {
+        "path": "/take/1",
+        "message": "a number named once"
+      },
+      {
+        "path": "/take/2",
+        "message": "a whole number from 1 to 9"
+      }
+    ]
+  }
+}

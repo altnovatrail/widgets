@@ -41,6 +41,7 @@ describe("a kind's bundle", () => {
       "cycle",
       "dots",
       "expr",
+      "games",
       "line",
       "logic",
       "moves",

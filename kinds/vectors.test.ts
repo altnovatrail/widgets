@@ -17,6 +17,7 @@ import { cipher } from "./cipher/index.ts";
 import { cycle } from "./cycle/index.ts";
 import { dots } from "./dots/index.ts";
 import { expr } from "./expr/index.ts";
+import { games } from "./games/index.ts";
 import { line } from "./line/index.ts";
 import { logic } from "./logic/index.ts";
 import { moves } from "./moves/index.ts";
@@ -35,6 +36,7 @@ const kinds: Readonly<Record<string, Kind<any, Json, Json>>> = {
   cycle,
   dots,
   expr,
+  games,
   line,
   logic,
   moves,

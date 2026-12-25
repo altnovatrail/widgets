@@ -1,0 +1,24 @@
+{
+  "description": "Refused: two goals at once.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "table": 8,
+    "moves": ["take", "mark"],
+    "goal": {
+      "win": true,
+      "first": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "one goal, first or bad or give or win"
+      }
+    ]
+  }
+}

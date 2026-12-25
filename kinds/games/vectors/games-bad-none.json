@@ -1,0 +1,25 @@
+{
+  "description": "Refused: a bound under which no number is bad.",
+  "scene": {
+    "heap": 8,
+    "take": [1, 2],
+    "table": 8,
+    "moves": ["mark"],
+    "goal": {
+      "bad": {
+        "to": 2
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/bad",
+        "message": "a bound with a bad number up to it"
+      }
+    ]
+  }
+}

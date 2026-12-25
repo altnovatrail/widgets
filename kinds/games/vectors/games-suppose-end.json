@@ -1,0 +1,95 @@
+{
+  "description": "Suppositions near the end: the other takes the last one, the learner's reply takes it, and the learner's own take is the last.",
+  "scene": {
+    "heap": 5,
+    "take": [1, 2, 3],
+    "moves": ["take", "suppose"]
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "left": 5,
+      "turn": "child"
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": 2
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "other"
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 3,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": 3
+        },
+        "state": {
+          "left": 0,
+          "turn": "other"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": 1
+        },
+        "refused": "over"
+      }
+    ],
+    [
+      {
+        "move": {
+          "take": 1
+        },
+        "state": {
+          "left": 3,
+          "turn": "child"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": 1
+        },
+        "state": {
+          "left": 0,
+          "turn": "child"
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

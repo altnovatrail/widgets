@@ -1,0 +1,21 @@
+{
+  "description": "Refused: a heap and a strip at once.",
+  "scene": {
+    "heap": 8,
+    "strip": {
+      "cells": 9
+    },
+    "take": [1]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "",
+        "message": "one board, heap or strip"
+      }
+    ]
+  }
+}

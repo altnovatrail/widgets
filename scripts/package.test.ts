@@ -39,6 +39,7 @@ describe("the manifest", () => {
         "cycle",
         "dots",
         "expr",
+        "games",
         "line",
         "logic",
         "moves",
@@ -78,6 +79,7 @@ describe("the manifest", () => {
         "dial",
         "dots",
         "expr",
+        "games",
         "line",
         "logic",
         "moves",
@@ -360,6 +362,14 @@ describe("the consumer", () => {
       vectors: () => ["rules-machine-what-went-in.json", "rules-machine-lost-sticker.json"],
     };
     expect(await consumerProblems(["expr"], two)).toEqual([]);
+  });
+
+  test("the tree's entry points give games, and prove its keys of a first move, the bad numbers and a win", async () => {
+    const three = {
+      ...tree,
+      vectors: () => ["games-riddle-4.json", "games-bad-8.json", "games-heap-8.json"],
+    };
+    expect(await consumerProblems(["games"], three)).toEqual([]);
   });
 
   test("the tree's entry points give logic, and prove its keys of a part and untold", async () => {

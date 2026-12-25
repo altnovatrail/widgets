@@ -7,7 +7,7 @@ Table 4 of [RUN.md](../RUN.md): what was put off on purpose, its risk, when to r
 
 ## Table 4. Technical debt
 
-Numbers are not reused: next — Д129.
+Numbers are not reused: next — Д130.
 
 | ID | Debt | From | Risk while open | When to return |
 |---|---|---|---|---|
@@ -67,3 +67,4 @@ Numbers are not reused: next — Д129.
 | Д126 | A payment of `tree` is made of coins alone (`kinds/tree/coins.ts`): a task of sacks, boxes or bags of two sizes that must make a weight exactly is laid as coins with those numbers | T1193 of spec's E62 | a task of Сам of `coins` of grade 4 on sacks shows coins its statement does not name, as the topic's own pictures do | when a task or a lesson asks the sacks themselves on the panel: a look of a kind beside its number, drawn in the holders, on the strip, in the tray and at the head of the table |
 | Д127 | `tree` draws one branch for all the branches like it by the nodes an author names in `grows` (`kinds/tree/scene.ts`), on a group of five things at most: no sign says that every other branch is alike, and no scene holds eleven players | T1193 of spec's E62 | the tasks of `enumeration` of grade 4 on up to eleven players or teams stay words or a picture | when a task of Сам asks it on the panel: a group told by its number, one thing's branch drawn and the others folded with the count of branches |
 | Д128 | Two clocks that part, of `cycle`, ask a time or the hours (`driftGoalNames` of `kinds/cycle/driftScene.ts`), not the minutes the wrong one gains or loses in an hour, read off the two faces some hours on; and one of the two is always right | T1190 of spec's E62 | a task of Сам of the lesson of clocks that asks how much a clock gains in an hour, or sets two wrong clocks side by side, is words and a picture with no key the solver proves | when a brief asks one on the panel: a goal of the minutes from the two times and the hours between them, whose wrong clock's hands stand still; a second clock's `gains` or `loses` in place of the right one's |
+| Д129 | `games` lays one heap: no second one, and no rule of any number from one of two heaps (`kinds/games/scene.ts`) | T1194 of spec's E62 | the third task of Сам in the lesson of games of grade 4 takes a rule of 1, 3 and 4, not two heaps; a task on two heaps stays words | when a brief asks two heaps: the state is two counts, up to 37 × 37 of them with a turn, within the core's limits, a take names its heap, and the table of bad numbers gives way to pairs |
