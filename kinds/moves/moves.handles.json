@@ -179,7 +179,7 @@
     },
     {
       "name": "choose",
-      "description": "Choose a number of a riddle's row under the road, as the learner does by a tap on it: a guess, which nothing judges. The one chosen before is let go, and the same again lets it go. Refused for a number the row has not, and on a scene without a row. The learner can undo it.",
+      "description": "Choose a number of a riddle's row under the road or the train, as the learner does by a tap on it: a guess, which nothing judges. The one chosen before is let go, and the same again lets it go. Refused for a number the row has not, and on a scene without a row. The learner can undo it.",
       "inputSchema": {
         "description": "The number to choose.",
         "type": "object",

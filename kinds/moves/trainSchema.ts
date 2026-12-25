@@ -1,7 +1,7 @@
 // What the schema of moves says of a train: its length, its pace and what it passes, its goals, its
 // move and its state, and what holds between their members.
-import { closed, type Schema, whole } from "./schemaParts.js";
-import { maxSeconds } from "./train.js";
+import { closed, having, partly, type Schema, whole, words } from "./schemaParts.js";
+import { longLooks, maxSeconds, pointLooks } from "./train.js";
 import { longs, maxPace, maxPlaces, maxTimes, maxWay, minPlaces } from "./trainScene.js";
 
 export const trainSchema: Schema = closed(
@@ -18,6 +18,20 @@ export const trainSchema: Schema = closed(
       1,
       maxWay,
     ),
+    look: {
+      description:
+        "What it passes, as the panel draws and names it: a bridge or a tunnel where the scene gives the length bridge, the first where left out; else a post or a tree, the first where left out. The parts, the goals and the length keep the names of a bridge and of a post.",
+      enum: [...longLooks, ...pointLooks],
+    },
+    letters: {
+      description:
+        "The letters a task names the place by, in the lesson's language, written beside it: the two ends of the bridge or the tunnel, the one the train comes to first, or the one of the post or the tree; none where left out.",
+      type: "array",
+      items: words("A letter.", 1),
+      minItems: 1,
+      maxItems: 2,
+      uniqueItems: true,
+    },
     places: {
       description:
         "Places on the way to pick one among, each in metres from where the front stands at first, drawn as flags with no number; none where left out. They are the parts place-1, place-2, … from the left, whatever order they are given in.",
@@ -39,6 +53,35 @@ export const trainGoalSchemas: { readonly [goal: string]: Schema } = {
     enum: [...longs],
   },
 };
+
+/** What the condition says of what the train passes: its looks and how many letters it has. */
+const passed = (description: string, looks: readonly string[], letters: number): Schema => ({
+  description,
+  properties: {
+    train: partly({
+      description,
+      properties: {
+        look: { description: "Its look.", enum: [...looks] },
+        letters: { description: "Its letters.", minItems: letters, maxItems: letters },
+      },
+    }),
+  },
+});
+
+export const trainRules: readonly Schema[] = [
+  {
+    description:
+      "A bridge and a tunnel have a length and two ends; a post and a tree have neither.",
+    if: {
+      description: "A train that passes what has a length.",
+      properties: { train: partly(having("With a length to go over.", ["bridge"])) },
+      required: ["train"],
+    },
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: passed("A bridge or a tunnel.", longLooks, 2),
+    else: passed("A post or a tree.", pointLooks, 1),
+  },
+];
 
 export const secondSchema: Schema = {
   description:

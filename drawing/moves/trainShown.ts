@@ -1,23 +1,27 @@
 // What a state of a train lays on the panel, worked out with no DOM over its layout: the train where
-// its seconds have brought it, the bridge or the post it passes, a dot where its front stood at each
-// second, each length on its arrow, places on its way, and the tutor's showing of the whole way, the
+// its seconds have brought it, the bridge or the post it passes with the letters it is named by, a
+// dot where its front stood at each second, each length on its arrow, places on its way, and the tutor's showing of the whole way, the
 // train drawn once more where it is just off; and every part of them with its label and what it
 // shows. The log beside them is the one every mode writes, shown.ts's.
-import { type State, secondOf } from "../../kinds/moves/kind.js";
+import { chosenOf, type State, secondOf } from "../../kinds/moves/kind.js";
 import { BRIDGE, lengthPart, POST, placePart, SECOND, TRAIN } from "../../kinds/moves/parts.js";
-import { frontAt, restAt, wayOf } from "../../kinds/moves/train.js";
+import { frontAt, restAt, type Train, wayOf } from "../../kinds/moves/train.js";
 import { type Long, longs, type TrainScene } from "../../kinds/moves/trainScene.js";
+import { reckon } from "../cards/picture.js";
 import type { Box } from "../frame.js";
 import { circle, rect } from "../line/shapes.js";
-import { ASKED, gapArrow, type Item, type Over, roomed, type Told } from "./items.js";
+import { ASKED, gapArrow, type Item, type Over, optionItems, roomed, type Told } from "./items.js";
 import type { LaidTrain, TrainSizes } from "./trainLayout.js";
-import { alongAt, stretch, trainBox } from "./trainLayout.js";
+import { alongAt, POLE, stretch, trainBox } from "./trainLayout.js";
 import {
   bridgeFigures,
   flagFigures,
+  levelFigure,
   postFigures,
   railFigure,
   trainFigures,
+  treeAt,
+  tunnelFigures,
 } from "./trainPictures.js";
 import { metres, trainPace, trainSaid, waySaid } from "./trainText.js";
 
@@ -62,15 +66,41 @@ function lengthBox(
   return roomAbout(middle, row, s.lengthRoom, width);
 }
 
-/** A flag's box: its head over the train's row, its pole down to the rails. */
-function flagBox(l: LaidTrain, place: number, s: TrainSizes): Box {
-  const top = l.train.y + l.train.height - s.flag - l.train.height * 0.6;
-  return {
-    x: alongAt(l, place) - s.flag / 2,
-    y: top,
-    width: s.flag,
-    height: l.train.y + l.train.height - top,
-  };
+/** A flag's box, to the right of its pole: its cloth over the train's row, down to the rails. */
+const flagBox = (l: LaidTrain, place: number, s: TrainSizes): Box => ({
+  x: alongAt(l, place) + POLE,
+  y: l.over.y,
+  width: s.flag,
+  height: l.bridge.y - l.over.y,
+});
+
+/** The tree's box, under the rails about where the front stands at first. */
+function treeBox(l: LaidTrain): Box {
+  const side = l.bridge.height + l.under.height - 4;
+  return { x: l.start - side / 2, y: l.bridge.y + 4, width: side, height: side };
+}
+
+/** What the train passes, behind it: the bridge or the tunnel; and before it, the post or the tree. */
+function passedItems({ look, bridge }: Train, l: LaidTrain): readonly [Item[], Item[]] {
+  // Under the arrow of the train's length, whose end stands here at first.
+  const top = l.train.y;
+  if (bridge === null) {
+    if (look === "post") return [[], postFigures(l.start, top, l.bridge.y + l.bridge.height)];
+    return [[], [treeAt(treeBox(l)), levelFigure(l.start, top, l.bridge.y)]];
+  }
+  const own = (row: Box): Box => stretch(l, row, 0, bridge);
+  if (look === "bridge") return [bridgeFigures(own(l.bridge)), []];
+  return [tunnelFigures(own(l.roof), own(l.train), own(l.bridge)), []];
+}
+
+/** The letters of what the train passes: beyond the two ends of a bridge, or beside a post. */
+function letterItems({ letters, look, bridge }: Train, l: LaidTrain, s: TrainSizes): Item[] {
+  const width = 1.4 * s.lengthSize;
+  const beside = look === "tree" ? treeBox(l).width / 2 : 4;
+  const xs = bridge === null ? [l.start + beside] : [l.start - width - 2, alongAt(l, bridge) + 2];
+  return letters.map((letter, i) =>
+    roomed("letter", { ...l.bridge, x: xs[i] as number, width }, s.lengthSize, letter),
+  );
 }
 
 /** Everything of the picture, back to front, the button aside. */
@@ -88,20 +118,17 @@ export function trainItems(
   const front = frontAt(train, second);
   const box = trainBox(l, train, front);
   const items: Item[] = [roomed("pace", l.pace, s.size, trainPace(train, lang))];
-  if (train.bridge !== null) {
-    items.push(...bridgeFigures(stretch(l, l.bridge, 0, train.bridge)));
-  }
-  items.push(railFigure(l.bridge));
+  const [behind, before] = passedItems(train, l);
+  items.push(...behind, railFigure(l.bridge));
   if (over.showing?.way === true) items.push(...wayItems(scene, l, s, over));
-  items.push(...trainFigures(box));
-  if (train.bridge === null) {
-    items.push(...postFigures(l.start, l.train.y - 8, l.bridge.y + l.bridge.height));
-  }
+  items.push(...trainFigures(box), ...before, ...letterItems(train, l, s));
   for (let at = 0; at <= Math.floor(second); at++) {
     items.push(circle("step", alongAt(l, frontAt(train, at)), l.bridge.y + 1.5, 2.5));
   }
   train.places.forEach((place, i) => {
-    if (!over.hidden.has(placePart(i + 1))) items.push(...flagFigures(flagBox(l, place, s)));
+    if (!over.hidden.has(placePart(i + 1))) {
+      items.push(...flagFigures(alongAt(l, place), flagBox(l, place, s)));
+    }
   });
   const long = (of: Long, metresLong: number, from: number, at: "top" | "bottom"): Item[] => {
     const room = lengthBox(scene, l, of, front, s, width);
@@ -110,13 +137,20 @@ export function trainItems(
     const look = asks ? "gap asked" : known;
     const line = at === "top" ? room.y + 4 : room.y + room.height - 4;
     const text = { ...room, y: at === "top" ? room.y + 8 : room.y, height: room.height - 8 };
+    const words = metres(asks ? ASKED : metresLong, lang);
+    // The train's length goes past the flags' cloths, so it has a ground of its own there.
+    const wide = Math.min(text.width, reckon(words) * s.lengthSize + 6);
+    const ground = { ...text, x: text.x + (text.width - wide) / 2, width: wide };
+    const past = of === "train" && train.places.length > 0;
     return [
+      ...(past ? [rect("gap-pill", ground.x, ground.y, wide, ground.height, 4)] : []),
       gapArrow(alongAt(l, from), alongAt(l, from + metresLong), line, 4),
-      roomed(look, text, s.lengthSize, metres(asks ? ASKED : metresLong, lang)),
+      roomed(look, text, s.lengthSize, words),
     ];
   };
   items.push(...long("train", train.length, front - train.length, "bottom"));
   if (train.bridge !== null) items.push(...long("bridge", train.bridge, 0, "top"));
+  items.push(...optionItems(l.options, chosenOf(scene, state)));
   return items;
 }
 
@@ -178,12 +212,18 @@ export function trainParts(
     [lengthPart("train"), told("train", train.length)],
   ]);
   if (train.bridge === null) {
-    const box = { ...l.train, x: l.start, y: l.train.y - 8, width: 0 };
-    const height = l.bridge.y + l.bridge.height - box.y;
-    parts.set(POST, { label: w.post, look: "", box: atLeast({ ...box, height }) });
+    const { y } = l.train;
+    const tree = treeBox(l);
+    const box =
+      train.look === "tree"
+        ? { ...tree, y, height: tree.y + tree.height - y }
+        : { x: l.start, y, width: 0, height: l.bridge.y + l.bridge.height - y };
+    parts.set(POST, { label: w.passed, look: "", box: atLeast(box) });
   } else {
-    const box = atLeast(stretch(l, l.bridge, 0, train.bridge));
-    parts.set(BRIDGE, { label: w.bridge, look: "", box });
+    const row = { ...l.bridge, y: train.look === "tunnel" ? l.roof.y : l.bridge.y };
+    const height = l.bridge.y + l.bridge.height - row.y;
+    const box = atLeast(stretch(l, { ...row, height }, 0, train.bridge));
+    parts.set(BRIDGE, { label: w.passed, look: "", box });
     parts.set(lengthPart("bridge"), told("bridge", train.bridge));
   }
   train.places.forEach((place, i) => {

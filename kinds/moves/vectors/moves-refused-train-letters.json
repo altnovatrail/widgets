@@ -1,0 +1,22 @@
+{
+  "description": "A bridge whose two ends have one letter.",
+  "scene": {
+    "train": {
+      "length": 90,
+      "speed": 30,
+      "bridge": 180,
+      "letters": ["A", "A"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/letters",
+        "message": "two different letters"
+      }
+    ]
+  }
+}

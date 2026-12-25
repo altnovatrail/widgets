@@ -4,7 +4,8 @@
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
-import type { StagePart } from "../panel.js";
+import { chosenRing, type LaidPill, type StagePart } from "../panel.js";
+import type { Numbered } from "./layout.js";
 import type { LaidLog, LogSizes } from "./logLayout.js";
 import type { Moment } from "./motion.js";
 import type { Showing } from "./showings.js";
@@ -39,6 +40,17 @@ export const roomed = (look: string, box: Box, size: number, text: string): Room
   roomed: words(look, box.x + box.width / 2, box.y + box.height / 2, size, text),
   room: box.width,
 });
+
+/** The numbers of a riddle's row, the one chosen ringed. */
+export const optionItems = (
+  options: readonly LaidPill<Numbered>[],
+  chosen: number | null,
+): Item[] =>
+  options.flatMap(({ option, box, size }) => [
+    rect("option", box.x, box.y, box.width, box.height, box.height / 2),
+    roomed("option-face", box, size, option.label),
+    ...(option.number === chosen ? [chosenRing(box, box.height / 2)] : []),
+  ]);
 
 /** The sign of a number not known yet, or hidden by a lesson's step. */
 export const ASKED = "?";

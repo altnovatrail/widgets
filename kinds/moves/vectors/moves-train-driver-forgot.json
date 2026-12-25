@@ -1,0 +1,38 @@
+{
+  "description": "A task of Сам: how long a train is that is off a bridge of 260 metres after 14 seconds, 30 metres a second. The front goes 420 metres, of which 160 are the train's, written as a question mark; nothing runs.",
+  "scene": {
+    "train": {
+      "length": 160,
+      "speed": 30,
+      "bridge": 260
+    },
+    "log": 1,
+    "goal": {
+      "length": "train"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 14
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 160,
+    "asks": "value",
+    "witness": {
+      "second": 14
+    }
+  }
+}

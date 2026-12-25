@@ -2,12 +2,12 @@
 // mark of the pen and a lesson's step name. Of jugs: the tap, each jug with the number of litres
 // under it, the sink. Of a road: each mover, the gap between them and the button of a minute. Of
 // each the log, its lines counted from the top, the first the state before any move, and in each
-// line its numbers; or, where the scene tells two ways, the log of each. Of a road with a riddle's
-// row the numbers of the row stand in place of the button and the log. Of a river: the two banks,
+// line its numbers; or, where the scene tells two ways, the log of each. Of a road or a
+// train with a riddle's row the numbers of the row stand in place of the button and the log. Of a river: the two banks,
 // the boat, each rider with a place of its own among those of its sort, and the button that
 // crosses; of things turned over each of them, counted from the left, and the button that turns;
 // and in a line of their logs who stood where and who crossed, or the row and how many stand up. Of
-// a train: it, the bridge or the post it passes, the number of each length, places on its way and
+// a train: it, the bridge or the post it passes, a tunnel and a tree by the same names, the number of each length, places on its way and
 // the button of a second. They follow the scene alone, never the state or the layout. A lesson's
 // step may hide a number, so that a child finds it: of a jug, of the gap, of a length, of a line,
 // or a line's every number; and the places on a train's way.
@@ -114,8 +114,12 @@ export const wayLines = (scene: Scene): number =>
 export const numberHidden = (hidden: ReadonlySet<string>, line: number, column: string): boolean =>
   hidden.has(linePart(line)) || hidden.has(numberPart(line, column));
 
+/** The numbers of a riddle's row; none where the scene lays none. */
+const guesses = (box: readonly number[] | null): Part[] =>
+  (box ?? []).map((n) => ({ id: optionPart(n), of: "option", number: n }));
+
 /** The train, what it passes with their lengths, the places on its way and the button. */
-const passing = ({ train, second }: TrainScene): Part[] => [
+const passing = ({ train, box, second }: TrainScene): Part[] => [
   { id: TRAIN, of: "train" },
   { id: lengthPart("train"), of: "length", long: "train" },
   ...(train.bridge === null
@@ -125,6 +129,7 @@ const passing = ({ train, second }: TrainScene): Part[] => [
         { id: lengthPart("bridge"), of: "length", long: "bridge" } as const,
       ]),
   ...train.places.map((_, i): Part => ({ id: placePart(i + 1), of: "place", place: i + 1 })),
+  ...guesses(box),
   ...(second ? [{ id: SECOND, of: "second" } as const] : []),
 ];
 
@@ -134,7 +139,7 @@ const pictured = (scene: Scene): Part[] => {
     return [
       ...scene.road.movers.map(({ id }): Part => ({ id: moverPart(id), of: "mover", mover: id })),
       { id: GAP, of: "gap" },
-      ...(scene.box ?? []).map((n): Part => ({ id: optionPart(n), of: "option", number: n })),
+      ...guesses(scene.box),
       ...(scene.minute ? [{ id: MINUTE, of: "minute" } as const] : []),
     ];
   }
@@ -173,7 +178,7 @@ function logged(scene: Scene): Part[] {
       ),
     ]);
   }
-  if (scene.mode === "road" && scene.box !== null) return [];
+  if ((scene.mode === "road" || scene.mode === "train") && scene.box !== null) return [];
   const all: Part[] = [{ id: LOG, of: "log" }];
   for (let line = 0; line <= scene.log; line++) {
     all.push({ id: linePart(line), of: "line", line, way: null });

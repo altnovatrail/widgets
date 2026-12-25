@@ -1,13 +1,13 @@
 {
-  "description": "The lesson's fork: a train of 100 metres over a bridge of 300, 20 metres a second. After 15 seconds, the train taken for a point, all of it is still on the bridge; after 20 it is off.",
+  "description": "The lesson's fork: a train of 100 metres over a bridge of 300, 25 metres a second. After 12 seconds, the train taken for a point, all of it is still on the bridge; after 8, its length taken away, even its front is; after 16 it is off.",
   "scene": {
     "train": {
       "length": 100,
-      "speed": 20,
+      "speed": 25,
       "bridge": 300
     },
     "moves": ["second"],
-    "log": 5,
+    "log": 2,
     "goal": {
       "off": true
     }
@@ -23,10 +23,10 @@
     [
       {
         "move": {
-          "second": 15
+          "second": 12
         },
         "state": {
-          "second": 15
+          "second": 12
         },
         "goal": false
       }
@@ -34,31 +34,30 @@
     [
       {
         "move": {
-          "second": 20
+          "second": 16
         },
         "state": {
-          "second": 20
+          "second": 16
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "second": 8
+        },
+        "state": {
+          "second": 8
+        },
+        "goal": false
       }
     ]
   ],
   "proof": {
-    "key": 20,
+    "key": 16,
     "witness": {
       "path": [
-        {
-          "second": 1
-        },
-        {
-          "second": 1
-        },
-        {
-          "second": 1
-        },
-        {
-          "second": 1
-        },
         {
           "second": 1
         },
@@ -111,7 +110,7 @@
     },
     "ends": [
       {
-        "second": 20
+        "second": 16
       }
     ]
   }

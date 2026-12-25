@@ -1,5 +1,5 @@
 // What the reading of every mode of moves shares: an ID and a text, what a tap plays, the one goal
-// named, the lines of the log and two ways told side by side. Each reader takes a value and where
+// named, the lines of the log, two ways told side by side and a riddle's row of numbers. Each reader takes a value and where
 // it stands in the scene, adds an error for each thing wrong with it, and gives the value read.
 import { array, integer, object, pointer, string } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
@@ -18,6 +18,11 @@ export const twoWays = 2;
 export const minLog = 1;
 export const maxLog = 12;
 export const usualLog = 6;
+
+/** The numbers of a riddle's row: the fewest, the most, and the greatest of them. */
+export const minBox = 2;
+export const maxBox = 6;
+export const maxNumber = 10_000;
 
 /** A way told by the scene: its title, its moves, and what they leave, the scene's own first. */
 export interface Told<Move, At> {
@@ -160,6 +165,29 @@ export function readWays<Move, At>(
     }
   }
   return ways.length < twoWays ? undefined : ways;
+}
+
+/** The row of numbers of a riddle, each once, beside no move, no log and no goal. */
+export function readBox(
+  input: { readonly [member: string]: unknown },
+  errors: SceneError[],
+): readonly number[] | undefined {
+  const items = array(input.box, "/box", errors, minBox, maxBox);
+  for (const name of ["moves", "log", "goal"]) {
+    if (input[name] !== undefined) {
+      errors.push({ path: `/${name}`, message: `no ${name} beside a row of numbers to guess` });
+    }
+  }
+  const before = errors.length;
+  const box = new Set<number>();
+  for (const [i, item] of (items ?? []).entries()) {
+    const at = pointer("/box", i);
+    const n = integer(item, at, errors, 0, maxNumber);
+    if (n === undefined) continue;
+    if (box.has(n)) errors.push({ path: at, message: "a number named once" });
+    box.add(n);
+  }
+  return items === undefined || errors.length > before ? undefined : [...box];
 }
 
 /** How many lines the log keeps room for beside its first: the scene's, or what its told moves need. */

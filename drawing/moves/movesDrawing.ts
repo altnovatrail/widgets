@@ -204,7 +204,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     if (now === undefined || l === undefined) return;
     const parts = this.shown(now, l);
     const log = l.logs.find(({ box }) => box === target.box) ?? l.logs[0];
-    // A riddle's road keeps no log: the number chosen or let go is said.
+    // A riddle keeps no log: the number chosen or let go is said.
     if (log === undefined) {
       this.tell(cursorSaid(parts.find(({ id }) => id === target.id)), false);
       return;
@@ -237,7 +237,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
     const chosen = scene.mode === "boat" ? [] : (this.chosen ?? []);
     return {
       ...this.#named(scene),
-      keys: scene.mode === "road" && scene.box !== null ? words.numberKeys : words.keys,
+      keys: isTimed(scene) && scene.box !== null ? words.numberKeys : words.keys,
       figures: [
         ...shownItems(view, l, over).map((item) => this.#laid(item)),
         ...chosen.flatMap((id) => {
@@ -264,7 +264,10 @@ export class MovesDrawing extends ShowingPanelDrawing<
       if (scene.mode === "boat") return { label: scene.ways === null ? w.river : w.riverWays };
       return { label: scene.ways === null ? w.row : w.rowWays };
     }
-    if (scene.mode === "train") return { label: trainSaid(scene.train, this.lang).panel };
+    if (scene.mode === "train") {
+      const w = trainSaid(scene.train, this.lang);
+      return { label: scene.box === null ? w.panel : w.riddle };
+    }
     if (scene.mode === "jugs") return { label: scene.ways === null ? words.jugs : words.ways };
     return { label: scene.box === null ? roadSaid(scene.unit, this.lang).road : words.riddle };
   }

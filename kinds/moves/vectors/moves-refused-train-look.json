@@ -1,0 +1,31 @@
+{
+  "description": "A post drawn as a tunnel, which has a length, and named by two letters; and a row with a number twice.",
+  "scene": {
+    "train": {
+      "length": 80,
+      "speed": 20,
+      "look": "tunnel",
+      "letters": ["A", "B"]
+    },
+    "box": [4, 4]
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/train/look",
+        "message": "one of post, tree"
+      },
+      {
+        "path": "/train/letters",
+        "message": "an array of exactly 1 items"
+      },
+      {
+        "path": "/box/1",
+        "message": "a number named once"
+      }
+    ]
+  }
+}

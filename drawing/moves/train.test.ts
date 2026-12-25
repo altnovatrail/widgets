@@ -6,6 +6,7 @@ import { describe, expect, test } from "vitest";
 import type { Move } from "../../kinds/moves/kind.ts";
 import type { TrainScene } from "../../kinds/moves/trainScene.ts";
 import type { Box } from "../frame.ts";
+import { markBox } from "../panel.ts";
 import { act, barWords, movedParts, refused, states, undoes } from "./gesture.ts";
 import type { Item, Over } from "./items.ts";
 import { layout } from "./layout.ts";
@@ -14,7 +15,7 @@ import type { Seen } from "./rows.ts";
 import { answerShown, joined, NOTHING, nextShown, type Showing, wayShown } from "./showings.ts";
 import { answered, partsOf, showingMarks, shownItems, targetsOf } from "./shown.ts";
 import type { LaidTrain } from "./trainLayout.ts";
-import { alongAt, trainBox } from "./trainLayout.ts";
+import { alongAt, POLE, trainBox } from "./trainLayout.ts";
 import { bridgeFigures, carriages, trainFigures } from "./trainPictures.ts";
 import {
   named,
@@ -30,8 +31,18 @@ import {
 } from "./vectors.fixture.ts";
 
 const second = (n: number): Move => ({ second: n });
-const key = rail("moves-train-key");
-const riddle = rail("moves-train-riddle");
+const key = sceneOf({
+  train: { length: 90, speed: 30, bridge: 180 },
+  moves: ["second"],
+  log: 5,
+  goal: { off: true },
+}) as TrainScene;
+const post = rail("moves-train-box");
+const guess = rail("moves-train-riddle");
+const flags = rail("moves-train-key");
+const tree = rail("moves-train-past-tree");
+const park = rail("moves-train-park-bridge");
+const tunnel = rail("moves-train-tunnel");
 const places = rail("moves-train-places");
 const bridgeAsked = rail("moves-train-bridge-asked");
 const lengthAsked = rail("moves-train-length-asked");
@@ -80,7 +91,7 @@ describe("a train on its way", () => {
 
   test("is drawn with its last carriage apart from the others, on two at the least", () => {
     const row = laid(key).train;
-    const long = trainFigures(trainBox(laid(riddle), riddle.train, 0));
+    const long = trainFigures(trainBox(laid(post), post.train, 0));
     expect(long.filter(({ look }) => look === "train-last")).toHaveLength(1);
     expect(long.filter(({ look }) => look === "train-engine")).toHaveLength(1);
     expect(carriages({ ...row, width: 10 })).toBe(2);
@@ -96,10 +107,10 @@ describe("a train on its way", () => {
     expect(arches(200)).toBeGreaterThan(2);
     expect(count(items(seenOf(key)), "bridge")).toBe(1);
     expect(count(items(seenOf(key)), "post")).toBe(0);
-    expect(count(items(seenOf(riddle)), "bridge")).toBe(0);
-    expect(count(items(seenOf(riddle)), "post")).toBe(1);
-    expect(part(seenOf(riddle), "post", { lang: "ru" })).toMatchObject({ label: "столб" });
-    expect(part(seenOf(riddle), "bridge")).toBeUndefined();
+    expect(count(items(seenOf(post)), "bridge")).toBe(0);
+    expect(count(items(seenOf(post)), "post")).toBe(1);
+    expect(part(seenOf(post), "post", { lang: "ru" })).toMatchObject({ label: "столб" });
+    expect(part(seenOf(post), "bridge")).toBeUndefined();
   });
 
   test("goes between two seconds at one pace, never longer than the most", () => {
@@ -122,7 +133,7 @@ describe("what a train is told in", () => {
       "Поезд: 30 м в секунду →",
     ]);
     expect(textsOf(items(seenOf(key)), "gap")).toEqual(["90 m", "180 m"]);
-    expect(textsOf(items(seenOf(riddle), { lang: "ru" }), "gap")).toEqual(["80 м"]);
+    expect(textsOf(items(seenOf(post), { lang: "ru" }), "gap")).toEqual(["80 м"]);
   });
 
   test("and a log of how far its front has gone and how much is not off yet", () => {
@@ -133,7 +144,7 @@ describe("what a train is told in", () => {
     // Six lines are in sight, the seventh second on the last of them; all of the train is still to
     // get off while its front is on the bridge, the sixth second among them.
     expect(textsOf(all, "num").slice(-6)).toEqual(["150", "90", "180", "90", "210", "60"]);
-    expect(textsOf(items(gone(riddle, 1), { lang: "ru" }), "log-head")).toEqual([
+    expect(textsOf(items(gone(post, 1), { lang: "ru" }), "log-head")).toEqual([
       ...["с", "поезд прошёл", "ещё не прошло"],
     ]);
     expect(part(at, "log.5")?.look).toBe("210 m, 60 m");
@@ -156,18 +167,132 @@ describe("what a train is told in", () => {
   test("the places on its way, one tapped by the platform, gone where a step hides them", () => {
     const l = laid(places);
     const seen = seenOf(places);
-    const middle = (id: string) => {
-      const box = part(seen, id)?.box as Box;
-      return box.x + box.width / 2;
-    };
     [180, 225, 270].forEach((metres, i) => {
-      expect(middle(`place-${i + 1}`)).toBeCloseTo(alongAt(l, metres));
+      const box = part(seen, `place-${i + 1}`)?.box as Box;
+      expect(box.x - POLE).toBeCloseTo(alongAt(l, metres));
     });
     expect(part(seen, "place-2", { lang: "ru" })?.label).toBe("место 2");
     expect(count(items(seen), "flag")).toBe(3);
     const hidden = new Set(["place-3"]);
     expect(count(items(seen, { hidden }), "flag")).toBe(2);
     expect(part(seen, "place-3", { hidden })).toBeUndefined();
+  });
+});
+
+describe("a flag at a place of the way", () => {
+  test.each(WIDTHS)("leaves the train that came to it clear, ringed too, %s wide", (width) => {
+    const l = layout(flags, width);
+    const at = partsOf(gone(flags, 9), l, PLAIN);
+    const box = (id: string) => at.find((p) => p.id === id)?.box as Box;
+    const nose = box("train").x + box("train").width;
+    expect(nose).toBeCloseTo(alongAt(l.train as LaidTrain, 270));
+    const ring = markBox({ id: "place-3", kind: "highlight" }, box("place-3"), l);
+    // The ring's line, 2.5 wide about its edge, is past the nose and the end of the length's arrow.
+    expect(ring.x - 1.25).toBeGreaterThan(nose);
+    expect(ring.x + ring.width).toBeLessThanOrEqual(width);
+  });
+
+  test("leaves the train's length readable as it goes past one, on a ground of its own", () => {
+    const all = items(gone(flags, 5));
+    const at = (look: string) =>
+      all.findIndex(
+        (item) => ("roomed" in item ? item.roomed.look : "look" in item && item.look) === look,
+      );
+    const ground = all[at("gap-pill")] as unknown as Box;
+    expect(at("gap-pill")).toBeGreaterThan(at("flag"));
+    expect(at("gap-pill")).toBeLessThan(at("gap"));
+    expect(ground.width).toBeGreaterThan(20);
+    expect(count(items(gone(key, 5)), "gap-pill")).toBe(0);
+  });
+
+  test.each(WIDTHS)("is a target 24 by 24 with room to the next, %s wide", (width) => {
+    for (const scene of [flags, places]) {
+      const boxes = partsOf(seenOf(scene), layout(scene, width), PLAIN)
+        .filter(({ id }) => id.startsWith("place-"))
+        .map(({ box }) => box);
+      boxes.forEach((box, i) => {
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+        const next = boxes[i + 1];
+        if (next !== undefined) expect(next.x - box.x - box.width).toBeGreaterThan(6);
+      });
+    }
+  });
+});
+
+describe("what a train passes besides", () => {
+  const looks = (scene: TrainScene) =>
+    new Set(items(seenOf(scene)).flatMap((item) => ("look" in item ? [item.look] : [])));
+
+  test("a tree under the rails, its middle's line over them, by the post's part", () => {
+    const seen = seenOf(tree);
+    expect([looks(tree).has("tree-line"), looks(tree).has("post")]).toEqual([true, false]);
+    const l = laid(tree);
+    const box = part(seen, "post")?.box as Box;
+    expect(box.x + box.width / 2).toBeCloseTo(l.start);
+    expect(box.y + box.height).toBeLessThanOrEqual(l.note.y);
+    expect(part(seen, "post")?.label).toBe("tree A");
+    expect(part(seen, "post", { lang: "ru" })?.label).toBe("дерево A");
+    expect(refused(tree, "off", "en")).toBe("The whole train is past the tree.");
+    expect(refused(tree, "off", "ru")).toBe("Весь поезд уже прошёл мимо дерева.");
+  });
+
+  test("a tunnel cut open, told in words of its own, by the bridge's parts", () => {
+    const seen = seenOf(tunnel);
+    expect([looks(tunnel).has("tunnel-in"), looks(tunnel).has("bridge")]).toEqual([true, false]);
+    const l = laid(tunnel);
+    const box = part(seen, "bridge")?.box as Box;
+    // It stands round the train, clear of the arrow of the train's length over it.
+    expect(box.y).toBeLessThan(l.train.y);
+    expect(box.y).toBeGreaterThanOrEqual(l.over.y + l.over.height);
+    expect(part(seen, "bridge")?.label).toBe("tunnel A–B");
+    expect(part(seen, "bridge-length", { lang: "ru" })?.label).toBe("длина туннеля");
+    expect(textsOf(items(seen), "log-head").at(-1)).toBe("not out yet");
+    expect(textsOf(items(seen, { lang: "ru" }), "log-head").at(-1)).toBe("ещё не вышло");
+    expect(refused(tunnel, "off", "en")).toBe("The whole train is out of the tunnel.");
+    expect(refused(tunnel, "off", "ru")).toBe("Весь поезд уже вышел из туннеля.");
+  });
+
+  test.each(WIDTHS)("its letters beside it, off the bridge and the tree, %s wide", (width) => {
+    const letters = (scene: TrainScene) =>
+      shownItems(seenOf(scene), layout(scene, width), PLAIN).flatMap((item) =>
+        "roomed" in item && item.roomed.look === "letter" && item.roomed.el === "text"
+          ? [{ text: item.roomed.text, from: item.roomed.x - item.room / 2, room: item.room }]
+          : [],
+      );
+    const l = laid(park, width);
+    const [a, b] = letters(park);
+    expect([a?.text, b?.text]).toEqual(["A", "B"]);
+    expect((a?.from ?? 0) + (a?.room ?? 0)).toBeLessThan(l.start);
+    expect(a?.from).toBeGreaterThanOrEqual(0);
+    expect(b?.from).toBeGreaterThan(alongAt(l, 90));
+    expect((b?.from ?? 0) + (b?.room ?? 0)).toBeLessThanOrEqual(width);
+    expect(letters(tree).map(({ text }) => text)).toEqual(["A"]);
+    expect(letters(tree)[0]?.from).toBeGreaterThan(laid(tree, width).start);
+    expect(letters(key)).toEqual([]);
+  });
+});
+
+describe("a riddle's row under a train", () => {
+  test("lays its numbers in place of the button and the log, the one chosen ringed and said", () => {
+    const seen = seenOf(guess, [{ choose: 4 }]);
+    const all = items(seen);
+    expect(textsOf(all, "option-face")).toEqual(["1", "4", "20", "60"]);
+    expect(["option-chosen", "log", "button"].map((look) => count(all, look))).toEqual([1, 0, 0]);
+    expect(part(seen, "number-4")).toMatchObject({ label: "4", look: "chosen" });
+    expect(part(seen, "number-20")?.look).toBe("");
+    const l = layout(guess, PHONE);
+    expect(targetsOf(seen, l).map(({ id }) => id)).toEqual([
+      ...["number-1", "number-4", "number-20", "number-60"],
+    ]);
+    expect(l.logs).toEqual([]);
+    expect(l.height).toBeLessThan(230);
+  });
+
+  test("is chosen from by a tap, with nothing to undo and no word under the panel", () => {
+    expect(act(guess, "number-20", undefined, "en")).toEqual({ move: { choose: 20 } });
+    expect([undoes(guess), barWords(guess, "en")]).toEqual([false, []]);
+    expect(motion(guess, seenOf(guess), seenOf(guess, [{ choose: 4 }]))).toBeUndefined();
+    expect(answerShown(seenOf(guess), noSolver)).toBe("no-goal");
   });
 });
 
@@ -186,7 +311,7 @@ describe("the button of a second", () => {
 
   test("says that the whole train is off, and nothing else", () => {
     expect(refused(key, "off", "en")).toBe("The whole train is off the bridge.");
-    expect(refused(riddle, "off", "ru")).toBe("Весь поезд уже прошёл мимо столба.");
+    expect(refused(post, "off", "ru")).toBe("Весь поезд уже прошёл мимо столба.");
     expect(refused(key, "malformed", "en")).toBe("");
     expect(barWords(key, "en")).toEqual(["The whole train is off the bridge."]);
     expect(barWords(places, "en")).toEqual([]);
@@ -202,9 +327,7 @@ describe("the tutor's showings of a train", () => {
     const ghost = all.find((item) => "look" in item && item.look === "way-end") as unknown as Box;
     expect(ghost.x).toBeCloseTo(alongAt(laid(key), 180));
     expect(count(items(seenOf(key)), "way-end")).toBe(0);
-    expect(textsOf(items(seenOf(riddle), { ...over, lang: "ru" }), "minute-said")).toEqual([
-      "80 м",
-    ]);
+    expect(textsOf(items(seenOf(post), { ...over, lang: "ru" }), "minute-said")).toEqual(["80 м"]);
   });
 
   test("keep a length asked a question mark in the way", () => {

@@ -30,7 +30,7 @@ import { gapAt, gone } from "../../kinds/moves/road.js";
 import type { JugScene, RoadScene, Scene, TrainScene } from "../../kinds/moves/scene.js";
 import type { Box } from "../frame.js";
 import { circle, type Drawn, rect } from "../line/shapes.js";
-import { type Aimed, chosenRing, type StagePart } from "../panel.js";
+import type { Aimed, LaidPill, StagePart } from "../panel.js";
 import type { Mark } from "../solver.js";
 import {
   ASKED,
@@ -39,12 +39,21 @@ import {
   type Item,
   indexBox,
   type Over,
+  optionItems,
   roomed,
   type Told,
   tableItems,
   titleItems,
 } from "./items.js";
-import { type LaidJug, type LaidRoad, type Layout, middleAt, SIZES, TARGET } from "./layout.js";
+import {
+  type LaidJug,
+  type LaidRoad,
+  type Layout,
+  middleAt,
+  type Numbered,
+  SIZES,
+  TARGET,
+} from "./layout.js";
 import { cellBox, type LaidLog, signBoxes } from "./logLayout.js";
 import { jugFigures, jugSign, moverAt, sinkAt, tapAt, waterFigures } from "./pictures.js";
 import {
@@ -339,13 +348,7 @@ function roadItems(scene: RoadScene, state: State, l: Layout, over: Over): Item[
   if (road.button !== null) {
     items.push(...buttonItems(road.button, s.buttonSize, roadSaid(scene.unit, lang).button));
   }
-  const chosen = chosenOf(scene, state);
-  for (const { option, box, size } of road.options) {
-    items.push(rect("option", box.x, box.y, box.width, box.height, box.height / 2));
-    items.push(roomed("option-face", box, size, option.label));
-    if (option.number === chosen) items.push(chosenRing(box, box.height / 2));
-  }
-  return items;
+  return [...items, ...optionItems(road.options, chosenOf(scene, state))];
 }
 
 /** The picture over the log. */
@@ -471,12 +474,26 @@ function logParts(seen: Plain, log: LaidLog, over: Over): Map<string, Told> {
   return parts;
 }
 
+/** The parts of a riddle's row, the number chosen said. */
+const guessParts = (
+  options: readonly LaidPill<Numbered>[],
+  held: number | null,
+  chosen: string,
+): (readonly [string, Told])[] =>
+  options.map(({ option: { number, label }, box }) => [
+    optionPart(number),
+    { label, look: number === held ? chosen : "", box },
+  ]);
+
 function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
   const { scene, state } = seen;
   const { lang, hidden } = over;
   const w = said(lang);
   if (scene.mode === "train" && l.train !== null) {
-    return trainParts(scene, state, l.train, SIZES[l.device].train, l.width, over);
+    return new Map([
+      ...trainParts(scene, state, l.train, SIZES[l.device].train, l.width, over),
+      ...guessParts(l.train.options, chosenOf(scene, state), w.chosen),
+    ]);
   }
   const parts = new Map<string, Told>();
   if (scene.mode === "jugs" && l.jugs !== null) {
@@ -505,11 +522,8 @@ function pictured(seen: Plain, l: Layout, over: Over): Map<string, Told> {
     parts.set(GAP, { label: w.gap, look: gap, box: gapBox(scene, l, road, minute) });
     const { button } = roadSaid(scene.unit, lang);
     if (road.button !== null) parts.set(MINUTE, { label: button, look: "", box: road.button });
-    const held = chosenOf(scene, state);
-    for (const { option, box } of road.options) {
-      const look = option.number === held ? w.chosen : "";
-      parts.set(optionPart(option.number), { label: option.label, look, box });
-    }
+    const guesses = guessParts(road.options, chosenOf(scene, state), w.chosen);
+    for (const [id, part] of guesses) parts.set(id, part);
   }
   return parts;
 }
@@ -566,15 +580,12 @@ export function targetsOf(
   if (onSides(scene)) {
     return sidesTargets(scene, seen, l, { lang: "en", hidden: new Set(), ...over });
   }
-  if (scene.mode === "train") {
-    const button = l.train?.button ?? null;
-    return button === null ? [] : [{ id: SECOND, box: button }];
-  }
-  if (scene.mode === "road") {
-    const button = l.road?.button ?? null;
+  if (isTimed(scene)) {
+    const laid = scene.mode === "train" ? l.train : l.road;
+    const button = laid?.button ?? null;
     return [
-      ...(button === null ? [] : [{ id: MINUTE, box: button }]),
-      ...(l.road?.options ?? []).map(({ option, box }) => ({ id: optionPart(option.number), box })),
+      ...(button === null ? [] : [{ id: scene.mode === "train" ? SECOND : MINUTE, box: button }]),
+      ...(laid?.options ?? []).map(({ option, box }) => ({ id: optionPart(option.number), box })),
     ];
   }
   const { jugs } = l;

@@ -1,0 +1,91 @@
+{
+  "description": "A train through a tunnel, run second by second: its front is out at the fourth and all of it at the sixth.",
+  "scene": {
+    "train": {
+      "length": 120,
+      "speed": 60,
+      "bridge": 240,
+      "look": "tunnel",
+      "letters": ["A", "B"],
+      "places": [240, 360]
+    },
+    "moves": ["second"],
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 4
+        },
+        "state": {
+          "second": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 5
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 6
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "off"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 6
+      }
+    ]
+  }
+}

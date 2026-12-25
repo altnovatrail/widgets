@@ -85,7 +85,7 @@ describe("the train", () => {
   test("has the seconds of the lesson for its key, or the length asked", () => {
     expect(keyOf(track(over)).key).toBe(9);
     expect(keyOf(track(past)).key).toBe(4);
-    expect(keyOf(track({ length: 100, speed: 20, bridge: 300 })).key).toBe(20);
+    expect(keyOf(track({ length: 100, speed: 25, bridge: 300 })).key).toBe(16);
     const scene = read(track(over));
     expect(moves.meets(scene, { second: 6 })).toBe(false);
     expect(moves.meets(scene, { second: 9 })).toBe(true);
@@ -138,7 +138,7 @@ describe("a scene of a train", () => {
     [
       "places too near",
       track({ ...over, places: [180, 200] }),
-      ["/train/places: places at least a 9th of the road drawn from one another"],
+      ["/train/places: places at least an 8th of the road drawn from one another"],
       true,
     ],
     [
@@ -160,16 +160,67 @@ describe("a scene of a train", () => {
       ["/goal/off: off only where the scene plays second"],
     ],
     ["off, false", track(past, { goal: { off: false } }), ["/goal/off: true"]],
+    ["a riddle's row", { train: past, box: [1, 4, 20, 60] }, []],
     [
-      "a road beside",
+      "a row beside a goal and moves",
       track(past, { box: [1, 2] }),
-      ["/box: no member of this name is allowed here"],
+      [
+        "/moves: no moves beside a row of numbers to guess",
+        "/goal: no goal beside a row of numbers to guess",
+      ],
+    ],
+    ["a row beside a log", { train: past, box: [1, 2], log: 3 }, expect.anything() as never],
+    ["a tree at a letter", track({ ...past, look: "tree", letters: ["A"] }), []],
+    ["a tunnel between two", track({ ...over, look: "tunnel", letters: ["A", "B"] }), []],
+    ["a post as a tunnel", track({ ...past, look: "tunnel" }), ["/train/look: one of post, tree"]],
+    [
+      "a bridge as a tree",
+      track({ ...over, look: "tree" }),
+      ["/train/look: one of bridge, tunnel"],
+    ],
+    [
+      "one letter for two ends",
+      track({ ...over, letters: ["A"] }),
+      ["/train/letters: an array of exactly 2 items"],
+    ],
+    [
+      "a letter at both ends",
+      track({ ...over, letters: ["A", "A"] }),
+      ["/train/letters: two different letters"],
+    ],
+    [
+      "a word for a letter",
+      track({ ...past, letters: ["tree"] }),
+      ["/train/letters/0: a text of 1 to 1 characters"],
     ],
     ["a goal of a road", track(past, { goal: { meet: true } }), expect.anything() as never],
     ["a move of a road", track(past, { moves: ["minute"] }), expect.anything() as never],
   ])("%s", (_name, input, errors, byKindAlone = false) => {
     expect(errorsOf(input)).toEqual(errors);
     expect(schema(input)).toBe(byKindAlone || errorsOf(input).length === 0);
+  });
+
+  test("with a riddle's row chooses a number, runs nothing and has no log", () => {
+    const riddle = read({ train: past, box: [1, 4, 20, 60] });
+    const play = (state: State, move: unknown) => {
+      const r = moves.play(riddle, state, move as Move, { version: 0, seed: "0" });
+      return r.ok ? r.state : r.reason;
+    };
+    expect(moves.start(riddle)).toEqual({ chosen: null });
+    expect(moves.moves(riddle, { chosen: null })).toHaveLength(4);
+    expect(play({ chosen: null }, { choose: 4 })).toEqual({ chosen: 4 });
+    expect(play({ chosen: 4 }, { choose: 4 })).toEqual({ chosen: null });
+    expect(play({ chosen: null }, { choose: 5 })).toBe("no-number");
+    expect(play({ chosen: null }, { second: 1 })).toBe("op-not-in-scene");
+    expect(play({ second: 0 }, { choose: 4 })).toEqual({ chosen: 4 });
+    const at = { version: 0, seed: "0" };
+    expect(moves.play(read(track(past)), { second: 0 }, { choose: 4 }, at)).toEqual({
+      ok: false,
+      reason: "op-not-in-scene",
+    });
+    expect(parts(riddle).map(({ id }) => id)).toEqual([
+      ...["train", "train-length", "post", "number-1", "number-4", "number-20", "number-60"],
+    ]);
   });
 
   test("has its parts, the numbers and the places a step hides left out", () => {

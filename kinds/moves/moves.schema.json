@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.4/moves.schema.json",
   "title": "A scene of the widget kind moves",
-  "description": "A puzzle of moves with a log, a line for each move. A scene of one of five modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", the button \"minute\" and a number of the row \"number-6\"; of a river the banks are \"near\" and \"far\", the boat \"boat\", a rider \"rider-goat-1\" and the button \"cross\"; of things each is \"thing-1\", … from the left and the button \"turn\"; of a train it is \"train\", its length \"train-length\", the bridge \"bridge\", its length \"bridge-length\", the post \"post\", a place on the way \"place-1\", … from the left and the button \"second\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\", of a river \"log.1.near\", \"log.1.boat\" and \"log.1.far\", of things \"log.1.row\" and \"log.1.up\", of a train \"log.1.front\", how far its front has gone, and \"log.1.rest\", how much of it is not off yet; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, of a boat and of things, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A puzzle of moves with a log, a line for each move. A scene of one of five modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes, or a tunnel or a tree; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is; or, in place of the move, the log and the goal, a row of numbers to guess among, as beside a road. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", the button \"minute\" and a number of the row \"number-6\"; of a river the banks are \"near\" and \"far\", the boat \"boat\", a rider \"rider-goat-1\" and the button \"cross\"; of things each is \"thing-1\", … from the left and the button \"turn\"; of a train it is \"train\", its length \"train-length\", the bridge \"bridge\", its length \"bridge-length\", the post \"post\", a place on the way \"place-1\", … from the left, the button \"second\" and a number of the row \"number-4\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\", of a river \"log.1.near\", \"log.1.boat\" and \"log.1.far\", of things \"log.1.row\" and \"log.1.up\", of a train \"log.1.front\", how far its front has gone, and \"log.1.rest\", how much of it is not off yet; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, of a boat and of things, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "jugs": {
@@ -725,6 +725,28 @@
           "minimum": 1,
           "maximum": 10000
         },
+        "look": {
+          "description": "What it passes, as the panel draws and names it: a bridge or a tunnel where the scene gives the length bridge, the first where left out; else a post or a tree, the first where left out. The parts, the goals and the length keep the names of a bridge and of a post.",
+          "enum": [
+            "bridge",
+            "tunnel",
+            "post",
+            "tree"
+          ]
+        },
+        "letters": {
+          "description": "The letters a task names the place by, in the lesson's language, written beside it: the two ends of the bridge or the tunnel, the one the train comes to first, or the one of the post or the tree; none where left out.",
+          "type": "array",
+          "items": {
+            "description": "A letter.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
         "places": {
           "description": "Places on the way to pick one among, each in metres from where the front stands at first, drawn as flags with no number; none where left out. They are the parts place-1, place-2, … from the left, whatever order they are given in.",
           "type": "array",
@@ -746,7 +768,7 @@
       "unevaluatedProperties": false
     },
     "box": {
-      "description": "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute, keeps no log and has no goal.",
+      "description": "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road or a train: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute and no second, keeps no log and has no goal.",
       "type": "array",
       "items": {
         "description": "A number of the row.",
@@ -1494,7 +1516,7 @@
         "train"
       ],
       "not": {
-        "description": "A scene that gives jugs or tap or ways or road or box or boat or things.",
+        "description": "A scene that gives jugs or tap or ways or road or boat or things.",
         "anyOf": [
           {
             "description": "A scene that gives jugs.",
@@ -1538,17 +1560,6 @@
             },
             "required": [
               "road"
-            ]
-          },
-          {
-            "description": "A scene that gives box.",
-            "properties": {
-              "box": {
-                "description": "The member box."
-              }
-            },
-            "required": [
-              "box"
             ]
           },
           {
@@ -1628,7 +1639,7 @@
       }
     },
     {
-      "description": "A riddle's row takes the place of the minutes, the goal and the log.",
+      "description": "A riddle's row takes the place of the minutes or the seconds, the goal and the log.",
       "not": {
         "description": "The row.",
         "properties": {
@@ -2107,6 +2118,87 @@
           }
         }
       }
+    },
+    {
+      "description": "A bridge and a tunnel have a length and two ends; a post and a tree have neither.",
+      "if": {
+        "description": "A train that passes what has a length.",
+        "properties": {
+          "train": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "With a length to go over.",
+                "properties": {
+                  "bridge": {
+                    "description": "The member bridge."
+                  }
+                },
+                "required": [
+                  "bridge"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "train"
+        ]
+      },
+      "then": {
+        "description": "A bridge or a tunnel.",
+        "properties": {
+          "train": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A bridge or a tunnel.",
+                "properties": {
+                  "look": {
+                    "description": "Its look.",
+                    "enum": [
+                      "bridge",
+                      "tunnel"
+                    ]
+                  },
+                  "letters": {
+                    "description": "Its letters.",
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "description": "A post or a tree.",
+        "properties": {
+          "train": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A post or a tree.",
+                "properties": {
+                  "look": {
+                    "description": "Its look.",
+                    "enum": [
+                      "post",
+                      "tree"
+                    ]
+                  },
+                  "letters": {
+                    "description": "Its letters.",
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   ],
   "unevaluatedProperties": false,
@@ -2344,7 +2436,7 @@
           "maximum": 60
         },
         "chosen": {
-          "description": "On a road with a riddle's row, the number chosen, or null for none.",
+          "description": "On a road or of a train with a riddle's row, the number chosen, or null for none.",
           "type": [
             "integer",
             "null"

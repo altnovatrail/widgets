@@ -4,7 +4,7 @@
 // the tap after it fill it too, for water comes from the tap alone. The part tapped first stays
 // chosen, and tapped again it is let go. On two ways a tap on a log not filled yet lays its way
 // whole; on a road a tap on the button runs a minute, and one on a number of a riddle's row chooses
-// it; of a train one on its button runs a second. A river and a row of things turned over are
+// it; of a train one on its button runs a second, and one on a number chooses it too. A river and a row of things turned over are
 // sidesGesture.ts's. What the panel says after a tap is what to tap next, why the rules took no
 // move, that the log had the line already, or the line the move wrote.
 import type { Move } from "../../kinds/moves/kind.js";
@@ -57,10 +57,10 @@ export function act(
   chosen: string | undefined,
   lang: Language,
 ): Act {
-  if (scene.mode === "train") return { move: { second: 1 } };
-  if (scene.mode === "road") {
+  if (scene.mode === "train" || scene.mode === "road") {
     const n = scene.box?.find((number) => optionPart(number) === part);
-    return { move: n === undefined ? { minute: 1 } : { choose: n } };
+    if (n !== undefined) return { move: { choose: n } };
+    return { move: scene.mode === "train" ? { second: 1 } : { minute: 1 } };
   }
   const way = scene.ways?.find(({ id }) => wayPart(id) === part);
   if (way !== undefined) return { move: { lay: way.id } };

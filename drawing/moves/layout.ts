@@ -87,7 +87,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
     train: {
       ...{ ends: 15, widest: 420, pace: 26, size: 13, length: 26, lengthSize: 14, lengthRoom: 64 },
-      ...{ train: 32, bridge: 26, flag: 28, note: 32 },
+      ...{ train: 32, bridge: 26, roof: 12, flag: 24, note: 32 },
     },
     log: {
       ...{
@@ -123,7 +123,7 @@ export const SIZES: Readonly<Record<Device, Sizes>> = {
     },
     train: {
       ...{ ends: 20, widest: 720, pace: 34, size: 17, length: 32, lengthSize: 18, lengthRoom: 84 },
-      ...{ train: 50, bridge: 40, flag: 36, note: 42 },
+      ...{ train: 50, bridge: 40, roof: 16, flag: 32, note: 42 },
     },
     log: {
       ...{
@@ -186,9 +186,11 @@ export interface LaidRoad {
    * button, or on a panel too narrow for the three, where they are a bar over it.
    */
   readonly undo: Point | null;
-  /** The numbers of a riddle's row. */
-  readonly options: readonly LaidPill<Numbered>[];
+  readonly options: LaidOptions;
 }
+
+/** The numbers of a riddle's row. */
+type LaidOptions = readonly LaidPill<Numbered>[];
 
 /** A number of a riddle's row, with its label. */
 export interface Numbered {
@@ -268,6 +270,18 @@ function layButton(width: number, top: number, s: Sizes): LaidButton & { readonl
   };
 }
 
+/** A riddle's row of numbers from a top; nothing where the scene lays none. */
+function layGuesses(
+  box: readonly number[] | null,
+  width: number,
+  top: number,
+  s: Sizes,
+): { readonly options: LaidOptions; readonly bottom: number } {
+  const numbers = box?.map((number) => ({ number, label: String(number) })) ?? null;
+  const { laid, bottom } = pillsUnder(numbers, width, s.edge, top, s.road.pills);
+  return { options: laid, bottom };
+}
+
 /**
  * The road from a top: a lane, the line between the two, the other lane, then the words and the
  * button with the undo and reset beside it, the button in the middle where they leave it room, alone
@@ -295,8 +309,7 @@ function layRoad(
   let bottom = note.y + note.height;
   const run = scene.minute && !hosted ? layButton(width, bottom, s) : null;
   bottom = run?.bottom ?? bottom;
-  const box = scene.box?.map((number) => ({ number, label: String(number) })) ?? null;
-  const { laid: options, bottom: foot } = pillsUnder(box, width, s.edge, bottom, r.pills);
+  const { options, bottom: foot } = layGuesses(scene.box, width, bottom, s);
   bottom = foot;
   return {
     laid: {
@@ -340,7 +353,7 @@ function layLogs(scene: Scene, width: number, top: number, s: Sizes): LaidLog[] 
       ),
     );
   }
-  if (scene.mode === "road" && scene.box !== null) return [];
+  if ((scene.mode === "road" || scene.mode === "train") && scene.box !== null) return [];
   const own = Math.min(room, s.log.widest);
   return [layLog(scene, null, { x: (width - own) / 2, y: top, width: own }, scene.log + 1, s.log)];
 }
@@ -360,7 +373,16 @@ export function layout(scene: Scene, width: number, hosted = false): Layout {
     (scene.mode === "train" && scene.second);
   const button = plays && !hosted ? (y: number) => layButton(width, y, s) : null;
   const sides = onSides(scene) ? laySides(scene, width, s.top, s.edge, s.sides, button) : null;
-  const train = scene.mode === "train" ? layTrain(scene, width, s.top, s.train, button) : null;
+  const train =
+    scene.mode === "train"
+      ? layTrain(
+          scene,
+          width,
+          s.top,
+          s.train,
+          button ?? ((y) => layGuesses(scene.box, width, y, s)),
+        )
+      : null;
   const picture = jugs?.bottom ?? road?.bottom ?? sides?.bottom ?? train?.bottom ?? 0;
   const logs = layLogs(scene, width, picture + s.above, s);
   const bottom = Math.max(picture, ...logs.map(({ box }) => box.y + box.height));

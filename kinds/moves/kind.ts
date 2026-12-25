@@ -4,7 +4,8 @@
 // own beside another's. In the mode road a learner runs a minute, and both movers go; or, on a road
 // that only asks a riddle, chooses a number of its row, a guess nothing judges. In the mode boat a
 // learner takes riders over a river, and in the mode things turns over so many things of a row;
-// either may tell two ways too. In the mode train a second is run, and the train goes. A state
+// either may tell two ways too. In the mode train a second is run, and the train goes, or a number
+// of a riddle's row is chosen as on a road. A state
 // holds the numbers alone, never the log: a move that comes back to a line of before is taken, and
 // the drawing says the line is there already. Undo is the shell's.
 import { isObject } from "../../cores/json.js";
@@ -30,8 +31,8 @@ import { goOn, lasts } from "./train.js";
 export type { BoatScene, JugScene, RoadScene, Scene, ThingsScene, TrainScene } from "./scene.js";
 
 /**
- * On jugs, what each holds by its ID; on a road, how many minutes have run; on a road with a
- * riddle's row, the number chosen alone, null for none; on a river, how many riders of each sort
+ * On jugs, what each holds by its ID; on a road, how many minutes have run; on a road or of a
+ * train with a riddle's row, the number chosen alone, null for none; on a river, how many riders of each sort
  * are on the far bank, by its ID, and the bank the boat is at; of things turned over, how many
  * stand up; of a train, how many seconds it has gone. On two ways those laid too, in the order
  * laid.
@@ -120,7 +121,7 @@ export function secondOf({ train }: TrainScene, state: State): number {
 }
 
 /** The number a state holds chosen; one no number of the row counts as none. */
-export function chosenOf(scene: RoadScene, state: State): number | null {
+export function chosenOf(scene: RoadScene | TrainScene, state: State): number | null {
   const chosen: unknown = isObject(state) ? state.chosen : undefined;
   return typeof chosen === "number" && scene.box?.includes(chosen) === true ? chosen : null;
 }
@@ -200,7 +201,7 @@ function turnThings(
     : { ok: true, state: turnedOf(scene, up, laidOf(scene, state)) };
 }
 
-function choose(scene: RoadScene, state: State, n: unknown): Played<State> {
+function choose(scene: RoadScene | TrainScene, state: State, n: unknown): Played<State> {
   if (typeof n !== "number") return refuse("not-a-move");
   if (scene.box === null) return refuse("op-not-in-scene");
   if (!scene.box.includes(n)) return refuse("no-number");
@@ -219,6 +220,7 @@ function runRoad(scene: RoadScene, state: State, move: Record<string, unknown>):
 }
 
 function runTrain(scene: TrainScene, state: State, move: Record<string, unknown>): Played<State> {
+  if (Object.hasOwn(move, "choose")) return choose(scene, state, move.choose);
   const { second } = move;
   if (typeof second !== "number" || !Number.isInteger(second) || second < 1) {
     return refuse("not-a-move");
@@ -257,8 +259,10 @@ export function waterFrom(scene: JugScene, state: State): readonly Water[] {
 }
 
 function moves(scene: Scene, state: State): readonly Move[] {
-  if (scene.mode === "road") {
+  if (scene.mode === "road" || scene.mode === "train") {
     if (scene.box !== null) return scene.box.map((n) => ({ choose: n }));
+  }
+  if (scene.mode === "road") {
     const runs = typeof run(scene.road, minuteOf(scene, state), 1) === "number";
     return scene.minute && runs ? [{ minute: 1 }] : [];
   }
@@ -356,8 +360,8 @@ function asks(scene: Scene): Ask<State> {
  * move the scene does not play, op-not-in-scene. On jugs: a jug the scene has not, no-jug; a jug
  * poured into itself, same-jug; out of a jug that holds nothing, empty; into one with no room, full;
  * a way the scene does not tell, no-way, or laid already, laid. On a road: past the meeting, met;
- * past the road's end, road-ends; past the last minute it counts, too-long; a number the riddle's
- * row has not, no-number. On a river: a sort the scene has not, no-rider; riders who stand on the
+ * past the road's end, road-ends; past the last minute it counts, too-long; there or of a train a
+ * number the riddle's row has not, no-number. On a river: a sort the scene has not, no-rider; riders who stand on the
  * other bank, not-there; an empty boat, nobody; with nobody who rows, no-rower; more than the seats,
  * too-many; more than it carries, too-heavy. Of things: more or fewer than a move turns,
  * not-so-many; more than stand so, not-there. Of a train whose last carriage is off, off.
@@ -371,8 +375,8 @@ export function movesKind(limit: number, workLimit: number): Kind<Scene, State, 
       if (scene.mode === "jugs") return stateOf(scene, startLine(scene.jugs), []);
       if (scene.mode === "boat") return crossedOf(scene, atStart(scene.boat), []);
       if (scene.mode === "things") return turnedOf(scene, scene.things.up.length, []);
-      if (scene.mode === "train") return { second: 0 };
-      return scene.box === null ? { minute: 0 } : { chosen: null };
+      if (scene.box !== null) return { chosen: null };
+      return scene.mode === "train" ? { second: 0 } : { minute: 0 };
     },
     // Nothing here is random, so the kind reads nothing of the version or the seed.
     play,

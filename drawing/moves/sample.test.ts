@@ -31,13 +31,18 @@ describe("what a vector draws", () => {
 
   test("reads the train, what it passes, its places and the length asked", () => {
     expect([...things(vectorOf("moves-train-bridge-asked"))]).toEqual([
-      ...["a train over a bridge", "the bridge's length asked", "goal length"],
+      ...["a train and a bridge", "the bridge's length asked", "goal length"],
       ...["seconds at once", "a second"],
     ]);
     expect([...things(vectorOf("moves-train-riddle"))]).toEqual([
-      ...["a train past a post", "goal off", "a second"],
+      ...["a train and a post", "a riddle's row", "the move choose"],
     ]);
     expect(things(vectorOf("moves-train-places")).has("places on the way")).toBe(true);
+    const tree = things(vectorOf("moves-train-past-tree"));
+    expect([tree.has("a train and a tree"), tree.has("letters of the place")]).toEqual([
+      true,
+      true,
+    ]);
   });
 
   test("is nothing for a vector the kind does not take or with no start", () => {

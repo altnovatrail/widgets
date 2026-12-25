@@ -1,5 +1,5 @@
-// The words of a train that passes a bridge or a post in the text language: the panel's name, the
-// button of a second and the heads of the log, the names of the parts, the train's pace, the way of
+// The words of a train that passes a bridge or a post, a tunnel or a tree, in the text language: the
+// panel's name, the button of a second and the heads of the log, the names of the parts, the train's pace, the way of
 // its front, and that it is off already. A language it lacks falls back to English.
 import { FRONT } from "../../kinds/moves/parts.js";
 import type { Train } from "../../kinds/moves/train.js";
@@ -9,51 +9,100 @@ import type { Language } from "../line/text.js";
 const words = {
   en: {
     train: "train",
-    bridge: "bridge",
-    post: "post",
-    lengths: { train: "length of the train", bridge: "length of the bridge" },
     place: "place",
     button: "+1 second",
     time: "s",
     front: "train went",
-    over: {
-      panel: "A train, a bridge and a log of the seconds.",
-      rest: "not off yet",
-      off: "The whole train is off the bridge.",
-    },
-    past: {
-      panel: "A train, a post and a log of the seconds.",
-      rest: "not past yet",
-      off: "The whole train is past the post.",
+    own: "length of the train",
+    looks: {
+      bridge: {
+        name: "bridge",
+        long: "length of the bridge",
+        panel: "A train, a bridge and a log of the seconds.",
+        riddle: "A train, a bridge and numbers to choose among.",
+        rest: "not off yet",
+        off: "The whole train is off the bridge.",
+      },
+      tunnel: {
+        name: "tunnel",
+        long: "length of the tunnel",
+        panel: "A train, a tunnel and a log of the seconds.",
+        riddle: "A train, a tunnel and numbers to choose among.",
+        rest: "not out yet",
+        off: "The whole train is out of the tunnel.",
+      },
+      post: {
+        name: "post",
+        long: "",
+        panel: "A train, a post and a log of the seconds.",
+        riddle: "A train, a post and numbers to choose among.",
+        rest: "not past yet",
+        off: "The whole train is past the post.",
+      },
+      tree: {
+        name: "tree",
+        long: "",
+        panel: "A train, a tree and a log of the seconds.",
+        riddle: "A train, a tree and numbers to choose among.",
+        rest: "not past yet",
+        off: "The whole train is past the tree.",
+      },
     },
   },
   ru: {
     train: "поезд",
-    bridge: "мост",
-    post: "столб",
-    lengths: { train: "длина поезда", bridge: "длина моста" },
     place: "место",
     button: "+1 секунда",
     time: "с",
     front: "поезд прошёл",
-    over: {
-      panel: "Поезд, мост и запись по секундам.",
-      rest: "ещё не сошло",
-      off: "Весь поезд уже сошёл с моста.",
-    },
-    past: {
-      panel: "Поезд, столб и запись по секундам.",
-      rest: "ещё не прошло",
-      off: "Весь поезд уже прошёл мимо столба.",
+    own: "длина поезда",
+    looks: {
+      bridge: {
+        name: "мост",
+        long: "длина моста",
+        panel: "Поезд, мост и запись по секундам.",
+        riddle: "Поезд, мост и числа на выбор.",
+        rest: "ещё не сошло",
+        off: "Весь поезд уже сошёл с моста.",
+      },
+      tunnel: {
+        name: "туннель",
+        long: "длина туннеля",
+        panel: "Поезд, туннель и запись по секундам.",
+        riddle: "Поезд, туннель и числа на выбор.",
+        rest: "ещё не вышло",
+        off: "Весь поезд уже вышел из туннеля.",
+      },
+      post: {
+        name: "столб",
+        long: "",
+        panel: "Поезд, столб и запись по секундам.",
+        riddle: "Поезд, столб и числа на выбор.",
+        rest: "ещё не прошло",
+        off: "Весь поезд уже прошёл мимо столба.",
+      },
+      tree: {
+        name: "дерево",
+        long: "",
+        panel: "Поезд, дерево и запись по секундам.",
+        riddle: "Поезд, дерево и числа на выбор.",
+        rest: "ещё не прошло",
+        off: "Весь поезд уже прошёл мимо дерева.",
+      },
     },
   },
 } as const;
 
-/** The words of a train, those of the bridge or of the post by what it passes. */
-export const trainSaid = ({ bridge }: Train, lang: Language) => ({
-  ...words[lang],
-  ...words[lang][bridge === null ? "past" : "over"],
-});
+/**
+ * The words of a train, those of what it passes by its look: `passed`, its name with the letters a
+ * task gives it, "bridge A–B"; and the names of the two lengths.
+ */
+export function trainSaid({ look, letters }: Pick<Train, "look" | "letters">, lang: Language) {
+  const { looks, own, ...all } = words[lang];
+  const { name, long, ...by } = looks[look];
+  const passed = letters.length === 0 ? name : `${name} ${letters.join("–")}`;
+  return { ...all, ...by, passed, lengths: { train: own, bridge: long } };
+}
 
 /** The head of a column of the log: how far the front has gone, or how much is not off yet. */
 export const headSaid = (train: Train, column: string, lang: Language): string =>

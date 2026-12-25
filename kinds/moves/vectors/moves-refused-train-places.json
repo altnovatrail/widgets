@@ -17,7 +17,7 @@
     "errors": [
       {
         "path": "/train/places",
-        "message": "places at least a 9th of the road drawn from one another"
+        "message": "places at least an 8th of the road drawn from one another"
       }
     ]
   }

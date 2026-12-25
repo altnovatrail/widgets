@@ -1,8 +1,11 @@
 // The figures of a train and of what it passes, in CSS pixels, worked out with no DOM: an engine and
 // carriages coupled into one train of the length its scale gives, the last carriage of another
-// colour, since it is the one that has to be off; the bridge on its arches; the post; and the flag
-// at a place of the way.
+// colour, since it is the one that has to be off; the bridge on its arches; the tunnel, its rock cut
+// open so that the train inside is seen; the post; the tree on this side of the rails with the line
+// of its middle over them; and the flag at a place of the way.
+import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
+import { PICTURES } from "../line/pictures.js";
 import { circle, type Drawn, path, rect } from "../line/shapes.js";
 
 const round = (value: number): number => Math.round(value * 10) / 10;
@@ -66,6 +69,26 @@ export function bridgeFigures(box: Box): Drawn[] {
   ];
 }
 
+/** The tunnel: a hill, turf over its rock, cut open where the train goes. */
+export function tunnelFigures(roof: Box, train: Box, bridge: Box): Drawn[] {
+  const { x, width } = roof;
+  const rock = Math.round(roof.height * 0.75);
+  const inside = train.y + train.height - roof.y - rock;
+  const mouth = (at: number): Drawn => rect("tunnel-mouth", at - 1.5, roof.y + rock, 3, inside, 0);
+  return [
+    rect("turf", x, roof.y, width, 2 * rock, 6),
+    rect("rock", x, roof.y + rock * 0.5, width, bridge.y + bridge.height - roof.y - rock * 0.5, 2),
+    rect("tunnel-in", x, roof.y + rock, width, inside, 0),
+    mouth(x),
+    mouth(x + width),
+  ];
+}
+
+/** The tree under the rails about the middle of its box, and the line of its middle over the train. */
+export const treeAt = (box: Box): Stamp => ({ look: "thing", box, figures: PICTURES.tree });
+export const levelFigure = (x: number, top: number, bottom: number): Drawn =>
+  path("tree-line", `M${round(x)} ${round(top)} L${round(x)} ${round(bottom)}`);
+
 /** The post beside the rails, about its middle, from a top to a bottom. */
 export function postFigures(x: number, top: number, bottom: number): Drawn[] {
   const each = (bottom - top) / 5;
@@ -73,12 +96,15 @@ export function postFigures(x: number, top: number, bottom: number): Drawn[] {
   return [rect("post", x - 4, top, 8, bottom - top, 1), ...bands];
 }
 
-/** A flag at a place of the way: its pole down to the rails and its head, a disc a finger rings. */
-export function flagFigures(box: Box): Drawn[] {
-  const x = box.x + box.width / 2;
-  const r = box.width / 2 - 2;
+/** A flag at a place of the way: its pole down to the rails and its cloth to the right of it. */
+export function flagFigures(x: number, box: Box): Drawn[] {
+  const [left, right] = [round(x), round(box.x + box.width - 2)];
+  const [top, bottom] = [round(box.y + 2), round(box.y + box.width - 2)];
   return [
-    rect("flag-pole", x - 1, box.y + 2 * r, 2, box.height - 2 * r, 0),
-    circle("flag", x, box.y + r + 2, r),
+    path(
+      "flag",
+      `M${left} ${top} L${right} ${top} L${round(right - box.width * 0.25)} ${round((top + bottom) / 2)} L${right} ${bottom} L${left} ${bottom} Z`,
+    ),
+    rect("flag-pole", x - 1, box.y, 2, box.height, 0),
   ];
 }

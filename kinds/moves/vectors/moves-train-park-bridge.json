@@ -1,0 +1,146 @@
+{
+  "description": "A task of Сам: the park's little train of 30 metres over a wooden bridge of 90 from A to B, 5 metres a second. Its front is at B after 18 seconds, its last carriage after 24.",
+  "scene": {
+    "train": {
+      "length": 30,
+      "speed": 5,
+      "bridge": 90,
+      "letters": ["A", "B"]
+    },
+    "moves": ["second"],
+    "log": 1,
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 18
+        },
+        "state": {
+          "second": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 6
+        },
+        "state": {
+          "second": 24
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "off"
+      }
+    ],
+    [
+      {
+        "move": {
+          "second": 12
+        },
+        "state": {
+          "second": 12
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 24
+      }
+    ]
+  }
+}

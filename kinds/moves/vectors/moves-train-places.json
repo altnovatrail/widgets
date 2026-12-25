@@ -1,5 +1,5 @@
 {
-  "description": "The key's first step: three places on the way, to pick where the front is as the last carriage leaves the bridge — at its end, half a train past it or a whole one. Nothing to run.",
+  "description": "Places given in any order, half a train apart, beside nothing to run: the parts are counted from the left.",
   "scene": {
     "train": {
       "length": 90,

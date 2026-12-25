@@ -4,22 +4,33 @@
 // same whole number of metres every second. The second alone is the state: how far the front has
 // gone and how much of the train is still to get off follow from it.
 
+/** What has a length to go over, and what has none, each first as a bridge and a post. */
+export const longLooks = ["bridge", "tunnel"] as const;
+export const pointLooks = ["post", "tree"] as const;
+export type Look = (typeof longLooks)[number] | (typeof pointLooks)[number];
+
 export interface Train {
   /** The train's own length, in metres. */
   readonly length: number;
   /** The metres it goes each second. */
   readonly speed: number;
-  /** The bridge's length, in metres; null for a post. */
+  /** The length of the bridge or the tunnel, in metres; null for a post or a tree. */
   readonly bridge: number | null;
+  /** What it passes, as it is drawn and named. */
+  readonly look: Look;
+  /** The letters a task names the place by: the two ends of the bridge, or the post; none. */
+  readonly letters: readonly string[];
   /** Places on the way, in metres from where the front stands at first, from the nearest. */
   readonly places: readonly number[];
 }
 
+type Lengths = Pick<Train, "length" | "bridge">;
+
 /** How far the front goes until the last carriage is off, in metres. */
-export const wayOf = ({ length, bridge }: Train): number => length + (bridge ?? 0);
+export const wayOf = ({ length, bridge }: Lengths): number => length + (bridge ?? 0);
 
 /** The seconds until the last carriage is off. */
-export const lasts = (train: Train): number => wayOf(train) / train.speed;
+export const lasts = (train: Lengths & Pick<Train, "speed">): number => wayOf(train) / train.speed;
 
 /** How far the front has gone by a second, in metres. */
 export const frontAt = ({ speed }: Train, second: number): number => speed * second;

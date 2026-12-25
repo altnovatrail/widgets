@@ -1,13 +1,14 @@
 {
-  "description": "The key of grade 4's lesson of motion: a train of 90 metres, 30 metres a second, over a bridge of 180. Its front is over the bridge at the sixth second and the last carriage off it at the ninth, after 270 metres; no second runs past that.",
+  "description": "The key of grade 4's lesson of motion, all four steps on one scene: a train of 90 metres, 30 metres a second, over a bridge of 180, and three places to pick where its front is as the last carriage leaves the bridge — the train's own length on, the bridge's end, and past it by the whole train. The front is over the bridge at the sixth second and the last carriage off it at the ninth, after 270 metres; no second runs past that.",
   "scene": {
     "train": {
       "length": 90,
       "speed": 30,
-      "bridge": 180
+      "bridge": 180,
+      "places": [90, 180, 270]
     },
     "moves": ["second"],
-    "log": 5,
+    "log": 2,
     "goal": {
       "off": true
     }

@@ -6839,10 +6839,11 @@
 
 ## A train with its own length in `moves`
 
-**R297. The scenes of `moves`, from version 1.4, take a `train` with a length of its own that passes a bridge or a post, second by second. Its front stands at the bridge at first, and the train is off once its last carriage is. The log tells how far the front has gone and how much of the train is not off yet. A scene may ask the length of the bridge or of the train in place of the seconds.**
+**R297. The scenes of `moves`, from version 1.4, take a `train` with a length of its own that passes a bridge or a post, or a tunnel or a tree in their place, second by second. Its front stands at the bridge at first, and the train is off once its last carriage is. The log tells how far the front has gone and how much of the train is not off yet. A scene may ask the length of the bridge or of the train in place of the seconds, or, as a road may, a riddle's guess among a row of numbers, `box`, in place of the button, the log and the goal.**
 - **The move** is `{"second": n}`, the state `{"second": n}`, and the goal `off` the fewest seconds; past it a second is refused.
 - **The two lengths and the way are drawn to one scale**, so neither is over 8 times the other, and the last carriage is off at a whole second, 60 at most.
-- **Places to pick among**, `places`, are flags with no number, which a step's question names as parts; the kind judges nothing of them.
+- **Places to pick among**, `places`, are flags with no number, which a step's question names as parts; the kind judges nothing of them. A flag hangs to the right of its pole, over the train, so that it covers neither the nose of a train that has come to it nor the end of its length's arrow.
+- **What it passes** is a bridge or a tunnel by its length, a post or a tree by none; `look` says which, `letters` the names of its two ends or of its one place, and the words of the log follow the look, while the parts, the goals and the member `bridge` keep one name each.
 - **A length asked is "?"** on the panel, in the log where a number would tell it, and in the tutor's sum of the way; the answer alone writes it.
 - **The fork is seconds at once**, as minutes are on a road: each option runs its seconds, and the picture shows whether the last carriage is off.
 
@@ -6854,6 +6855,9 @@
 - the metres left to the bridge's end in the log — they are below nothing once the front is past it;
 - the column of the way still to go — its first number is the sum the child has to think of;
 - numbers on the flags — the step after asks for that very number;
+- a member `tunnel` and a member `tree` beside `bridge`, each with parts and goals of its own — the rules are the same to the metre, and every step, hint and handle would have two names for one thing;
+- a tunnel that hides the train — the carriages still inside are what the child has to see;
+- the riddle's numbers as a tutor's options — an option is judged, and a guess is not;
 - a ratio of any size — a train of 100 metres on a bridge of 5 kilometres is a dot, the mistake itself;
 - a last carriage off between two seconds — the log would have no line for it;
 - two trains that pass each other — the last of the tasks of Сам alone asks it, and it is a second train, a gap and a goal of its own.

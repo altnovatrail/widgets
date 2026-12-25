@@ -4,8 +4,8 @@
 // things turned over so many at a move, thingsScene.ts; or a train that passes a bridge or a post,
 // trainScene.ts. The reading plays every way a scene tells by the mode's rules, and refuses one
 // with a move that moves no water, or a minute the road does not reach; which way is the shortest
-// it leaves to the solver. A road a riddle asks a guess of lays a row of numbers to choose among,
-// in place of minutes, of a log and of a goal.
+// it leaves to the solver. A road or a train a riddle asks a guess of lays a row of numbers to
+// choose among, in place of its button, of a log and of a goal.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import type { Picture } from "../line/things.js";
@@ -14,6 +14,7 @@ import { type Jug, type Line, linesOf, signOf, type Water } from "./jugs.js";
 import {
   maxTold,
   optional,
+  readBox,
   readGoal,
   readId,
   readLog,
@@ -50,11 +51,6 @@ export const maxLabel = 8;
 /** The longest road, in its metres or kilometres, and the most of them a mover goes each minute or hour. */
 export const maxLength = 10_000;
 export const maxSpeed = 1000;
-
-/** The numbers of a riddle's row: the fewest, the most, and the greatest of them. */
-export const minBox = 2;
-export const maxBox = 6;
-export const maxNumber = 10_000;
 
 /** The pictures of the line's set a mover may be: those that go along a road. */
 export const movers = [
@@ -351,29 +347,6 @@ function readRoad(
   return length === undefined || a === undefined || b === undefined || unit === undefined
     ? undefined
     : { road: { length, movers: [a, b] }, unit };
-}
-
-/** The row of numbers of a riddle, each once, beside no move, no log and no goal. */
-function readBox(
-  input: { readonly [member: string]: unknown },
-  errors: SceneError[],
-): readonly number[] | undefined {
-  const items = array(input.box, "/box", errors, minBox, maxBox);
-  for (const name of ["moves", "log", "goal"]) {
-    if (input[name] !== undefined) {
-      errors.push({ path: `/${name}`, message: `no ${name} beside a row of numbers to guess` });
-    }
-  }
-  const before = errors.length;
-  const box = new Set<number>();
-  for (const [i, item] of (items ?? []).entries()) {
-    const at = pointer("/box", i);
-    const n = integer(item, at, errors, 0, maxNumber);
-    if (n === undefined) continue;
-    if (box.has(n)) errors.push({ path: at, message: "a number named once" });
-    box.add(n);
-  }
-  return items === undefined || errors.length > before ? undefined : [...box];
 }
 
 function readRoadGoal(

@@ -125,6 +125,8 @@ describe("the handles of moves through the shell", () => {
     expect(await road.call("show_minute", {}, 1)).toMatchObject({ outcome: "done" });
     expect(await road.call("show_answer", {}, 1)).toMatchObject({ outcome: "done" });
     expect(road.stand().shown.at(-1)?.showing.answer?.path).toHaveLength(10);
+    const guess = await opened({ scene: scene("moves-train-riddle") });
+    expect(await guess.call("choose", { number: 4 }, 0)).toMatchObject({ state: { chosen: 4 } });
     const train = await opened({ scene: scene("moves-train-key") });
     expect(await train.call("second", { seconds: 6 }, 0)).toMatchObject({ state: { second: 6 } });
     expect(await train.call("show_way", {}, 1)).toMatchObject({ outcome: "done" });
@@ -168,6 +170,8 @@ describe("the handles of moves through the shell", () => {
       ["moves-pouring-fork", ["way-small-first"]],
       ["moves-motion-key", ["gap", "log.0.gap", "mover-dog"]],
       ["moves-motion-riddle", ["gap", "number-6"]],
+      ["moves-train-riddle", ["train-length", "number-4"]],
+      ["moves-train-key", ["place-3", "log.0.rest", "log.1.rest", "log.2.rest"]],
     ] as const) {
       const w = await opened({ scene: scene(name) });
       expect(await w.call("highlight", { parts: [...parts] }, 0), name).toMatchObject({
