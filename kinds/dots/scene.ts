@@ -39,7 +39,7 @@ import {
 import { readPaper } from "./paper.js";
 import { type Drawing, maxPieces, readDrawing, type Shape, shapes } from "./pieces.js";
 import { maxTotal, type Plane, pushes, readPlane, stepsOf, ways } from "./plane.js";
-import { measuredSides, shortsOf } from "./scaled.js";
+import { measuredSides, shortsOf, unwritten } from "./scaled.js";
 import { allHalves, maxFigures, readSquares, type Squares, unjoined } from "./squares.js";
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 import { readFigure } from "./stroke.js";
@@ -692,6 +692,19 @@ function readLength(
   return given === undefined ? undefined : { sideLength: given };
 }
 
+/** The way round the part of a figure that a goal gives; null where it gives none. */
+export function partGiven(goal: Goal | null): number | null {
+  if (goal === null) return null;
+  if ("perimeter" in goal) return goal.perimeter.part;
+  return "sideLength" in goal ? goal.sideLength.part : null;
+}
+
+/** The way round the part stands in the picture only where the goal gives it and the part has room. */
+function checkTold(plane: Plane | null, goal: Goal | null, errors: SceneError[]): void {
+  const message = plane?.told ? unwritten(plane, partGiven(goal)) : undefined;
+  if (message !== undefined) errors.push({ path: "/plane/told", message });
+}
+
 /** A goal that names a part of the figure stands on a scene that names one. */
 function checkPart(plane: Plane | null, goal: Goal | null | undefined, errors: SceneError[]): void {
   if (!goal || plane === null || plane.part !== null) return;
@@ -1248,6 +1261,7 @@ export function readScene(input: unknown): Read<Scene> {
   const moves = plays?.has("move") ?? false;
   if (read !== undefined) checkThings(read.digits, goal, things, moves, errors);
   if (read !== undefined) checkPart(read.plane, goal, errors);
+  if (read !== undefined && goal !== undefined) checkTold(read.plane, goal, errors);
   if (read !== undefined) checkArea(root, goal, read.squares, errors);
   const tally = readTally(root, goal, errors);
   if (

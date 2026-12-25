@@ -1,5 +1,6 @@
 // What the panel of dots lays within a plane figure, in CSS pixels, from the scene and where its
-// corners lie: the tint of the part a scene of a figure drawn to scale names; a place on the middle
+// corners lie: the tint of the part a scene of a figure drawn to scale names, with the way round it
+// where the picture tells it; a place on the middle
 // of each side a learner says by the short ones, on the side's own line, so that it needs no room
 // beside it and stands clear of a ring laid along another; the rectangles inside, each with its
 // lengths written within it at its top and at its left; the path round one, in a tint of its own
@@ -19,6 +20,7 @@ import type { Scene } from "../../kinds/dots/kind.js";
 import type { Place } from "../../kinds/dots/pieces.js";
 import type { Plane, Way } from "../../kinds/dots/plane.js";
 import { measuredSides } from "../../kinds/dots/scaled.js";
+import { partGiven } from "../../kinds/dots/scene.js";
 import type { Device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { type Drawn, path, rect, words } from "../line/shapes.js";
@@ -61,9 +63,20 @@ export interface LaidPath {
   readonly strips: readonly { readonly id: string; readonly strip: Strip; readonly box: Box }[];
 }
 
+/** The way round a part, "P = 160 m", on one line or on two. */
+export interface LaidTold {
+  readonly lines: readonly string[];
+  /** The room of its words. */
+  readonly box: Box;
+  /** Whether they stand within the part. */
+  readonly fits: boolean;
+}
+
 export interface LaidWithin {
   /** The part's corners; null where the scene names none. */
   readonly part: readonly Point[] | null;
+  /** The way round the part the picture writes within it; null where it writes none. */
+  readonly told: LaidTold | null;
   readonly measures: readonly LaidMeasure[];
   readonly inside: readonly LaidInside[];
   readonly path: LaidPath | null;
@@ -196,6 +209,38 @@ function widthFigures(laid: LaidPath, size: number, unit: string | null): Drawn[
   ];
 }
 
+/**
+ * The way round a part in its middle, on one line where that fits it with room to spare, or
+ * where two would not fit, else the number under "P =". P is the letter the statement calls it by, in either language.
+ */
+function laidTold(length: number, unit: string | null, part: Box, size: number): LaidTold {
+  const number = said(length, unit);
+  const roomOf = (lines: readonly string[]): Box =>
+    centred(
+      middle(part),
+      Math.max(...lines.map((one) => wordsWidth(one, size))) + PAD,
+      lines.length * (size + PAD),
+    );
+  const holds = (box: Box) => box.width <= part.width && box.height <= part.height;
+  const [one, two] = [[`P = ${number}`], ["P =", number]];
+  const roomy = part.width - roomOf(one).width >= 2 * PAD || !holds(roomOf(two));
+  const lines = holds(roomOf(one)) && roomy ? one : two;
+  const box = roomOf(lines);
+  return { lines, box, fits: holds(box) };
+}
+
+/** The words of a way round, each line in the middle of its share of the room. */
+const toldFigures = ({ lines, box }: LaidTold, size: number): Drawn[] =>
+  lines.map((text, i) =>
+    words(
+      "length",
+      box.x + box.width / 2,
+      box.y + ((i + 0.5) * box.height) / lines.length,
+      size,
+      text,
+    ),
+  );
+
 /** The lines between the squares of the unit, within the figure. */
 function gridOf(plane: Plane, at: (p: Place) => Point): string {
   const upright = plane.sides.filter((side) => side.from.x === side.to.x);
@@ -233,6 +278,9 @@ export function layWithin(
   device: Device,
 ): LaidWithin {
   const part = plane.part?.corners.map(at) ?? null;
+  const round = plane.told ? partGiven(scene.goal) : null;
+  const written =
+    part === null || round === null ? null : laidTold(round, plane.unit, boxAround(part, 0), size);
   const told = insideTold(plane, scene.lengths?.told ?? plane.sides.map(() => null));
   const inside = plane.inside.map((one, i) =>
     laidInside(one, told[i] as Readonly<Record<Way, number | null>>, at, size, plane.unit),
@@ -243,6 +291,7 @@ export function layWithin(
     plane.path === null || bed === undefined ? null : laidPath(plane.path, outer, bed.box);
   return {
     part,
+    told: written,
     measures: laidMeasures(scene, plane, at, size, device),
     inside,
     path: laid,
@@ -275,6 +324,7 @@ export function layWithin(
           .flatMap((length) => lengthIn("", length, size, plane.unit)),
       ),
       ...(laid === null ? [] : widthFigures(laid, size, plane.unit)),
+      ...(written === null ? [] : toldFigures(written, size)),
     ],
   };
 }
@@ -306,7 +356,9 @@ export const insideShown = (laid: LaidWithin, size: number, unit: string | null)
 
 /**
  * The numbers on the places of the sides, each place dashed while it is empty: the learner's, or
- * the tutor's in green.
+ * the tutor's in green. A learner's place is drawn as wide as its own number asks, so that a row of
+ * longer numbers under the figure, which any side may take, widens none that holds a short one; the
+ * tutor's as wide as any may be, over whatever the learner wrote there.
  */
 export function measureFigures(
   measures: readonly LaidMeasure[],
@@ -322,8 +374,10 @@ export function measureFigures(
         ? "told-room"
         : `place-length${number === null ? "" : " written-in"}${id === chosen ? " chosen" : ""}`;
     const at = middle(box);
+    const wide = number === null ? 0 : wordsWidth(String(number), size) + 2 * PAD;
+    const drawn = look === "told" ? box : centred(at, Math.max(box.height, wide), box.height);
     return [
-      rect(place, box.x, box.y, box.width, box.height, 6),
+      rect(place, drawn.x, drawn.y, drawn.width, drawn.height, 6),
       ...(number === null
         ? []
         : [words(look === "told" ? "told" : "written", at.x, at.y, size, String(number))]),

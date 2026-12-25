@@ -7,9 +7,9 @@
       "sides": [{}, {}, {}, {}, {}, {}],
       "scaled": true,
       "part": ["side-1", "inner-1", "side-5", "side-6"],
-      "unit": "см"
+      "unit": "cm"
     },
-    "box": [56, 84, 42, 63],
+    "box": [28, 42, 56, 84],
     "operations": {
       "choose": {}
     },

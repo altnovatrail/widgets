@@ -309,15 +309,22 @@ export function layPlane(
 export const isSpare = (scene: Scene, side: { readonly length: Written }): boolean =>
   scene.plane?.equal === true && side.length === null && !scene.plays.has("write");
 
+/** Whether the picture gives the length of a side that shares a blank one's ticks. */
+const isTwinGiven = (plane: Plane, side: Plane["sides"][number]): boolean =>
+  side.length === null &&
+  side.ticks > 0 &&
+  plane.sides.some((one) => one.ticks === side.ticks && typeof one.length === "number");
+
 /**
  * Whether a figure laid lower is still easy to read and to tap: the band of every side a finger's
  * length, or, on one drawn to scale whose sides no tap walks, writes or pushes, the places of their
- * numbers clear of one another; the lengths of a rectangle inside within it; and a path wide enough
- * for a finger.
+ * numbers clear of one another; the lengths of a rectangle inside within it, and the way round
+ * a part within that; and a path wide enough for a finger.
  */
 const keepsEasy = (scene: Scene, laid: LaidPlane, target: number): boolean =>
   (untapped(scene) ? measuresApart(laid.within.measures) : isEasy(laid, target)) &&
   insideFits(laid.within) &&
+  (laid.within.told?.fits ?? true) &&
   (laid.within.path?.strips.every(({ box }) => Math.min(box.width, box.height) >= STRIP - 0.01) ??
     true);
 
@@ -475,6 +482,7 @@ function planeWithin(
       box: boxAround(corners, RUN.end / 2),
     };
   });
+  const within = layWithin(scene, plane, at, size, device);
   const { labels, crowded } = labelled(
     plane.sides.map((side, i) => ({
       from: at(side.from),
@@ -482,9 +490,10 @@ function planeWithin(
       off: offs[i] as Point,
       room: room[i] ?? null,
       spare: isSpare(scene, side),
+      twin: !scene.plays.has("write") && isTwinGiven(plane, side),
     })),
     plane.inner.map((side) => ({ from: at(side.from), to: at(side.to) })),
-    laidRuns.map((run) => run.box),
+    [...laidRuns.map((run) => run.box), ...(within.told === null ? [] : [within.told.box])],
     { x: s.edge, y: top, width: width - 2 * s.edge, height: last(down) - first(down) },
   );
   const edges = plane.sides.map(
@@ -507,7 +516,6 @@ function planeWithin(
       ...strip(side),
     }),
   );
-  const within = layWithin(scene, plane, at, size, device);
   const figures: Drawn[] = [
     ...within.under,
     path("plane", outlineOf(corners)),
@@ -594,6 +602,8 @@ interface Sided {
   readonly room: { readonly width: number; readonly height: number } | null;
   /** Whether its length may go unwritten, where no place of it is clear. */
   readonly spare: boolean;
+  /** Whether an equal side's length stands in the picture, which one with no clear place would cover. */
+  readonly twin: boolean;
 }
 
 /** Where a length is tried along its side, off its middle by these parts of the side. */
@@ -603,7 +613,9 @@ const ALONG = [0, 1 / 8, -1 / 8, 1 / 4, -1 / 4, 3 / 8, -3 / 8] as const;
  * The room of each side's length: outward from its middle; where a ring along another side or a
  * length laid before it would cross it there, as in the notch of an inner corner, along the side as
  * far as it asks, then inside the figure; and at its middle where the figure is too small for any,
- * or, for a length that may go unwritten, no room; and whether one lies there over a side or a length.
+ * or, for a length that may go unwritten or that an equal side says, no room; and whether one lies
+ * there over a side or a length. A length an equal side says is laid after the rest, so that it
+ * takes no place of theirs.
  */
 function labelled(
   sides: readonly Sided[],
@@ -611,9 +623,11 @@ function labelled(
   taken: readonly Box[],
   within: Box,
 ): { readonly labels: readonly Box[]; readonly crowded: boolean } {
-  const laid: Box[] = [];
+  const laid = new Map<Sided, Box>();
   let crowded = false;
-  for (const { from, to, off, room, spare } of sides) {
+  const order = [...sides.filter((side) => !side.twin), ...sides.filter((side) => side.twin)];
+  for (const sided of order) {
+    const { from, to, off, room, spare, twin } = sided;
     const { width, height } = room ?? { width: 0, height: 0 };
     const tried = ([1, -1] as const).flatMap((way) =>
       ALONG.map((part): Box => {
@@ -625,14 +639,16 @@ function labelled(
     const clear = (box: Box) =>
       holdsBox(within, box) &&
       [...sides, ...inner].every((side) => clearOf(box, side)) &&
-      [...taken, ...laid].every((other) => other.width === 0 || !overlap(spaced(box), other));
+      [...taken, ...laid.values()].every(
+        (other) => other.width === 0 || !overlap(spaced(box), other),
+      );
     const [first] = tried as [Box];
-    const none = spare ? { ...first, width: 0, height: 0 } : first;
+    const none = spare || twin ? { ...first, width: 0, height: 0 } : first;
     const place = room === null ? undefined : tried.find(clear);
     crowded ||= room !== null && !spare && place === undefined;
-    laid.push(place ?? none);
+    laid.set(sided, place ?? none);
   }
-  return { labels: laid, crowded };
+  return { labels: sides.map((side) => laid.get(side) as Box), crowded };
 }
 
 /** A box with a word's space on every side, so that two lengths side by side read as two. */

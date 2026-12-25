@@ -1,39 +1,22 @@
 {
-  "description": "The Key's second step: the strip is 56 cm all round, 8 short sides, so a short side is 7.",
+  "description": "The Key of the fourth year's lesson of lengths, its step of one short side: the strip's sides keep their numbers over a row of lengths, 7 beside 14, 28 and 48. No goal asks a length here, as every number goes on a side.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
       "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
-      "sides": [
-        {
-          "length": "?"
-        },
-        {},
-        {},
-        {},
-        {},
-        {},
-        {},
-        {}
-      ],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
       "scaled": true,
-      "part": ["side-1", "inner-1", "side-7", "side-8"],
-      "unit": "см"
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
     },
-    "box": [7, 14, 8, 21],
+    "box": [1, 7, 14, 28, 48, 3],
     "operations": {
-      "choose": {}
-    },
-    "goal": {
-      "side-length": {
-        "part": 56
-      }
+      "measure": {}
     }
   },
   "seed": "0",
   "start": {
     "state": {
-      "chosen": null
+      "measured": [null, null, null, null]
     },
     "goal": false
   },
@@ -41,71 +24,55 @@
     [
       {
         "move": {
-          "choose": 7
+          "measure": {
+            "side": "side-1",
+            "shorts": 1
+          }
         },
         "state": {
-          "chosen": 7
+          "measured": [1, null, null, null]
         },
-        "goal": true
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "inner-1",
+            "shorts": 3
+          }
+        },
+        "state": {
+          "measured": [1, 3, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-7",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, 3, 1, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-8",
+            "shorts": 3
+          }
+        },
+        "state": {
+          "measured": [1, 3, 1, 3]
+        },
+        "goal": false
       }
     ]
   ],
   "proof": {
-    "key": 7,
-    "asks": "value",
-    "witness": {
-      "side": 1,
-      "sides": [7, 7, 7, 21, 7, 7, 7, 21],
-      "steps": [
-        {
-          "side": 1,
-          "length": 7,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 2,
-          "length": 7,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 3,
-          "length": 7,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 4,
-          "length": 21,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 5,
-          "length": 7,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 6,
-          "length": 7,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 7,
-          "length": 7,
-          "by": "scale",
-          "from": []
-        },
-        {
-          "side": 8,
-          "length": 21,
-          "by": "scale",
-          "from": []
-        }
-      ]
-    }
+    "undecided": "no-goal"
   }
 }

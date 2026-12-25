@@ -323,6 +323,118 @@ describe("a path round a rectangle", () => {
   });
 });
 
+describe("the way round written in a part", () => {
+  const plane = { ...strips(3, 4), told: true, unit: "cm" };
+  const goal = (part: number) => ({ perimeter: { part } });
+  const errors = (scene: { readonly [member: string]: unknown }) =>
+    errorsOf(scene as Json).map(({ path, message }) => `${path} ${message}`);
+  const cramped = "/plane/told a part with room for its perimeter in it, on one line or on two";
+
+  test("is the goal's, whether it asks the figure's way round or a side", () => {
+    expect(keyOf({ plane: { ...strips(2, 6), told: true }, goal: goal(42) })).toBe(56);
+    const sides = strips(2, 6).sides.map((side, i) => (i === 2 ? { length: "?" } : side));
+    const asked = { ...strips(2, 6), sides, told: true };
+    expect(keyOf({ plane: asked, goal: { "side-length": { part: 42 } } })).toBe(14);
+  });
+
+  test("is refused where no goal gives it", () => {
+    const none = '/plane/told a goal that gives the part\'s way round, "part"';
+    for (const other of [
+      {},
+      { goal: { shorts: {} } },
+      { goal: { perimeter: { of: "part", whole: 72 } } },
+    ]) {
+      expect(errors({ plane: { ...plane, unit: "m" }, ...other })).toEqual([none]);
+    }
+  });
+
+  test("is refused on a figure with no part, and by any word but true", () => {
+    const { part: _, ...whole } = plane;
+    expect(errors({ plane: whole })).toEqual(['/plane/told a figure with a "part" by its sides']);
+    expect(errors({ plane: { ...plane, told: 160 }, goal: goal(56) })).toEqual([
+      "/plane/told true, or left out",
+    ]);
+  });
+
+  test("is refused beside another length, which would tell the same", () => {
+    const only =
+      "/plane/told a figure with no other length given: the way round its part tells them all";
+    const sides = plane.sides.map((side, i) => (i === 3 ? { length: 21 } : side));
+    expect(errors({ plane: { ...plane, sides }, goal: goal(56) })).toEqual([only]);
+    const runs = [{ from: 1, to: 3, length: 21 }];
+    expect(errors({ plane: { ...plane, runs }, goal: goal(56) })).toEqual([only]);
+  });
+
+  test("needs room for its words on a phone, for longer ones more", () => {
+    // A third of a square is some 60 pixels across on a phone, a quarter 45.
+    expect(errors({ plane, goal: goal(56) })).toEqual([]);
+    expect(errors({ plane, goal: goal(560) })).toEqual([]);
+    expect(errors({ plane, goal: goal(5600) })).toEqual([cramped]);
+    expect(errors({ plane: { ...plane, unit: "m" }, goal: goal(5600) })).toEqual([]);
+    expect(errors({ plane: { ...strips(4, 3), told: true, unit: "cm" }, goal: goal(560) })).toEqual(
+      [cramped],
+    );
+  });
+
+  test("stands on one line in a part too low for two", () => {
+    const flat = (high: number) => ({
+      corners: [
+        [0, 0],
+        [12, 0],
+        [12, high],
+        [12, 12],
+        [0, 12],
+        [0, high],
+      ],
+      sides: [{}, {}, {}, {}, {}, {}],
+      inner: [
+        [
+          [12, high],
+          [0, high],
+        ],
+      ],
+      scaled: true,
+      part: ["side-1", "side-2", "inner-1", "side-6"],
+      told: true,
+      unit: "m",
+    });
+    expect(errors({ plane: flat(2), goal: goal(140) })).toEqual([]);
+    expect(errors({ plane: flat(1), goal: goal(130) })).toEqual([cramped]);
+  });
+
+  test("needs a part that is a rectangle, with nothing inside it", () => {
+    const odd = "/plane/told a part that is a rectangle with no side inside it";
+    const two = { ...plane, part: ["side-1", "side-2", "inner-2", "side-6", "side-7", "side-8"] };
+    expect(errors({ plane: two, goal: goal(80) })).toEqual([odd]);
+    // An L beside the small square that makes it a large one.
+    const corner = {
+      corners: [
+        [0, 0],
+        [6, 0],
+        [12, 0],
+        [12, 6],
+        [12, 12],
+        [0, 12],
+      ],
+      sides: Array.from({ length: 6 }, () => ({})),
+      inner: [
+        [
+          [6, 0],
+          [6, 6],
+        ],
+        [
+          [6, 6],
+          [12, 6],
+        ],
+      ],
+      scaled: true,
+      part: ["side-1", "inner-1", "inner-2", "side-4", "side-5", "side-6"],
+      told: true,
+    };
+    expect(errors({ plane: corner, goal: goal(48) })).toEqual([odd]);
+  });
+});
+
 describe("a rectangle inside", () => {
   const floor = rect(12, 8, [{ length: 12 }, { length: 8 }, {}, {}]);
   const rug = (from: At, to: At, across: number, down: number, unit = "m") =>

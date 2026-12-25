@@ -1,0 +1,78 @@
+{
+  "description": "The Key of the fourth year's lesson of lengths, its last step: the strip's numbers over the perimeter of the square, 84, beside 42 for two sides, 168 for three strips added and 441 for the squares inside.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    },
+    "box": [1, 42, 84, 168, 441, 3],
+    "operations": {
+      "measure": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "measured": [null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "measure": {
+            "side": "side-1",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "inner-1",
+            "shorts": 3
+          }
+        },
+        "state": {
+          "measured": [1, 3, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-7",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, 3, 1, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-8",
+            "shorts": 3
+          }
+        },
+        "state": {
+          "measured": [1, 3, 1, 3]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

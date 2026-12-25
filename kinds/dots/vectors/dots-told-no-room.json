@@ -1,0 +1,30 @@
+{
+  "description": "A perimeter written in a part too narrow for it, on one line or on two: a sixth of a square.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [2, 0], [12, 0], [12, 12], [2, 12], [0, 12]],
+      "inner": [[[2, 0], [2, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-5", "side-6"],
+      "told": true,
+      "unit": "cm"
+    },
+    "goal": {
+      "perimeter": {
+        "part": 140
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/told",
+        "message": "a part with room for its perimeter in it, on one line or on two"
+      }
+    ]
+  }
+}

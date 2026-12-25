@@ -6764,6 +6764,7 @@
 
 - **The scale is said by the scene**, `"scaled": true`; every other figure stays laid out as its author likes, its lengths the words alone.
 - **A part is its sides in order**, the inner ones among them, and not a set of squares or a rectangle by its corners.
+- **The way round a part stands in the picture on an author's word**, `"told": true`, its number the goal's.
 - **A number of short sides is no length**: `measure` writes it on the side of a part, inside the figure too, and `write` still writes lengths on the edge.
 - **The path tells the outer lengths by the inner ones**, twice its width apart, so a scene cannot give a path at one end.
 - **The squares are drawn on an author's word**, `"grid": true`, and only where each square drawn is one of the unit's.
@@ -6778,6 +6779,7 @@
 — *Rejected:*
 - the numbers of short sides as `write` with a unit of its own — a scene would hold two meanings of a number on a side, and `write` takes no side inside;
 - the scale read off the corners of every figure — the scenes in force are drawn out of scale, and their lengths would turn into errors;
+- the number of a part's way round in the figure itself — the goal holds it, and two could differ; always written where the goal gives it — a statement that tells it would say it twice;
 - a part by the corners of a rectangle — a part of another shape has none, and its sides are what the learner taps;
 - a path of four widths, or one at a side — no lesson asks one, and each would need its lengths told apart;
 - the squares of the unit drawn wherever they fit — they give the count away on a figure whose area is asked by its lengths;

@@ -179,7 +179,7 @@ describe("a part of a figure", () => {
   });
 
   test("has its way round answered by one side of each length, as every length is drawn", () => {
-    const showing = answer(named("lengths-4-key-round"));
+    const showing = answer(named("lengths-4-whole-by-a-part"));
     expect(showing).toMatchObject({ framed: 84 });
     expect(showing.lengths).toEqual([
       { side: 1, length: 7 },

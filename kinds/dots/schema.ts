@@ -83,7 +83,7 @@ import { maxStrokeLines, maxStrokePoints, minStrokePoints } from "./stroke.js";
 import { maxSupposed } from "./suppose.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.12";
+export const version = "1.13";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -253,6 +253,7 @@ const sidesWithout = (description: string, side: Schema): Schema => ({
         "runs",
         "scaled",
         "part",
+        "told",
         "inside",
         "path",
         "grid",
@@ -553,6 +554,11 @@ const planeMember: Schema = {
       maxItems: maxPartSides,
       uniqueItems: true,
     },
+    told: {
+      description:
+        'Only true: the way round the part, which the goal gives as "part", is written within it, "P = 160 m", as where the statement calls it P and leaves the number to the picture. The part is a rectangle with no side inside it and room for the words. None where left out.',
+      const: true,
+    },
     inside: {
       description:
         'Rectangles that lie inside the figure, as a rug on a floor, apart from one another, on a figure whose every side runs across or down, with no side inside it and not drawn to scale. Each is a part "inside-<n>". None where left out.',
@@ -631,7 +637,7 @@ const planeMember: Schema = {
       pattern: unitPattern,
     },
   },
-  dependentRequired: { part: ["scaled"], path: ["inside"] },
+  dependentRequired: { part: ["scaled"], told: ["part"], path: ["inside"] },
   required: ["corners", "sides"],
   unevaluatedProperties: false,
 };

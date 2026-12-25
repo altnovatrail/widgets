@@ -1,0 +1,78 @@
+{
+  "description": "The Box of the fourth year's lesson of lengths, its second step: the strip's numbers over the perimeter of the square, 56, beside 28, 42 and 84.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [12, 0], [12, 12], [6, 12], [0, 12]],
+      "inner": [[[6, 0], [6, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-5", "side-6"]
+    },
+    "box": [1, 28, 42, 56, 84, 2],
+    "operations": {
+      "measure": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "measured": [null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "measure": {
+            "side": "side-1",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, null, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "inner-1",
+            "shorts": 2
+          }
+        },
+        "state": {
+          "measured": [1, 2, null, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-5",
+            "shorts": 1
+          }
+        },
+        "state": {
+          "measured": [1, 2, 1, null]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "measure": {
+            "side": "side-6",
+            "shorts": 2
+          }
+        },
+        "state": {
+          "measured": [1, 2, 1, 2]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

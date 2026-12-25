@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.12/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.13/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -293,6 +293,10 @@
           "maxItems": 20,
           "uniqueItems": true
         },
+        "told": {
+          "description": "Only true: the way round the part, which the goal gives as \"part\", is written within it, \"P = 160 m\", as where the statement calls it P and leaves the number to the picture. The part is a rectangle with no side inside it and room for the words. None where left out.",
+          "const": true
+        },
         "inside": {
           "description": "Rectangles that lie inside the figure, as a rug on a floor, apart from one another, on a figure whose every side runs across or down, with no side inside it and not drawn to scale. Each is a part \"inside-<n>\". None where left out.",
           "type": "array",
@@ -399,6 +403,9 @@
       "dependentRequired": {
         "part": [
           "scaled"
+        ],
+        "told": [
+          "part"
         ],
         "path": [
           "inside"
@@ -1595,6 +1602,9 @@
               "part": {
                 "description": "The member part."
               },
+              "told": {
+                "description": "The member told."
+              },
               "inside": {
                 "description": "The member inside."
               },
@@ -2557,6 +2567,9 @@
               "part": {
                 "description": "The member part."
               },
+              "told": {
+                "description": "The member told."
+              },
               "inside": {
                 "description": "The member inside."
               },
@@ -3047,6 +3060,9 @@
               "part": {
                 "description": "The member part."
               },
+              "told": {
+                "description": "The member told."
+              },
               "inside": {
                 "description": "The member inside."
               },
@@ -3154,6 +3170,9 @@
               },
               "part": {
                 "description": "The member part."
+              },
+              "told": {
+                "description": "The member told."
               },
               "inside": {
                 "description": "The member inside."
@@ -3264,6 +3283,9 @@
               },
               "part": {
                 "description": "The member part."
+              },
+              "told": {
+                "description": "The member told."
               },
               "inside": {
                 "description": "The member inside."
@@ -5270,6 +5292,9 @@
               },
               "part": {
                 "description": "The member part."
+              },
+              "told": {
+                "description": "The member told."
               },
               "inside": {
                 "description": "The member inside."

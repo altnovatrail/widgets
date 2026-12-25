@@ -119,6 +119,8 @@ export interface Plane {
    * The part of a figure drawn to scale that a goal or a move is about; null where none is named.
    */
   readonly part: PlanePart | null;
+  /** Whether the picture writes within the part the way round it, which the goal gives. */
+  readonly told: boolean;
   /** The rectangles inside the figure; none on any other. */
   readonly inside: readonly Inside[];
   /** The width of the path round the rectangle inside; null where there is none. */
@@ -426,7 +428,7 @@ export function readPlane(value: unknown, errors: SceneError[]): Plane | undefin
     "/plane",
     errors,
     ["corners", "sides"],
-    ["unit", "inner", "equal", "runs", "scaled", "part", "inside", "path", "grid"],
+    ["unit", "inner", "equal", "runs", "scaled", "part", "told", "inside", "path", "grid"],
   );
   if (members === undefined) return undefined;
   const corners = readCorners(members.corners, "/plane/corners", errors);
@@ -492,13 +494,14 @@ export function unlaid(plane: Plane, lengths: Told["lengths"]): SceneError | und
  * What a figure of sides across and down may say besides: that it is drawn to scale, and then a
  * part of it by its sides; or rectangles inside it, and a path round one. Undefined with its error
  * added where the figure takes none of it: a side that slants, equal sides drawn apart in a figure
- * drawn to scale, a part of a figure that is not, rectangles in one that is or beside sides inside.
+ * drawn to scale, a part of a figure that is not, a perimeter told of no part, rectangles in one
+ * that is or beside sides inside.
  */
 function readAdded(
   members: Readonly<Record<string, unknown>>,
   plane: Pick<Plane, "corners" | "sides" | "inner" | "square" | "equal">,
   errors: SceneError[],
-): Pick<Plane, "scaled" | "part" | "inside" | "path"> | undefined {
+): Pick<Plane, "scaled" | "part" | "told" | "inside" | "path"> | undefined {
   const has = (name: string) => Object.hasOwn(members, name);
   const refuse = (name: string, message: string) => {
     errors.push({ path: pointer("/plane", name), message });
@@ -517,6 +520,8 @@ function readAdded(
   );
   if (scaled && apart) return refuse("scaled", "equal sides drawn as long as one another");
   if (has("part") && !scaled) return refuse("part", 'a figure drawn to scale, "scaled"');
+  if (has("told") && members.told !== true) return refuse("told", "true, or left out");
+  if (has("told") && !has("part")) return refuse("told", 'a figure with a "part" by its sides');
   if (has("inside") && (scaled || plane.inner.length > 0)) {
     return refuse("inside", "a figure not drawn to scale, with no side inside it");
   }
@@ -526,7 +531,7 @@ function readAdded(
   const inside = has("inside") ? readInside(members.inside, plane.corners, errors) : [];
   if (part === undefined || inside === undefined) return undefined;
   const path = has("path") ? readPath(members.path, plane.corners, inside, errors) : null;
-  return path === undefined ? undefined : { scaled, part, inside, path };
+  return path === undefined ? undefined : { scaled, part, told: has("told"), inside, path };
 }
 
 /**

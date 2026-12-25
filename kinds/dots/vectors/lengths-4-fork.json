@@ -1,5 +1,5 @@
 {
-  "description": "The Fork of the fourth year's lesson of lengths: the square is 72 cm all round, and a strip, a third of it, is not 24 but 48, as its long sides are as long as the square's; each option laid as the sides it counts.",
+  "description": "The Fork of the fourth year's lesson of lengths: the square is 72 cm all round, and a strip, a third of it, is not 24 but 48, as its long sides are as long as the square's. Each option is laid as the sides it counts: three of the strip on the edge, all of the edge, the four of the strip.",
   "scene": {
     "plane": {
       "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
@@ -7,9 +7,9 @@
       "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
       "scaled": true,
       "part": ["side-1", "inner-1", "side-7", "side-8"],
-      "unit": "см"
+      "unit": "cm"
     },
-    "box": [48, 24, 36, 72],
+    "box": [24, 36, 48, 72],
     "operations": {
       "suppose": {},
       "choose": {}
@@ -52,6 +52,38 @@
         "state": {
           "supposed": {
             "sides": ["side-1", "side-7", "side-8"]
+          },
+          "chosen": 24
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "sides": [
+              "side-1",
+              "side-2",
+              "side-3",
+              "side-4",
+              "side-5",
+              "side-6",
+              "side-7",
+              "side-8"
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sides": [
+              "side-1",
+              "side-2",
+              "side-3",
+              "side-4",
+              "side-5",
+              "side-6",
+              "side-7",
+              "side-8"
+            ]
           },
           "chosen": 24
         },

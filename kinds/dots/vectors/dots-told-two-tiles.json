@@ -1,0 +1,30 @@
+{
+  "description": "A perimeter written in a part made of two tiles, across the side between them.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [5, 0], [10, 0], [10, 3], [10, 6], [5, 6], [0, 6], [0, 3]],
+      "inner": [[[5, 0], [5, 3]], [[10, 3], [5, 3]], [[5, 6], [5, 3]], [[0, 3], [5, 3]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "unit": "m",
+      "scaled": true,
+      "part": ["side-1", "side-2", "side-3", "inner-2", "inner-4", "side-8"],
+      "told": true
+    },
+    "goal": {
+      "perimeter": {
+        "part": 260
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/told",
+        "message": "a part that is a rectangle with no side inside it"
+      }
+    ]
+  }
+}

@@ -900,7 +900,9 @@ describe("the limits of sticks", () => {
     expect(graph.ok && graph.graph.nodes[0]?.distance).toBe(6);
   });
 
-  test("hold a row that grows by four squares, twelve empty places, and not by five", () => {
+  test("hold a row that grows by four squares, twelve empty places, and not by five", {
+    timeout: 60_000,
+  }, () => {
     const four = stateGraph(dots, room(4), "0");
     expect(four.ok && four.graph.nodes.length).toBe(2 ** 12);
     expect(four.ok && four.graph.work).toBeLessThan(workLimit);

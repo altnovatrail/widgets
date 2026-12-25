@@ -1,0 +1,60 @@
+{
+  "description": "A task of the learner's own of the fourth year's lesson of lengths: a bed 18 m by 10 m with a place for a bench cut 3 m into one side, equal ticks on the ways in and out: 56 round the rectangle and 3 and 3 more, 62.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [18, 0], [18, 10], [0, 10], [0, 7], [4, 7], [4, 2], [0, 2]],
+      "sides": [
+        {},
+        {
+          "length": 10
+        },
+        {
+          "length": 18
+        },
+        {},
+        {
+          "ticks": 1
+        },
+        {},
+        {
+          "length": 3,
+          "ticks": 1
+        },
+        {}
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "perimeter": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 62,
+    "asks": "value",
+    "witness": {
+      "sides": [18, 10, 18, null, 3, null, 3, null],
+      "steps": [
+        {
+          "side": 5,
+          "length": 3,
+          "by": "ticks",
+          "from": [7]
+        },
+        {
+          "side": 1,
+          "length": 18,
+          "by": "across",
+          "from": [3, 5, 7]
+        }
+      ],
+      "across": 42,
+      "down": 20
+    }
+  }
+}

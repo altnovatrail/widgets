@@ -33,6 +33,7 @@ export const SAMPLE: readonly string[] = [
   "lengths-3-fork.json",
   "lengths-3-run.json",
   "lengths-4-key.json",
+  "lengths-4-run-round-four-courts.json",
   "matchsticks-3-fork.json",
   "matchsticks-4-key.json",
   "matchsticks-lesson-fork.json",
@@ -61,8 +62,8 @@ const toAnother = ({ from, to }: Readonly<Record<string, unknown>>): boolean =>
  * tally, a point on no piece's outline — a line that bounds nothing ends there —, the row of
  * options and the line of copies, a text of digits, its signs and a box of sums, a plane figure,
  * its ticks and a side it asks, a side inside it, sides said to be equal and a length of several,
- * one drawn to scale, a part of it, a rectangle inside it, a path and its squares, a figure to draw
- * in one stroke, figures on squared paper, their letters and a side of another slope; the goal by
+ * one drawn to scale, a part of it, the way round that, a rectangle inside it, a path and its
+ * squares, a figure to draw in one stroke, figures on squared paper, their letters and a side of another slope; the goal by
  * its shape or its length; and each move it plays to a state — a piece shaded and one let go, a
  * copy kept and one let go, a band checked by a tap, one let go and several checked at once, a
  * stick laid on a lattice and one on a text, a stick of a text moved within its symbol and to
@@ -96,6 +97,7 @@ export function things(vector: Sampled): ReadonlySet<string> {
   if ((scene.plane?.runs.length ?? 0) > 0) found.add("a run of sides");
   if (scene.plane?.scaled) found.add("a figure drawn to scale");
   if (scene.plane?.part) found.add("a part");
+  if (scene.plane?.told) found.add("a part's way round");
   if ((scene.plane?.inside.length ?? 0) > 0) found.add("a rectangle inside");
   if ((scene.plane?.path ?? null) !== null) found.add("a path");
   if (scene.plane?.grid) found.add("squares on a figure");

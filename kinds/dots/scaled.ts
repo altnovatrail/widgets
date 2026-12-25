@@ -106,6 +106,45 @@ export function readPart(
   return { sides: sides.map(({ id }) => id), corners };
 }
 
+/** How long the longer side of a figure is laid on a phone, in CSS pixels. */
+const LONG = 180;
+
+/**
+ * Why the way round a part, a number the goal gives, is not to be written within it: no goal gives
+ * it, another length is written, which tells the same and takes the figure's room, the part is no plain
+ * rectangle, or it has no room on a phone for "P = 160 m" on one line, nor
+ * for "P =" over "160 m". Undefined where it is.
+ */
+export function unwritten(plane: Plane, length: number | null): string | undefined {
+  if (plane.part === null || length === null) {
+    return 'a goal that gives the part\'s way round, "part"';
+  }
+  if (plane.runs.length > 0 || plane.sides.some((side) => typeof side.length === "number")) {
+    return "a figure with no other length given: the way round its part tells them all";
+  }
+  const spread = (corners: readonly Place[], way: "x" | "y") => {
+    const at = corners.map((corner) => corner[way]);
+    return { from: Math.min(...at), to: Math.max(...at) };
+  };
+  const { corners } = plane.part;
+  const [x, y] = [spread(corners, "x"), spread(corners, "y")];
+  const within = (at: number, { from, to }: { from: number; to: number }) => from < at && at < to;
+  const plain =
+    corners.every((p) => !within(p.x, x) || !within(p.y, y)) &&
+    !plane.inner.some(
+      ({ from, to }) => within((from.x + to.x) / 2, x) && within((from.y + to.y) / 2, y),
+    );
+  if (!plain) return "a part that is a rectangle with no side inside it";
+  const whole = [spread(plane.corners, "x"), spread(plane.corners, "y")];
+  const scale = LONG / Math.max(...whole.map(({ from, to }) => to - from));
+  const [wide, high] = [(x.to - x.from) * scale, (y.to - y.from) * scale];
+  // The type is 15 pixels high, a figure 0.55 of that across, a letter of the unit 0.85 at the most,
+  // the space between them 0.28 and "P = " 1.79; a line has 4 pixels more, across and down.
+  const number = 15 * (0.55 * String(length).length + 0.85 * (plane.unit?.length ?? 0) + 0.28) + 4;
+  const fits = (wide >= number && high >= 38) || (wide >= number + 27 && high >= 19);
+  return fits ? undefined : "a part with room for its perimeter in it, on one line or on two";
+}
+
 /** What the statement tells of a figure drawn to scale beside its lengths: the ways round. */
 export interface Rounds {
   readonly whole: number | null;

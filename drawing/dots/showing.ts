@@ -37,6 +37,7 @@ import {
 } from "../../kinds/dots/kind.js";
 import { pointPart } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart, type Way } from "../../kinds/dots/plane.js";
+import { PART_PART } from "../../kinds/dots/scaled.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
 import type { Tallied } from "../../kinds/dots/sticks.js";
@@ -327,8 +328,8 @@ const insideSpan = (one: LaidInside, given: boolean, unit: string | null) => {
 
 /**
  * What the parts within a plane figure show: a side by the number of short ones it is said to be,
- * and, one inside, that it is chosen; a rectangle by its lengths; a strip of the path by its width;
- * and the figure by the outer rectangle an option reckons with.
+ * and, one inside, that it is chosen; the part by the way round it the picture tells; a rectangle by
+ * its lengths; a strip of the path by its width; and the figure by the outer rectangle an option reckons with.
  */
 function withinLooks(
   plane: LaidPlane | null,
@@ -348,6 +349,7 @@ function withinLooks(
     ...(chosen !== undefined && inner.includes(chosen)
       ? [[chosen, w.chosen] as [string, string]]
       : []),
+    ...(within.told === null ? [] : [[PART_PART, within.told.lines.join(" ")] as [string, string]]),
     ...within.inside.map((one): [string, string] => [
       one.id,
       spanLook(insideSpan(one, true, unit), lang),
