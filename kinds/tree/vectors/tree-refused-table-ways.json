@@ -1,0 +1,46 @@
+{
+  "description": "A question of the ways the kind refuses once its coins are read: a tray with no slot for eight fives, a table with fewer lines than the five ways, and no option of their count.",
+  "scene": {
+    "coins": {
+      "strip": [10, 5],
+      "tray": 7,
+      "table": 4
+    },
+    "options": [
+      {
+        "id": "4",
+        "label": "4"
+      },
+      {
+        "id": "6",
+        "label": "6"
+      }
+    ],
+    "moves": ["take", "keep"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 40
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/coins/tray",
+        "message": "a slot for each coin of every way"
+      },
+      {
+        "path": "/coins/table",
+        "message": "a line for every way"
+      },
+      {
+        "path": "/options",
+        "message": "an option whose ID is the count, in figures"
+      }
+    ]
+  }
+}

@@ -6,10 +6,12 @@
 // tree joined by their meaning. A hidden coin shows a "?", and a guess puts a kind of the strip on
 // every hidden coin at once. The goals of a total, the most or the least, a difference and change
 // are read off the holders' coins, the counting on of each, with no search; change is answered too
-// by the tray, whose coins, counted on from the price, make the money paid.
+// by the tray, whose coins, counted on from the price, make the money paid. Where the goal asks how
+// many ways there are to pay a price, the scene may lay a table, a line for each payment kept.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Json, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength, type Picture, pictures } from "../line/things.js";
+import { kindsOf, maxColumns, maxTable, minTable } from "./table.js";
 
 /** The greatest value of a coin, any whole number from 1: three figures, which its disc holds. */
 export const maxCoin = 999;
@@ -57,6 +59,9 @@ export const maxGoods = 6;
 /** The most slots of the tray: eight of them fill a phone's stage. */
 export const maxTray = 8;
 
+/** The most slots of the tray beside the table of ways, where it lies in two lines. */
+export const maxTrayBeside = 10;
+
 /** The highest price of a good, and of a price or a total a goal names. */
 export const maxPrice = 1000;
 
@@ -79,7 +84,7 @@ export const reservedHolders = ["tray", "strip"] as const;
  * What a goal of coins asks: the fewest coins that pay a price exactly; the value of the hidden
  * coins, all alike, that makes the money with the coins shown; the money of a holder or of all; the
  * holder of the most or the least; how much more one holder has than another; and the change a
- * holder's coins get back for a good.
+ * holder's coins get back for a good; and how many ways there are to pay a price exactly.
  */
 export const coinAskNames = [
   "fewest",
@@ -89,6 +94,7 @@ export const coinAskNames = [
   "least",
   "difference",
   "change",
+  "ways",
 ] as const;
 export type CoinAsk = (typeof coinAskNames)[number];
 
@@ -100,9 +106,10 @@ export const isCounted = (ask: CoinAsk): boolean =>
   (countedAsks as readonly string[]).includes(ask);
 
 /**
- * The members each goal of coins may name beside ask: fewest and missing a good or their money, one
- * of them; total the holder it counts, every holder where it names none; difference the holder
- * with more, a, and the other, b; change the good and the holder whose coins pay for it, paid.
+ * The members each goal of coins may name beside ask: fewest, ways and missing a good or their
+ * money, one of them; total the holder it counts, every holder where it names none; difference the
+ * holder with more, a, and the other, b; change the good and the holder whose coins pay for it,
+ * paid.
  */
 export const coinGoalMembers: Readonly<Record<CoinAsk, readonly string[]>> = {
   fewest: ["good", "price"],
@@ -112,6 +119,7 @@ export const coinGoalMembers: Readonly<Record<CoinAsk, readonly string[]>> = {
   least: [],
   difference: ["a", "b"],
   change: ["good", "paid"],
+  ways: ["good", "price"],
 };
 
 /** The members of a goal of coins that name a holder, in the order the goal reads them. */
@@ -133,14 +141,16 @@ export interface Good {
 }
 
 /**
- * The mode of coins: its holders, none where the strip stands alone, its goods, the strip's kinds in
- * their order, and the slots of the tray; the strip and the tray null where the scene has none.
+ * The mode of coins: its holders, none where the strip stands alone, its goods, the strip's kinds
+ * in their order, the slots of the tray and the lines of the table of ways; the strip, the tray and
+ * the table null where the scene has none.
  */
 export interface Coins {
   readonly holders: readonly Holder[];
   readonly goods: readonly Good[];
   readonly strip: readonly number[] | null;
   readonly tray: number | null;
+  readonly table: number | null;
 }
 
 /**
@@ -417,6 +427,22 @@ function readStrip(value: unknown, at: string, errors: SceneError[]): number[] |
   return errors.length > before ? undefined : (list as number[]);
 }
 
+/**
+ * What a scene of coins may not hold beside its table: a hidden coin, whose value no line can take;
+ * and more kinds of coins than the table has columns for.
+ */
+function tableErrors(coins: Coins, path: string): SceneError[] {
+  if (coins.table === null) return [];
+  const at = pointer(path, "table");
+  const errors: SceneError[] = [];
+  if (hasHidden(coins))
+    errors.push({ path: at, message: "the table only where no coin is hidden" });
+  if (kindsOf(coins).length > maxColumns) {
+    errors.push({ path: at, message: `the table beside at most ${maxColumns} kinds of coins` });
+  }
+  return errors;
+}
+
 function readGood(item: unknown, at: string, errors: SceneError[]): Good | undefined {
   const members = object(item, at, errors, ["id", "picture", "price"]);
   if (members === undefined) return undefined;
@@ -443,11 +469,11 @@ function readGood(item: unknown, at: string, errors: SceneError[]): Good | undef
 
 /**
  * The member coins: 1 to maxHolders holders of IDs of their own, or none beside the strip, 0 to
- * maxGoods goods, the strip and the tray.
+ * maxGoods goods, the strip, the tray, of more slots where it lies beside the table, and the table.
  */
 export function readCoins(value: unknown, errors: SceneError[], label: Label): Coins | undefined {
   const path = "/coins";
-  const members = object(value, path, errors, [], ["holders", "goods", "strip", "tray"]);
+  const members = object(value, path, errors, [], ["holders", "goods", "strip", "tray", "table"]);
   if (members === undefined) return undefined;
   const before = errors.length;
   if (members.holders === undefined && members.strip === undefined) {
@@ -486,10 +512,23 @@ export function readCoins(value: unknown, errors: SceneError[], label: Label): C
   const tray =
     members.tray === undefined
       ? null
-      : integer(members.tray, pointer(path, "tray"), errors, 1, maxTray);
-  return errors.length > before || strip === undefined || tray === undefined
-    ? undefined
-    : { holders, goods, strip, tray };
+      : integer(
+          members.tray,
+          pointer(path, "tray"),
+          errors,
+          1,
+          members.table === undefined ? maxTray : maxTrayBeside,
+        );
+  const table =
+    members.table === undefined
+      ? null
+      : integer(members.table, pointer(path, "table"), errors, minTable, maxTable);
+  if (errors.length > before || strip === undefined || tray === undefined || table === undefined) {
+    return undefined;
+  }
+  const coins = { holders, goods, strip, tray, table };
+  errors.push(...tableErrors(coins, path));
+  return errors.length > before ? undefined : coins;
 }
 
 /** A list's words joined by commas and a last "or". */
@@ -497,9 +536,9 @@ const either = (words: readonly string[]): string =>
   words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
 
 /**
- * What a goal of coins may not name for what it asks: a member another ask names; of fewest and
- * missing, both the good and the money or neither; of difference and change, a member missing; of
- * difference, a and b one holder.
+ * What a goal of coins may not name for what it asks: a member another ask names; of fewest, ways
+ * and missing, both the good and the money or neither; of difference and change, a member missing;
+ * of difference, a and b one holder.
  */
 function shapeErrors(
   members: { readonly [name: string]: unknown },
@@ -515,7 +554,7 @@ function shapeErrors(
       ? []
       : [{ path: pointer(at, name), message: `${name} only where ${either(where)} asks` }];
   });
-  if (ask === "fewest" || ask === "missing") {
+  if (ask === "fewest" || ask === "ways" || ask === "missing") {
     const money = allowed[1] as string;
     if (has("good") === has(money)) {
       errors.push({ path: at, message: `the good or the ${money}, one of them` });
@@ -553,7 +592,7 @@ function countedErrors(coins: Coins, at: string, goal: CoinsGoal): SceneError[] 
 }
 
 /**
- * A goal of coins: fewest, with the good whose price it pays or a price of its own, one of them;
+ * A goal of coins: fewest and ways, with the good whose price is paid or a price of its own, one;
  * missing, with the good whose price the coins pay or the total they make, one of them; total, with
  * the holder it counts, in, or none for all; most and least; difference, with the holder of more
  * money, a, and the other, b; change, with the good and the holder whose coins pay for it, paid.

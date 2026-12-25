@@ -185,6 +185,41 @@
       "class": "solve"
     },
     {
+      "name": "keep",
+      "description": "Keep the tray's payment as a line of the table of ways, as the learner does by a tap on the button beside it: how many coins of each kind it takes, the table's lines in order from the most coins of the biggest kind down, and the tray emptied for the next way. Refused where the coins in the tray do not make the price, where the table holds that way already, two payments of as many coins of each kind being one way, and on a scene that does not play keep. The learner can undo it.",
+      "inputSchema": {
+        "description": "No arguments.",
+        "type": "object",
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
+      "name": "suppose",
+      "description": "Lay a line on the tray in place of the coins there, as a fork's option does: how many coins of each kind a way would take, whether or not the holders have them; a coin they lack is dashed, and a line of the table that is the same way is ringed. The line on the tray already, supposed again, is let go, and the learner's next coin takes it away. Refused for a line that has not a number for each kind of the scene, that takes no coin or more than the tray has slots for, and on a scene that does not play suppose. The learner can undo it.",
+      "inputSchema": {
+        "description": "The line to lay.",
+        "type": "object",
+        "properties": {
+          "line": {
+            "description": "How many coins of each kind, the kinds biggest first, 0 where it takes none: [3, 2] for three coins of 10 and two of 5.",
+            "type": "array",
+            "items": {
+              "description": "How many coins of the kind.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "minItems": 1,
+            "maxItems": 4
+          }
+        },
+        "required": ["line"],
+        "unevaluatedProperties": false
+      },
+      "class": "solve"
+    },
+    {
       "name": "show_count",
       "description": "Show the counting on of a holder's coins, in green: biggest first, each coin a badge with the money so far, as 5, 10, 12, 13, the last the holder's money; every holder's where none is named. It takes and chooses nothing, and stays until clear, your next reply or the next change of the state. Refused on a scene of ways, for a holder the scene lacks, on a scene with no holder, and where a holder counted has a hidden coin.",
       "inputSchema": {
@@ -204,7 +239,7 @@
     },
     {
       "name": "show_ways",
-      "description": "Show the ways, in green. Of a tree, whatever its goal: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each branch all of whose ends a rule takes away cut off, struck out at its first node, with nothing more laid from it; each other leaf that is no way struck out — one a rule takes away, or a walk that ends short or misses the place to pass; a leaf that repeats a way faded with its \"=\". Of coins whose goal is the fewest for a price: every way to pay the price exactly, a row of coins each under the options, biggest first, the rows in that order, those of the fewest coins ringed. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused where the tree stands in the order \"after\" of ways that are lists, which lays fewer ways than it counts: grow it in the order \"any\" first; on coins, where the goal names no price, where no way pays it, and past six ways.",
+      "description": "Show the ways, in green. Of a tree, whatever its goal: the whole tree laid, faded where not grown; each way numbered from 1 at its leaf, top to bottom; each branch all of whose ends a rule takes away cut off, struck out at its first node, with nothing more laid from it; each other leaf that is no way struck out — one a rule takes away, or a walk that ends short or misses the place to pass; a leaf that repeats a way faded with its \"=\". Of coins with a price to pay: every way to pay it exactly, a row of coins each under the options, those of the fewest coins ringed where the goal asks the fewest; or, on a table of ways, each way it lacks, on its lines under those kept. It changes nothing, and stays until clear, your next reply or the next change of the state. Refused in the order \"after\" of ways that are lists, which lays fewer than it counts: grow the order \"any\" first; on coins with no price, no way to pay it, none the table lacks, or more than six rows.",
       "inputSchema": {
         "description": "No arguments.",
         "type": "object",

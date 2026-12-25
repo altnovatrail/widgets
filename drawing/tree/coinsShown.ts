@@ -3,8 +3,11 @@
 // holder's order, laid as empty rings, so a coin taken and a coin left keep their places —, a
 // hidden coin's "?" or the value tried on it; the coins taken in the tray's slots, biggest first,
 // or, where the tray answers change, smallest first, each with the money counted on from the price
-// under it, as a till counts to the next ten first; the slots left empty rings; the option chosen ringed, and the holder of its ID where an option
-// names one; and every part with its label and what it shows.
+// under it, as a till counts to the next ten first; the slots left empty rings; a line supposed on
+// the tray as its coins, one the holders lack in the dashed ring of a value asked, the holders'
+// coins it takes empty rings, and the line of the table that is the same way ringed; the ways kept
+// in the table's lines, from the first; the option chosen ringed, and the holder of its ID where an
+// option names one; and every part with its label and what it shows.
 
 import {
   biggestFirst,
@@ -17,8 +20,25 @@ import {
   TRAY,
   tagPart,
 } from "../../kinds/tree/coins.js";
-import { chosenOf, guessOf, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
+import {
+  chosenOf,
+  guessOf,
+  keptIn,
+  type Scene,
+  type State,
+  supposedOf,
+  takenIn,
+} from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
+import {
+  coinsOf,
+  givenOf,
+  heldOf,
+  KEEP,
+  kindsOf,
+  type Line,
+  sameLine,
+} from "../../kinds/tree/table.js";
 import type { Stamp } from "../cells/flatThings.js";
 import type { Box } from "../frame.js";
 import { type Drawn, words } from "../line/shapes.js";
@@ -26,6 +46,7 @@ import { thingName } from "../line/text.js";
 import { chosenRing, type StagePart } from "../panel.js";
 import { guessedFigures } from "./coins.js";
 import { type CoinsLayout, coinAt, coinStamp, countsFrom, type LaidCoin } from "./coinsLayout.js";
+import { wayFigures } from "./tableLayout.js";
 import {
   coinLabel,
   countLabel,
@@ -33,13 +54,19 @@ import {
   holderLabels,
   kindLabel,
   type Language,
+  lackingLabel,
   optionLabel,
   priceLabel,
   said,
+  wayLabel,
+  wayLook,
 } from "./text.js";
 
 /** How round the ring round a holder chosen is at its corners. */
 const HOLDER_RING = 8;
+
+/** And round a line of the table. */
+const WAY_RING = 6;
 
 /**
  * The places of a holder's coins a list taken from it takes: of each value, as many as the list
@@ -81,18 +108,49 @@ export function trayLaid(
 export const countFigure = (at: Box, money: number, look = "tray-count"): Drawn =>
   words(look, at.x + at.width / 2, at.y + at.height / 2, at.height, String(money));
 
-/** What a state lays of coins: each holder's coin and the holes taken, the tray, a guess, the choice. */
+/**
+ * What a state lays of coins: each holder's coin and the holes taken, the tray's coins, those of a
+ * line supposed the holders lack told apart, the money counted on, the ways kept, a guess, the
+ * choice.
+ */
 interface Seen {
   readonly taken: Taken;
+  readonly tray: readonly { readonly coin: number; readonly lacking: boolean }[];
+  readonly counts: readonly number[];
+  readonly kept: readonly Line[];
+  /** The place in the table, from 0, of the way a line supposed is; none where it is not kept. */
+  readonly again: number;
   readonly guess: number | null;
   readonly chosen: string | null;
 }
 
-const seenOf = (scene: Scene, state: State): Seen => ({
-  taken: scene.coins === null ? new Map() : takenIn(scene.coins, state),
-  guess: guessOf(scene, state),
-  chosen: chosenOf(scene, state),
-});
+function seenOf(scene: Scene, state: State): Seen {
+  const { coins } = scene;
+  const own = { guess: guessOf(scene, state), chosen: chosenOf(scene, state) };
+  const kept = keptIn(scene, state);
+  const line = supposedOf(scene, state);
+  if (coins !== null && line !== null) {
+    const held = heldOf(coins, line);
+    return {
+      ...own,
+      taken: givenOf(coins, line),
+      tray: coinsOf(kindsOf(coins), line).map((coin, i) => ({ coin, lacking: held[i] === false })),
+      counts: [],
+      kept,
+      again: kept.findIndex((way) => sameLine(way, line)),
+    };
+  }
+  const taken: Taken = coins === null ? new Map() : takenIn(coins, state);
+  const tray = trayLaid(scene, taken);
+  return {
+    ...own,
+    taken,
+    tray: tray.coins.map((coin) => ({ coin, lacking: false })),
+    counts: tray.counts,
+    kept,
+    again: -1,
+  };
+}
 
 /** A coin of a holder as a state shows it: its empty ring where taken, else a hidden coin the guess. */
 const coinShown = (c: LaidCoin, taken: boolean, guess: number | null): Stamp =>
@@ -102,8 +160,9 @@ const coinShown = (c: LaidCoin, taken: boolean, guess: number | null): Stamp =>
 
 /**
  * What a state lays over the layout: each coin of each holder, a coin taken its empty ring and a
- * hidden coin the value tried on it; each coin taken in its slot of the tray; the ring round the
- * option chosen and round the holder it names.
+ * hidden coin the value tried on it; each coin taken or supposed in its slot of the tray; the ways
+ * kept in the table's lines; the ring round the option chosen, round the holder it names and round
+ * the line of the table a line supposed repeats.
  */
 export function coinsShownFigures(
   l: CoinsLayout,
@@ -118,13 +177,21 @@ export function coinsShownFigures(
       stamps.push(coinShown(c, taken.has(c.place), seen.guess));
     }
   }
-  const tray = trayLaid(scene, seen.taken);
-  tray.coins.forEach((value, i) => {
+  seen.tray.forEach(({ coin, lacking }, i) => {
     const slot = l.slots[i];
-    if (slot !== undefined) stamps.push(coinAt(value, slot));
+    if (slot === undefined) return;
+    stamps.push(
+      lacking
+        ? { look: "thing", box: coinStamp(slot), figures: guessedFigures(coin) }
+        : coinAt(coin, slot),
+    );
   });
   const figures: Drawn[] = [];
-  tray.counts.forEach((n, i) => {
+  const { table } = l;
+  if (table !== null) figures.push(...seen.kept.flatMap((way, i) => wayFigures(table, i, way)));
+  const again = table?.lines[seen.again];
+  if (again !== undefined) figures.push(chosenRing(again.box, WAY_RING));
+  seen.counts.forEach((n, i) => {
     const at = l.counts[i];
     if (at !== undefined) figures.push(countFigure(at, n));
   });
@@ -137,7 +204,8 @@ export function coinsShownFigures(
 
 /**
  * Every part the panel reports at a state, in the keys' order: each good and its tag; each holder
- * and its coins; the strip's kinds; the tray and its slots; the options.
+ * and its coins; the strip's kinds; the tray and its slots; the button that keeps its payment; the
+ * table of the ways and its lines; the options.
  */
 export function coinsPartsOf(
   l: CoinsLayout,
@@ -147,7 +215,8 @@ export function coinsPartsOf(
 ): StagePart[] {
   const seen = seenOf(scene, state);
   const words = said(lang);
-  const { coins: tray, counts } = trayLaid(scene, seen.taken);
+  const { tray, counts } = seen;
+  const kinds = scene.coins === null ? [] : kindsOf(scene.coins);
   const holders = holderLabels(
     l.holders.map((h) => h.holder),
     lang,
@@ -185,17 +254,38 @@ export function coinsPartsOf(
     ...(l.tray === null
       ? []
       : [
-          { id: TRAY, label: words.tray, look: tray.join(", "), box: l.tray },
+          {
+            id: TRAY,
+            label: words.tray,
+            look: tray.map(({ coin }) => coin).join(", "),
+            box: l.tray,
+          },
           ...l.slots.map((box, i) => {
             const coin = tray[i];
             const count = counts[i];
             return {
               id: slotPart(i + 1),
-              label: coin === undefined ? words.empty : String(coin),
-              look: count === undefined ? "" : countLabel(count, lang),
+              label: coin === undefined ? words.empty : String(coin.coin),
+              look: coin?.lacking
+                ? lackingLabel(lang)
+                : count === undefined
+                  ? ""
+                  : countLabel(count, lang),
               box,
             };
           }),
+        ]),
+    ...(l.keep === null ? [] : [{ id: KEEP, label: words.keep, look: "", box: l.keep }]),
+    ...(l.table === null
+      ? []
+      : [
+          { id: l.table.id, label: words.table, look: "", box: l.table.box },
+          ...l.table.lines.map((way, i) => ({
+            id: way.id,
+            label: wayLabel(i + 1, lang),
+            look: wayLook(kinds, seen.kept[i], lang),
+            box: way.box,
+          })),
         ]),
     ...l.options.map((o) => ({
       id: optionPart(o.option.id),

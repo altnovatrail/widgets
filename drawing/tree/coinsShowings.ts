@@ -2,13 +2,15 @@
 // counting on of a holder: each coin, biggest first, a green badge with the money so far. The ways
 // to pay a price exactly: the payments of the solver's state graph that make the price, each once
 // as the tray lays it, a row of coins each under the options, biggest first, the rows of the fewest
-// coins ringed. The answer: of the fewest coins, the payment of the fewest faded in the tray's
-// slots past the coins taken and the money counted on in the slots, or its coins ringed in their
-// holders where there is no tray; of the hidden coins, their value in a badge on each; of the goals
-// read off the holders, the counting on of the holders they read and the holder that answers; of
-// change the tray gives, besides, its coins faded in the slots past those taken, the money counted
-// on from the price under each; and the option of the answer ringed. The parts laid under a showing
-// say it.
+// coins ringed; or, of a goal that asks how many they are, those read off the scene with no search,
+// each the table lacks in green on its lines under those kept, or a row each where the scene has no
+// table. The answer: of the ways, the same; of the fewest coins, the payment of the fewest faded in
+// the tray's slots past the coins taken and the money counted on in the slots, or its coins ringed
+// in their holders where there is no tray; of the hidden coins, their value in a badge on each; of
+// the goals read off the holders, the counting on of the holders they read and the holder that
+// answers; of change the tray gives, besides, its coins faded in the slots past those taken, the
+// money counted on from the price under each; and the option of the answer ringed. The parts laid
+// under a showing say it.
 
 import type { Json } from "../../cores/kind.js";
 import {
@@ -20,8 +22,9 @@ import {
   slotPart,
   type Taken,
 } from "../../kinds/tree/coins.js";
-import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
+import { keptIn, type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
 import { optionPart } from "../../kinds/tree/scene.js";
+import { coinsOf, kindsOf, sameLine } from "../../kinds/tree/table.js";
 import type { Solved } from "../../shell/widget.js";
 import { BADGE, badgeOf, cornered } from "../badge.js";
 import type { Stamp } from "../cells/flatThings.js";
@@ -32,7 +35,8 @@ import type { Mark } from "../solver.js";
 import { type CoinsLayout, coinAt, countsFrom, type LaidCoin } from "./coinsLayout.js";
 import { countFigure, inTray, takenPlaces } from "./coinsShown.js";
 import { NOTHING, type Showing } from "./showings.js";
-import { coinsShownLook, type Language } from "./text.js";
+import { wayFigures } from "./tableLayout.js";
+import { coinsShownLook, type Language, wayLook } from "./text.js";
 
 /** What the solver computes at the state now, asked only where a showing needs it. */
 export type Solver = () => Solved<State, Move>;
@@ -107,12 +111,30 @@ function waysToPay(scene: Scene, coins: Coins, solver: Solver): readonly Way[] |
 const fewestOf = (ways: readonly Way[]): number => Math.min(...ways.map((way) => way.coins.length));
 
 /**
- * The ways to pay the price exactly, a row each, the rows of the fewest coins ringed. Refused on a
- * scene of ways, `no-coins`; where the goal names no price, `no-price`; where no way pays it,
- * `no-ways`; past `MOST_WAYS` ways, `too-many`; and where the solver has no graph, by its reason.
+ * The ways to pay of a goal that asks how many they are, as the scene lists them: those the table
+ * lacks for its lines, or, with no table, a row each. Refused where the table holds every way,
+ * `no-ways`, and, with no table, past `MOST_WAYS` ways, `too-many`.
  */
-export function coinWaysShown(scene: Scene, solver: Solver): Showing | string {
+function paymentsShown(scene: Scene, coins: Coins, state: State): Showing | string {
+  if (coins.table === null) {
+    if (scene.payments.length > MOST_WAYS) return "too-many";
+    const kinds = kindsOf(coins);
+    return { ...NOTHING, rows: scene.payments.map((way) => coinsOf(kinds, way)) };
+  }
+  const kept = keptIn(scene, state);
+  const lines = scene.payments.filter((way) => !kept.some((line) => sameLine(line, way)));
+  return lines.length === 0 ? "no-ways" : { ...NOTHING, lines };
+}
+
+/**
+ * The ways to pay the price exactly, a row each, the rows of the fewest coins ringed; of a goal
+ * that asks how many they are, as paymentsShown lays them. Refused on a scene of ways, `no-coins`;
+ * where the goal names no price, `no-price`; where no way pays it, `no-ways`; past `MOST_WAYS`
+ * ways, `too-many`; and where the solver has no graph, by its reason.
+ */
+export function coinWaysShown(scene: Scene, state: State, solver: Solver): Showing | string {
   if (scene.coins === null) return "no-coins";
+  if (scene.goal?.coins === "ways") return paymentsShown(scene, scene.coins, state);
   const ways = waysToPay(scene, scene.coins, solver);
   if (typeof ways === "string") return ways;
   if (ways.length === 0) return "no-ways";
@@ -212,12 +234,13 @@ function changeStill(
 }
 
 /**
- * The answer of a goal of coins at a state: of `fewest` as `fewestAnswer` lays it; of `missing`
- * the hidden coins' value; of a goal read off the holders, the counting on of those it reads, the
- * holder of the most or the least ringed, and, of change the tray gives, its coins still to lay
- * faded in the tray, counted on from the price; and the option that answers ringed. Refused on a
- * scene of ways, `no-coins`, with no goal, `no-goal`, and as `changeStill` refuses, but where the
- * learner may choose the option instead.
+ * The answer of a goal of coins at a state: of `fewest` as `fewestAnswer` lays it; of `ways` the
+ * ways as `paymentsShown` lays them, none where it refuses, and the option of their count; of
+ * `missing` the hidden coins' value; of a goal read off the holders, the counting on of those it
+ * reads, the holder of the most or the least ringed, and, of change the tray gives, its coins still
+ * to lay faded in the tray, counted on from the price; and the option that answers ringed. Refused
+ * on a scene of ways, `no-coins`, with no goal, `no-goal`, and as `changeStill` refuses, but where
+ * the learner may choose the option instead.
  */
 export function coinsAnswer(scene: Scene, state: State, solver: Solver): Showing | string {
   const { coins, goal } = scene;
@@ -225,6 +248,11 @@ export function coinsAnswer(scene: Scene, state: State, solver: Solver): Showing
   if (goal?.coins === undefined) return "no-goal";
   if (goal.coins === "fewest") return fewestAnswer(scene, coins, state, solver);
   const option = scene.answering === null ? [] : [optionPart(scene.answering)];
+  if (goal.coins === "ways") {
+    const ways = paymentsShown(scene, coins, state);
+    if (typeof ways !== "string") return { ...ways, framed: option };
+    return option.length === 0 ? ways : { ...NOTHING, framed: option };
+  }
   if (goal.coins === "missing") return { ...NOTHING, value: scene.count, framed: option };
   const holders = (scene.witness?.holders ?? {}) as { readonly [id: string]: Json };
   const given = countsFrom(scene) !== null;
@@ -312,8 +340,9 @@ const valueOn = (l: CoinsLayout, showing: Showing): Map<string, number> =>
  * What a showing of coins lays over the state's figures: a badge across the top right corner of
  * each coin counted and each slot of the tray's counting on, with the money so far; a badge with
  * the value on each hidden coin; the coins of a payment faded in the slots past those taken, the
- * money counted on from the price under each where the tray gives change; the rows of the ways to pay; and its
- * marks, each part and row ringed, with the boxes of the rows, which are no parts.
+ * money counted on from the price under each where the tray gives change; the rows of the ways to
+ * pay, and those the table lacks in its lines under the ways kept; and its marks, each part and row
+ * ringed, with the boxes of the rows, which are no parts.
  */
 export function coinsShownLaid(
   l: CoinsLayout,
@@ -333,6 +362,10 @@ export function coinsShownLaid(
   for (const { slot, money } of givenTo(scene, tray, showing)) {
     const box = l.counts[slot];
     if (box !== undefined) figures.push(countFigure(box, money, "tray-count shown"));
+  }
+  const kept = keptIn(scene, state).length;
+  for (const [i, way] of showing.lines.entries()) {
+    if (l.table !== null) figures.push(...wayFigures(l.table, kept + i, way, "way-cell shown"));
   }
   const stamps: Stamp[] = [];
   for (const [i, coin] of showing.faded.entries()) {
@@ -355,8 +388,8 @@ export function coinsShownLaid(
 
 /**
  * The parts with what a showing of coins says of each, after what the state says: a coin or a slot
- * counted on, "counted 12"; a hidden coin or a slot the answer lays a value on, "answer 5"; a part
- * ringed, "answer".
+ * counted on, "counted 12"; a hidden coin or a slot the answer lays a value on, "answer 5"; a line
+ * of the table a way is laid on, "answer 10: 1, 5: 6"; a part ringed, "answer".
  */
 export function coinsShownSaid(
   l: CoinsLayout,
@@ -371,10 +404,21 @@ export function coinsShownSaid(
   for (const { slot, money } of givenTo(scene, tray, showing)) {
     counted.set(slotPart(slot + 1), money);
   }
-  const value = valueOn(l, showing);
+  const value = new Map<string, number | string>(valueOn(l, showing));
+  const kept = keptIn(scene, state).length;
+  const kinds = scene.coins === null ? [] : kindsOf(scene.coins);
+  const lines = new Map(
+    showing.lines.map((way, i) => [l.table?.lines[kept + i]?.id, wayLook(kinds, way, lang)]),
+  );
   for (const [i, coin] of showing.faded.entries()) value.set(slotPart(tray.length + i + 1), coin);
   const framed = new Set(showing.framed);
   return parts.map((part) => {
+    const way = lines.get(part.id);
+    if (way !== undefined)
+      return {
+        ...part,
+        look: coinsShownLook({ counted: undefined, value: way, answer: false }, lang),
+      };
     const said = coinsShownLook(
       { counted: counted.get(part.id), value: value.get(part.id), answer: framed.has(part.id) },
       lang,

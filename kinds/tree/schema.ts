@@ -37,6 +37,7 @@ import {
   maxMoney,
   maxPrice,
   maxTray,
+  maxTrayBeside,
   reservedHolders,
   STRIP,
 } from "./coins.js";
@@ -64,9 +65,10 @@ import {
   reservedPrefixes,
   wayNames,
 } from "./scene.js";
+import { maxColumns, maxTable, maxWays, minTable, TABLE } from "./table.js";
 
 /** The version of the kind's schema: a new member a scene may give is its next minor version. */
-export const version = "1.11";
+export const version = "1.12";
 
 /** The $id of the kind's schema at a version: a name, which need not resolve. */
 export function schemaId(at: string): string {
@@ -270,7 +272,9 @@ const closed = (
 /** A scene whose member coins holds what is given. */
 const coinsHolding = (description: string, held: { readonly [name: string]: Schema }): Schema => ({
   description,
-  properties: { coins: closed(description, ["holders", "goods", "strip", "tray"], held) },
+  properties: {
+    coins: closed(description, ["holders", "goods", "strip", "tray", "table"], held),
+  },
   required: ["coins"],
 });
 
@@ -323,6 +327,24 @@ const hiddenHeld = coinsHolding("A holder with a hidden coin.", {
   },
 });
 
+/** A scene of coins with the tray, and one with the table of ways. */
+const trayed = coinsHolding("The tray.", { tray: { description: "tray." } });
+const tabled = coinsHolding("The table.", { table: { description: "table." } });
+
+/** A line of the table: how many coins of each kind a way to pay takes. */
+const lineSchema: Schema = {
+  description: `A way to pay: how many coins of each kind the scene shows, the kinds biggest first, 0 where it takes none, as [3, 2] of 10 and 5; at most ${maxTrayBeside} coins, a slot of the tray each.`,
+  type: "array",
+  items: {
+    description: "How many coins of the kind.",
+    type: "integer",
+    minimum: 0,
+    maximum: maxTrayBeside,
+  },
+  minItems: 1,
+  maxItems: maxColumns,
+};
+
 /** A scene of coins with a strip. */
 const stripped = coinsHolding("A scene with a strip.", { strip: { description: "strip." } });
 
@@ -368,7 +390,7 @@ const holderSchema: Schema = {
 /** The mode of coins. */
 const coinsSchema: Schema = {
   description:
-    "In place of the things and their choices, the mode of coins: the holders of coins, the goods on the shelf with their prices, the strip of coin kinds, and the tray, where the coins taken lie, biggest first; the holders or the strip, one at least.",
+    "In place of the things and their choices, the mode of coins: the holders of coins, the goods on the shelf with their prices, the strip of coin kinds, the tray, where the coins taken lie, biggest first, and the table of the ways to pay; the holders or the strip, one at least.",
   type: "object",
   properties: {
     holders: {
@@ -408,13 +430,28 @@ const coinsSchema: Schema = {
       uniqueItems: true,
     },
     tray: {
-      description: `The slots of the tray, 1 to ${maxTray}, the most coins a payment may hold, the parts "tray" and "tray.1" …; none where left out, the coins taken shown by the rings they leave. Where take plays the strip, required: it alone bounds the coins the strip gives.`,
+      description: `The slots of the tray, 1 to ${maxTray}, or to ${maxTrayBeside} beside the table, the most coins a payment may hold, the parts "tray" and "tray.1" …; none where left out, the coins taken shown by the rings they leave. Where take plays the strip, required: it alone bounds the coins the strip gives.`,
       type: "integer",
       minimum: 1,
-      maximum: maxTray,
+      maximum: maxTrayBeside,
+    },
+    table: {
+      description: `The lines of the table of ways, ${minTable} to ${maxTable}, one for each way to pay the goal's price at least, the part "${TABLE}", a line "way-1" …: a column for each kind of coin, at most ${maxColumns} kinds, biggest first, and in a line how many coins of each a payment kept takes; the lines in order, from the most coins of the biggest kind down. Only where the goal asks the ways and no coin is hidden; none where left out. More lines than ways keep the count from the learner.`,
+      type: "integer",
+      minimum: minTable,
+      maximum: maxTable,
     },
   },
   anyOf: [naming("The holders.", ["holders"]), naming("The strip.", ["strip"])],
+  if: {
+    description: "No table.",
+    not: naming("The table.", ["table"]),
+  },
+  // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+  then: {
+    description: `At most ${maxTray} slots.`,
+    properties: { tray: { description: "The slots.", maximum: maxTray } },
+  },
   unevaluatedProperties: false,
 };
 
@@ -595,7 +632,7 @@ export function treeSchema(): Schema {
       coins: coinsSchema,
       moves: {
         description:
-          "What a tap plays: grow, a tap on a node laid lays its children, of the nodes grows names alone where the scene gives it; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
+          "What a tap plays: grow, a tap on a node laid lays its children, of the nodes grows names alone where the scene gives it; grow-all, only with from, every node grown in an order, as a fork's option lays the tree; take, only with coins, a tap on a coin or a kind of the strip takes one of its value to the tray; guess, only with a strip and a hidden coin, never beside take, a tap on a kind of the strip puts its value on every hidden coin; keep, only with the table, the tray and take, a tap on its button keeps the tray's payment as a line of the table and empties the tray; suppose, only with the tray, at most four kinds of coins and a goal of the ways to pay, a line laid on the tray as a fork's option has it, whether or not the holders have its coins; choose, a tap on an option; none where left out, a scene only to look at and mark with the pen.",
         type: "array",
         items: { description: "A move.", enum: [...moveNames] },
         minItems: 1,
@@ -604,17 +641,16 @@ export function treeSchema(): Schema {
       },
       goal: {
         description:
-          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown, whole or every node grows names, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, the hidden coins' value, or, read off the holders' coins, their money, the holder of the most or the least, a difference or change.",
+          "The goal, one: of ways, how many ways there are, read off the scene, met where the option chosen is the count, or the tree grown, whole or every node grows names, the fewest taps that grow it; of coins, the fewest coins that pay a price exactly, how many ways pay it, the hidden coins' value, or, read off the holders' coins, their money, the holder of the most or the least, a difference or change.",
         type: "object",
         properties: {
           coins: {
             description:
-              "What the goal asks of the coins, and what it names: of fewest and missing a good's price, or of fewest a price of its own, of missing a total, one; of total the holder it counts, or none for all; of difference a and b; of change the good and the holder that pays.",
+              "What the goal asks of the coins, and what it names: of fewest, ways and missing a good's price, or of fewest and ways a price of its own, of missing a total, one; of total the holder it counts, or none for all; of difference a and b; of change the good and the holder that pays.",
             type: "object",
             properties: {
               ask: {
-                description:
-                  "fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose. Read off the holders' coins, only where the scene has holders and no coin is hidden, each met where the option chosen answers, its ID the number in figures or the holder's: total, the money of the holder in, or of every holder; most and least, the holder of the most or the least money, over two holders at least, one alone; difference, how much more money a has than b; change, what all the coins of the holder paid get back for the good, they making its price at least, met too, where no option is chosen and the scene plays take, by the tray, whose coins added to the price make the money paid.",
+                description: `fewest, the fewest coins from the holders and the strip that pay the price exactly, the fewest taps by the search, met where the tray's money is the price, only where the scene plays take; ways, how many ways there are to pay the price exactly, two that take as many coins of each kind one way, read off the scene, 1 to ${maxWays}, met where the option chosen is the count or, with none chosen and keep played, where the table holds every way, only where no coin is hidden; missing, the value of the hidden coins, all alike, that makes the money with the coins shown, read off the scene, met where the option chosen is it or, with none chosen, where the guess is it, only where a holder has a hidden coin and the scene plays guess or choose. Read off the holders' coins, only where the scene has holders and no coin is hidden, each met where the option chosen answers, its ID the number in figures or the holder's: total, the money of the holder in, or of every holder; most and least, the holder of the most or the least money, over two holders at least, one alone; difference, how much more money a has than b; change, what all the coins of the holder paid get back for the good, they making its price at least, met too, where no option is chosen and the scene plays take, by the tray, whose coins added to the price make the money paid.`,
                 enum: [...coinAskNames],
               },
               good: {
@@ -623,7 +659,7 @@ export function treeSchema(): Schema {
                 pattern: idPattern.source,
                 maxLength: maxIdLength,
               },
-              price: price("With fewest, the price, where the goal names no good."),
+              price: price("With fewest and ways, the price, where the goal names no good."),
               total: price("With missing, what all the coins make, where the goal names no good."),
               in: ref(
                 "With total, the holder it counts; every holder where left out.",
@@ -638,8 +674,8 @@ export function treeSchema(): Schema {
             },
             required: ["ask"],
             oneOf: [
-              coinGoal(["fewest"], ["good"]),
-              coinGoal(["fewest"], ["price"]),
+              coinGoal(["fewest", "ways"], ["good"]),
+              coinGoal(["fewest", "ways"], ["price"]),
               coinGoal(["missing"], ["good"]),
               coinGoal(["missing"], ["total"]),
               coinGoal(["total"], [], ["in"]),
@@ -807,7 +843,37 @@ export function treeSchema(): Schema {
           allOf: [stripped, playing("A scene that plays take.", ["take"])],
         },
         // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
-        then: coinsHolding("The tray.", { tray: { description: "tray." } }),
+        then: trayed,
+      },
+      {
+        description: "The table of ways only where the goal asks them.",
+        if: tabled,
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: asking("A goal of the ways to pay.", ["ways"]),
+      },
+      {
+        description: "The ways to pay asked only where no coin is hidden.",
+        if: asking("A goal of the ways to pay.", ["ways"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: { description: "No hidden coin.", not: hiddenHeld },
+      },
+      {
+        description: "keep only beside the table, the tray and take.",
+        if: playing("A scene that plays keep.", ["keep"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "The table, the tray and take.",
+          allOf: [tabled, trayed, playing("A scene that plays take.", ["take"])],
+        },
+      },
+      {
+        description: "suppose only beside the tray, where the goal asks the ways.",
+        if: playing("A scene that plays suppose.", ["suppose"]),
+        // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+        then: {
+          description: "The tray and a goal of the ways to pay.",
+          allOf: [trayed, asking("A goal of the ways to pay.", ["ways"])],
+        },
       },
       {
         description: "A goal of ways only beside things.",
@@ -973,9 +1039,10 @@ export function treeSchema(): Schema {
         pattern: `^${STRIP}-[1-9][0-9]{0,${String(maxCoin).length - 1}}$`,
         maxLength: STRIP.length + 1 + String(maxCoin).length,
       },
+      line: lineSchema,
       move: {
         description:
-          "A tap on a node, which grows it; every node of one group grown in an order; a tap on a coin or a kind of the strip, which takes one of its value; a kind put on the hidden coins; or a tap on an option, which chooses it.",
+          "A tap on a node, which grows it; every node of one group grown in an order; a tap on a coin or a kind of the strip, which takes one of its value; a kind put on the hidden coins; the tray's payment kept as a line of the table; a line supposed on the tray; or a tap on an option, which chooses it.",
         oneOf: [
           {
             description:
@@ -998,6 +1065,20 @@ export function treeSchema(): Schema {
             type: "object",
             properties: { guess: coinValue },
             required: ["guess"],
+          },
+          {
+            description:
+              "A tap on the button that keeps the tray's payment: it is written as a line of the table, and the tray is emptied.",
+            type: "object",
+            properties: { keep: { description: "True, the move alone.", const: true } },
+            required: ["keep"],
+          },
+          {
+            description:
+              "A line laid on the tray in place of the coins there, as a fork's option has it; the line on it already let go.",
+            type: "object",
+            properties: { suppose: ref("The line.", "line") },
+            required: ["suppose"],
           },
           {
             description: "A tap on a node laid and not grown: its children are laid.",
@@ -1063,6 +1144,19 @@ export function treeSchema(): Schema {
               minItems: 1,
               maxItems: maxCoins,
             },
+          },
+          kept: {
+            description:
+              "On a scene that plays keep, the ways kept, each once, from the most coins of the biggest kind down, so that two orders of keeping them give one JSON.",
+            type: "array",
+            items: ref("A line.", "line"),
+            maxItems: maxTable,
+            uniqueItems: true,
+          },
+          supposed: {
+            description:
+              "On a scene that plays suppose, the line supposed on the tray, or null; none beside coins taken.",
+            anyOf: [ref("The line.", "line"), { description: "None.", type: "null" }],
           },
           guess: {
             description: "On a scene that plays guess, the value on the hidden coins, or null.",

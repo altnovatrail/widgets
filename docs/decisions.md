@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R287.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R288.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6555,3 +6555,25 @@
 - the notebook's letters under the row of the key's fourth step written by the widget itself — a letter is of a language, as for a bead's mark, and the widget knows neither the lesson's nor the module's words; the letters are members of the scene, in the lesson's language.
 
 — *Consequence:* `kinds/line/parts.ts`; `kinds/line/parts.test.ts`; `drawing/line/layout.ts`; `drawing/line/hops.ts`; `drawing/line/hops.test.ts`; `drawing/outlines.test.ts`; `drawing/line/hidden.test.ts`; `drawing/line/handles.ts`; `drawing/line/picture.ts`; `drawing/line/showing.ts`; `drawing/line/text.ts`; `drawing/line/lineDrawing.ts`; `drawing/line/sample.ts`; `drawing/line/engines.test.ts`; `docs/architecture.md`.
+
+## The table of the ways to pay of `tree`
+
+**R287. How many ways there are to pay a price is a goal of `tree`'s coins, `"ask": "ways"`, its key read off the scene; a table beside the tray, `coins.table`, a number of lines, takes a payment as a line by the move `keep`, and a fork's option lays a line on the tray by `suppose`, whether or not the purse can pay it. A line is how many coins of each kind, `[3, 2]`, and the state holds the lines in the table's order, schema 1.12.**
+- **The order is the table's, not the learner's.** The lesson teaches to go from the most of the biggest coin down to none; the table keeps its lines so whatever order they came in. One set of ways is one state, which a lesson's step compares, and the table shows the learner where a way is missing between two lines.
+- **A table of a number of lines.** The author gives more lines than there are ways, and the reading refuses fewer. The lines are parts from the start, so nothing moves under a finger as they fill.
+- **What the rules refuse, they say.** A payment that is not the price and a way that stands already bring words under the panel, and the button takes the tap in either case: a button quiet at a wrong sum would check the sum for the learner. It is quiet only while the tray is empty.
+- **The solver goes one way through the table.** It takes no coin past the price and keeps only the next way in the table's order, so a scene costs a set of payments for each way and not one for each set of ways.
+
+— *Why:* spec's map of the lessons of grade 4 builds `coins` on the full list of ways: 40 in coins of 10 and 5, the most tens first, one fewer each time, five lines. The method is the table: a way paid and gone from the tray leaves nothing to compare the next with. Its fork asks for 30 from a purse of three tens and three fives, where the trap is a way the purse cannot pay: it must be seen on the tray with the coin that is not there.
+
+— *Rejected:*
+- a table with exactly as many lines as ways, or `"ways": true` for one the widget sizes — the empty lines, or the size, tell the answer;
+- a line as the list of its coins, `[10, 10, 10, 5, 5]` — two orders of one way are two lists, and the columns of the lesson's table are the counts;
+- the lines in the order kept — a step would have to accept every order of two lines, and the table would not show the gap;
+- a goal "a payment with so many of the biggest coin" for the steps of the key — a step compares the state `kept` as it does any other;
+- a line removed by a tap — undo takes back the last way, and no wrong line ever stands;
+- the ways the purse cannot pay taken by a tap — a purse gives no coin it has not, and the option of the fork is the only one that supposes it;
+- the search as the source of the key — the number is read off the coins, so that a tray or a move left out of a scene changes no answer;
+- the table under the tray — a phone's sheet would show the tray or the lines, never both.
+
+— *Consequence:* `kinds/tree/table.ts`, `coins.ts`, `scene.ts`, `kind.ts`, `parts.ts`, `schema.ts`, `tree.schema.json`, `tree.handles.json`, the vectors `coins-4-…`, `tree-table-cases` and the refusals; `drawing/tree/tableLayout.ts`, `coinsLayout.ts`, `coinsShown.ts`, `coinsShowings.ts`, `showings.ts`, `gesture.ts`, `modes.ts`, `handles.ts`, `text.ts`, `sample.ts`, `treeDrawing.ts`, `play.engines.ts`, `style.css`; their tests, `kinds/tree/table.test.ts` and `drawing/tree/table.test.ts` among them; `docs/architecture.md`; `run/DEBT.md`.

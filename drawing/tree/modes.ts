@@ -23,7 +23,8 @@ export const isCoins = (l: TreeLayout): l is CoinsLayout => "holders" in l;
 /**
  * The panel laid for a scene at a width: a tree of ways in the order the state holds, or coins,
  * with room for the rows of coins a showing lays, each of so many coins; without the options a
- * lesson's step hides; a tree the scene's moves leave partly undrawn whole where a showing lays it so.
+ * lesson's step hides, nor, on a task whose touches the host takes, the button that keeps a
+ * payment; a tree the scene's moves leave partly undrawn whole where a showing lays it so.
  */
 export const laidFor = (
   scene: Scene,
@@ -32,10 +33,11 @@ export const laidFor = (
   rows: readonly number[] = [],
   hidden: readonly string[] = [],
   whole = false,
+  hosted = false,
 ): TreeLayout =>
   inWays(scene)
     ? layout(scene, width, orderOf(scene, state), hidden, whole)
-    : coinsLayout(scene, width, rows, hidden);
+    : coinsLayout(scene, width, rows, hidden, hosted);
 
 /**
  * Whether a tree of ways laid no longer stands as a state and its showing ask: it lies in another

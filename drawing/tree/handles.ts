@@ -1,10 +1,10 @@
 // The handles of tree beside the shell's, all of the class solve: the taps of the panel — a node
 // grown, an option chosen, a coin taken, a value tried on the hidden coins — as the learner makes
-// them; every node of one group grown in an order, which a lesson's fork plays by its option and
-// no tap makes; and the solver's showings — of ways, the ways and the answer, read off the scene
-// with no search; of coins, a holder's counting on, the ways to pay, read off the solver's state
-// graph, and the answer. The kind has no handle of the class show of its own: the shell's
-// highlight shows a part.
+// them, and the tray's payment kept as a line of the table; every node of one group grown in an
+// order and a line laid on the tray, which a lesson's fork plays by its option and no tap makes;
+// and the solver's showings — of ways, the ways and the answer, read off the scene with no search;
+// of coins, a holder's counting on, the ways to pay, read off the solver's state graph, and the
+// answer. The kind has no handle of the class show of its own: the shell's highlight shows a part.
 
 import type { Move, Scene, State } from "../../kinds/tree/kind.js";
 import { type Order, optionPart } from "../../kinds/tree/scene.js";
@@ -54,11 +54,13 @@ export const treeHandles: readonly TreeHandle[] = [
   choose,
   moveHandle(spec("take"), (args): Move => ({ take: args.part as string })),
   moveHandle(spec("guess"), (args): Move => ({ guess: args.value as number })),
+  moveHandle(spec("keep"), (): Move => ({ keep: true })),
+  moveHandle(spec("suppose"), (args): Move => ({ suppose: args.line as readonly number[] })),
   sceneHandle(spec("show_count"), (scene: Scene, args) =>
     countShown(scene, args.holder as string | undefined),
   ),
   sceneHandle(spec("show_ways"), (scene: Scene, _args, state: State, solver) =>
-    scene.coins === null ? waysShown(scene, state) : coinWaysShown(scene, solver),
+    scene.coins === null ? waysShown(scene, state) : coinWaysShown(scene, state, solver),
   ),
   sceneHandle(spec("show_answer"), (scene: Scene, _args, state: State, solver) =>
     scene.coins === null ? answerShown(scene, state) : coinsAnswer(scene, state, solver),

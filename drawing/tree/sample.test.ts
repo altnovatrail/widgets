@@ -113,7 +113,7 @@ describe("what waits for its own task", () => {
     ) as { handles: { name: string }[] };
     const names = file.handles.map((handle) => handle.name);
     expect(UNHANDLED).toEqual([]);
-    for (const move of ["grow", "grow_all", "choose", "take", "guess"]) {
+    for (const move of ["grow", "grow_all", "choose", "take", "guess", "keep", "suppose"]) {
       expect(names, move).toContain(move);
     }
   });

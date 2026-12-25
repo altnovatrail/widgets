@@ -7,19 +7,25 @@
 // and the options; the state over them — the coins taken, rings in their holders and coins in the
 // tray, the value tried on the hidden coins, the option and the holder chosen ringed —; the
 // solver's showings, the counting on in badges, a payment faded in the tray, the hidden coins'
-// value and the ways to pay in rows under the options, for which the panel grows at its foot. In
-// both, the marks over them — a lesson's parts and its next tap, the tutor's highlights, a run of
-// neighbouring nodes one outline, and the keys' cursor —; and the learner's taps and keys as moves;
-// over a scene whose coins the learner moves, the learner's undo and reset, PanelDrawing's.
-// A fork's option lays the tree anew in its order, every node where it stays in it. What lies
-// where, what a state and a showing lay and what a touch means are worked out in modes.ts and the
-// modules it names, showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera,
-// frames and the showings kept by their version are the panel's every kind shares,
-// panelDrawing.ts; this module lays what is the kind's own.
-import type { Move, Scene, State } from "../../kinds/tree/kind.js";
+// value and the ways to pay in rows under the options, for which the panel grows at its foot; and,
+// beside a table of the ways, the button that keeps the tray's payment, the ways kept in the
+// table's lines and, on the line under the panel, why the rules kept none. In both, the marks over
+// them — a lesson's parts and its next tap, the tutor's highlights, a run of neighbouring nodes one
+// outline, and the keys' cursor —; and the learner's taps and keys as moves; over a scene whose
+// coins the learner moves, the learner's undo and reset, PanelDrawing's. A fork's option lays the
+// tree anew in its order, every node where it stays in it. What lies where, what a state and a
+// showing lay and what a touch means are worked out in modes.ts and the modules it names,
+// showings.ts, gesture.ts and marks.ts; the document, its touch, keys, camera, frames and the
+// showings kept by their version are the panel's every kind shares, panelDrawing.ts; this module
+// lays what is the kind's own.
+import { takenCount } from "../../kinds/tree/coins.js";
+import { type Move, type Scene, type State, takenIn } from "../../kinds/tree/kind.js";
+import { KEEP } from "../../kinds/tree/table.js";
 import type { Surface, View } from "../../shell/widget.js";
+import { words as written } from "../line/shapes.js";
 import { markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
+import type { CoinsLayout } from "./coinsLayout.js";
 import { coinsShownLaid, coinsShownSaid } from "./coinsShowings.js";
 import { reachOf, type Target, tapSaid } from "./gesture.js";
 import type { Layout } from "./layout.js";
@@ -34,7 +40,8 @@ import {
   undoes,
 } from "./modes.js";
 import { joined, markBoxes, type Showing, shownLaid, shownSaid } from "./showings.js";
-import { said } from "./text.js";
+import { TABLE_SIZES } from "./tableLayout.js";
+import { keepRefused, keepWords, said } from "./text.js";
 
 type Seen = View<Scene, State, Move>;
 
@@ -51,15 +58,35 @@ export class TreeDrawing extends ShowingPanelDrawing<
     super(doc, surface, "tree", joined);
   }
 
+  /** The line of the table a payment refused repeats, ringed until the next view or tap. */
+  #again: string | undefined;
+
   protected override undoes(scene: Scene): boolean {
     return undoes(scene);
+  }
+
+  protected override refuses(scene: Scene): boolean {
+    return scene.keep;
+  }
+
+  protected override barWords(scene: Scene): readonly string[] {
+    return scene.keep ? keepWords(this.lang) : [];
+  }
+
+  protected override buttons(scene: Scene): readonly string[] {
+    return scene.keep ? [KEEP] : [];
   }
 
   // The tree is laid in the order the state holds: a fork's grow-all may lay it in the other; and
   // whole under a showing that lays it so, where the scene's moves leave some of it undrawn. Coins
   // keep room under the options for the rows of the ways to pay a showing lays. The options a
   // lesson's step hides are not laid.
-  protected laidOut(scene: Scene, width: number, hidden: readonly string[]): TreeLayout {
+  protected laidOut(
+    scene: Scene,
+    width: number,
+    hidden: readonly string[],
+    hosted: boolean,
+  ): TreeLayout {
     const view = this.view;
     const showing = view === undefined ? undefined : this.showing(view);
     const rows = showing?.rows ?? [];
@@ -70,6 +97,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
       rows.map((row) => row.length),
       hidden,
       showing?.whole,
+      hosted,
     );
   }
 
@@ -90,6 +118,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
   // tree partly undrawn, or the rows of the ways to pay, which go with the state before; any other
   // keeps every node and every coin where it stands.
   protected turned(scene: boolean, state: boolean): void {
+    this.#again = undefined;
     const view = this.view;
     const l = this.layout;
     if (!state || scene || view === undefined) return;
@@ -137,16 +166,44 @@ export class TreeDrawing extends ShowingPanelDrawing<
     super.clear();
   }
 
-  // A tap's move played — the panel holds nothing chosen, and the rules refuse no target's move —,
-  // and the part it acted on said as it stands; a tap the shell refuses, as on a widget failed,
-  // says nothing.
+  // A tap's move played — the panel holds nothing chosen —, and the part it acted on said as it
+  // stands. The rules refuse one target's move alone, a payment kept that is not the price or
+  // stands in the table: why is said under the panel, and the line it repeats ringed. A tap the
+  // shell refuses, as on a widget failed, says nothing.
   protected entered(_view: Seen, _l: TreeLayout, target: Target): void {
     const taken = this.surface.play(target.move);
     const view = this.view;
     const l = this.layout;
     if (view === undefined || l === undefined) return;
-    this.say(taken.ok ? tapSaid(target, this.shown(view, l)) : "");
+    if (taken.ok) this.tell(tapSaid(target, this.shown(view, l)), false);
+    else {
+      this.tell(keepRefused(taken.reason, this.lang), true);
+      this.#again = taken.reason === "kept" ? target.said : undefined;
+    }
     this.lay();
+  }
+
+  // The button that keeps the tray's payment, quiet while the tray holds no coin taken, its words
+  // kept to it; and the ring round the line of the table a payment refused repeats.
+  #keeping(view: Seen, l: CoinsLayout): SVGElement[] {
+    const { coins } = view.scene;
+    const { keep: box, table } = l;
+    if (coins === null || box === null) return [];
+    const { size } = TABLE_SIZES[l.device].button;
+    const quiet = takenCount(takenIn(coins, view.state)) === 0 ? " quiet" : "";
+    const face = written(
+      `button-face${quiet}`,
+      box.x + box.width / 2,
+      box.y + box.height / 2,
+      size,
+      said(this.lang).keep,
+    );
+    const again = table?.lines.find((way) => way.id === this.#again);
+    return [
+      this.rect(`button${quiet}`, box, box.height / 2),
+      this.roomed(face, box.width - size),
+      ...(again === undefined ? [] : [this.rect("way-again", again.box, 6)]),
+    ];
   }
 
   protected draw(view: Seen, l: TreeLayout, cursor: string | undefined): Laid {
@@ -181,6 +238,7 @@ export class TreeDrawing extends ShowingPanelDrawing<
           }),
         ...state.figures.map((drawn) => this.figure(drawn)),
         ...state.stamps.map((stamp) => this.stamp(stamp)),
+        ...(isCoins(l) ? this.#keeping(view, l) : []),
         // The faded nodes under the numbers and strokes laid on them.
         ...(shown?.stamps ?? []).map((stamp) => this.stamp(stamp)),
         ...(shown?.figures ?? []).map((drawn) => this.figure(drawn)),

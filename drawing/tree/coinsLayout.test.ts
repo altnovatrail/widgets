@@ -448,6 +448,8 @@ describe("every vector of the mode of coins", () => {
         ...l.holders.map((h) => h.box),
         ...l.strip.map((k) => k.box),
         ...(l.tray === null ? [] : [l.tray]),
+        ...(l.keep === null ? [] : [l.keep]),
+        ...(l.table === null ? [] : [l.table.box]),
         ...l.options.map((o) => o.box),
       ];
       for (const [i, a] of boxes.entries()) {

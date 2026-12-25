@@ -183,12 +183,17 @@ describe("the targets of coins", () => {
     ]);
   });
 
-  test("every move of every vector of coins is a tap on the part a lesson's next tap marks, 24 at the least", {
+  test("every move of every vector of coins but a line supposed is a tap on the part a lesson's next tap marks, 24 at the least", {
     timeout: 60_000,
   }, () => {
     for (const { file, scene, start, steps } of coinSteps()) {
       let state = start;
       for (const step of steps) {
+        if ("suppose" in step.move) {
+          expect(movedParts(step, scene)).toEqual([]);
+          state = step.state;
+          continue;
+        }
         const reach = reachOf(laidFor(scene, PANEL, state), scene, state);
         const [id] = movedParts(step, scene);
         const target = reach.find((t) => t.id === id);

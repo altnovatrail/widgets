@@ -297,7 +297,7 @@ describe("the hidden coins", () => {
     expect(
       errorsOf({ ...strip, moves: [], goal: { coins: { ask: "missing", total: 7 } } }),
     ).toEqual([
-      { path: "/moves", message: "an array of 1 to 5 items" },
+      { path: "/moves", message: "an array of 1 to 7 items" },
       { path: "/goal/coins", message: "missing only where a holder has a hidden coin" },
     ]);
     expect(errorsOf({ coins: chosen.coins, moves: ["take"], goal: chosen.goal })).toEqual([
@@ -334,7 +334,7 @@ describe("the goal", () => {
     expect(goal({ coins: { ask: "fewest" } })).toEqual([
       { path: "/goal/coins", message: "the good or the price, one of them" },
     ]);
-    const asks = "one of fewest, missing, total, most, least, difference, change";
+    const asks = "one of fewest, missing, total, most, least, difference, change, ways";
     expect(goal({ coins: { ask: "best", good: "kite", price: 0 } })).toEqual([
       { path: "/goal/coins/ask", message: asks },
       { path: "/goal/coins/price", message: "a whole number from 1 to 1000" },
@@ -344,7 +344,7 @@ describe("the goal", () => {
       { path: "/goal/coins/good", message: "a good of the scene" },
     ]);
     expect(goal({ coins: { ask: "most", price: 0 } })).toEqual([
-      { path: "/goal/coins/price", message: "price only where fewest asks" },
+      { path: "/goal/coins/price", message: "price only where fewest or ways asks" },
       { path: "/goal/coins/price", message: "a whole number from 1 to 1000" },
     ]);
     expect(goal({ ways: { ask: "count" } })).toEqual([
@@ -355,7 +355,7 @@ describe("the goal", () => {
       { path: "/goal/coins", message: "the good or the price, one of them" },
     ]);
     expect(errorsOf({ ...kite, goal: { coins: { ask: "missing", price: 12 } } })).toEqual([
-      { path: "/goal/coins/price", message: "price only where fewest asks" },
+      { path: "/goal/coins/price", message: "price only where fewest or ways asks" },
       { path: "/goal/coins", message: "the good or the total, one of them" },
     ]);
     expect(errorsOf({ ...key, coins: { goods: key.coins.goods } })).toEqual([
@@ -582,7 +582,7 @@ describe("the goals read off the holders", () => {
       errorsOf({ ...input, goal: { coins: value } });
     expect(goal({ ask: "difference", a: "A", in: "B", good: "book" })).toEqual([
       { path: "/goal/coins/in", message: "in only where total asks" },
-      { path: "/goal/coins/good", message: "good only where fewest, missing or change asks" },
+      { path: "/goal/coins/good", message: "good only where fewest, missing, change or ways asks" },
       { path: "/goal/coins", message: 'the member "b" is missing' },
     ]);
     expect(goal({ ask: "change", paid: "C" })).toEqual([

@@ -1,0 +1,171 @@
+{
+  "description": "A task of the topic: 50 from a purse of a 20, four tens and three fives, which runs out: three ways, fewer than plenty of each would give; the table's lines are more than the ways.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": [20, 10, 10, 10, 10, 5, 5, 5]
+        }
+      ],
+      "tray": 8,
+      "table": 6
+    },
+    "moves": ["take", "keep"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 50
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "taken": {},
+      "kept": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [20]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.4"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10, 10, 10]
+          },
+          "kept": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[1, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.1"
+        },
+        "state": {
+          "taken": {
+            "purse": [20]
+          },
+          "kept": [[1, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.2"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10]
+          },
+          "kept": [[1, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.3"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10, 10]
+          },
+          "kept": [[1, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.6"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10, 10, 5]
+          },
+          "kept": [[1, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": "purse.7"
+        },
+        "state": {
+          "taken": {
+            "purse": [20, 10, 10, 5, 5]
+          },
+          "kept": [[1, 3, 0]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "keep": true
+        },
+        "state": {
+          "taken": {},
+          "kept": [[1, 3, 0], [1, 2, 2]]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "coins": [20, 10, 5],
+      "ways": [[1, 3, 0], [1, 2, 2], [0, 4, 2]]
+    }
+  }
+}

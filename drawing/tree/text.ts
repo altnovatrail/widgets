@@ -1,15 +1,17 @@
-// The words of the panel of tree in the text language: the panel's name and what its keys do;
-// the parts' labels for a screen reader and the log of calls — the root, a node by its branch,
-// "car, drum", a leaf joined as the same way as one above, a leaf's tick cell, a group of the
-// choices by its label or its place, an option by its label and the things its picture shows — and
-// what a part shows of a state and of the solver's showings: a way numbered, a leaf struck out, the
-// answer; of coins, a holder by its label, or by its look and its letter, a coin by its value or as
-// hidden, a value tried on the hidden coins, a good's tag by its price, a kind of the strip, the
-// tray and its slots. A label and a friend's name are said as the scene gives them. A language it
-// lacks falls back to English.
+// The words of the panel of tree in the text language: the panel's name and what its keys do; the
+// parts' labels for a screen reader and the log of calls — the root, a node by its branch, "car,
+// drum", a leaf joined as the same way as one above, a leaf's tick cell, a group of the choices by
+// its label or its place, an option by its label and the things its picture shows — and what a part
+// shows of a state and of the solver's showings: a way numbered, a leaf struck out, the answer; of
+// coins, a holder by its label, or by its look and its letter, a coin by its value or as hidden, a
+// value tried on the hidden coins, a good's tag by its price, a kind of the strip, the tray and its
+// slots, the button that keeps its payment, the table of the ways and its lines, by the coins of
+// each kind; and, under the panel, why the rules kept no payment. A label and a friend's name are
+// said as the scene gives them. A language it lacks falls back to English.
 
 import { type Coin, HIDDEN, type Holder } from "../../kinds/tree/coins.js";
 import type { Thing } from "../../kinds/tree/scene.js";
+import type { Line } from "../../kinds/tree/table.js";
 import { type Language, thingName } from "../line/text.js";
 
 export { type Language, language } from "../line/text.js";
@@ -39,6 +41,14 @@ const words = {
     empty: "empty",
     counted: "counted",
     countedTo: "counted on to",
+    keep: "Keep this way",
+    table: "table of ways",
+    payment: "way",
+    lacking: "not there",
+    refused: {
+      "not-price": "That is not the price. Count the tray again.",
+      kept: "This way is in the table already.",
+    },
   },
   ru: {
     panel: "Дерево вариантов.",
@@ -64,6 +74,14 @@ const words = {
     empty: "пусто",
     counted: "счёт",
     countedTo: "досчитано до",
+    keep: "Записать способ",
+    table: "таблица способов",
+    payment: "способ",
+    lacking: "такой монеты нет",
+    refused: {
+      "not-price": "Это не цена. Пересчитай лоток.",
+      kept: "Такой способ уже записан.",
+    },
   },
 } as const;
 
@@ -156,18 +174,41 @@ export const priceLabel = (price: number, lang: Language): string =>
 export const countLabel = (money: number, lang: Language): string =>
   `${words[lang].countedTo} ${money}`;
 
+/** A slot whose coin of a line supposed the holders lack. */
+export const lackingLabel = (lang: Language): string => words[lang].lacking;
+
+/** A line of the table by its place, "way 2". */
+export const wayLabel = (n: number, lang: Language): string => `${words[lang].payment} ${n}`;
+
+/** What a line of the table holds: how many of each kind, "10: 3, 5: 2", or that it is empty. */
+export const wayLook = (
+  kinds: readonly number[],
+  line: Line | undefined,
+  lang: Language,
+): string =>
+  line === undefined ? words[lang].empty : line.map((n, i) => `${kinds[i]}: ${n}`).join(", ");
+
+/** Why the rules kept no payment, by the reason; none for a reason no tap brings. */
+export const keepRefused = (reason: string, lang: Language): string => {
+  const said = words[lang].refused;
+  return reason === "not-price" || reason === "kept" ? said[reason] : "";
+};
+
+/** Every word a tap on the button may bring under the panel, whose room is kept from the start. */
+export const keepWords = (lang: Language): readonly string[] => Object.values(words[lang].refused);
+
 /** A kind of the strip, "kind 5". */
 export const kindLabel = (value: number, lang: Language): string => `${words[lang].kind} ${value}`;
 
 /**
  * What a coin or a slot says of the solver's showings of coins, after what the state says: the
- * money counted on to it, "counted 12"; a value it shows as the answer, "answer 5"; a part ringed,
- * "answer"; each that holds, in that order.
+ * money counted on to it, "counted 12"; a value or a way it shows as the answer, "answer 5"; a part
+ * ringed, "answer"; each that holds, in that order.
  */
 export const coinsShownLook = (
   shown: {
     readonly counted: number | undefined;
-    readonly value: number | undefined;
+    readonly value: number | string | undefined;
     readonly answer: boolean;
   },
   lang: Language,

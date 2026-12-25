@@ -99,7 +99,7 @@ describe("the counting on", () => {
 
 describe("the ways to pay", () => {
   test("the key's two ways, biggest first, the fewest ringed", () => {
-    expect(coinWaysShown(key, solverNamed("tree-coins-key"))).toEqual({
+    expect(coinWaysShown(key, {}, solverNamed("tree-coins-key"))).toEqual({
       ...NOTHING,
       rows: [
         [5, 2, 1],
@@ -110,12 +110,14 @@ describe("the ways to pay", () => {
   });
 
   test("the fork's one way, and the kite's three from a hand, whatever the state", () => {
-    expect(surely(coinWaysShown(fork, solverNamed("tree-coins-fork"))).rows).toEqual([
+    expect(surely(coinWaysShown(fork, {}, solverNamed("tree-coins-fork"))).rows).toEqual([
       [2, 2, 2, 2],
     ]);
     const kite = namedCoins("coins-kite-fewest-from-hand");
     const taken = { taken: { hand: [5] }, chosen: null };
-    expect(coinWaysShown(kite, solverNamed("coins-kite-fewest-from-hand", taken))).toMatchObject({
+    expect(
+      coinWaysShown(kite, {}, solverNamed("coins-kite-fewest-from-hand", taken)),
+    ).toMatchObject({
       rows: [
         [5, 2],
         [5, 1, 1],
@@ -127,13 +129,13 @@ describe("the ways to pay", () => {
 
   test("are refused past six ways, with no price, with no way, on ways and with no graph", () => {
     const rocket = namedCoins("coins-rocket-fewest-any");
-    expect(coinWaysShown(rocket, solverNamed("coins-rocket-fewest-any"))).toBe("too-many");
+    expect(coinWaysShown(rocket, {}, solverNamed("coins-rocket-fewest-any"))).toBe("too-many");
     expect(MOST_WAYS).toBe(6);
-    expect(coinWaysShown(riddle, asked)).toBe("no-price");
-    expect(coinWaysShown(namedCoins("coins-kite-hidden-coin"), asked)).toBe("no-price");
-    expect(coinWaysShown(sceneOf(unpaid), solverFor(unpaid))).toBe("no-ways");
-    expect(coinWaysShown(named("tree-lesson-key"), asked)).toBe("no-coins");
-    expect(coinWaysShown(key, () => ({ ok: false, reason: "no-graph" }))).toBe("no-graph");
+    expect(coinWaysShown(riddle, {}, asked)).toBe("no-price");
+    expect(coinWaysShown(namedCoins("coins-kite-hidden-coin"), {}, asked)).toBe("no-price");
+    expect(coinWaysShown(sceneOf(unpaid), {}, solverFor(unpaid))).toBe("no-ways");
+    expect(coinWaysShown(named("tree-lesson-key"), {}, asked)).toBe("no-coins");
+    expect(coinWaysShown(key, {}, () => ({ ok: false, reason: "no-graph" }))).toBe("no-graph");
   });
 });
 
@@ -190,7 +192,7 @@ describe("the answer", () => {
     const scene = sceneOf(two);
     const hand = { taken: { hand: [2] } };
     expect(coinsAnswer(scene, hand, solverFor(two, hand))).toMatchObject({ faded: [5] });
-    expect(surely(coinWaysShown(scene, solverFor(two))).rows).toEqual([[5, 2]]);
+    expect(surely(coinWaysShown(scene, {}, solverFor(two))).rows).toEqual([[5, 2]]);
   });
 
   test("of the hidden coins, a total, the most and change", () => {
@@ -382,7 +384,7 @@ describe("what a showing of coins lays", () => {
     const [first, second] = l.rows as [Box, Box];
     expect(first.y).toBeGreaterThan(Math.max(...l.options.map((o) => o.box.y + o.box.height)));
     expect(overlap(first, second)).toBe(false);
-    const ways = surely(coinWaysShown(key, solverNamed("tree-coins-key")));
+    const ways = surely(coinWaysShown(key, {}, solverNamed("tree-coins-key")));
     const shown = coinsShownLaid(l, key, {}, ways);
     expect(shown.stamps).toHaveLength(7);
     expect(shown.marks).toEqual([{ id: "way-1", kind: "answer" }]);
@@ -439,7 +441,7 @@ describe("every vector of the mode of coins, its showings at every state its seq
           answers === undefined ? { ok: false, reason: "no-graph" } : { ok: true, answers };
         const shown = [
           countShown(v.scene, undefined),
-          coinWaysShown(v.scene, solver),
+          coinWaysShown(v.scene, {}, solver),
           coinsAnswer(v.scene, state, solver),
         ];
         const showing = shown.reduce<Showing>(

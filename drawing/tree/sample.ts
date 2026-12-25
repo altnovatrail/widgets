@@ -18,13 +18,13 @@ export interface Sampled {
 
 /** The vectors of the sample, by their files in `kinds/tree/vectors/`. */
 export const SAMPLE: readonly string[] = [
+  "coins-4-fork.json",
   "coins-piggy-least.json",
   "enumeration-2-fork.json",
   "enumeration-castle-tree-house.json",
   "enumeration-missing-drawing-log-rock.json",
   "enumeration-paper-masks.json",
   "enumeration-two-of-five-stickers.json",
-  "tree-coins-key.json",
   "tree-coins-thousand.json",
   "tree-four-in-a-row.json",
   "tree-group-cases.json",
@@ -64,6 +64,8 @@ function played(move: Record<string, unknown>, before: Record<string, unknown>, 
     return String(move.take).includes(".") ? "a take" : "a take from the strip";
   }
   if ("guess" in move) return now.guess === null ? "a guess let go" : "guess";
+  if ("keep" in move) return "keep";
+  if ("suppose" in move) return now.supposed === null ? "a line let go" : "suppose";
   if (now.chosen === null) return "a choice let go";
   return (before.chosen ?? null) === null ? "choose" : "choose in place of another";
 }
@@ -103,8 +105,8 @@ function laid(scene: Scene, found: Set<string>): void {
 
 /**
  * What a scene of coins lays, each thing a few words: each look of a holder, a holder's label, a
- * hidden coin, a coin of three figures, goods, the strip, the tray, options and those that name a
- * holder.
+ * hidden coin, a coin of three figures, goods, the strip, the tray, the table of ways, options and
+ * those that name a holder.
  */
 function laidCoins(scene: Scene, coins: Coins, found: Set<string>): void {
   for (const holder of coins.holders) {
@@ -117,17 +119,18 @@ function laidCoins(scene: Scene, coins: Coins, found: Set<string>): void {
   if (coins.goods.length > 0) found.add("goods");
   if (coins.strip !== null) found.add("the strip");
   if (coins.tray !== null) found.add("the tray");
+  if (coins.table !== null) found.add("a table of ways");
   if (scene.options !== null) found.add("options");
   const ids = new Set(coins.holders.map((holder) => holder.id));
   if (scene.options?.some((option) => ids.has(option.id))) found.add("an option names a holder");
 }
 
 /**
- * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move it
- * plays to a state — a grow, a fork's grow-all, a choice, one in place of another and one let go, a
- * take from a holder or from the strip, a guess and one let go.
- * A vector the kind does not take, with no start, or whose scene the panel does not draw draws
- * nothing.
+ * What a vector draws and plays, each thing a few words, as `laid` reads its scene; and each move
+ * it plays to a state — a grow, a fork's grow-all, a choice, one in place of another and one let
+ * go, a take from a holder or from the strip, a guess and one let go, a payment kept, a line
+ * supposed and one let go. A vector the kind does not take, with no start, or whose scene the panel
+ * does not draw draws nothing.
  */
 export function things(vector: Sampled): ReadonlySet<string> {
   const found = new Set<string>();

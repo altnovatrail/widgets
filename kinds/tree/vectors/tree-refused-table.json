@@ -1,0 +1,38 @@
+{
+  "description": "A table the kind refuses, beside a hidden coin and five kinds of coins.",
+  "scene": {
+    "coins": {
+      "holders": [
+        {
+          "id": "purse",
+          "look": "purse",
+          "coins": ["?", 50, 20, 10, 5, 2]
+        }
+      ],
+      "tray": 10,
+      "table": 10
+    },
+    "moves": ["keep", "suppose"],
+    "goal": {
+      "coins": {
+        "ask": "ways",
+        "price": 40
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/coins/table",
+        "message": "the table only where no coin is hidden"
+      },
+      {
+        "path": "/coins/table",
+        "message": "the table beside at most 4 kinds of coins"
+      }
+    ]
+  }
+}
