@@ -1,0 +1,89 @@
+{
+  "description": "The Riddle of the fourth year's lesson of area: a room 7 m by 5 with a rug 4 by 3 on its floor. The floor the rug leaves is 35 less 12, 23.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [7, 0], [7, 5], [0, 5]],
+      "sides": [
+        {
+          "length": 7
+        },
+        {},
+        {},
+        {
+          "length": 5
+        }
+      ],
+      "unit": "m",
+      "inside": [
+        {
+          "from": [2, 1],
+          "to": [6, 4],
+          "across": 4,
+          "down": 3
+        }
+      ],
+      "grid": true
+    },
+    "box": [23, 35, 12, 47],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "between"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 23
+        },
+        "state": {
+          "chosen": 23
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 23,
+    "asks": "value",
+    "witness": {
+      "sides": [7, 5, 7, 5],
+      "steps": [
+        {
+          "side": 3,
+          "length": 7,
+          "by": "across",
+          "from": [1]
+        },
+        {
+          "side": 2,
+          "length": 5,
+          "by": "down",
+          "from": [4]
+        }
+      ],
+      "rectangles": [[7, 5]],
+      "inside": [[4, 3]]
+    }
+  }
+}

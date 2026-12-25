@@ -1,0 +1,51 @@
+{
+  "description": "A task of the learner's own: one tile lies over two that stand, each twice as long as wide. The lying one's side below is met by the two as two sides of one short side each: 2, 1, 1, 1 and 1, 6 in all.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [8, 12], [4, 12], [0, 12], [0, 4]],
+      "inner": [[[0, 4], [4, 4]], [[4, 4], [8, 4]], [[4, 4], [4, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "side-2", "inner-2", "inner-1", "side-7"],
+      "unit": "cm"
+    },
+    "box": [1, 2, 3],
+    "operations": {
+      "measure": {}
+    },
+    "goal": {
+      "shorts": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "measured": [null, null, null, null, null]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "measure": {
+            "side": "side-1",
+            "shorts": 2
+          }
+        },
+        "state": {
+          "measured": [2, null, null, null, null]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "asks": "value",
+    "witness": {
+      "sides": ["side-1", "side-2", "inner-2", "inner-1", "side-7"],
+      "shorts": [2, 1, 1, 1, 1]
+    }
+  }
+}

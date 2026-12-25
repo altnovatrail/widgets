@@ -1,0 +1,23 @@
+{
+  "description": "A part whose sides go round nothing: the second strip's left side is left out.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "side-2", "inner-1"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/part",
+        "message": "sides one after another all round the part"
+      }
+    ]
+  }
+}

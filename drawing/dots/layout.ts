@@ -17,6 +17,7 @@ import type { Scene } from "../../kinds/dots/kind.js";
 import { BOX_PART, boxHidden, pointPart, stretchPart } from "../../kinds/dots/parts.js";
 import { cornersOf, type Point as Named } from "../../kinds/dots/pieces.js";
 import { edgePart, innerPart, PLANE_PART, runPart } from "../../kinds/dots/plane.js";
+import { PART_PART } from "../../kinds/dots/scaled.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
 import { type Device, device } from "../cards/picture.js";
@@ -46,6 +47,7 @@ import {
   cellLabel,
   edgeLabel,
   innerLabel,
+  insideLabel,
   itemLabel,
   type Language,
   pieceLabel,
@@ -56,8 +58,10 @@ import {
   sideLabel,
   spotLabel,
   stretchLabel,
+  stripLabel,
   symbolLabel,
 } from "./text.js";
+import type { LaidWithin } from "./withinPlane.js";
 
 /** The sizes of the panel on a phone and on an iPad, in CSS px. */
 export interface Sizes {
@@ -510,15 +514,43 @@ export interface PanelPart {
 }
 
 /**
- * Every part no state adds, in its order, with its label in the text language: the pieces,
- * each with its outline; the points; the stretches of the lines, each with its band; each band
- * with its shape as its outline, and its sides, each with its band; each stick and empty place by
- * its name, with its band as its outline, and each cell of the lattice; each symbol of a text, and
- * each of its places with its band; the plane figure with its shape as its outline, and each of
- * its sides, those of the edge and then those inside it, with the band a finger taps it in, and each
- * run of sides with its length; each figure on squared paper with its shape, each cell of its sheet, one the figure takes half of with that
- * half as its outline, and the tray of the squares made; the row of options and its things. The line of copies and its places are
- * copies.ts's.
+ * The parts within a plane figure: the part of it named, each rectangle inside and each strip of
+ * the path.
+ */
+const withinParts = (within: LaidWithin, lang: Language): PanelPart[] => [
+  ...(within.part === null
+    ? []
+    : [
+        {
+          id: PART_PART,
+          label: said(lang).planePart,
+          box: boxOf([within.part]),
+          outline: [within.part],
+        },
+      ]),
+  ...within.inside.map((one) => ({
+    id: one.id,
+    label: insideLabel(one.number, lang),
+    box: one.box,
+  })),
+  ...(within.path?.strips ?? []).map(({ id, strip, box }) => ({
+    id,
+    label: stripLabel(strip, lang),
+    box,
+  })),
+];
+
+/**
+ * Every part no state adds, in its order, with its label in the text language: the pieces, each
+ * with its outline; the points; the stretches of the lines, each with its band; each band with its
+ * shape as its outline, and its sides, each with its band; each stick and empty place by its name,
+ * with its band as its outline, and each cell of the lattice; each symbol of a text, and each of
+ * its places with its band; the plane figure with its shape as its outline, and each of its sides,
+ * those of the edge and then those inside it, with the band a finger taps it in, and each run of
+ * sides with its length, the part of it the scene names, the rectangles inside it and the strips of
+ * the path; each figure on squared paper with its shape, each cell of its sheet, one the figure
+ * takes half of with that half as its outline, and the tray of the squares made; the row of options
+ * and its things. The line of copies and its places are copies.ts's.
  */
 export function panelParts(l: Layout, lang: Language): PanelPart[] {
   const look = l.lattice?.look ?? "pegs";
@@ -602,6 +634,7 @@ export function panelParts(l: Layout, lang: Language): PanelPart[] {
             label: runLabel(run.sides, lang),
             box: run.box,
           })),
+          ...withinParts(l.plane.within, lang),
         ]),
     ...(l.squares === null
       ? []

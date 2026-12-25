@@ -1,0 +1,41 @@
+{
+  "description": "The area of what lies inside asked of a floor with nothing on it.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [6, 3], [11, 3], [11, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 6
+        },
+        {},
+        {},
+        {
+          "length": 5
+        },
+        {
+          "length": 11
+        },
+        {
+          "length": 8
+        }
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "area": {
+        "of": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "the whole figure: it has no rectangle inside"
+      }
+    ]
+  }
+}

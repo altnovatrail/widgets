@@ -1,0 +1,41 @@
+{
+  "description": "A push of a figure with a rectangle inside, which it would leave behind.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [7, 0], [7, 5], [0, 5]],
+      "sides": [
+        {
+          "length": 7
+        },
+        {},
+        {},
+        {
+          "length": 5
+        }
+      ],
+      "unit": "m",
+      "inside": [
+        {
+          "from": [2, 1],
+          "to": [6, 4],
+          "across": 4,
+          "down": 3
+        }
+      ]
+    },
+    "operations": {
+      "push": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/push",
+        "message": "a figure with no rectangle inside it, which a push would leave behind"
+      }
+    ]
+  }
+}

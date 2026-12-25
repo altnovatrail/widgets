@@ -120,8 +120,10 @@ describe("the key's drawing with its copies and a choice", () => {
       walked: [],
       written: [],
       pushed: [],
+      measured: [],
       joined: [],
       supposed: null,
+      outer: null,
     });
   });
 });

@@ -1,0 +1,130 @@
+{
+  "description": "The Riddle of the fourth year's lesson of matchsticks: 1 + 1 = 0 with two sticks moved is 7 - 1 = 6, the plus's upright stick on the 1 and one stick moved inside the 0. The other two sums are true and take another count of sticks.",
+  "scene": {
+    "text": "1+1=0",
+    "box": [
+      {
+        "id": "seven",
+        "sum": "7-1=6"
+      },
+      {
+        "id": "one",
+        "sum": "1-1=0"
+      },
+      {
+        "id": "eight",
+        "sum": "7+1=8"
+      }
+    ],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s1:top"
+              },
+              {
+                "from": "s5:upper-right",
+                "to": "s5:middle"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s1:top"
+              },
+              {
+                "from": "s5:upper-right",
+                "to": "s5:middle"
+              }
+            ]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "one"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s1:top"
+              },
+              {
+                "from": "s5:upper-right",
+                "to": "s5:middle"
+              }
+            ]
+          },
+          "chosen": "one"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "seven"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s2:upright",
+                "to": "s1:top"
+              },
+              {
+                "from": "s5:upper-right",
+                "to": "s5:middle"
+              }
+            ]
+          },
+          "chosen": "seven"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": ["box-seven"],
+    "asks": "parts",
+    "witness": {
+      "moves": [
+        {
+          "from": "s2:upright",
+          "to": "s1:top"
+        },
+        {
+          "from": "s5:upper-right",
+          "to": "s5:middle"
+        }
+      ],
+      "text": "7-1=6"
+    }
+  }
+}

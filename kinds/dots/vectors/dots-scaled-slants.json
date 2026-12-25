@@ -1,0 +1,21 @@
+{
+  "description": "A figure drawn to scale with a side that slants: its length is no count of the squares it is drawn on.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [4, 4]],
+      "sides": [{}, {}, {}],
+      "scaled": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/scaled",
+        "message": "a figure whose every side runs across or down"
+      }
+    ]
+  }
+}

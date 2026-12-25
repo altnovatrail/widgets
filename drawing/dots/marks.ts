@@ -20,8 +20,9 @@ import type { Held } from "./showing.js";
 
 /**
  * Every mark on the panel, in the order it lays them, the last over the others: the number chosen
- * and the side chosen to write a length on, the marks of the answer the tutor shows, a lesson's parts and its next tap where the step shows
- * the best path, the tutor's highlights and the keys' cursor.
+ * and the side chosen to write a length on, but one whose number's place says that itself, the
+ * marks of the answer the tutor shows, a lesson's parts and its next tap where the step shows the
+ * best path, the tutor's highlights and the keys' cursor.
  */
 export function panelMarks(
   held: Held,

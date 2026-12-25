@@ -1,0 +1,30 @@
+{
+  "description": "Two sides of one tick drawn 8 and 4 long on a figure drawn to scale.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 4], [0, 4]],
+      "sides": [
+        {
+          "ticks": 1
+        },
+        {
+          "ticks": 1
+        },
+        {},
+        {}
+      ],
+      "scaled": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/scaled",
+        "message": "equal sides drawn as long as one another"
+      }
+    ]
+  }
+}

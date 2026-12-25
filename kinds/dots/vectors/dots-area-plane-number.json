@@ -1,0 +1,41 @@
+{
+  "description": "An area of a figure by its number, asked of a plane figure, which has one.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [6, 3], [11, 3], [11, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 6
+        },
+        {},
+        {},
+        {
+          "length": 5
+        },
+        {
+          "length": 11
+        },
+        {
+          "length": 8
+        }
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "area": {
+        "of": 1
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area/of",
+        "message": "\"inside\" or \"between\", or no member of the whole figure"
+      }
+    ]
+  }
+}

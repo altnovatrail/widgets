@@ -1,17 +1,19 @@
 // Where the panel of dots lays a plane figure, in CSS pixels, from the scene and the width alone:
 // its corners scaled alike, as large as the panel's width and the device's room let the figure, its
-// bands and its lengths' words stand, and centred; its outline; each side's ticks across its middle;
-// and the length the picture gives it, written outward from its middle, clear of the band and of the
-// ring a lesson's step lays along it. The figure is no drawing to scale: its lengths are the words,
-// so a side drawn longer than another may be told shorter. Each side is a part with a band along its
-// middle, shortened at each end as far as the corner's angle asks for two sides that meet there to
-// share no area, which a finger taps, where every band is a finger's length: to walk along the side,
-// to choose it for a length, whose place stands dashed beside it, or to push a staircase's steps of
-// its way. A side inside a figure made of several is drawn as those of the edge are, so that the
-// picture does not tell the one from the other, and is a part with such a band too. What a state lays on the figure — the trail and the ladybird, the lengths written, the
-// steps pushed to the sides of the figure's box they face, with a ghost where each stood, the sides an
-// option counts — is worked
-// out here too, and so is what the tutor shows on it. Nothing here names the DOM.
+// bands and its lengths' words stand, and centred; its outline; each side's ticks across its
+// middle; and the length the picture gives it, written outward from its middle, clear of the band
+// and of the ring a lesson's step lays along it. The figure is no drawing to scale, unless the
+// scene says so: its lengths are the words, so a side drawn longer than another may be told
+// shorter. Each side is a part with a band along its middle, shortened at each end as far as the
+// corner's angle asks for two sides that meet there to share no area, which a finger taps, where
+// every band is a finger's length: to walk along the side, to choose it for a length, whose place
+// stands dashed beside it, or to push a staircase's steps of its way. A side inside a figure made
+// of several is drawn as those of the edge are, so that the picture does not tell the one from the
+// other, and is a part with such a band too; what else lies within the figure — a part of it, a
+// place for a side's number, a rectangle, a path — is withinPlane.ts's. What a state lays on the
+// figure — the trail and the ladybird, the lengths written, the steps pushed to the sides of the
+// figure's box they face, with a ghost where each stood, the sides an option counts — is worked out
+// here too, and so is what the tutor shows on it. Nothing here names the DOM.
 
 import type { Scene } from "../../kinds/dots/kind.js";
 import type { Place } from "../../kinds/dots/pieces.js";
@@ -27,13 +29,25 @@ import {
   stepsOf,
   type Way,
   type Written,
+  wayOf,
   ways,
 } from "../../kinds/dots/plane.js";
+import { drawnLength } from "../../kinds/dots/scaled.js";
+import { outerEnds } from "../../kinds/dots/suppose.js";
 import type { Device } from "../cards/picture.js";
 import { type Box, boxAround, type Point } from "../frame.js";
 import { circle, type Drawn, path, rect, words } from "../line/shapes.js";
 import { wordsWidth } from "../line/words.js";
 import { band } from "./geometry.js";
+import {
+  insideFits,
+  insideShown,
+  type LaidWithin,
+  layWithin,
+  measureFigures,
+  measuresApart,
+  outerOf,
+} from "./withinPlane.js";
 
 /** The type of a length's words, by the device. */
 export const LENGTH_SIZE: Readonly<Record<Device, number>> = { phone: 15, ipad: 18 };
@@ -55,6 +69,8 @@ const LABEL_GAP = 18;
 const PLACE = { x: 6, y: 5 } as const;
 /** How far a run's words stand off its line, and how long the stroke at each end of the line is. */
 const RUN = { words: 6, end: 10 } as const;
+/** The least a strip of a path is drawn, so that its width stands in it. */
+const STRIP = 20;
 /** The room a tick takes across and along its side. */
 const TICK = 10;
 const TICK_GAP = 4;
@@ -106,8 +122,11 @@ export interface LaidRun {
   readonly box: Box;
 }
 
-/** What a tap on a side does: she walks along it, it is chosen for a length, its way's steps go out. */
-export type Tapped = "walk" | "write" | "push";
+/**
+ * What a tap on a side does: she walks along it, it is chosen for a length or for a number, its
+ * way's steps go out.
+ */
+export type Tapped = "walk" | "write" | "measure" | "push";
 
 export interface LaidPlane {
   readonly corners: readonly Point[];
@@ -116,6 +135,8 @@ export interface LaidPlane {
   readonly edges: readonly LaidEdge[];
   readonly inner: readonly LaidInner[];
   readonly runs: readonly LaidRun[];
+  /** What lies within it: a part, the places of the sides' numbers, the rectangles and a path. */
+  readonly within: LaidWithin;
   /** The type of the lengths' words, and the unit written after each. */
   readonly size: number;
   readonly unit: string | null;
@@ -165,6 +186,40 @@ function clockwise(corners: readonly Point[]): boolean {
 }
 
 /**
+ * Whether a blank side is the one of its length that says it, where the tutor writes the lengths
+ * told: the "?" of a side always; on a figure drawn to scale the first side of a length no other
+ * says, and on one with a rectangle inside the first told that length of its way, since the others
+ * would crowd the picture; on any other figure, and where the learner writes them, every side.
+ */
+export function saysLength(scene: Scene, side: number): boolean {
+  const { plane } = scene;
+  if (plane === null || scene.plays.has("write")) return true;
+  if (!plane.scaled && plane.inside.length === 0) return true;
+  const one = plane.sides[side - 1] as Plane["sides"][number];
+  if (one.length === "?") return true;
+  const told = ({ number }: { readonly number: number }) => scene.lengths?.told[number - 1] ?? null;
+  return !plane.sides.some(
+    (other) =>
+      other !== one &&
+      (plane.scaled
+        ? drawnLength(other) === drawnLength(one)
+        : wayOf(other) === wayOf(one) && told(other) === told(one)) &&
+      (other.length !== null || other.number < side),
+  );
+}
+
+/**
+ * The outer lengths an option may reckon with beside those told: the inside's with the path at
+ * none, one or both of its ends.
+ */
+function outerLengths(scene: Scene, plane: Plane, way: Way | null): number[] {
+  const inner = way === null ? null : (plane.inside[0]?.[way] ?? null);
+  return !scene.plays.has("suppose") || plane.path === null || inner === null
+    ? []
+    : [inner, inner + plane.path, inner + 2 * plane.path];
+}
+
+/**
  * The room of each side's length: the words the picture gives; on a side it leaves to the learner,
  * the place of the widest length that may stand there — one the box holds, where the scene plays
  * write, and the one the goal's figure tells, which the tutor may show —; the "?" of a side asked
@@ -180,7 +235,9 @@ function rooms(
   return plane.sides.map((side, i) => {
     if (typeof side.length === "number") return { width: wide(side.length), height: size };
     const told = scene.lengths?.told[i] ?? null;
+    if (!saysLength(scene, side.number)) return null;
     const lengths = [
+      ...outerLengths(scene, plane, wayOf(side)),
       ...(writes ? scene.box.filter((length) => length >= minLength) : []),
       ...(told === null ? [] : [told]),
     ];
@@ -223,7 +280,7 @@ export function layPlane(
   if (scene.plane === null) return null;
   if (device === "phone" && scene.box.length > 0) {
     const low = planeWithin(scene, scene.plane, device, s, width, top, true);
-    if (isEasy(low, s.target) && !low.crowded) return low;
+    if (keepsEasy(scene, low, s.target) && !low.crowded) return low;
   }
   return planeWithin(scene, scene.plane, device, s, width, top, false);
 }
@@ -234,6 +291,21 @@ export function layPlane(
  */
 export const isSpare = (scene: Scene, side: { readonly length: Written }): boolean =>
   scene.plane?.equal === true && side.length === null && !scene.plays.has("write");
+
+/**
+ * Whether a figure laid lower is still easy to read and to tap: the band of every side a finger's
+ * length, or, on one drawn to scale whose sides no tap walks, writes or pushes, the places of their
+ * numbers clear of one another; the lengths of a rectangle inside within it; and a path wide enough
+ * for its width's words.
+ */
+const keepsEasy = (scene: Scene, laid: LaidPlane, target: number): boolean =>
+  (untapped(scene) ? measuresApart(laid.within.measures) : isEasy(laid, target)) &&
+  insideFits(laid.within) &&
+  (laid.within.path?.strips.every(({ box }) => Math.min(box.width, box.height) >= STRIP) ?? true);
+
+/** Whether no band of a figure drawn to scale is tapped but beside its number's place. */
+const untapped = ({ plane, plays }: Scene): boolean =>
+  plane?.scaled === true && !(["walk", "write", "push"] as const).some((name) => plays.has(name));
 
 /** Whether the band of every side, the inner ones too, is a finger's length. */
 const isEasy = (laid: Pick<LaidPlane, "edges" | "inner">, target: number): boolean =>
@@ -417,8 +489,11 @@ function planeWithin(
       ...strip(side),
     }),
   );
+  const within = layWithin(scene, plane, at, size, device);
   const figures: Drawn[] = [
+    ...within.under,
     path("plane", outlineOf(corners)),
+    ...within.over,
     ...inner.map((side) => path("line", line(side.from, side.to))),
     ...laidRuns.flatMap((run) => runFigures(run, size, plane.unit)),
     ...edges.flatMap((edge): Drawn[] => [
@@ -446,15 +521,18 @@ function planeWithin(
   const holds = isEasy({ edges, inner }, s.target);
   const plays = (["walk", "write"] as const).filter((name) => scene.plays.has(name));
   const taps: readonly Tapped[] = plays.length === 0 && scene.plays.has("push") ? ["push"] : plays;
+  // A side said by the short ones is tapped at its number's place, however short its band is.
+  const measures = scene.plays.has("measure") && measuresApart(within.measures);
   return {
     corners,
     box: boxAround(corners, 0),
     edges,
     inner,
     runs: laidRuns,
+    within,
     size,
     unit: plane.unit,
-    taps: new Set(holds ? taps : []),
+    taps: new Set(measures ? ["measure"] : holds ? taps : []),
     places: scene.plays.has("write"),
     ladybird,
     figures,
@@ -665,9 +743,59 @@ export interface PlaneHeld {
   readonly walked: readonly number[];
   readonly written: readonly (number | null)[];
   readonly pushed: readonly Way[];
+  /** How many short sides each side round the part, or the figure, is said to be. */
+  readonly measured?: readonly (number | null)[];
   /** The sides an option counts, by their parts; none where none is supposed. */
   readonly counted?: readonly string[];
+  /**
+   * The outer rectangle an option reckons with, its lengths and how many ends of the path it takes
+   * in.
+   */
+  readonly outer?: Outer | null;
+  /** The side chosen for the next length, by its number, or for the next number, by its part. */
   readonly chosen?: number | undefined;
+  readonly said?: string | undefined;
+}
+
+/** An outer rectangle an option reckons with. */
+export interface Outer {
+  readonly lengths: readonly [number, number];
+  readonly ends: Readonly<Record<Way, number>>;
+}
+
+/**
+ * The outer rectangle of a supposition on a figure, as the panel lays it; null where the scene
+ * holds none such.
+ */
+export function outerSupposed(scene: Scene, lengths: readonly [number, number]): Outer | null {
+  const ends = scene.plane === null ? undefined : outerEnds(scene.plane, lengths);
+  return ends === undefined ? null : { lengths, ends };
+}
+
+/**
+ * The outer rectangle over the figure, and its two lengths where the outer ones stand, each beside
+ * the first side of its way.
+ */
+function outerFigures(laid: LaidPlane, outer: Outer | null | undefined): Drawn[] {
+  const box = outer ? outerOf(laid.within, outer.ends) : null;
+  if (!outer || box === null) return [];
+  const said = (length: number, across: boolean): Drawn[] => {
+    const edge = laid.edges.find(
+      (one) => (one.from.y === one.to.y) === across && one.label.width > 0,
+    );
+    return edge === undefined
+      ? []
+      : [
+          placeAt("place-length written-in", edge),
+          lengthAt("written", edge, laid.size, length, laid.unit),
+        ];
+  };
+  const [across, down] = outer.lengths;
+  return [
+    rect("outer", box.x, box.y, box.width, box.height),
+    ...said(across, true),
+    ...said(down, false),
+  ];
 }
 
 /** The place of a length: dashed while it is empty, plain once one is written there. */
@@ -676,10 +804,12 @@ const placeAt = (look: string, { label }: LaidEdge): Drawn =>
 
 /**
  * What a state lays on the figure: under its outline, the rectangle its steps make once both ways
- * are pushed, the trail along the sides walked and the sides an option counts; over it, the steps of each way pushed out, a
- * ghost where each stood; on a side the picture asks or leaves blank, the length the learner wrote
- * there, the "?" while none is, and, on a scene that plays write, the length's place; and the
- * ladybird at the corner she has come to, turned to the side that leads on.
+ * are pushed, the trail along the sides walked and the sides an option counts; over it, the steps
+ * of each way pushed out, a ghost where each stood; on each side a learner says by the short ones,
+ * its number; the outer rectangle an option reckons with; on a side the picture asks or leaves
+ * blank, the length the learner wrote there, the "?" while none is, and, on a scene that plays
+ * write, the length's place; and the ladybird at the corner she has come to, turned to the side
+ * that leads on.
  */
 export function planeLaid(
   laid: LaidPlane,
@@ -701,6 +831,17 @@ export function planeLaid(
     ],
     over: [
       ...pushedFigures(laid, held.pushed),
+      // The tutor alone lays the numbers where the scene plays no measure, so no place waits for
+      // one.
+      ...((held.measured ?? []).length === 0
+        ? []
+        : measureFigures(
+            laid.within.measures,
+            held.measured ?? [],
+            laid.size,
+            held.said,
+            "learner",
+          )),
       ...laid.edges.flatMap((edge, i): Drawn[] => {
         if (typeof edge.length === "number") return [];
         const length = held.written[i] ?? null;
@@ -714,6 +855,7 @@ export function planeLaid(
             : []),
         ];
       }),
+      ...outerFigures(laid, held.outer),
       ...ladybirdFigures(laid, held.walked.length),
     ],
   };
@@ -770,15 +912,22 @@ function ladybirdFigures(laid: LaidPlane, walked: number): Drawn[] {
 
 /**
  * What the tutor shows on the figure, in the solver's green: a length on its side, over a place that
- * covers what the learner wrote there; and the steps of the ways it pushes.
+ * covers what the learner wrote there; the steps of the ways it pushes; how many short sides each
+ * side is; and the lengths of the rectangles inside the picture leaves blank.
  */
 export function planeShown(
   laid: LaidPlane,
   lengths: readonly { readonly side: number; readonly length: number }[],
   pushed: readonly Way[],
+  shorts: readonly number[] = [],
+  inside = false,
 ): Drawn[] {
   return [
     ...pushedFigures(laid, pushed, " shown"),
+    ...(shorts.length === 0
+      ? []
+      : measureFigures(laid.within.measures, shorts, laid.size, undefined, "told")),
+    ...(inside ? insideShown(laid.within, laid.size, laid.unit) : []),
     ...lengths.flatMap(({ side, length }): Drawn[] => {
       const edge = laid.edges[side - 1];
       if (edge === undefined || edge.label.width === 0) return [];

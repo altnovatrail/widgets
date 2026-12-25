@@ -1,0 +1,41 @@
+{
+  "description": "A width by the area, 3, that leaves nothing within a path 2 wide at both ends.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [
+        {
+          "length": 10
+        },
+        {
+          "length": "?"
+        },
+        {},
+        {}
+      ],
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5]
+        }
+      ],
+      "path": 2
+    },
+    "goal": {
+      "side-length": {
+        "area": 30
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length",
+        "message": "lengths the path fits: the rectangle inside would be -1 down"
+      }
+    ]
+  }
+}

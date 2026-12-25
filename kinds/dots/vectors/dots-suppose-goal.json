@@ -12,7 +12,7 @@
     "errors": [
       {
         "path": "/operations/suppose",
-        "message": "the goal of one stick moved across the text, whose sticks it moves"
+        "message": "the goal of one stick moved across the text, or of two, whose sticks it moves"
       }
     ]
   }

@@ -190,6 +190,13 @@ describe("the arguments of the handles of dots", () => {
       ["write", { side: 1, length: 0 }],
       ["write", { side: 1, length: 10_001 }],
       ["write", { side: 1 }],
+      ["measure", { side: 1, shorts: 3 }],
+      ["measure", { side: "side-0", shorts: 3 }],
+      ["measure", { side: "side-1", shorts: 10_001 }],
+      ["measure", { side: "side-1" }],
+      ["suppose", { outer: [9] }],
+      ["suppose", { outer: [9, 0] }],
+      ["suppose", { outer: [9, 6], count: 26 }],
       ["push", { steps: "up" }],
       ["push", {}],
       ["choose", { thing: 10_001 }],
@@ -210,7 +217,7 @@ describe("the arguments of the handles of dots", () => {
     }
   });
 
-  test("are twelve moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
+  test("are thirteen moves and five showings, all of the class solve: none shows a distance or an outcome, and only the move of a text to reach lays the solver's path, with no count", () => {
     expect(dotsHandles.map((h) => [h.name, h.class])).toEqual([
       ["pick", "solve"],
       ["keep", "solve"],
@@ -220,6 +227,7 @@ describe("the arguments of the handles of dots", () => {
       ["move", "solve"],
       ["walk", "solve"],
       ["write", "solve"],
+      ["measure", "solve"],
       ["push", "solve"],
       ["join", "solve"],
       ["suppose", "solve"],
@@ -461,6 +469,7 @@ describe("the handles of dots through the shell", () => {
       move: { from: "s1:top", to: "s1:middle" },
       walk: { side: 1 },
       write: { side: 1, length: 9 },
+      measure: { side: "side-1", shorts: 3 },
       push: { steps: "across" },
       join: { halves: ["cell-0.0", "cell-1.0"] },
       suppose: { halves: "in-twos" },

@@ -1,0 +1,34 @@
+{
+  "description": "A path 3 m wide on a garden 6 m long, which leaves the bed nothing.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [
+        {
+          "length": 6
+        },
+        {},
+        {},
+        {}
+      ],
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5]
+        }
+      ],
+      "path": 3
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides",
+        "message": "lengths the path fits: the rectangle inside would be 0 across"
+      }
+    ]
+  }
+}

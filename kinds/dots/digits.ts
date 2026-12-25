@@ -171,6 +171,16 @@ export function readsAs(symbol: TextSymbol, held: readonly string[]): string | n
 }
 
 /**
+ * Where a symbol's sticks lie in each of its readings, as a layout holds them: of each digit from
+ * 0, of the two of a sign a stick more or less makes, or of the one a sign keeps.
+ */
+export const readingsOf = (symbol: TextSymbol): readonly (readonly string[])[] =>
+  (symbol.number === null ? Object.values(signSticks) : digitSticks)
+    .filter((sticks) => readsAs(symbol, sticks) !== null)
+    .filter((sticks) => sticks.every((place) => symbol.places.includes(place)))
+    .map((sticks) => [...sticks].sort(byCodeUnits));
+
+/**
  * The text a layout reads as; null where a symbol is no digit and no sign, or a number of several
  * digits begins with 0.
  */

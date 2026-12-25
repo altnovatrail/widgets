@@ -1,0 +1,172 @@
+{
+  "description": "The Key of the fourth year's lesson of area: the path round the bed is 54 less 28, 26. An option that takes the path at one end alone reckons with 8 by 5, laid over the picture; a rectangle no path makes is refused, and so is any other form.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "unit": "м",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5],
+          "across": 7,
+          "down": 4
+        }
+      ],
+      "path": 1
+    },
+    "box": [26, 12, 54, 22],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "between"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "outer": [8, 5]
+          }
+        },
+        "state": {
+          "supposed": {
+            "outer": [8, 5]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 12
+        },
+        "state": {
+          "supposed": {
+            "outer": [8, 5]
+          },
+          "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": [9, 6]
+          }
+        },
+        "state": {
+          "supposed": {
+            "outer": [9, 6]
+          },
+          "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": [9, 6]
+          }
+        },
+        "state": {
+          "supposed": null,
+          "chosen": 12
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 26
+        },
+        "state": {
+          "supposed": null,
+          "chosen": 26
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "outer": [10, 6]
+          }
+        },
+        "refused": "no-outer"
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": [9]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": ["9", 6]
+          }
+        },
+        "refused": "not-a-move"
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": [9, 6, 1]
+          }
+        },
+        "refused": "not-a-move"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 26,
+    "asks": "value",
+    "witness": {
+      "sides": [9, 6, 9, 6],
+      "steps": [
+        {
+          "side": 1,
+          "length": 9,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 6,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 9,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 6,
+          "by": "path",
+          "from": []
+        }
+      ],
+      "rectangles": [[9, 6]],
+      "inside": [[7, 4]]
+    }
+  }
+}

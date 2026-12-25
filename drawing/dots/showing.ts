@@ -23,6 +23,7 @@ import {
   joinedOf,
   keptOf,
   laidPlaces,
+  measuredOf,
   pickedOf,
   pushedOf,
   type Scene,
@@ -33,7 +34,7 @@ import {
   walkedOf,
   writtenOf,
 } from "../../kinds/dots/kind.js";
-import { edgePart, PLANE_PART, runPart, type Way } from "../../kinds/dots/plane.js";
+import { edgePart, innerPart, PLANE_PART, runPart, type Way } from "../../kinds/dots/plane.js";
 import { boxPart, piecePart } from "../../kinds/dots/scene.js";
 import { figurePart, JOINED_PART } from "../../kinds/dots/squares.js";
 import type { Tallied } from "../../kinds/dots/sticks.js";
@@ -43,7 +44,7 @@ import type { StagePart } from "../panel.js";
 import { type ChecksLaid, checksLaid } from "./checked.js";
 import { type CopiesLaid, copiesLaid } from "./copies.js";
 import { type Layout, panelParts, pathOf, SIZES } from "./layout.js";
-import { type LaidPlane, lengthWords, planeLaid } from "./plane.js";
+import { type LaidPlane, lengthWords, type Outer, outerSupposed, planeLaid } from "./plane.js";
 import { SHOWN_PART, type Showing, type ShownLaid, shownLaid } from "./shown.js";
 import { squaresLaid } from "./squares.js";
 import { placeFigures, tallyWords } from "./sticks.js";
@@ -58,13 +59,16 @@ import {
   placeLook,
   planeLook,
   said,
+  shortsLook,
   shownLook,
   sideLook,
+  spanLook,
   spotLook,
   squareLook,
   supposedLook,
   symbolLook,
 } from "./text.js";
+import type { LaidInside, LaidLength } from "./withinPlane.js";
 
 /**
  * What a state holds, as the kind reads it: what is no piece, no copy, no band, no empty place and
@@ -85,6 +89,13 @@ export interface Held {
   /** The lengths written on a plane figure's sides, one for each side, null where none is. */
   readonly written: readonly (number | null)[];
   readonly pushed: readonly Way[];
+  /**
+   * How many short sides each side round the part, or the figure, is said to be; none where the
+   * scene plays no measure.
+   */
+  readonly measured: readonly (number | null)[];
+  /** The outer rectangle an option reckons with; null where none is supposed. */
+  readonly outer: Outer | null;
   /** The halves of squares joined, by their cells. */
   readonly joined: readonly string[];
   /** How an option reads the picture; null where none is supposed. */
@@ -110,6 +121,12 @@ function textOf(scene: Scene, state: State): Held["text"] {
   });
 }
 
+/** The outer rectangle a state supposes, with the ends of the path it takes in. */
+function outerOf(scene: Scene, state: State): Outer | null {
+  const supposed = supposedOf(scene, state);
+  return supposed !== null && "outer" in supposed ? outerSupposed(scene, supposed.outer) : null;
+}
+
 export const heldOf = (scene: Scene, state: State): Held => ({
   picked: pickedOf(scene, state),
   kept: keptOf(scene, state),
@@ -121,6 +138,8 @@ export const heldOf = (scene: Scene, state: State): Held => ({
   walked: walkedOf(scene, state),
   written: writtenOf(scene, state),
   pushed: pushedOf(scene, state),
+  measured: measuredOf(scene, state),
+  outer: outerOf(scene, state),
   joined: joinedOf(scene, state),
   supposed: supposedOf(scene, state),
 });
@@ -152,8 +171,8 @@ export interface StateLaid {
    */
   readonly lengths: readonly Drawn[];
   /**
-   * The side of a plane figure the learner chose to write a length on next, or the half of a square
-   * chosen to be joined; none while undefined.
+   * The side of a plane figure the learner chose to write a length on next, or a number, or the
+   * half of a square chosen to be joined; none while undefined.
    */
   readonly side: string | undefined;
   /** The line of copies; null where the scene keeps none. */
@@ -194,13 +213,17 @@ function sticksLaid(l: Layout, held: Held, lifted: string | undefined): Drawn[] 
 export function stateLaid(l: Layout, held: Held, chosen?: string): StateLaid {
   const copies = copiesLaid(l, held.kept);
   const lifted = l.moves ? chosen : undefined;
+  const says = l.plane?.taps.has("measure") === true;
   const side =
-    l.plane?.taps.has("write") === true || l.squares?.joins === true ? chosen : undefined;
+    says || l.plane?.taps.has("write") === true || l.squares?.joins === true ? chosen : undefined;
   const { supposed } = held;
   const counted = supposed !== null && "sides" in supposed ? supposed.sides : [];
   const halves = supposed !== null && "halves" in supposed ? supposed.halves : null;
   const number = l.plane?.edges.find((edge) => edgePart(edge.number) === side)?.number;
-  const plane = l.plane === null ? null : planeLaid(l.plane, { ...held, counted, chosen: number });
+  const plane =
+    l.plane === null
+      ? null
+      : planeLaid(l.plane, { ...held, counted, chosen: number, said: says ? chosen : undefined });
   return {
     lengths: plane?.over ?? (l.squares === null ? [] : squaresLaid(l.squares, held.joined, halves)),
     side,
@@ -232,7 +255,8 @@ export function sized(l: Layout, scene: Scene, state: State, showing?: Showing):
 /**
  * What the tutor's showing says on the parts under it, each part once: the thing framed and the
  * bands ringed "answer", a stick ringed "shared", each cell of a square shaded, each place a stick
- * goes to or leaves, a side by the length shown on it, and the figure by the steps shown pushed.
+ * goes to or leaves, a side by the length or the number shown on it, a rectangle inside by its
+ * lengths, and the figure by the steps shown pushed.
  */
 function toldLooks(
   told: ShownLaid | undefined,
@@ -250,10 +274,77 @@ function toldLooks(
     if (plane?.edges[side - 1]?.label.width === 0) continue;
     says.set(edgePart(side), `${w.answer}: ${lengthWords(length, plane?.unit ?? null)}`);
   }
+  for (const [i, shorts] of told.showing.shorts.entries()) {
+    const side = plane?.within.measures[i];
+    if (side !== undefined) says.set(side.id, `${w.answer}: ${shortsLook(shorts, lang)}`);
+  }
+  if (told.showing.inside !== null) {
+    for (const one of plane?.within.inside ?? []) {
+      const look = spanLook(insideSpan(one, false, plane?.unit ?? null), lang);
+      if (look !== "") says.set(one.id, `${w.answer}: ${look}`);
+    }
+  }
   if (told.showing.pushed.length > 0) says.set(PLANE_PART, planeLook(told.showing.pushed, lang));
   if (told.showing.squared !== null) says.set(figurePart(1), w.answer);
   for (const figure of told.showing.areas) says.set(figurePart(figure), w.answer);
   return says;
+}
+
+/**
+ * The lengths of a rectangle inside, in words, those the picture gives or those it leaves blank.
+ */
+const insideSpan = (one: LaidInside, given: boolean, unit: string | null) => {
+  const said = (length: LaidLength | undefined) =>
+    length === undefined || length.given !== given ? null : lengthWords(length.length, unit);
+  return { across: said(one.lengths.across), down: said(one.lengths.down) };
+};
+
+/**
+ * What the parts within a plane figure show: a side by the number of short ones it is said to be,
+ * and, one inside, that it is chosen; a rectangle by its lengths; a strip of the path by its width;
+ * and the figure by the outer rectangle an option reckons with.
+ */
+function withinLooks(
+  plane: LaidPlane | null,
+  held: Held,
+  chosen: string | undefined,
+  lang: Language,
+): [string, string][] {
+  if (plane === null) return [];
+  const { within, unit } = plane;
+  const w = said(lang);
+  const inner = plane.inner.map((side) => innerPart(side.number));
+  return [
+    ...within.measures.flatMap(({ id }, i): [string, string][] => {
+      const shorts = held.measured[i] ?? null;
+      return shorts === null ? [] : [[id, shortsLook(shorts, lang)]];
+    }),
+    ...(chosen !== undefined && inner.includes(chosen)
+      ? [[chosen, w.chosen] as [string, string]]
+      : []),
+    ...within.inside.map((one): [string, string] => [
+      one.id,
+      spanLook(insideSpan(one, true, unit), lang),
+    ]),
+    ...(within.path?.strips ?? []).map(({ id }): [string, string] => [
+      id,
+      lengthWords(within.path?.width as number, unit),
+    ]),
+    ...(held.outer === null
+      ? []
+      : [
+          [
+            PLANE_PART,
+            `${w.counted}: ${spanLook(
+              {
+                across: lengthWords(held.outer.lengths[0], unit),
+                down: lengthWords(held.outer.lengths[1], unit),
+              },
+              lang,
+            )}`,
+          ] as [string, string],
+        ]),
+  ];
 }
 
 /**
@@ -362,6 +453,7 @@ export function shownParts(
   const counted = held.supposed !== null && "sides" in held.supposed ? held.supposed.sides : [];
   const more = [
     ...counted.map((id) => [id, w.counted] as const),
+    ...withinLooks(l.plane, held, laid.side, lang).filter(([, look]) => look !== ""),
     ...toldLooks(told, l.plane, lang),
   ];
   for (const [id, says] of more) {

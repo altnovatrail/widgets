@@ -1,0 +1,33 @@
+{
+  "description": "A box that lacks the sum two sticks moved make.",
+  "scene": {
+    "text": "3+4=3",
+    "box": [
+      {
+        "id": "three",
+        "sum": "3+4=7"
+      },
+      {
+        "id": "four",
+        "sum": "9-4=3"
+      }
+    ],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/box",
+        "message": "a box that holds one sum two sticks moved make"
+      }
+    ]
+  }
+}

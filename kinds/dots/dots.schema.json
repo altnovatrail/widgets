@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.10/dots.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/dots/1.11/dots.schema.json",
   "title": "A scene of the widget kind dots",
   "description": "A drawing of points and straight lines, and the figures in it: the points by name at whole coordinates and the lines through them, or a sheet of squared paper in their place, or a lattice of pegs with bands stretched on it, or a lattice of points with sticks on its sides, or a plane figure with the lengths of its sides, or a figure on squared paper; the row of options of numbers, the operations the scene plays and at most one goal, how many triangles or squares the drawing holds, how many of the bands are one, or how many sticks lie, how many a row of squares takes or how many squares the sticks make. The lines cut the drawing into pieces, the regions they bound, numbered from 1 by their middles from the left and then from the top; a piece is the part \"piece-<n>\", a number of the box \"box-<n>\", a copy kept \"copy:<n>.<n>\" by its pieces, a band \"band-<id>\" and its side \"band-<id>:<n>\", a stick or an empty place its name, \"<x>.<y>-<x>.<y>\", and a cell among sticks \"cell-<x>.<y>\". Under $defs, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
@@ -191,7 +191,7 @@
       "maxItems": 6
     },
     "plane": {
-      "description": "A plane figure in place of every other way to draw: a polygon of whole corners, each side a part \"side-<n>\" with what the picture writes on it, its length, a \"?\" or nothing, and the ticks that mark equal sides. The figure is the part \"plane\". The picture is no measure: the corners lay it out, and a side's length is what the scene writes.",
+      "description": "A plane figure in place of every other way to draw: a polygon of whole corners, each side a part \"side-<n>\" with what the picture writes on it, its length, a \"?\" or nothing, and the ticks that mark equal sides. The figure is the part \"plane\". The picture is no measure unless the scene says it is drawn to scale: the corners lay it out, and a side's length is what the scene writes.",
       "type": "object",
       "properties": {
         "corners": {
@@ -278,6 +278,84 @@
           "description": "Only true: every side is equal, as the statement says it, and the picture ticks none, since ticks on the sides of the edge alone would tell them from the inner ones. None where left out.",
           "const": true
         },
+        "scaled": {
+          "description": "Only true: the figure is drawn to scale, every side as long as its corners are apart, as squares cut into equal strips are, so that one length told of it, of the way round it or round its part, tells every other. Every side runs across or down, and equal sides are drawn as long as one another. None where left out.",
+          "const": true
+        },
+        "part": {
+          "description": "A part of a figure drawn to scale, tinted, as one strip of a square: its sides by their parts, \"side-<n>\" and \"inner-<n>\", one after another round it, one inside at the least. It is the part \"part\". None where left out.",
+          "type": "array",
+          "items": {
+            "description": "A side round the part.",
+            "$ref": "#/$defs/side"
+          },
+          "minItems": 3,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "inside": {
+          "description": "Rectangles that lie inside the figure, as a rug on a floor, apart from one another, on a figure whose every side runs across or down, with no side inside it and not drawn to scale. Each is a part \"inside-<n>\". None where left out.",
+          "type": "array",
+          "items": {
+            "description": "A rectangle inside: its corners and its lengths.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "A corner: x to the right, then y down.",
+                "type": "array",
+                "items": {
+                  "description": "A coordinate.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 24
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "to": {
+                "description": "Its corner at the bottom right, from at the top left.",
+                "type": "array",
+                "items": {
+                  "description": "A coordinate.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 24
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "across": {
+                "description": "How long it is across; no length is written where left out.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "down": {
+                "description": "How long it is down; no length is written where left out.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "unevaluatedProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "path": {
+          "description": "The width of the path between a rectangle and the one rectangle inside it, as wide at each of its sides and drawn so, a ninth of the figure's width and a seventh of its height at the least: the outer lengths are the inner ones and twice the width. Its strips are the parts \"path-top\", \"path-right\", \"path-bottom\" and \"path-left\". None where left out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "grid": {
+          "description": "Only true: the squares of the unit are drawn on the figure, to count its area by, a side of a square one step of the corners' places. Every side runs across or down, none longer than 12, and every length told, of a rectangle inside and of the path too, is as many as it is drawn. None where left out.",
+          "const": true
+        },
         "sides": {
           "description": "The sides in order, one for each corner: what the picture writes on each. At most one \"?\". Sides of one count of ticks are equal, two or more of them, and given no two lengths.",
           "type": "array",
@@ -317,6 +395,14 @@
           "type": "string",
           "pattern": "^[^\\s0-9?]{1,4}$"
         }
+      },
+      "dependentRequired": {
+        "part": [
+          "scaled"
+        ],
+        "path": [
+          "inside"
+        ]
       },
       "required": [
         "corners",
@@ -393,7 +479,7 @@
       "$ref": "#/$defs/text"
     },
     "box": {
-      "description": "Options: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes.",
+      "description": "Options: the things a learner chooses among, in the order the box shows them, each once: numbers, or sums beside a text that is a sum. With a count, it holds the count; with one stick moved, the one thing that it makes; with two, the one sum that they make true.",
       "type": "array",
       "minItems": 2,
       "maxItems": 6,
@@ -479,6 +565,11 @@
           "type": "object",
           "unevaluatedProperties": false
         },
+        "measure": {
+          "description": "A tap on a side of the part of a figure drawn to scale, or, where the scene names no part, of the figure, and then on a number of the box says how many of the shortest side it is, in place of the number said there, and the very number said there again lets it go; each side is a whole number of the shortest, and the box holds it; the scene has a plane figure drawn to scale and a box, and plays no choose, write, walk or push; no parameters.",
+          "type": "object",
+          "unevaluatedProperties": false
+        },
         "push": {
           "description": "A tap on a step of a staircase, or a move, pushes its steps of one way out to the sides of its box, where they lie end to end as a rectangle's sides, and the same again brings them back; beside walk or write the sides take those taps, and the push is a move alone; the scene has a plane figure whose every side runs across or down; no parameters.",
           "type": "object",
@@ -490,7 +581,7 @@
           "unevaluatedProperties": false
         },
         "suppose": {
-          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, how it takes the halves of a figure on squared paper, or the sticks of a text it moves, where the goal is one stick moved across the text and no tap moves one; no parameters.",
+          "description": "A move, and no tap, lays over the picture how an option of a fork reads it, in place of any laid before, and lets go the very one laid: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, where the goal is one stick moved across the text, or two, and no tap moves one; no parameters.",
           "type": "object",
           "unevaluatedProperties": false
         },
@@ -503,7 +594,7 @@
       "unevaluatedProperties": false
     },
     "goal": {
-      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved or a text to reach. On a plane figure, its perimeter, the length of its side asked, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined.",
+      "description": "The goal, by its one member. A count: how many figures of a shape the drawing holds, each a set of pieces whose outline is one triangle, one square or one rectangle, a square on its corner too and a square a rectangle as well, or with sizes only those made of so many pieces; or, on a scene of bands, how many of the bands are the shape; or, on a scene of sticks, how many sticks lie as the scene is given, how many a row of squares side by side takes, or how many squares have every side lying, small and big, whatever is laid since; or, on a text, how many sticks its symbols have as given. A state meets it where the number chosen is the count, where the copies kept are every figure counted and nothing else, or where a stick is laid and the sticks that lie are the row asked and no other. On a text, one stick moved, two moved or a text to reach. On a plane figure, its perimeter or its part's, the length of its side asked, how many short sides go round one drawn to scale, its area or that of what lies inside, the walk all round it, or the rectangle its steps make; on a sheet of squared paper, its perimeter. Of a figure drawn on squared paper, its area, or every half of its squares joined.",
       "type": "object",
       "properties": {
         "count": {
@@ -570,13 +661,41 @@
           },
           "unevaluatedProperties": false
         },
-        "perimeter": {
-          "description": "How long the line all round a plane figure is, from the lengths its sides are given — a side of ticks as long as its twin, and on a figure whose every side runs across or down the sides going one way as long together as those going back —, or all round the cells of a sheet of squared paper, each side of a cell 1. The figure's lengths tell it, and the sheet's cells make one shape with no hole. A state meets it where the number chosen is the perimeter, or where every side not given is written with the length the figure tells. No members.",
+        "move-two": {
+          "description": "Two sticks moved at once, each to any digit, plus or minus, that make the text true. The text is a sum with its =, not true as it stands, which no one stick mends and two mend one way, or, beside a box, one way of the box's sums. A state meets the goal where that sum is chosen, or where the sticks lie as it; the key is its part of the box, or, with no box, the fewest moves, 2. The scene has a box of sums or plays move. No members.",
           "type": "object",
           "unevaluatedProperties": false
         },
+        "perimeter": {
+          "description": "How long the line all round a plane figure is, from the lengths its sides are given — a side of ticks as long as its twin, and on a figure whose every side runs across or down the sides going one way as long together as those going back —, or all round the cells of a sheet of squared paper, each side of a cell 1. The figure's lengths tell it, and the sheet's cells make one shape with no hole. A state meets it where the number chosen is the perimeter, or where every side not given is written with the length the figure tells. With no member, of the figure by what the picture gives; of a figure drawn to scale with a part, by the part's where the goal gives it, or, with of, of the part, by the figure's where the goal gives it.",
+          "type": "object",
+          "properties": {
+            "of": {
+              "description": "The part's perimeter is asked.",
+              "const": "part"
+            },
+            "whole": {
+              "description": "The figure's perimeter the statement gives, where its part's is asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            },
+            "part": {
+              "description": "The part's perimeter the statement gives, where the figure's is asked.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            }
+          },
+          "dependentRequired": {
+            "whole": [
+              "of"
+            ]
+          },
+          "unevaluatedProperties": false
+        },
         "side-length": {
-          "description": "How long the side of a plane figure with the \"?\" is, from the lengths given as for the perimeter and, where the goal gives it, from the perimeter less the other sides. A state meets it where the number chosen is the length, or where it is written on the side.",
+          "description": "How long the side of a plane figure with the \"?\" is, from the lengths given as for the perimeter and, where the goal gives it, from the perimeter less the other sides, from the perimeter of the part of a figure drawn to scale, or from the area of a rectangle. A state meets it where the number chosen is the length, or where it is written on the side.",
           "type": "object",
           "properties": {
             "perimeter": {
@@ -584,8 +703,26 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 120000
+            },
+            "part": {
+              "description": "The perimeter the statement gives of the part of a figure drawn to scale.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            },
+            "area": {
+              "description": "The area the statement gives of a rectangle one of whose two lengths the picture gives.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
             }
           },
+          "maxProperties": 1,
+          "unevaluatedProperties": false
+        },
+        "shorts": {
+          "description": "How many of the shortest side go round the part of a figure drawn to scale, or round the figure where the scene names no part, each side a whole number of them. A state meets it where the number chosen is it, or where every side is said by how many it is, under the operation measure. No members.",
+          "type": "object",
           "unevaluatedProperties": false
         },
         "round": {
@@ -594,14 +731,26 @@
           "unevaluatedProperties": false
         },
         "area": {
-          "description": "How many squares a figure on squared paper takes: its whole squares, and its halves two by two; of a slanting side of another slope, what its corners tell. With no member, of the one figure; with of, of one of two; with more and than, how many more the one takes than the other. It is a whole number from 1. A state meets it where the number chosen is it.",
+          "description": "How many squares a figure on squared paper takes: its whole squares, and its halves two by two; of a slanting side of another slope, what its corners tell. With no member, of the one figure; with of, of one of two; with more and than, how many more the one takes than the other. Or the area of a plane figure in the squares of its unit, by the lengths that tell every side of it: with no member of the whole of it, or, with of, of the rectangles inside it, or of what lies between them and its edge. It is a whole number from 1. A state meets it where the number chosen is it.",
           "type": "object",
           "properties": {
             "of": {
-              "description": "The figure whose area is asked.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2
+              "description": "The figure on squared paper whose area is asked, by its number; or, on a plane figure, what lies inside it or between.",
+              "anyOf": [
+                {
+                  "description": "A figure.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2
+                },
+                {
+                  "description": "The rectangles inside, or what lies between.",
+                  "enum": [
+                    "inside",
+                    "between"
+                  ]
+                }
+              ]
             },
             "more": {
               "description": "The larger figure of the two compared.",
@@ -915,6 +1064,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -968,6 +1120,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -1036,6 +1191,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1089,6 +1247,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -1154,6 +1315,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1217,6 +1381,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -1282,6 +1449,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1336,6 +1506,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1372,6 +1545,21 @@
               "runs": {
                 "description": "The member runs."
               },
+              "scaled": {
+                "description": "The member scaled."
+              },
+              "part": {
+                "description": "The member part."
+              },
+              "inside": {
+                "description": "The member inside."
+              },
+              "path": {
+                "description": "The member path."
+              },
+              "grid": {
+                "description": "The member grid."
+              },
               "sides": {
                 "description": "Its sides, none such.",
                 "not": {
@@ -1404,6 +1592,144 @@
       }
     },
     {
+      "description": "The lengths written answer a perimeter or a side's length.",
+      "not": {
+        "description": "The operation write beside the goal area.",
+        "properties": {
+          "operations": {
+            "description": "The operations, write among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "write"
+            ],
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal, area.",
+            "properties": {
+              "area": {
+                "description": "The member area."
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "The lengths written answer a perimeter or a side's length.",
+      "not": {
+        "description": "The operation write beside the goal shorts.",
+        "properties": {
+          "operations": {
+            "description": "The operations, write among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "write"
+            ],
+            "unevaluatedProperties": false
+          },
+          "goal": {
+            "description": "The goal, shorts.",
+            "properties": {
+              "shorts": {
+                "description": "The member shorts."
+              }
+            },
+            "required": [
+              "shorts"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations",
+          "goal"
+        ]
+      }
+    },
+    {
       "description": "The operation push needs a plane figure, whose steps it pushes out.",
       "not": {
         "description": "The operation push without it.",
@@ -1431,6 +1757,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -1518,6 +1847,9 @@
                     "write": {
                       "description": "The operation write."
                     },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
                     "push": {
                       "description": "The operation push."
                     },
@@ -1596,6 +1928,9 @@
                     "write": {
                       "description": "The operation write."
                     },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
                     "push": {
                       "description": "The operation push."
                     },
@@ -1664,6 +1999,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1730,6 +2068,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1786,6 +2127,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -1868,6 +2212,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -1889,40 +2236,6 @@
         },
         "required": [
           "operations"
-        ],
-        "not": {
-          "description": "The member squares.",
-          "properties": {
-            "squares": {
-              "description": "The member squares."
-            }
-          },
-          "required": [
-            "squares"
-          ]
-        }
-      }
-    },
-    {
-      "description": "The squares of a figure are asked of squared paper.",
-      "not": {
-        "description": "The goal area on a scene with no squared paper.",
-        "properties": {
-          "goal": {
-            "description": "The goal, area.",
-            "properties": {
-              "area": {
-                "description": "The member area."
-              }
-            },
-            "required": [
-              "area"
-            ],
-            "unevaluatedProperties": false
-          }
-        },
-        "required": [
-          "goal"
         ],
         "not": {
           "description": "The member squares.",
@@ -1969,6 +2282,1245 @@
             "squares"
           ]
         }
+      }
+    },
+    {
+      "description": "An area is of a figure on squared paper or of a plane figure.",
+      "not": {
+        "description": "An area on a scene with neither.",
+        "properties": {
+          "goal": {
+            "description": "The goal, area.",
+            "properties": {
+              "area": {
+                "description": "The member area."
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No plane figure.",
+            "not": {
+              "description": "The member plane.",
+              "properties": {
+                "plane": {
+                  "description": "The member plane."
+                }
+              },
+              "required": [
+                "plane"
+              ]
+            }
+          },
+          {
+            "description": "No squared paper.",
+            "not": {
+              "description": "The member squares.",
+              "properties": {
+                "squares": {
+                  "description": "The member squares."
+                }
+              },
+              "required": [
+                "squares"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "A plane figure has one area to ask, or that of what lies inside it.",
+      "not": {
+        "description": "An area of a figure by its number, or of two compared, on a plane figure.",
+        "properties": {
+          "plane": {
+            "description": "The member plane."
+          },
+          "goal": {
+            "description": "The goal, area.",
+            "properties": {
+              "area": {
+                "description": "The goal area, such.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "more": {
+                    "description": "The member more."
+                  },
+                  "than": {
+                    "description": "The member than."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "anyOf": [
+                  {
+                    "description": "By a number.",
+                    "properties": {
+                      "of": {
+                        "description": "A number.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "of"
+                    ]
+                  },
+                  {
+                    "description": "Compared.",
+                    "properties": {
+                      "more": {
+                        "description": "The member more."
+                      }
+                    },
+                    "required": [
+                      "more"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "plane",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "Nothing lies inside a figure on squared paper.",
+      "not": {
+        "description": "An area of what lies inside a figure on squared paper.",
+        "properties": {
+          "squares": {
+            "description": "The member squares."
+          },
+          "goal": {
+            "description": "The goal, area.",
+            "properties": {
+              "area": {
+                "description": "The goal area, such.",
+                "properties": {
+                  "of": {
+                    "description": "A word.",
+                    "type": "string"
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "of"
+                ]
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "squares",
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "What lies inside a figure is asked of one that holds a rectangle.",
+      "not": {
+        "description": "An area of what lies inside a plane figure with nothing inside.",
+        "properties": {
+          "goal": {
+            "description": "The goal, area.",
+            "properties": {
+              "area": {
+                "description": "The goal area, such.",
+                "properties": {
+                  "of": {
+                    "description": "A word.",
+                    "type": "string"
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "of"
+                ]
+              }
+            },
+            "required": [
+              "area"
+            ],
+            "unevaluatedProperties": false
+          },
+          "plane": {
+            "description": "A plane figure with nothing inside.",
+            "properties": {
+              "corners": {
+                "description": "The member corners."
+              },
+              "inner": {
+                "description": "The member inner."
+              },
+              "runs": {
+                "description": "The member runs."
+              },
+              "equal": {
+                "description": "The member equal."
+              },
+              "scaled": {
+                "description": "The member scaled."
+              },
+              "part": {
+                "description": "The member part."
+              },
+              "inside": {
+                "description": "The member inside."
+              },
+              "path": {
+                "description": "The member path."
+              },
+              "grid": {
+                "description": "The member grid."
+              },
+              "sides": {
+                "description": "The member sides."
+              },
+              "unit": {
+                "description": "The member unit."
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The member inside.",
+              "properties": {
+                "inside": {
+                  "description": "The member inside."
+                }
+              },
+              "required": [
+                "inside"
+              ]
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "plane"
+        ]
+      }
+    },
+    {
+      "description": "The operation measure needs a plane figure, whose sides it says.",
+      "not": {
+        "description": "The operation measure without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member plane.",
+          "properties": {
+            "plane": {
+              "description": "The member plane."
+            }
+          },
+          "required": [
+            "plane"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The operation measure needs the box, whose numbers it writes.",
+      "not": {
+        "description": "The operation measure without it.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ],
+        "not": {
+          "description": "The member box.",
+          "properties": {
+            "box": {
+              "description": "The member box."
+            }
+          },
+          "required": [
+            "box"
+          ]
+        }
+      }
+    },
+    {
+      "description": "A tap on a side, and one on the box, is of the operation measure alone.",
+      "not": {
+        "description": "The operation measure beside choose.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure",
+              "choose"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A tap on a side, and one on the box, is of the operation measure alone.",
+      "not": {
+        "description": "The operation measure beside walk.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure",
+              "walk"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A tap on a side, and one on the box, is of the operation measure alone.",
+      "not": {
+        "description": "The operation measure beside write.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure",
+              "write"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "A tap on a side, and one on the box, is of the operation measure alone.",
+      "not": {
+        "description": "The operation measure beside push.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure",
+              "push"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "description": "The short sides are said of a figure drawn to scale.",
+      "not": {
+        "description": "The operation measure on a figure not drawn to scale.",
+        "properties": {
+          "operations": {
+            "description": "The operations, measure among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "measure"
+            ],
+            "unevaluatedProperties": false
+          },
+          "plane": {
+            "description": "A figure not drawn to scale.",
+            "properties": {
+              "corners": {
+                "description": "The member corners."
+              },
+              "inner": {
+                "description": "The member inner."
+              },
+              "runs": {
+                "description": "The member runs."
+              },
+              "equal": {
+                "description": "The member equal."
+              },
+              "scaled": {
+                "description": "The member scaled."
+              },
+              "part": {
+                "description": "The member part."
+              },
+              "inside": {
+                "description": "The member inside."
+              },
+              "path": {
+                "description": "The member path."
+              },
+              "grid": {
+                "description": "The member grid."
+              },
+              "sides": {
+                "description": "The member sides."
+              },
+              "unit": {
+                "description": "The member unit."
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The member scaled.",
+              "properties": {
+                "scaled": {
+                  "description": "The member scaled."
+                }
+              },
+              "required": [
+                "scaled"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operations",
+          "plane"
+        ]
+      }
+    },
+    {
+      "description": "The short sides are counted on a plane figure.",
+      "not": {
+        "description": "The goal shorts on a scene with no plane figure.",
+        "properties": {
+          "goal": {
+            "description": "The goal, shorts.",
+            "properties": {
+              "shorts": {
+                "description": "The member shorts."
+              }
+            },
+            "required": [
+              "shorts"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member plane.",
+          "properties": {
+            "plane": {
+              "description": "The member plane."
+            }
+          },
+          "required": [
+            "plane"
+          ]
+        }
+      }
+    },
+    {
+      "description": "The short sides are counted on a figure drawn to scale.",
+      "not": {
+        "description": "The goal shorts on a figure not drawn to scale.",
+        "properties": {
+          "goal": {
+            "description": "The goal, shorts.",
+            "properties": {
+              "shorts": {
+                "description": "The member shorts."
+              }
+            },
+            "required": [
+              "shorts"
+            ],
+            "unevaluatedProperties": false
+          },
+          "plane": {
+            "description": "A figure not drawn to scale.",
+            "properties": {
+              "corners": {
+                "description": "The member corners."
+              },
+              "inner": {
+                "description": "The member inner."
+              },
+              "runs": {
+                "description": "The member runs."
+              },
+              "equal": {
+                "description": "The member equal."
+              },
+              "scaled": {
+                "description": "The member scaled."
+              },
+              "part": {
+                "description": "The member part."
+              },
+              "inside": {
+                "description": "The member inside."
+              },
+              "path": {
+                "description": "The member path."
+              },
+              "grid": {
+                "description": "The member grid."
+              },
+              "sides": {
+                "description": "The member sides."
+              },
+              "unit": {
+                "description": "The member unit."
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The member scaled.",
+              "properties": {
+                "scaled": {
+                  "description": "The member scaled."
+                }
+              },
+              "required": [
+                "scaled"
+              ]
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "plane"
+        ]
+      }
+    },
+    {
+      "description": "The part whose way round the statement gives or asks is one the figure names.",
+      "not": {
+        "description": "A part's way round on a figure that names no part.",
+        "properties": {
+          "goal": {
+            "description": "The goal, perimeter.",
+            "properties": {
+              "perimeter": {
+                "description": "The goal perimeter, such.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "whole": {
+                    "description": "The member whole."
+                  },
+                  "part": {
+                    "description": "The member part."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "anyOf": [
+                  {
+                    "description": "One with of.",
+                    "properties": {
+                      "of": {
+                        "description": "The member of."
+                      }
+                    },
+                    "required": [
+                      "of"
+                    ]
+                  },
+                  {
+                    "description": "One with part.",
+                    "properties": {
+                      "part": {
+                        "description": "The member part."
+                      }
+                    },
+                    "required": [
+                      "part"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "perimeter"
+            ],
+            "unevaluatedProperties": false
+          },
+          "plane": {
+            "description": "A plane figure with no part.",
+            "properties": {
+              "corners": {
+                "description": "The member corners."
+              },
+              "inner": {
+                "description": "The member inner."
+              },
+              "runs": {
+                "description": "The member runs."
+              },
+              "equal": {
+                "description": "The member equal."
+              },
+              "scaled": {
+                "description": "The member scaled."
+              },
+              "part": {
+                "description": "The member part."
+              },
+              "inside": {
+                "description": "The member inside."
+              },
+              "path": {
+                "description": "The member path."
+              },
+              "grid": {
+                "description": "The member grid."
+              },
+              "sides": {
+                "description": "The member sides."
+              },
+              "unit": {
+                "description": "The member unit."
+              }
+            },
+            "unevaluatedProperties": false,
+            "not": {
+              "description": "The member part.",
+              "properties": {
+                "part": {
+                  "description": "The member part."
+                }
+              },
+              "required": [
+                "part"
+              ]
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "plane"
+        ]
+      }
+    },
+    {
+      "description": "The part's way round is asked, or given.",
+      "not": {
+        "description": "The part's way round both asked and given.",
+        "properties": {
+          "goal": {
+            "description": "The goal, perimeter.",
+            "properties": {
+              "perimeter": {
+                "description": "The goal perimeter, such.",
+                "properties": {
+                  "of": {
+                    "description": "The member of."
+                  },
+                  "whole": {
+                    "description": "The member whole."
+                  },
+                  "part": {
+                    "description": "The member part."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "required": [
+                  "of",
+                  "part"
+                ]
+              }
+            },
+            "required": [
+              "perimeter"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      }
+    },
+    {
+      "description": "Two sticks moved are the goal of a text.",
+      "not": {
+        "description": "Two sticks moved on a scene with no text.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-two.",
+            "properties": {
+              "move-two": {
+                "description": "The member move-two."
+              }
+            },
+            "required": [
+              "move-two"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "not": {
+          "description": "The member text.",
+          "properties": {
+            "text": {
+              "description": "The member text."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "description": "Two sticks moved make a sum true.",
+      "not": {
+        "description": "Two sticks moved in a text with no =.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-two.",
+            "properties": {
+              "move-two": {
+                "description": "The member move-two."
+              }
+            },
+            "required": [
+              "move-two"
+            ],
+            "unevaluatedProperties": false
+          },
+          "text": {
+            "description": "A text with no =.",
+            "type": "string",
+            "pattern": "^[^=]*$"
+          }
+        },
+        "required": [
+          "goal",
+          "text"
+        ]
+      }
+    },
+    {
+      "description": "Two sticks moved are the box's sum, or are laid by the operation move.",
+      "not": {
+        "description": "Two sticks moved on a scene with no box that plays no move.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-two.",
+            "properties": {
+              "move-two": {
+                "description": "The member move-two."
+              }
+            },
+            "required": [
+              "move-two"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ],
+        "allOf": [
+          {
+            "description": "No box.",
+            "not": {
+              "description": "The member box.",
+              "properties": {
+                "box": {
+                  "description": "The member box."
+                }
+              },
+              "required": [
+                "box"
+              ]
+            }
+          },
+          {
+            "description": "No operation move.",
+            "not": {
+              "description": "The operation move.",
+              "properties": {
+                "operations": {
+                  "description": "The operations, move among them.",
+                  "properties": {
+                    "pick": {
+                      "description": "The operation pick."
+                    },
+                    "keep": {
+                      "description": "The operation keep."
+                    },
+                    "check": {
+                      "description": "The operation check."
+                    },
+                    "lay": {
+                      "description": "The operation lay."
+                    },
+                    "move": {
+                      "description": "The operation move."
+                    },
+                    "walk": {
+                      "description": "The operation walk."
+                    },
+                    "write": {
+                      "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
+                    "push": {
+                      "description": "The operation push."
+                    },
+                    "join": {
+                      "description": "The operation join."
+                    },
+                    "suppose": {
+                      "description": "The operation suppose."
+                    },
+                    "choose": {
+                      "description": "The operation choose."
+                    }
+                  },
+                  "required": [
+                    "move"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "operations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "description": "Two sticks moved make a sum of the box.",
+      "not": {
+        "description": "Two sticks moved beside a box of numbers.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-two.",
+            "properties": {
+              "move-two": {
+                "description": "The member move-two."
+              }
+            },
+            "required": [
+              "move-two"
+            ],
+            "unevaluatedProperties": false
+          },
+          "box": {
+            "description": "A box that holds a number.",
+            "contains": {
+              "description": "A number.",
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "box"
+        ]
+      }
+    },
+    {
+      "description": "Two sticks moved go across the text.",
+      "not": {
+        "description": "Two sticks moved on a scene whose move stays within one number.",
+        "properties": {
+          "goal": {
+            "description": "The goal, move-two.",
+            "properties": {
+              "move-two": {
+                "description": "The member move-two."
+              }
+            },
+            "required": [
+              "move-two"
+            ],
+            "unevaluatedProperties": false
+          },
+          "operations": {
+            "description": "The operations, move among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "One stick moved, within one number.",
+                "properties": {
+                  "across": {
+                    "description": "The member across."
+                  }
+                },
+                "unevaluatedProperties": false,
+                "not": {
+                  "description": "The member across.",
+                  "properties": {
+                    "across": {
+                      "description": "The member across."
+                    }
+                  },
+                  "required": [
+                    "across"
+                  ]
+                }
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "move"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal",
+          "operations"
+        ]
       }
     },
     {
@@ -2021,6 +3573,9 @@
                     },
                     "write": {
                       "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
                     },
                     "push": {
                       "description": "The operation push."
@@ -2077,6 +3632,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -2147,7 +3705,7 @@
       }
     },
     {
-      "description": "A supposition moves the sticks of a text whose goal is one stick moved across it.",
+      "description": "A supposition moves the sticks of a text whose goal is one stick moved across it, or two.",
       "not": {
         "description": "The operation suppose on a text of another goal, or of none.",
         "properties": {
@@ -2178,6 +3736,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -2202,32 +3763,57 @@
           "operations"
         ],
         "not": {
-          "description": "One stick moved across the text.",
-          "properties": {
-            "goal": {
-              "description": "The goal, one stick moved.",
+          "description": "One stick moved across the text, or two.",
+          "anyOf": [
+            {
+              "description": "One.",
               "properties": {
-                "move-one": {
-                  "description": "One stick moved, across the text.",
+                "goal": {
+                  "description": "The goal, one stick moved.",
                   "properties": {
-                    "across": {
-                      "description": "The member across."
+                    "move-one": {
+                      "description": "One stick moved, across the text.",
+                      "properties": {
+                        "across": {
+                          "description": "The member across."
+                        }
+                      },
+                      "unevaluatedProperties": false,
+                      "required": [
+                        "across"
+                      ]
                     }
                   },
-                  "unevaluatedProperties": false,
                   "required": [
-                    "across"
-                  ]
+                    "move-one"
+                  ],
+                  "unevaluatedProperties": false
                 }
               },
               "required": [
-                "move-one"
-              ],
-              "unevaluatedProperties": false
+                "goal"
+              ]
+            },
+            {
+              "description": "Two.",
+              "properties": {
+                "goal": {
+                  "description": "The goal, move-two.",
+                  "properties": {
+                    "move-two": {
+                      "description": "The member move-two."
+                    }
+                  },
+                  "required": [
+                    "move-two"
+                  ],
+                  "unevaluatedProperties": false
+                }
+              },
+              "required": [
+                "goal"
+              ]
             }
-          },
-          "required": [
-            "goal"
           ]
         }
       }
@@ -2260,6 +3846,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -2314,6 +3903,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -2377,6 +3969,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -2477,6 +4072,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -2585,6 +4183,21 @@
               },
               "runs": {
                 "description": "The member runs."
+              },
+              "scaled": {
+                "description": "The member scaled."
+              },
+              "part": {
+                "description": "The member part."
+              },
+              "inside": {
+                "description": "The member inside."
+              },
+              "path": {
+                "description": "The member path."
+              },
+              "grid": {
+                "description": "The member grid."
               },
               "sides": {
                 "description": "Its sides, none such.",
@@ -2734,6 +4347,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -2801,6 +4417,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -2854,6 +4473,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -2938,6 +4560,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -3001,6 +4626,9 @@
               },
               "write": {
                 "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
               },
               "push": {
                 "description": "The operation push."
@@ -3669,6 +5297,9 @@
                     "write": {
                       "description": "The operation write."
                     },
+                    "measure": {
+                      "description": "The operation measure."
+                    },
                     "push": {
                       "description": "The operation push."
                     },
@@ -3721,6 +5352,9 @@
                     },
                     "write": {
                       "description": "The operation write."
+                    },
+                    "measure": {
+                      "description": "The operation measure."
                     },
                     "push": {
                       "description": "The operation push."
@@ -4062,6 +5696,9 @@
               "write": {
                 "description": "The operation write."
               },
+              "measure": {
+                "description": "The operation measure."
+              },
               "push": {
                 "description": "The operation push."
               },
@@ -4244,8 +5881,21 @@
         "to"
       ]
     },
+    "added": {
+      "description": "A stick a reading adds to a text, which no move brings.",
+      "type": "object",
+      "properties": {
+        "to": {
+          "description": "The place it is put on.",
+          "$ref": "#/$defs/symbolPlace"
+        }
+      },
+      "required": [
+        "to"
+      ]
+    },
     "supposed": {
-      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, how it takes the halves of a figure on squared paper, or the sticks of a text it moves, one after another from the text as given.",
+      "description": "How an option of a fork reads the picture, by one member: the sides of a plane figure it counts, or the outer rectangle it reckons with where a path goes round one inside; how it takes the halves of a figure on squared paper; or the sticks of a text it moves or adds, one after another from the text as given.",
       "type": "object",
       "properties": {
         "sides": {
@@ -4259,6 +5909,18 @@
           "maxItems": 20,
           "uniqueItems": true
         },
+        "outer": {
+          "description": "The outer rectangle reckoned with, its length across and then down: each the inside's, or that and the path's width once or twice.",
+          "type": "array",
+          "items": {
+            "description": "A length.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
         "halves": {
           "description": "Each half counted as a whole square, none of them counted, or two by two as one square.",
           "enum": [
@@ -4268,11 +5930,20 @@
           ]
         },
         "sticks": {
-          "description": "The sticks moved, in order.",
+          "description": "The sticks moved or added, in order.",
           "type": "array",
           "items": {
-            "description": "A stick moved.",
-            "$ref": "#/$defs/stick",
+            "description": "A stick.",
+            "anyOf": [
+              {
+                "description": "A stick moved.",
+                "$ref": "#/$defs/stick"
+              },
+              {
+                "description": "A stick added.",
+                "$ref": "#/$defs/added"
+              }
+            ],
             "unevaluatedProperties": false
           },
           "minItems": 1,
@@ -4283,7 +5954,7 @@
       "maxProperties": 1
     },
     "move": {
-      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one; a staircase's steps pushed out; two halves of squares joined; or a reading of the picture supposed.",
+      "description": "A tap on a piece, on the empty copy, on a copy kept, on an empty place of sticks, or on a thing of the box; bands checked; a stick of a text moved; a side of a plane figure walked; a length written on one, or how many short sides it is; a staircase's steps pushed out; two halves of squares joined; or a reading of the picture supposed.",
       "oneOf": [
         {
           "description": "A tap on a piece: it is shaded, and a shaded one let go.",
@@ -4426,6 +6097,34 @@
           },
           "required": [
             "write"
+          ]
+        },
+        {
+          "description": "A tap on a side of a figure drawn to scale, or of its part, and then on a number of the box: the side is said to be so many of the shortest, in place of the number there, and the very number there let go.",
+          "type": "object",
+          "properties": {
+            "measure": {
+              "description": "The side and the number.",
+              "type": "object",
+              "properties": {
+                "side": {
+                  "description": "The side, by its part.",
+                  "$ref": "#/$defs/side"
+                },
+                "shorts": {
+                  "description": "How many of the shortest side it is, a number of the box.",
+                  "$ref": "#/$defs/number"
+                }
+              },
+              "required": [
+                "side",
+                "shorts"
+              ],
+              "unevaluatedProperties": false
+            }
+          },
+          "required": [
+            "measure"
           ]
         },
         {
@@ -4615,6 +6314,25 @@
           "minItems": 3,
           "maxItems": 12
         },
+        "measured": {
+          "description": "On a scene that plays measure, how many of the shortest side each side round the part, or round the figure where the scene names no part, is said to be, in order round it, null where none is said.",
+          "type": "array",
+          "items": {
+            "description": "A number said, or none.",
+            "anyOf": [
+              {
+                "description": "A number.",
+                "$ref": "#/$defs/number"
+              },
+              {
+                "description": "None.",
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 20
+        },
         "pushed": {
           "description": "On a scene that plays push, the ways whose steps lie pushed out, across before down; empty where none does.",
           "type": "array",
@@ -4672,7 +6390,7 @@
       }
     },
     "key": {
-      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, that thing's part of the row of options.",
+      "description": "The key of a scene, the form of the kind solver's proof: a whole number or unreachable, as the search core proves it; where the goal asks which thing of the box one stick moved makes, or two, that thing's part of the row of options.",
       "oneOf": [
         {
           "description": "What the goal asks, a whole number.",
@@ -4685,7 +6403,7 @@
           "const": "unreachable"
         },
         {
-          "description": "The part of the row of options that one stick moved makes, the one ID of the key.",
+          "description": "The part of the row of options that one stick moved makes, or two, the one ID of the key.",
           "type": "array",
           "items": {
             "description": "A part of the box, \"box-<number>\" or \"box-<id>\".",

@@ -2,26 +2,28 @@
 // read into one, with the pieces the lines cut, or in their place a lattice of pegs with the bands
 // stretched on it, a lattice of points with sticks on its sides, a text of digits and signs laid
 // with sticks, or a plane figure with the lengths of its sides, or a figure on squared paper by its
-// corners; the row of options of whole numbers,
-// or of sums beside a sum; the operations it plays, by their names — pick, a tap on a piece that
-// shades it, keep, a tap on the empty copy that keeps the pieces shaded as a copy, check, which lays
-// the sides and the square corners of bands, lay, a tap on an empty place that lays a stick there,
-// move, which lifts a stick of a digit and puts it on another place of its number, or of any symbol
-// where it goes across, walk, which leads
-// a ladybird from a plane figure's first corner along its sides in turn, write, which
-// writes a length of the box on a side of a plane figure, push, which pushes a staircase's steps
-// out to the sides of its box, join, two taps that join two halves of squares, suppose, which lays
-// over the picture how an option of a fork reads it, and choose, a tap on a thing of the box —; and the goal: how many
-// triangles, squares or rectangles the drawing holds, how many of the bands are one, how many
+// corners; the row of options of whole numbers, or of sums beside a sum; the operations it plays,
+// by their names — pick, a tap on a piece that shades it, keep, a tap on the empty copy that keeps
+// the pieces shaded as a copy, check, which lays the sides and the square corners of bands, lay, a
+// tap on an empty place that lays a stick there, move, which lifts a stick of a digit and puts it
+// on another place of its number, or of any symbol where it goes across, walk, which leads a
+// ladybird from a plane figure's first corner along its sides in turn, write, which writes a length
+// of the box on a side of a plane figure, measure, which says a side of a figure drawn to scale by
+// the short ones with a number of the box, push, which pushes a staircase's steps out to the sides
+// of its box, join, two taps that join two halves of squares, suppose, which lays over the picture
+// how an option of a fork reads it, and choose, a tap on a thing of the box —; and the goal: how
+// many triangles, squares or rectangles the drawing holds, how many of the bands are one, how many
 // sticks lie, how many a row of squares takes and how many squares the sticks make, which thing of
-// the box one stick moved makes, the fewest moves to another text, the perimeter of a plane figure
-// or of a sheet, the length of a figure's side asked, the walk all round a figure, or a staircase's
-// steps pushed out to a rectangle; the area of a figure on squared paper, or every half of its
-// squares joined. The reading finds no answer: the count,
-// the thing and the length are the kind's.
+// the box one stick moved makes, the sum two sticks moved make true, the fewest moves to another
+// text, the perimeter of a plane figure, of its part or of a sheet, the length of a figure's side
+// asked, how many short sides go round a figure drawn to scale, the walk all round a figure, or a
+// staircase's steps pushed out to a rectangle; the area of a figure on squared paper or by its
+// lengths, or every half of its squares joined. The reading finds no answer: the count, the thing
+// and the length are the kind's.
 import { array, integer, isObject, object, pointer, string } from "../../cores/json.js";
 import type { Read, SceneError } from "../../cores/kind.js";
 import { idPattern, maxIdLength } from "../line/things.js";
+import { type AreaOf, areaOf } from "./areas.js";
 import { type Band, type Lattice, readBands } from "./bands.js";
 import { maxKeptPieces } from "./copies.js";
 import {
@@ -35,6 +37,7 @@ import {
 import { readPaper } from "./paper.js";
 import { type Drawing, maxPieces, readDrawing, type Shape, shapes } from "./pieces.js";
 import { maxTotal, type Plane, pushes, readPlane, stepsOf, ways } from "./plane.js";
+import { measuredSides, shortsOf } from "./scaled.js";
 import { allHalves, maxFigures, readSquares, type Squares, unjoined } from "./squares.js";
 import { growsTo, maxRow, minRow, readSticks, rowOf, type Sticks } from "./sticks.js";
 
@@ -48,6 +51,9 @@ export const maxNumber = 10_000;
 export const minBox = 2;
 export const maxBox = 6;
 
+/** The greatest area a goal may give of a rectangle whose length it asks: what a box may hold. */
+export const maxArea = maxNumber;
+
 /**
  * The operations a scene may play, in the order of the state's members; the solver tries the
  * moves of each in this order, and none of check.
@@ -60,6 +66,7 @@ export const operationNames = [
   "move",
   "walk",
   "write",
+  "measure",
   "push",
   "join",
   "suppose",
@@ -74,9 +81,11 @@ export const counts = [...shapes, "sticks"] as const;
 export const goalNames = [
   "count",
   "move-one",
+  "move-two",
   "reach",
   "perimeter",
   "side-length",
+  "shorts",
   "round",
   "rectangle",
   "area",
@@ -102,19 +111,46 @@ export type Area =
   | { readonly figure: number; readonly than: number };
 
 /**
- * The goal: a count; or, on a text, which thing of the box one stick moved makes; or the layout
- * of another text, reached in the fewest moves; or the perimeter of a plane figure or of a sheet of
- * squared paper; or the length of the side of a plane figure the scene asks, with the perimeter
- * where the goal gives it; or the ladybird walked all round the figure, every side once; or a
+ * The way round a figure drawn to scale the goal asks: its own or its part's, with the other of the
+ * two, or the one asked of the figure whole by its part, where the statement gives it.
+ */
+export interface Round {
+  readonly of: "whole" | "part";
+  readonly whole: number | null;
+  readonly part: number | null;
+}
+
+/**
+ * What the statement gives beside the picture where a side's length is asked; null where it does
+ * not.
+ */
+export interface SideLength {
+  readonly perimeter: number | null;
+  readonly part: number | null;
+  readonly area: number | null;
+}
+
+/**
+ * The goal: a count; or, on a text, which thing of the box one stick moved makes, or the sum two
+ * sticks moved make true, the box's or the one the learner lays; or the layout of another text,
+ * reached in the fewest moves; or the perimeter of a plane figure, of the part of it the scene
+ * names, or of a sheet of squared paper; or the length of the side of a plane figure the scene
+ * asks, with what the statement gives beside; or how many short sides go round a figure drawn to
+ * scale, or round its part; or the ladybird walked all round the figure, every side once; or a
  * staircase's steps of both ways pushed out, which make a rectangle; or the area of a figure on
- * squared paper, in its squares, or how much larger one of two is, or every half of its squares joined, two by two.
+ * squared paper, in its squares, or how much larger one of two is, or the area of a plane figure by
+ * its lengths, of the rectangles inside it or of what lies between; or every half of its squares
+ * joined, two by two.
  */
 export type Goal =
   | Count
   | { readonly of?: undefined; readonly moveOne: true }
+  | { readonly of?: undefined; readonly moveTwo: true }
   | { readonly of?: undefined; readonly reach: Layout }
-  | { readonly of?: undefined; readonly perimeter: true }
-  | { readonly of?: undefined; readonly sideLength: { readonly perimeter: number | null } }
+  | { readonly of?: undefined; readonly perimeter: Round }
+  | { readonly of?: undefined; readonly sideLength: SideLength }
+  | { readonly of?: undefined; readonly shorts: true }
+  | { readonly of?: undefined; readonly planeArea: AreaOf }
   | { readonly of?: undefined; readonly round: true }
   | { readonly of?: undefined; readonly rectangle: true }
   | { readonly of?: undefined; readonly area: Area }
@@ -242,18 +278,21 @@ function checkAcross(
 
 /**
  * The places that say whether a stick goes across the text, the operation move and the goal of one
- * stick moved, by those of them the scene names: whether each says so.
+ * stick moved, by those of them the scene names: whether each says so. The goal of two sticks moved
+ * says it by itself: the sums that take two are those whose sticks go from a digit to a sign.
  */
 function acrossAt(root: Readonly<Record<string, unknown>>): Map<string, boolean> {
   const said = new Map<string, boolean>();
   for (const [group, name] of [
     ["operations", "move"],
     ["goal", "move-one"],
+    ["goal", "move-two"],
   ] as const) {
     const members = root[group];
     if (!isObject(members) || !Object.hasOwn(members, name)) continue;
     const one = members[name];
-    said.set(pointer(pointer("", group), name), isObject(one) && one.across === true);
+    const across = name === "move-two" || (isObject(one) && one.across === true);
+    said.set(pointer(pointer("", group), name), across);
   }
   return said;
 }
@@ -437,6 +476,7 @@ function readGoal(
   if (name === "perimeter" || name === "side-length") {
     return readLength(name, goal[name], ground, paper, errors);
   }
+  if (name === "area" && ground === "plane") return readPlaneArea(goal.area, errors);
   const path = pointer("/goal", name);
   const members = object(
     goal[name],
@@ -453,12 +493,15 @@ function readGoal(
     if (members === undefined) return undefined;
     return name === "area" ? readArea(members, path, errors) : { pairs: true };
   }
-  if (name === "round" || name === "rectangle") {
+  if (name === "round" || name === "rectangle" || name === "shorts") {
     if (ground !== "plane") {
-      errors.push({ path, message: "a plane figure, which its moves go round or push out" });
+      const what =
+        name === "shorts" ? "whose sides it counts" : "which its moves go round or push out";
+      errors.push({ path, message: `a plane figure, ${what}` });
       return undefined;
     }
     if (members === undefined) return undefined;
+    if (name === "shorts") return { shorts: true };
     return name === "round" ? { round: true } : { rectangle: true };
   }
   if (ground !== "text") {
@@ -472,6 +515,7 @@ function readGoal(
       ? { moveOne: true }
       : undefined;
   }
+  if (name === "move-two") return { moveTwo: true };
   const reach = readTarget(digits, members.text, pointer(path, "text"), errors);
   return reach === undefined ? undefined : { reach };
 }
@@ -502,6 +546,25 @@ function readArea(
   return figure === undefined || than === undefined ? undefined : { area: { figure, than } };
 }
 
+/**
+ * The area asked of a plane figure: the whole of it, or, by `of`, the rectangles inside it or what
+ * lies between.
+ */
+function readPlaneArea(value: unknown, errors: SceneError[]): Goal | undefined {
+  const members = object(value, "/goal/area", errors, [], ["of"]);
+  if (members === undefined) return undefined;
+  if (!Object.hasOwn(members, "of")) return { planeArea: "whole" };
+  const of = areaOf.find((one) => one === members.of);
+  if (of === undefined || of === "whole") {
+    errors.push({
+      path: "/goal/area/of",
+      message: '"inside" or "between", or no member of the whole figure',
+    });
+    return undefined;
+  }
+  return { planeArea: of };
+}
+
 /** The figures an area asks for are the sheet's: one named of two, two of them compared. */
 function checkArea(
   root: Readonly<Record<string, unknown>>,
@@ -528,8 +591,31 @@ function checkArea(
 }
 
 /**
+ * What a statement gives of lengths beside the picture, by the members a goal names; null where it
+ * names none.
+ */
+function readGiven<Name extends "whole" | "part" | "perimeter" | "area">(
+  members: Readonly<Record<string, unknown>>,
+  path: string,
+  names: readonly Name[],
+  errors: SceneError[],
+): Readonly<Record<Name, number | null>> | undefined {
+  const given = names.map((name): [Name, number | null | undefined] => [
+    name,
+    Object.hasOwn(members, name)
+      ? integer(members[name], pointer(path, name), errors, 1, name === "area" ? maxArea : maxTotal)
+      : null,
+  ]);
+  return given.some(([, number]) => number === undefined)
+    ? undefined
+    : (Object.fromEntries(given) as Record<Name, number | null>);
+}
+
+/**
  * A goal of lengths: the perimeter, of a plane figure or of a sheet of squared paper, with no
- * member; or the length of the plane figure's side asked, with the perimeter where it gives it.
+ * member; of a figure drawn to scale by its part's, or its part's, by the figure's or by the
+ * lengths drawn; or the length of the plane figure's side asked, with the perimeter, the part's or
+ * a rectangle's area where the statement gives one.
  */
 function readLength(
   name: "perimeter" | "side-length",
@@ -539,10 +625,26 @@ function readLength(
   errors: SceneError[],
 ): Goal | undefined {
   const path = pointer("/goal", name);
-  const members = object(value, path, errors, [], name === "perimeter" ? [] : ["perimeter"]);
+  const names = name === "perimeter" ? ["of", "whole", "part"] : ["perimeter", "part", "area"];
+  const members = object(value, path, errors, [], names);
   if (members === undefined) return undefined;
   if (name === "perimeter") {
-    if (ground === "plane" || (ground === "drawing" && paper)) return { perimeter: true };
+    const of = Object.hasOwn(members, "of") ? "part" : "whole";
+    if (ground === "drawing" && paper && Object.keys(members).length === 0) {
+      return { perimeter: { of, whole: null, part: null } };
+    }
+    if (ground === "plane") {
+      if ((of === "part" && members.of !== "part") || Object.hasOwn(members, of)) {
+        errors.push({
+          path,
+          message:
+            '"part" of the whole figure\'s perimeter, or "of", "part", and "whole" of the part\'s',
+        });
+        return undefined;
+      }
+      const given = readGiven(members, path, ["whole", "part"], errors);
+      return given === undefined ? undefined : { perimeter: { of, ...given } };
+    }
     errors.push({
       path,
       message: "a plane figure or a sheet of squared paper, whose sides it adds",
@@ -553,9 +655,29 @@ function readLength(
     errors.push({ path, message: "a plane figure, the length of whose side it asks" });
     return undefined;
   }
-  if (!Object.hasOwn(members, "perimeter")) return { sideLength: { perimeter: null } };
-  const total = integer(members.perimeter, pointer(path, "perimeter"), errors, 1, maxTotal);
-  return total === undefined ? undefined : { sideLength: { perimeter: total } };
+  if (Object.keys(members).length > 1) {
+    errors.push({ path, message: 'one member at most: "perimeter", "part" or "area"' });
+    return undefined;
+  }
+  const given = readGiven(members, path, ["perimeter", "part", "area"], errors);
+  return given === undefined ? undefined : { sideLength: given };
+}
+
+/** A goal that names a part of the figure stands on a scene that names one. */
+function checkPart(plane: Plane | null, goal: Goal | null | undefined, errors: SceneError[]): void {
+  if (!goal || plane === null || plane.part !== null) return;
+  const refuse = (path: string) =>
+    errors.push({ path, message: 'a figure drawn to scale with a "part" by its sides' });
+  if ("perimeter" in goal && (goal.perimeter.of === "part" || goal.perimeter.part !== null)) {
+    refuse("/goal/perimeter");
+  }
+  if ("sideLength" in goal && goal.sideLength.part !== null) refuse("/goal/side-length/part");
+  if ("shorts" in goal && !plane.scaled) {
+    errors.push({
+      path: "/goal/shorts",
+      message: 'a figure drawn to scale, "scaled", whose sides are as long as drawn',
+    });
+  }
 }
 
 /** The members a scene draws by, unless a sheet of squared paper, a lattice or a text stands in their place. */
@@ -689,6 +811,7 @@ function readDrawn(
  * beside it; a staircase whose steps push out to the sides of its box for push.
  */
 function checkLengths(
+  goal: Goal | null | undefined,
   ground: Ground,
   plays: ReadonlySet<OperationName>,
   plane: Plane | null | undefined,
@@ -705,12 +828,35 @@ function checkLengths(
       refuse("write", "no choose beside it: a tap on the box writes a length on the side tapped");
     } else if (plane?.sides.every((side) => typeof side.length === "number")) {
       refuse("write", "a side of the figure whose length is not given");
+    } else if (plane?.part || plane?.inside.length) {
+      // A tap on a side near the part or the rectangle inside would be a tap on it too.
+      refuse("write", "a figure with no part named and no rectangle inside");
+    } else if (goal && ("planeArea" in goal || "shorts" in goal)) {
+      refuse("write", "a goal the lengths written answer: the perimeter or a side's length");
+    }
+  }
+  const beside = (["walk", "write", "push", "choose"] as const).find((name) => plays.has(name));
+  if (plays.has("measure")) {
+    if (ground !== "plane" || plane?.scaled === false) {
+      refuse("measure", "a plane figure drawn to scale, whose sides it says by the short ones");
+    } else if (!boxed) refuse("measure", "the scene's box, whose numbers it writes on the sides");
+    else if (beside !== undefined) {
+      refuse("measure", `no ${beside} beside it: a tap on a side and one on the box are its own`);
+    } else if (plane && shortsOf(measuredSides(plane)) === null) {
+      refuse("measure", "sides each a whole number of the shortest of them");
+    } else if (goal && !("shorts" in goal)) {
+      refuse(
+        "measure",
+        "the goal of the short sides round, or none: its numbers are no other answer",
+      );
     }
   }
   if (plays.has("push")) {
     if (ground !== "plane") refuse("push", "a plane figure, whose steps it pushes out");
     else if (plane?.inner.length) {
       refuse("push", "a figure with no side inside it, which a push would leave behind");
+    } else if (plane?.inside.length) {
+      refuse("push", "a figure with no rectangle inside it, which a push would leave behind");
     } else if (plane !== undefined && plane !== null && !pushes(plane)) {
       refuse(
         "push",
@@ -730,9 +876,9 @@ function halved(squares: Squares): boolean {
 /**
  * What the additions of squared paper, of an option's supposition and of a stick that goes across
  * need: halves to join two by two; a picture an option reads another way, a plane figure, halves of
- * squares, or a text whose goal is one stick moved across it, with no tap that moves its sticks,
- * since the supposition stands in their place; and the two places that say a stick goes across saying
- * one thing.
+ * squares, or a text whose goal is one stick moved across it, or two, with no tap that moves its
+ * sticks, since the supposition stands in their place; and the two places that say a stick goes
+ * across saying one thing.
  */
 function checkReadings(
   root: Readonly<Record<string, unknown>>,
@@ -752,8 +898,14 @@ function checkReadings(
   if (plays.has("suppose")) {
     if (ground !== "plane" && ground !== "squares" && ground !== "text") {
       refuse("suppose", "a plane figure, a figure on squared paper or a text, which it reads");
-    } else if (ground === "text" && across.get("/goal/move-one") !== true) {
-      refuse("suppose", "the goal of one stick moved across the text, whose sticks it moves");
+    } else if (
+      ground === "text" &&
+      !["/goal/move-one", "/goal/move-two"].some((path) => across.get(path) === true)
+    ) {
+      refuse(
+        "suppose",
+        "the goal of one stick moved across the text, or of two, whose sticks it moves",
+      );
     } else if (ground === "text" && (plays.has("move") || plays.has("lay"))) {
       refuse("suppose", "no move and no lay beside it: it lays the sticks where they would lie");
     } else if (squares !== null && !halved(squares)) {
@@ -767,7 +919,9 @@ function checkReadings(
     const [path] = [...across].find(([, said]) => !said) as [string, boolean];
     errors.push({
       path,
-      message: '"across" on both, the move and the goal of one stick moved, or on neither',
+      message: across.has("/goal/move-two")
+        ? '"across", true: two sticks moved go from any symbol to any other'
+        : '"across" on both, the move and the goal of one stick moved, or on neither',
     });
   }
 }
@@ -817,6 +971,7 @@ function checkOperations(
     refuse("choose", "the scene's box, whose things the operation takes");
   }
   checkLengths(
+    goal,
     ground,
     plays,
     read === undefined ? undefined : read.plane,
@@ -894,24 +1049,47 @@ function checkRow(
 }
 
 /**
- * What a box of sums and the goal of one stick moved need of the scene. Sums stand beside a sum
- * alone, a text with its =, and beside no count, whose answer is a number. One stick moved makes a
- * number of a text of digits alone, and a sum of a sum, so the goal is of one of the two, beside a
- * box, of sums beside a sum.
+ * The goal of two sticks moved is of a sum, beside a box of sums or a move that lays the sum
+ * itself.
+ */
+function checkTwo(
+  digits: Digits,
+  things: Box | undefined,
+  moves: boolean,
+  errors: SceneError[],
+): void {
+  const path = "/goal/move-two";
+  if (!digits.text.includes("=")) {
+    errors.push({ path, message: "a sum with its =, which two sticks moved make true" });
+  } else if (things !== undefined && things.box.length > 0) {
+    errors.push({ path: "/box", message: 'sums, each {"id", "sum"}: two sticks moved make a sum' });
+  } else if (things !== undefined && things.sums.length === 0 && !moves) {
+    errors.push({ path, message: "the operation move, or the scene's box of sums" });
+  }
+}
+
+/**
+ * What a box of sums and the goal of one stick moved, or of two, need of the scene. Sums stand
+ * beside a sum alone, a text with its =, and beside no count, whose answer is a number. One stick
+ * moved makes a number of a text of digits alone, and a sum of a sum, so the goal is of one of the
+ * two, beside a box, of sums beside a sum.
  */
 function checkThings(
   digits: Digits | null,
   goal: Goal | null | undefined,
   things: Box | undefined,
+  moves: boolean,
   errors: SceneError[],
 ): void {
   const sum = digits?.text.includes("=") ?? false;
-  const counts = goal !== undefined && goal !== null && !("moveOne" in goal) && !("reach" in goal);
+  const moved = (["moveOne", "moveTwo", "reach"] as const).some((name) => goal && name in goal);
+  const counts = goal !== undefined && goal !== null && !moved;
   if (things !== undefined && things.sums.length > 0 && !sum) {
     errors.push({ path: "/box", message: "numbers: sums stand beside a text that is a sum" });
   } else if (things !== undefined && things.sums.length > 0 && counts) {
     errors.push({ path: "/box", message: "numbers: a count is a number of the box" });
   }
+  if (digits !== null && goal && "moveTwo" in goal) checkTwo(digits, things, moves, errors);
   if (digits === null || !goal || !("moveOne" in goal)) return;
   if (!sum && digits.symbols.some((symbol) => symbol.number === null)) {
     errors.push({
@@ -1004,7 +1182,9 @@ export function readScene(input: unknown): Read<Scene> {
     errors.push({ path: "/goal/side-length", message: 'a figure with a side whose length is "?"' });
   }
   if (read !== undefined && goal !== undefined) checkRow(read.sticks, goal, plays, errors);
-  if (read !== undefined) checkThings(read.digits, goal, things, errors);
+  const moves = plays?.has("move") ?? false;
+  if (read !== undefined) checkThings(read.digits, goal, things, moves, errors);
+  if (read !== undefined) checkPart(read.plane, goal, errors);
   if (read !== undefined) checkArea(root, goal, read.squares, errors);
   const tally = readTally(root, goal, errors);
   if (

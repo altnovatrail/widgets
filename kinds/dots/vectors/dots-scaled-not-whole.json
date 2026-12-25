@@ -1,0 +1,28 @@
+{
+  "description": "A strip 31 all round, by which the square would be 46 and a half.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    },
+    "goal": {
+      "perimeter": {
+        "part": 31
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeter",
+        "message": "a perimeter of a whole number: it comes to 93/2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "description": "Two lengths that tell two scales: 12 squares are 12 and 4 squares 6.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [12, 0], [12, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 12
+        },
+        {
+          "length": 6
+        },
+        {},
+        {}
+      ],
+      "scaled": true
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/sides",
+        "message": "lengths in the scale the figure is drawn to: side 2 would be 4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "description": "A square cut into three equal strips with its own side given, 18 cm: a strip is 6 by 18, 48 all round, by the scale it is drawn to and with nothing told beside the picture.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [
+        {},
+        {},
+        {},
+        {
+          "length": 18
+        },
+        {},
+        {},
+        {},
+        {}
+      ],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"],
+      "unit": "cm"
+    },
+    "goal": {
+      "perimeter": {
+        "of": "part"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 48,
+    "asks": "value",
+    "witness": {
+      "sides": [6, 6, 6, 18, 6, 6, 6, 18],
+      "steps": [
+        {
+          "side": 1,
+          "length": 6,
+          "by": "scale",
+          "from": [4]
+        },
+        {
+          "side": 2,
+          "length": 6,
+          "by": "scale",
+          "from": [4]
+        },
+        {
+          "side": 3,
+          "length": 6,
+          "by": "scale",
+          "from": [4]
+        },
+        {
+          "side": 5,
+          "length": 6,
+          "by": "scale",
+          "from": [4]
+        },
+        {
+          "side": 6,
+          "length": 6,
+          "by": "scale",
+          "from": [4]
+        },
+        {
+          "side": 7,
+          "length": 6,
+          "by": "scale",
+          "from": [4]
+        },
+        {
+          "side": 8,
+          "length": 18,
+          "by": "scale",
+          "from": [4]
+        }
+      ],
+      "share": "2/3",
+      "short": "6",
+      "whole": [1, 1, 1, 3, 1, 1, 1, 3],
+      "part": [1, 3, 1, 3]
+    }
+  }
+}

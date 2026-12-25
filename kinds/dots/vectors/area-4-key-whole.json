@@ -1,0 +1,80 @@
+{
+  "description": "The Key's third step: the garden is 9 by 6, 54, though no length of it is written.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "unit": "м",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5],
+          "across": 7,
+          "down": 4
+        }
+      ],
+      "path": 1
+    },
+    "box": [54, 40, 28, 30],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 54
+        },
+        "state": {
+          "chosen": 54
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 54,
+    "asks": "value",
+    "witness": {
+      "sides": [9, 6, 9, 6],
+      "steps": [
+        {
+          "side": 1,
+          "length": 9,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 6,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 9,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 6,
+          "by": "path",
+          "from": []
+        }
+      ],
+      "rectangles": [[9, 6]]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "description": "The Riddle of the fourth year's lesson of lengths: a square cut into two equal strips, each 42 cm all round. A strip is one short side, two, one and two more, 6 short sides of 7, and the square 8: 56, where 84 counts the cut twice.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [12, 0], [12, 12], [6, 12], [0, 12]],
+      "inner": [[[6, 0], [6, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-5", "side-6"],
+      "unit": "см"
+    },
+    "box": [56, 84, 42, 63],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "perimeter": {
+        "part": 42
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 84
+        },
+        "state": {
+          "chosen": 84
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 56
+        },
+        "state": {
+          "chosen": 56
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 56,
+    "asks": "value",
+    "witness": {
+      "sides": [7, 7, 14, 7, 7, 14],
+      "steps": [
+        {
+          "side": 1,
+          "length": 7,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 7,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 14,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 7,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 5,
+          "length": 7,
+          "by": "scale",
+          "from": []
+        },
+        {
+          "side": 6,
+          "length": 14,
+          "by": "scale",
+          "from": []
+        }
+      ],
+      "share": "3/4",
+      "short": "7",
+      "whole": [1, 1, 2, 1, 1, 2],
+      "part": [1, 2, 1, 2]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "description": "A side asked by the area of an L.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [6, 3], [11, 3], [11, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 6
+        },
+        {},
+        {},
+        {
+          "length": 5
+        },
+        {
+          "length": 11
+        },
+        {
+          "length": "?"
+        }
+      ],
+      "unit": "m"
+    },
+    "goal": {
+      "side-length": {
+        "area": 73
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/side-length/area",
+        "message": "a rectangle, whose length and width make its area"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R294.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R295.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6746,3 +6746,29 @@
 - the third kind as a third of `kinds` — a swap would need to say between which two.
 
 — *Consequence:* `kinds/bars/` — `points.ts`, `pointsParts.ts`, `pointsSchema.ts`, `modes.ts`, `index.ts`, `parts.ts`, `scene.ts`, `schema.ts`, `bars.schema.json`, `bars.handles.json`, the vectors `legs-and-ears-4-*` and `points-*`; `drawing/bars/` — `points.ts`, `pointsShown.ts`, `pointsText.ts`, `pointsDrawing.ts`, `modesDrawing.ts`, `handles.ts`, `show.ts`, `sample.ts`, `play.engines.ts`, `vectors.fixture.ts`, `style.css`; their tests; `template/bars-equal-3.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## What the fourth year's lessons ask of `dots`
+
+**R294. A plane figure of `dots` may be drawn to scale, and then one length told tells every other, a part of it is named by its sides, and a learner says a side by the short ones, `measure`, an operation of its own. An area of a plane figure comes from the lengths told and never from the drawing; a path is one width beside the rectangle inside it. Two sticks moved are a goal of their own, `move-two`, which no one stick mends.**
+
+- **The scale is said by the scene**, `"scaled": true`; every other figure stays laid out as its author likes, its lengths the words alone.
+- **A part is its sides in order**, the inner ones among them, and not a set of squares or a rectangle by its corners.
+- **A number of short sides is no length**: `measure` writes it on the side of a part, inside the figure too, and `write` still writes lengths on the edge.
+- **The path tells the outer lengths by the inner ones**, twice its width apart, so a scene cannot give a path at one end.
+- **The squares are drawn on an author's word**, `"grid": true`, and only where each square drawn is one of the unit's.
+- **With no box, `move-two` has one sum two sticks make, and the key 2**, as a text to reach has the fewest moves.
+- **An option lays the outer rectangle it reckons with**, and may add a stick to a text, which no move does.
+
+— *Why:* a strip that is a third of a square has a way round that is two thirds of the square's, and a child sees it only by saying each side as short ones; that needs a side inside the figure to take a number, and a drawing whose sides are really one to three. A length told of each side would give the answer away, and one worked out from a drawing that is no scale would be wrong. The mistake of a path is that it is added at one end, so the picture has to know both. Any two sticks moved one after another are thousands of texts, past the limits of a search from a sum of five symbols, while each symbol reads in ten ways or two; a sum that one stick mends as well teaches the lesson of the year before.
+
+— *Rejected:*
+- the numbers of short sides as `write` with a unit of its own — a scene would hold two meanings of a number on a side, and `write` takes no side inside;
+- the scale read off the corners of every figure — the scenes in force are drawn out of scale, and their lengths would turn into errors;
+- a part by the corners of a rectangle — a part of another shape has none, and its sides are what the learner taps;
+- a path of four widths, or one at a side — no lesson asks one, and each would need its lengths told apart;
+- the squares of the unit drawn wherever they fit — they give the count away on a figure whose area is asked by its lengths;
+- two sticks as `move-one` with a number — its witness is one stick, its key one thing that stick makes, and the released scenes read it so;
+- the moves of two sticks searched one by one — the same pair in two orders, and most of the texts between read as nothing;
+- a walk of the ladybird round a part — no step of the three lessons walks, and a side said by the short ones does its work.
+
+— *Consequence:* `kinds/dots/` — the scale, the measures, the areas, the two sticks, the plane figure, the supposition, the scene, the kind, the schema, the handles and the vectors `lengths-4-*`, `area-4-*`, `matchsticks-4-*` with their refusals; `drawing/dots/`; `docs/architecture.md`; `run/DEBT.md`, whose row of the way round one of equal figures is closed.

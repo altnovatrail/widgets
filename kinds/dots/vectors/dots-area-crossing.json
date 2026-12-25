@@ -1,0 +1,48 @@
+{
+  "description": "Lengths that lay the long arm of a U past its other: the figure they tell crosses itself.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [2, 0], [2, 4], [4, 4], [4, 0], [6, 0], [6, 6], [0, 6]],
+      "sides": [
+        {
+          "length": 2
+        },
+        {
+          "length": 9
+        },
+        {
+          "length": 2
+        },
+        {
+          "length": 9
+        },
+        {
+          "length": 2
+        },
+        {
+          "length": 6
+        },
+        {
+          "length": 6
+        },
+        {
+          "length": 6
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "lengths that lay the figure's sides touching at no place"
+      }
+    ]
+  }
+}

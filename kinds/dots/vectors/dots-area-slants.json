@@ -1,0 +1,36 @@
+{
+  "description": "An area by the lengths of a figure whose sides slant.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 2], [4, 8], [0, 6]],
+      "sides": [
+        {
+          "length": 5
+        },
+        {
+          "length": 8
+        },
+        {
+          "length": 5
+        },
+        {
+          "length": 8
+        }
+      ]
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/area",
+        "message": "a figure whose every side runs across or down"
+      }
+    ]
+  }
+}

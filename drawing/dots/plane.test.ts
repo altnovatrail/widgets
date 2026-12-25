@@ -110,9 +110,12 @@ describe("a plane figure laid", () => {
             );
           }
         }
-        const plays = (["walk", "write", "push"] as const).filter((name) => scene.plays.has(name));
+        const plays = (["walk", "write", "measure", "push"] as const).filter((name) =>
+          scene.plays.has(name),
+        );
         expect([...(plane?.taps ?? [])], `${file} ${width}`).toEqual(plays);
-        if (plays.length === 0) continue;
+        // A side said by the short ones is tapped at its number's place, however short it is.
+        if (plays.length === 0 || scene.plays.has("measure")) continue;
         for (const edge of edges) {
           expect(
             Math.min(edge.box.width, edge.box.height),

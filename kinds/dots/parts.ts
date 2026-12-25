@@ -1,25 +1,27 @@
 // The parts of a scene of dots, each with its ID, which the widget's parts carry and a handle, a
-// mark and a lesson's step name: each piece of a drawing of lines or of squared paper,
-// "piece-2", each point, "point:T", and each stretch of a line between neighbouring points,
-// "seg:T-P"; each band, "band-c", and each of its sides, "band-c:2"; each stick and empty place of
-// a lattice of sticks by its name, "1.0-2.0", and each cell, "cell-1.0"; each symbol of a text of
-// digits, "s1", and each of its places, "s1:top"; a plane figure, "plane", each of its sides,
-// "side-2", each side inside it, "inner-1", and each run of sides with one length, "run-1"; a figure
-// on squared paper, "figure-1", each cell of
-// the sheet, "cell-1.0", and the squares its halves are joined into, "joined"; the row of options, "box", and each of its things,
-// "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its
-// empty copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID
-// on an iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's
-// alone.
+// mark and a lesson's step name: each piece of a drawing of lines or of squared paper, "piece-2",
+// each point, "point:T", and each stretch of a line between neighbouring points, "seg:T-P"; each
+// band, "band-c", and each of its sides, "band-c:2"; each stick and empty place of a lattice of
+// sticks by its name, "1.0-2.0", and each cell, "cell-1.0"; each symbol of a text of digits, "s1",
+// and each of its places, "s1:top"; a plane figure, "plane", each of its sides, "side-2", each side
+// inside it, "inner-1", and each run of sides with one length, "run-1", the part of it the scene
+// names, "part", each rectangle inside it, "inside-1", and each strip of the path round one,
+// "path-top"; a figure on squared paper, "figure-1", each cell of the sheet, "cell-1.0", and the
+// squares its halves are joined into, "joined"; the row of options, "box", and each of its things,
+// "box-6" or a sum by its ID; and where the scene keeps copies, their line, "copies", and its empty
+// copy, "copy-new". They follow the scene alone, never the layout, so a part keeps its ID on an
+// iPad and on a phone. A copy kept, "copy:1.2", comes with the state and is the panel's alone.
 //
 // A lesson's step may hide the row of options whole, by "box", or a thing of it by its own name, so that the
 // box comes on one scene from a later step with every other part where it stood; a box whose every
 // thing is hidden goes whole. No other part of dots hides.
 import { hiddenSection } from "../hidden.js";
+import { insidePart, stripPart, strips } from "./areas.js";
 import { bandPart, sidePart } from "./bands.js";
 import { copiesPart, newCopyPart } from "./copies.js";
 import { placePart } from "./digits.js";
 import { edgePart, innerPart, PLANE_PART, runPart } from "./plane.js";
+import { PART_PART } from "./scaled.js";
 import { boxPart, piecePart, type Scene } from "./scene.js";
 import { figurePart, JOINED_PART } from "./squares.js";
 import { cellPart, type Place, placeOf, type Sticks } from "./sticks.js";
@@ -40,6 +42,9 @@ export type Part = {
     | "edge"
     | "inner"
     | "run"
+    | "part"
+    | "inside"
+    | "strip"
     | "figure"
     | "square"
     | "joined"
@@ -85,11 +90,13 @@ export const boxHidden = (scene: Pick<Scene, "box" | "sums">, hidden: readonly s
  * Every part of the scene, in the order the panel reports them: the pieces, the points and the
  * stretches of a drawing; each band and then its sides, from its first corner; the places of a
  * lattice of sticks and its cells, row by row; each symbol of a text and then its places; a plane
- * figure and then its sides, from its first corner, the sides inside it and the runs of sides; each figure on squared
- * paper and then the cells of the sheet, row by row, and the squares its halves make, where the
- * scene joins them; the row of options and its things in the box's order; and the line of copies and its empty copy, where the
- * scene keeps them. The box or a thing of it that the step's hidden parts name is left out; any
- * other name hides nothing, so a module's gate refuses a step whose view names one.
+ * figure and then its sides, from its first corner, the sides inside it, the runs of sides, the
+ * part of it the scene names, the rectangles inside it and the strips of the path; each figure on
+ * squared paper and then the cells of the sheet, row by row, and the squares its halves make, where
+ * the scene joins them; the row of options and its things in the box's order; and the line of
+ * copies and its empty copy, where the scene keeps them. The box or a thing of it that the step's
+ * hidden parts name is left out; any other name hides nothing, so a module's gate refuses a step
+ * whose view names one.
  */
 export function parts(
   scene: Pick<
@@ -130,6 +137,11 @@ export function parts(
     out.push(
       ...scene.plane.inner.map((side): Part => ({ id: innerPart(side.number), of: "inner" })),
       ...scene.plane.runs.map((run): Part => ({ id: runPart(run.number), of: "run" })),
+      ...(scene.plane.part === null ? [] : [{ id: PART_PART, of: "part" } as const]),
+      ...scene.plane.inside.map((one): Part => ({ id: insidePart(one.number), of: "inside" })),
+      ...(scene.plane.path === null
+        ? []
+        : strips.map((strip): Part => ({ id: stripPart(strip), of: "strip" }))),
     );
   }
   if (scene.squares !== null) {

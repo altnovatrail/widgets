@@ -1,0 +1,23 @@
+{
+  "description": "A move that stays within one number beside two sticks that go across the text.",
+  "scene": {
+    "text": "3+4=3",
+    "operations": {
+      "move": {}
+    },
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/move",
+        "message": "\"across\", true: two sticks moved go from any symbol to any other"
+      }
+    ]
+  }
+}

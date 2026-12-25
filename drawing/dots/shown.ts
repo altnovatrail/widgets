@@ -28,7 +28,8 @@ import { placeFigures, type Span } from "./sticks.js";
 /**
  * What the tutor shows: figures by their pieces, the thing of the box framed, bands ringed; on
  * sticks and digits the sticks shared, the squares shaded and the sticks a move or a row lays; on
- * a plane figure lengths of its sides and its steps pushed.
+ * a plane figure lengths of its sides, its steps pushed, how many short sides each side is and the
+ * lengths of what lies inside.
  */
 export interface Showing {
   /** The figures shown, each by its pieces, in the count's order. */
@@ -49,6 +50,13 @@ export interface Showing {
   readonly lengths: readonly { readonly side: number; readonly length: number }[];
   /** The ways whose steps a staircase shows pushed out. */
   readonly pushed: readonly Way[];
+  /**
+   * How many short sides each side round the part, or the figure, is, in order; none where not
+   * shown.
+   */
+  readonly shorts: readonly number[];
+  /** Whether the lengths of the rectangles inside a figure the picture leaves blank are shown. */
+  readonly inside: true | null;
   /** The figures on squared paper whose area is shown, by their numbers. */
   readonly areas: readonly number[];
   /** Whether the halves of a figure's squares are shown two by two, where they alone are asked. */
@@ -66,6 +74,8 @@ export const NOTHING: Showing = {
   left: [],
   lengths: [],
   pushed: [],
+  shorts: [],
+  inside: null,
   areas: [],
   squared: null,
 };
@@ -123,6 +133,8 @@ export function joined(before: Showing, showing: Showing): Showing {
     left: both(before.left, showing.left),
     lengths: both(before.lengths, showing.lengths, ({ side }) => String(side)),
     pushed: both(before.pushed, showing.pushed),
+    shorts: showing.shorts.length > 0 ? showing.shorts : before.shorts,
+    inside: showing.inside ?? before.inside,
     areas: both(before.areas, showing.areas),
     squared: showing.squared ?? before.squared,
   };
@@ -200,7 +212,8 @@ function sticksShown(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn
 /** What a showing lays within the drawing, under the sticks and over all the state lays there. */
 function withinDrawing(l: Layout, showing: Showing): { under: Drawn[]; over: Drawn[] } {
   if (l.plane !== null) {
-    return { under: [], over: planeShown(l.plane, showing.lengths, showing.pushed) };
+    const { lengths, pushed, shorts, inside } = showing;
+    return { under: [], over: planeShown(l.plane, lengths, pushed, shorts, inside === true) };
   }
   if (l.squares === null) return sticksShown(l, showing);
   const { areas, squared } = showing;

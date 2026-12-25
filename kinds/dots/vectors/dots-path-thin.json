@@ -1,0 +1,27 @@
+{
+  "description": "A path drawn too thin for a finger.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [20, 0], [20, 10], [0, 10]],
+      "sides": [{}, {}, {}, {}],
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [19, 9]
+        }
+      ],
+      "path": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/path",
+        "message": "a path with room for its width in it: drawn at least a ninth of the figure's width and a seventh of its height"
+      }
+    ]
+  }
+}

@@ -33,13 +33,15 @@ type Move =
   | { move: { from: string; to: string } }
   | { walk: number }
   | { write: { side: number; length: number } }
+  | { measure: { side: string; shorts: number } }
   | { push: "across" | "down" }
   | { join: [string, string] }
   | {
       suppose:
         | { sides: string[] }
+        | { outer: number[] }
         | { halves: string }
-        | { sticks: { from: string; to: string }[] };
+        | { sticks: { from?: string; to: string }[] };
     }
   | { choose: number | string };
 export type Vector = Played<unknown, Move>;
@@ -53,7 +55,8 @@ export const named = namedIn(vectors);
 /**
  * The part a move is a tap on: a piece, the empty copy, a copy kept, a band, an empty place of
  * sticks by its name, a stick of a text lifted, a half of a square to join, a side walked or a
- * length is written on, the figure whose steps are pushed, a thing among the options.
+ * length is written on, or one said by the short ones, the figure whose steps are pushed, a thing
+ * among the options.
  */
 export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("pick" in move) return piecePart(move.pick);
@@ -63,6 +66,7 @@ export function partOf(move: Exclude<Move, { suppose: unknown }>): string {
   if ("move" in move) return move.move.from;
   if ("walk" in move) return edgePart(move.walk);
   if ("write" in move) return edgePart(move.write.side);
+  if ("measure" in move) return move.measure.side;
   if ("push" in move) return PLANE_PART;
   if ("join" in move) return move.join[0];
   return "drop" in move ? copyPart(move.drop) : boxPart(move.choose);
@@ -87,7 +91,8 @@ function stepPushed(scene: unknown, way: "across" | "down"): string | undefined 
  * option's reading and a push no tap makes, by its handle, and so the stick across of a sign, whose
  * square is one target that gives its upright stick alone; any other stick of a text moved by a tap
  * that lifts it and one on the empty place it goes to, two halves joined by one on each, and a
- * length written by a tap on its side and one on its number, which no part moves between.
+ * length written, or a side said by the short ones, by a tap on its side and one on its number,
+ * which no part moves between.
  */
 export async function touch(page: Tab, vector: Vector, move: Move): Promise<void> {
   if ("check" in move && move.check.length > 1)
@@ -106,6 +111,7 @@ export async function touch(page: Tab, vector: Vector, move: Move): Promise<void
   if ("join" in move) await click(page, parts.get(move.join[1]));
   if ("move" in move) await click(page, parts.get(move.move.to));
   if ("write" in move) await click(page, parts.get(boxPart(move.write.length)));
+  if ("measure" in move) await click(page, parts.get(boxPart(move.measure.shorts)));
 }
 
 /**

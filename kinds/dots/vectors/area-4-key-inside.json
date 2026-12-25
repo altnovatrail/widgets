@@ -1,0 +1,83 @@
+{
+  "description": "The Key of the fourth year's lesson of area, its first step: a bed 7 m by 4 with a path 1 m wide round it is 28 squares by itself.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "unit": "м",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [8, 5],
+          "across": 7,
+          "down": 4
+        }
+      ],
+      "path": 1,
+      "grid": true
+    },
+    "box": [28, 22, 11, 54],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "inside"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 28
+        },
+        "state": {
+          "chosen": 28
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 28,
+    "asks": "value",
+    "witness": {
+      "sides": [9, 6, 9, 6],
+      "steps": [
+        {
+          "side": 1,
+          "length": 9,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 6,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 9,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 6,
+          "by": "path",
+          "from": []
+        }
+      ],
+      "inside": [[7, 4]]
+    }
+  }
+}

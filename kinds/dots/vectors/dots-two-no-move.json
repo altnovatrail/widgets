@@ -1,0 +1,20 @@
+{
+  "description": "Two sticks moved on a scene that neither moves a stick nor offers a sum.",
+  "scene": {
+    "text": "3+4=3",
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/move-two",
+        "message": "the operation move, or the scene's box of sums"
+      }
+    ]
+  }
+}

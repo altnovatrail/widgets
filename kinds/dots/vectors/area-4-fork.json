@@ -1,0 +1,154 @@
+{
+  "description": "The Fork of the fourth year's lesson of area: a picture 6 by 3 in a frame 1 wide. The frame is at both ends, 8 by 5 less 18, 22, not 7 by 4 less 18, 10.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [8, 0], [8, 5], [0, 5]],
+      "sides": [{}, {}, {}, {}],
+      "unit": "дм",
+      "inside": [
+        {
+          "from": [1, 1],
+          "to": [7, 4],
+          "across": 6,
+          "down": 3
+        }
+      ],
+      "path": 1
+    },
+    "box": [22, 10, 18, 40],
+    "operations": {
+      "suppose": {},
+      "choose": {}
+    },
+    "goal": {
+      "area": {
+        "of": "between"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "supposed": null,
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "outer": [7, 4]
+          }
+        },
+        "state": {
+          "supposed": {
+            "outer": [7, 4]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 10
+        },
+        "state": {
+          "supposed": {
+            "outer": [7, 4]
+          },
+          "chosen": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": [6, 3]
+          }
+        },
+        "state": {
+          "supposed": {
+            "outer": [6, 3]
+          },
+          "chosen": 10
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 18
+        },
+        "state": {
+          "supposed": {
+            "outer": [6, 3]
+          },
+          "chosen": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "outer": [8, 5]
+          }
+        },
+        "state": {
+          "supposed": {
+            "outer": [8, 5]
+          },
+          "chosen": 18
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 22
+        },
+        "state": {
+          "supposed": {
+            "outer": [8, 5]
+          },
+          "chosen": 22
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 22,
+    "asks": "value",
+    "witness": {
+      "sides": [8, 5, 8, 5],
+      "steps": [
+        {
+          "side": 1,
+          "length": 8,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 2,
+          "length": 5,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 3,
+          "length": 8,
+          "by": "path",
+          "from": []
+        },
+        {
+          "side": 4,
+          "length": 5,
+          "by": "path",
+          "from": []
+        }
+      ],
+      "rectangles": [[8, 5]],
+      "inside": [[6, 3]]
+    }
+  }
+}

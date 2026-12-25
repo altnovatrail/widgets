@@ -1,0 +1,34 @@
+{
+  "description": "Lengths written where the goal asks the area, which no length written answers.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [5, 0], [5, 4], [0, 4]],
+      "sides": [
+        {
+          "length": 5
+        },
+        {},
+        {},
+        {}
+      ]
+    },
+    "box": [4, 5, 20],
+    "operations": {
+      "write": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/write",
+        "message": "a goal the lengths written answer: the perimeter or a side's length"
+      }
+    ]
+  }
+}

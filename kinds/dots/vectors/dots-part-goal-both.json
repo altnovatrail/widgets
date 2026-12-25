@@ -1,0 +1,29 @@
+{
+  "description": "A part's perimeter both given and asked.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [4, 0], [8, 0], [12, 0], [12, 12], [8, 12], [4, 12], [0, 12]],
+      "inner": [[[4, 0], [4, 12]], [[8, 0], [8, 12]]],
+      "sides": [{}, {}, {}, {}, {}, {}, {}, {}],
+      "scaled": true,
+      "part": ["side-1", "inner-1", "side-7", "side-8"]
+    },
+    "goal": {
+      "perimeter": {
+        "of": "part",
+        "part": 48
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/perimeter",
+        "message": "\"part\" of the whole figure's perimeter, or \"of\", \"part\", and \"whole\" of the part's"
+      }
+    ]
+  }
+}

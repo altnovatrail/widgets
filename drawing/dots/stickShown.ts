@@ -7,8 +7,10 @@
 // or a staircase's steps pushed; and the answer of a figure on squared paper, its squares counted, the
 // halves two by two. A showing that would lay nothing is refused with its reason, never
 // laid empty: a reach past the limit of work has no graph, and the solver says so.
+import { type Digits, type Layout, placePart } from "../../kinds/dots/digits.js";
 import type { Move, Scene, State } from "../../kinds/dots/kind.js";
 import { layoutAt, lyingAt } from "../../kinds/dots/kind.js";
+import { roundShorts } from "../../kinds/dots/measured.js";
 import { pushes, ways } from "../../kinds/dots/plane.js";
 import {
   grownRow,
@@ -19,6 +21,7 @@ import {
   type Square,
 } from "../../kinds/dots/sticks.js";
 import type { Solved } from "../../shell/widget.js";
+import { saysLength } from "./plane.js";
 import { answerShown, NOTHING, type Showing } from "./shown.js";
 
 /** What the solver computes at the state now, asked only where a showing needs it. */
@@ -99,18 +102,36 @@ function liesOn(scene: Scene, state: State, part: string): boolean {
 }
 
 /**
- * The move that makes the answer on a text: of one stick moved, the one the witness gives, read off
- * the text as the scene gives it, while its stick still lies where it was and its place is empty;
- * of a text to reach, every move of the solver's best path from the state now. Refused where the
- * scene has no goal, `no-goal`; no text, `no-text`; a goal no move meets, a count, or no move
- * left — the witness's stick moved since, the sticks reading as the text already, or no move making
- * it —, `no-move`; and where the solver has no graph, `no-graph`: a reach past the limit of work,
- * or a state off the graph's ways to the text.
+ * The places that hold a stick in one layout of a text and none in another, by their parts, from
+ * the left.
+ */
+const placesOff = (digits: Digits, held: Layout, other: Layout): string[] =>
+  digits.symbols.flatMap((symbol, i) =>
+    symbol.places
+      .filter((place) => held[i]?.includes(place) && !other[i]?.includes(place))
+      .map((place) => placePart(symbol, place)),
+  );
+
+/**
+ * The move that makes the answer on a text: of two sticks moved, the places that differ at the
+ * state now from the sum they make; of one stick moved, the one the witness gives, read off the
+ * text as the scene gives it, while its stick still lies where it was and its place is empty; of a
+ * text to reach, every move of the solver's best path from the state now. Refused where the scene
+ * has no goal, `no-goal`; no text, `no-text`; a goal no move meets, a count, or no move left — the
+ * witness's stick moved since, the sticks reading as the text already, or no move making it —,
+ * `no-move`; and where the solver has no graph, `no-graph`: a reach past the limit of work, or a
+ * state off the graph's ways to the text.
  */
 export function moveShown(scene: Scene, state: State, solver: Solver): Showing | string {
-  const { goal, made } = scene;
+  const { goal, made, mended } = scene;
   if (goal === null) return "no-goal";
   if (scene.digits === null) return "no-text";
+  if (mended !== null) {
+    const lying = layoutAt(scene, state);
+    const put = placesOff(scene.digits, mended.layout, lying);
+    const left = placesOff(scene.digits, lying, mended.layout);
+    return put.length === 0 ? "no-move" : { ...NOTHING, put, left };
+  }
   if (made !== null) {
     const { from, to } = made.witness.move as { from: string; to: string };
     if (!liesOn(scene, state, from) || liesOn(scene, state, to)) return "no-move";
@@ -137,7 +158,7 @@ export function sticksAnswer(scene: Scene, state: State, solver: Solver): Showin
     const move = moveShown(scene, state, solver);
     return { ...(typeof move === "string" ? NOTHING : move), framed: made.thing };
   }
-  if ("reach" in goal) return moveShown(scene, state, solver);
+  if ("reach" in goal || "moveTwo" in goal) return moveShown(scene, state, solver);
   const value = stickCount?.value ?? -1;
   const framed = scene.box.includes(value) ? value : null;
   const row = goal.of === "sticks" && sticks !== null ? goal.row : null;
@@ -151,21 +172,33 @@ export function sticksAnswer(scene: Scene, state: State, solver: Solver): Showin
 }
 
 /**
- * The answer of a plane figure or of a sheet's perimeter. Of a perimeter, each length told of a side
- * the picture leaves blank, on its side, or, of a staircase whose steps' lengths are not told, its
- * steps pushed out to its long and tall sides; of a side's length, that length on its side; of the
- * rectangle of the steps, the steps pushed. The length asked is framed too where the row of options
- * holds it and a tap on it chooses it, never on a scene that writes lengths, whose numbers go on the
- * sides. Refused, `no-answer`, where nothing would be laid: a figure whose every length is given, or
- * a sheet, with no such box, and the walk all round, which each tap shows.
+ * The answer of a plane figure or of a sheet's perimeter. Of a perimeter, each length told of a
+ * side the picture leaves blank, on its side, or, of a staircase whose steps' lengths are not told,
+ * its steps pushed out to its long and tall sides; of a side's length, that length on its side; of
+ * the rectangle of the steps, the steps pushed. The length asked is framed too where the row of
+ * options holds it and a tap on it chooses it, never on a scene that writes lengths or says sides
+ * by the short ones, whose numbers go on the sides. Of short sides, the number of each side; of an
+ * area, the lengths told that the picture leaves blank, of the figure or of the rectangles inside.
+ * Refused, `no-answer`, where nothing would be laid: a figure whose every length is given, or a
+ * sheet, with no such box, and the walk all round, which each tap shows.
  */
 function lengthsAnswer(scene: Scene): Showing | string {
   const { goal, lengths, plane } = scene;
   const value = lengths?.value ?? -1;
-  const framed = scene.box.includes(value) && !scene.plays.has("write") ? value : null;
+  const chooses = !scene.plays.has("write") && !scene.plays.has("measure");
+  const framed = scene.box.includes(value) && chooses ? value : null;
+  if (goal !== null && plane !== null && "shorts" in goal) {
+    return { ...NOTHING, framed, shorts: roundShorts(plane) ?? [] };
+  }
+  const area = goal !== null && "planeArea" in goal ? goal.planeArea : null;
+  const inside = area !== null && area !== "whole" && blankInside(scene) ? true : null;
   const asked = goal !== null && "sideLength" in goal ? plane?.asked : undefined;
   const open = (plane?.sides ?? []).filter(
-    (side) => typeof side.length !== "number" && (asked === undefined || side.number === asked),
+    (side) =>
+      typeof side.length !== "number" &&
+      (asked === undefined || side.number === asked) &&
+      area !== "inside" &&
+      saysLength(scene, side.number),
   );
   const told = (side: number) => lengths?.told[side - 1] ?? null;
   const shown = open.flatMap(({ number: side }) => {
@@ -177,14 +210,19 @@ function lengthsAnswer(scene: Scene): Showing | string {
   const steps =
     goal !== null &&
     plane !== null &&
+    !plane.scaled &&
     pushes(plane) &&
     ("rectangle" in goal ||
       ("perimeter" in goal && open.some((side) => told(side.number) === null)));
   const pushed = steps ? ways : [];
-  return framed === null && shown.length === 0 && pushed.length === 0
+  return framed === null && shown.length === 0 && pushed.length === 0 && inside === null
     ? "no-answer"
-    : { ...NOTHING, framed, lengths: pushed.length > 0 ? [] : shown, pushed };
+    : { ...NOTHING, framed, lengths: pushed.length > 0 ? [] : shown, pushed, inside };
 }
+
+/** Whether a length of a rectangle inside is told that the picture leaves blank. */
+const blankInside = (scene: Scene): boolean =>
+  (scene.plane?.inside ?? []).some(({ across, down }) => across === null || down === null);
 
 /**
  * The answer on squared paper: of an area, the squares of each figure asked numbered, two halves by

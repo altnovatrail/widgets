@@ -37,6 +37,7 @@
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   --plane: rgba(217, 136, 26, 0.13);
+  --strips: rgba(29, 122, 82, 0.2);
   --trail: rgba(0, 113, 227, 0.5);
   --lady: #d8362a;
   --lady-dark: #2a2422;
@@ -64,6 +65,7 @@
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   --plane: rgba(255, 176, 74, 0.13);
+  --strips: rgba(63, 174, 122, 0.25);
   --trail: rgba(79, 155, 255, 0.55);
   --lady: #f05a48;
   --lady-dark: #100c0b;
@@ -126,6 +128,30 @@ body {
   stroke: var(--ink);
   stroke-width: 2px;
   stroke-linejoin: round;
+}
+/* What lies within a figure: the tint of the part a scene names, of the path's strips and of a
+   rectangle inside, clear of the figure's own tint, and the room a length keeps clear of the squares;
+   and the outer rectangle an option reckons with, in violet. */
+.part {
+  fill: var(--shade);
+}
+.strips {
+  fill: var(--strips);
+  fill-rule: evenodd;
+}
+.inside {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.length-room {
+  fill: var(--surface);
+}
+.outer {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3px;
 }
 .tick {
   fill: none;

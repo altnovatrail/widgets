@@ -1,0 +1,21 @@
+{
+  "description": "A path with no rectangle inside to go round.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [9, 0], [9, 6], [0, 6]],
+      "sides": [{}, {}, {}, {}],
+      "path": 1
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/plane/path",
+        "message": "a rectangle inside, which it goes round"
+      }
+    ]
+  }
+}

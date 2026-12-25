@@ -1,0 +1,75 @@
+{
+  "description": "A floor in the shape of an L, its lengths told by its long sides: 6 by 3 and 11 by 5 under it, 18 and 55, 73.",
+  "scene": {
+    "plane": {
+      "corners": [[0, 0], [6, 0], [6, 3], [11, 3], [11, 8], [0, 8]],
+      "sides": [
+        {
+          "length": 6
+        },
+        {},
+        {},
+        {
+          "length": 5
+        },
+        {
+          "length": 11
+        },
+        {
+          "length": 8
+        }
+      ],
+      "unit": "m",
+      "grid": true
+    },
+    "box": [73, 88, 55, 48],
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "area": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 73
+        },
+        "state": {
+          "chosen": 73
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 73,
+    "asks": "value",
+    "witness": {
+      "sides": [6, 3, 5, 5, 11, 8],
+      "steps": [
+        {
+          "side": 3,
+          "length": 5,
+          "by": "across",
+          "from": [1, 5]
+        },
+        {
+          "side": 2,
+          "length": 3,
+          "by": "down",
+          "from": [4, 6]
+        }
+      ],
+      "rectangles": [[6, 3], [11, 5]]
+    }
+  }
+}
