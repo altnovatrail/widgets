@@ -214,8 +214,9 @@ export const linesOf = (
   points: readonly string[],
 ): { readonly line: LaidLine; readonly order: number }[] =>
   points.slice(1).flatMap((to, i) => {
+    const from = points[i];
     const line = lines.find(
-      (one) => [one.from, one.to].sort().join() === [points[i], to].sort().join(),
+      (one) => (one.from === from && one.to === to) || (one.from === to && one.to === from),
     );
     return line === undefined ? [] : [{ line, order: i }];
   });

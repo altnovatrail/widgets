@@ -15,7 +15,7 @@ const common = (a: bigint, b: bigint): bigint => (b === 0n ? abs(a) : common(b, 
 
 /** An equation divided by what all its numbers share. */
 function lowest(row: Row): Row {
-  const shared = row.reduce(common, 0n);
+  const shared = row.reduce((a, b) => common(a, b), 0n);
   return shared > 1n ? row.map((n) => n / shared) : row;
 }
 

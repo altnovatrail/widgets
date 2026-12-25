@@ -39,8 +39,8 @@ export function measuresOf(scene: Ground, value: unknown): Measures {
  * number the box lacks, not-in-box.
  */
 export function measure(scene: Ground, held: Measures, value: unknown): Measures | string {
-  const named = isObject(value) ? Object.keys(value).sort().join() : "";
-  if (!isObject(value) || named !== "shorts,side") return "not-a-move";
+  if (!isObject(value) || Object.keys(value).length !== 2) return "not-a-move";
+  if (!Object.hasOwn(value, "side") || !Object.hasOwn(value, "shorts")) return "not-a-move";
   const { side, shorts } = value;
   // A scene plays measure on a plane figure alone, as it is read.
   const plane = scene.plane as Plane;

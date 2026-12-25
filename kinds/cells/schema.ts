@@ -168,6 +168,37 @@ export function cellsSchema(registry: Registry): Schema {
   const things = cellThingsSchema();
   const quarters = quartersSchema(colors);
 
+  // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
+  // it. An option's are named under allOf: the option is closed where the scene lists it.
+  const seenFlat: Record<string, Json> = {
+    if: {
+      properties: { view: { description: "A scene seen flat.", const: "flat" } },
+      required: ["view"],
+    },
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: {
+      properties: {
+        operations: {
+          ...flatOperations("The operations of a scene seen flat."),
+          ...(flatApart.length === 0 ? {} : { allOf: flatApart }),
+        },
+        options: {
+          description: "The options of a scene seen flat.",
+          items: {
+            description: "An option of a scene seen flat.",
+            allOf: [
+              {
+                properties: {
+                  operations: flatOperations("The operations of an option of a scene seen flat."),
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
+  };
+
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: schemaId(registry.version),
@@ -216,34 +247,7 @@ export function cellsSchema(registry: Registry): Schema {
     },
     required: ["sheet", "operations"],
     dependentRequired: { options_tap: ["options"], [PIECES_LINE]: ["view"] },
-    // A scene seen flat allows the operations the flat panel lays alone, as the kind's reading has
-    // it. An option's are named under allOf: the option is closed where the scene lists it.
-    if: {
-      properties: { view: { description: "A scene seen flat.", const: "flat" } },
-      required: ["view"],
-    },
-    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
-    then: {
-      properties: {
-        operations: {
-          ...flatOperations("The operations of a scene seen flat."),
-          ...(flatApart.length === 0 ? {} : { allOf: flatApart }),
-        },
-        options: {
-          description: "The options of a scene seen flat.",
-          items: {
-            description: "An option of a scene seen flat.",
-            allOf: [
-              {
-                properties: {
-                  operations: flatOperations("The operations of an option of a scene seen flat."),
-                },
-              },
-            ],
-          },
-        },
-      },
-    },
+    ...seenFlat,
     ...(Object.keys(flatOptions).length === 0
       ? {}
       : {

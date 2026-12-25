@@ -75,6 +75,9 @@ const textsOf = (l: DriftLayout, held: DriftHeld, hours: number): Record<Column,
   wrong: timeText(driftNow(l, held, "wrong", hours)),
 });
 
+/** No hop runs: each clock's hands stand. */
+const STILL: Turns = { right: 0, wrong: 0 };
+
 /**
  * What a state lays over the layout, in the order it is drawn: the panel's words; the table's lines
  * down to the hours gone; the wrong clock marked where its time supposed is none of the hours'; and
@@ -84,7 +87,7 @@ export function driftLaid(
   l: DriftLayout,
   held: DriftHeld,
   lang: Language,
-  turns: Turns = { right: 0, wrong: 0 },
+  turns: Turns = STILL,
 ): Drawn[] {
   const off = held.supposed !== null && !held.supposed.fits;
   const lines = l.lines.slice(0, held.hours + 1).flatMap((line) => {
