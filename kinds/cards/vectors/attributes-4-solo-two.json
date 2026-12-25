@@ -1,0 +1,93 @@
+{
+  "description": "Exactly two of three signs, read off the parts: 5, 3 and 2 children do just two of the three, 10 together, the 4 of the middle not among them.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "draw"
+        },
+        {
+          "label": "sing"
+        },
+        {
+          "label": "dance"
+        }
+      ],
+      "regions": {
+        "in-1": 8,
+        "in-1-2": 5,
+        "in-2": 6,
+        "in-1-3": 3,
+        "in-1-2-3": 4,
+        "in-2-3": 2,
+        "in-3": 7
+      }
+    },
+    "options": [
+      {
+        "id": "option-4",
+        "label": "4",
+        "number": 4
+      },
+      {
+        "id": "option-10",
+        "label": "10",
+        "number": 10
+      },
+      {
+        "id": "option-14",
+        "label": "14",
+        "number": 14
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "regions": ["in-1-2", "in-1-3", "in-2-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "option-14"
+        },
+        "state": {
+          "chosen": ["option-14"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-10"
+        },
+        "state": {
+          "chosen": ["option-10"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 10,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 8,
+        "in-1-2": 5,
+        "in-2": 6,
+        "in-1-3": 3,
+        "in-1-2-3": 4,
+        "in-2-3": 2,
+        "in-3": 7
+      },
+      "option": "option-10"
+    }
+  }
+}

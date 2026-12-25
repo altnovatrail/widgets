@@ -1,0 +1,57 @@
+{
+  "description": "Parts of a third circle named where two circles stand: written, filled, supposed and asked.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a"
+        },
+        {
+          "label": "b"
+        }
+      ],
+      "regions": {
+        "in-3": 3
+      },
+      "fill": {
+        "at": ["circle-3"],
+        "numbers": [3]
+      },
+      "suppose": [
+        {
+          "in-1-2-3": 4
+        }
+      ],
+      "totals": [
+        {
+          "label": "c",
+          "regions": ["in-1-3"],
+          "total": 3
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/regions/in-3",
+        "message": "a part of the circles"
+      },
+      {
+        "path": "/circles/totals/0/regions/0",
+        "message": "a part of the circles"
+      },
+      {
+        "path": "/circles/fill/at/0",
+        "message": "a part of the circles or a circle"
+      },
+      {
+        "path": "/circles/suppose/0/in-1-2-3",
+        "message": "a part of the circles"
+      }
+    ]
+  }
+}

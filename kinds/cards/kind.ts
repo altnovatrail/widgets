@@ -1,10 +1,10 @@
 // The kind cards: a scene of cards in groups, options and a table of signs, a tap that chooses a
 // card or an option, lays the count an option names, lays a tile of the box in a gap and turns it,
-// or tries the tile an option names, chooses a part of two circles or fills a part or a circle's
+// or tries the tile an option names, chooses a part of the circles or fills a part or a circle's
 // total with a number of the box, or, in a fork, supposes the parts' counts by a way of the scene;
 // a state of what is chosen, counted, laid, tried, filled and supposed; and a goal whose answer is
 // the cards that meet it, a count of them, what the tiles' dots tell, read off the scene by the
-// solver with no search, or the count in parts of two circles, which the core of constraints tells
+// solver with no search, or the count in parts of the circles, which the core of constraints tells
 // from the totals. Its state graph is what a learner's taps can reach, which the search core still
 // lays and holds within the kind's limits, so that a lesson's walkthrough leads to the answer by
 // taps.
@@ -69,7 +69,7 @@ export interface Scene extends Given {
 /**
  * What is chosen, by the IDs of the cards and options, sorted by UTF-16 code units; where a tap has
  * laid a count, the count, as the move names it; the tile of the box laid in each gap that holds
- * one, by the gap's ID; the tile tried in the gap; the number filled in each slot of two circles;
+ * one, by the gap's ID; the tile tried in the gap; the number filled in each slot of the circles;
  * and the way their parts are supposed. A state leaves out each member but the first that it holds
  * nothing of.
  */
@@ -85,7 +85,7 @@ export type State = {
 /**
  * A tap on a card or an option, by its ID; a tap that lays the count an option names; a tile of the
  * box laid in a gap as it lies; the tile in a gap turned round; a tile tried in the gap; a number
- * filled in a slot of two circles; or their parts supposed by a way of the scene.
+ * filled in a slot of the circles; or their parts supposed by a way of the scene.
  */
 export type Move =
   | { readonly choose: string }
@@ -280,7 +280,8 @@ function playFill(scene: Scene, state: State, value: unknown): Played<State> {
   if (typeof at !== "string" || typeof number !== "number")
     return { ok: false, reason: "not-a-move" };
   const circles = scene.circles;
-  const named = circles === null ? [] : [...circleIds, ...partsOf(circles)];
+  const named =
+    circles === null ? [] : [...circleIds.slice(0, circles.sets.length), ...partsOf(circles)];
   if (!(named as readonly string[]).includes(at)) return { ok: false, reason: "no-part" };
   const fill = circles?.fill;
   if (fill === null || fill === undefined || !fill.at.includes(at)) {
@@ -507,7 +508,12 @@ export function cardsKind(limit: number, workLimit: number): Kind<Scene, State, 
         scene.options.some((option) => option.id === id) ||
         cardOf(scene, id) !== undefined ||
         (scene.circles !== null &&
-          ([...circleIds, ...partsOf(scene.circles)] as readonly string[]).includes(id));
+          (
+            [
+              ...circleIds.slice(0, scene.circles.sets.length),
+              ...partsOf(scene.circles),
+            ] as readonly string[]
+          ).includes(id));
       if (!known) return { ok: false, reason: "no-part" };
       if (!scene.choosable.includes(id)) return { ok: false, reason: "not-choosable" };
       const now = chosen(scene, state);

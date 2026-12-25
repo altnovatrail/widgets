@@ -1,0 +1,110 @@
+{
+  "description": "A part of three circles chosen by a tap, beside options that name counts: those who draw and dance but do not sing, and the part outside.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "draw",
+          "total": 12
+        },
+        {
+          "label": "sing",
+          "total": 9
+        },
+        {
+          "label": "dance",
+          "total": 8
+        }
+      ],
+      "outside": {
+        "label": "30 children",
+        "total": 30
+      },
+      "regions": {
+        "in-1-2": 3,
+        "in-1-3": "?",
+        "in-1-2-3": 2,
+        "in-1": 6
+      }
+    },
+    "options": [
+      {
+        "id": "option-1",
+        "label": "1",
+        "number": 1
+      },
+      {
+        "id": "option-3",
+        "label": "3",
+        "number": 3
+      }
+    ],
+    "choose": {
+      "regions": true
+    },
+    "goal": {
+      "regions": ["in-1-3"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "in-1-3"
+        },
+        "state": {
+          "chosen": ["in-1-3"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "out"
+        },
+        "state": {
+          "chosen": ["out"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-1"
+        },
+        "state": {
+          "chosen": ["option-1"]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "choose": "circle-3"
+        },
+        "refused": "not-choosable"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 1,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 6,
+        "in-1-2": 3,
+        "in-2": null,
+        "in-1-3": 1,
+        "in-1-2-3": 2,
+        "in-2-3": null,
+        "in-3": null,
+        "out": null
+      },
+      "option": "option-1"
+    }
+  }
+}

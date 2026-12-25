@@ -3,33 +3,45 @@
 // that names a count, lays the count or takes it back, or, on one that names a tile, tries it in
 // the gap. Where a tap lays tiles, a tap on a gap chooses it, a tile of the box tapped then lies in
 // it, and the gap chosen tapped again turns the tile in it, or, empty, is let go. Where a tap fills
-// two circles, a part or a circle's total is chosen alike, and a number of the box tapped then is
-// written there, or taken back where it is written there already; the slot chosen tapped again stays
-// chosen. The arrows move a
-// cursor along what a tap acts on, in the scene's order, and Enter or Space taps there. Nothing
-// here names the DOM.
+// the circles, a part or a circle's total is chosen alike, and a number of the box tapped then is
+// written there, or taken back where it is written there already; the slot chosen tapped again
+// stays chosen. The arrows move a cursor along what a tap acts on, in the scene's order, and Enter
+// or Space taps there. Nothing here names the DOM.
 
 import { partsOf } from "../../kinds/cards/circles.js";
 import { lying, type Move, type Scene, type State } from "../../kinds/cards/kind.js";
 import { laidOptions } from "../../kinds/cards/parts.js";
 import { circleIds, numberId } from "../../kinds/cards/scene.js";
 import type { Point } from "../frame.js";
-import { type Aimed, tapIn } from "../panel.js";
+import { type Aimed, inAimed, tappedOn } from "../panel.js";
+import type { CirclesLaid } from "./circles.js";
 import { acted, type Layout, partBoxes } from "./layout.js";
+import { regionAt } from "./three.js";
 
-/** Whether a tap fills two circles with numbers of their box. */
+/** What a tap acts on: by its box, or, a part of three circles, by the whole of its shape. */
+export interface Target extends Aimed {
+  /** The circles whose part it is, of three alone. */
+  readonly circles?: CirclesLaid;
+}
+
+/** Whether a point of the stage lies on a target. */
+export const holds = (target: Target, p: Point): boolean =>
+  target.circles === undefined ? inAimed(target, p) : regionAt(target.circles, p) === target.id;
+
+/** Whether a tap fills the circles with numbers of their box. */
 export const fills = (scene: Scene): boolean => (scene.circles?.fill ?? null) !== null;
 
-/** The slots a tap fills and the parts it chooses of two circles, then their box's numbers. */
+/** The slots a tap fills and the parts it chooses of the circles, then their box's numbers. */
 function circleTargets(scene: Scene): readonly string[] {
   const circles = scene.circles;
   if (circles === null) return [];
-  return [...circleIds, ...partsOf(circles), ...(circles.fill?.numbers ?? []).map(numberId)];
+  const totals = circleIds.slice(0, circles.sets.length);
+  return [...totals, ...partsOf(circles), ...(circles.fill?.numbers ?? []).map(numberId)];
 }
 
 /**
  * What a tap acts on, in the scene's order: the cards a tap chooses, the gaps and the tiles of the
- * box where a tap lays tiles, the parts of two circles a tap chooses or fills and the circles'
+ * box where a tap lays tiles, the parts of the circles a tap chooses or fills and the circles'
  * totals it fills, and the numbers of their box, then each option a tap chooses, counts by or
  * tries a tile by, in the order the panel lays them.
  */
@@ -47,9 +59,10 @@ export function targets(scene: Scene): readonly string[] {
 /**
  * What a tap acts on with its box on the stage, in the scene's order: none on a heading, a hairline
  * or the table, nor on a card or an option a tap does not act on. A circle's total is aimed at by
- * its box over the circle, not by the circle, whose room its parts share.
+ * its box over the circle, not by the circle, whose room its parts share; a part of three circles by
+ * its whole shape, since its cards lie wider than the room of its count.
  */
-export function aimed(scene: Scene, l: Layout): readonly Aimed[] {
+export function aimed(scene: Scene, l: Layout): readonly Target[] {
   const boxes = partBoxes(l);
   const totals = new Map(
     (l.circles?.circles ?? []).flatMap((c) =>
@@ -58,7 +71,10 @@ export function aimed(scene: Scene, l: Layout): readonly Aimed[] {
   );
   return targets(scene).flatMap((id) => {
     const box = totals.get(id) ?? boxes.get(id);
-    return box === undefined ? [] : [{ id, box }];
+    if (box === undefined) return [];
+    const c = l.circles;
+    const shaped = c?.circles.length === 3 && c.regions.some((region) => region.id === id);
+    return [shaped ? { id, box, circles: c } : { id, box }];
   });
 }
 
@@ -80,21 +96,21 @@ export interface Acted {
   readonly gap?: string | null;
   /**
    * Whether the panel is to say to tap the gap first: a tile of the box tapped with none chosen,
-   * or a number of the box of two circles with no part chosen.
+   * or a number of the box of the circles with no part chosen.
    */
   readonly gapFirst?: true;
 }
 
 /**
  * What a tap does on a target with the gap chosen, if any: a gap not chosen is chosen; the gap
- * chosen turns the tile laid in it and stays chosen, or, empty, is let go; a tile of the box lies in
- * the gap chosen, which stays chosen so that another tile takes its place — the tile lying there
- * already makes no move —, or with none chosen is
- * the choice of it where a tap chooses it; anything else makes its move, and lets the gap go. A
- * slot of two circles is chosen, and, chosen, stays so: with none chosen a number does nothing there,
- * so a child told after a wrong number to tap the part, then its number, must not lose the part by the
- * first of the two taps. A number of their box is written in the slot chosen, which stays chosen, the
- * rules taking it back where it is written there already.
+ * chosen turns the tile laid in it and stays chosen, or, empty, is let go; a tile of the box lies
+ * in the gap chosen, which stays chosen so that another tile takes its place — the tile lying there
+ * already makes no move —, or with none chosen is the choice of it where a tap chooses it; anything
+ * else makes its move, and lets the gap go. A slot of the circles is chosen, and, chosen, stays so:
+ * with none chosen a number does nothing there, so a child told after a wrong number to tap the
+ * part, then its number, must not lose the part by the first of the two taps. A number of their box
+ * is written in the slot chosen, which stays chosen, the rules taking it back where it is written
+ * there already.
  */
 export function act(scene: Scene, state: State, gap: string | undefined, id: string): Acted {
   const fill = scene.circles?.fill ?? null;
@@ -120,4 +136,4 @@ export function act(scene: Scene, state: State, gap: string | undefined, id: str
 
 /** What a touch pressed at one point of the stage and lifted at another acts on; none off a target. */
 export const tapOn = (scene: Scene, l: Layout, from: Point, to: Point): string | undefined =>
-  tapIn(aimed(scene, l), from, to)?.id;
+  tappedOn(aimed(scene, l), from, to, holds)?.id;

@@ -1,0 +1,186 @@
+{
+  "description": "The key of grade 4's lesson on signs, filled from the middle outwards: 29 draw, 13 draw and sing, 10 draw and dance, 6 do all three; 6 in the middle, 7 who draw and sing alone, 4 who draw and dance alone, and the 12 who only draw are asked. 13 in the part of just two is the trap: the middle counted in it.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "draw",
+          "total": 29
+        },
+        {
+          "label": "sing"
+        },
+        {
+          "label": "dance"
+        }
+      ],
+      "totals": [
+        {
+          "label": "draw and sing",
+          "regions": ["in-1-2", "in-1-2-3"],
+          "total": 13
+        },
+        {
+          "label": "draw and dance",
+          "regions": ["in-1-3", "in-1-2-3"],
+          "total": 10
+        },
+        {
+          "label": "all three",
+          "regions": ["in-1-2-3"],
+          "total": 6
+        }
+      ],
+      "fill": {
+        "at": ["in-1", "in-1-2", "in-1-3", "in-1-2-3"],
+        "numbers": [4, 6, 7, 12, 13]
+      }
+    },
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2-3",
+            "number": 6
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2-3": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 13
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 13,
+            "in-1-2-3": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 7,
+            "in-1-2-3": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1-3",
+            "number": 4
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1-2": 7,
+            "in-1-3": 4,
+            "in-1-2-3": 6
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 12
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 12,
+            "in-1-2": 7,
+            "in-1-3": 4,
+            "in-1-2-3": 6
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-2",
+            "number": 7
+          }
+        },
+        "refused": "not-fillable"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 29
+          }
+        },
+        "refused": "not-in-box"
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 13
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 13
+          }
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 12,
+        "in-1-2": 7,
+        "in-2": null,
+        "in-1-3": 4,
+        "in-1-2-3": 6,
+        "in-2-3": null,
+        "in-3": null
+      }
+    }
+  }
+}

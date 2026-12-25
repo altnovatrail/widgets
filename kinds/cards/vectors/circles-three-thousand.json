@@ -1,0 +1,107 @@
+{
+  "description": "Three circles in a school of 1000, every total told: 520, 480 and 350, by twos 200, 150 and 120, and 60 in all three: 60 children do none of them.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "read",
+          "total": 520
+        },
+        {
+          "label": "swim",
+          "total": 480
+        },
+        {
+          "label": "skate",
+          "total": 350
+        }
+      ],
+      "outside": {
+        "label": "a school",
+        "total": 1000
+      },
+      "regions": {
+        "in-1-2-3": 60
+      },
+      "totals": [
+        {
+          "label": "read and swim",
+          "regions": ["in-1-2", "in-1-2-3"],
+          "total": 200
+        },
+        {
+          "label": "read and skate",
+          "regions": ["in-1-3", "in-1-2-3"],
+          "total": 150
+        },
+        {
+          "label": "swim and skate",
+          "regions": ["in-2-3", "in-1-2-3"],
+          "total": 120
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "option-60",
+        "label": "60",
+        "number": 60
+      },
+      {
+        "id": "option-940",
+        "label": "940",
+        "number": 940
+      }
+    ],
+    "choose": {},
+    "goal": {
+      "regions": ["out"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "option-940"
+        },
+        "state": {
+          "chosen": ["option-940"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "option-60"
+        },
+        "state": {
+          "chosen": ["option-60"]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 230,
+        "in-1-2": 140,
+        "in-2": 220,
+        "in-1-3": 90,
+        "in-1-2-3": 60,
+        "in-2-3": 60,
+        "in-3": 140,
+        "out": 60
+      },
+      "option": "option-60"
+    }
+  }
+}

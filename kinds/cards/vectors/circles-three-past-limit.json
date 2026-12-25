@@ -1,0 +1,38 @@
+{
+  "description": "Three circles to 1000 told by their totals and the box's alone: too few givens for so many children, and the kind refuses the goal as past its limit of work.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "a",
+          "total": 620
+        },
+        {
+          "label": "b",
+          "total": 480
+        },
+        {
+          "label": "c",
+          "total": 350
+        }
+      ],
+      "outside": {
+        "total": 1000
+      }
+    },
+    "goal": {
+      "regions": ["in-1-2-3"]
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal",
+        "message": "a goal of parts past the limit of work"
+      }
+    ]
+  }
+}

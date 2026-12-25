@@ -4,7 +4,7 @@
 // lesson's, its next tap where the step shows the best path, the answer the tutor shows, the
 // tutor's highlights and the keys' cursor — each round its part at a distance of its own, so that
 // all show at once, the tags of the card chosen and of a card the tutor shows, the ticks and
-// crosses of the answer in the table's cells, the counts of two circles' parts the answer writes,
+// crosses of the answer in the table's cells, the counts of the circles' parts the answer writes,
 // and the solver's lines a lesson's step asks.
 
 import { canonicalKey } from "../../cores/key.js";
@@ -38,6 +38,8 @@ import {
   numberId,
   type RegionId,
   regionIn,
+  regionsOf,
+  totalId,
 } from "../../kinds/cards/scene.js";
 import { turn } from "../../kinds/cards/tiles.js";
 import type { Answers, Lesson } from "../../shell/widget.js";
@@ -54,8 +56,9 @@ import {
   tableCards,
 } from "./layout.js";
 import { type Device, describe, reckon } from "./picture.js";
-import { type Language, text } from "./text.js";
+import { type Language, text, type Words } from "./text.js";
 import { THING_SIZES } from "./things.js";
+import { THREE_SIZES } from "./three.js";
 
 /**
  * What a state holds chosen of what a tap chooses, each once, and the option whose count it has
@@ -168,13 +171,24 @@ export interface PanelPart {
   readonly outline?: readonly (readonly Point[])[];
 }
 
+/** A part of the circles by the labels of those it lies in and of those it does not. */
+function regionName(at: RegionId, labels: readonly string[], said: Words): string {
+  if (labels.length === 2 && regionsOf(2, true).includes(at)) {
+    return said.region(at as "in-1", labels[0] ?? "", labels[1] ?? "");
+  }
+  return said.regionOfThree(
+    labels.filter((_, i) => regionIn[at][i]),
+    labels.filter((_, i) => !regionIn[at][i]),
+  );
+}
+
 /**
  * Every part of the scene in its order, with its label and its box: a card and an option show
  * whether it is chosen, numbered or faded, the gap chosen for a tile as chosen and a gap a tile is
  * tried in as tried; a tile and its halves say the dots they show; a joint a tried tile breaks
- * shows it; a part of two circles or a circle's total the number filled in it, a part supposed its
- * count, and a circle a supposition breaks what its parts hold; every other part nothing of the
- * state.
+ * shows it; a part of the circles or a circle's total the number filled in it, a part supposed its
+ * count, and a circle or a total of parts a supposition breaks what its parts hold; every other
+ * part nothing of the state.
  */
 export function panelParts(
   scene: Scene,
@@ -250,12 +264,22 @@ export function panelParts(
         return `${set.label}: ${said.shows(set.total, undefined)}`;
       }
       case "region": {
-        const name = said.region(part.region, sets[0]?.label ?? "", sets[1]?.label ?? "");
+        const name = regionName(
+          part.region,
+          sets.map((set) => set.label),
+          said,
+        );
         const n = scene.circles?.regions.get(part.region);
         const shows = filled.has(part.region)
           ? undefined
           : (n ?? (slots.has(part.region) ? null : undefined));
         return shows === undefined ? name : `${name}: ${said.shows(shows, undefined)}`;
+      }
+      case "total": {
+        const total = scene.circles?.totals[part.total];
+        return total === undefined
+          ? part.id
+          : `${total.label}: ${said.shows(total.total, undefined)}`;
       }
       case "numbers":
         return said.numbers;
@@ -275,7 +299,7 @@ export function panelParts(
 
 /**
  * The parts a tap acts on: the card or the option it chooses, the gap and the tile of the box a
- * tile is laid by, the gap whose tile it turns, the option that tries a tile, the slot of two
+ * tile is laid by, the gap whose tile it turns, the option that tries a tile, the slot of the
  * circles and the number of their box it is filled with.
  */
 export const tapped =
@@ -357,8 +381,9 @@ export interface AnswerShown {
   /** The dots written on each hidden half, by the half's part: a "?" or every cloud. */
   readonly dots?: readonly { readonly half: string; readonly dots: number }[];
   /**
-   * The count of each part of two circles, and each circle's total, the scene does not tell and
-   * the answer finds, by the part's ID, and the total of the box round them as `outside`.
+   * The count of each part of the circles, each circle's total and each total of parts the scene
+   * does not tell and the answer finds, by the part's ID, and the total of the box round them as
+   * `outside`.
    */
   readonly regions?: readonly { readonly id: string; readonly n: number }[];
 }
@@ -374,7 +399,7 @@ export interface Showings {
 
 /**
  * The answer read off the scene, the cards that meet the goal — on a goal of counts, the cards it
- * counts numbered and the option of its answer; on a goal of parts of two circles, the counts it
+ * counts numbered and the option of its answer; on a goal of parts of the circles, the counts it
  * finds and the option of its answer — and a tick or a cross for each cell of the table by its
  * column's sign; none where the scene has no goal.
  */
@@ -422,8 +447,9 @@ function boundFound(
 
 /**
  * The counts an answer of a goal of parts finds, read off its witness: each part's the scene does
- * not tell, each circle's total not written where the witness tells every part inside it, and the
- * box's total asked where it tells every part. None where the givens leave the count open.
+ * not tell, each circle's total not written where the witness tells every part inside it, each
+ * total of parts asked where it tells every part it adds, and the box's total asked where it tells
+ * every part. None where the givens leave the count open.
  */
 export function regionsFound(
   scene: Scene,
@@ -442,14 +468,22 @@ export function regionsFound(
     const n = count(at);
     return known.get(at) === null && n !== null ? [{ id: at, n }] : [];
   });
-  const totals = circles.sets.flatMap((set, i) => {
-    if (typeof set.total === "number") return [];
-    const inside = parts.filter((at) => regionIn[at][i]).map((at) => known.get(at) ?? count(at));
+  const sumOf = (id: string, of: readonly RegionId[]) => {
+    const inside = of.map((at) => known.get(at) ?? count(at));
     if (inside.some((n) => n === null)) return [];
-    return [
-      { id: circleIds[i] as string, n: inside.reduce<number>((a, n) => a + (n as number), 0) },
-    ];
-  });
+    return [{ id, n: inside.reduce<number>((a, n) => a + (n as number), 0) }];
+  };
+  const totals = [
+    ...circles.sets.flatMap((set, i) =>
+      typeof set.total === "number"
+        ? []
+        : sumOf(
+            circleIds[i] as string,
+            parts.filter((at) => regionIn[at][i]),
+          ),
+    ),
+    ...circles.totals.flatMap((t, i) => (t.total === "?" ? sumOf(totalId(i), t.regions) : [])),
+  ];
   const all = parts.map((at) => known.get(at) ?? count(at));
   const whole =
     circles.outside?.total === "?" && all.every((n) => n !== null)
@@ -650,17 +684,22 @@ export function chosenTag(
  * How far out from its part each kind of mark is drawn, so that every one shows at once: the
  * answer within its card, inside the ring of the card chosen, which hugs the card's face; on a
  * tile, whose dots come within a fifth of a half of its edge, nearer that edge, clear of the dots,
- * so it stays off the cursor, the neighbours and the ID under a tile.
+ * so it stays off the cursor, the neighbours and the ID under a tile; on the least card, whose
+ * number fills it, along its edge.
  */
 const OUT: Readonly<Record<string, number>> = {
   answer: -4,
   ring: 1.5,
   "tile-answer": -2.5,
+  "least-answer": -0.5,
   cursor: 3,
   highlight: 6,
   lesson: 9,
   hint: 12,
 };
+
+/** The side of the least card, a number in a part of three circles on a phone. */
+const LEAST_CARD = THREE_SIZES.phone.item;
 
 /**
  * The rectangle a mark is drawn on, round its part's box, with its corners' radius: a card's or a
@@ -673,7 +712,8 @@ export function markBox(
   corner = 14,
   tile = false,
 ): Box & { readonly r: number } {
-  const out = OUT[tile && kind === "answer" ? "tile-answer" : kind] ?? 6;
+  const within = tile ? "tile-answer" : box.width <= LEAST_CARD ? "least-answer" : "answer";
+  const out = OUT[kind === "answer" ? within : kind] ?? 6;
   return {
     x: box.x - out,
     y: box.y - out,

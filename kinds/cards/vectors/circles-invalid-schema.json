@@ -1,5 +1,5 @@
 {
-  "description": "Two circles the reading refuses as their schema does: a label too long, a total of 101, a circle with no condition where the circles lay cards, a part no circle has, a fill of no slot and of a number twice, a goal of parts beside groups it ranges over; and a creature in the circles, which the schema cannot say.",
+  "description": "Two circles the reading refuses as their schema does: a label too long, a total of 1001, a circle with no condition where the circles lay cards, a part no circle has, a fill of no slot and of a number twice, a goal of parts beside groups it ranges over; and a creature in the circles, which the schema cannot say.",
   "scene": {
     "signs": [
       {
@@ -36,7 +36,7 @@
       "sets": [
         {
           "label": "a cat that is very very fluffy and old",
-          "total": 101
+          "total": 1001
         },
         {
           "label": "a dog",
@@ -79,7 +79,7 @@
       },
       {
         "path": "/circles/sets/0/total",
-        "message": "a whole number from 0 to 100"
+        "message": "a whole number from 0 to 1000"
       },
       {
         "path": "/circles/sets/0",

@@ -1,7 +1,7 @@
 // The panel of cards as SVG in the widget's document: the groups and their cards, each creature
 // drawn from its picture, each thing by the line's picture on its holder's backdrop with the number
 // a state writes on it or faded, each domino tile with its dots, a gap with the tile laid or tried
-// in it and the joints a tried tile breaks, two circles with their parts, labels, totals and slots
+// in it and the joints a tried tile breaks, circles with their parts, labels, totals and slots
 // and the box of numbers to fill them with, the counts a fork supposes in them and the circles they
 // break, the options as pills, the table of signs and the
 // hairlines between the sections; the card chosen ringed in blue with its tag; the gap or the slot
@@ -13,17 +13,17 @@
 // module lays what is the kind's own.
 import { brokenBy, filledOf, wayOf } from "../../kinds/cards/circles.js";
 import type { Move, Scene, State } from "../../kinds/cards/kind.js";
-import { type Card, type Half, isGap } from "../../kinds/cards/scene.js";
+import { type Card, type CircleId, type Half, isGap } from "../../kinds/cards/scene.js";
 import { halfId } from "../../kinds/cards/tiles.js";
 import type { Surface, View } from "../../shell/widget.js";
-import type { Box } from "../frame.js";
+import type { Box, Point } from "../frame.js";
 import { holderFigures } from "../holders.js";
 import { placed } from "../line/thing.js";
-import type { Aimed, StagePart } from "../panel.js";
+import type { StagePart } from "../panel.js";
 import { type Laid, PanelDrawing } from "../panelDrawing.js";
 import { layerKeeper, type Mark } from "../solver.js";
-import { brokenTag, type CirclesLaid, countBox, type TotalLaid } from "./circles.js";
-import { type Acted, act, aimed, fills } from "./gesture.js";
+import { brokenTag, type CirclesLaid, countBox, countSize, type TotalLaid } from "./circles.js";
+import { type Acted, act, aimed, fills, holds, type Target } from "./gesture.js";
 import { type LaidCard, type Layout, layout, partBoxes, type Text } from "./layout.js";
 import { creature, type Shape } from "./picture.js";
 import {
@@ -48,18 +48,19 @@ import {
 } from "./showing.js";
 import { refusal, text } from "./text.js";
 import { holderSizes, THING_SIZES, thingDrawn } from "./things.js";
+import { type PartsTotalLaid, totalPill, totalSize, totalTag } from "./three.js";
 import { halfFigures, split, type TileLaid, tileCorner } from "./tiles.js";
 
 type Seen = View<Scene, State, Move>;
 
-/** The gap chosen for a tile of the box, or the slot of two circles for a number, by its ID. */
+/** The gap chosen for a tile of the box, or the slot of the circles for a number, by its ID. */
 type Chosen = string;
 
 /** How far outside a circle its ring stands where a supposition breaks it. */
 const BREAK_OUT = 4;
 
 export class CardsDrawing
-  extends PanelDrawing<Scene, State, Move, Layout, Aimed, Chosen>
+  extends PanelDrawing<Scene, State, Move, Layout, Target, Chosen>
   implements Showings
 {
   readonly #solver: HTMLElement;
@@ -106,8 +107,12 @@ export class CardsDrawing
     return partBoxes(l);
   }
 
-  protected reach(view: Seen, l: Layout): readonly Aimed[] {
+  protected reach(view: Seen, l: Layout): readonly Target[] {
     return aimed(view.scene, l);
+  }
+
+  protected override holds(target: Target, p: Point): boolean {
+    return holds(target, p);
   }
 
   // The tile's move just played keeps the gap chosen, which the new state let go.
@@ -133,7 +138,7 @@ export class CardsDrawing
     if (!this.letGo()) this.refuse("");
   }
 
-  protected entered(view: Seen, _l: Layout, target: Aimed): void {
+  protected entered(view: Seen, _l: Layout, target: Target): void {
     this.#act(act(view.scene, view.state, this.chosen, target.id), fills(view.scene));
   }
 
@@ -221,6 +226,7 @@ export class CardsDrawing
       );
     }
     if (l.circles !== null) out.push(this.#circles(scene, state, chosen, l.circles));
+    out.push(...l.totals.map((total) => this.#partsTotal(scene, state, total, l)));
     for (const group of l.groups) {
       if (group.backdrop !== null && group.holder !== null) {
         const back = this.el("g", `holder ${group.holder}`, {});
@@ -334,7 +340,7 @@ export class CardsDrawing
         out.push(g);
       }
     }
-    if (l.circles !== null) out.push(...this.#regionsAnswer(l.circles));
+    if (l.circles !== null) out.push(...this.#regionsAnswer(l.circles, l));
     const answered = tilesAnswerLaid(scene, l, this.#answer);
     out.push(...this.#tilesAnswer(answered, l));
     for (const option of l.options) {
@@ -430,8 +436,8 @@ export class CardsDrawing
     return out;
   }
 
-  // Two circles, back to front: the box round them and its label, each part a tap chooses shaded
-  // where chosen, the two rings, their labels, and each total, count, "?" and slot with the number
+  // The circles, back to front: the box round them and its label, each part a tap chooses shaded
+  // where chosen, the rings, their labels, and each total, count, "?" and slot with the number
   // filled in it, the slot chosen on the marks' violet; the counts supposed, dashed in their parts,
   // and each circle, or the box, they break ringed in red, a tag over its total saying what its
   // parts hold: a supposition's break, never a verdict.
@@ -485,7 +491,7 @@ export class CardsDrawing
             text: String(shows),
             x: total.box.x + total.box.width / 2,
             y: total.box.y + total.box.height / 2,
-            size: c.size.count,
+            size: fillable ? countSize(shows, c.size.count) : c.size.count,
             anchor: "middle",
           }),
         );
@@ -514,7 +520,7 @@ export class CardsDrawing
             text: String(count),
             x: box.x + box.width / 2,
             y: box.y + box.height / 2,
-            size: c.size.count,
+            size: countSize(count, c.size.count),
             anchor: "middle",
           }),
         );
@@ -523,8 +529,15 @@ export class CardsDrawing
     }
     const said = text(this.lang);
     for (const broken of brokenBy(scene, way)) {
+      // A total of parts is ringed where it lies, under the circles.
+      const id = broken.id;
+      if (id !== "outside" && !c.circles.some((one) => one.id === id)) continue;
       const circle = c.circles.find((one) => one.id === broken.id);
-      const tag = brokenTag(c, broken, said.holds(broken.holds, broken.total));
+      const tag = brokenTag(
+        c,
+        { id: id as CircleId | "outside" },
+        said.holds(broken.holds, broken.total),
+      );
       const b = this.el("g", "broken", { "data-part": broken.id });
       b.append(
         circle === undefined
@@ -542,9 +555,42 @@ export class CardsDrawing
     return g;
   }
 
-  // The counts the tutor's answer finds in the parts of two circles and their totals, in the
+  // A total of some parts together under the circles: its words and its number or "?", ringed in
+  // the break's red where a supposition breaks it, a tag over the number saying what its parts
+  // hold.
+  #partsTotal(scene: Scene, state: State, laid: PartsTotalLaid, l: Layout): SVGElement {
+    const g = this.el("g", "parts-total", { "data-part": laid.id });
+    const { box, shows } = laid.total;
+    g.append(
+      ...laid.label.map((t) => this.#text(t)),
+      this.#text({
+        look: "count",
+        text: String(shows),
+        x: box.x,
+        y: box.y + box.height / 2,
+        size: totalSize(l.device),
+        anchor: "start",
+      }),
+    );
+    const answered = (this.#answer?.regions ?? []).length > 0;
+    const way = answered ? null : wayOf(scene.circles, state.supposed);
+    const broken = brokenBy(scene, way).find((one) => one.id === laid.id);
+    if (broken !== undefined) {
+      const tag = totalTag(laid, text(this.lang).holds(broken.holds, broken.total), l.device);
+      const b = this.el("g", "broken", {});
+      b.append(
+        this.rect("break", laid.box, 8),
+        this.rect("broken-tag", tag.box, tag.box.height / 2),
+        this.#text(tag.text),
+      );
+      g.append(b);
+    }
+    return g;
+  }
+
+  // The counts the tutor's answer finds in the parts of the circles and their totals, in the
   // solver's green over the slot or the "?" there, until the next reply.
-  #regionsAnswer(c: CirclesLaid): SVGElement[] {
+  #regionsAnswer(c: CirclesLaid, l: Layout): SVGElement[] {
     const boxes = new Map<string, Box>([
       ...(c.outside?.total == null ? [] : [["outside", c.outside.total.box] as const]),
       ...c.circles.flatMap((circle) =>
@@ -552,15 +598,17 @@ export class CardsDrawing
       ),
       ...c.regions.map((region) => [region.id, region.written?.box ?? region.box] as const),
     ]);
+    const ofParts = new Map(l.totals.map((total) => [total.id, total] as const));
     return (this.#answer?.regions ?? []).flatMap(({ id, n }) => {
-      const box = boxes.get(id);
+      const total = ofParts.get(id);
+      const box = total === undefined ? boxes.get(id) : totalPill(total, n, l.device);
       if (box === undefined) return [];
       const g = this.el("g", "answer-number", {});
       const pill = {
         x: box.x + box.width / 2 - Math.max(box.width, 24) / 2,
-        y: box.y + box.height / 2 - 14,
+        y: box.y + box.height / 2 - Math.min(14, box.height / 2),
         width: Math.max(box.width, 24),
-        height: 28,
+        height: Math.min(28, box.height),
       };
       g.append(
         this.rect("answer-pill", pill, 14),
@@ -569,7 +617,7 @@ export class CardsDrawing
           text: String(n),
           x: pill.x + pill.width / 2,
           y: pill.y + pill.height / 2,
-          size: c.size.count,
+          size: total !== undefined ? totalSize(l.device) : countSize(n, c.size.count),
           anchor: "middle",
         }),
       );

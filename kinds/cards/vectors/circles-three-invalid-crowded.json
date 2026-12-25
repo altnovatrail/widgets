@@ -1,0 +1,142 @@
+{
+  "description": "Four numbers in two of the three circles, one more than a phone's part lays there, and a number outside all three with no box round them.",
+  "scene": {
+    "signs": [
+      {
+        "id": "even",
+        "label": "even",
+        "values": [
+          {
+            "id": "yes",
+            "label": "even"
+          },
+          {
+            "id": "no",
+            "label": "odd"
+          }
+        ]
+      },
+      {
+        "id": "three",
+        "label": "a multiple of 3",
+        "values": [
+          {
+            "id": "yes",
+            "label": "a multiple of 3"
+          },
+          {
+            "id": "no",
+            "label": "no multiple of 3"
+          }
+        ]
+      },
+      {
+        "id": "big",
+        "label": "more than 12",
+        "values": [
+          {
+            "id": "yes",
+            "label": "more than 12"
+          },
+          {
+            "id": "no",
+            "label": "12 or less"
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "numbers",
+        "cards": [
+          {
+            "id": "n1",
+            "number": 1,
+            "signs": {
+              "even": "no",
+              "three": "no",
+              "big": "no"
+            }
+          },
+          {
+            "id": "n14",
+            "number": 14,
+            "signs": {
+              "even": "yes",
+              "three": "no",
+              "big": "yes"
+            }
+          },
+          {
+            "id": "n16",
+            "number": 16,
+            "signs": {
+              "even": "yes",
+              "three": "no",
+              "big": "yes"
+            }
+          },
+          {
+            "id": "n20",
+            "number": 20,
+            "signs": {
+              "even": "yes",
+              "three": "no",
+              "big": "yes"
+            }
+          },
+          {
+            "id": "n22",
+            "number": 22,
+            "signs": {
+              "even": "yes",
+              "three": "no",
+              "big": "yes"
+            }
+          }
+        ]
+      }
+    ],
+    "circles": {
+      "sets": [
+        {
+          "label": "even",
+          "of": {
+            "sign": "even",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "a multiple of 3",
+          "of": {
+            "sign": "three",
+            "is": "yes"
+          }
+        },
+        {
+          "label": "more than 12",
+          "of": {
+            "sign": "big",
+            "is": "yes"
+          }
+        }
+      ],
+      "cards": "numbers"
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/circles/cards",
+        "message": "a card outside all three circles, n1, needs the box round them"
+      },
+      {
+        "path": "/circles/cards",
+        "message": "at most 3 cards in a part, not 4 in in-1-3"
+      }
+    ]
+  }
+}

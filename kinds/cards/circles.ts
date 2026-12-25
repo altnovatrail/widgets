@@ -1,44 +1,63 @@
-// Two circles of the kind cards: the part each card of the circles' group lies in, by its signs;
-// what the scene refuses of them once the cards are laid; the numbers a state fills in the parts
-// and the circles' totals; the circles a way a fork supposes leaves off their totals; and the goal
-// of the count in some parts, found on the core of constraints — a part's count a variable, each
-// total given a sum of the parts it holds —, so that the middle follows from the totals as a child
-// finds it, or the givens leave it open.
-import { constraintsLimit, derive, type Problem, solve, tell } from "../../cores/constraints.js";
+// The circles of the kind cards, two or three: the part each card of the circles' group lies in, by
+// its signs; what the scene refuses of them once the cards are laid; the numbers a state fills in
+// the parts and the circles' totals; the totals a way a fork supposes does not add up to; and the
+// goal of the count in some parts, found on the core of constraints — a part's count a variable,
+// each total told a sum of the parts it holds —, so that the middle follows from the totals as a
+// child finds it, or the givens leave it open.
+import {
+  type Constraint,
+  constraintsLimit,
+  derive,
+  type Problem,
+  solve,
+  type Term,
+  tell,
+} from "../../cores/constraints.js";
 import { isObject, pointer } from "../../cores/json.js";
 import { canonicalKey } from "../../cores/key.js";
 import type { Json, SceneError } from "../../cores/kind.js";
+import { reducedOf } from "../balance/reduced.js";
 import { holds } from "./counts.js";
 import {
   type Card,
+  type CircleId,
   type Circles,
   circleIds,
+  commonCount,
   type Goal,
-  maxCount,
   maxInRegion,
+  maxInThree,
   type RegionId,
-  regionIds,
   regionIn,
+  regionsOf,
   type Scene,
   type Total,
+  totalId,
   type Way,
 } from "./scene.js";
 
-/** The goal of the count in parts of two circles. */
+/** The goal of the count in parts of the circles. */
 export type RegionsGoal = Extract<Goal, { readonly regions: readonly RegionId[] }>;
 
-/** Whether a goal is one of the count in parts of two circles. */
+/** Whether a goal is one of the count in parts of the circles. */
 export const isRegionsGoal = (goal: Goal | null): goal is RegionsGoal =>
   goal !== null && "regions" in goal;
 
 /** The parts the circles have, in their order: the part outside only where a box is round them. */
 export const partsOf = (circles: Circles): readonly RegionId[] =>
-  regionIds.filter((id) => id !== "out" || circles.outside !== null);
+  regionsOf(circles.sets.length, circles.outside !== null);
 
 /** The part a card lies in: inside each circle whose condition its signs meet, and in no other. */
 export function regionOf(circles: Circles, card: Pick<Card, "signs">): RegionId {
-  const [a, b] = circles.sets.map((set) => holds(card, set.of));
-  return a ? (b ? "in-1-2" : "in-1") : b ? "in-2" : "out";
+  const within = circles.sets.map((set) => holds(card, set.of));
+  const parts = regionsOf(circles.sets.length, true);
+  return parts.find((at) => within.every((is, i) => regionIn[at][i] === is)) as RegionId;
+}
+
+/** The most cards a part of the circles holds, as many as a phone's part lays. */
+export function mostIn(circles: Pick<Circles, "sets">, at: RegionId): number {
+  if (circles.sets.length === 2) return maxInRegion;
+  return regionIn[at].filter(Boolean).length > 1 ? maxInThree.shared : maxInThree.alone;
 }
 
 /** The cards of the circles' group in each part they lie in, in the scene's order. */
@@ -55,9 +74,9 @@ export function laidIn(scene: Pick<Scene, "groups" | "circles">): ReadonlyMap<Re
 }
 
 /**
- * What the circles refuse once their cards are laid: a card outside both with no box round them;
- * more cards in a part than a phone's part lays; a count written in a part that holds cards; a
- * slot to fill that holds cards, a count or a total already; a part a tap both chooses and fills;
+ * What the circles refuse once their cards are laid: a card outside them all with no box round
+ * them; more cards in a part than a phone's part lays; a count written in a part that holds cards;
+ * a slot to fill that holds cards, a count or a total already; a part a tap both chooses and fills;
  * and a part supposed that holds cards, a count or a slot.
  */
 export function circlesErrors(scene: Scene): SceneError[] {
@@ -69,14 +88,15 @@ export function circlesErrors(scene: Scene): SceneError[] {
   if (circles.outside === null && outside.length > 0) {
     errors.push({
       path: "/circles/cards",
-      message: `a card outside both circles, ${outside[0]?.id}, needs the box round them`,
+      message: `a card outside ${circles.sets.length === 2 ? "both" : "all three"} circles, ${outside[0]?.id}, needs the box round them`,
     });
   }
   for (const [at, cards] of laid) {
-    if (cards.length > maxInRegion) {
+    const most = mostIn(circles, at);
+    if (cards.length > most) {
       errors.push({
         path: "/circles/cards",
-        message: `at most ${maxInRegion} cards in a part, not ${cards.length} in ${at}`,
+        message: `at most ${most} cards in a part, not ${cards.length} in ${at}`,
       });
     }
     if (circles.regions.has(at)) {
@@ -88,8 +108,8 @@ export function circlesErrors(scene: Scene): SceneError[] {
   }
   circles.fill?.at.forEach((slot, i) => {
     const path = pointer(pointer("/circles/fill", "at"), i);
-    const set = slot === "circle-1" ? 0 : slot === "circle-2" ? 1 : null;
-    if (set !== null) {
+    const set = (circleIds as readonly string[]).indexOf(slot);
+    if (set !== -1) {
       if (typeof circles.sets[set]?.total === "number") {
         errors.push({ path, message: "a circle whose total is not written" });
       }
@@ -131,17 +151,18 @@ export function wayOf(circles: Circles | null, value: unknown): Way | null {
   return circles.suppose.find((way) => canonicalKey(way as Json) === key) ?? null;
 }
 
-/** A total the parts supposed do not add up to: a circle's, or the box's, `outside`. */
+/** A total the parts supposed do not add up to: a circle's, some parts' together, or the box's, `outside`. */
 export interface Broken {
-  readonly id: "circle-1" | "circle-2" | "outside";
+  readonly id: CircleId | `total-${number}` | "outside";
   /** What its parts hold together, and the total the scene gives it. */
   readonly holds: number;
   readonly total: number;
 }
 
 /**
- * The totals a way breaks: each circle, and the box round them, whose parts the scene and the way
- * tell together, and whose sum is not its total given. One with a part neither tells is not broken.
+ * The totals a way breaks: each circle, the parts a total adds, and the box round them, whose parts
+ * the scene and the way tell together, and whose sum is not its total given. One with a part
+ * neither tells is not broken.
  */
 export function brokenBy(scene: Pick<Scene, "groups" | "circles">, way: Way | null): Broken[] {
   const circles = scene.circles;
@@ -166,6 +187,7 @@ export function brokenBy(scene: Pick<Scene, "groups" | "circles">, way: Way | nu
         parts.filter((at) => regionIn[at][i]),
       ),
     ),
+    ...circles.totals.flatMap((t, i) => off(totalId(i), t.total, t.regions)),
     ...off("outside", circles.outside?.total, parts),
   ];
 }
@@ -196,45 +218,137 @@ export function knownCounts(
 
 /**
  * The problem of the core of constraints the circles make: a variable for each part, in their
- * order, its count where the scene tells it, else any from 0 to 100; a sum for each total given, of
- * the parts inside its circle, or of every part for the box round them; and, where the goal adds
- * two parts or more, a variable more for their count together, equal to their sum.
+ * order, its count where the scene tells it, else any from 0 to 100, or to the greatest number told
+ * where one is more; a sum for each total told, of the parts inside its circle, of the parts it
+ * adds, or of every part for the box round them; and, where the goal adds two parts or more, a
+ * variable more for their count together, equal to their sum. Three circles, totals of parts and
+ * counts past 100 take the sums solved for each other too, and no count the sums leave no room
+ * for: a search over the parts they share would pass the core's limit.
  */
 export function circlesProblem(
   scene: Pick<Scene, "groups" | "circles">,
   goal: RegionsGoal,
-): { readonly problem: Problem; readonly asked: number; readonly parts: readonly RegionId[] } {
+): {
+  readonly problem: Problem;
+  readonly asked: number;
+  readonly parts: readonly RegionId[];
+  /** Whether the sums are solved for each other and the counts they leave no room for taken off. */
+  readonly eased: boolean;
+} {
   const circles = scene.circles as Circles;
   const parts = partsOf(circles);
   const known = knownCounts(scene);
-  const any = Array.from({ length: maxCount + 1 }, (_, n) => n);
+  const told: { readonly variables: readonly number[]; readonly total: number }[] = [];
+  const tell = (total: Total | undefined, of: (at: RegionId) => boolean) => {
+    if (typeof total !== "number") return;
+    told.push({ variables: parts.flatMap((at, v) => (of(at) ? [v] : [])), total });
+  };
+  circles.sets.forEach((set, i) => {
+    tell(set.total, (at) => regionIn[at][i] === true);
+  });
+  for (const t of circles.totals) tell(t.total, (at) => t.regions.includes(at));
+  tell(circles.outside?.total, () => true);
+  const counts = [...known.values()].flatMap((n) => (n === null ? [] : [n]));
+  const most = Math.max(commonCount, ...told.map(({ total }) => total), ...counts);
+  const any = Array.from({ length: most + 1 }, (_, n) => n);
   const domains: number[][] = parts.map((at) => {
     const n = known.get(at);
     return n === null || n === undefined ? any : [n];
   });
-  const constraints: Problem["constraints"][number][] = [];
-  circles.sets.forEach((set, i) => {
-    if (typeof set.total !== "number") return;
-    const inside = parts.flatMap((at, v) => (regionIn[at][i] ? [v] : []));
-    constraints.push({ kind: "sum", variables: inside, total: set.total });
-  });
-  const whole = circles.outside?.total;
-  if (typeof whole === "number") {
-    constraints.push({ kind: "sum", variables: parts.map((_, v) => v), total: whole });
-  }
+  const constraints: Problem["constraints"][number][] = told.map((sum) => ({
+    kind: "sum",
+    ...sum,
+  }));
   const added = goal.regions.map((at) => parts.indexOf(at));
-  if (added.length === 1) {
-    return { problem: { domains, constraints }, asked: added[0] as number, parts };
+  const linear = (terms: readonly Term[], total: number) =>
+    ({ kind: "linear", terms, relation: "equal", total }) as const;
+  const equations = told.map(({ variables, total }) =>
+    linear(
+      variables.map((variable) => ({ variable, factor: 1 })),
+      total,
+    ),
+  );
+  let asked = added[0] as number;
+  if (added.length > 1) {
+    asked = domains.length;
+    domains.push(Array.from({ length: most * added.length + 1 }, (_, n) => n));
+    const sum = linear(
+      [{ variable: asked, factor: 1 }, ...added.map((variable) => ({ variable, factor: -1 }))],
+      0,
+    );
+    constraints.push(sum);
+    equations.push(sum);
   }
-  const asked = domains.length;
-  domains.push(Array.from({ length: maxCount * added.length + 1 }, (_, n) => n));
-  constraints.push({
-    kind: "linear",
-    terms: [{ variable: asked, factor: 1 }, ...added.map((variable) => ({ variable, factor: -1 }))],
-    relation: "equal",
-    total: 0,
-  });
-  return { problem: { domains, constraints }, asked, parts };
+  if (circles.sets.length === 2 && circles.totals.length === 0 && most <= commonCount) {
+    return { problem: { domains, constraints }, asked, parts, eased: false };
+  }
+  const solved = solvedBackward(equations, domains.length);
+  return {
+    problem: { domains: narrowed(domains, solved), constraints: [...constraints, ...solved] },
+    asked,
+    parts,
+    eased: true,
+  };
+}
+
+/** An equation of the core: its terms add up to its total. */
+interface Equation {
+  readonly kind: "linear";
+  readonly terms: readonly Term[];
+  readonly relation: "equal";
+  readonly total: number;
+}
+
+const isEquation = (constraint: Constraint): constraint is Equation =>
+  constraint.kind === "linear" && constraint.relation === "equal";
+
+const equationsOf = (problem: Problem): readonly Equation[] =>
+  problem.constraints.filter(isEquation);
+
+/**
+ * The equations solved for each other, a variable told by those before it: the core gives the
+ * variables their values in their order, so what the first leave to the last needs no trying. A
+ * variable the equations tell stands by itself.
+ */
+function solvedBackward(equations: readonly Equation[], variables: number): readonly Equation[] {
+  const turned = (all: readonly Equation[]) =>
+    all.map((equation) => ({
+      ...equation,
+      terms: equation.terms.map((t) => ({ ...t, variable: variables - 1 - t.variable })),
+    }));
+  return turned(reducedOf(turned(equations), variables).filter(isEquation));
+}
+
+/**
+ * The domains with no value an equation leaves no room for, whatever the others take between their
+ * least and their greatest, until none goes. A domain of no value is left as it was: the core finds
+ * that no values agree.
+ */
+function narrowed(domains: Problem["domains"], equations: readonly Equation[]): number[][] {
+  const kept = domains.map((domain) => [...domain]);
+  const ends = (t: Term): readonly [number, number] => {
+    const domain = kept[t.variable] as number[];
+    const [a, b] = [(domain[0] as number) * t.factor, (domain.at(-1) as number) * t.factor];
+    return a < b ? [a, b] : [b, a];
+  };
+  let less = true;
+  while (less) {
+    less = false;
+    for (const { terms, total } of equations) {
+      for (const t of terms) {
+        const others = terms.filter((other) => other !== t).map(ends);
+        const least = total - others.reduce((sum, [, most]) => sum + most, 0);
+        const most = total - others.reduce((sum, [low]) => sum + low, 0);
+        const domain = kept[t.variable] as number[];
+        const next = domain.filter((n) => n * t.factor >= least && n * t.factor <= most);
+        if (next.length > 0 && next.length < domain.length) {
+          kept[t.variable] = next;
+          less = true;
+        }
+      }
+    }
+  }
+  return kept;
 }
 
 /** The answer of a goal of parts: its count, or two counts the givens leave open, and its witness. */
@@ -258,7 +372,7 @@ export function circlesAnswer(
   scene: Pick<Scene, "groups" | "circles">,
   goal: RegionsGoal,
 ): RegionsAnswer {
-  const { problem, asked, parts } = circlesProblem(scene, goal);
+  const { problem, asked, parts, eased } = circlesProblem(scene, goal);
   const regionsOf = (values: readonly (readonly number[])[]): Json =>
     Object.fromEntries(
       parts.map((at, v) => [at, values[v]?.length === 1 ? (values[v]?.[0] ?? null) : null]),
@@ -282,6 +396,7 @@ export function circlesAnswer(
       witness: { regions: regionsOf(best.map((n) => [n])), bound: goal.bound },
     };
   }
+  if (eased) return askedOf(problem, asked, regionsOf);
   const told = tell(problem, { variable: asked }, constraintsLimit);
   if ("undecided" in told) return { refused: "a goal of parts past the limit of work" };
   if (told.outcome === "none") return { refused: "givens that no count of the parts agrees with" };
@@ -294,6 +409,45 @@ export function circlesAnswer(
   const derived = derive(problem, constraintsLimit);
   const regions = "undecided" in derived ? regionsOf([]) : regionsOf(derived.domains);
   return { value: told.value, witness: { regions } };
+}
+
+/**
+ * The answer of an eased problem with no bound: a first way of filling the parts, and for the
+ * count asked, then for each part, a way that gives it another count, by a search with that one
+ * count taken off. The derivation by steps, which `tell` works out besides, tries every count of
+ * the parts left open and would pass the limit where few are told.
+ */
+function askedOf(
+  problem: Problem,
+  asked: number,
+  regionsOf: (values: readonly (readonly number[])[]) => Json,
+): RegionsAnswer {
+  let work = 0;
+  const past: { readonly refused: string } = { refused: "a goal of parts past the limit of work" };
+  const search = (domains: Problem["domains"]) => {
+    if (work > constraintsLimit) return undefined;
+    const solved = solve({ ...problem, domains }, constraintsLimit - work);
+    work += solved.work;
+    return "undecided" in solved ? undefined : (solved.solutions[0] ?? null);
+  };
+  const first = search(problem.domains);
+  if (first === undefined) return past;
+  if (first === null) return { refused: "givens that no count of the parts agrees with" };
+  /** A way that gives a variable another count; null for none, undefined past the limit. */
+  const another = (at: number) => {
+    const domains = problem.domains.map((domain, v) =>
+      v === at ? domain.filter((n) => n !== first[at]) : domain,
+    );
+    return domains[at]?.length === 0 ? null : search(narrowed(domains, equationsOf(problem)));
+  };
+  const other = another(asked);
+  if (other === undefined) return past;
+  if (other !== null) {
+    return { untold: true, witness: { counts: [first[asked] as number, other[asked] as number] } };
+  }
+  // A part whose other counts pass the limit is not told, as one the ways leave open.
+  const told = first.map((n, v) => (another(v) === null ? [n] : []));
+  return { value: first[asked] as number, witness: { regions: regionsOf(told) } };
 }
 
 /** A circle's slot by its index, or a part, as the state fills it. */

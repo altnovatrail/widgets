@@ -1,0 +1,117 @@
+{
+  "description": "A circle's own part: 32 play chess, 5 of them with draughts alone, 9 with go alone and 6 with both, so 12 play only chess.",
+  "scene": {
+    "circles": {
+      "sets": [
+        {
+          "label": "chess",
+          "total": 32
+        },
+        {
+          "label": "draughts"
+        },
+        {
+          "label": "go"
+        }
+      ],
+      "regions": {
+        "in-1": "?",
+        "in-1-2": 5,
+        "in-1-3": 9,
+        "in-1-2-3": 6
+      },
+      "fill": {
+        "at": ["in-1"],
+        "numbers": [12, 18, 26]
+      }
+    },
+    "goal": {
+      "regions": ["in-1"]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 18
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 18
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 12
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 12
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 12
+          }
+        },
+        "state": {
+          "chosen": [],
+          "filled": {
+            "in-1": 12
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "in-1",
+            "number": 12
+          }
+        },
+        "state": {
+          "chosen": []
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "regions": {
+        "in-1": 12,
+        "in-1-2": 5,
+        "in-2": null,
+        "in-1-3": 9,
+        "in-1-2-3": 6,
+        "in-2-3": null,
+        "in-3": null
+      }
+    }
+  }
+}

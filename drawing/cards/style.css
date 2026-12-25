@@ -2,7 +2,7 @@
    by the shared look of a creature of `drawing/creatures.css`, a card of a task in its
    frame, the card chosen ringed in blue with its tag, a thing painted by the shared look of a thing
    of `drawing/things.css` on its holder's light backdrop of `drawing/holders.css`, with its number
-   or faded, two circles with their parts and slots, the options as pills, the table of signs, and the marks of a lesson's step, the tutor
+   or faded, circles with their parts and slots, the options as pills, the table of signs, and the marks of a lesson's step, the tutor
    and the keys, in the light theme and the dark one, which init and settings choose by data-theme
    on the root. No font is fetched: the system's own faces serve. */
 @import "../things.css";
@@ -27,6 +27,7 @@
   --grid: #d3dae5;
   --sheet-frame: #b8c2d1;
   --violet: #6844d4;
+  --third: #0e8f8f;
   --green: #1d7a52;
   --on-green: #ffffff;
   --amber: #d9881a;
@@ -63,6 +64,7 @@
   --grid: #3e4743;
   --sheet-frame: #56606a;
   --violet: #a98cff;
+  --third: #45c4c0;
   --green: #3fae7a;
   --on-green: #0f1d16;
   --amber: #ffb04a;
@@ -224,7 +226,7 @@ body {
   stroke: var(--break);
   stroke-width: 2.5;
 }
-/* Two circles: the box round them hairlined, each ring in a colour of its own, a part a tap
+/* Circles: the box round them hairlined, each ring in a colour of its own, a part a tap
    chooses shaded blue where chosen, a total or a count written in ink, a slot to fill dashed with
    the number filled in it blue, and the slot chosen for a number on the marks' violet. A number
    card in a part shows its number on a thing's small card. */
@@ -234,7 +236,8 @@ body {
   stroke-width: 1.5;
 }
 .circles .ring-circle-1,
-.circles .ring-circle-2 {
+.circles .ring-circle-2,
+.circles .ring-circle-3 {
   fill: none;
   stroke-width: 2;
 }
@@ -243,6 +246,13 @@ body {
 }
 .circles .ring-circle-2 {
   stroke: var(--amber);
+}
+.circles .ring-circle-3 {
+  stroke: var(--third);
+}
+/* A total of some parts together: its words and its number, with no ground: no pill to tap. */
+.parts-total .total-words {
+  fill: var(--ink);
 }
 .circles .region {
   fill: transparent;
@@ -254,7 +264,8 @@ body {
   fill: var(--ink);
   font-weight: 600;
 }
-.circles .count {
+.circles .count,
+.parts-total .count {
   fill: var(--ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -286,12 +297,14 @@ body {
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
-.circles .broken-tag {
+.circles .broken-tag,
+.parts-total .broken-tag {
   fill: var(--card);
   stroke: var(--break);
   stroke-width: 1.5;
 }
-.circles .broken-words {
+.circles .broken-words,
+.parts-total .broken-words {
   fill: var(--break);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
