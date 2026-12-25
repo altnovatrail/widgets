@@ -1,8 +1,16 @@
 {
-  "description": "The Riddle of the fourth year's lesson of matchsticks: 1 + 1 = 0 with two sticks moved is 7 - 1 = 6, the plus's upright stick on the 1 and one stick moved inside the 0. The other two sums are true and take another count of sticks.",
+  "description": "The Riddle of the fourth year's lesson of matchsticks: 1 + 1 = 0 with two sticks moved is 7 - 1 = 6, the plus's upright stick on the 1 and one stick moved inside the 0. Two of the other sums are true and take another count of sticks, and 7 - 1 = 9 is two sticks away and false.",
   "scene": {
     "text": "1+1=0",
     "box": [
+      {
+        "id": "eight",
+        "sum": "7+1=8"
+      },
+      {
+        "id": "nine",
+        "sum": "7-1=9"
+      },
       {
         "id": "seven",
         "sum": "7-1=6"
@@ -10,14 +18,9 @@
       {
         "id": "one",
         "sum": "1-1=0"
-      },
-      {
-        "id": "eight",
-        "sum": "7+1=8"
       }
     ],
     "operations": {
-      "suppose": {},
       "choose": {}
     },
     "goal": {
@@ -27,7 +30,6 @@
   "seed": "0",
   "start": {
     "state": {
-      "supposed": null,
       "chosen": null
     },
     "goal": false
@@ -36,33 +38,19 @@
     [
       {
         "move": {
-          "suppose": {
-            "sticks": [
-              {
-                "from": "s2:upright",
-                "to": "s1:top"
-              },
-              {
-                "from": "s5:upper-right",
-                "to": "s5:middle"
-              }
-            ]
-          }
+          "choose": "eight"
         },
         "state": {
-          "supposed": {
-            "sticks": [
-              {
-                "from": "s2:upright",
-                "to": "s1:top"
-              },
-              {
-                "from": "s5:upper-right",
-                "to": "s5:middle"
-              }
-            ]
-          },
-          "chosen": null
+          "chosen": "eight"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "nine"
+        },
+        "state": {
+          "chosen": "nine"
         },
         "goal": false
       },
@@ -71,18 +59,6 @@
           "choose": "one"
         },
         "state": {
-          "supposed": {
-            "sticks": [
-              {
-                "from": "s2:upright",
-                "to": "s1:top"
-              },
-              {
-                "from": "s5:upper-right",
-                "to": "s5:middle"
-              }
-            ]
-          },
           "chosen": "one"
         },
         "goal": false
@@ -92,18 +68,6 @@
           "choose": "seven"
         },
         "state": {
-          "supposed": {
-            "sticks": [
-              {
-                "from": "s2:upright",
-                "to": "s1:top"
-              },
-              {
-                "from": "s5:upper-right",
-                "to": "s5:middle"
-              }
-            ]
-          },
           "chosen": "seven"
         },
         "goal": true

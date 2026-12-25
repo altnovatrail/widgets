@@ -1,19 +1,19 @@
 {
-  "description": "The Fork of the fourth year's lesson of matchsticks: 3 + 3 = 2 with two sticks moved is 3 - 3 = 0. 3 + 3 = 6 is true, but its 6 takes a stick more than the 2 has, laid as a stick added; the option's reading lies over the text.",
+  "description": "The Fork of the fourth year's lesson of matchsticks: 3 + 3 = 2 with two sticks moved is 3 - 3 = 0. 3 + 3 = 6 is true, but its 6 takes a stick more than the 2 has, laid as a stick added; 3 + 3 = 5 moves two sticks inside the 2 and is false. Each option's reading lies over the text.",
   "scene": {
     "text": "3+3=2",
     "box": [
-      {
-        "id": "zero",
-        "sum": "3-3=0"
-      },
       {
         "id": "six",
         "sum": "3+3=6"
       },
       {
-        "id": "eight",
-        "sum": "8-3=5"
+        "id": "zero",
+        "sum": "3-3=0"
+      },
+      {
+        "id": "five",
+        "sum": "3+3=5"
       }
     ],
     "operations": {
@@ -91,11 +91,11 @@
           "suppose": {
             "sticks": [
               {
-                "from": "s5:middle",
+                "from": "s2:upright",
                 "to": "s5:upper-left"
               },
               {
-                "from": "s2:upright",
+                "from": "s5:middle",
                 "to": "s5:lower-right"
               }
             ]
@@ -105,11 +105,11 @@
           "supposed": {
             "sticks": [
               {
-                "from": "s5:middle",
+                "from": "s2:upright",
                 "to": "s5:upper-left"
               },
               {
-                "from": "s2:upright",
+                "from": "s5:middle",
                 "to": "s5:lower-right"
               }
             ]
@@ -126,11 +126,11 @@
           "supposed": {
             "sticks": [
               {
-                "from": "s5:middle",
+                "from": "s2:upright",
                 "to": "s5:upper-left"
               },
               {
-                "from": "s2:upright",
+                "from": "s5:middle",
                 "to": "s5:lower-right"
               }
             ]
@@ -138,6 +138,61 @@
           "chosen": "zero"
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:lower-left",
+                "to": "s5:lower-right"
+              }
+            ]
+          }
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:lower-left",
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "five"
+        },
+        "state": {
+          "supposed": {
+            "sticks": [
+              {
+                "from": "s5:upper-right",
+                "to": "s5:upper-left"
+              },
+              {
+                "from": "s5:lower-left",
+                "to": "s5:lower-right"
+              }
+            ]
+          },
+          "chosen": "five"
+        },
+        "goal": false
       }
     ],
     [

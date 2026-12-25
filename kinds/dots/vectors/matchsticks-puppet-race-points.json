@@ -1,0 +1,54 @@
+{
+  "description": "A task of the learner's own of the fourth year's lesson of matchsticks: 28 - 10 = 22 is made true by one stick moved inside each of two digits, 38 - 16 = 22; 38 - 10 = 28 and 28 - 16 = 12 are true and take another count of sticks.",
+  "scene": {
+    "text": "28-10=22",
+    "box": [
+      {
+        "id": "a",
+        "sum": "38-19=22"
+      },
+      {
+        "id": "b",
+        "sum": "38-16=22"
+      },
+      {
+        "id": "c",
+        "sum": "38-10=28"
+      },
+      {
+        "id": "d",
+        "sum": "38-10=23"
+      },
+      {
+        "id": "e",
+        "sum": "28-16=12"
+      }
+    ],
+    "goal": {
+      "move-two": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": ["box-b"],
+    "asks": "parts",
+    "witness": {
+      "moves": [
+        {
+          "from": "s1:lower-left",
+          "to": "s1:lower-right"
+        },
+        {
+          "from": "s5:upper-right",
+          "to": "s5:middle"
+        }
+      ],
+      "text": "38-16=22"
+    }
+  }
+}
