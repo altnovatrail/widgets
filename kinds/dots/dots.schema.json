@@ -613,7 +613,7 @@
       "unevaluatedProperties": false
     },
     "degrees": {
-      "description": "Points in a ring, each with how many lines it is to have, in place of every other way to draw: the numbers in the ring's order, clockwise from the top. The points are named A, B, C and on, each the part \"point:<name>\". Lines may join any two of them, but none a point to itself and none the same two twice.",
+      "description": "Points in a ring, each with how many lines it is to have, in place of every other way to draw: the numbers in the ring's order, clockwise from the top. The points are named A, B, C and on, each the part \"point:<name>\"; at most 9 of them where the scene plays link or suppose, which draw lines. Lines may join any two of them, but none a point to itself and none the same two twice.",
       "type": "array",
       "items": {
         "description": "How many lines the point is to have, fewer than there are points, or \"?\".",
@@ -622,7 +622,7 @@
             "description": "A number of lines.",
             "type": "integer",
             "minimum": 0,
-            "maximum": 8
+            "maximum": 11
           },
           {
             "description": "The number the goal asks.",
@@ -631,7 +631,7 @@
         ]
       },
       "minItems": 3,
-      "maxItems": 9
+      "maxItems": 12
     },
     "text": {
       "description": "A text of digits and signs in place of every other way to draw, each symbol laid with sticks as a digital clock draws it, one after the other. A symbol is the part \"s<n>\" by its place in the text from 1, and a place of a stick in it \"s<n>:<place>\": a digit's top, upper-left, upper-right, middle, lower-left, lower-right and bottom; a plus's across and upright; a minus's across, and its upright too where a stick goes across the text; an equals's upper and lower.",
@@ -871,7 +871,7 @@
               "description": "How many lines there are in all.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 36
+              "maximum": 66
             }
           },
           "required": [
@@ -5049,7 +5049,7 @@
       }
     },
     {
-      "description": "A figure to draw in one stroke has 4 to 9 points.",
+      "description": "A figure to draw in one stroke has 4 to 11 points.",
       "not": {
         "description": "Fewer or more points of a figure to draw.",
         "properties": {
@@ -5059,7 +5059,7 @@
               "description": "As many as it takes.",
               "type": "object",
               "minProperties": 4,
-              "maxProperties": 9
+              "maxProperties": 11
             }
           }
         },
@@ -5281,6 +5281,164 @@
             },
             "required": [
               "goal"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A figure a stroke is laid on has 4 to 9 points.",
+      "not": {
+        "description": "Fewer or more points of a figure to draw.",
+        "properties": {
+          "points": {
+            "description": "Fewer or more points.",
+            "not": {
+              "description": "As many as it takes.",
+              "type": "object",
+              "minProperties": 4,
+              "maxProperties": 9
+            }
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "anyOf": [
+          {
+            "description": "The operation draw.",
+            "properties": {
+              "operations": {
+                "description": "The operations, draw among them.",
+                "properties": {
+                  "pick": {
+                    "description": "The operation pick."
+                  },
+                  "keep": {
+                    "description": "The operation keep."
+                  },
+                  "check": {
+                    "description": "The operation check."
+                  },
+                  "lay": {
+                    "description": "The operation lay."
+                  },
+                  "move": {
+                    "description": "The operation move."
+                  },
+                  "walk": {
+                    "description": "The operation walk."
+                  },
+                  "write": {
+                    "description": "The operation write."
+                  },
+                  "measure": {
+                    "description": "The operation measure."
+                  },
+                  "push": {
+                    "description": "The operation push."
+                  },
+                  "join": {
+                    "description": "The operation join."
+                  },
+                  "draw": {
+                    "description": "The operation draw."
+                  },
+                  "apart": {
+                    "description": "The operation apart."
+                  },
+                  "height": {
+                    "description": "The operation height."
+                  },
+                  "slide": {
+                    "description": "The operation slide."
+                  },
+                  "link": {
+                    "description": "The operation link."
+                  },
+                  "suppose": {
+                    "description": "The operation suppose."
+                  },
+                  "choose": {
+                    "description": "The operation choose."
+                  }
+                },
+                "required": [
+                  "draw"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "operations"
+            ]
+          },
+          {
+            "description": "The operation suppose.",
+            "properties": {
+              "operations": {
+                "description": "The operations, suppose among them.",
+                "properties": {
+                  "pick": {
+                    "description": "The operation pick."
+                  },
+                  "keep": {
+                    "description": "The operation keep."
+                  },
+                  "check": {
+                    "description": "The operation check."
+                  },
+                  "lay": {
+                    "description": "The operation lay."
+                  },
+                  "move": {
+                    "description": "The operation move."
+                  },
+                  "walk": {
+                    "description": "The operation walk."
+                  },
+                  "write": {
+                    "description": "The operation write."
+                  },
+                  "measure": {
+                    "description": "The operation measure."
+                  },
+                  "push": {
+                    "description": "The operation push."
+                  },
+                  "join": {
+                    "description": "The operation join."
+                  },
+                  "draw": {
+                    "description": "The operation draw."
+                  },
+                  "apart": {
+                    "description": "The operation apart."
+                  },
+                  "height": {
+                    "description": "The operation height."
+                  },
+                  "slide": {
+                    "description": "The operation slide."
+                  },
+                  "link": {
+                    "description": "The operation link."
+                  },
+                  "suppose": {
+                    "description": "The operation suppose."
+                  },
+                  "choose": {
+                    "description": "The operation choose."
+                  }
+                },
+                "required": [
+                  "suppose"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "required": [
+              "operations"
             ]
           }
         ]
@@ -6660,6 +6818,160 @@
             "degrees"
           ]
         }
+      }
+    },
+    {
+      "description": "The lines of a ring of at most 9 points are drawn.",
+      "not": {
+        "description": "The operation link on a ring of more.",
+        "properties": {
+          "operations": {
+            "description": "The operations, link among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "link"
+            ],
+            "unevaluatedProperties": false
+          },
+          "degrees": {
+            "description": "More points.",
+            "type": "array",
+            "minItems": 10
+          }
+        },
+        "required": [
+          "operations",
+          "degrees"
+        ]
+      }
+    },
+    {
+      "description": "The lines of a ring of at most 9 points are drawn.",
+      "not": {
+        "description": "The operation suppose on a ring of more.",
+        "properties": {
+          "operations": {
+            "description": "The operations, suppose among them.",
+            "properties": {
+              "pick": {
+                "description": "The operation pick."
+              },
+              "keep": {
+                "description": "The operation keep."
+              },
+              "check": {
+                "description": "The operation check."
+              },
+              "lay": {
+                "description": "The operation lay."
+              },
+              "move": {
+                "description": "The operation move."
+              },
+              "walk": {
+                "description": "The operation walk."
+              },
+              "write": {
+                "description": "The operation write."
+              },
+              "measure": {
+                "description": "The operation measure."
+              },
+              "push": {
+                "description": "The operation push."
+              },
+              "join": {
+                "description": "The operation join."
+              },
+              "draw": {
+                "description": "The operation draw."
+              },
+              "apart": {
+                "description": "The operation apart."
+              },
+              "height": {
+                "description": "The operation height."
+              },
+              "slide": {
+                "description": "The operation slide."
+              },
+              "link": {
+                "description": "The operation link."
+              },
+              "suppose": {
+                "description": "The operation suppose."
+              },
+              "choose": {
+                "description": "The operation choose."
+              }
+            },
+            "required": [
+              "suppose"
+            ],
+            "unevaluatedProperties": false
+          },
+          "degrees": {
+            "description": "More points.",
+            "type": "array",
+            "minItems": 10
+          }
+        },
+        "required": [
+          "operations",
+          "degrees"
+        ]
       }
     },
     {

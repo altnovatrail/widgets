@@ -14,7 +14,9 @@ import {
   linesOf,
   link,
   linksThrough,
+  maxJoined,
   maxLinks,
+  maxTold,
   type Ring,
   ringNames,
 } from "./degrees.ts";
@@ -337,7 +339,24 @@ describe("a ring of points", () => {
       ["A", "C"],
       ["B", "C"],
     ]);
-    expect(ringNames).toHaveLength(9);
+    expect(ringNames).toHaveLength(12);
+  });
+
+  test("counts the lines of twelve points at the most, and draws those of nine", () => {
+    const wants = (count: number, each: number) => Array.from({ length: count }, () => each);
+    expect(keyOf({ degrees: wants(12, 11), goal: { lines: {} } })).toBe(maxTold);
+    expect(keyOf({ degrees: [...wants(11, 11), "?"], goal: { wanted: { lines: maxTold } } })).toBe(
+      11,
+    );
+    expect(errorsOf({ degrees: wants(13, 2) })).toMatchObject([{ path: "/degrees" }]);
+    for (const operation of ["link", "suppose"]) {
+      const scene = (count: number) => ({
+        degrees: wants(count, 2),
+        operations: { [operation]: {} },
+      });
+      expect(errorsOf(scene(maxJoined + 1))).toMatchObject([{ path: `/operations/${operation}` }]);
+      expect(errorsOf(scene(maxJoined))).toEqual([]);
+    }
   });
 
   test("is met by any lines that give each point its number, and by nothing short of it", () => {

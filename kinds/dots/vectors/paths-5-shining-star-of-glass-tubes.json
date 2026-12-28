@@ -1,0 +1,69 @@
+{
+  "description": "A star of 11 points and 20 lines, the most a figure takes that is only asked of: five lines meet at each of six points, so 3 strokes at the fewest.",
+  "scene": {
+    "points": {
+      "M": [12, 12],
+      "A": [12, 0],
+      "P": [15, 7],
+      "B": [23, 8],
+      "Q": [17, 14],
+      "C": [19, 22],
+      "R": [12, 18],
+      "D": [5, 22],
+      "S": [7, 14],
+      "E": [1, 8],
+      "T": [9, 7]
+    },
+    "lines": [
+      ["A", "P"],
+      ["P", "B"],
+      ["B", "Q"],
+      ["Q", "C"],
+      ["C", "R"],
+      ["R", "D"],
+      ["D", "S"],
+      ["S", "E"],
+      ["E", "T"],
+      ["T", "A"],
+      ["P", "Q"],
+      ["Q", "R"],
+      ["R", "S"],
+      ["S", "T"],
+      ["T", "P"],
+      ["M", "P"],
+      ["M", "Q"],
+      ["M", "R"],
+      ["M", "S"],
+      ["M", "T"]
+    ],
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 3,
+    "asks": "value",
+    "witness": {
+      "lines": {
+        "M": 5,
+        "A": 2,
+        "P": 5,
+        "B": 2,
+        "Q": 5,
+        "C": 2,
+        "R": 5,
+        "D": 2,
+        "S": 5,
+        "E": 2,
+        "T": 5
+      },
+      "odd": ["M", "P", "Q", "R", "S", "T"]
+    }
+  }
+}

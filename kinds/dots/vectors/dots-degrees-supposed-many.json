@@ -1,0 +1,23 @@
+{
+  "description": "Nor does an option lay the lines of a ring of ten.",
+  "scene": {
+    "degrees": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+    "operations": {
+      "suppose": {}
+    },
+    "goal": {
+      "lines": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "a ring of at most 9 points, whose lines it draws"
+      }
+    ]
+  }
+}

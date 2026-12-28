@@ -28,7 +28,7 @@ import { idPattern, maxIdLength } from "../line/things.js";
 import { type AreaOf, areaOf } from "./areas.js";
 import { type Band, type Lattice, readBands } from "./bands.js";
 import { maxKeptPieces } from "./copies.js";
-import { type Ring, type RingGoal, readRing, readRingGoal, wantsOf } from "./degrees.js";
+import { maxJoined, type Ring, type RingGoal, readRing, readRingGoal, wantsOf } from "./degrees.js";
 import {
   type Digits,
   type Layout,
@@ -883,16 +883,18 @@ function groundOf(root: Readonly<Record<string, unknown>>): Ground {
   const own = figured.find(has);
   if (own !== undefined) return own;
   if (has("text")) return "text";
-  const says = (group: string, names: readonly string[]) => {
-    const members = root[group];
-    return isObject(members) && names.some((name) => Object.hasOwn(members, name));
-  };
-  return !has("paper") &&
-    drawn.some(has) &&
-    (says("operations", ["draw", "suppose"]) || says("goal", strokeGoals))
+  return !has("paper") && drawn.some(has) && (laysStroke(root) || says(root.goal, strokeGoals))
     ? "stroke"
     : "drawing";
 }
+
+/** Whether a group of the scene's members has one of the names. */
+const says = (group: unknown, names: readonly string[]): boolean =>
+  isObject(group) && names.some((name) => Object.hasOwn(group, name));
+
+/** Whether the scene names an operation that lays a stroke on its figure, the learner's or an option's. */
+const laysStroke = (root: Readonly<Record<string, unknown>>): boolean =>
+  says(root.operations, ["draw", "suppose"]);
 
 /** The drawing of a scene on a lattice or of a text: no point, no line and no piece. */
 const noDrawing: Drawing = { points: [], byName: new Map(), lines: [], stretches: [], pieces: [] };
@@ -1009,7 +1011,7 @@ function readDrawn(
   }
   if (ground === "stroke") {
     const figure = present(root, drawn, errors)
-      ? readFigure(root.points, root.lines, errors)
+      ? readFigure(root.points, root.lines, laysStroke(root), errors)
       : undefined;
     return figure === undefined ? undefined : { ...undrawn, drawing: figure, stroke: true };
   }
@@ -1044,7 +1046,7 @@ function readFiguredGround(
 /**
  * What the moves of a sheet, of a triangle and of a ring need: the picture each is of, a height one
  * triangle, a top that slides a base short enough to stop at its whole places, and a
- * line a ring with every number told; and a ring asked to be drawn, the lines.
+ * line a ring with every number told, of no more points than a finger tells apart; and a ring asked to be drawn, the lines.
  */
 function checkFigured(
   ground: Ground,
@@ -1083,6 +1085,11 @@ function checkFigured(
   const ring = read?.ring ?? null;
   if (plays.has("link") && ring !== null && wantsOf(ring.wants) === null) {
     refuse("link", 'every point\'s number, and no "?"');
+  }
+  for (const name of (["link", "suppose"] as const).filter((one) => plays.has(one))) {
+    if (ring !== null && ring.wants.length > maxJoined) {
+      refuse(name, `a ring of at most ${maxJoined} points, whose lines it draws`);
+    }
   }
   if (goal && "ring" in goal && goal.ring === "possible" && !plays.has("link")) {
     errors.push({ path: "/goal/possible", message: "the operation link, which draws the lines" });

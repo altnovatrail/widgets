@@ -1,9 +1,10 @@
 {
-  "description": "The Fork's other company: eight children, each of whom knows exactly 3 others, can be, by 12 lines.",
+  "description": "The Fork's second step: eight children, each of whom shakes hands with exactly 3 others, 24 ends and 12 lines; one option lays twelve lines, another 24, six at each child.",
   "scene": {
     "degrees": [3, 3, 3, 3, 3, 3, 3, 3],
     "operations": {
-      "link": {}
+      "link": {},
+      "suppose": {}
     },
     "goal": {
       "possible": {}
@@ -12,7 +13,8 @@
   "seed": "0",
   "start": {
     "state": {
-      "links": []
+      "links": [],
+      "supposed": null
     },
     "goal": false
   },
@@ -23,7 +25,8 @@
           "link": ["A", "B"]
         },
         "state": {
-          "links": ["seg:A-B"]
+          "links": ["seg:A-B"],
+          "supposed": null
         },
         "goal": false
       },
@@ -32,7 +35,8 @@
           "link": ["B", "C"]
         },
         "state": {
-          "links": ["seg:A-B", "seg:B-C"]
+          "links": ["seg:A-B", "seg:B-C"],
+          "supposed": null
         },
         "goal": false
       },
@@ -41,7 +45,8 @@
           "link": ["C", "D"]
         },
         "state": {
-          "links": ["seg:A-B", "seg:B-C", "seg:C-D"]
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D"],
+          "supposed": null
         },
         "goal": false
       },
@@ -50,7 +55,8 @@
           "link": ["D", "E"]
         },
         "state": {
-          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E"]
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E"],
+          "supposed": null
         },
         "goal": false
       },
@@ -59,7 +65,8 @@
           "link": ["E", "F"]
         },
         "state": {
-          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F"]
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F"],
+          "supposed": null
         },
         "goal": false
       },
@@ -68,7 +75,8 @@
           "link": ["F", "G"]
         },
         "state": {
-          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G"]
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G"],
+          "supposed": null
         },
         "goal": false
       },
@@ -77,13 +85,14 @@
           "link": ["G", "H"]
         },
         "state": {
-          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G", "seg:G-H"]
+          "links": ["seg:A-B", "seg:B-C", "seg:C-D", "seg:D-E", "seg:E-F", "seg:F-G", "seg:G-H"],
+          "supposed": null
         },
         "goal": false
       },
       {
         "move": {
-          "link": ["H", "A"]
+          "link": ["A", "H"]
         },
         "state": {
           "links": [
@@ -95,7 +104,8 @@
             "seg:E-F",
             "seg:F-G",
             "seg:G-H"
-          ]
+          ],
+          "supposed": null
         },
         "goal": false
       },
@@ -114,7 +124,8 @@
             "seg:E-F",
             "seg:F-G",
             "seg:G-H"
-          ]
+          ],
+          "supposed": null
         },
         "goal": false
       },
@@ -134,7 +145,8 @@
             "seg:E-F",
             "seg:F-G",
             "seg:G-H"
-          ]
+          ],
+          "supposed": null
         },
         "goal": false
       },
@@ -155,7 +167,8 @@
             "seg:E-F",
             "seg:F-G",
             "seg:G-H"
-          ]
+          ],
+          "supposed": null
         },
         "goal": false
       },
@@ -177,9 +190,116 @@
             "seg:E-F",
             "seg:F-G",
             "seg:G-H"
-          ]
+          ],
+          "supposed": null
         },
         "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "links": [
+              ["A", "B"],
+              ["B", "C"],
+              ["C", "D"],
+              ["D", "E"],
+              ["E", "F"],
+              ["F", "G"],
+              ["G", "H"],
+              ["A", "H"],
+              ["A", "E"],
+              ["B", "F"],
+              ["C", "G"],
+              ["D", "H"]
+            ]
+          }
+        },
+        "state": {
+          "links": [],
+          "supposed": {
+            "links": [
+              ["A", "B"],
+              ["A", "E"],
+              ["A", "H"],
+              ["B", "C"],
+              ["B", "F"],
+              ["C", "D"],
+              ["C", "G"],
+              ["D", "E"],
+              ["D", "H"],
+              ["E", "F"],
+              ["F", "G"],
+              ["G", "H"]
+            ]
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "links": [
+              ["A", "B"],
+              ["A", "C"],
+              ["A", "D"],
+              ["A", "F"],
+              ["A", "G"],
+              ["A", "H"],
+              ["B", "C"],
+              ["B", "D"],
+              ["B", "E"],
+              ["B", "G"],
+              ["B", "H"],
+              ["C", "D"],
+              ["C", "E"],
+              ["C", "F"],
+              ["C", "H"],
+              ["D", "E"],
+              ["D", "F"],
+              ["D", "G"],
+              ["E", "F"],
+              ["E", "G"],
+              ["E", "H"],
+              ["F", "G"],
+              ["F", "H"],
+              ["G", "H"]
+            ]
+          }
+        },
+        "state": {
+          "links": [],
+          "supposed": {
+            "links": [
+              ["A", "B"],
+              ["A", "C"],
+              ["A", "D"],
+              ["A", "F"],
+              ["A", "G"],
+              ["A", "H"],
+              ["B", "C"],
+              ["B", "D"],
+              ["B", "E"],
+              ["B", "G"],
+              ["B", "H"],
+              ["C", "D"],
+              ["C", "E"],
+              ["C", "F"],
+              ["C", "H"],
+              ["D", "E"],
+              ["D", "F"],
+              ["D", "G"],
+              ["E", "F"],
+              ["E", "G"],
+              ["E", "H"],
+              ["F", "G"],
+              ["F", "H"],
+              ["G", "H"]
+            ]
+          }
+        },
+        "goal": false
       }
     ]
   ],
@@ -241,7 +361,8 @@
           "seg:F-G",
           "seg:F-H",
           "seg:G-H"
-        ]
+        ],
+        "supposed": null
       }
     ]
   }

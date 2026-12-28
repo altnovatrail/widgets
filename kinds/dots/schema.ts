@@ -40,7 +40,7 @@ import { searchKeySchema } from "../../cores/search.js";
 import { idPattern, maxIdLength } from "../line/things.js";
 import { areaOf, maxInside } from "./areas.js";
 import { bandColors, looks, maxBands, maxCorners, maxPegs, minCorners, minPegs } from "./bands.js";
-import { maxDegree, maxLinks, maxRing, minRing } from "./degrees.js";
+import { maxDegree, maxJoined, maxLinks, maxRing, maxTold, minRing } from "./degrees.js";
 import {
   maxSymbols,
   placeNames,
@@ -94,7 +94,7 @@ import {
   minCells,
 } from "./squares.js";
 import { maxPlaces, maxRow, minRow, placePattern } from "./sticks.js";
-import { maxStrokeLines, maxStrokePoints, minStrokePoints } from "./stroke.js";
+import { maxAskedPoints, maxStrokeLines, maxStrokePoints, minStrokePoints } from "./stroke.js";
 import { maxSupposed } from "./suppose.js";
 import { maxSlide, maxTops, maxTriangle, triangleParts } from "./triangle.js";
 
@@ -709,16 +709,19 @@ const acrossSaid = (which: "move" | "move-one", said: boolean): Schema => {
       };
 };
 
+/** What lays a stroke on a figure, the learner's or an option's. */
+const strokeLaid: readonly Schema[] = (["draw", "suppose"] as const).map((operation) => ({
+  description: `The operation ${operation}.`,
+  properties: playing(operation),
+  required: ["operations"],
+}));
+
 /**
  * What says that a scene's points and lines are a figure to draw in one stroke, one of the six.
  */
 const strokeSaid: Schema = {
   anyOf: [
-    ...(["draw", "suppose"] as const).map((operation) => ({
-      description: `The operation ${operation}.`,
-      properties: playing(operation),
-      required: ["operations"],
-    })),
+    ...strokeLaid,
     ...(["one-stroke", "ends", "odd", "strokes"] as const).map((goal) => ({
       description: `The goal ${goal}.`,
       properties: asking(goal),
@@ -726,6 +729,25 @@ const strokeSaid: Schema = {
     })),
   ],
 };
+
+/** The points of a figure to draw in one stroke, to a most, where the scene says what is given. */
+const strokePoints = (figure: string, most: number, said: Schema): Schema =>
+  never(
+    `${figure} has ${minStrokePoints} to ${most} points.`,
+    "Fewer or more points of a figure to draw.",
+    {
+      points: {
+        description: "Fewer or more points.",
+        not: {
+          description: "As many as it takes.",
+          type: "object",
+          minProperties: minStrokePoints,
+          maxProperties: most,
+        },
+      },
+    },
+    said,
+  );
 
 /** What a figure to draw in one stroke needs of a scene. */
 const strokeAdditions: readonly Schema[] = [
@@ -751,22 +773,8 @@ const strokeAdditions: readonly Schema[] = [
     "The operation suppose beside draw.",
     playing("suppose", { required: ["suppose", "draw"] }),
   ),
-  never(
-    `A figure to draw in one stroke has ${minStrokePoints} to ${maxStrokePoints} points.`,
-    "Fewer or more points of a figure to draw.",
-    {
-      points: {
-        description: "Fewer or more points.",
-        not: {
-          description: "As many as it takes.",
-          type: "object",
-          minProperties: minStrokePoints,
-          maxProperties: maxStrokePoints,
-        },
-      },
-    },
-    strokeSaid,
-  ),
+  strokePoints("A figure to draw in one stroke", maxAskedPoints, strokeSaid),
+  strokePoints("A figure a stroke is laid on", maxStrokePoints, { anyOf: strokeLaid }),
   never(
     "A figure to draw in one stroke has no pieces.",
     "The operation pick on a figure to draw.",
@@ -867,8 +875,7 @@ const figuredMembers: Schema = {
     unevaluatedProperties: false,
   },
   degrees: {
-    description:
-      'Points in a ring, each with how many lines it is to have, in place of every other way to draw: the numbers in the ring\'s order, clockwise from the top. The points are named A, B, C and on, each the part "point:<name>". Lines may join any two of them, but none a point to itself and none the same two twice.',
+    description: `Points in a ring, each with how many lines it is to have, in place of every other way to draw: the numbers in the ring's order, clockwise from the top. The points are named A, B, C and on, each the part "point:<name>"; at most ${maxJoined} of them where the scene plays link or suppose, which draw lines. Lines may join any two of them, but none a point to itself and none the same two twice.`,
     type: "array",
     items: {
       description: 'How many lines the point is to have, fewer than there are points, or "?".',
@@ -921,6 +928,16 @@ const figuredAdditions: readonly Schema[] = [
       `The goal ${goal} without it.`,
       asking(goal),
       lacks("member", member),
+    ),
+  ),
+  ...(["link", "suppose"] as const).map((operation) =>
+    never(
+      `The lines of a ring of at most ${maxJoined} points are drawn.`,
+      `The operation ${operation} on a ring of more.`,
+      {
+        ...playing(operation),
+        degrees: { description: "More points.", type: "array", minItems: maxJoined + 1 },
+      },
     ),
   ),
   never(
@@ -1369,7 +1386,7 @@ export function dotsSchema(): Schema {
             description:
               'How many lines the point of the "?" has, by how many lines there are: twice them, less the numbers told. A state meets it where the number chosen is it.',
             type: "object",
-            properties: { lines: measure("How many lines there are in all.", 1, maxLinks) },
+            properties: { lines: measure("How many lines there are in all.", 1, maxTold) },
             required: ["lines"],
             unevaluatedProperties: false,
           },

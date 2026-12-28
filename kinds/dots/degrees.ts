@@ -11,14 +11,23 @@ import { pointPart, stretchPart } from "./pieces.js";
 
 /** The fewest and the most points of a ring, and the most lines a point may want. */
 export const minRing = 3;
-export const maxRing = 9;
+export const maxRing = 12;
 export const maxDegree = maxRing - 1;
 
-/** The most lines: every point joined to every other. */
-export const maxLinks = (maxRing * (maxRing - 1)) / 2;
+/**
+ * The most points of a ring whose lines are drawn, by the learner or by an option: more would stand
+ * too near one another for a finger on a phone, and their lines hide which point each comes to.
+ */
+export const maxJoined = 9;
+
+const everyLine = (points: number): number => (points * (points - 1)) / 2;
+
+/** The most lines drawn, and the most a goal tells of: every point joined to every other. */
+export const maxLinks = everyLine(maxJoined);
+export const maxTold = everyLine(maxRing);
 
 /** The points' names, in the ring's order. */
-export const ringNames = ["A", "B", "C", "D", "E", "F", "G", "H", "I"] as const;
+export const ringNames = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"] as const;
 
 export interface Ring {
   /** How many lines each point is to have, in the ring's order; null for the one asked. */
@@ -162,7 +171,7 @@ export function readRingGoal(
   const members = object(value, `/goal/${name}`, errors, name === "wanted" ? ["lines"] : []);
   if (members === undefined) return undefined;
   if (name !== "wanted") return name;
-  const lines = integer(members.lines, "/goal/wanted/lines", errors, 1, maxLinks);
+  const lines = integer(members.lines, "/goal/wanted/lines", errors, 1, maxTold);
   return lines === undefined ? undefined : { lines };
 }
 

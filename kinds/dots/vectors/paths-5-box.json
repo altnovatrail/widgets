@@ -1,0 +1,103 @@
+{
+  "description": "The Box of the fifth year's lesson of paths: the three friends' lines drawn by the learner, 3; one or two of them leave a friend short.",
+  "scene": {
+    "degrees": [2, 2, 2],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "links": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "link": ["C", "B"]
+        },
+        "state": {
+          "links": ["seg:B-C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["C", "A"]
+        },
+        "state": {
+          "links": ["seg:A-C", "seg:B-C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "A"]
+        },
+        "state": {
+          "links": ["seg:A-B", "seg:A-C", "seg:B-C"]
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "link": ["A", "B"]
+        },
+        "state": {
+          "links": ["seg:A-B"]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "link": ["A", "C"]
+        },
+        "state": {
+          "links": ["seg:A-C"]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "link": ["B", "C"]
+        },
+        "state": {
+          "links": ["seg:A-C", "seg:B-C"]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 3,
+    "asks": "max",
+    "witness": {
+      "path": [
+        {
+          "link": ["A", "B"]
+        },
+        {
+          "link": ["A", "C"]
+        },
+        {
+          "link": ["B", "C"]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "links": ["seg:A-B", "seg:A-C", "seg:B-C"]
+      }
+    ]
+  }
+}

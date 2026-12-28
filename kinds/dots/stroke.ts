@@ -25,6 +25,10 @@ export const minStrokePoints = 4;
 export const maxStrokePoints = 9;
 export const maxStrokeLines = 14;
 
+/** The most of a figure that is only asked of, no stroke laid on it: no point takes a finger. */
+export const maxAskedPoints = 11;
+export const maxAskedLines = 20;
+
 /**
  * How many times nearer a line may pass a point it does not name than the two nearest points stand
  * to each other: nearer still, the disc a point is drawn as would lie on the line, and the line be
@@ -240,29 +244,34 @@ function tooNear({ points, stretches }: Drawing): { point: string; line: Line } 
 /**
  * The figure a stroke draws, read from the scene's points and lines, which may cross where no
  * point is; undefined with its errors added where the reading of any drawing refuses them, where
- * it has fewer or more points or more lines than a figure to draw takes, where a line passes so
+ * it has fewer or more points or more lines than a figure takes that a stroke is laid on, or one
+ * that is only asked of, where a line passes so
  * near a point it does not name that it would seem to meet it, and where a part of the figure hangs
  * loose, which no stroke comes to.
  */
 export function readFigure(
   pointsIn: unknown,
   linesIn: unknown,
+  laid: boolean,
   errors: SceneError[],
 ): Drawing | undefined {
+  const [mostPoints, mostLines] = laid
+    ? [maxStrokePoints, maxStrokeLines]
+    : [maxAskedPoints, maxAskedLines];
   const drawing = readDrawing(pointsIn, linesIn, errors, true);
   if (drawing === undefined) return undefined;
   const { points, stretches } = drawing;
   const before = errors.length;
-  if (points.length < minStrokePoints || points.length > maxStrokePoints) {
+  if (points.length < minStrokePoints || points.length > mostPoints) {
     errors.push({
       path: "/points",
-      message: `${minStrokePoints} to ${maxStrokePoints} points of a figure to draw`,
+      message: `${minStrokePoints} to ${mostPoints} points of a figure to draw`,
     });
   }
-  if (stretches.length > maxStrokeLines) {
+  if (stretches.length > mostLines) {
     errors.push({
       path: "/lines",
-      message: `a figure to draw of at most ${maxStrokeLines} lines from point to point`,
+      message: `a figure to draw of at most ${mostLines} lines from point to point`,
     });
   }
   const near = tooNear(drawing);

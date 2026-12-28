@@ -7193,6 +7193,7 @@
 - **The place a top slides to is a whole one**, each a part of the scene whatever the width, those a finger tells apart dots to tap.
 - **A point counts its lines and does not judge them**: "2 of 3" is what the picture shows, past the number too, and red marks only an option's point left short.
 - **Any lines that give the numbers meet the goal**, while the solver draws one way.
+- **A ring whose lines are only counted has up to twelve points**, one whose lines are drawn nine. A task tells of twelve things and asks for no line, and no point there takes a finger; so, too, a figure asked how few strokes it takes has more points and lines than one a stroke is laid on.
 - **Back from the sum of all the ways round is a goal of its own**, `whole`, which asks a side or the way round the sheet. The sum given is held to the sheet drawn, and with no length written the sheet is a square, as only then the sum tells one sheet.
 - **The parts of a sheet have a colour each or none has**, a list as long as there are parts.
 

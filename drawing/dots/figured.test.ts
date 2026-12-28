@@ -4,7 +4,7 @@
 // drawing to scale; what a tap plays, what a part says, what an option lays, and what the tutor
 // shows of the answer.
 import { describe, expect, test } from "vitest";
-import { countsOf } from "../../kinds/dots/degrees.ts";
+import { countsOf, maxJoined, maxRing } from "../../kinds/dots/degrees.ts";
 import { dots } from "../../kinds/dots/index.ts";
 import type { Move, Scene, State } from "../../kinds/dots/kind.ts";
 import { parts as kindParts } from "../../kinds/dots/parts.ts";
@@ -441,14 +441,16 @@ describe("a ring of points", () => {
   });
 
   test("keeps every number clear of every disc, and of the other numbers", () => {
-    for (let count = 3; count <= 9; count++) {
+    for (let count = 3; count <= maxRing; count++) {
+      // Past the points whose lines are drawn a number stands alone, of two digits there.
+      const counted = count <= maxJoined;
       const ring = sceneOf({
-        degrees: Array.from({ length: count }, () => 2),
-        operations: { link: {} },
+        degrees: Array.from({ length: count }, () => (counted ? 2 : count - 1)),
+        ...(counted ? { operations: { link: {} } } : {}),
       });
       for (const width of WIDTHS) {
         const laid = layout(ring, width).ring ?? expect.fail("a ring");
-        const wide = wordsWidth("8 of 8", laid.size);
+        const wide = wordsWidth(counted ? "8 of 8" : String(count - 1), laid.size);
         const boxes = laid.points.map(({ number }) => ({
           x: number.x - wide / 2,
           y: number.y - laid.size / 2,
@@ -533,6 +535,22 @@ describe("a ring of points", () => {
     const few = named("paths-5-few-ask-too-much");
     const told = shownOf(few, answerOf(few, dots.start(few), solver), dots.start(few));
     expect(textOf(told.over)).toEqual(["3 + 3 > 2 + 1 + 1 — never"]);
+  });
+
+  test("writes many equal numbers of a sum as a product, so that twelve fit a phone", () => {
+    const sums = [
+      ["paths-5-globe-of-sticks-and-clay", "12 × 4 = 48 = 2 × 24"],
+      ["paths-5-airline-with-a-big-airport", "10 + 4 × 3 + 6 × 4 = 46 = 2 × 23"],
+      ["paths-5-fork", "7 × 3 = 21 — never"],
+      ["paths-5-riddle", "2 + 2 + 2 = 6 = 2 × 3"],
+    ] as const;
+    for (const [name, sum] of sums) {
+      const scene_ = named(name);
+      const told = answerOf(scene_, dots.start(scene_), solver);
+      expect(textOf(shownOf(scene_, told, dots.start(scene_)).over)).toEqual([sum]);
+      const line = layout(scene_, PANEL).ring?.sum ?? expect.fail("a sum");
+      expect(wordsWidth(sum, line.size), name).toBeLessThanOrEqual(line.room);
+    }
   });
 
   test("lets an option's lines go once the learner joins two points", () => {

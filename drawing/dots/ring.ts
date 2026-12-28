@@ -66,13 +66,31 @@ export interface LaidRing {
   readonly bottom: number;
 }
 
+/** How many equal numbers side by side a sum writes as a product: fewer are read at a glance. */
+const MANY = 4;
+
+/** The numbers added, each run of many equal ones as a product: "10 + 4 × 3 + 6 × 4". */
+function added(numbers: readonly number[]): string {
+  const runs: { readonly number: number; count: number }[] = [];
+  for (const number of numbers) {
+    const last = runs.at(-1);
+    if (last?.number === number) last.count++;
+    else runs.push({ number, count: 1 });
+  }
+  return runs
+    .flatMap(({ number, count }) =>
+      count < MANY ? Array.from({ length: count }, () => String(number)) : [`${count} × ${number}`],
+    )
+    .join(" + ");
+}
+
 /** The answer of a goal as a sum: the ends of the lines, two for each. */
 function answerOf({ wants, drawn }: Ring, scene: Scene): LaidRing["answer"] {
   const { goal } = scene;
   if (goal === null || !("ring" in goal)) return null;
   const known = wants.filter((want) => want !== null);
   const ends = known.reduce((a, b) => a + b, 0);
-  const sum = `${known.join(" + ")} = ${ends}`;
+  const sum = `${added(known)} = ${ends}`;
   if (typeof goal.ring === "object") {
     const all = 2 * goal.ring.lines;
     return {
@@ -108,11 +126,17 @@ export function layRing(
   const { radius, type } = NODE[on];
   const counts = scene.plays.has("link");
   const counted = counts || scene.plays.has("suppose");
-  const widest = Math.max(
-    ...(["en", "ru"] as const).map((lang) => wordsWidth(numberWords(8, 8, counted, lang), size)),
-  );
+  // Each number has the room of the widest of as many digits, in either language.
+  const rooms = ring.wants.map((want) => {
+    const most = Math.max(8, want ?? 0);
+    return Math.max(
+      ...(["en", "ru"] as const).map((lang) =>
+        wordsWidth(numberWords(most, most, counted, lang), size),
+      ),
+    );
+  });
   const past = radius + PAST;
-  const rx = Math.max(radius, Math.min(across, width / 2 - edge - past - widest));
+  const rx = Math.max(radius, Math.min(across, width / 2 - edge - past - Math.max(...rooms)));
   const ry = on === "phone" && scene.box.length > 0 ? OVER_OPTIONS : down;
   const middle = { x: width / 2, y: top + size + past + ry };
   const places = ring.wants.map((_, i) => {
@@ -121,7 +145,7 @@ export function layRing(
     const [x, y] = [Math.sin(turn), -Math.cos(turn)];
     const at = { x: middle.x + rx * x, y: middle.y + ry * y };
     // As far out as leaves the words' box clear of the disc whichever way it lies.
-    const out = past + (Math.abs(x) * widest + Math.abs(y) * size) / 2;
+    const out = past + (Math.abs(x) * (rooms[i] as number) + Math.abs(y) * size) / 2;
     const number = { x: at.x + x * out, y: at.y + y * out };
     return { name: ringNames[i] as string, at, number };
   });

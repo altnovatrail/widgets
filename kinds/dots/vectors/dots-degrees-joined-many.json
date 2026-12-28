@@ -1,0 +1,23 @@
+{
+  "description": "The lines of a ring of ten points are not drawn: its points stand too near for a finger.",
+  "scene": {
+    "degrees": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+    "operations": {
+      "link": {}
+    },
+    "goal": {
+      "possible": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/link",
+        "message": "a ring of at most 9 points, whose lines it draws"
+      }
+    ]
+  }
+}

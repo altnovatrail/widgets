@@ -1,0 +1,46 @@
+{
+  "description": "Twelve points, one more than a figure takes that is only asked of.",
+  "scene": {
+    "points": {
+      "A": [0, 0],
+      "B": [2, 1],
+      "C": [4, 0],
+      "D": [6, 1],
+      "E": [8, 0],
+      "F": [10, 1],
+      "G": [12, 0],
+      "H": [14, 1],
+      "I": [16, 0],
+      "J": [18, 1],
+      "K": [20, 0],
+      "L": [22, 1]
+    },
+    "lines": [
+      ["A", "B"],
+      ["B", "C"],
+      ["C", "D"],
+      ["D", "E"],
+      ["E", "F"],
+      ["F", "G"],
+      ["G", "H"],
+      ["H", "I"],
+      ["I", "J"],
+      ["J", "K"],
+      ["K", "L"]
+    ],
+    "goal": {
+      "strokes": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/points",
+        "message": "4 to 11 points of a figure to draw"
+      }
+    ]
+  }
+}
