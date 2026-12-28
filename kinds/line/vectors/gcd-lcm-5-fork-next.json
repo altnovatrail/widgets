@@ -1,0 +1,54 @@
+{
+  "description": "The fork's answer asked: the first number in both lists, 60, of 4, 60 and 240.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "lists": [
+        {
+          "label": "One lamp: every 12 seconds",
+          "first": 12,
+          "step": 12,
+          "given": 6
+        },
+        {
+          "label": "The other: every 20 seconds",
+          "first": 20,
+          "step": 20,
+          "given": 4
+        }
+      ],
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n60": {
+          "card": 60
+        },
+        "n240": {
+          "card": 240
+        }
+      },
+      "box": ["n4", "n60", "n240"]
+    },
+    "operations": {},
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 60,
+    "asks": "value",
+    "witness": {
+      "lists": [[12, 24, 36, 48, 60], [20, 40, 60]]
+    }
+  }
+}

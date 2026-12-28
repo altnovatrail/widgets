@@ -65,6 +65,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-name": "Only a name joins the line.",
     "no-form": "The line does not change that way here.",
     "no-pair": "Join two different cards.",
+    "not-neighbours": "Only two cards side by side make a pair.",
+    "no-step": "Only the next step is written.",
+    "steps-full": "Every step is written.",
+    "off-row": "The row drawn does not come to that number.",
     paired: "That card is in a pair already.",
     "no-pairs": "Suppose how many pairs, no more than the row has.",
     "no-list": "There is no such list.",
@@ -100,6 +104,10 @@ const reasons: Record<Language, Record<string, string>> = {
     "not-a-name": "В очередь встаёт только имя.",
     "no-form": "Здесь очередь так не меняется.",
     "no-pair": "Пара — это две разные карточки.",
+    "not-neighbours": "Пара — это две карточки рядом.",
+    "no-step": "Пишут только следующую прибавку.",
+    "steps-full": "Все прибавки уже написаны.",
+    "off-row": "До этого числа ряд здесь не доходит.",
     paired: "Эта карточка уже в паре.",
     "no-pairs": "Догадка — сколько пар, не больше, чем есть в ряду.",
     "no-list": "Такого списка нет.",
@@ -156,7 +164,7 @@ const words = {
       `${shape === "upright" ? "An upright line" : shape === "row" ? "A line" : "A ring"} of ${places} places, from ${first} to ${last}.`,
     goesOn: "The row goes on past them.",
     keys: "Arrows move along the places.",
-    enter: (what: "post" | "cut" | "cross" | "jump" | "pair" | "next"): string =>
+    enter: (what: "post" | "cut" | "cross" | "jump" | "pair" | "next" | "step"): string =>
       ({
         post: "Enter puts a post on the place.",
         cut: "Enter cuts the line at the place.",
@@ -164,6 +172,7 @@ const words = {
         jump: "Enter on a place the jumper lands on jumps there.",
         pair: "Enter on a card chooses it, and then on another joins the two in a pair; on a card in a pair it parts them.",
         next: "Enter past the last number of a list lays its next number.",
+        step: "Enter past the last step written writes the next one.",
       })[what],
     shiftCut: "Shift and Enter cut the line at the place.",
     cutHow: "To cut the line, draw across it at a place.",
@@ -288,6 +297,15 @@ const words = {
     pairedTwice: "in a pair with itself, counted twice",
     pairedAlone: "added alone",
     pairedNone: "left out of the pairs",
+    pairLeaves: (left: string) => `Pair: leaves ${left}`,
+    pairedLeaves: (left: string) => `in a pair, which leaves ${left}`,
+    pairedOff: "taken away alone",
+    signed: (away: boolean): string => (away ? "taken away" : "added"),
+    stepWritten: (step: string) =>
+      step.startsWith("−") ? `${step.slice(1)} less` : `step ${step}`,
+    nextStep: "Next step",
+    stepAsked: "which step stands here?",
+    stepAskedAfter: "and after it, which step?",
     lists: (labels: readonly string[]) =>
       `Lists of numbers, one under the other: ${labels.join("; ")}.`,
     nextNumber: "Next number",
@@ -296,8 +314,10 @@ const words = {
     numberTried: "the number tried stands here",
     numberOut: (n: number, before: number | null, after: number | null) =>
       before === null
-        ? `the number tried, ${n}, is less than the first`
-        : `the number tried, ${n}, falls between ${before} and ${after ?? ""}`,
+        ? `the number tried, ${n}, is ${n < (after ?? 0) ? "less" : "greater"} than the first`
+        : after === null
+          ? `the number tried, ${n}, is less than the last, ${before}`
+          : `the number tried, ${n}, falls between ${before} and ${after}`,
   },
   ru: {
     undo: "Отменить",
@@ -319,7 +339,7 @@ const words = {
       `${shape === "upright" ? "Вертикальная линия" : shape === "row" ? "Линия" : "Кольцо"} из ${places} мест, от ${first} до ${last}.`,
     goesOn: "Ряд продолжается дальше.",
     keys: "Стрелки ведут по местам.",
-    enter: (what: "post" | "cut" | "cross" | "jump" | "pair" | "next"): string =>
+    enter: (what: "post" | "cut" | "cross" | "jump" | "pair" | "next" | "step"): string =>
       ({
         post: "Enter ставит столб на место.",
         cut: "Enter пилит линию у места.",
@@ -327,6 +347,7 @@ const words = {
         jump: "Enter на месте, куда прыгун попадает, — прыжок туда.",
         pair: "Enter на карточке выбирает её, а потом на другой — соединяет две в пару; на карточке из пары — разъединяет их.",
         next: "Enter за последним числом списка кладёт следующее число.",
+        step: "Enter за последней написанной прибавкой пишет следующую.",
       })[what],
     shiftCut: "Shift и Enter пилят линию у места.",
     cutHow: "Чтобы распилить линию, проведи поперёк неё у места.",
@@ -449,6 +470,15 @@ const words = {
     pairedTwice: "в паре с самой собой, посчитана дважды",
     pairedAlone: "прибавлена отдельно",
     pairedNone: "осталась без пары",
+    pairLeaves: (left: string) => `Пара: остаётся ${left}`,
+    pairedLeaves: (left: string) => `в паре, от неё остаётся ${left}`,
+    pairedOff: "вычтена отдельно",
+    signed: (away: boolean): string => (away ? "со знаком минус" : "со знаком плюс"),
+    stepWritten: (step: string) =>
+      step.startsWith("−") ? `на ${step.slice(1)} меньше` : `прибавка ${step}`,
+    nextStep: "Следующая прибавка",
+    stepAsked: "какая здесь прибавка?",
+    stepAskedAfter: "а какая прибавка после неё?",
     lists: (labels: readonly string[]) => `Списки чисел друг под другом: ${labels.join("; ")}.`,
     nextNumber: "Следующее число",
     listMore: "и так далее",
@@ -456,8 +486,10 @@ const words = {
     numberTried: "пробное число стоит здесь",
     numberOut: (n: number, before: number | null, after: number | null) =>
       before === null
-        ? `пробное число ${n} меньше первого`
-        : `пробное число ${n} попадает между ${before} и ${after ?? ""}`,
+        ? `пробное число ${n} ${n < (after ?? 0) ? "меньше" : "больше"} первого`
+        : after === null
+          ? `пробное число ${n} меньше последнего, ${before}`
+          : `пробное число ${n} попадает между ${before} и ${after}`,
   },
 };
 

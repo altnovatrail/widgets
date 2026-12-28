@@ -6,8 +6,9 @@
 // make a queue with names hidden; `{ways}`, which way each gear turns, on a line of gears;
 // `{gaps}`, how many rails join the posts, on a line that gives posts and no things on its places;
 // or `{cuts}`, how many cuts a log takes, on a line drawn as one; `{pairs}`, how many pairs a row's
-// cards make from its ends inward, on a row joined in pairs; or `{number}`, the number that stands
-// in every list, on lists of numbers. It keeps the supposition under
+// cards make from its ends inward, or from its left where they stand with signs, on a row joined in
+// pairs; or `{number}`, the number that stands in every list, on lists of numbers, or on the place
+// asked, on a row whose steps are written. It keeps the supposition under
 // "supposed" and changes nothing else, and the panel lays what it gives: the part along the line
 // from its first place, against each thing the scene gives, up to the first that differs; the part
 // the row itself repeats, or the numbers its step comes to, faded on each place to fill before the
@@ -17,7 +18,8 @@
 // gap left bare or laid twice, or the last post a rail goes past; or the cuts from the line's first
 // end, the first inner place left whole, or the end a cut falls on, as log.ts reads them; or the
 // pairs with their sums and the cards they leave, as pairs.ts reads them; or the number's place in
-// each list, or between which two of its numbers it falls, as lists.ts reads it. A learner
+// each list, or between which two of its numbers it falls, as lists.ts reads it, or its place on the
+// row gone on by its rule, or the two it falls between, as steps.ts reads it. A learner
 // makes no supposition by a tap: the lesson's fork plays it by its option, and the tutor by its
 // handle.
 import { isObject } from "../../cores/json.js";
@@ -30,10 +32,11 @@ import { omitted } from "./lines.js";
 import { numberNamed, supposedNumberOf } from "./lists.js";
 import { cutsNamed, maxCuts, supposedCutsOf, takesCuts } from "./log.js";
 import { allows, type Operation } from "./operation.js";
-import { maxPaired, pairsNamed, supposedPairsOf } from "./pairs.js";
+import { maxSigned, pairsNamed, supposedPairsOf } from "./pairs.js";
 import { maxPart, type Pattern, patternOf, thingOn } from "./pattern.js";
 import { noOptions, readNone } from "./posts.js";
 import { runIn, runNamed, type Span } from "./run.js";
+import { type RowTried, rowTried } from "./steps.js";
 import { ASKED, idPattern, maxBox, maxLineCard } from "./things.js";
 import { supposedWaysOf, waysOf } from "./ways.js";
 
@@ -45,14 +48,15 @@ function refuse(reason: string): Played<State> {
 }
 
 /**
- * The form of a supposition the line takes: a number where it is lists of numbers; the pairs where
+ * The form of a supposition the line takes: a number where it is lists of numbers or its steps are
+ * written; the pairs where
  * its cards are joined so; the ways where it has gears; a queue where clues place
  * its names, which make one with names hidden on its "?"; a part where it gives a thing on a
  * place; else the rails where it gives posts; the cuts where it is drawn as a log or a pole; none
  * where it does none of these. A row of named pictures with no clues is a row whose part repeats.
  */
 export function formOf(line: Line): Form | undefined {
-  if (line.lists !== null) return "number";
+  if (line.lists !== null || line.steps !== null) return "number";
   if (line.pairs) return "pairs";
   if (line.gears !== null) return "ways";
   if (line.clues.length > 0 && queueFault(line) === undefined) return "queue";
@@ -60,6 +64,12 @@ export function formOf(line: Line): Form | undefined {
   if (given) return "part";
   if (line.posts.length > 0) return "gaps";
   return takesCuts(line) ? "cuts" : undefined;
+}
+
+/** The number held against a row whose steps are written, with what it gives, or null where none is. */
+export function supposedRowOf(line: Line, state: State): RowTried | null {
+  const number = line.steps === null ? "no-number" : numberNamed(state.supposed);
+  return typeof number === "string" ? null : rowTried(line, patternOf(line), number);
 }
 
 /** The most rails a supposition lays. */
@@ -130,10 +140,15 @@ const cutsSchema = (description: string) => ({
 });
 
 const pairsSupposed = (description: string) => ({
-  pairs: { description, type: "integer", minimum: 1, maximum: maxPaired / 2 },
+  pairs: { description, type: "integer", minimum: 1, maximum: maxSigned / 2 },
   alone: {
     description:
-      "Whether the middle card, the one the pairs leave, is added alone; false where left out.",
+      "Whether the one card the pairs leave, the middle one, or with signs the last, is added alone; false where left out.",
+    type: "boolean",
+  },
+  off: {
+    description:
+      "Whether that card is taken away alone in place of added, of a row with signs; false where left out, and never beside alone.",
     type: "boolean",
   },
 });
@@ -367,11 +382,11 @@ export const suppose: Operation<Form> = {
   name: "suppose",
   schema: {
     options: noOptions(
-      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; on a row of cards joined in pairs, how many pairs its cards make, joined from its ends inward, each card they leave marked, the middle one too where a pair more joins it with itself, or, "alone", added by itself; on lists of numbers, which number stands in every one, its place in each ringed, or the two numbers it falls between; no parameters.',
+      'Suppose, the move of a fork\'s option: on a line of gears, which way each gear turns, held against the chain from the driver out, the first gear that breaks the rule marked; on a line whose names make a queue with names hidden, which names stand on the "?", the first clue they break marked; else, on a line that gives things on its places, which part repeats, laid along the line from its first place against the things the scene gives, the first that differs marked, or, where they repeat a part or keep a step, which place is the one asked, the rule of the row laid on every place to fill before it and that place ringed, or on an open line which places in a row the question counts, all ringed as one and each thing with a name among them marked; else, on a line that gives posts, how many rails join them, laid from the first post forward, the first gap left bare or laid twice, or the last post a rail goes past, marked; else, on a log or a pole, how many cuts it takes, laid on its inner places from its first end, the first place left whole, or the end a cut falls on, marked; on a row of cards joined in pairs, how many pairs its cards make, joined from its ends inward, each card they leave marked, the middle one too where a pair more joins it with itself, or, "alone", added by itself, or, where the cards stand with signs, how many pairs of neighbours from the left, the last card left out, added by itself or, "off", taken away; on lists of numbers, which number stands in every one, its place in each ringed, or the two numbers it falls between; on a row whose steps are written, which number is the one asked, the row gone on by its rule as far as it, its place ringed, or the two numbers it falls between; no parameters.',
     ),
     move: {
       description:
-        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, the rails that join the posts, the cuts of a log, the pairs of a row, or the number in every list.',
+        'Suppose a part that repeats, the place asked, the places in a row the question counts, the names on the "?" of a queue, the ways of the gears, the rails that join the posts, the cuts of a log, the pairs of a row, or the number in every list or on the place asked of a row.',
       oneOf: [
         {
           description: "A part that repeats, where the line gives things on its places.",
@@ -452,14 +467,17 @@ export const suppose: Operation<Form> = {
           description: "How many pairs a row's cards make, where they are joined in pairs.",
           type: "object",
           properties: pairsSupposed(
-            "The pairs supposed, joined from the row's ends inward; on a row of an odd count one more than its pairs joins the middle card with itself.",
+            "The pairs supposed, joined from the row's ends inward; on a row of an odd count one more than its pairs joins the middle card with itself. With signs, neighbours joined from the left, no more than the row has.",
           ),
           required: ["pairs"],
         },
         {
-          description: "The number in every list, where the line is lists of numbers.",
+          description:
+            "The number in every list, where the line is lists of numbers, or on the place asked, where the row's steps are written.",
           type: "object",
-          properties: numberSupposed("The number held against each list."),
+          properties: numberSupposed(
+            "The number held against each list, or against the row, which must come to it or past it on the places drawn.",
+          ),
           required: ["number"],
         },
       ],
@@ -521,7 +539,7 @@ export const suppose: Operation<Form> = {
             required: ["pairs"],
           },
           {
-            description: "The number in every list, supposed.",
+            description: "The number in every list, or on the place asked of a row, supposed.",
             type: "object",
             properties: numberSupposed("The number."),
             required: ["number"],
@@ -542,6 +560,20 @@ export const suppose: Operation<Form> = {
         message:
           'things the line gives on its places, against which a part is supposed, names hidden on its "?", whose queue is supposed, gears, whose ways are supposed, posts, whose rails are supposed, a log or a pole, whose cuts are supposed, or lists of numbers',
       });
+    }
+    // A number is held against a row by its rule, so a row that keeps none takes none.
+    if (line.steps !== null) {
+      const rule = patternOf(line);
+      const why =
+        typeof rule === "string"
+          ? rule
+          : "form" in rule.rule
+            ? undefined
+            : "a row that keeps a step";
+      if (why !== undefined) {
+        errors.push({ path, message: why });
+        return undefined;
+      }
     }
     return form;
   },
@@ -629,14 +661,23 @@ export const suppose: Operation<Form> = {
       const pairs = pairsNamed(line, move);
       if (typeof pairs === "string") return refuse(pairs);
       const before = supposedPairsOf(line, state);
-      if (before?.pairs === pairs.pairs && before.alone === pairs.alone) return { ok: true, state };
-      const supposed = { pairs: pairs.pairs, ...(pairs.alone ? { alone: true } : {}) };
+      const same = (["pairs", "alone", "off"] as const).every((m) => before?.[m] === pairs[m]);
+      if (same) return { ok: true, state };
+      const supposed = {
+        pairs: pairs.pairs,
+        ...(pairs.alone ? { alone: true } : {}),
+        ...(pairs.off ? { off: true } : {}),
+      };
       return { ok: true, state: { ...state, supposed } };
     }
     if (form === "number") {
       const number = numberNamed(move);
       if (typeof number === "string") return refuse(number);
-      if (supposedNumberOf(line, state) === number) return { ok: true, state };
+      if (line.steps !== null && rowTried(line, patternOf(line), number) === null)
+        return refuse("off-row");
+      const before =
+        line.steps === null ? supposedNumberOf(line, state) : supposedRowOf(line, state)?.number;
+      if (before === number) return { ok: true, state };
       return { ok: true, state: { ...state, supposed: { number } } };
     }
     if (form === "part" && isObject(move) && "run" in move && !("part" in move)) {

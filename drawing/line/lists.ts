@@ -7,10 +7,13 @@
 // width alone. Nothing here says that a number is in both: the learner finds it.
 import type { Line, State } from "../../kinds/line/line.js";
 import {
+  beforeIn,
   indexIn,
   type List,
+  lengthOf,
   lengthsOf,
   listPart,
+  mostLaid,
   numberIn,
   placeIn,
   roomOf,
@@ -44,9 +47,12 @@ export interface ListsShown {
 function held(list: List, number: number, room: number): Cell[] {
   const at = indexIn(list, number);
   // The numbers before the one held, and past it the next, where the list steps over it.
-  const before = Math.max(0, Math.ceil((number - list.first) / list.step));
+  const before = beforeIn(list, number);
   const card = (i: number): Cell => ({ of: "card", number: numberIn(list, i), tried: i === at });
-  const end: Cell[] = at !== null ? [card(at)] : [{ of: "out", number }, card(before)];
+  const end: Cell[] =
+    at !== null
+      ? [card(at)]
+      : [{ of: "out", number }, ...(before < lengthOf(list) ? [card(before)] : [])];
   const numbers = Array.from({ length: before }, (_, i) => card(i));
   if (numbers.length + end.length <= room) return [...numbers, ...end];
   // The first number, a sign that some are left out, and as many of the last as there is room for;
@@ -83,8 +89,12 @@ export function listsShown(
           : held(list, number, room);
       // With a number held against the lists the tile stays, and a tap there goes on from what the
       // learner has laid.
-      const goesOn = plays && (lengths[k] ?? 0) < room;
-      if (cells.length < room) cells.push({ of: goesOn ? "next" : "more" });
+      const most = mostLaid(line, lists, list);
+      const goesOn = plays && (lengths[k] ?? 0) < most;
+      // A list of divisors shown to its last, 1, goes on to none.
+      const to = number === null ? (lengths[k] ?? 0) : beforeIn(list, number) + 1;
+      const ended = to >= lengthOf(list);
+      if (cells.length < room && !ended) cells.push({ of: goesOn ? "next" : "more" });
       while (cells.length < room) cells.push({ of: "room" });
       return { label: list.label, cells };
     }),

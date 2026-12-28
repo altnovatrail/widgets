@@ -33,6 +33,7 @@ import {
   pairsSupposition,
   sumOf,
   supposedPairsOf,
+  takenAway,
 } from "../../kinds/line/pairs.js";
 import {
   boxPart,
@@ -94,7 +95,8 @@ import {
   stretchPoints,
 } from "./layout.js";
 import { cellLabel, cellLook, type ListsShown, listsShown } from "./lists.js";
-import { pairsLaid } from "./pairs.js";
+import { pairsLaid, signedText } from "./pairs.js";
+import { type StepsShown, stepSaid, stepsShown, tiles } from "./steps.js";
 import {
   counterName,
   gearColour,
@@ -199,6 +201,10 @@ export interface Picture {
   readonly lists: ListsShown | null;
   /** Whether the scene lets the learner lay a list's next number. */
   readonly next: boolean;
+  /** The steps between the row's cards as the state has them, or null where the row writes none. */
+  readonly steps: StepsShown | null;
+  /** Whether the scene lets the learner write the next step. */
+  readonly step: boolean;
 }
 
 /** The pairs of a row's cards the stage lays, and whether they are supposed. */
@@ -385,6 +391,8 @@ export function picture(scene: Scene, state: State, hidden: readonly string[] = 
     paired: pairsShown(line, state, named.has("suppose")),
     lists: listsShown(line, state, named.has("next"), named.has("suppose")),
     next: named.has("next"),
+    steps: stepsShown(scene, line, state),
+    step: named.has("step"),
   };
 }
 
@@ -407,7 +415,8 @@ export const raised = (shown: Picture): boolean =>
  * options under it stand as high on a phone's sheet as they can: where the learner makes no move but
  * a choice, which another tap changes, so undo and reset would have nothing to do; and round a ring
  * where the jumps made are drawn, as an option of a lesson's fork makes them. Under cards joined in
- * pairs, which another tap parts, and under lists of numbers, whose undo stands there with it.
+ * pairs, which another tap parts, and under lists of numbers and a row whose steps are written, whose
+ * undo stands there with it.
  */
 export const barUnder = (shown: Picture): boolean =>
   !(shown.post || shown.cut || shown.cross || shown.fill || shown.turn || shown.queue !== null) &&
@@ -465,21 +474,41 @@ export function placeLabel(shown: Picture, place: number, lang: Language): strin
     ...(shown.railed?.past === place ? [said.railsPast] : []),
     ...endSaid(shown.line, place, lang),
     ...pairedSaid(shown, place, lang),
+    ...rowTriedSaid(shown, place, lang),
+    // The step after the last card stands over no gap, whose part would say it.
+    ...(shown.steps?.asked === place && place === lastPlace(shown.line)
+      ? [said.stepAskedAfter]
+      : []),
     ...supposedSaid(shown, place, lang),
   ];
   const called = placeName(shown.line, place, lang);
   return what.length === 0 ? called : `${called}: ${what.join(", ")}`;
 }
 
-/** What the pairs laid say of a card: the card it is joined with, or that a supposition leaves it. */
+/**
+ * What the pairs laid say of a card: its sign where it has one, the card it is joined with, or that
+ * a supposition leaves it.
+ */
 function pairedSaid({ paired, line }: Picture, place: number, lang: Language): string[] {
   if (paired === null) return [];
   const said = text(lang);
+  const sign = line.signs && place > line.first ? [said.signed(takenAway(line, place))] : [];
   if (paired.doubled === place) return [said.pairedTwice];
-  if (paired.alone === place) return [said.pairedAlone];
-  if (paired.left.includes(place)) return [said.pairedNone];
+  if (paired.alone === place) return [...sign, paired.off ? said.pairedOff : said.pairedAlone];
+  if (paired.left.includes(place)) return [...sign, said.pairedNone];
   const pair = paired.joined.find((one) => one.includes(place));
-  return pair === undefined ? [] : [said.pairedIn(sumOf(line, pair))];
+  if (pair === undefined) return sign;
+  const sum = sumOf(line, pair);
+  return [...sign, line.signs ? said.pairedLeaves(signedText(sum)) : said.pairedIn(sum)];
+}
+
+/** What a number held against a row says of a place: that it stands there, or the rule's number there. */
+function rowTriedSaid({ steps }: Picture, place: number, lang: Language): string[] {
+  const tried = steps?.tried ?? null;
+  if (tried === null) return [];
+  if (tried.at === place) return [text(lang).numberTried];
+  const laid = tried.laid.find((on) => on.place === place);
+  return laid === undefined ? [] : [text(lang).laidOn(String(laid.number))];
 }
 
 /** What a place is called: by its number, or on a log or a pole its line from the left, or its end. */
@@ -596,6 +625,8 @@ function placeLook(shown: Picture, place: number): string {
       ? "break"
       : "",
     shown.placed?.place === place ||
+    shown.steps?.tried?.at === place ||
+    shown.steps?.tried?.laid.some((on) => on.place === place) === true ||
     inRun(shown, place) ||
     shown.sawn?.laid.includes(place) === true
       ? "supposed"
@@ -680,6 +711,7 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
     const hop = hops[i];
     return hop === undefined ? undefined : { box: hop.box, outline: [hop.corners] };
   };
+  const steps = new Map(tiles(shown).map((tile) => [tile.place, tile]));
   if (shown.gapped) {
     const pairs = line.closed ? l.spots.length : l.spots.length - 1;
     for (let i = 0; i < pairs; i++) {
@@ -689,7 +721,13 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
       const id = gapId([a, b]);
       const [na, nb] = [shownNumber(line, a), shownNumber(line, b)];
       const frame = turned(i) ?? { box: gapFrame(l, i).box };
-      between.set(id, { id, label: said.between(na, nb), look: "", ...frame });
+      const step = steps.get(a);
+      between.set(id, {
+        id,
+        label: [said.between(na, nb), ...stepSaid(shown, step, lang)].join(": "),
+        look: step === undefined || step.of !== "step" ? "" : step.text,
+        ...frame,
+      });
     }
   }
   for (const gap of drawn ? shown.gaps : []) {
@@ -767,7 +805,8 @@ export function stageParts(shown: Picture, l: Layout, lang: Language): StagePart
   }
   // The arc over a pair comes with the state, as a gap between posts does.
   for (const { id, text: sum, box } of pairsLaid(shown, l).arcs) {
-    parts.push({ id, label: said.pairOf(sum.text), look: sum.text, box });
+    const label = line.signs ? said.pairLeaves(sum.text) : said.pairOf(sum.text);
+    parts.push({ id, label, look: sum.text, box });
   }
   const laid = l.box;
   if (laid !== undefined) {

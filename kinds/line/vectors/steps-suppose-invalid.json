@@ -1,0 +1,39 @@
+{
+  "description": "A number held against a row whose cards keep no step.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n5": {
+          "card": 5
+        },
+        "n2": {
+          "card": 2
+        },
+        "n9": {
+          "card": 9
+        }
+      },
+      "holds": ["n1", "n5", "n2", "n9"],
+      "steps": {}
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/suppose",
+        "message": "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, or each so many times the one before, four in a row"
+      }
+    ]
+  }
+}

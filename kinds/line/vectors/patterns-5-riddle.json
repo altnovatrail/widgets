@@ -1,0 +1,88 @@
+{
+  "description": "The riddle of grade 5's lesson of patterns: 3, 4, 6, 9, 13, and what comes next. The steps 1, 2, 3, 4 go on by 5: 18; 17 goes on by the last step, 22 adds the card before.",
+  "scene": {
+    "line": {
+      "places": 6,
+      "first": 1,
+      "things": {
+        "n3": {
+          "card": 3
+        },
+        "n4": {
+          "card": 4
+        },
+        "n6": {
+          "card": 6
+        },
+        "n9": {
+          "card": 9
+        },
+        "n13": {
+          "card": 13
+        },
+        "c17": {
+          "card": 17
+        },
+        "c18": {
+          "card": 18
+        },
+        "c22": {
+          "card": 22
+        }
+      },
+      "holds": ["n3", "n4", "n6", "n9", "n13", "?"],
+      "box": ["c17", "c18", "c22"]
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number"
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c17"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c17"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c18"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c18"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 18,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 1,
+        "grows": 1
+      },
+      "row": [3, 4, 6, 9, 13, 18]
+    }
+  }
+}

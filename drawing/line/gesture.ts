@@ -7,8 +7,8 @@
 // changes, the taps on its places and its box are the changes', as change.ts has them; on a line of
 // gears, the taps on its gears and its panel of ways are the marks', as turn.ts has them; on a row
 // joined in pairs, the taps on its cards are the pairs', as pairs.ts has them, and on lists of
-// numbers those past a list's last number lay its next, as lists.ts has them. Nothing here names the
-// DOM.
+// numbers those past a list's last number lay its next, as lists.ts has them; on a row whose steps are
+// written those from the next step's gap on write it, as steps.ts has them. Nothing here names the DOM.
 import { toFill } from "../../kinds/line/box.js";
 import type { Move } from "../../kinds/line/kind.js";
 import { lastPlace, placeOn } from "../../kinds/line/line.js";
@@ -18,6 +18,7 @@ import { crossed, type Layout, nearest, type Point, type Shape } from "./layout.
 import { nextOnPlace } from "./lists.js";
 import { pairOnPlace } from "./pairs.js";
 import type { Picture } from "./picture.js";
+import { stepOnPlace } from "./steps.js";
 import { turnOnGear, turnOnWay } from "./turn.js";
 
 /** The place a jump of the jumper lands on, or undefined where it would leave an open line. */
@@ -52,12 +53,12 @@ export function tapMove(shown: Picture, place: number): Move | undefined {
 
 /**
  * What Enter does on a place, for the canvas's words: a post, a cut, a cross, a pair, a list's next
- * number, or a jump where the jumper lands there; none on a line only to look at, or on a queue
+ * number, a row's next step, or a jump where the jumper lands there; none on a line only to look at, or on a queue
  * that changes.
  */
 export function enterDoes(
   shown: Picture,
-): "post" | "cut" | "cross" | "jump" | "pair" | "next" | undefined {
+): "post" | "cut" | "cross" | "jump" | "pair" | "next" | "step" | undefined {
   // On a queue that changes, Enter on a place is a change's, as a tap there is.
   if (shown.queue !== null) return undefined;
   if (shown.post) return "post";
@@ -65,6 +66,7 @@ export function enterDoes(
   if (shown.cross) return "cross";
   if (shown.pair) return "pair";
   if (shown.next) return "next";
+  if (shown.step) return "step";
   return shown.jumper === undefined ? undefined : "jump";
 }
 
@@ -181,6 +183,7 @@ export function tapItem(shown: Picture, index: number, picked: number | undefine
   if (changing) return changeOnPlace(shown, place, picked);
   if (shown.pair) return pairOnPlace(shown, place, picked);
   if (shown.lists !== null) return nextOnPlace(shown, shown.lists, place);
+  if (shown.step) return stepOnPlace(shown, place);
   const move = tapMove(shown, place);
   if (picked === place) return move === undefined ? { picked: null } : { move, picked: null };
   if (shown.fill && toFill(shown.line, place)) return { picked: place };

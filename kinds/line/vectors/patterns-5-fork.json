@@ -1,0 +1,139 @@
+{
+  "description": "The fork: 2, 3, 5, 8, 12, the number at place 10. Each option is supposed against the row gone on by its own steps: 24, twice place 5, falls between places 7 and 8; 32, by 4 more each time, between places 8 and 9; 47 stands on place 10. The panel says no answer of its own, so the scene has no goal.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n2": {
+          "card": 2
+        },
+        "n3": {
+          "card": 3
+        },
+        "n5": {
+          "card": 5
+        },
+        "n8": {
+          "card": 8
+        },
+        "n12": {
+          "card": 12
+        }
+      },
+      "holds": ["n2", "n3", "n5", "n8", "n12", null, null, null, null, "?"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {
+      "suppose": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "supposed": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 24
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 24
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 32
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 32
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 47
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 47
+          }
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "suppose": {
+            "number": 12
+          }
+        },
+        "state": {
+          "posts": [],
+          "supposed": {
+            "number": 12
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 1
+          }
+        },
+        "refused": "off-row"
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 48
+          }
+        },
+        "refused": "off-row"
+      },
+      {
+        "move": {
+          "suppose": {
+            "at": 10
+          }
+        },
+        "refused": "no-number"
+      },
+      {
+        "move": {
+          "suppose": {
+            "number": 2,
+            "at": 1
+          }
+        },
+        "refused": "no-number"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

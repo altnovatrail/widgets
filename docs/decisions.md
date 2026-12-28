@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R307.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R308.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6775,9 +6775,9 @@
 
 ## Pairs in a row and lists of numbers of `line`
 
-**R295. A row of cards of `line` may be joined in pairs, `"pairs": true`, by an operation `pair` that joins or parts two cards, with the row's sum for a goal, `{"pattern": {"total": true}}`. A line may be two or three lists of numbers one under the other, `"lists"`, that an operation `next` lays number by number, with the first number in all of them for a goal, `common`. A lesson's fork supposes a count of pairs or a number held against the lists.**
+**R295. A row of cards of `line` may be joined in pairs, `"pairs": true`, by an operation `pair` that joins or parts two cards, with the row's sum for a goal, `{"pattern": {"total": true}}`. A line may be two or three lists of numbers one under the other, `"lists"`, that an operation `next` lays number by number, with the first number in all of them for a goal, `common`; a list keeps a step, or holds a number's divisors from the largest. A lesson's fork supposes a count of pairs or a number held against the lists.**
 - **The pairs are a member of the line, not the operation's alone**, so that a fork and a row only to look at keep the arcs' room, and the row stands still from step to step.
-- **The solver joins the pairs from the ends alone, in any order.** A learner may join any two cards, and a state of others lies outside the graph.
+- **The solver joins the pairs from the ends alone, in any order**, or of a row with signs the neighbours from the left. A learner may join any two cards, with signs any two neighbours, and a state of others lies outside the graph.
 - **A learner's move takes the supposition away**, as the panel lays either what was supposed or what the learner laid.
 - **The number an option names may be in both lists and still be wrong**: the product stands in both far on. So the panel shows the lists as far as the number tried, with the numbers before it, and says nothing of "both": the child sees whether an earlier one was in both.
 - **A list's places are the line's own**, so a hint, a hidden part and a host's mark name them as on any row, by number.
@@ -7038,3 +7038,28 @@
 - a goal of the minutes a clock gains in an hour — a task of Сам alone asks it, in words, and it would need hands that stand still.
 
 — *Consequence:* `kinds/cycle/ring.ts`; `kinds/cycle/ringScene.ts`; `kinds/cycle/ringPlay.ts`; `kinds/cycle/drift.ts`; `kinds/cycle/driftScene.ts`; `kinds/cycle/driftPlay.ts`; `kinds/cycle/kind.ts`; `kinds/cycle/parts.ts`; `kinds/cycle/schema.ts`; `kinds/cycle/cycle.schema.json`; `kinds/cycle/cycle.handles.json`; the vectors `cycle-ring-…`, `cycle-digits-…`, `cycle-pair-…` and `cycle-drift-gap` of `kinds/cycle/vectors/`; `drawing/cycle/ring.ts`; `drawing/cycle/ringShowing.ts`; `drawing/cycle/drift.ts`; `drawing/cycle/driftShowing.ts`; `drawing/cycle/cycleDrawing.ts`; `drawing/cycle/gesture.ts`; `drawing/cycle/marks.ts`; `drawing/cycle/shown.ts`; `drawing/cycle/handles.ts`; `drawing/cycle/text.ts`; `drawing/cycle/sample.ts`; `drawing/cycle/style.css`; `drawing/cycle/play.engines.ts`; their tests; `drawing/outlines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.
+
+## The steps of a row, its signs and a number's divisors on `line`
+
+**R307. A row of cards of `line` may have its steps written between its cards, `"steps"`, by an operation `step`, one after another from the left. A row joined in pairs may stand with signs in turn, `"signs": true`, and is then joined by neighbours. A list may hold the divisors of a number, `"divisors"`. A row's rule may be so many `times` the number before, and a goal may ask the `step` after a place, or by `past` the first number over a bound. The schema of the three is 1.33.**
+
+- **A step stands only between two cards given.** The step the rule alone tells is the answer to the first question of the lesson, and written by the panel it would be told.
+- **The steps are a count in the state, not their numbers**: each follows from its two cards, and a lesson's step expects one state.
+- **A number is held against the row as against a list**: the row goes on by its own steps as far as that number and no farther, so a wrong option shows between which two it falls, and the right one is not told by it.
+- **Four in a row tell a row that multiplies.** Three, 1, 2, 4, go on by growing steps as well, to 7.
+- **Neighbours alone are joined where the cards have signs**, from the first card on for the answer: two cards apart, each with its sign, would have to be taken across what stands between.
+- **The solver joins those neighbours in any order**, 64 states for twelve cards, where from the left alone they would be seven: a child begins anywhere, and a hint from there must know the way.
+- **The value of a row with signs is never below nothing**, as no number of the grade is; "−5" over a card says that it is taken away.
+
+— *Why:* the lessons of patterns, of clever counting and of the greatest shared divisor each rest on one move seen: the odd numbers appear between the cards, the same 5 stands over each two neighbours, and 24 comes third in one list and second in the other. All three are rows of cards, which `line` has with its options, its suppositions and its handles.
+
+— *Rejected:*
+- the steps as a row of cards with places of its own — every place would need a name of two parts, and a gap has its part already;
+- the learner writing each step's number — it asks for digits on the panel, and the lesson's question is what the steps are like, not each difference;
+- a step written over any gap in any order — ten steps would be 1,024 states, and a child reads a row from the left;
+- signs given card by card — no lesson has two pluses in turn, and the rule of the pairs would no longer say which cards leave the same;
+- a row with signs in one line that scrolls or shrinks on a phone — twelve cards would be under a finger's width;
+- the divisors written out by the scene — a list could then leave one out, and the key would not be proven;
+- a list of divisors from the smallest — the first number in both would be 1.
+
+— *Consequence:* `kinds/line/steps.ts`; `kinds/line/step.ts`; `kinds/line/pairs.ts`; `kinds/line/lists.ts`; `kinds/line/pattern.ts`; `kinds/line/suppose.ts`; `kinds/line/line.schema.json`; `kinds/line/line.handles.json`; `drawing/line/steps.ts`; `drawing/line/signs.ts`; `drawing/line/pairs.ts`; `drawing/line/lists.ts`; their tests and vectors; `template/line-patterns-5.engines.test.ts`; `docs/architecture.md`; `run/DEBT.md`.

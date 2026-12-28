@@ -1,0 +1,89 @@
+{
+  "description": "A row with signs past its last card: 60 − 57 + 54 − 51 and on to the twentieth number, 3: ten pairs of 3, 30.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n60": {
+          "card": 60
+        },
+        "n57": {
+          "card": 57
+        },
+        "n54": {
+          "card": 54
+        },
+        "n51": {
+          "card": 51
+        },
+        "c3": {
+          "card": 3
+        },
+        "c30": {
+          "card": 30
+        },
+        "c60": {
+          "card": 60
+        }
+      },
+      "holds": ["n60", "n57", "n54", "n51"],
+      "box": ["c3", "c30", "c60"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true,
+      "goes_on": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 20
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c60"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c60"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c30"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c30"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 30,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -3
+      },
+      "row": [60, 57, 54, 51]
+    }
+  }
+}

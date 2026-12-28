@@ -1,0 +1,38 @@
+{
+  "description": "Three cards with signs, too few for two pairs.",
+  "scene": {
+    "line": {
+      "places": 3,
+      "first": 1,
+      "things": {
+        "n9": {
+          "card": 9
+        },
+        "n8": {
+          "card": 8
+        },
+        "n7": {
+          "card": 7
+        }
+      },
+      "holds": ["n9", "n8", "n7"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/pairs",
+        "message": "pairs of a row with signs only of an open row lying flat of 4 to 12 cards in figures, each given, with none of posts, clues, story, gears, lines, each, braces, body, room, unit, notebook, end_words, squares or numbers of its places"
+      }
+    ]
+  }
+}

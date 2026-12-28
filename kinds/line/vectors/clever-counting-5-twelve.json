@@ -1,0 +1,170 @@
+{
+  "description": "The longest row with signs a scene gives, twelve cards from 48 down by 4: six pairs of 4, 24.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "things": {
+        "n48": {
+          "card": 48
+        },
+        "n44": {
+          "card": 44
+        },
+        "n40": {
+          "card": 40
+        },
+        "n36": {
+          "card": 36
+        },
+        "n32": {
+          "card": 32
+        },
+        "n28": {
+          "card": 28
+        },
+        "n24": {
+          "card": 24
+        },
+        "n20": {
+          "card": 20
+        },
+        "n16": {
+          "card": 16
+        },
+        "n12": {
+          "card": 12
+        },
+        "n8": {
+          "card": 8
+        },
+        "n4": {
+          "card": 4
+        },
+        "c4": {
+          "card": 4
+        },
+        "c24": {
+          "card": 24
+        },
+        "c312": {
+          "card": 312
+        }
+      },
+      "holds": ["n48", "n44", "n40", "n36", "n32", "n28", "n24", "n20", "n16", "n12", "n8", "n4"],
+      "box": ["c4", "c24", "c312"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {},
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 2], [3, 4]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [5, 6]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 2], [3, 4], [5, 6]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [7, 8]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [9, 10]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [11, 12]
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c24"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c24",
+          "pairs": [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12]]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": -4
+      },
+      "row": [48, 44, 40, 36, 32, 28, 24, 20, 16, 12, 8, 4]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "description": "A row with signs that takes away more than it adds.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n8": {
+          "card": 8
+        },
+        "n12": {
+          "card": 12
+        },
+        "n16": {
+          "card": 16
+        },
+        "c1": {
+          "card": 1
+        },
+        "c2": {
+          "card": 2
+        },
+        "c8": {
+          "card": 8
+        }
+      },
+      "holds": ["n4", "n8", "n12", "n16"],
+      "box": ["c1", "c2", "c8"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/goal/pattern",
+        "message": "a sum of at least 0 by the signs of the row, not -8"
+      }
+    ]
+  }
+}

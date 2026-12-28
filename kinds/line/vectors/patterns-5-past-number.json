@@ -1,0 +1,86 @@
+{
+  "description": "The first number past 100 of 5, 12, 19, 26, by 7 each time: 103, on place 15; 96 is the last one before it, 107 is 7 more than 100.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n5": {
+          "card": 5
+        },
+        "n12": {
+          "card": 12
+        },
+        "n19": {
+          "card": 19
+        },
+        "n26": {
+          "card": 26
+        },
+        "c96": {
+          "card": 96
+        },
+        "c103": {
+          "card": 103
+        },
+        "c107": {
+          "card": 107
+        }
+      },
+      "holds": ["n5", "n12", "n19", "n26"],
+      "box": ["c96", "c103", "c107"],
+      "goes_on": true
+    },
+    "operations": {
+      "choose": {}
+    },
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "past": 100
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "c107"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c107"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "c103"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "c103"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 103,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 7
+      },
+      "row": [5, 12, 19, 26]
+    }
+  }
+}

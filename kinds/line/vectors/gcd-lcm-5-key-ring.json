@@ -1,0 +1,40 @@
+{
+  "description": "The key's third step: the numbers laid, 72, 36, 24, 18 and 48, 24, 16, and a ring asked on the first number in both, 24. The step's marks judge the cards ringed.",
+  "scene": {
+    "line": {
+      "places": 12,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 72",
+          "divisors": 72,
+          "given": 4
+        },
+        {
+          "label": "Divisors of 48",
+          "divisors": 48,
+          "given": 3
+        }
+      ]
+    },
+    "operations": {},
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": true
+  },
+  "sequences": [],
+  "proof": {
+    "key": 24,
+    "asks": "value",
+    "witness": {
+      "lists": [[72, 36, 24], [48, 24]]
+    }
+  }
+}

@@ -58,7 +58,7 @@ const rule = (input: unknown) =>
 const riddle = ["blue", "yellow", "yellow", "blue", "yellow", "yellow", "blue", ASKED];
 const box = ["red", "blue", "yellow"];
 const asked =
-  'what the goal asks: "ask", "count" a thing, "nth" of a thing, "stage" of a number, "total" of the row, or "places" by a thing\'s count';
+  'what the goal asks: "ask", "count" a thing, "nth" of a thing, "stage" of a number, "total" of the row, "step" after a place, "past" a bound, or "places" by a thing\'s count';
 
 describe("the rule of a row", () => {
   test("is the shortest part of 1 to 6 things shown whole twice, with where each copy starts", () => {
@@ -124,7 +124,7 @@ describe("the rule of a row", () => {
     // Four in a row tell the step, and a number elsewhere on the row that breaks it is none.
     const errorsOf = (holds: (string | null)[], ...numbers: number[]) =>
       errors(row(holds, { ask: "row" }, { things: cards(...numbers) })).map((e) => e.message);
-    const none = [expect.stringContaining("a step that changes by one number, four in a row")];
+    const none = [expect.stringContaining("or each so many times the one before, four in a row")];
     expect(errorsOf(["c1", "c3", "c6", null, "c15"], 1, 3, 6, 15)).toEqual(none);
     expect(errorsOf(["c1", "c3", "c6", "c10", null, "c20"], 1, 3, 6, 10, 20)).toEqual(none);
     expect(errorsOf(["c1", "c3", "c6", "c11", null], 1, 3, 6, 11)).toEqual(none);
@@ -410,7 +410,7 @@ describe("two things by turns, as the statement tells", () => {
       {
         path: "/goal/pattern",
         message:
-          "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, four in a row",
+          "a part of 1 to 6 things shown whole at least twice, or cards or figures whose numbers keep one step, shown at least twice, or a step that changes by one number, or each so many times the one before, four in a row",
       },
     ]);
     expect(rule(row(pia, { count: "moon", turns: true }, { things }))).toEqual({

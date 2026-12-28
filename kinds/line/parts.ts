@@ -117,7 +117,7 @@ const growing = new Set(["fill", "choose", "suppose"]);
 
 /**
  * Whether a lesson's step may hide the end of the scene's row: an open row of things with no posts,
- * clues or story and joined in no pairs, whose operations only fill, choose and suppose, so that no
+ * clues or story, joined in no pairs and with no steps written, whose operations only fill, choose and suppose, so that no
  * post, jumper or name stands on a place hidden, and no pair loses a card.
  */
 function hidesEnd(scene: Scene): boolean {
@@ -125,6 +125,7 @@ function hidesEnd(scene: Scene): boolean {
   return (
     rowOfThings(scene) &&
     !line.pairs &&
+    line.steps === null &&
     line.posts.length === 0 &&
     line.clues.length === 0 &&
     line.story.length === 0 &&

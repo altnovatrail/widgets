@@ -1,0 +1,38 @@
+{
+  "description": "Signs on a row whose cards are joined in no pairs.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n9": {
+          "card": 9
+        },
+        "n8": {
+          "card": 8
+        },
+        "n7": {
+          "card": 7
+        },
+        "n6": {
+          "card": 6
+        }
+      },
+      "holds": ["n9", "n8", "n7", "n6"],
+      "numbers": "none",
+      "signs": true
+    },
+    "operations": {}
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/signs",
+        "message": "true or false, and true only of a row whose cards are joined in pairs, by its pairs"
+      }
+    ]
+  }
+}

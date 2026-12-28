@@ -1,6 +1,6 @@
 // The goal of lists of numbers: the first number that stands in every one of them, within bounds
 // where the statement tells some, as fewer than 40 apples, or the next time two boats leave
-// together after the time both left at 0. Its key is the number, read off the lists; a state meets
+// together after the time both left at 0; of lists of divisors, which go down, the greatest they share. Its key is the number, read off the lists; a state meets
 // it by the number chosen among the options, or, where the scene offers none, once every list has
 // laid it.
 import { integer, object, pointer } from "../../cores/json.js";
@@ -29,7 +29,7 @@ const bound = (description: string) => ({
 export const common: Goal<CommonOptions> = {
   name: "common",
   schema: {
-    description: `The first number that stands in every list of the line, among the first ${maxListed} of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room.`,
+    description: `The first number that stands in every list of the line, the least, or of lists of divisors the greatest, among the first ${maxListed} of each, the key. A state meets it by a card of the number chosen among the options, or, on a line with none, where every list has laid the number, for which each has room.`,
     type: "object",
     properties: {
       from: bound("The least number that may answer, 0 where left out."),
@@ -82,7 +82,7 @@ export const common: Goal<CommonOptions> = {
     }
     const lists = line.lists ?? [];
     return lengthsOf(line, lists, state).every(
-      (length, i) => numberIn(lists[i] as (typeof lists)[number], length - 1) >= number,
+      (length, i) => length > (indexIn(lists[i] as (typeof lists)[number], number) ?? length),
     );
   },
 

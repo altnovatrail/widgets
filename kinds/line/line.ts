@@ -9,7 +9,8 @@
 // the gears that stand on them, read by gears.ts; and how the line looks, which no rule reads, by
 // look.ts, a long row laid in lines, by lines.ts, what a ring alone has, by ring.ts, what each cut
 // or gap takes, by each.ts, what several gaps come to at once, by braces.ts, that its row goes on
-// past the last place, by onward.ts, that its cards are joined in pairs, by pairs.ts, the lists of
+// past the last place, by onward.ts, that its cards are joined in pairs, with signs or none, by
+// pairs.ts, that the steps between them are written, by steps.ts, the lists of
 // numbers its places are, by lists.ts, the rows alike it is one of, by rows.ts, and that a learner
 // hops over its gaps, by hops.ts.
 import { divideWithRemainder } from "../../cores/arith.js";
@@ -25,9 +26,10 @@ import { type Lines, readLines } from "./lines.js";
 import { type List, readLists } from "./lists.js";
 import { type LineLook, lookMembers, maxBodyPlaces, readLineLook } from "./look.js";
 import { onwardTaken } from "./onward.js";
-import { pairsTaken } from "./pairs.js";
+import { pairsTaken, readSigns } from "./pairs.js";
 import { noRing, type Ring, readRing, ringMembers } from "./ring.js";
 import { maxRows } from "./rows.js";
+import { readSteps, type Steps } from "./steps.js";
 import { type Change, readStory } from "./story.js";
 import { readThings, type Thing, type Things } from "./things.js";
 
@@ -77,6 +79,10 @@ export interface Line extends Things, LineLook, Ring {
   readonly goesOn: boolean;
   /** Whether the row's cards are joined in pairs, so that the room of the arcs over it is kept. */
   readonly pairs: boolean;
+  /** Whether those cards stand with signs, + and − in turn, the first with none. */
+  readonly signs: boolean;
+  /** The steps written between the row's cards, by how many the scene gives; null where left out. */
+  readonly steps: Steps | null;
   /** The lists of numbers the places are, as many of them each; null where the line has none. */
   readonly lists: readonly List[] | null;
   /** How many rows alike the statement has, of which this is one; 1 where left out. */
@@ -213,6 +219,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
         "squares",
         "goes_on",
         "pairs",
+        "signs",
+        "steps",
         "lists",
         "rows",
         "hops",
@@ -291,6 +299,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     squares: false,
     goesOn: false,
     pairs: false,
+    signs: false,
+    steps: null,
     lists: null,
     rows: 1,
     hops: false,
@@ -316,7 +326,9 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
   if (goesOn === true) onwardTaken(o, pointer(path, "goes_on"), errors);
   const pairs =
     o.pairs === undefined ? false : readBoolean(o.pairs, pointer(path, "pairs"), errors);
-  if (pairs === true) pairsTaken(o, line, pointer(path, "pairs"), errors);
+  const signs = readSigns(o, pointer(path, "signs"), errors);
+  if (pairs === true) pairsTaken(o, line, signs === true, pointer(path, "pairs"), errors);
+  const steps = o.steps === undefined ? null : readSteps(o, line, pointer(path, "steps"), errors);
   const lists = o.lists === undefined ? null : readLists(o, places, path, errors);
   const rows =
     o.rows === undefined ? 1 : integer(o.rows, pointer(path, "rows"), errors, 2, maxRows);
@@ -347,6 +359,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
     squares === undefined ||
     goesOn === undefined ||
     pairs === undefined ||
+    signs === undefined ||
+    steps === undefined ||
     lists === undefined ||
     rows === undefined ||
     hops === undefined ||
@@ -363,6 +377,8 @@ export function readLine(value: unknown, path: string, errors: SceneError[]): Li
         squares,
         goesOn,
         pairs,
+        signs,
+        steps,
         lists,
         rows,
         hops,

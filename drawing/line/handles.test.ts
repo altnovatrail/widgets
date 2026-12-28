@@ -135,6 +135,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if (operation === "choose") return { name: "choose", args: { thing: inner } };
   if (operation === "pair") return { name: "pair", args: { places: inner } };
   if (operation === "next") return { name: "next", args: { list: inner } };
+  if (operation === "step") return { name: "step", args: inner === "next" ? {} : { step: inner } };
   return { name: operation, args: inner };
 }
 

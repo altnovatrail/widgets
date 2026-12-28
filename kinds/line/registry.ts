@@ -17,13 +17,14 @@ import { pattern } from "./pattern.js";
 import { post } from "./posts.js";
 import { round } from "./round.js";
 import { sorted } from "./sorted.js";
+import { step } from "./step.js";
 import { suppose } from "./suppose.js";
 import { gears, turn } from "./turn.js";
 import { worth } from "./worth.js";
 
 export const registry: Registry = {
-  version: "1.32",
-  operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut, pair, next],
+  version: "1.33",
+  operations: [post, cut, jump, fill, choose, suppose, change, turn, crossOut, pair, next, step],
   goals: [
     counters,
     every,

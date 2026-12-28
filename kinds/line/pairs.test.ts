@@ -7,7 +7,7 @@ import { proofJson, prove } from "../../cores/search.ts";
 import { line } from "./index.ts";
 import type { Move, Scene } from "./kind.ts";
 import type { State } from "./line.ts";
-import { allPaired, middleOf, pairsOf, pairsSupposition } from "./pairs.ts";
+import { allPaired, loneOf, pairsOf, pairsSupposition } from "./pairs.ts";
 import { hiddenFrom, parts } from "./parts.ts";
 
 const at = { version: 0, seed: "0" };
@@ -130,7 +130,7 @@ describe("a count of pairs supposed", () => {
   });
 
   test("joins from the ends, and leaves, doubles or adds alone the middle card", () => {
-    expect(middleOf(joins.line)).toBe(3);
+    expect(loneOf(joins.line)).toBe(3);
     const ends = [
       [1, 5],
       [2, 4],

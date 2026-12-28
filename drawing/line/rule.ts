@@ -89,8 +89,8 @@ export function answerOf(line: Line, goal: PatternOptions, state: State): Answer
   // With no box, the place that gives the thing asked past the row says it: the place is like that one.
   const at =
     goal.thing !== null && line.box.length === 0 ? (firstGiven(line, goal.thing) ?? null) : goal.at;
-  // A sum is said by an option alone: the places to fill stay the row's.
-  const sums = goal.ask === "total";
+  // A sum, a step or a place past a bound is said by an option alone: the places to fill stay the row's.
+  const sums = goal.ask === "total" || goal.ask === "step" || goal.ask === "past";
   const places = Array.from({ length: line.places }, (_, i) => line.first + i).filter((place) =>
     sums ? false : at === null ? toFill(line, place) : place === at,
   );

@@ -1,0 +1,109 @@
+{
+  "description": "As many bunches as can be, all alike, of 60 tulips, 36 roses and 24 daisies: the first number in three lists of divisors, 12; 6 makes bunches alike too, but fewer, 360 is a number all three go into.",
+  "scene": {
+    "line": {
+      "places": 18,
+      "first": 1,
+      "lists": [
+        {
+          "label": "Divisors of 60",
+          "divisors": 60,
+          "given": 1
+        },
+        {
+          "label": "Divisors of 36",
+          "divisors": 36,
+          "given": 1
+        },
+        {
+          "label": "Divisors of 24",
+          "divisors": 24,
+          "given": 1
+        }
+      ],
+      "things": {
+        "n6": {
+          "card": 6
+        },
+        "n12": {
+          "card": 12
+        },
+        "n360": {
+          "card": 360
+        }
+      },
+      "box": ["n6", "n12", "n360"]
+    },
+    "operations": {
+      "next": {},
+      "choose": {}
+    },
+    "goal": {
+      "common": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "chosen": null,
+      "lengths": [1, 1, 1]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "next": 1
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 1, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 2
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 2, 1]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "next": 3
+        },
+        "state": {
+          "posts": [],
+          "chosen": null,
+          "lengths": [2, 2, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "n12"
+        },
+        "state": {
+          "posts": [],
+          "chosen": "n12",
+          "lengths": [2, 2, 2]
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 12,
+    "asks": "value",
+    "witness": {
+      "lists": [[60, 30, 20, 15, 12], [36, 18, 12], [24, 12]]
+    }
+  }
+}

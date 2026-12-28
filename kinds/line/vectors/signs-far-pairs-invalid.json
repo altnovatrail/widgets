@@ -1,0 +1,48 @@
+{
+  "description": "Cards joined by the learner where the sum goes on past the row, whose pairs they cannot all join.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n60": {
+          "card": 60
+        },
+        "n57": {
+          "card": 57
+        },
+        "n54": {
+          "card": 54
+        },
+        "n51": {
+          "card": 51
+        }
+      },
+      "holds": ["n60", "n57", "n54", "n51"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true,
+      "goes_on": true
+    },
+    "operations": {
+      "pair": {}
+    },
+    "goal": {
+      "pattern": {
+        "total": true,
+        "length": 20
+      }
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/line/pairs",
+        "message": "pairs of a row with signs that the goal asks past only where an option answers"
+      }
+    ]
+  }
+}

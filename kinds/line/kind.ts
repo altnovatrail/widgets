@@ -38,6 +38,8 @@ const besideBrace = new Set(["post", "fill", "choose", "suppose"]);
 /** The operations a row of cards joined in pairs plays, and those lists of numbers do. */
 const onPairs = new Set(["pair", "choose", "suppose"]);
 const onLists = new Set(["next", "choose", "suppose"]);
+/** The operations a row whose steps are written plays. */
+const onSteps = new Set(["step", "choose", "suppose"]);
 
 /** The operations a log or a pole plays: it has no room for a post, a jumper or a thing on it. */
 const onBody = new Set(["cut", "choose", "suppose"]);
@@ -226,6 +228,16 @@ export function lineKind(
         }
       }
 
+      if (line != null && line.steps !== null) {
+        for (const named of chosen.keys()) {
+          if (onSteps.has(named)) continue;
+          errors.push({
+            path: pointer("/operations", named),
+            message: "an operation a row whose steps are written plays: step, choose or suppose",
+          });
+        }
+      }
+
       if (line?.hops) {
         for (const named of chosen.keys()) {
           if (underHops.has(named)) continue;
@@ -299,12 +311,16 @@ export function lineKind(
           });
         }
       }
-      // The pairs join a row's ends, which a row that goes on past them has not.
+      // The pairs join a row's ends, which a row that goes on past them has not. Of one with signs they
+      // are neighbours, but what they come to is no answer past the row: an option gives it.
       if (line?.pairs && goal?.goal.name === "pattern") {
-        if (pastRow(line, goal.options as PatternOptions)) {
+        const past = pastRow(line, goal.options as PatternOptions);
+        if (past && !(line.signs && line.box.length > 0)) {
           errors.push({
             path: "/line/pairs",
-            message: "pairs only where the goal asks nothing past the row",
+            message: line.signs
+              ? "pairs of a row with signs that the goal asks past only where an option answers"
+              : "pairs only where the goal asks nothing past the row",
           });
         }
       }

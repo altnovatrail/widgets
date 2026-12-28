@@ -1,0 +1,66 @@
+{
+  "description": "The key's last step: the number at place 11 of 4, 7, 12, 19, 28, each 3 more than a square: 124; 121 is the square itself, 103 the number at place 10.",
+  "scene": {
+    "line": {
+      "places": 5,
+      "first": 1,
+      "things": {
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        },
+        "n12": {
+          "card": 12
+        },
+        "n19": {
+          "card": 19
+        },
+        "n28": {
+          "card": 28
+        },
+        "c103": {
+          "card": 103
+        },
+        "c121": {
+          "card": 121
+        },
+        "c124": {
+          "card": 124
+        }
+      },
+      "holds": ["n4", "n7", "n12", "n19", "n28"],
+      "box": ["c103", "c121", "c124"],
+      "steps": {
+        "given": 4
+      }
+    },
+    "operations": {},
+    "goal": {
+      "pattern": {
+        "ask": "number",
+        "at": 11
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": []
+    },
+    "goal": false
+  },
+  "sequences": [],
+  "proof": {
+    "key": 124,
+    "asks": "value",
+    "witness": {
+      "rule": {
+        "step": 3,
+        "grows": 2
+      },
+      "row": [4, 7, 12, 19, 28]
+    }
+  }
+}

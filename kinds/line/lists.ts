@@ -2,10 +2,12 @@
 // clues at once: by fives with 3 left over, 3, 8, 13, and by sixes with 1 left over, 1, 7, 13. Each
 // list has its words, its first number and its step, and the line's places are the lists' in turn,
 // so many each: of ten places the first five are the first list's. A list lays its numbers one after
-// another, from those the scene gives; the state keeps how many each has laid. This module reads the
-// lists, their numbers, the first number they share, and what a number held against them gives.
+// another, from those the scene gives; the state keeps how many each has laid. A list may be told by
+// a number in place of its first and its step: it then lays that number's divisors, the largest
+// first, so that the first card in every list is the greatest divisor they share. This module reads
+// the lists, their numbers, the first number they share, and what a number held against them gives.
 import { divideWithRemainder } from "../../cores/arith.js";
-import { array, integer, object, pointer } from "../../cores/json.js";
+import { array, integer, isObject, object, pointer } from "../../cores/json.js";
 import type { SceneError } from "../../cores/kind.js";
 import type { Line, State } from "./line.js";
 import type { Schema } from "./operation.js";
@@ -21,12 +23,26 @@ export const wideRoom = 5;
 /** The longest words of a list, in characters: one line of a phone's sheet. */
 export const maxLabel = 40;
 
-/** A list: its words, its first number, the step to the next, and how many the scene gives. */
-export interface List {
-  readonly label: string;
-  readonly first: number;
-  readonly step: number;
-  readonly given: number;
+/**
+ * A list: its words, how many of its numbers the scene gives, and those numbers — its first and the
+ * step to the next, or every one of them, a number's divisors from the largest.
+ */
+export type List = { readonly label: string; readonly given: number } & (
+  | { readonly first: number; readonly step: number }
+  | { readonly divisors: readonly number[] }
+);
+
+/** The divisors of a whole number from 1, the largest, itself, first. */
+export function divisorsOf(number: number): readonly number[] {
+  const small: number[] = [];
+  const large: number[] = [];
+  for (let d = 1; d * d <= number; d++) {
+    const { quotient, remainder } = divideWithRemainder(number, d);
+    if (remainder !== 0) continue;
+    large.push(quotient);
+    if (quotient !== d) small.unshift(d);
+  }
+  return [...large, ...small];
 }
 
 /** The part of a list, by its place among them, from 1: its words with its cards. */
@@ -59,9 +75,15 @@ export function readLists(
     return undefined;
   }
   const lists: List[] = [];
+  const told = items.map((item) => isObject(item) && item.divisors !== undefined);
+  if (told.includes(true) && told.includes(false)) {
+    errors.push({ path: at, message: "lists all of divisors, or none" });
+    return undefined;
+  }
   items.forEach((item, i) => {
     const here = pointer(at, i);
-    const one = object(item, here, errors, ["label", "first", "step"], ["given"]);
+    const named = told[i] ? ["label", "divisors"] : ["label", "first", "step"];
+    const one = object(item, here, errors, named, ["given"]);
     if (one === undefined) return;
     const { label } = one;
     const words = typeof label === "string" && /\S/.test(label) && [...label].length <= maxLabel;
@@ -71,12 +93,21 @@ export function readLists(
         message: `words of 1 to ${maxLabel} characters, not only spaces`,
       });
     }
-    const first = integer(one.first, pointer(here, "first"), errors, 0, maxLineCard);
-    const step = integer(one.step, pointer(here, "step"), errors, 1, maxLineCard);
+    const divided = told[i]
+      ? integer(one.divisors, pointer(here, "divisors"), errors, 1, maxLineCard)
+      : null;
+    const first = told[i]
+      ? null
+      : integer(one.first, pointer(here, "first"), errors, 0, maxLineCard);
+    const step = told[i] ? null : integer(one.step, pointer(here, "step"), errors, 1, maxLineCard);
+    const divisors = divided == null ? null : divisorsOf(divided);
+    const most = Math.min(room, divisors?.length ?? room);
     const given =
-      one.given === undefined ? 1 : integer(one.given, pointer(here, "given"), errors, 1, room);
-    if (!words || first === undefined || step === undefined || given === undefined) return;
-    const last = first + step * (room - 1);
+      one.given === undefined ? 1 : integer(one.given, pointer(here, "given"), errors, 1, most);
+    if (!words || given === undefined || divided === undefined) return;
+    if (first === undefined || step === undefined) return;
+    // The greatest number a list lays: its last, or the number whose divisors it holds.
+    const last = divided ?? (first ?? 0) + (step ?? 0) * (room - 1);
     if (last > maxLineCard) {
       errors.push({ path: here, message: `a last number of at most ${maxLineCard}, not ${last}` });
     } else if (last > 999 && room > wideRoom) {
@@ -85,7 +116,11 @@ export function readLists(
         message: `room for at most ${wideRoom} cards in each list where one shows four digits, as ${last}`,
       });
     }
-    lists.push({ label, first, step, given });
+    lists.push(
+      divisors === null
+        ? { label, given, first: first ?? 0, step: step ?? 1 }
+        : { label, given, divisors },
+    );
   });
   return errors.length > before ? undefined : lists;
 }
@@ -99,7 +134,7 @@ export function listsSchema(): Schema {
     maximum,
   });
   return {
-    description: `Two or three lists of numbers one under the other, each going up by its own step, as the numbers that leave 3 over by fives and those that leave 1 over by sixes. The line's places are the lists' in turn, as many in each, ${leastRoom} to ${mostRoom}, and at most ${wideRoom} where a list's last number passes 999: with ten places from 1 on, places 1 to 5 are the first list's cards and 6 to 10 the second's. Each list is a part "list-<n>", from 1. Beside the lists the line has only its places, its first number, and the things of its row of options; the operations next, choose and suppose alone are played on it, and the goal common alone is asked.`,
+    description: `Two or three lists of numbers one under the other, each going up by its own step, as the numbers that leave 3 over by fives and those that leave 1 over by sixes, or each the divisors of a number, the largest first, as 72, 36, 24, 18. The line's places are the lists' in turn, as many in each, ${leastRoom} to ${mostRoom}, and at most ${wideRoom} where a list's last number passes 999: with ten places from 1 on, places 1 to 5 are the first list's cards and 6 to 10 the second's. Each list is a part "list-<n>", from 1. Beside the lists the line has only its places, its first number, and the things of its row of options; the operations next, choose and suppose alone are played on it, and the goal common alone is asked.`,
     type: "array",
     items: {
       description: "A list of numbers.",
@@ -114,13 +149,38 @@ export function listsSchema(): Schema {
         },
         first: number("The list's first number.", 0, maxLineCard),
         step: number("How much more each next number is.", 1, maxLineCard),
+        divisors: number(
+          "In place of the first number and the step, of every list or of none: the number whose divisors the list lays, the largest, the number itself, first. A list with fewer of them than its room ends at 1.",
+          1,
+          maxLineCard,
+        ),
         given: number(
           "How many of its numbers the scene lays from the start, 1 where left out.",
           1,
           mostRoom,
         ),
       },
-      required: ["label", "first", "step"],
+      required: ["label"],
+      oneOf: [
+        {
+          description: "A list that keeps a step.",
+          properties: {
+            first: { description: "Its first number." },
+            step: { description: "Its step." },
+            divisors: { description: "No divisors.", not: {} },
+          },
+          required: ["first", "step"],
+        },
+        {
+          description: "A list of divisors.",
+          properties: {
+            divisors: { description: "Whose they are." },
+            first: { description: "No first number.", not: {} },
+            step: { description: "No step.", not: {} },
+          },
+          required: ["divisors"],
+        },
+      ],
       unevaluatedProperties: false,
     },
     minItems: leastLists,
@@ -144,8 +204,23 @@ export const listsRules = (): Schema[] => [
 export const roomOf = (line: Line, lists: readonly List[]): number =>
   divideWithRemainder(line.places, lists.length).quotient;
 
-/** The number a list lays at a place along it, from 0. */
-export const numberIn = (list: List, index: number): number => list.first + list.step * index;
+/** How many numbers a list has: every divisor, or no end of them where it keeps a step. */
+export const lengthOf = (list: List): number =>
+  "divisors" in list ? list.divisors.length : Number.POSITIVE_INFINITY;
+
+/** The number a list lays at a place along it, from 0, before its end. */
+export const numberIn = (list: List, index: number): number =>
+  "divisors" in list ? (list.divisors[index] ?? 1) : list.first + list.step * index;
+
+/** How many of a list's numbers stand before a number: those less, or of divisors those greater. */
+export const beforeIn = (list: List, number: number): number =>
+  "divisors" in list
+    ? list.divisors.filter((one) => one > number).length
+    : Math.max(0, divideWithRemainder(number - list.first + list.step - 1, list.step).quotient);
+
+/** How many numbers a list may lay: as many as its room, or as it has where they are fewer. */
+export const mostLaid = (line: Line, lists: readonly List[], list: List): number =>
+  Math.min(roomOf(line, lists), lengthOf(list));
 
 /** The place of a list's card, by the list's and the card's indices from 0. */
 export const placeIn = (line: Line, lists: readonly List[], list: number, index: number): number =>
@@ -157,10 +232,11 @@ export const placeIn = (line: Line, lists: readonly List[], list: number, index:
  */
 export function lengthsOf(line: Line, lists: readonly List[], state: State): readonly number[] {
   const kept = Array.isArray(state.lengths) ? state.lengths : [];
-  const room = roomOf(line, lists);
-  return lists.map(({ given }, i) => {
+  return lists.map((list, i) => {
+    const { given } = list;
     const length = kept[i];
-    return Number.isInteger(length) && (length as number) >= given && (length as number) <= room
+    const most = mostLaid(line, lists, list);
+    return Number.isInteger(length) && (length as number) >= given && (length as number) <= most
       ? (length as number)
       : given;
   });
@@ -168,17 +244,28 @@ export function lengthsOf(line: Line, lists: readonly List[], state: State): rea
 
 /** Where a number stands in a list, from 0, or null where the list steps over it or starts past it. */
 export function indexIn(list: List, number: number): number | null {
+  if ("divisors" in list) {
+    const index = list.divisors.indexOf(number);
+    return index < 0 ? null : index;
+  }
   if (number < list.first) return null;
   const { quotient, remainder } = divideWithRemainder(number - list.first, list.step);
   return remainder === 0 ? quotient : null;
 }
 
-/** The first number in every list, from one on and to another, both included, or null where none is. */
+/**
+ * The first number in every list, from one on and to another, both included, or null where none is:
+ * the least, or of divisors, which go down, the greatest.
+ */
 export function firstCommon(lists: readonly List[], from: number, to: number): number | null {
   const [one, ...others] = lists;
   if (one === undefined) return null;
-  for (let i = 0; numberIn(one, i) <= to; i++) {
+  for (let i = 0; i < lengthOf(one); i++) {
     const number = numberIn(one, i);
+    if (number > to) {
+      if ("divisors" in one) continue;
+      return null;
+    }
     if (number >= from && others.every((list) => indexIn(list, number) !== null)) return number;
   }
   return null;

@@ -1,0 +1,38 @@
+{
+  "description": "The next step written on a row whose steps are not.",
+  "scene": {
+    "line": {
+      "places": 4,
+      "first": 1,
+      "things": {
+        "n1": {
+          "card": 1
+        },
+        "n2": {
+          "card": 2
+        },
+        "n4": {
+          "card": 4
+        },
+        "n7": {
+          "card": 7
+        }
+      },
+      "holds": ["n1", "n2", "n4", "n7"]
+    },
+    "operations": {
+      "step": {}
+    }
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/operations/step",
+        "message": "a line whose steps are written, by its member steps"
+      }
+    ]
+  }
+}

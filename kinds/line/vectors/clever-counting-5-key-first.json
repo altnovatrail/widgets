@@ -1,0 +1,129 @@
+{
+  "description": "The key's first step: the first two of 50 − 45 + 40 − 35 and on to 10 − 5 joined, which leaves 5. A card joins its neighbour alone; the same two tapped again part.",
+  "scene": {
+    "line": {
+      "places": 10,
+      "first": 1,
+      "things": {
+        "n50": {
+          "card": 50
+        },
+        "n45": {
+          "card": 45
+        },
+        "n40": {
+          "card": 40
+        },
+        "n35": {
+          "card": 35
+        },
+        "n30": {
+          "card": 30
+        },
+        "n25": {
+          "card": 25
+        },
+        "n20": {
+          "card": 20
+        },
+        "n15": {
+          "card": 15
+        },
+        "n10": {
+          "card": 10
+        },
+        "n5": {
+          "card": 5
+        }
+      },
+      "holds": ["n50", "n45", "n40", "n35", "n30", "n25", "n20", "n15", "n10", "n5"],
+      "numbers": "none",
+      "pairs": true,
+      "signs": true
+    },
+    "operations": {
+      "pair": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "posts": [],
+      "pairs": []
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "pair": [2, 1]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[1, 2]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [1, 2]
+        },
+        "state": {
+          "posts": [],
+          "pairs": []
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [1, 3]
+        },
+        "refused": "not-neighbours"
+      },
+      {
+        "move": {
+          "pair": [2, 3]
+        },
+        "state": {
+          "posts": [],
+          "pairs": [[2, 3]]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "pair": [3, 4]
+        },
+        "refused": "paired"
+      },
+      {
+        "move": {
+          "pair": [4, 4]
+        },
+        "refused": "no-pair"
+      },
+      {
+        "move": {
+          "pair": [10, 11]
+        },
+        "refused": "no-place"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
