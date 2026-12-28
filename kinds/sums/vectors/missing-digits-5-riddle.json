@@ -1,0 +1,81 @@
+{
+  "description": "The riddle of grade 5's lesson of missing digits: a hidden digit times a number of ten and some makes 91, so 7, for 7 × 13. The guess 3, whose product may end in 1 too, chosen and let go; then the 7.",
+  "scene": {
+    "product": {
+      "factors": [["?"], [1, "*"]],
+      "result": [9, 1]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "goal": {
+      "value": "cell-1-1"
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 3
+        },
+        "state": {
+          "filled": {},
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 7
+        },
+        "state": {
+          "filled": {},
+          "chosen": 7
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 7,
+    "asks": "value",
+    "witness": {
+      "at": "cell-1-1",
+      "steps": [
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["result"]
+        }
+      ],
+      "ends": {
+        "cell-1-1": [1, 3, 7, 9],
+        "cell-2-1": [1, 3, 7, 9]
+      },
+      "shared": [[11, 8, 3], [13, 7, 0], [17, 5, 6], [19, 4, 15]]
+    }
+  }
+}

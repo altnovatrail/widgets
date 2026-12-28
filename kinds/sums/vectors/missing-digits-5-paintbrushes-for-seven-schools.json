@@ -1,0 +1,122 @@
+{
+  "description": "The first task of grade 5's lesson of missing digits, the twin of missing-digits-paintbrushes-for-seven-schools: a number of two digits times 7 ends in 8 and starts with that number's last digit, 64, for 7 × 64 = 448. The letter goes in once, into both its cells; by way of 54 and 74.",
+  "scene": {
+    "product": {
+      "factors": [[null, "A"], [7]],
+      "result": ["A", null, 8]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 4,
+            "cell-3-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 5,
+            "cell-1-1": 4,
+            "cell-3-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 7,
+            "cell-1-1": 4,
+            "cell-3-3": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-1-1": 4,
+            "cell-3-3": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 6,
+            "cell-1-1": 4,
+            "cell-3-3": 4,
+            "cell-3-2": 4
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 64,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-2", "cell-1-1"],
+      "fillings": 1,
+      "ends": {
+        "cell-1-1": [4]
+      }
+    }
+  }
+}

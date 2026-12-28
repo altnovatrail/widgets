@@ -1,0 +1,991 @@
+{
+  "description": "The key of grade 5's lesson of missing digits: AB × CB = DDD, AB the smaller, 27 × 37 = 999, with no choice of a digit. A digit laid before the product is taken apart, taken out again. Then, the product apart, each state the last step names: the right digits of some letters alone; 37 × 27, whole and begun; every other digit for D beside 27 and 37; and the 9.",
+  "scene": {
+    "product": {
+      "factors": [["A", "B"], ["C", "B"]],
+      "result": ["D", "D", "D"],
+      "apart": true,
+      "smaller": 1
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "fill": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null,
+      "apart": false
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": false
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take-apart": true
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take-apart": true
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-2-2": 3
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 3
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 3,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-2-2": 3,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 3,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take-apart": true
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-2": 2,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-1-1": 7,
+            "cell-2-2": 2,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-2-2": 2
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 2
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-2-2": 2,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-2-2": 2,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-1-1": 7,
+            "cell-2-2": 2,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-2": 2,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-2-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-1": 7,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-1-1": 7,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "take": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 3,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "take-apart": true
+        },
+        "state": {
+          "filled": {},
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-2",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 0,
+            "cell-3-2": 0,
+            "cell-3-1": 0
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 1,
+            "cell-3-2": 1,
+            "cell-3-1": 1
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 2
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 2,
+            "cell-3-2": 2,
+            "cell-3-1": 2
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 3,
+            "cell-3-2": 3,
+            "cell-3-1": 3
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 4,
+            "cell-3-2": 4,
+            "cell-3-1": 4
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 5
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 5,
+            "cell-3-2": 5,
+            "cell-3-1": 5
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 6
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 6,
+            "cell-3-2": 6,
+            "cell-3-1": 6
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 7,
+            "cell-3-2": 7,
+            "cell-3-1": 7
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 8,
+            "cell-3-2": 8,
+            "cell-3-1": 8
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-3-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-2": 2,
+            "cell-1-1": 7,
+            "cell-2-2": 3,
+            "cell-2-1": 7,
+            "cell-3-3": 9,
+            "cell-3-2": 9,
+            "cell-3-1": 9
+          },
+          "chosen": null,
+          "apart": true
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": [2, 7, 3, 7, 9, 9, 9],
+    "asks": "values",
+    "witness": {
+      "places": [
+        "cell-1-2",
+        "cell-1-1",
+        "cell-2-2",
+        "cell-2-1",
+        "cell-3-3",
+        "cell-3-2",
+        "cell-3-1"
+      ],
+      "steps": [
+        {
+          "place": "cell-1-2",
+          "lost": [1, 3, 4, 5, 6, 7, 8, 9],
+          "left": [2],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-1-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-2",
+          "lost": [1, 2, 4, 5, 6, 7, 8, 9],
+          "left": [3],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-2-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+          "left": [7],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-3",
+          "lost": [1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-2",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        },
+        {
+          "place": "cell-3-1",
+          "lost": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "left": [9],
+          "by": ["result"]
+        }
+      ],
+      "ends": {
+        "cell-1-1": [2, 3, 4, 7, 8, 9],
+        "cell-2-1": [2, 3, 4, 7, 8, 9],
+        "cell-3-1": [1, 4, 6, 9]
+      }
+    }
+  }
+}
