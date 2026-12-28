@@ -1,0 +1,124 @@
+{
+  "description": "Step 4 of the key of the lesson fractions, grade 5: 100 tickets are 2 of the 3 parts of the rest, so 150 were left after Monday. 300 takes the 100 for one part, 100 is the end of the story, 50 is one part.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "tickets",
+          "label": "All the tickets",
+          "into": [
+            {
+              "parts": 8,
+              "taken": 3
+            },
+            {
+              "parts": 3
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "tickets",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "tickets",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "left": "tickets",
+          "number": 100
+        },
+        {
+          "left": "tickets",
+          "after": 1,
+          "number": "?"
+        },
+        {
+          "over": "tickets",
+          "number": 240
+        }
+      ],
+      "options": [
+        {
+          "id": "50",
+          "label": "50"
+        },
+        {
+          "id": "100",
+          "label": "100"
+        },
+        {
+          "id": "150",
+          "label": "150"
+        },
+        {
+          "id": "300",
+          "label": "300"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "300"
+        },
+        "state": {
+          "chosen": "300"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "100"
+        },
+        "state": {
+          "chosen": "100"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "50"
+        },
+        "state": {
+          "chosen": "50"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "150"
+        },
+        "state": {
+          "chosen": "150"
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 150,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "tickets": 240
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "description": "The task fractions-logs-three-evenings, difficulty 4, in the lesson fractions of grade 5: three cuts, 1/4 of all the logs, 1/2 of the rest and 2/3 of what is left then, and 16 are left; 128 at first.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "logs",
+          "label": "All the logs",
+          "into": [
+            {
+              "parts": 4
+            },
+            {
+              "parts": 2
+            },
+            {
+              "parts": 3,
+              "taken": 2
+            }
+          ]
+        }
+      ],
+      "braces": [
+        {
+          "taken": "logs",
+          "cut": 1,
+          "number": "share"
+        },
+        {
+          "taken": "logs",
+          "cut": 2,
+          "number": "share"
+        },
+        {
+          "taken": "logs",
+          "cut": 3,
+          "number": "share"
+        },
+        {
+          "left": "logs",
+          "number": 16
+        },
+        {
+          "over": "logs",
+          "number": "?"
+        }
+      ]
+    },
+    "goal": {
+      "value": {}
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {},
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "128"
+        },
+        "refused": "op-not-in-scene"
+      },
+      {
+        "move": {
+          "cut": {
+            "bar": "logs",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 128,
+    "asks": "value",
+    "witness": {
+      "bars": {
+        "logs": 128
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "description": "The riddle of the lesson fractions, grade 5: 24 nuts, half of them eaten, then a third of the rest; how many are left? The 24 stand in a bar of their own, uncut, so that nothing shows of what each part is taken. The scene has no goal, and a tap only chooses.",
+  "scene": {
+    "strips": {
+      "bars": [
+        {
+          "id": "bowl",
+          "label": "Nuts in the bowl",
+          "more": 24
+        }
+      ],
+      "options": [
+        {
+          "id": "4",
+          "label": "4"
+        },
+        {
+          "id": "8",
+          "label": "8"
+        },
+        {
+          "id": "12",
+          "label": "12"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": "12"
+        },
+        "state": {
+          "chosen": "12"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "4"
+        },
+        "state": {
+          "chosen": "4"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": "8"
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": "8"
+        },
+        "state": {
+          "chosen": null
+        },
+        "goal": false
+      }
+    ],
+    [
+      {
+        "move": {
+          "cut": {
+            "bar": "bowl",
+            "count": 1
+          }
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}
