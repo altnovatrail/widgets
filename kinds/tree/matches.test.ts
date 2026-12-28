@@ -276,6 +276,12 @@ describe("the goals of matches", () => {
       [asks(5, {}, { ask: "total", draws: 0 }, 27, 30), 30, "10 × 3 = 30"],
       [asks(5, { told: { draws: 2 } }, { ask: "total" }, 28, 30), 28, "10 × 3 − 2 = 28"],
       [asks(6, { win: 2 }, { ask: "total" }, 15, 30), 30, "15 × 2 = 30"],
+      // A draw told leaves the same points of all, where a win gives 2.
+      [
+        asks(4, { win: 2, results: { "ants.bees": "draw" } }, { ask: "total" }, 6, 12),
+        12,
+        "6 × 2 = 12",
+      ],
       [asks(5, { told: { total: 27 } }, { ask: "draws" }, 3, 10), 3, "10 × 3 − 27 = 3"],
       [
         asks(

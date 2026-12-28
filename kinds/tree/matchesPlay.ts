@@ -251,14 +251,15 @@ export function matchesAnswer(scene: MatchesScene): Read<Answered> {
     return numbered(list.length, { teams: teams.length, each: teams.length - 1 });
   }
   if (goal.matches === "total") {
-    const draws = goal.draws ?? told.draws ?? (win === 2 ? 0 : null);
+    const laid = drawsIn(matches.results);
+    // With 2 points for a win any draws give the same total, so those of the results told will do.
+    const draws = goal.draws ?? told.draws ?? (win === 2 ? laid : null);
     if (draws === null) {
       return failed(
         path,
         "the draws, in the goal or told, where a draw gives fewer points than a win",
       );
     }
-    const laid = drawsIn(matches.results);
     if (draws < laid || draws > laid + free(matches).length) {
       return failed(path, "draws that the results told leave room for");
     }

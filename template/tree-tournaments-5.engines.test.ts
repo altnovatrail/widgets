@@ -149,7 +149,7 @@ describe.each(engines())("the fifth year's lesson of tournaments on tree in %s",
       await hinted(4, "team-foxes");
       await tapOn("foxes.bees");
 
-      // The same table is no new state. Step 4: the draws counted; step 5: the Dogs' two draws, by the row of the Dogs.
+      // The same table is no new state. Step 4: the draws counted; step 5: two more draws, by the row of the Foxes.
       await learnerMoves(false);
       await view({ step: 4 });
       const counted = await laid();
@@ -159,8 +159,8 @@ describe.each(engines())("the fifth year's lesson of tournaments on tree in %s",
       await learnerMoves(true);
       await view({ step: 5 });
       kept(counted, await laid());
-      await hinted(5, "team-dogs");
-      await tapOn("dogs.cats", "dogs.ducks");
+      await hinted(5, "team-foxes");
+      await tapOn("foxes.cats", "foxes.dogs");
 
       // Развилка: each option's table, worked out from the step's own position.
       await learnerMoves(false);
@@ -207,7 +207,7 @@ describe.each(engines())("the fifth year's lesson of tournaments on tree in %s",
         viewed(3, "suppose", [], walk(2)),
         viewed(4, "key", [], walk(3)),
         ...reports(tree, read("key"), tree.start(read("key")), 4, drawn),
-        ...reports(tree, read("key"), stateBy("key", drawn), 5, turns("cats.dogs", "dogs.ducks")),
+        ...reports(tree, read("key"), stateBy("key", drawn), 5, turns("foxes.cats", "foxes.dogs")),
         viewed(8, "fork", [], walk(6)),
         ...tables.map((move, option) => viewed(9 + option, "fork", [move], { ...walk(6), option })),
         viewed(12, "fill", [], walk(7)),

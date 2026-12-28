@@ -81,10 +81,10 @@ describe("the key", () => {
   test("step 5 is met by the three draws it names in any order, by no two, and by three others", () => {
     const on = scene("key-checked");
     expect(meets(on, "foxes.bees")).toBe(false);
-    expect(meets(on, "foxes.bees", "cats.dogs")).toBe(false);
-    expect(meets(on, "foxes.bees", "dogs.ducks")).toBe(false);
-    expect(meets(on, "foxes.bees", "cats.dogs", "dogs.ducks")).toBe(true);
-    expect(meets(on, "foxes.bees", "ducks.dogs", "dogs.cats")).toBe(true);
+    expect(meets(on, "foxes.bees", "foxes.cats")).toBe(false);
+    expect(meets(on, "foxes.bees", "foxes.dogs")).toBe(false);
+    expect(meets(on, "foxes.bees", "foxes.cats", "foxes.dogs")).toBe(true);
+    expect(meets(on, "foxes.bees", "dogs.foxes", "cats.foxes")).toBe(true);
     expect(meets(on, "foxes.bees", "foxes.cats", "bees.cats")).toBe(true);
   });
 
