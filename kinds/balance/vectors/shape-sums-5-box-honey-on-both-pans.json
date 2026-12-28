@@ -1,0 +1,121 @@
+{
+  "description": "The task shape-sums-honey-on-both-pans of Сам with the row of options, a balance of weights in grams: four pots of honey and 150 against a pot and 870. A pot off each side leaves three pots and 150, so a pot is the key, 240, the module's.",
+  "scene": {
+    "things": {
+      "honey": {
+        "picture": "honey"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "honey",
+            "count": 4
+          },
+          {
+            "number": 150
+          }
+        ],
+        "right": [
+          {
+            "thing": "honey"
+          },
+          {
+            "number": 870
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [144, 180, 240, 340, 720],
+    "goal": {
+      "weight": [
+        {
+          "thing": "honey"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 144
+        },
+        "state": {
+          "chosen": 144,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 180
+        },
+        "state": {
+          "chosen": 180,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 340
+        },
+        "state": {
+          "chosen": 340,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 720
+        },
+        "state": {
+          "chosen": 720,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 240
+        },
+        "state": {
+          "chosen": 240,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 240,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "row": 1,
+          "thing": "honey",
+          "number": 240
+        }
+      ]
+    }
+  }
+}

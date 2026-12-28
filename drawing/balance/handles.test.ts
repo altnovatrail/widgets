@@ -480,7 +480,7 @@ describe("the handles of balance through the shell", () => {
     const widget = await opened({ scene: scene("shape-sums-5-fork") });
     const call = (name: string, args: Json, version: number) => widget.call(name, args, version);
     expect(await call("suppose", { together: 30 }, 0)).toMatchObject({ reason: "not-in-box" });
-    for (const args of [{ together: 75, thing: "pen" }, { together: 0 }] as Json[]) {
+    for (const args of [{ together: 75, thing: "pencil" }, { together: 0 }] as Json[]) {
       expect(await call("suppose", args, 0)).toMatchObject({ outcome: "refused" });
     }
     expect(await call("suppose", { together: 75 }, 0)).toMatchObject({ outcome: "done" });

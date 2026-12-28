@@ -1,0 +1,184 @@
+{
+  "description": "The task shape-sums-three-bills-at-toy-stall of Сам with the row of options: three rows of four letters, 136, 149 and 159, hold each letter four times, 444, so one of each is 111; the third row has an n more, 48, and x + y is the key, 63, the module's.",
+  "scene": {
+    "things": {
+      "x": {
+        "letter": "x"
+      },
+      "y": {
+        "letter": "y"
+      },
+      "n": {
+        "letter": "n"
+      }
+    },
+    "balances": [
+      {
+        "left": [
+          {
+            "thing": "x",
+            "count": 2
+          },
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "n"
+          }
+        ],
+        "right": [
+          {
+            "number": 136
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y",
+            "count": 2
+          },
+          {
+            "thing": "n"
+          }
+        ],
+        "right": [
+          {
+            "number": 149
+          }
+        ],
+        "tilt": "level"
+      },
+      {
+        "left": [
+          {
+            "thing": "x"
+          },
+          {
+            "thing": "y"
+          },
+          {
+            "thing": "n",
+            "count": 2
+          }
+        ],
+        "right": [
+          {
+            "number": 159
+          }
+        ],
+        "tilt": "level"
+      }
+    ],
+    "box": [23, 48, 63, 111, 137],
+    "goal": {
+      "weight": [
+        {
+          "thing": "x"
+        },
+        {
+          "thing": "y"
+        }
+      ]
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "chosen": null,
+      "values": {},
+      "taken": {}
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "choose": 23
+        },
+        "state": {
+          "chosen": 23,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 48
+        },
+        "state": {
+          "chosen": 48,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 137
+        },
+        "state": {
+          "chosen": 137,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 111
+        },
+        "state": {
+          "chosen": 111,
+          "values": {},
+          "taken": {}
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "choose": 63
+        },
+        "state": {
+          "chosen": 63,
+          "values": {},
+          "taken": {}
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 63,
+    "asks": "value",
+    "witness": {
+      "values": [
+        {
+          "joined": [1, 2, 3],
+          "shared": 4,
+          "from": 1,
+          "thing": "x",
+          "number": 25
+        },
+        {
+          "joined": [2],
+          "less": 1,
+          "shared": 1,
+          "thing": "y",
+          "number": 38
+        },
+        {
+          "row": 1,
+          "thing": "n",
+          "number": 48
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "The Key's third step: the sum of the rows shared by 3 leaves one of each letter, 84.",
+  "description": "The Key's third step: the sum of the rows shared by 3 leaves one of each letter, 84. A row taken off the share or out of the sum does not meet it.",
   "scene": {
     "things": {
       "x": {
@@ -94,7 +94,7 @@
       }
     ],
     "join": "share",
-    "box": [18, 24, 63, 84],
+    "box": [18, 84, 126, 252],
     "goal": {
       "joined": [
         {
@@ -171,6 +171,206 @@
       {
         "move": {
           "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "share": true
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [3],
+            "shared": 3
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 3
+          }
+        },
+        "goal": true
+      }
+    ],
+    [
+      {
+        "move": {
+          "join": 1
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 3
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 4
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 2, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
+        },
+        "state": {
+          "chosen": null,
+          "joined": {
+            "rows": [1, 3, 4],
+            "off": [],
+            "shared": 1
+          }
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "join": 2
         },
         "state": {
           "chosen": null,

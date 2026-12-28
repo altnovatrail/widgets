@@ -94,7 +94,7 @@
       }
     ],
     "join": "share",
-    "box": [18, 63, 84, 126],
+    "box": [18, 84, 126, 252],
     "goal": {
       "together": true
     }

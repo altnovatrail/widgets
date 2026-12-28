@@ -1,7 +1,8 @@
 // Grade 5's lesson of shape sums on the panel of balance, in the engines, as the platform's host plays
 // it: the key's four rows of letters tapped into the new row, shared by its button, which the step
-// before hides, and a row taken off the share, no part of the task's moving; the fork's options, what
-// one of each comes to supposed at the "?" and held against the new row; and the panel within a
+// before hides, and a row taken off the share, no part of the task's moving, then a letter's number
+// with no row taken off; the fork's options, what one of each comes to supposed at the "?" and held
+// against the new row, and one thing's number; the riddle's rows again, added; and the panel within a
 // phone's sheet, every target of a finger's size, in both languages. Every state is held to what the
 // kind's rules give in Node, and every message the widget sends to the protocol.
 import { describe, expect, test } from "vitest";
@@ -12,13 +13,23 @@ import { engines, parts, quiet } from "./harness.ts";
 import { longest, scenarios, sceneOf, slow, statesOf, vectorScene } from "./scenarios.engines.ts";
 
 const scene = (name: string) => vectorScene("balance", `shape-sums-5-${name}`);
-const [riddle, sum, key, letter, fork] = [
+const [riddle, sum, key, letter, last, fork, pencil, both3, box] = [
   scene("riddle"),
   scene("key-three-of-each"),
   scene("key"),
   scene("key-one-letter"),
+  scene("key-x-alone"),
   scene("fork"),
+  scene("fork-pencil"),
+  scene("box-three-of-each"),
+  scene("box"),
 ];
+const own = [
+  "buttons-in-three-jars",
+  "honey-on-both-pans",
+  "two-long-paper-strips",
+  "three-bills-at-toy-stall",
+].map((name) => scene(`box-${name}`));
 
 const numbers = (of: unknown) =>
   (of as { readonly box: readonly number[] }).box.map((n) => `number-${n}`);
@@ -46,13 +57,14 @@ describe.each(engines())("grade 5's lesson of shape sums on balance in %s", (eng
       await open({
         mode: "child",
         segment: {
-          scenes: { riddle, sum, key, letter, fork },
+          scenes: { riddle, sum, key, letter, last, fork, pencil, both: both3, box },
           steps: [
             { scene: "riddle", moves: [] },
             { scene: "sum", moves: [], hidden: [...numbers(sum), "share"] },
             { scene: "key", moves: every, hidden: numbers(key) },
             { scene: "key", moves: [...every, share], hidden: ["share"] },
             { scene: "letter", moves: [...every, share] },
+            { scene: "last", moves: [...every, share], hidden: ["share"] },
             {
               scene: "fork",
               moves: both,
@@ -63,6 +75,9 @@ describe.each(engines())("grade 5's lesson of shape sums on balance in %s", (eng
                 { option: 2, move: supposed(10) },
               ],
             },
+            { scene: "pencil", moves: [...both, share], hidden: ["share"] },
+            { scene: "both", moves: [], hidden: [...numbers(both3), "share"] },
+            { scene: "box", moves: both, hidden: ["share"] },
           ],
         },
       });
@@ -93,18 +108,40 @@ describe.each(engines())("grade 5's lesson of shape sums on balance in %s", (eng
       await tapOn("number-24");
       for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
 
-      // The fork: 75 and 10 of one of each do not make the 150 of three; 50 does.
+      // Step 5: x, by its number alone, no row taken off.
       await view({ step: 5 });
+      await tapOn("number-24", "number-18");
+      for (const [id, place] of await still()) expect(place, id).toEqual(empty.get(id));
+
+      // The fork: 75 and 10 of one of each do not make the 150 of three; 50 does.
+      await view({ step: 6 });
       for (const [option, broken] of [1, 0, 1].entries()) {
-        await view({ step: 5, option });
+        await view({ step: 6, option });
         expect(await drawn("rect.mark.break"), String(option)).toBe(broken);
         expect(await drawn("rect.mark.supposed"), String(option)).toBe(1);
         expect(await drawn("text.row-note"), String(option)).toBe(1 + broken);
       }
 
-      const laid = [riddle, sum, key, letter, fork].map((s) => sceneOf(balance, s));
-      const [guess, adds, shares, off, tried] = laid;
-      if (!guess || !adds || !shares || !off || !tried) throw new Error("a scene is missing");
+      // Then a pencil's number; and the Box: the riddle's rows added, and x + y.
+      await view({ step: 7 });
+      await tapOn("number-50", "number-20");
+      await view({ step: 8 });
+      await tapOn("row-2", "row-1");
+      expect(await drawn("circle.row-badge")).toBe(2);
+      await view({ step: 9 });
+      await tapOn("number-27", "number-9");
+
+      const [guess, adds, shares, off, alone, tried, one, adds2, again] = [
+        sceneOf(balance, riddle),
+        sceneOf(balance, sum),
+        sceneOf(balance, key),
+        sceneOf(balance, letter),
+        sceneOf(balance, last),
+        sceneOf(balance, fork),
+        sceneOf(balance, pencil),
+        sceneOf(balance, both3),
+        sceneOf(balance, box),
+      ];
       const end = (of: typeof guess, moves: readonly Move[]) => statesOf(balance, of, moves).at(-1);
       const from = (of: typeof guess, moves: readonly Move[], count: number) =>
         statesOf(balance, of, moves).slice(-count);
@@ -117,8 +154,13 @@ describe.each(engines())("grade 5's lesson of shape sums on balance in %s", (eng
         // Step 3 opens on the state the taps left, which is sent no more.
         end(shares, [...every, share, { choose: 84 }]),
         ...from(off, [...every, share, join(1), { choose: 24 }], 3),
+        ...from(alone, [...every, share, { choose: 24 }, { choose: 18 }], 3),
         end(tried, both),
         ...[75, 50, 10].map((n) => end(tried, [...both, supposed(n)])),
+        ...from(one, [...both, share, { choose: 50 }, { choose: 20 }], 3),
+        balance.start(adds2),
+        ...statesOf(balance, adds2, [join(2), join(1)]),
+        ...from(again, [...both, { choose: 27 }, { choose: 9 }], 3),
       ]);
     },
   );
@@ -131,9 +173,13 @@ describe.each(engines())("grade 5's lesson of shape sums on balance in %s", (eng
     slow,
     async () => {
       for (const [given, most] of [
-        [key, 400],
-        [fork, 340],
-        [riddle, 350],
+        [key, 360],
+        [last, 330],
+        [fork, 260],
+        [pencil, 260],
+        [box, 260],
+        [riddle, 260],
+        ...own.map((task) => [task, 310] as const),
       ] as const) {
         for (const language of ["en", "ru"]) {
           await open({ scene: given, mode: "child", language });

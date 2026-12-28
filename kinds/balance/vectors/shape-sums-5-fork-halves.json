@@ -2,10 +2,10 @@
   "description": "The Fork's rows with a new row that is halved: three of each and 150 have no half, and a supposition of one of each still tells 75 from 50.",
   "scene": {
     "things": {
-      "pen": {
+      "pencil": {
         "picture": "pencil"
       },
-      "pad": {
+      "notebook": {
         "picture": "notebook"
       }
     },
@@ -13,11 +13,11 @@
       {
         "left": [
           {
-            "thing": "pen",
+            "thing": "pencil",
             "count": 2
           },
           {
-            "thing": "pad"
+            "thing": "notebook"
           }
         ],
         "right": [
@@ -30,10 +30,10 @@
       {
         "left": [
           {
-            "thing": "pen"
+            "thing": "pencil"
           },
           {
-            "thing": "pad",
+            "thing": "notebook",
             "count": 2
           }
         ],

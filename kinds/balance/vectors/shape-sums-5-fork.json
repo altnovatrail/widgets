@@ -1,11 +1,11 @@
 {
-  "description": "The Fork of the fifth year's lesson of shape sums: two pens and a pad cost 70, a pen and two pads 80. An option supposes one of each to cost 75, half of both rows: three of each would then cost 225, not the 150 the new row holds; 50 makes 150.",
+  "description": "The Fork of the fifth year's lesson of shape sums: two pencils and a notebook cost 70, a pencil and two notebooks 80. An option supposes one of each to cost 75, half of both rows: three of each would then cost 225, not the 150 the new row holds; 50 makes 150.",
   "scene": {
     "things": {
-      "pen": {
+      "pencil": {
         "picture": "pencil"
       },
-      "pad": {
+      "notebook": {
         "picture": "notebook"
       }
     },
@@ -13,11 +13,11 @@
       {
         "left": [
           {
-            "thing": "pen",
+            "thing": "pencil",
             "count": 2
           },
           {
-            "thing": "pad"
+            "thing": "notebook"
           }
         ],
         "right": [
@@ -30,10 +30,10 @@
       {
         "left": [
           {
-            "thing": "pen"
+            "thing": "pencil"
           },
           {
-            "thing": "pad",
+            "thing": "notebook",
             "count": 2
           }
         ],
@@ -292,7 +292,7 @@
       {
         "move": {
           "suppose": {
-            "shape": "pen",
+            "shape": "pencil",
             "number": 10
           }
         },

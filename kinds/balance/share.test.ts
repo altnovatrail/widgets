@@ -318,14 +318,32 @@ describe("the steps of grade 5's lesson of shape sums", () => {
       scene: "key-three-of-each",
       right: every,
       key: 4,
-      wrong: [[], [join(1)], every.slice(1)],
+      wrong: [
+        [],
+        ...every.map((move) => [move]),
+        ...every.map((_, n) => every.filter((_, at) => at !== n)),
+      ],
     },
     {
       step: "Key, the sum shared",
       scene: "key-one-of-each",
       right: [...every, share],
       key: 5,
-      wrong: [every, [...every, share, join(1)]],
+      wrong: [[], every, every.slice(1), ...every.map((move) => [...every, share, move])],
+    },
+    {
+      step: "Key, k left alone",
+      scene: "key-k-left",
+      right: [...every, share, join(1)],
+      key: 6,
+      wrong: [[...every, share], ...every.slice(1).map((move) => [...every, share, move])],
+    },
+    {
+      step: "Box, both rows",
+      scene: "box-three-of-each",
+      right: [join(1), join(2)],
+      key: 2,
+      wrong: [[], [join(1)], [join(2)]],
     },
   ])("$step: its state is reached and meets its goal", (step) => {
     const given = vector(step.scene);
@@ -343,10 +361,17 @@ describe("the steps of grade 5's lesson of shape sums", () => {
     ["riddle", 9],
     ["key", 84],
     ["key-one-letter", 24],
+    ["key-x-alone", 18],
     ["fork", 50],
+    ["fork-pencil", 20],
     ["fork-halves", 50],
     ["parcels", 180],
     ["letters-in-pairs", 34],
+    ["box", 9],
+    ["box-buttons-in-three-jars", 90],
+    ["box-honey-on-both-pans", 240],
+    ["box-two-long-paper-strips", 69],
+    ["box-three-bills-at-toy-stall", 63],
   ])("%s: its number", (name, number) => {
     expect(prove(balance, vector(name), "0")).toMatchObject({ key: number });
   });
