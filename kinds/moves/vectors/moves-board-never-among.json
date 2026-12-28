@@ -1,0 +1,37 @@
+{
+  "description": "Which number can never be the last one: 4, 4, 7 and 12 have an odd sum, yet of the odd numbers told nine never comes. The scene plays no move.",
+  "scene": {
+    "board": {
+      "numbers": [12, 4, 7, 4]
+    },
+    "goal": {
+      "never": {
+        "among": [3, 5, 9, 11]
+      }
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [4, 4, 7, 12]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [4, 4]
+        },
+        "refused": "op-not-in-scene"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 9,
+    "asks": "value",
+    "witness": {
+      "last": [3, 5, 11]
+    }
+  }
+}

@@ -1,17 +1,18 @@
 // The panel of moves as SVG in the widget's document. On jugs: the tap, the jugs with their water
 // and the sink; on a road: the two on their lanes, the gap between them and the button of a minute;
-// a river with its boat, or a row of things turned over; a train with the bridge or the post it
-// passes; under each the log, a line for each move, or the logs of two ways side by side. The state
-// over them, the solver's showings the tutor asks in green, and the marks over all — a lesson's
-// parts and its next tap, the tutor's highlights and the keys' cursor. The learner's taps and keys
-// are moves, on jugs by two taps, the first chosen until the second, on a river and of things as
-// many chosen as go and then the button; the line under the panel says what to tap next, why the
-// rules took no move, and that the log had a line already. The log is written from the view's
-// trail, the moves that led to the state, which the shell keeps. A move flows and the two go over
-// the time of a motion. What lies where, what a state and a showing lay, what a touch means and how
-// a motion goes are worked out in layout.ts, logLayout.ts, rows.ts, shown.ts, showings.ts,
-// gesture.ts and motion.ts, and in their like whose names begin with sides and train; the document,
-// its touch, keys, camera, frames, the part chosen and the showings kept by their version are the
+// a river with its boat, or a row of things turned over; a train with the bridge, the post or
+// the other train it passes; a board of numbers; under each the log, a line for each move, or the
+// logs of two ways side by side. The state over them, the solver's showings the tutor asks in
+// green, and the marks over all — a lesson's parts and its next tap, the tutor's highlights and the
+// keys' cursor. The learner's taps and keys are moves, on jugs by two taps, the first chosen until
+// the second, on a river and of things as many chosen as go and then the button, on a board the
+// second number at once; the line under the panel says what to tap next, why the rules took no
+// move, and that the log had a line already. The log is written from the view's trail, the moves
+// that led to the state, which the shell keeps. A move flows and the two go over the time of a
+// motion. What lies where, what a state and a showing lay, what a touch means and how a motion goes
+// are worked out in layout.ts, logLayout.ts, rows.ts, shown.ts, showings.ts, gesture.ts and
+// motion.ts, and in their like whose names begin with sides, train and board; the document, its
+// touch, keys, camera, frames, the part chosen and the showings kept by their version are the
 // panel's every kind shares, panelDrawing.ts.
 import type { Move, State } from "../../kinds/moves/kind.js";
 import { CROSS, MINUTE, SECOND, TURN } from "../../kinds/moves/parts.js";
@@ -22,16 +23,17 @@ import type { Box, Point } from "../frame.js";
 import { chosenRing, cursorSaid, hiddenOf, markBox, type StagePart } from "../panel.js";
 import { type Laid, ShowingPanelDrawing } from "../panelDrawing.js";
 import { allMarks } from "../solver.js";
+import { boardAct } from "./board.js";
+import { boardSaid } from "./boardText.js";
 import { act, barWords, movedParts, movedSaid, refused, type Target, undoes } from "./gesture.js";
 import type { Item, Over } from "./items.js";
 import { type Layout, layout } from "./layout.js";
 import { type Motion, momentAt, motion } from "./motion.js";
 import { isTimed } from "./rows.js";
 import { joined, type Showing, toldLesson } from "./showings.js";
-import { partsOf, showingMarks, shownItems, targetsOf } from "./shown.js";
+import { partsOf, showingMarks, shownItems, standingParts, targetsOf } from "./shown.js";
 import { onSides, type Picks } from "./sides.js";
 import { sidesAct } from "./sidesGesture.js";
-import { sidesMoved } from "./sidesShown.js";
 import { sidesSaid, turningSaid } from "./sidesText.js";
 import { roadSaid, said } from "./text.js";
 import { trainSaid } from "./trainText.js";
@@ -57,9 +59,9 @@ export class MovesDrawing extends ShowingPanelDrawing<
   /** What the running motion goes through. */
   #motion?: Motion | undefined;
   /**
-   * Whom the learner's own moves took over or turned, by the move's place in the trail: a state
-   * counts those alike, and the one tapped must be the one to go. A move of another at a place
-   * whom it does not fit is told by the count.
+   * Whom the learner's own moves took over or turned, or which places of a board, by the move's
+   * place in the trail: a state counts those alike, and the one tapped must be the one to go. A
+   * move of another at a place whom it does not fit is told by the count.
    */
   #picks: Picks = [];
 
@@ -152,7 +154,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
   // the rules take it.
   protected entered(view: Seen, _l: Layout, target: Target): void {
     const { scene } = view;
-    if (onSides(scene)) {
+    if (onSides(scene) || scene.mode === "board") {
       this.#chosenOn(view, target);
       return;
     }
@@ -173,12 +175,15 @@ export class MovesDrawing extends ShowingPanelDrawing<
   }
 
   // On a river and of things a tap chooses one more or lets it go, and the button makes the move of
-  // all those chosen, who stay chosen where the rules take none.
+  // all those chosen, who stay chosen where the rules take none; on a board the second number does.
   #chosenOn(view: Seen, target: Target): void {
     const { scene } = view;
-    if (!onSides(scene)) return;
+    if (!onSides(scene) && scene.mode !== "board") return;
     const over = { picks: this.#picks, chosen: this.chosen };
-    const does = sidesAct(scene, view, target.id, over, this.lang);
+    const does =
+      scene.mode === "board"
+        ? boardAct(scene, view, target.id, over, this.lang)
+        : sidesAct(scene, view, target.id, over, this.lang);
     if ("choose" in does) {
       this.owed = true;
       this.chosen = does.choose.length === 0 ? undefined : does.choose;
@@ -253,7 +258,7 @@ export class MovesDrawing extends ShowingPanelDrawing<
   // The parts the taps of a lesson's next move land on.
   #moved(view: Seen, move: Move): readonly string[] {
     const over = { picks: this.#picks, chosen: this.chosen };
-    return onSides(view.scene) ? sidesMoved(view.scene, view, move, over) : movedParts({ move });
+    return standingParts(view, move, over) ?? movedParts({ move });
   }
 
   /** What the panel is, for a screen reader. */
@@ -267,6 +272,10 @@ export class MovesDrawing extends ShowingPanelDrawing<
     if (scene.mode === "train") {
       const w = trainSaid(scene.train, this.lang);
       return { label: scene.box === null ? w.panel : w.riddle };
+    }
+    if (scene.mode === "board") {
+      const w = boardSaid(this.lang);
+      return { label: scene.ways === null ? w.panel : w.ways };
     }
     if (scene.mode === "jugs") return { label: scene.ways === null ? words.jugs : words.ways };
     return { label: scene.box === null ? roadSaid(scene.unit, this.lang).road : words.riddle };

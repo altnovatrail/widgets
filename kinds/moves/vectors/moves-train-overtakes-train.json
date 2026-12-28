@@ -1,0 +1,111 @@
+{
+  "description": "A train 160 metres long at 30 metres a second passes one of 140 metres that goes the same way at 10: both lengths, 300 metres, 20 a second, fifteen seconds.",
+  "scene": {
+    "train": {
+      "length": 160,
+      "speed": 30,
+      "other": {
+        "length": 140,
+        "speed": 10,
+        "goes": "right"
+      }
+    },
+    "moves": ["second"],
+    "log": 8,
+    "goal": {
+      "off": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "second": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "second": 1
+        },
+        "state": {
+          "second": 1
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "second": 14
+        },
+        "state": {
+          "second": 15
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "second": 1
+        },
+        "refused": "off"
+      }
+    ]
+  ],
+  "proof": {
+    "key": 15,
+    "witness": {
+      "path": [
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        },
+        {
+          "second": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "second": 15
+      }
+    ]
+  }
+}

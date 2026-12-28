@@ -1,0 +1,48 @@
+{
+  "description": "Three numbers, two alike: 20, 20 and 7. The log keeps two lines, fewer than the moves write.",
+  "scene": {
+    "board": {
+      "numbers": [20, 7, 20]
+    },
+    "moves": ["wipe"],
+    "log": 1
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [7, 20, 20]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [20, 20]
+        },
+        "state": {
+          "board": [0, 7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [0, 7]
+        },
+        "state": {
+          "board": [7]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [7, 7]
+        },
+        "refused": "not-there"
+      }
+    ]
+  ],
+  "proof": {
+    "undecided": "no-goal"
+  }
+}

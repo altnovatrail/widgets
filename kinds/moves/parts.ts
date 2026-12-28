@@ -3,14 +3,16 @@
 // under it, the sink. Of a road: each mover, the gap between them and the button of a minute. Of
 // each the log, its lines counted from the top, the first the state before any move, and in each
 // line its numbers; or, where the scene tells two ways, the log of each. Of a road or a
-// train with a riddle's row the numbers of the row stand in place of the button and the log. Of a river: the two banks,
-// the boat, each rider with a place of its own among those of its sort, and the button that
-// crosses; of things turned over each of them, counted from the left, and the button that turns;
-// and in a line of their logs who stood where and who crossed, or the row and how many stand up. Of
-// a train: it, the bridge or the post it passes, a tunnel and a tree by the same names, the number of each length, places on its way and
-// the button of a second. They follow the scene alone, never the state or the layout. A lesson's
-// step may hide a number, so that a child finds it: of a jug, of the gap, of a length, of a line,
-// or a line's every number; and the places on a train's way.
+// train with a riddle's row the numbers of the row stand in place of the button and the log. Of a
+// river: the two banks, the boat, each rider with a place of its own among those of its sort, and
+// the button that crosses; of things turned over each of them, counted from the left, and the
+// button that turns; and in a line of their logs who stood where and who crossed, or the row and
+// how many stand up. Of a train: it, the bridge or the post it passes, a tunnel and a tree by the
+// same names, the number of each length, places on its way and the button of a second; or in place
+// of the bridge the other train with its length. Of a board each place a number was written at,
+// counted from the left. They follow the scene alone, never the state or the layout. A lesson's
+// step may hide a number, so that a child finds it: of a jug, of the gap and of what a minute does
+// to it, of a length, of a line, or a line's every number; and the places on a train's way.
 import { type Bank, banks } from "./boat.js";
 import { type BoatScene, GAP, type Scene, type TrainScene } from "./scene.js";
 import type { Long } from "./trainScene.js";
@@ -18,14 +20,14 @@ import type { Long } from "./trainScene.js";
 export type Part =
   | {
       readonly id: string;
-      readonly of: "tap" | "sink" | "gap" | "minute" | "log" | "boat" | "cross" | "turn";
+      readonly of: "tap" | "sink" | "gap" | "change" | "minute" | "log" | "boat" | "cross" | "turn";
     }
-  | { readonly id: string; readonly of: "train" | "bridge" | "post" | "second" }
+  | { readonly id: string; readonly of: "train" | "bridge" | "post" | "other" | "second" }
   | { readonly id: string; readonly of: "length"; readonly long: Long }
   | { readonly id: string; readonly of: "place"; readonly place: number }
   | { readonly id: string; readonly of: "bank"; readonly bank: Bank }
   | { readonly id: string; readonly of: "rider"; readonly rider: string }
-  | { readonly id: string; readonly of: "thing"; readonly place: number }
+  | { readonly id: string; readonly of: "thing" | "tile"; readonly place: number }
   | { readonly id: string; readonly of: "jug" | "level"; readonly jug: string }
   | { readonly id: string; readonly of: "mover"; readonly mover: string }
   | { readonly id: string; readonly of: "way"; readonly way: string }
@@ -40,37 +42,52 @@ export type Part =
       readonly id: string;
       readonly of: "number";
       readonly line: number;
-      /** The jug or the mover whose number it is, or `gap`; or what a river's or a row's line shows. */
+      /**
+       * The jug or the mover whose number it is, or `gap`; or what a river's or a row's line shows.
+       */
       readonly column: string;
     };
 
 export const TAP = "tap";
 export const SINK = "sink";
 export { GAP };
+/** What a minute does to the gap, said under the road. */
+export const CHANGE = "change";
 export const MINUTE = "minute";
 export const LOG = "log";
 /** The boat, the button that takes it over and the one that turns things over. */
 export const BOAT = "boat";
 export const CROSS = "cross";
 export const TURN = "turn";
-/** The train, the bridge or the post it passes and the button of a second. */
+/** The train, the bridge, the post or the other train it passes and the button of a second. */
 export const TRAIN = "train";
 export const BRIDGE = "bridge";
 export const POST = "post";
+export const OTHER = "other";
 export const SECOND = "second";
-/** The number of a length: the train's or the bridge's. */
+/** The number of a length: the train's, the bridge's or the other train's. */
 export const lengthPart = (long: Long): string => `${long}-length`;
 /** A place on the train's way, counted from the left, from 1. */
 export const placePart = (place: number): string => `place-${place}`;
 /** The columns of a train's log: how far its front has gone, and how much of it is not off yet. */
 export const FRONT = "front";
 export const REST = "rest";
+/** Beside another train, whose own column is `OTHER`: how much of the two has gone past the other. */
+export const PASSED = "passed";
+/** The columns of a board's log: the two wiped with their difference, the numbers left, their sum. */
+export const PAIR = "pair";
+export const LEFT = "left";
+export const SUM = "sum";
 /** The columns of a log of things: the row as it stands, and how many of it stand up. */
 export const ROW = "row";
 export const UP = "up";
-/** A rider, by its sort and its place among those alike, from 1; and a thing by its place in the row. */
+/**
+ * A rider, by its sort and its place among those alike, from 1; and a thing by its place in the row.
+ */
 export const riderPart = (sort: string, n: number): string => `rider-${sort}-${n}`;
 export const thingPart = (place: number): string => `thing-${place}`;
+/** A place of a board, whatever number is written there now, from 1 at the left. */
+export const tilePart = (place: number): string => `tile-${place}`;
 export const jugPart = (id: string): string => `jug-${id}`;
 export const levelPart = (id: string): string => `level-${id}`;
 export const moverPart = (id: string): string => `mover-${id}`;
@@ -87,13 +104,18 @@ export const numberPart = (line: number, column: string): string => `${linePart(
  * The columns of a scene's log, from the left: a jug or a mover by its ID, and the gap, `GAP`; on a
  * river who is on each bank after the crossing and, between them, who was aboard, or who was aboard
  * alone where crossings are told and nobody's place is; of things the row and how many stand up; of
- * a train how far its front has gone and how much of it is not off yet.
+ * a train how far its front has gone and how much of it is not off yet, or beside another how far
+ * each has gone and how much of the two is past the other; of a board the two wiped, the numbers
+ * left, but on two ways, whose logs are narrow, and their sum.
  */
 export function columns(scene: Scene): readonly string[] {
   if (scene.mode === "jugs") return scene.jugs.map(({ id }) => id);
   if (scene.mode === "road") return [...scene.road.movers.map(({ id }) => id), GAP];
   if (scene.mode === "things") return [ROW, UP];
-  if (scene.mode === "train") return [FRONT, REST];
+  if (scene.mode === "train") {
+    return scene.train.other === null ? [FRONT, REST] : [FRONT, OTHER, PASSED];
+  }
+  if (scene.mode === "board") return scene.ways === null ? [PAIR, LEFT, SUM] : [PAIR, SUM];
   const told = scene.ways !== null || scene.goal?.asks === "breaks";
   return told ? [BOAT] : ["near", BOAT, "far"];
 }
@@ -118,16 +140,27 @@ export const numberHidden = (hidden: ReadonlySet<string>, line: number, column: 
 const guesses = (box: readonly number[] | null): Part[] =>
   (box ?? []).map((n) => ({ id: optionPart(n), of: "option", number: n }));
 
+/** What a train passes: the other train or the bridge with its length, or the post. */
+function passedBy({ bridge, other }: TrainScene["train"]): Part[] {
+  if (other !== null) {
+    return [
+      { id: OTHER, of: "other" },
+      { id: lengthPart("other"), of: "length", long: "other" },
+    ];
+  }
+  return bridge === null
+    ? [{ id: POST, of: "post" }]
+    : [
+        { id: BRIDGE, of: "bridge" },
+        { id: lengthPart("bridge"), of: "length", long: "bridge" },
+      ];
+}
+
 /** The train, what it passes with their lengths, the places on its way and the button. */
 const passing = ({ train, box, second }: TrainScene): Part[] => [
   { id: TRAIN, of: "train" },
   { id: lengthPart("train"), of: "length", long: "train" },
-  ...(train.bridge === null
-    ? [{ id: POST, of: "post" } as const]
-    : [
-        { id: BRIDGE, of: "bridge" } as const,
-        { id: lengthPart("bridge"), of: "length", long: "bridge" } as const,
-      ]),
+  ...passedBy(train),
   ...train.places.map((_, i): Part => ({ id: placePart(i + 1), of: "place", place: i + 1 })),
   ...guesses(box),
   ...(second ? [{ id: SECOND, of: "second" } as const] : []),
@@ -139,6 +172,7 @@ const pictured = (scene: Scene): Part[] => {
     return [
       ...scene.road.movers.map(({ id }): Part => ({ id: moverPart(id), of: "mover", mover: id })),
       { id: GAP, of: "gap" },
+      ...(scene.gap ? [{ id: CHANGE, of: "change" } as const] : []),
       ...guesses(scene.box),
       ...(scene.minute ? [{ id: MINUTE, of: "minute" } as const] : []),
     ];
@@ -160,6 +194,9 @@ const pictured = (scene: Scene): Part[] => {
       }),
       ...(scene.turn ? [{ id: TURN, of: "turn" } as const] : []),
     ];
+  }
+  if (scene.mode === "board") {
+    return scene.numbers.map((_, i) => ({ id: tilePart(i + 1), of: "tile", place: i + 1 }));
   }
   const jugs = scene.jugs.flatMap(({ id }): Part[] => [
     { id: jugPart(id), of: "jug", jug: id },
@@ -198,7 +235,7 @@ export function parts(scene: Scene, hidden: readonly string[] = []): Part[] {
   const gone = new Set(hidden);
   return [...pictured(scene), ...logged(scene)].filter((part) => {
     if (part.of === "number") return !numberHidden(gone, part.line, part.column);
-    const hides = ["level", "gap", "length", "place"].includes(part.of);
+    const hides = ["level", "gap", "change", "length", "place"].includes(part.of);
     return !(hides && gone.has(part.id));
   });
 }

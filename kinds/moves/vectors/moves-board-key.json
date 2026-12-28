@@ -1,0 +1,133 @@
+{
+  "description": "The key of a board: 2, 3, 5, 6 and 9, two wiped at a move and their difference written. The sum is 25, and a move takes an even number off it, so the last one is odd: four moves can leave one.",
+  "scene": {
+    "board": {
+      "numbers": [2, 3, 5, 6, 9]
+    },
+    "moves": ["wipe"],
+    "goal": {
+      "last": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "board": [2, 3, 5, 6, 9]
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "wipe": [9, 6]
+        },
+        "state": {
+          "board": [2, 3, 3, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [3, 5]
+        },
+        "state": {
+          "board": [2, 2, 3]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [7, 2]
+        },
+        "refused": "not-there"
+      },
+      {
+        "move": {
+          "wipe": [2, 3]
+        },
+        "state": {
+          "board": [1, 2]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [1, 2]
+        },
+        "state": {
+          "board": [1]
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "wipe": [1, 1]
+        },
+        "refused": "not-there"
+      }
+    ],
+    [
+      {
+        "move": {
+          "wipe": [5, 6]
+        },
+        "state": {
+          "board": [1, 2, 3, 9]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [9, 3]
+        },
+        "state": {
+          "board": [1, 2, 6]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [6, 1]
+        },
+        "state": {
+          "board": [2, 5]
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "wipe": [5, 2]
+        },
+        "state": {
+          "board": [3]
+        },
+        "goal": false
+      }
+    ]
+  ],
+  "proof": {
+    "key": 4,
+    "witness": {
+      "path": [
+        {
+          "wipe": [3, 2]
+        },
+        {
+          "wipe": [5, 1]
+        },
+        {
+          "wipe": [9, 4]
+        },
+        {
+          "wipe": [6, 5]
+        }
+      ]
+    },
+    "ends": [
+      {
+        "board": [1]
+      }
+    ]
+  }
+}

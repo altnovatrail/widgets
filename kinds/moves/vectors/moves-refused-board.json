@@ -1,0 +1,29 @@
+{
+  "description": "A board refused: one number over twenty and one under one, and a log longer than any.",
+  "scene": {
+    "board": {
+      "numbers": [21, 0, 5]
+    },
+    "moves": ["wipe"],
+    "log": 90
+  },
+  "seed": "0",
+  "sequences": [],
+  "proof": {
+    "undecided": "invalid",
+    "errors": [
+      {
+        "path": "/board/numbers/0",
+        "message": "a whole number from 1 to 20"
+      },
+      {
+        "path": "/board/numbers/1",
+        "message": "a whole number from 1 to 20"
+      },
+      {
+        "path": "/log",
+        "message": "a whole number from 1 to 12"
+      }
+    ]
+  }
+}

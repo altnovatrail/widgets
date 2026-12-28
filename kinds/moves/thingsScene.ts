@@ -8,9 +8,11 @@ import {
   along,
   maxTold,
   optional,
+  readAmong,
   readGoal,
   readLog,
   readMoves,
+  readNumbers,
   readWays,
   type Told,
 } from "./reading.js";
@@ -20,10 +22,6 @@ import { type Look, looks, reached, type Things, type Turned, turnOver } from ".
 export const minThings = 2;
 export const maxThings = 12;
 export const maxOnWays = 8;
-
-/** The numbers among which one is asked for: the fewest and the most. */
-export const minAmong = 2;
-export const maxAmong = 6;
 
 /** What a tap plays on things turned over, and their goals. */
 export const thingsMoves = ["turn"] as const;
@@ -54,28 +52,6 @@ export interface ThingsScene {
 }
 
 type Input = { readonly [member: string]: unknown };
-
-/** Whole numbers, each once, in the order given. */
-function readNumbers(
-  value: unknown,
-  path: string,
-  errors: SceneError[],
-  size: readonly [number, number],
-  range: readonly [number, number],
-): readonly number[] | undefined {
-  const items = array(value, path, errors, ...size);
-  if (items === undefined) return undefined;
-  const before = errors.length;
-  const numbers = new Set<number>();
-  for (const [i, item] of items.entries()) {
-    const at = pointer(path, i);
-    const n = integer(item, at, errors, ...range);
-    if (n === undefined) continue;
-    if (numbers.has(n)) errors.push({ path: at, message: "a number named once" });
-    numbers.add(n);
-  }
-  return errors.length > before ? undefined : [...numbers];
-}
 
 function readThings(value: unknown, errors: SceneError[]): Things | undefined {
   const members = object(value, "/things", errors, ["look", "count", "turn"], ["up"]);
@@ -132,7 +108,7 @@ function readWay(value: unknown, path: string, errors: SceneError[], things: Thi
 }
 
 /** One number among some, the only one that can stand up, or the only one that never can. */
-function readAmong(
+function readOne(
   asks: "comes" | "never",
   value: unknown,
   path: string,
@@ -141,21 +117,13 @@ function readAmong(
 ): ThingsGoal | undefined {
   const members = object(value, path, errors, ["among"], ["after"]);
   if (members === undefined) return undefined;
-  const at = pointer(path, "among");
   const range = [0, things?.count ?? maxThings] as const;
-  const among = readNumbers(members.among, at, errors, [minAmong, maxAmong], range);
   const after = optional(members.after, (v) =>
     integer(v, pointer(path, "after"), errors, 1, maxTold),
   );
-  if (among === undefined || after === undefined || things === undefined) return undefined;
-  const can = reached(things, after);
-  const [number, ...more] = among.filter((n) => can.has(n) === (asks === "comes"));
-  if (number === undefined || more.length > 0) {
-    const what = asks === "comes" ? "that can stand up" : "that never can stand up";
-    errors.push({ path: at, message: `exactly one number ${what}` });
-    return undefined;
-  }
-  return { asks, among, after, number };
+  const can = things === undefined || after === undefined ? undefined : reached(things, after);
+  const found = readAmong(asks, members.among, path, errors, range, can, "stand up");
+  return found === undefined || after === undefined ? undefined : { asks, ...found, after };
 }
 
 function readThingsGoal(
@@ -167,7 +135,7 @@ function readThingsGoal(
   const goal = readGoal(value, errors, thingsGoals);
   if (goal === undefined) return undefined;
   const { name, given, path } = goal;
-  if (name !== "up") return readAmong(name, given, path, errors, things);
+  if (name !== "up") return readOne(name, given, path, errors, things);
   if (!plays) {
     errors.push({ path, message: "up only where the scene plays turn" });
     return undefined;

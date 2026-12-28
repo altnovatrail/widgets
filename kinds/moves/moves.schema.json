@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.4/moves.schema.json",
+  "$id": "https://altnovatrail.github.io/widgets/kinds/moves/1.5/moves.schema.json",
   "title": "A scene of the widget kind moves",
-  "description": "A puzzle of moves with a log, a line for each move. A scene of one of five modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes, or a tunnel or a tree; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is; or, in place of the move, the log and the goal, a row of numbers to guess among, as beside a road. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", the button \"minute\" and a number of the row \"number-6\"; of a river the banks are \"near\" and \"far\", the boat \"boat\", a rider \"rider-goat-1\" and the button \"cross\"; of things each is \"thing-1\", … from the left and the button \"turn\"; of a train it is \"train\", its length \"train-length\", the bridge \"bridge\", its length \"bridge-length\", the post \"post\", a place on the way \"place-1\", … from the left, the button \"second\" and a number of the row \"number-4\". The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\", of a river \"log.1.near\", \"log.1.boat\" and \"log.1.far\", of things \"log.1.row\" and \"log.1.up\", of a train \"log.1.front\", how far its front has gone, and \"log.1.rest\", how much of it is not off yet; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, of a boat and of things, a move and a state of the kind, and the form of a scene's key.",
+  "description": "A puzzle of moves with a log, a line for each move. A scene of one of six modes. Jugs: two or three with no marks, each with what it takes and holds, a tap and a sink beside them or none; what a tap of the learner plays, a jug filled, emptied or poured into another until one is empty or the other full; and at most one goal, an amount in the fewest moves or what a jug holds after the moves told; or two ways told side by side, each laid whole into a log of its own. A road: two movers, each with its pace, its side and where it stands; the move minute, which both go; and at most one goal, the minute they meet or one catches up, or how far apart they are at a minute; or, in place of the move, the log and the goal, a row of numbers to guess among. A boat: riders of a few sorts on the near bank of a river and the boat that takes them over, the move cross; and at most one goal, all across or a place on the way in the fewest crossings, or which crossing told breaks a rule; or two ways told. Things: a row of things alike, turned over exactly so many at a time by the move turn; and at most one goal, so many standing up in the fewest moves, or which number told can come or never can; or two ways told. A train: its length, its pace and the bridge or the post it passes, or a tunnel or a tree; the move second, which it goes; and at most one goal, its last carriage off, or how long the bridge or the train is; or, in place of the move, the log and the goal, a row of numbers to guess among, as beside a road; the train may pass another train in place of a bridge, one towards it or a slower one ahead, and the goal is then the second they part or the length of either. A board: three to seven whole numbers, of which the move wipe takes two and writes their difference, until one is left; and at most one goal, a number alone on the board or the numbers left, in the fewest moves, or which number told can be the last one or never can; or two ways told. Of jugs the tap is the part \"tap\", the sink \"sink\", a jug \"jug-big\" and the number under it \"level-big\"; of a road a mover is \"mover-dog\", the gap \"gap\", what a minute does to it \"change\", the button \"minute\" and a number of the row \"number-6\"; of a river the banks are \"near\" and \"far\", the boat \"boat\", a rider \"rider-goat-1\" and the button \"cross\"; of things each is \"thing-1\", … from the left and the button \"turn\"; of a train it is \"train\", its length \"train-length\", the bridge \"bridge\", its length \"bridge-length\", the post \"post\", a place on the way \"place-1\", … from the left, the button \"second\", a number of the row \"number-4\", and another train \"other\", its length \"other-length\"; of a board a place a number stands at is \"tile-1\", … from the left. The log is \"log\", its lines \"log.0\", the state before any move, \"log.1\", …, and a number in one \"log.1.big\" or \"log.1.gap\", of a river \"log.1.near\", \"log.1.boat\" and \"log.1.far\", of things \"log.1.row\" and \"log.1.up\", of a train \"log.1.front\", how far its front has gone, and \"log.1.rest\", how much of it is not off yet, or beside another train \"log.1.front\", \"log.1.other\" and \"log.1.passed\", how much of the two is past the other, of a board \"log.1.pair\", the two wiped, \"log.1.left\", the numbers left, and \"log.1.sum\", their sum; a way is \"way-first\" and its lines \"way-first.0\", …. Under $defs, a move of water, of a boat, of things and of a board, a move and a state of the kind, and the form of a scene's key.",
   "type": "object",
   "properties": {
     "jugs": {
@@ -49,7 +49,7 @@
       "type": "boolean"
     },
     "ways": {
-      "description": "Two ways told side by side, each with a log of its own, on two jugs, a river or things: the move lay lays one whole from the scene as given, so that a fork's options are played and their moves counted. The scene then plays no other move and has no goal.",
+      "description": "Two ways told side by side, each with a log of its own, on two jugs, a river, things or a board: the move lay lays one whole from the scene as given, so that a fork's options are played and their moves counted. The scene then plays no other move and has no goal.",
       "type": "array",
       "items": {
         "description": "A way.",
@@ -101,6 +101,16 @@
             "m",
             "km"
           ]
+        },
+        "clock": {
+          "description": "The hour of the day at which the scene begins: the log then writes 6:00, 7:00 in place of the hours gone, or 6:00, 6:01 of the minutes, and a mover that waits says when it sets out. The moves, the state, the goals and their keys count from 0 all the same. No clock where left out.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "gap": {
+          "description": "Whether what the gap does is shown: the log draws the gap after each minute as a bar beside its number, and under the road stands what the last minute did to it, as \"30 km less\", the part \"change\"; not where left out.",
+          "type": "boolean"
         },
         "movers": {
           "description": "The two, the first drawn over the road's middle line and the second under it, each with an ID of its own.",
@@ -710,7 +720,7 @@
       "unevaluatedProperties": false
     },
     "train": {
-      "description": "A train that passes a bridge or a post, its front at it at first. It is long: its last carriage is off the bridge once the front has gone the bridge and the train's own length.",
+      "description": "A train that passes a bridge, a post or another train, its front at it at first. It is long: its last carriage is off the bridge once the front has gone the bridge and the train's own length.",
       "type": "object",
       "properties": {
         "length": {
@@ -730,6 +740,37 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 10000
+        },
+        "other": {
+          "description": "Another train on the rails beside, in place of a bridge or a post, with no look, no letters and no places: the two part once both lengths have gone past each other. Neither is under a 12th of the road the two go while they do.",
+          "type": "object",
+          "properties": {
+            "length": {
+              "description": "Its length, in metres.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "speed": {
+              "description": "How many metres it goes each second; less than the train that passes it where both go one way.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "goes": {
+              "description": "left, towards the train, nose to nose with it at first; right, the same way, the train's front at its last carriage at first.",
+              "enum": [
+                "left",
+                "right"
+              ]
+            }
+          },
+          "required": [
+            "length",
+            "speed",
+            "goes"
+          ],
+          "unevaluatedProperties": false
         },
         "look": {
           "description": "What it passes, as the panel draws and names it: a bridge or a tunnel where the scene gives the length bridge, the first where left out; else a post or a tree, the first where left out. The parts, the goals and the length keep the names of a bridge and of a post.",
@@ -773,6 +814,28 @@
       ],
       "unevaluatedProperties": false
     },
+    "board": {
+      "description": "A board of whole numbers: a move wipes two of them and writes their difference, until one is left.",
+      "type": "object",
+      "properties": {
+        "numbers": {
+          "description": "The numbers in the order they are written; some may be alike.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "minItems": 3,
+          "maxItems": 7
+        }
+      },
+      "required": [
+        "numbers"
+      ],
+      "unevaluatedProperties": false
+    },
     "box": {
       "description": "The row of numbers a riddle's guess is chosen among, in the order it shows them, each once, only beside a road or a train: a tap chooses one, the one chosen lets it go, and nothing judges it. The scene then plays no minute and no second, keeps no log and has no goal.",
       "type": "array",
@@ -787,7 +850,7 @@
       "uniqueItems": true
     },
     "moves": {
-      "description": "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. On a river: cross, the boat taken over with those seated. Of things: turn, those tapped turned over. Of a train: second, a second run. None where left out, a scene only to look at and mark with the pen.",
+      "description": "What a tap plays. On jugs: fill, a jug filled to the top at the tap; empty, a jug emptied into the sink; pour, a jug poured into another until the first is empty or the other full. On a road: minute, a minute run. On a river: cross, the boat taken over with those seated. Of things: turn, those tapped turned over. Of a train: second, a second run. Of a board: wipe, two numbers wiped and their difference written. None where left out, a scene only to look at and mark with the pen.",
       "type": "array",
       "items": {
         "description": "A move.",
@@ -798,7 +861,8 @@
           "minute",
           "cross",
           "turn",
-          "second"
+          "second",
+          "wipe"
         ]
       },
       "minItems": 1,
@@ -806,13 +870,13 @@
       "uniqueItems": true
     },
     "log": {
-      "description": "How many lines the log keeps room for beside its first, the state before any move; once more moves are made the earliest lines go. 6 where left out, or as many as the moves the goal tells.",
+      "description": "How many lines the log keeps room for beside its first, the state before any move; once more moves are made the earliest lines go. 6 where left out, or as many as the moves the goal tells, or of a board as every move takes.",
       "type": "integer",
       "minimum": 1,
       "maximum": 12
     },
     "goal": {
-      "description": "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute. On a river: across, all on the far bank in the fewest crossings, or unreachable; stands, all standing as told; breaks, which of the crossings told is the first that breaks a rule. Of things: up, so many standing up in the fewest moves, or unreachable; comes, which of the numbers told can stand up; never, which of them never can. Of a train: off, the second its last carriage is off the bridge or past the post; length, how long the bridge or the train is.",
+      "description": "The goal, one. On jugs: amount, so many litres in a jug in the fewest moves, or unreachable; after, what a jug holds after the moves told, which the log lists. On a road: meet, the minute the two stand at one place, coming towards each other or one catching up; apart, how many metres are between them at a minute. On a river: across, all on the far bank in the fewest crossings, or unreachable; stands, all standing as told; breaks, which of the crossings told is the first that breaks a rule. Of things: up, so many standing up in the fewest moves, or unreachable; comes, which of the numbers told can stand up; never, which of them never can. Of a train: off, the second its last carriage is off the bridge or past the post, or the two trains part; length, how long the bridge or a train is. Of a board: last, a number alone on it, and left, the numbers left, each in the fewest moves, or unreachable; comes, which of the numbers told can be the last one; never, which of them never can.",
       "type": "object",
       "properties": {
         "amount": {
@@ -945,24 +1009,24 @@
           "maximum": 12
         },
         "comes": {
-          "description": "Which of some numbers of things can stand up.",
+          "description": "Which of some numbers of things can stand up, or of a board can be the last one.",
           "type": "object",
           "properties": {
             "among": {
               "description": "The numbers, exactly one of which answers.",
               "type": "array",
               "items": {
-                "description": "A number of things standing up.",
+                "description": "A number.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 12
+                "maximum": 20
               },
               "minItems": 2,
               "maxItems": 6,
               "uniqueItems": true
             },
             "after": {
-              "description": "After exactly how many moves; after any number of them, none too, where left out.",
+              "description": "Of things, after exactly how many moves; after any number of them, none too, where left out. A board is played to its last number.",
               "type": "integer",
               "minimum": 1,
               "maximum": 12
@@ -974,24 +1038,24 @@
           "unevaluatedProperties": false
         },
         "never": {
-          "description": "Which of some numbers of things never can stand up.",
+          "description": "Which of some numbers of things never can stand up, or of a board never can be the last one.",
           "type": "object",
           "properties": {
             "among": {
               "description": "The numbers, exactly one of which answers.",
               "type": "array",
               "items": {
-                "description": "A number of things standing up.",
+                "description": "A number.",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 12
+                "maximum": 20
               },
               "minItems": 2,
               "maxItems": 6,
               "uniqueItems": true
             },
             "after": {
-              "description": "After exactly how many moves; after any number of them, none too, where left out.",
+              "description": "Of things, after exactly how many moves; after any number of them, none too, where left out. A board is played to its last number.",
               "type": "integer",
               "minimum": 1,
               "maximum": 12
@@ -1003,15 +1067,28 @@
           "unevaluatedProperties": false
         },
         "off": {
-          "description": "The last carriage is off the bridge, or past the post.",
+          "description": "The last carriage is off the bridge or past the post, or the two trains part.",
           "const": true
         },
         "length": {
-          "description": "How long the bridge or the train is, in metres, which the panel writes as a question mark.",
+          "description": "How long the bridge, the train or the other train is, in metres, which the panel writes as a question mark.",
           "enum": [
             "bridge",
-            "train"
+            "train",
+            "other"
           ]
+        },
+        "last": {
+          "description": "The number that is to be alone on the board.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "left": {
+          "description": "How many numbers are to be left, whichever they are.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
         }
       },
       "minProperties": 1,
@@ -1077,7 +1154,7 @@
         "jugs"
       ],
       "not": {
-        "description": "A scene that gives road or box or boat or things or train.",
+        "description": "A scene that gives road or boat or things or train or board or box.",
         "anyOf": [
           {
             "description": "A scene that gives road.",
@@ -1088,17 +1165,6 @@
             },
             "required": [
               "road"
-            ]
-          },
-          {
-            "description": "A scene that gives box.",
-            "properties": {
-              "box": {
-                "description": "The member box."
-              }
-            },
-            "required": [
-              "box"
             ]
           },
           {
@@ -1132,6 +1198,28 @@
             },
             "required": [
               "train"
+            ]
+          },
+          {
+            "description": "A scene that gives board.",
+            "properties": {
+              "board": {
+                "description": "The member board."
+              }
+            },
+            "required": [
+              "board"
+            ]
+          },
+          {
+            "description": "A scene that gives box.",
+            "properties": {
+              "box": {
+                "description": "The member box."
+              }
+            },
+            "required": [
+              "box"
             ]
           }
         ]
@@ -1167,7 +1255,7 @@
         "road"
       ],
       "not": {
-        "description": "A scene that gives jugs or tap or ways or boat or things or train.",
+        "description": "A scene that gives jugs or boat or things or train or board or tap or ways.",
         "anyOf": [
           {
             "description": "A scene that gives jugs.",
@@ -1178,28 +1266,6 @@
             },
             "required": [
               "jugs"
-            ]
-          },
-          {
-            "description": "A scene that gives tap.",
-            "properties": {
-              "tap": {
-                "description": "The member tap."
-              }
-            },
-            "required": [
-              "tap"
-            ]
-          },
-          {
-            "description": "A scene that gives ways.",
-            "properties": {
-              "ways": {
-                "description": "The member ways."
-              }
-            },
-            "required": [
-              "ways"
             ]
           },
           {
@@ -1233,6 +1299,39 @@
             },
             "required": [
               "train"
+            ]
+          },
+          {
+            "description": "A scene that gives board.",
+            "properties": {
+              "board": {
+                "description": "The member board."
+              }
+            },
+            "required": [
+              "board"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives ways.",
+            "properties": {
+              "ways": {
+                "description": "The member ways."
+              }
+            },
+            "required": [
+              "ways"
             ]
           }
         ]
@@ -1294,7 +1393,7 @@
         "boat"
       ],
       "not": {
-        "description": "A scene that gives jugs or tap or road or box or things or train.",
+        "description": "A scene that gives jugs or road or things or train or board or tap or box.",
         "anyOf": [
           {
             "description": "A scene that gives jugs.",
@@ -1308,17 +1407,6 @@
             ]
           },
           {
-            "description": "A scene that gives tap.",
-            "properties": {
-              "tap": {
-                "description": "The member tap."
-              }
-            },
-            "required": [
-              "tap"
-            ]
-          },
-          {
             "description": "A scene that gives road.",
             "properties": {
               "road": {
@@ -1327,17 +1415,6 @@
             },
             "required": [
               "road"
-            ]
-          },
-          {
-            "description": "A scene that gives box.",
-            "properties": {
-              "box": {
-                "description": "The member box."
-              }
-            },
-            "required": [
-              "box"
             ]
           },
           {
@@ -1360,6 +1437,39 @@
             },
             "required": [
               "train"
+            ]
+          },
+          {
+            "description": "A scene that gives board.",
+            "properties": {
+              "board": {
+                "description": "The member board."
+              }
+            },
+            "required": [
+              "board"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives box.",
+            "properties": {
+              "box": {
+                "description": "The member box."
+              }
+            },
+            "required": [
+              "box"
             ]
           }
         ]
@@ -1421,7 +1531,7 @@
         "things"
       ],
       "not": {
-        "description": "A scene that gives jugs or tap or road or box or boat or train.",
+        "description": "A scene that gives jugs or road or boat or train or board or tap or box.",
         "anyOf": [
           {
             "description": "A scene that gives jugs.",
@@ -1435,17 +1545,6 @@
             ]
           },
           {
-            "description": "A scene that gives tap.",
-            "properties": {
-              "tap": {
-                "description": "The member tap."
-              }
-            },
-            "required": [
-              "tap"
-            ]
-          },
-          {
             "description": "A scene that gives road.",
             "properties": {
               "road": {
@@ -1454,17 +1553,6 @@
             },
             "required": [
               "road"
-            ]
-          },
-          {
-            "description": "A scene that gives box.",
-            "properties": {
-              "box": {
-                "description": "The member box."
-              }
-            },
-            "required": [
-              "box"
             ]
           },
           {
@@ -1487,6 +1575,39 @@
             },
             "required": [
               "train"
+            ]
+          },
+          {
+            "description": "A scene that gives board.",
+            "properties": {
+              "board": {
+                "description": "The member board."
+              }
+            },
+            "required": [
+              "board"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives box.",
+            "properties": {
+              "box": {
+                "description": "The member box."
+              }
+            },
+            "required": [
+              "box"
             ]
           }
         ]
@@ -1522,7 +1643,7 @@
         "train"
       ],
       "not": {
-        "description": "A scene that gives jugs or tap or ways or road or boat or things.",
+        "description": "A scene that gives jugs or road or boat or things or board or tap or ways.",
         "anyOf": [
           {
             "description": "A scene that gives jugs.",
@@ -1533,28 +1654,6 @@
             },
             "required": [
               "jugs"
-            ]
-          },
-          {
-            "description": "A scene that gives tap.",
-            "properties": {
-              "tap": {
-                "description": "The member tap."
-              }
-            },
-            "required": [
-              "tap"
-            ]
-          },
-          {
-            "description": "A scene that gives ways.",
-            "properties": {
-              "ways": {
-                "description": "The member ways."
-              }
-            },
-            "required": [
-              "ways"
             ]
           },
           {
@@ -1588,6 +1687,178 @@
             },
             "required": [
               "things"
+            ]
+          },
+          {
+            "description": "A scene that gives board.",
+            "properties": {
+              "board": {
+                "description": "The member board."
+              }
+            },
+            "required": [
+              "board"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives ways.",
+            "properties": {
+              "ways": {
+                "description": "The member ways."
+              }
+            },
+            "required": [
+              "ways"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "description": "A scene of a board.",
+      "properties": {
+        "board": {
+          "description": "The member board."
+        },
+        "moves": {
+          "description": "The moves of the mode.",
+          "items": {
+            "description": "A move of the mode.",
+            "enum": [
+              "wipe"
+            ]
+          }
+        },
+        "goal": {
+          "description": "The goal of the mode.",
+          "propertyNames": {
+            "description": "A goal of the mode.",
+            "enum": [
+              "last",
+              "left",
+              "comes",
+              "never"
+            ]
+          }
+        },
+        "ways": {
+          "description": "The ways of the mode.",
+          "items": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "A way of the mode.",
+                "properties": {
+                  "moves": {
+                    "description": "Its moves.",
+                    "items": {
+                      "description": "What the condition says of it.",
+                      "allOf": [
+                        {
+                          "description": "A move of the mode.",
+                          "$ref": "#/$defs/wiped"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "board"
+      ],
+      "not": {
+        "description": "A scene that gives jugs or road or boat or things or train or tap or box.",
+        "anyOf": [
+          {
+            "description": "A scene that gives jugs.",
+            "properties": {
+              "jugs": {
+                "description": "The member jugs."
+              }
+            },
+            "required": [
+              "jugs"
+            ]
+          },
+          {
+            "description": "A scene that gives road.",
+            "properties": {
+              "road": {
+                "description": "The member road."
+              }
+            },
+            "required": [
+              "road"
+            ]
+          },
+          {
+            "description": "A scene that gives boat.",
+            "properties": {
+              "boat": {
+                "description": "The member boat."
+              }
+            },
+            "required": [
+              "boat"
+            ]
+          },
+          {
+            "description": "A scene that gives things.",
+            "properties": {
+              "things": {
+                "description": "The member things."
+              }
+            },
+            "required": [
+              "things"
+            ]
+          },
+          {
+            "description": "A scene that gives train.",
+            "properties": {
+              "train": {
+                "description": "The member train."
+              }
+            },
+            "required": [
+              "train"
+            ]
+          },
+          {
+            "description": "A scene that gives tap.",
+            "properties": {
+              "tap": {
+                "description": "The member tap."
+              }
+            },
+            "required": [
+              "tap"
+            ]
+          },
+          {
+            "description": "A scene that gives box.",
+            "properties": {
+              "box": {
+                "description": "The member box."
+              }
+            },
+            "required": [
+              "box"
             ]
           }
         ]
@@ -1898,6 +2169,74 @@
       }
     },
     {
+      "description": "The goal last, whose key is moves the learner makes, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal last.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "last": {
+                "description": "last."
+              }
+            },
+            "required": [
+              "last"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
+      "description": "The goal left, whose key is moves the learner makes, only where the scene plays moves.",
+      "if": {
+        "description": "A scene with the goal left.",
+        "properties": {
+          "goal": {
+            "description": "The goal.",
+            "properties": {
+              "left": {
+                "description": "left."
+              }
+            },
+            "required": [
+              "left"
+            ],
+            "unevaluatedProperties": false
+          }
+        },
+        "required": [
+          "goal"
+        ]
+      },
+      "then": {
+        "description": "What a tap plays.",
+        "properties": {
+          "moves": {
+            "description": "The member moves."
+          }
+        },
+        "required": [
+          "moves"
+        ]
+      }
+    },
+    {
       "description": "fill only beside a tap.",
       "if": {
         "description": "A scene that plays fill.",
@@ -2091,6 +2430,72 @@
       }
     },
     {
+      "description": "Numbers of things to choose among are numbers a row may have.",
+      "if": {
+        "description": "Things.",
+        "properties": {
+          "things": {
+            "description": "The member things."
+          }
+        },
+        "required": [
+          "things"
+        ]
+      },
+      "then": {
+        "description": "Up to 12.",
+        "properties": {
+          "goal": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "The goal.",
+                "type": "object",
+                "properties": {
+                  "comes": {
+                    "description": "What the condition says of it.",
+                    "allOf": [
+                      {
+                        "description": "comes.",
+                        "properties": {
+                          "among": {
+                            "description": "The numbers.",
+                            "items": {
+                              "description": "A number.",
+                              "type": "integer",
+                              "maximum": 12
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "never": {
+                    "description": "What the condition says of it.",
+                    "allOf": [
+                      {
+                        "description": "never.",
+                        "properties": {
+                          "among": {
+                            "description": "The numbers.",
+                            "items": {
+                              "description": "A number.",
+                              "type": "integer",
+                              "maximum": 12
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "description": "At most 8 things beside two ways, whose logs are narrow.",
       "if": {
         "description": "Two ways.",
@@ -2122,6 +2527,81 @@
               }
             ]
           }
+        }
+      }
+    },
+    {
+      "description": "Another train stands in place of a bridge or a post and all that is told of them.",
+      "properties": {
+        "train": {
+          "description": "What the condition says of it.",
+          "allOf": [
+            {
+              "description": "The train.",
+              "properties": {
+                "other": {
+                  "description": "The member other."
+                }
+              },
+              "not": {
+                "description": "Another train.",
+                "properties": {
+                  "other": {
+                    "description": "The member other."
+                  }
+                },
+                "required": [
+                  "other"
+                ],
+                "anyOf": [
+                  {
+                    "description": "With bridge.",
+                    "properties": {
+                      "bridge": {
+                        "description": "The member bridge."
+                      }
+                    },
+                    "required": [
+                      "bridge"
+                    ]
+                  },
+                  {
+                    "description": "With look.",
+                    "properties": {
+                      "look": {
+                        "description": "The member look."
+                      }
+                    },
+                    "required": [
+                      "look"
+                    ]
+                  },
+                  {
+                    "description": "With letters.",
+                    "properties": {
+                      "letters": {
+                        "description": "The member letters."
+                      }
+                    },
+                    "required": [
+                      "letters"
+                    ]
+                  },
+                  {
+                    "description": "With places.",
+                    "properties": {
+                      "places": {
+                        "description": "The member places."
+                      }
+                    },
+                    "required": [
+                      "places"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     },
@@ -2198,6 +2678,64 @@
                     "description": "Its letters.",
                     "minItems": 1,
                     "maxItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "description": "A board is played to its last number, so no count of moves is asked.",
+      "if": {
+        "description": "A board.",
+        "properties": {
+          "board": {
+            "description": "The member board."
+          }
+        },
+        "required": [
+          "board"
+        ]
+      },
+      "then": {
+        "description": "Numbers alone.",
+        "properties": {
+          "goal": {
+            "description": "What the condition says of it.",
+            "allOf": [
+              {
+                "description": "The goal.",
+                "type": "object",
+                "properties": {
+                  "comes": {
+                    "description": "comes.",
+                    "not": {
+                      "description": "After so many moves.",
+                      "properties": {
+                        "after": {
+                          "description": "The member after."
+                        }
+                      },
+                      "required": [
+                        "after"
+                      ]
+                    }
+                  },
+                  "never": {
+                    "description": "never.",
+                    "not": {
+                      "description": "After so many moves.",
+                      "properties": {
+                        "after": {
+                          "description": "The member after."
+                        }
+                      },
+                      "required": [
+                        "after"
+                      ]
+                    }
                   }
                 }
               }
@@ -2330,8 +2868,29 @@
         "turn"
       ]
     },
+    "wiped": {
+      "description": "Two numbers wiped and their difference written in the place of the second, in either order of the greater and the less.",
+      "type": "object",
+      "properties": {
+        "wipe": {
+          "description": "The two numbers, as they stand on the board.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "wipe"
+      ]
+    },
     "move": {
-      "description": "A move of water, a way laid whole, minutes run, a number of the row chosen, the boat taken over, things turned over, or seconds run.",
+      "description": "A move of water, a way laid whole, minutes run, a number of the row chosen, the boat taken over, things turned over, seconds run, or two numbers of a board wiped.",
       "oneOf": [
         {
           "description": "A move of water.",
@@ -2402,6 +2961,10 @@
           "required": [
             "second"
           ]
+        },
+        {
+          "description": "Two numbers wiped.",
+          "$ref": "#/$defs/wiped"
         }
       ]
     },
@@ -2426,7 +2989,7 @@
           "maxProperties": 3
         },
         "laid": {
-          "description": "On two ways told, those laid, in the order laid; the jugs, the riders or the things stand as the last leaves them.",
+          "description": "On two ways told, those laid, in the order laid; the jugs, the riders, the things or the numbers stand as the last leaves them.",
           "type": "array",
           "items": {
             "description": "A way.",
@@ -2484,6 +3047,18 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 60
+        },
+        "board": {
+          "description": "Of a board, the numbers left, from the least.",
+          "type": "array",
+          "items": {
+            "description": "A number.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "minItems": 1,
+          "maxItems": 7
         }
       }
     },

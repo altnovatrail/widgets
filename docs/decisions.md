@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md).
 >
-> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R305.
+> The repository was set up 2026-12-01 from the template of `spec` v0.23.5. How it comes to differ from the template — tools in the devcontainer, rules in RUN.md — is recorded here as a decision. Next number — R306.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -6272,7 +6272,7 @@
 
 — *Consequence:* `shell/widget.ts`; `shell/shell.ts`; `shell/lesson.ts`; `shell/shell.test.ts`; `shell/lesson.test.ts`; `drawing/handles.ts`; `drawing/moves/rows.ts`; `docs/architecture.md`; `run/DEBT.md`.
 
-**R275. The kind `moves` is one kind of five modes, `jugs`, `road`, `boat`, `things` and `train`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
+**R275. The kind `moves` is one kind of six modes, `jugs`, `road`, `boat`, `things`, `train` and `board`, each its own members of the scene. A repeated line stands and is said to be there; water goes by two taps; a fork of jugs is two ways told by the scene and laid whole by `lay`, a fork of a road is minutes at once; a meeting and a catching up are one goal, `meet`. A road is told in metres and minutes or, by `unit`, in kilometres and hours. A riddle's row of numbers, `box`, stands beside a road in place of the goal, the moves and the log, and a tap on a number is a guess nothing judges. A road's undo and reset stand on the panel, on the line of the button of a minute. The limits are 5,000 states and 10 million units of work.**
 - **The parts of the log are places**, `log.0` at the top, not the numbers of the lines, so a lesson's hint names one before anything is written.
 - **The goal `after`** plays the moves told and no others towards its answer; the learner may leave the way, and the panel says so.
 - **Who goes on a road** is the set of `line` less what goes on no road, a duck among them, as it is drawn on water. A picture is turned over where it faces against its way.
@@ -6847,8 +6847,7 @@
 - a tunnel that hides the train — the carriages still inside are what the child has to see;
 - the riddle's numbers as a tutor's options — an option is judged, and a guess is not;
 - a ratio of any size — a train of 100 metres on a bridge of 5 kilometres is a dot, the mistake itself;
-- a last carriage off between two seconds — the log would have no line for it;
-- two trains that pass each other — the last of the tasks of Сам alone asks it, and it is a second train, a gap and a goal of its own.
+- a last carriage off between two seconds — the log would have no line for it.
 
 — *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-train-4.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.
 
@@ -6983,3 +6982,32 @@
 - the rule as one more `sum` of the core — the core weighs the cards of one rule at a time, and the middle follows from three together.
 
 — *Consequence:* `cores/constraints.ts`, its tests; `kinds/sums/`; `drawing/sums/shown.ts`, `text.ts`, `sample.ts`, their tests; `docs/architecture.md`; `run/DEBT.md`.
+
+## A board of numbers, a clock and a second train of `moves`
+
+**R305. The scenes of `moves`, from version 1.5, take a `board` of three to seven numbers, two of which a move wipes to write their difference; a road says by `clock` the hour it starts at and by `gap` has the gap drawn in the log and what each hour did to it said; and a `train` takes an `other` train in place of a bridge or a post, that comes towards it or goes the same way slower.**
+- **The state of a board** is the numbers left, from the least. Its goals are a number alone at the end, `last`, or so many numbers left, whichever they are, `left`, by the fewest moves or `unreachable`, and the one number among some that can be the last, `comes`, or never can, `never`, found by a search over every board.
+- **A tap rings a number and a second one wipes both**, with no button. Each number keeps its place on the panel; the difference stands where the second was, and the first one's place stays empty.
+- **A board's log** writes the two with their difference, the numbers left and their sum; on two ways the sum without the numbers left.
+- **`clock` and `gap` change what is written alone**: the state, the move and the goals of a road say `minute` as before, and a scene without them is as it was.
+- **Two trains** start nose to nose, or the first one's front at the last carriage of the slower one ahead, and are past each other once both lengths have gone by. The log says how far each went and how much of the two is past the other; the length of either may be asked.
+- **Neither train is under a twelfth of the road drawn**, which holds the whole way of both.
+
+— *Why:* the lesson of alternation asks whether a number can be the last, and "never" is its answer: the sum of the board written after every move is what a child sees keep its evenness, and the kind says nothing of it. An order of numbers on the board changes nothing of what can come, so the state leaves it out, and 1 to 7 are 314 boards in place of thousands. A number that stayed where it was is one a child need not look for again. In a task of motion one sets out at six and another at eight, and "less by 30 an hour" is the sentence the lesson leads to: it is said of an hour that has passed, so the panel never tells the hour of the meeting. Two trains are the train taken for a point once more, with two lengths in place of a length and a bridge, and the same log, seconds and goal.
+
+— *Rejected:*
+- a board as a mode of `sums` or of `games` — its goal is reached by moves with a log of them, and nobody plays against anybody;
+- a drag of one number onto another — on a phone a finger's drag is the host's scroll;
+- a button that wipes the two ringed — a move of two numbers is whole at the second tap, and an undo takes it back;
+- the numbers closed up after each move — a child who follows one of them loses it;
+- "even" and "odd" written beside the sum — it is what the child has to find;
+- the options of a question of the last number laid on the panel — the tutor's panel asks them, a single choice beside the sheet;
+- the very numbers left as a goal of a step — a step lets the child wipe any two, and says how many are to stand;
+- more than seven numbers, or a number over 20 — no task of the topic asks one, and the boards grow several times with each number;
+- the minute of a road told from the clock in the state and the goal — two names of one hour in every vector, step and handle;
+- the fall of the gap told for the hour to come — the tutor's showing says it, and the panel would answer the step that asks it;
+- two trains as the movers of a road — a road ends where the two meet, and trains part where their last carriages do;
+- a third mode of a train past a standing one — a post with a length is a bridge;
+- a mean speed of a way there and back told by the log, and a board whose two become their sum less one — each asked by a task of Сам alone, which has its answer beside the sheet.
+
+— *Consequence:* `kinds/moves/`; `drawing/moves/`; `template/moves-5.engines.test.ts`; `run/DEBT.md`; `docs/architecture.md`.

@@ -1,13 +1,16 @@
 // What the engines' tests of moves share: the scene vectors with a start, a move made by touch on
 // the parts the widget reports — water by two taps, where it comes from and where it goes, a way by
 // a tap on its log, minutes by a tap on the button each, riders and things by a tap each and then
-// the button —, and the plays of the vectors, split into shares, as every kind's are in
+// the button, two numbers of a board by a tap each —, and the plays of the vectors, split into shares, as every kind's are in
 // `drawing/play.engines.ts`: each vector played at once with reduced motion, and the sample again
 // with its motion.
 import { moves } from "../../kinds/moves/index.ts";
 import type { Move } from "../../kinds/moves/kind.ts";
+import { tilePart } from "../../kinds/moves/parts.ts";
+import type { BoardScene } from "../../kinds/moves/scene.ts";
 import { messages, parts as partsOf } from "../../template/harness.ts";
 import { click, namedIn, type Played, playable, stillPlays, type Tab } from "../play.engines.ts";
+import { placesOf, type Tiles, wipeAlong } from "./board.ts";
 import { movedParts, states } from "./gesture.ts";
 import { MOST_MS } from "./motion.ts";
 import { SAMPLE } from "./sample.ts";
@@ -23,18 +26,30 @@ export const vectors = playable<Vector>(new URL("../../kinds/moves/vectors/", im
 export const named = namedIn(vectors);
 
 /**
+ * The places of the two a move wipes, the first of those alike, where the moves the widget has told
+ * leave them, each of which took the first of those alike too.
+ */
+function wipedIn(scene: BoardScene, made: readonly Move[], move: Move): readonly string[] {
+  if (!("wipe" in move)) return [];
+  const from: Tiles = { at: scene.numbers, wiped: null };
+  const now = wipeAlong(from, made).at(-1) as Tiles;
+  return placesOf(now, move.wipe).map((place) => tilePart(place + 1));
+}
+
+/**
  * The riders or the things a move takes, the first of those alike that stand where it takes them
  * from: all stand where the moves the widget has told since it opened leave them, each of which took
  * the first of those alike too.
  */
 async function takenIn(page: Tab, input: unknown, move: Move): Promise<readonly string[]> {
   const read = moves.read(input);
-  if (!read.ok || !onSides(read.scene)) return [];
+  if (!read.ok || (!onSides(read.scene) && read.scene.mode !== "board")) return [];
   const { scene } = read;
   const made = (await messages(page)).flatMap(({ method, params }) => {
     const event = params?.event as { readonly move?: Move } | undefined;
     return method === "state" && event?.move !== undefined ? [event.move] : [];
   });
+  if (scene.mode === "board") return wipedIn(scene, made, move);
   const stage = walk(scene, sidesAt(scene, moves.start(scene)), made).at(-1) as Stage;
   return takenBy(scene, stage, move).map((place) => placeParts(scene)[place] as string);
 }

@@ -4,6 +4,7 @@
 import { moves } from "../../kinds/moves/index.ts";
 import type { Move, State } from "../../kinds/moves/kind.ts";
 import type {
+  BoardScene,
   BoatScene,
   JugScene,
   RoadScene,
@@ -16,7 +17,9 @@ import { namedIn, PANEL, readBy, vectorsOf } from "../vectors.fixture.ts";
 import type { Item, Over } from "./items.ts";
 import type { Seen } from "./rows.ts";
 
-/** The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's. */
+/**
+ * The widths every vector is laid at: the phone's panel, a phone's whole width and the test host's.
+ */
 export const WIDTHS = [PANEL, 390, 640] as const;
 
 const folder = new URL("../../kinds/moves/vectors/", import.meta.url);
@@ -41,6 +44,9 @@ export const plain = (file: string): JugScene | RoadScene => inMode(named(file),
 export const river = (file: string): BoatScene => inMode(named(file), "boat");
 export const row = (file: string): ThingsScene => inMode(named(file), "things");
 export const rail = (file: string): TrainScene => inMode(named(file), "train");
+
+/** The scene of a vector of a board of numbers. */
+export const numbers = (file: string): BoardScene => inMode(named(file), "board");
 
 /** A scene of the tests' own, read by the kind. */
 export const sceneOf = (input: unknown): Scene => readBy(moves, input);

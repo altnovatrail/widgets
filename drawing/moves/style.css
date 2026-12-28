@@ -1,18 +1,20 @@
 /* The panel of moves: the jugs, glass with walls and a lip, their water, what each takes over it
    and holds under it, the tap and the sink; the road's two edges with a point where each stood
-   every minute, the arrow of the gap with its number, the two and their paces, the button of a
-   minute with the undo and reset beside it, or the pills of a riddle's numbers; the river between
-   its banks with the boat, its benches and the load it carries, and what stands under a rider; the
-   things turned over in their two ways; a train on its rails over a bridge, through a tunnel cut
-   open or past a post or a tree, with the flags at places of its way; the log, a white table of hairlines with its lines'
-   numbers, a move by the signs of the jugs it goes between, a line it held already tinted, a number
-   not known yet asked in blue; the part chosen ringed; the solver's showings in green; the marks
-   over them — a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the
-   undo and reset, the line under the panel that says what to tap next or why the rules took no
-   move; and the skeleton the document shows before its first frame. A picture takes the shared look
-   of a thing, the undo and reset and the line under the panel the shared looks of theirs. The light
-   theme and the dark one are chosen by data-theme on the root, which init and settings set. No font
-   is fetched: the system's own faces serve. */
+   every minute, the arrow of the gap with its number and what the last minute did to it, the two
+   and their paces, the button of a minute with the undo and reset beside it, or the pills of a
+   riddle's numbers; the river between its banks with the boat, its benches and the load it carries,
+   and what stands under a rider; the things turned over in their two ways; a train on its rails
+   over a bridge, through a tunnel cut open or past a post or a tree, with the flags at places of
+   its way, or beside another train of another colour; the numbers of a board on their tiles, a
+   dashed place where one was wiped; the log, a white table of hairlines with its lines' numbers, a
+   move by the signs of the jugs it goes between, a line it held already tinted, a number not known
+   yet asked in blue; the part chosen ringed; the solver's showings in green; the marks over them —
+   a lesson's parts and its next tap, the tutor's highlights and the keys' cursor —; the undo and
+   reset, the line under the panel that says what to tap next or why the rules took no move; and the
+   skeleton the document shows before its first frame. A picture takes the shared look of a thing,
+   the undo and reset and the line under the panel the shared looks of theirs. The light theme and
+   the dark one are chosen by data-theme on the root, which init and settings set. No font is
+   fetched: the system's own faces serve. */
 @import "../things.css";
 @import "../undo.css";
 @import "../bar.css";
@@ -52,6 +54,8 @@
   --post: #b3261e;
   --post-band: #ffffff;
   --flag: #6844d4;
+  --train-other: #2c8a86;
+  --gap-bar: #c0702a;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: light;
@@ -92,6 +96,8 @@
   --post: #ff9d94;
   --post-band: #1c2420;
   --flag: #a98cff;
+  --train-other: #56b8b2;
+  --gap-bar: #d08a4c;
   --skeleton: rgba(128, 128, 128, 0.22);
   --shine: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
@@ -263,6 +269,17 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* What the last minute did to the gap, under the road, and the gap's bar under its number. */
+.change {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.change.asked {
+  fill: var(--asked);
+}
+.gap-bar {
+  fill: var(--gap-bar);
+}
 .row-answer {
   fill: var(--told);
 }
@@ -308,12 +325,17 @@ body {
   font-weight: 700;
 }
 /* A train, its last carriage apart from the others, on its rails; the bridge, the tunnel, the post,
-   the line of a tree's middle, the letters of a place, the flags at places of its way; and where it is just off, once the tutor shows the whole way. */
+   the line of a tree's middle, the letters of a place, the flags at places of its way; and where it
+   is just off, once the tutor shows the whole way. */
 .train-car {
   fill: var(--train);
 }
 .train-engine {
   fill: var(--train-engine);
+}
+.train-car.other-train,
+.train-engine.other-train {
+  fill: var(--train-other);
 }
 .train-last {
   fill: var(--train-last);

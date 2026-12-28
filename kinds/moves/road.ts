@@ -8,7 +8,9 @@
 export const ways = ["left", "right"] as const;
 export type Way = (typeof ways)[number];
 
-/** A mover: how it looks, where it stands at first, in metres from the road's left end, and its pace. */
+/**
+ * A mover: how it looks, where it stands at first, in metres from the road's left end, and its pace.
+ */
 export interface Mover<Picture extends string = string> {
   readonly id: string;
   readonly picture: Picture;
@@ -57,6 +59,15 @@ export const onRoad = ({ length, movers }: Road, minute: number): boolean =>
     const place = placeAt(mover, minute);
     return place >= 0 && place <= length;
   });
+
+/** The widest the gap comes to at any minute the road runs to, in metres. */
+export function widestGap(road: Road): number {
+  let widest = gapAt(road, 0);
+  for (let minute = 1; typeof run(road, 0, minute) === "number"; minute++) {
+    widest = Math.max(widest, gapAt(road, minute));
+  }
+  return widest;
+}
 
 /** The most minutes a road runs: an hour, as the topic's tasks need no more. */
 export const maxMinutes = 60;

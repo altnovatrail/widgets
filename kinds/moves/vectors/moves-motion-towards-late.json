@@ -1,0 +1,100 @@
+{
+  "description": "480 kilometres apart: a tractor goes 40 kilometres an hour, and a bus sets out towards it three hours later, 80 an hour. The gap loses 40 an hour and then 120: they meet six hours after the tractor set out.",
+  "scene": {
+    "road": {
+      "length": 480,
+      "unit": "km",
+      "gap": true,
+      "movers": [
+        {
+          "id": "tractor",
+          "picture": "tractor",
+          "at": 0,
+          "speed": 40,
+          "goes": "right"
+        },
+        {
+          "id": "bus",
+          "picture": "bus",
+          "at": 480,
+          "speed": 80,
+          "goes": "left",
+          "waits": 3
+        }
+      ]
+    },
+    "moves": ["minute"],
+    "log": 6,
+    "goal": {
+      "meet": true
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "minute": 0
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "minute": 3
+        },
+        "state": {
+          "minute": 3
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 1
+        },
+        "state": {
+          "minute": 4
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "minute": 2
+        },
+        "state": {
+          "minute": 6
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 6,
+    "witness": {
+      "path": [
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        },
+        {
+          "minute": 1
+        }
+      ]
+    },
+    "ends": [
+      {
+        "minute": 6
+      }
+    ]
+  }
+}

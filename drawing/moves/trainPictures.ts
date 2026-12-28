@@ -17,23 +17,29 @@ const COUPLED = 2;
 export const carriages = (box: Box): number =>
   Math.max(2, Math.round(box.width / (box.height * 1.3)));
 
-/** The train in its box, going to the right. */
-export function trainFigures(box: Box): Drawn[] {
+/**
+ * The train in its box, going to the right, or to the left with its engine at that end; `other`, of
+ * the colour of the train beside.
+ */
+export function trainFigures(box: Box, { left: back = false, other = false } = {}): Drawn[] {
   const count = carriages(box);
   const wheel = box.height * 0.13;
   const own = (box.width - (count - 1) * COUPLED) / count;
   const [top, body] = [round(box.y), round(box.height - 2 * wheel)];
   return Array.from({ length: count }, (_, i): Drawn[] => {
-    const x = box.x + i * (own + COUPLED);
+    const x = box.x + (back ? count - 1 - i : i) * (own + COUPLED);
     const engine = i === count - 1;
+    const beside = other ? " other-train" : "";
     const nose = round(Math.min(own * 0.45, body * 0.6));
     const [left, right, bottom] = [round(x), round(x + own), round(top + body)];
     const shape = engine
       ? path(
-          "train-engine",
-          `M${left} ${top} L${round(right - nose)} ${top} Q${right} ${top} ${right} ${bottom} L${left} ${bottom} Z`,
+          `train-engine${beside}`,
+          back
+            ? `M${right} ${top} L${round(left + nose)} ${top} Q${left} ${top} ${left} ${bottom} L${right} ${bottom} Z`
+            : `M${left} ${top} L${round(right - nose)} ${top} Q${right} ${top} ${right} ${bottom} L${left} ${bottom} Z`,
         )
-      : rect(i === 0 ? "train-last" : "train-car", x, top, own, body, 2);
+      : rect(i === 0 ? "train-last" : `train-car${beside}`, x, top, own, body, 2);
     const glass = Math.max(1, Math.floor(own / (box.height * 0.5)));
     const pane = own / (glass * 2 + 1);
     const windows = Array.from({ length: engine ? 1 : glass }, (_unused, n) =>
@@ -84,7 +90,9 @@ export function tunnelFigures(roof: Box, train: Box, bridge: Box): Drawn[] {
   ];
 }
 
-/** The tree under the rails about the middle of its box, and the line of its middle over the train. */
+/**
+ * The tree under the rails about the middle of its box, and the line of its middle over the train.
+ */
 export const treeAt = (box: Box): Stamp => ({ look: "thing", box, figures: PICTURES.tree });
 export const levelFigure = (x: number, top: number, bottom: number): Drawn =>
   path("tree-line", `M${round(x)} ${round(top)} L${round(x)} ${round(bottom)}`);

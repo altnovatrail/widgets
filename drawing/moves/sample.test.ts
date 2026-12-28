@@ -45,6 +45,17 @@ describe("what a vector draws", () => {
     ]);
   });
 
+  test("reads the board, the clock with the gap and the way another train goes", () => {
+    expect([...things(vectorOf("moves-board-comes"))]).toEqual([
+      ...["a board of numbers", "goal comes", "the move wipe"],
+    ]);
+    const road = things(vectorOf("moves-motion-clock"));
+    expect([road.has("times of day"), road.has("the gap drawn in the log")]).toEqual([true, true]);
+    expect(things(vectorOf("moves-train-overtakes-train"))).toContain(
+      "a train going right beside the train",
+    );
+  });
+
   test("is nothing for a vector the kind does not take or with no start", () => {
     const { scene } = vectorOf("moves-pouring-key");
     expect(things({ scene, sequences: [] }).size).toBe(0);
@@ -58,6 +69,8 @@ test("each move a tap plays has its handle, so none waits for one", () => {
   ) as { handles: { name: string }[] };
   const names = file.handles.map((handle) => handle.name);
   expect(UNHANDLED).toEqual([]);
-  const moved = ["fill", "empty", "pour", "lay", "minute", "choose", "cross", "turn", "second"];
+  const moved = [
+    ...["fill", "empty", "pour", "lay", "minute", "choose", "cross", "turn", "second", "wipe"],
+  ];
   for (const move of moved) expect(names, move).toContain(move);
 });

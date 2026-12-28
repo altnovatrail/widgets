@@ -1,11 +1,21 @@
 // What the schema of moves says of a train: its length, its pace and what it passes, its goals, its
 // move and its state, and what holds between their members.
-import { closed, having, partly, type Schema, whole, words } from "./schemaParts.js";
+
+import { ways } from "./road.js";
+import { closed, having, named, partly, type Schema, whole, words } from "./schemaParts.js";
 import { longLooks, maxSeconds, pointLooks } from "./train.js";
-import { longs, maxPace, maxPlaces, maxTimes, maxWay, minPlaces } from "./trainScene.js";
+import {
+  leastShare,
+  longs,
+  maxPace,
+  maxPlaces,
+  maxTimes,
+  maxWay,
+  minPlaces,
+} from "./trainScene.js";
 
 export const trainSchema: Schema = closed(
-  "A train that passes a bridge or a post, its front at it at first. It is long: its last carriage is off the bridge once the front has gone the bridge and the train's own length.",
+  "A train that passes a bridge, a post or another train, its front at it at first. It is long: its last carriage is off the bridge once the front has gone the bridge and the train's own length.",
   {
     length: whole("The train's own length, in metres.", 1, maxWay),
     speed: whole(
@@ -17,6 +27,23 @@ export const trainSchema: Schema = closed(
       `The bridge's length, in metres; a post, which has none, where left out. Neither it nor the train is over ${maxTimes} times as long as the other.`,
       1,
       maxWay,
+    ),
+    other: closed(
+      `Another train on the rails beside, in place of a bridge or a post, with no look, no letters and no places: the two part once both lengths have gone past each other. Neither is under a ${leastShare}th of the road the two go while they do.`,
+      {
+        length: whole("Its length, in metres.", 1, maxWay),
+        speed: whole(
+          "How many metres it goes each second; less than the train that passes it where both go one way.",
+          1,
+          maxPace,
+        ),
+        goes: {
+          description:
+            "left, towards the train, nose to nose with it at first; right, the same way, the train's front at its last carriage at first.",
+          enum: [...ways],
+        },
+      },
+      ["length", "speed", "goes"],
     ),
     look: {
       description:
@@ -46,10 +73,13 @@ export const trainSchema: Schema = closed(
 );
 
 export const trainGoalSchemas: { readonly [goal: string]: Schema } = {
-  off: { description: "The last carriage is off the bridge, or past the post.", const: true },
+  off: {
+    description: "The last carriage is off the bridge or past the post, or the two trains part.",
+    const: true,
+  },
   length: {
     description:
-      "How long the bridge or the train is, in metres, which the panel writes as a question mark.",
+      "How long the bridge, the train or the other train is, in metres, which the panel writes as a question mark.",
     enum: [...longs],
   },
 };
@@ -69,6 +99,23 @@ const passed = (description: string, looks: readonly string[], letters: number):
 });
 
 export const trainRules: readonly Schema[] = [
+  {
+    description:
+      "Another train stands in place of a bridge or a post and all that is told of them.",
+    properties: {
+      train: partly({
+        description: "The train.",
+        properties: named(["other"]),
+        not: {
+          description: "Another train beside what stands on the way.",
+          ...having("Another train.", ["other"]),
+          anyOf: ["bridge", "look", "letters", "places"].map((name) =>
+            having(`With ${name}.`, [name]),
+          ),
+        },
+      }),
+    },
+  },
   {
     description:
       "A bridge and a tunnel have a length and two ends; a post and a tree have neither.",

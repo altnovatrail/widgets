@@ -45,6 +45,7 @@ function handleOf(move: Move): { readonly name: string; readonly args: Json } {
   if ("choose" in move) return { name: "choose", args: { number: move.choose } };
   if ("cross" in move) return { name: "cross", args: { riders: move.cross } };
   if ("turn" in move) return { name: "turn", args: move.turn };
+  if ("wipe" in move) return { name: "wipe", args: { numbers: move.wipe } };
   if ("minute" in move) return { name: "minute", args: { minutes: move.minute } };
   return { name: "second", args: { seconds: move.second } };
 }
@@ -63,6 +64,7 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["choose", { number: 90 }],
     ["cross", { riders: { rabbit: 2, "big-bear": 1 } }],
     ["turn", { up: 0, down: 12 }],
+    ["wipe", { numbers: [0, 20] }],
   ];
   for (const [handle, args] of taken) expect(handles.fits(handle, args), handle).toBe(true);
   const past: [string, Json][] = [
@@ -76,6 +78,8 @@ test("the arguments take what the kind takes, and nothing past the schema", () =
     ["second", { seconds: 61 }],
     ["show_answer", { from: "start" }],
     ["cross", {}],
+    ["wipe", { numbers: [3] }],
+    ["wipe", { numbers: [3, 21] }],
     ["cross", { riders: {} }],
     ["cross", { riders: { rabbit: 0 } }],
     ["cross", { riders: { Rabbit: 1 } }],
@@ -195,6 +199,7 @@ describe("the handles of moves through the shell", () => {
       choose: { number: 6 },
       cross: { riders: { rabbit: 1 } },
       turn: { up: 1, down: 0 },
+      wipe: { numbers: [9, 6] },
     };
     for (const handle of movesHandles) {
       expect(await task.call(handle.name, args[handle.name] ?? {}, 0), handle.name).toMatchObject({

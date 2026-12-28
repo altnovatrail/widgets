@@ -1,9 +1,10 @@
 // What the schema of moves says of things turned over: the row, its goals, its move and its state,
 // and what holds between their members.
-import { maxTold } from "./reading.js";
+import { maxWritten } from "./boardScene.js";
+import { maxAmong, maxTold, minAmong } from "./reading.js";
 import { closed, having, partly, type Schema, whole } from "./schemaParts.js";
 import { looks } from "./things.js";
-import { maxAmong, maxOnWays, maxThings, minAmong, minThings } from "./thingsScene.js";
+import { maxOnWays, maxThings, minThings } from "./thingsScene.js";
 
 export const thingsSchema: Schema = closed(
   "A row of things alike, each of which stands up or not and is turned over by a move. How many stand up is all a state says.",
@@ -34,13 +35,13 @@ const among = (description: string): Schema =>
       among: {
         description: "The numbers, exactly one of which answers.",
         type: "array",
-        items: whole("A number of things standing up.", 0, maxThings),
+        items: whole("A number.", 0, maxWritten),
         minItems: minAmong,
         maxItems: maxAmong,
         uniqueItems: true,
       },
       after: whole(
-        "After exactly how many moves; after any number of them, none too, where left out.",
+        "Of things, after exactly how many moves; after any number of them, none too, where left out. A board is played to its last number.",
         1,
         maxTold,
       ),
@@ -50,8 +51,10 @@ const among = (description: string): Schema =>
 
 export const thingsGoalSchemas: { readonly [goal: string]: Schema } = {
   up: whole("How many are to stand up.", 0, maxThings),
-  comes: among("Which of some numbers of things can stand up."),
-  never: among("Which of some numbers of things never can stand up."),
+  comes: among("Which of some numbers of things can stand up, or of a board can be the last one."),
+  never: among(
+    "Which of some numbers of things never can stand up, or of a board never can be the last one.",
+  ),
 };
 
 export const turnedSchema: Schema = {
@@ -75,6 +78,34 @@ export const thingsStateSchemas: { readonly [member: string]: Schema } = {
 };
 
 export const thingsRules: readonly Schema[] = [
+  {
+    description: "Numbers of things to choose among are numbers a row may have.",
+    if: having("Things.", ["things"]),
+    // biome-ignore lint/suspicious/noThenProperty: the keyword of JSON Schema beside "if".
+    then: {
+      description: `Up to ${maxThings}.`,
+      properties: {
+        goal: partly({
+          description: "The goal.",
+          type: "object",
+          properties: Object.fromEntries(
+            ["comes", "never"].map((name) => [
+              name,
+              partly({
+                description: `${name}.`,
+                properties: {
+                  among: {
+                    description: "The numbers.",
+                    items: { description: "A number.", type: "integer", maximum: maxThings },
+                  },
+                },
+              }),
+            ]),
+          ),
+        }),
+      },
+    },
+  },
   {
     description: `At most ${maxOnWays} things beside two ways, whose logs are narrow.`,
     if: having("Two ways.", ["ways"]),

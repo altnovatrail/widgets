@@ -4,12 +4,19 @@
 // a minute does to the gap: the paces added where they bring the two together or apart both at
 // once, taken from each other where one follows the other. The way of a train: the bridge and its
 // own length. On a river and of things turned over the next move is shown on those who go, which
-// hang on where each one stands. What a showing lays is laid by shown.ts.
+// hang on where each one stands, as on a board of numbers. What a showing lays is laid by shown.ts.
+import { type Left, lastOnes, wipe } from "../../kinds/moves/board.js";
 import type { Water } from "../../kinds/moves/jugs.js";
-import { type Move, minuteOf, type State, secondOf, upOf } from "../../kinds/moves/kind.js";
+import { leftOf, type Move, minuteOf, type State, secondOf, upOf } from "../../kinds/moves/kind.js";
 import { GAP, jugPart, MINUTE, SECOND, SINK, TAP } from "../../kinds/moves/parts.js";
 import { placeAt, type Road, run } from "../../kinds/moves/road.js";
-import type { RoadScene, Scene, ThingsScene, TrainScene } from "../../kinds/moves/scene.js";
+import type {
+  BoardScene,
+  RoadScene,
+  Scene,
+  ThingsScene,
+  TrainScene,
+} from "../../kinds/moves/scene.js";
 import { reached } from "../../kinds/moves/things.js";
 import { lasts } from "../../kinds/moves/train.js";
 import type { Lesson, Solved, Stage } from "../../shell/widget.js";
@@ -80,6 +87,18 @@ function comingPath(scene: ThingsScene, seen: Seen): Answer | undefined {
   return { path };
 }
 
+/** The moves that bring the number asked from the numbers left; none where it can come no more. */
+function lastPath(scene: BoardScene, state: State, number: number): Answer | undefined {
+  let left = leftOf(scene, state);
+  const moves = lastOnes(left).get(number);
+  if (moves === undefined) return undefined;
+  const path = moves.map((two) => {
+    left = wipe(left, two) as Left;
+    return { move: { wipe: two }, state: { board: left } };
+  });
+  return { path };
+}
+
 /** The seconds a train still goes until it is off, from which its length and the bridge's follow. */
 function secondsLeft(scene: TrainScene, state: State): Answer["path"] {
   const from = secondOf(scene, state);
@@ -113,8 +132,8 @@ export function toldLesson(
  * where the state stands among them, the minutes left to the one asked, the seconds left till a
  * train whose length or whose bridge's is asked is off, and on a number that can come the moves
  * that bring it; none where the goal asks which crossing told breaks a rule. Refused with no goal,
- * `no-goal`; where nothing reaches it, `no-answer`, as a number that never comes; at a state off
- * the moves told, `other-way`; past the minute asked, `past`.
+ * `no-goal`; where nothing reaches it, `no-answer`, as a number that never comes or, on a board,
+ * comes no more; at a state off the moves told, `other-way`; past the minute asked, `past`.
  */
 function pathTo(seen: Seen, solver: Solver): Answer | string {
   const { scene, state } = seen;
@@ -122,6 +141,9 @@ function pathTo(seen: Seen, solver: Solver): Answer | string {
   if (scene.goal.asks === "after") return toldPath(seen) ?? "other-way";
   if (scene.goal.asks === "breaks") return { path: [] };
   if (scene.goal.asks === "never") return "no-answer";
+  if (scene.mode === "board" && scene.goal.asks === "comes") {
+    return lastPath(scene, state, scene.goal.number) ?? "no-answer";
+  }
   if (scene.goal.asks === "comes") {
     return comingPath(scene as ThingsScene, seen) ?? "other-way";
   }
@@ -169,7 +191,8 @@ export function minuteOn(road: Road, minute: number): Minute {
   return {
     by: Math.abs(by),
     how: by < 0 ? "closer" : by > 0 ? "farther" : "same",
-    // Two that go against each other keep their order on the road's lanes, for a child reads it there.
+    // Two that go against each other keep their order on the road's lanes, for a child reads it
+    // there.
     paces: against ? [Math.abs(pace(0)), Math.abs(pace(1))] : paces,
     joined: against ? "+" : "−",
   };
