@@ -1,0 +1,167 @@
+{
+  "description": "The second task of grade 5's lesson of digits, the twin of digits-magnet-under-the-fridge: the last digit falls off, and the number is 665 smaller, ABC − AB, 738. By 74 first, which asks for 9 at the end and breaks the tens; then 73 and 8.",
+  "scene": {
+    "column": {
+      "sign": "-",
+      "operands": [["A", "B", "C"], ["A", "B"]],
+      "result": [6, 6, 5]
+    },
+    "box": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "choose": false,
+    "goal": {
+      "number": 1
+    }
+  },
+  "seed": "0",
+  "start": {
+    "state": {
+      "filled": {},
+      "chosen": null
+    },
+    "goal": false
+  },
+  "sequences": [
+    [
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-3",
+            "number": 7
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 7,
+            "cell-2-2": 7
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-2",
+            "number": 4
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 7,
+            "cell-1-2": 4,
+            "cell-2-2": 7,
+            "cell-2-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 9
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 7,
+            "cell-1-2": 4,
+            "cell-1-1": 9,
+            "cell-2-2": 7,
+            "cell-2-1": 4
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-2-1",
+            "number": 3
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 7,
+            "cell-1-2": 3,
+            "cell-1-1": 9,
+            "cell-2-2": 7,
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": false
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "cell-1-1",
+            "number": 8
+          }
+        },
+        "state": {
+          "filled": {
+            "cell-1-3": 7,
+            "cell-1-2": 3,
+            "cell-1-1": 8,
+            "cell-2-2": 7,
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-3",
+            "number": 1
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "cell-1-3": 7,
+            "cell-1-2": 3,
+            "cell-1-1": 8,
+            "cell-2-2": 7,
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      },
+      {
+        "move": {
+          "fill": {
+            "at": "carry-2",
+            "number": 0
+          }
+        },
+        "state": {
+          "filled": {
+            "carry-3": 1,
+            "carry-2": 0,
+            "cell-1-3": 7,
+            "cell-1-2": 3,
+            "cell-1-1": 8,
+            "cell-2-2": 7,
+            "cell-2-1": 3
+          },
+          "chosen": null
+        },
+        "goal": true
+      }
+    ]
+  ],
+  "proof": {
+    "key": 738,
+    "asks": "value",
+    "witness": {
+      "cells": ["cell-1-3", "cell-1-2", "cell-1-1"],
+      "fillings": 1
+    }
+  }
+}
